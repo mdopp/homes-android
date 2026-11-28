@@ -6,7 +6,6 @@ import cloud.dopp.homes.data.json
 import cloud.dopp.homes.data.request
 import org.json.JSONArray
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Assert.fail
 import org.junit.Test
@@ -30,7 +29,6 @@ class NapiRequestTest {
     private val all = listOf(
         Napi.ASSISTENT, Napi.WHOAMI, Napi.HA_CALL,
         Napi.STATE, Napi.ENERGY, Napi.FAVORITES, Napi.ADDABLE, Napi.WATCH, Napi.EVENTS,
-        Napi.TOOL_DEFS, Napi.ACTION_CALLBACK,
     )
 
     @Test
@@ -90,14 +88,5 @@ class NapiRequestTest {
             fail("more values than fields")
         } catch (e: IllegalArgumentException) {
         }
-    }
-
-    @Test
-    fun aToolRowsPathIsTakenOnlyInItsShape() {
-        assertEquals("/napi/portal/tasks", Napi.TOOL_ROWS.at("/napi/portal/tasks")?.path)
-        assertEquals("/napi/portal/tasks?done=1", Napi.TOOL_ROWS.at("/napi/portal/tasks?done=1")?.path)
-        assertNull(Napi.TOOL_ROWS.at("/napi/box/home"))
-        assertNull(Napi.TOOL_ROWS.at("/napi/portal/start/addable"))
-        assertNull(Napi.TOOL_ROWS.at("/napi/x"))
     }
 }

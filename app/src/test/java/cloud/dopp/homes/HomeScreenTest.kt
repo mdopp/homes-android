@@ -15,7 +15,6 @@ import cloud.dopp.homes.verbindung.Verbindung
 import cloud.dopp.homes.verbindung.Zustand
 import cloud.dopp.homes.widget.WidgetActionActivity
 import cloud.dopp.homes.widget.WidgetActionReceiver
-import cloud.dopp.homes.widget.WidgetStore
 import cloud.dopp.homes.widget.WidgetTypes
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotEquals
@@ -87,7 +86,7 @@ class HomeScreenTest {
         val geraet = a.findViewById<ViewGroup>(R.id.geraet_widget_group)
         assertEquals(WidgetTypes.ALL.size, geraet.childCount)
         assertEquals(listOf("Gerät als Widget auf den Startbildschirm"), texts(geraet))
-        assertEquals("no tool offered: no widget list", 0, a.findViewById<ViewGroup>(R.id.widgets_group).childCount)
+        assertEquals("no other widget offered", 0, ctx().resources.getIdentifier("widgets_group", "id", ctx().packageName))
         assertNull("no Box group", a.findViewById<View>(ctx().resources.getIdentifier("box_group", "id", ctx().packageName).takeIf { it != 0 } ?: View.NO_ID))
         val all = texts(a.window.decorView)
         listOf("Box", "Haushalt").forEach { assertTrue("a group heading: $it", it !in all) }
@@ -146,8 +145,7 @@ class HomeScreenTest {
         val section = a.findViewById<ViewGroup>(R.id.connected_section)
         val group = a.findViewById<View>(R.id.devices_group)
         val order = (0 until section.childCount).map { section.getChildAt(it) }
-        assertTrue("the devices come before the widgets", order.indexOf(group) < order.indexOf(a.findViewById(R.id.widgets_card)))
-        assertTrue("the devices come before the live switch", order.indexOf(group) < order.indexOf(a.findViewById(R.id.widgets_card)))
+        assertTrue("the devices come before the live row", order.indexOf(group) < order.indexOf(a.findViewById(R.id.widgets_card)))
         // the picture says on and locked; the level beside it, the name below; a sensor keeps its reading
         val rows = deviceRows(a).map { texts(it) }
         assertEquals(listOf(listOf("Küche", "60 %"), listOf("Haustür"), listOf("Bad", "21,5 °C")), rows)
@@ -251,27 +249,26 @@ class HomeScreenTest {
         a.findViewById<ViewGroup>(R.id.connected_section).let { g -> (0 until g.childCount).map { g.getChildAt(it) } }
 
     /**
-     * The row asking for „Zulassen“ is the last row of the widgets' card, in its
-     * row style (owner, 2026-11-03), under „Widget hinzufügen“ and its hint — no
-     * live switch (owner, 2026-11-08: live is the one way). „Gekoppelt mit …“
-     * and „Kopplung aufheben“ are on „Dieses Telefon“ since 2026-11-27.
+     * The row asking for „Zulassen“ is the one row of its card, right under
+     * „Dieses Telefon“ (owner 2026-11-28: no „Widget hinzufügen“ any more, the
+     * tool widget went) — no live switch (owner, 2026-11-08: live is the one
+     * way). „Gekoppelt mit …“ and „Kopplung aufheben“ are on „Dieses Telefon“
+     * since 2026-11-27.
      */
     @Test
-    fun theZulassenRowIsTheWidgetCardsLastRowAndThePairingSitsByUnpair() {
+    fun theZulassenRowIsItsCardsOneRowAndThePairingSitsByUnpair() {
         paired()
         val a = open()
         val order = children(a)
-        val title = order.indexOfFirst { (it as? TextView)?.text?.toString() == ctx().getString(R.string.home_widgets_title) }
         val card = a.findViewById<ViewGroup>(R.id.widgets_card)
-        assertTrue("the widgets' title, then the card", title in 0 until order.indexOf(card))
-        assertEquals("the widgets, then the row", listOf(R.id.widgets_group, R.id.live_row), (0 until card.childCount).map { card.getChildAt(it).id })
+        assertEquals("the row alone", listOf(R.id.live_row), (0 until card.childCount).map { card.getChildAt(it).id })
         assertEquals("a live switch", 0, ctx().resources.getIdentifier("live_switch", "id", ctx().packageName))
         assertEquals("Widgets aktuell halten", a.findViewById<TextView>(R.id.live_title).text.toString())
         assertEquals("Tippen und „Zulassen“ wählen", a.findViewById<TextView>(R.id.live_battery).text.toString())
         assertEquals("no paragraph of its own", -1, order.indexOf(a.findViewById(R.id.live_battery)))
         assertNull("the pairing is on „Dieses Telefon“", a.findViewById<View>(R.id.logout_btn))
         val telefon = order.indexOf(a.findViewById(R.id.telefon_zeile))
-        assertTrue("„Dieses Telefon“ right above „Widget hinzufügen“", telefon in 0 until title)
+        assertEquals("„Dieses Telefon“ right above the card", telefon + 1, order.indexOf(card))
     }
 
     /**
@@ -294,44 +291,24 @@ class HomeScreenTest {
         assertNull("not a card", row.background)
     }
 
-    /** No tool offered and the exemption granted: „Widget hinzufügen“ is gone, the version stays last. */
+    /** The exemption granted: the card is gone, the version stays last. */
     @Test
-    fun withoutToolsTheWidgetSectionIsGone() {
+    fun grantedTheCardIsGone() {
         paired()
         shadowOf(ctx().getSystemService(android.os.PowerManager::class.java)).setIgnoringBatteryOptimizations(ctx().packageName, true)
         val a = open()
-        listOf(R.id.widgets_titel, R.id.widgets_hinweis, R.id.widgets_card).forEach {
-            assertEquals("gone: ${ctx().resources.getResourceEntryName(it)}", View.GONE, a.findViewById<View>(it).visibility)
-        }
+        assertEquals(View.GONE, a.findViewById<View>(R.id.widgets_card).visibility)
         val root = a.findViewById<View>(R.id.home_version).parent as ViewGroup
         assertEquals("the version is the last line", R.id.home_version, root.getChildAt(root.childCount - 1).id)
     }
 
-    /** The exemption missing but no tool: the card stays for „Zulassen“ alone, without the widgets' title. */
+    /** The exemption missing: the card is there for „Zulassen“. */
     @Test
-    fun withoutToolsTheCardStaysOnlyForZulassen() {
+    fun missingTheCardIsThereForZulassen() {
         paired()
         val a = open()
         assertEquals(View.VISIBLE, a.findViewById<View>(R.id.widgets_card).visibility)
-        assertEquals(View.GONE, a.findViewById<View>(R.id.widgets_group).visibility)
-        assertEquals(View.GONE, a.findViewById<View>(R.id.widgets_titel).visibility)
         assertEquals(View.VISIBLE, a.findViewById<View>(R.id.live_row).visibility)
-    }
-
-    /** A tool Homes offers as a widget keeps „Widget hinzufügen“, for the tools only. */
-    @Test
-    fun aToolKeepsTheWidgetSectionForTheToolsOnly() {
-        paired()
-        WidgetStore.setToolCatalogJson(
-            ctx(),
-            """{"defs":[{"tool-id":"einkauf","tool-label":"Einkauf","tool-api-path":"/napi/portal/einkauf",
-               "tool-compose-path":"#/p/einkauf/new","tool-cell-schema":{"title":"title"}}]}""",
-        )
-        val a = open()
-        assertEquals(View.VISIBLE, a.findViewById<View>(R.id.widgets_titel).visibility)
-        assertEquals(View.VISIBLE, a.findViewById<View>(R.id.widgets_card).visibility)
-        assertEquals(listOf("Einkauf"), texts(a.findViewById(R.id.widgets_group)))
-        assertEquals("the device stays atop the devices", 1, a.findViewById<ViewGroup>(R.id.geraet_widget_group).childCount)
     }
 
     /** The row is there only while the exemption is missing; granted, it is gone (owner 2026-11-08: nothing to explain). */

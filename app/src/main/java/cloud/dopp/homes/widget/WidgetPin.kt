@@ -11,96 +11,36 @@ import android.os.Build
 /**
  * Finishing what `requestPinAppWidget` starts (#105).
  *
- * The in-app offers place widgets with `requestPinAppWidget`. Its **third**
- * argument is the `successCallback` — the only channel through which the app ever
- * learns the `appWidgetId` the host just assigned. Every call passed `null` and
- * relied on the provider's `configure` activity being started for the new
- * instance instead. **It is not**: the host places the widget and is done, so a
- * tool widget pinned from the app landed unbound and showed "Tool wählen" while
- * the picked tool sat parked in [WidgetStore.setPendingToolId] until its TTL ran
- * out. Confirmed on the device: long-press → *Einrichten* (which starts the
- * config activity by hand) redeemed the parked id and the rows appeared.
+ * The in-app offer places the device widget with `requestPinAppWidget`. Its
+ * **third** argument is the `successCallback` — the only channel through which
+ * the app ever learns the `appWidgetId` the host just assigned. Most hosts do
+ * not start the provider's `configure` activity for a pinned instance: they
+ * place the widget and are done. So the callback [nudge]s the fresh, unbound
+ * instance into a redraw, which shows its "einrichten" state and the tap into
+ * its picker, instead of an empty frame until the next refresh.
  *
- * So the callback is the primary path now and the parked id stays as the
- * **fallback** for hosts that do start the config activity. Both can reach the
- * same fresh instance, and together they must bind **exactly once**:
- * [WidgetStore.isBound] is that guard — whoever arrives first binds, the loser
- * steps aside — and the winner of the callback race spends the parked id
- * ([WidgetStore.clearPendingToolId]) so the config screen has nothing left to
- * re-bind from.
- *
- * Providers without a tool to bind get the callback too, for the same reason the
- * ticket names: they are one `configure` attribute away from the identical hole.
- * They are only [nudge]d into a redraw, **not** pushed into their config screen —
- * a host that *does* run the config activity would then be showing one in its own
- * task while we open a second in ours, and backing out of a first placement
- * answers `RESULT_CANCELED`, which costs the user the widget. The way out of an
- * unbound tile is its own tap instead ([ToolWidgetProvider]).
+ * It is only nudged, **not** pushed into its config screen — a host that *does*
+ * run the config activity would then be showing one in its own task while we
+ * open a second in ours, and backing out of a first placement answers
+ * `RESULT_CANCELED`, which costs the user the widget.
  */
 object WidgetPin {
 
     private const val ACTION_PINNED = "cloud.dopp.homes.widget.PINNED"
-    const val EXTRA_TOOL_ID = "cloud.dopp.homes.widget.PIN_TOOL_ID"
-    const val EXTRA_TOOL_LABEL = "cloud.dopp.homes.widget.PIN_TOOL_LABEL"
     const val EXTRA_PROVIDER = "cloud.dopp.homes.widget.PIN_PROVIDER"
 
-    /** What the callback did with the instance the host just placed. */
-    enum class Outcome {
-        /** This callback bound it. */
-        BOUND,
-
-        /** Someone got there first (the config activity did run) — hands off. */
-        ALREADY_BOUND,
-
-        /** Nothing to bind from; the tile shows its own way into configuration. */
-        NEEDS_CONFIG,
-    }
-
-    /**
-     * Ask the host to place [provider], with the callback that finishes the job.
-     * [toolId] (the generic tool widget) is both handed to the callback **and**
-     * parked for the config activity — the two paths cross-check each other.
-     */
-    fun request(
-        ctx: Context,
-        mgr: AppWidgetManager,
-        provider: Class<*>,
-        toolId: String? = null,
-        toolLabel: String? = null,
-    ): Boolean {
+    /** Ask the host to place [provider], with the callback that finishes the job. */
+    fun request(ctx: Context, mgr: AppWidgetManager, provider: Class<*>): Boolean {
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) return false // pinning came with Android 8
         val component = ComponentName(ctx, provider)
-        if (toolId != null) WidgetStore.setPendingToolId(ctx, toolId)
-        return mgr.requestPinAppWidget(component, null, callback(ctx, component, toolId, toolLabel))
+        return mgr.requestPinAppWidget(component, null, callback(ctx, component))
     }
 
     /** The intent the host completes with `EXTRA_APPWIDGET_ID` and sends back. */
-    fun pinIntent(
-        ctx: Context, provider: ComponentName, toolId: String?, toolLabel: String?,
-    ): Intent {
-        val i = Intent(ctx, WidgetPinReceiver::class.java)
+    private fun pinIntent(ctx: Context, provider: ComponentName): Intent =
+        Intent(ctx, WidgetPinReceiver::class.java)
             .setAction(ACTION_PINNED)
             .putExtra(EXTRA_PROVIDER, provider.className)
-        if (toolId != null) {
-            i.putExtra(EXTRA_TOOL_ID, toolId).putExtra(EXTRA_TOOL_LABEL, toolLabel.orEmpty())
-        }
-        return i
-    }
-
-    /**
-     * Redeem a freshly placed instance. Idempotent by [WidgetStore.isBound], which
-     * is what makes callback + parked id add up to exactly one binding no matter
-     * which of them the host lets run first.
-     */
-    fun onPinned(ctx: Context, appWidgetId: Int, toolId: String?, toolLabel: String?): Outcome {
-        if (WidgetStore.isBound(ctx, appWidgetId)) return Outcome.ALREADY_BOUND
-        val tool = toolId?.ifBlank { null } ?: return Outcome.NEEDS_CONFIG
-        WidgetStore.bindTool(ctx, appWidgetId, tool, toolLabel.orEmpty())
-        // Spend the fallback: the config activity must not bind this a second time.
-        WidgetStore.clearPendingToolId(ctx, tool)
-        ToolWidgetProvider.requestRefresh(ctx, appWidgetId)
-        return Outcome.BOUND
-    }
 
     /**
      * Make a just-placed instance draw itself now — an explicit `APPWIDGET_UPDATE`
@@ -115,23 +55,17 @@ object WidgetPin {
         runCatching { ctx.sendBroadcast(i) }
     }
 
-    private fun callback(
-        ctx: Context, provider: ComponentName, toolId: String?, toolLabel: String?,
-    ): PendingIntent {
+    private fun callback(ctx: Context, provider: ComponentName): PendingIntent {
         // MUTABLE is not a detail here: the host fills the freshly assigned
         // EXTRA_APPWIDGET_ID into this very intent, and an immutable one would
-        // arrive without it — the id would be lost exactly as it is today.
+        // arrive without it.
         val mutable =
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) PendingIntent.FLAG_MUTABLE else 0
         return PendingIntent.getBroadcast(
-            ctx, requestCode(provider, toolId), pinIntent(ctx, provider, toolId, toolLabel),
+            ctx, 700_000 + (provider.className.hashCode() and 0xFFF), pinIntent(ctx, provider),
             PendingIntent.FLAG_UPDATE_CURRENT or mutable,
         )
     }
-
-    /** Per provider + tool, so two offers tapped in a row don't share a callback. */
-    private fun requestCode(provider: ComponentName, toolId: String?): Int =
-        700_000 + ((provider.className.hashCode() xor toolId.hashCode()) and 0xFFF)
 }
 
 /**
@@ -144,17 +78,9 @@ class WidgetPinReceiver : BroadcastReceiver() {
         val appWidgetId = intent.getIntExtra(
             AppWidgetManager.EXTRA_APPWIDGET_ID, AppWidgetManager.INVALID_APPWIDGET_ID,
         )
-        // No id means no widget to redeem — a host that answers without one leaves
-        // the parked-id fallback untouched rather than binding something at random.
+        // No id means no widget to draw; a config activity that already bound it draws it itself.
         if (appWidgetId == AppWidgetManager.INVALID_APPWIDGET_ID) return
-        val ctx = context.applicationContext
-        val outcome = WidgetPin.onPinned(
-            ctx, appWidgetId,
-            intent.getStringExtra(WidgetPin.EXTRA_TOOL_ID),
-            intent.getStringExtra(WidgetPin.EXTRA_TOOL_LABEL),
-        )
-        if (outcome == WidgetPin.Outcome.NEEDS_CONFIG) {
-            WidgetPin.nudge(ctx, appWidgetId, intent.getStringExtra(WidgetPin.EXTRA_PROVIDER))
-        }
+        if (WidgetStore.entityId(context, appWidgetId) != null) return
+        WidgetPin.nudge(context.applicationContext, appWidgetId, intent.getStringExtra(WidgetPin.EXTRA_PROVIDER))
     }
 }

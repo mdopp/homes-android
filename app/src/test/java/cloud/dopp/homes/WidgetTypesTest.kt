@@ -23,12 +23,12 @@ class WidgetTypesTest {
         )
     }
 
-    /** Every widget the manifest declares is offered — the tool widget once per tool, elsewhere. */
+    /** Every widget the manifest declares is offered. */
     @Test
     fun tableMatchesTheManifest() {
         val manifest = java.io.File(RepoFiles.main, "AndroidManifest.xml").readText()
         val declared = Regex("""<receiver\s+android:name="\.widget\.(\w+WidgetProvider)"""").findAll(manifest)
-            .map { it.groupValues[1] }.toSet() - "ToolWidgetProvider"
+            .map { it.groupValues[1] }.toSet()
         assertEquals(declared, WidgetTypes.ALL.map { it.provider.simpleName }.toSet())
     }
 

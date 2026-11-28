@@ -38,7 +38,6 @@ import cloud.dopp.homes.data.TokenStore
 import cloud.dopp.homes.data.request
 import cloud.dopp.homes.ui.HomeActivity
 import cloud.dopp.homes.widget.DeviceWidgetProvider
-import cloud.dopp.homes.widget.ToolWidgetProvider
 import cloud.dopp.homes.data.HomesHttp
 import cloud.dopp.homes.verbindung.Verbindung
 import cloud.dopp.homes.verbindung.Zustand
@@ -59,9 +58,7 @@ import okhttp3.sse.EventSources
 object Live {
 
     /** The widgets the stream keeps current: frames, refetches on frames, or the screen-on resync. */
-    val FED: List<Class<out AppWidgetProvider>> = listOf(
-        DeviceWidgetProvider::class.java, ToolWidgetProvider::class.java,
-    )
+    val FED: List<Class<out AppWidgetProvider>> = listOf(DeviceWidgetProvider::class.java)
 
     /**
      * Homes writes `: ping` every 90 s on HTTP/1.1, where OkHttp's own ping does

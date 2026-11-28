@@ -10,7 +10,6 @@ import androidx.test.core.app.ApplicationProvider
 import cloud.dopp.homes.data.TokenStore
 import cloud.dopp.homes.kann.KannStore
 import cloud.dopp.homes.ui.HomeActivity
-import cloud.dopp.homes.ui.StartAngebot
 import cloud.dopp.homes.widget.WidgetTypes
 import okhttp3.mockwebserver.Dispatcher
 import okhttp3.mockwebserver.MockResponse
@@ -18,7 +17,6 @@ import okhttp3.mockwebserver.MockWebServer
 import okhttp3.mockwebserver.RecordedRequest
 import org.junit.After
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Before
@@ -87,8 +85,7 @@ class EnergieKachelTest {
 
     @Test
     fun theEnergyWidgetIsNoLongerOffered() {
-        assertEquals("„Widget hinzufügen“: only „Ein Gerät“ (and the tools)", listOf("geraet"), WidgetTypes.ALL.map { it.key })
-        assertFalse(StartAngebot.widget("energie"))
+        assertEquals("only „Ein Gerät“", listOf("geraet"), WidgetTypes.ALL.map { it.key })
     }
 
     private fun start(): HomeActivity {

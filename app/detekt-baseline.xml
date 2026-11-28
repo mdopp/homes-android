@@ -4,7 +4,6 @@
   <CurrentIssues>
     <ID>ComplexCondition:DeviceLook.kt$DeviceLook$s == null || s == "unavailable" || s == "unknown" || s == "jammed"</ID>
     <ID>ComplexCondition:Rueckholung.kt$Rueckholung$ab &gt; 0 &amp;&amp; unser != null &amp;&amp; unser.second.isNotEmpty() &amp;&amp; etag.isNotEmpty() &amp;&amp; etag != unser.second</ID>
-    <ID>ComplexCondition:ToolCells.kt$ToolCells$!d.isNaN() &amp;&amp; !d.isInfinite() &amp;&amp; d == Math.floor(d) &amp;&amp; Math.abs(d) &lt; 1e15</ID>
     <ID>CyclomaticComplexMethod:ConfirmVerb.kt$ConfirmVerb.Companion$fun of(service: String?): ConfirmVerb</ID>
     <ID>CyclomaticComplexMethod:DeviceLook.kt$DeviceLook$fun tint(domain: String?, deviceClass: String?, card: Card?): Int</ID>
     <ID>CyclomaticComplexMethod:Handy.kt$HandyKontakte$override fun exportieren(datei: File): Int</ID>
@@ -30,7 +29,6 @@
     <ID>EmptyFunctionBlock:HomesKontoPushTest.kt$HomesKontoPushTest.FakeSource${}</ID>
     <ID>EmptyFunctionBlock:PairingTest.kt$PairingTest.Unwritable${}</ID>
     <ID>EmptyFunctionBlock:PairingTest.kt$PairingTest.Unwritable.Refusing${}</ID>
-    <ID>EmptyFunctionBlock:ToolRemoteViewsService.kt$ToolCellFactory${}</ID>
     <ID>EmptyFunctionBlock:WidgetConfigActivity.kt$WidgetConfigActivity.&lt;no name provided&gt;${}</ID>
     <ID>LongMethod:NachrichtenLauf.kt$NachrichtenLauf$fun laufen(): Lauf.Ergebnis</ID>
     <ID>LongMethod:SicherungWorker.kt$SicherungWorker$override fun doWork(): Result</ID>
@@ -54,7 +52,6 @@
     <ID>StringLiteralDuplication:KontoStore.kt$KontoStore$"meldung"</ID>
     <ID>StringLiteralDuplication:Napi.kt$Napi$"/napi/standort/import/{id}"</ID>
     <ID>StringLiteralDuplication:Napi.kt$Napi.CardJson$"entity_id"</ID>
-    <ID>StringLiteralDuplication:Napi.kt$Napi.CardJson$"state"</ID>
     <ID>StringLiteralDuplication:Napi.kt$Napi.DateiJson$"groesse"</ID>
     <ID>StringLiteralDuplication:Napi.kt$Napi.LetzteJson$"geaendert"</ID>
     <ID>StringLiteralDuplication:Napi.kt$Napi.StandJson$"fehler"</ID>
@@ -72,9 +69,6 @@
     <ID>StringLiteralDuplication:WidgetStore.kt$WidgetStore$"d_$id"</ID>
     <ID>StringLiteralDuplication:WidgetStore.kt$WidgetStore$"e_$id"</ID>
     <ID>StringLiteralDuplication:WidgetStore.kt$WidgetStore$"n_$id"</ID>
-    <ID>StringLiteralDuplication:WidgetStore.kt$WidgetStore$"tool_$id"</ID>
-    <ID>StringLiteralDuplication:WidgetStore.kt$WidgetStore$"toolcells_$id"</ID>
-    <ID>StringLiteralDuplication:WidgetStore.kt$WidgetStore$"toolname_$id"</ID>
     <ID>SwallowedException:ApiClient.kt$ApiClient$e: Exception</ID>
     <ID>SwallowedException:ApiClient.kt$ApiClient$e: NotConfiguredException</ID>
     <ID>SwallowedException:ApiClient.kt$ApiClient$e: NotPairedException</ID>
@@ -116,10 +110,6 @@
     <ID>SwallowedException:StandortClient.kt$StandortClient$e: IOException</ID>
     <ID>SwallowedException:StandortImportActivity.kt$StandortImportActivity$e: IOException</ID>
     <ID>SwallowedException:StandortImportClient.kt$StandortImportClient$e: SicherungClient.Abgelehnt</ID>
-    <ID>SwallowedException:ToolActionActivity.kt$ToolActionActivity$e: Exception</ID>
-    <ID>SwallowedException:ToolCells.kt$ToolCells$e: Exception</ID>
-    <ID>SwallowedException:ToolDefs.kt$ToolDefs$e: Exception</ID>
-    <ID>SwallowedException:ToolWidgetProvider.kt$ToolWidgetProvider$t: Throwable</ID>
     <ID>SwallowedException:Uploader.kt$Uploader$e: IOException</ID>
     <ID>SwallowedException:WidgetActionReceiver.kt$WidgetActionReceiver$e: ApiClient.NotConfiguredException</ID>
     <ID>SwallowedException:WidgetActionReceiver.kt$WidgetActionReceiver$e: ApiClient.NotPairedException</ID>
@@ -145,10 +135,6 @@
     <ID>TooGenericExceptionCaught:SicherungWorker.kt$SicherungWorker$e: Exception</ID>
     <ID>TooGenericExceptionCaught:StandortActivity.kt$StandortActivity$e: Exception</ID>
     <ID>TooGenericExceptionCaught:TokenStore.kt$TokenStore$e: Throwable</ID>
-    <ID>TooGenericExceptionCaught:ToolActionActivity.kt$ToolActionActivity$e: Exception</ID>
-    <ID>TooGenericExceptionCaught:ToolCells.kt$ToolCells$e: Exception</ID>
-    <ID>TooGenericExceptionCaught:ToolDefs.kt$ToolDefs$e: Exception</ID>
-    <ID>TooGenericExceptionCaught:ToolWidgetProvider.kt$ToolWidgetProvider$t: Throwable</ID>
     <ID>TooGenericExceptionCaught:WidgetActionReceiver.kt$WidgetActionReceiver$e: Exception</ID>
     <ID>TooGenericExceptionCaught:WidgetConfigActivity.kt$WidgetConfigActivity$e: Exception</ID>
     <ID>TooGenericExceptionCaught:WidgetFallback.kt$WidgetFallback$t: Throwable</ID>

@@ -21,9 +21,6 @@ object Napi {
     /** The header value that carries [token] (`homes_device_…`). */
     fun bearer(token: String): String = "$AUTH_SCHEME $token"
 
-    /** The root every path shares. A tool's rows path must sit under it, see [TOOL_ROWS]. */
-    const val ROOT = "/napi/"
-
     /** HEAD and PATCH are the resumable upload's (`/napi/sicherung/uploads/{id}`, #194); PUT and DELETE the Homes account's writes. */
     enum class Method { GET, POST, HEAD, PATCH, PUT, DELETE }
 
@@ -107,7 +104,7 @@ object Napi {
          * This endpoint at [concrete], one of its paths with every `{…}` filled; null when it is not one.
          * A last segment `{name...}` takes the rest of the path, one segment or more (Go's ServeMux).
          */
-        fun at(concrete: String): Endpoint? {
+        private fun at(concrete: String): Endpoint? {
             val want = path.split('/')
             val have = concrete.substringBefore('?').split('/')
             val rest = want.last().let { it.startsWith("{") && it.endsWith("...}") }
@@ -237,16 +234,6 @@ object Napi {
         const val CARD = "card"
     }
 
-    /** The contacts tool of `/napi/defs/tool`: Homes lists it, the app no longer offers it (owner, 2026-11-02). */
-    const val TOOL_CONTACTS = "contacts"
-
-    /** The reminders tool of `/napi/defs/tool`: not offered either (owner, 2026-11-03: reminders go into the phone's calendar). */
-    const val TOOL_TASKS = "task"
-
-    /** Dokumente and Notizen, gone as widgets (owner 2026-11-27: „Kann ganz weg“); a placed one says so. */
-    const val TOOL_DOC = "doc"
-    const val TOOL_NOTE = "note"
-
     /** The frame the stream carries, by its SSE event name. */
     const val CARD_STATE = "card_state"
 
@@ -265,47 +252,6 @@ object Napi {
     /** The values of a `gemeinsam` frame's `teil`. */
     const val TEIL_KONTAKTE = "kontakte"
     const val TEIL_KALENDER = "kalender"
-
-    /** `GET /napi/defs/tool`: `{ok, defs: [def]}`. */
-    object ToolDefJson {
-        const val DEFS = "defs"
-        const val TOOL_ID = "tool-id"
-        const val TOOL_LABEL = "tool-label"
-        const val TOOL_API_PATH = "tool-api-path"
-        const val TOOL_CELL_SCHEMA = "tool-cell-schema"
-        const val TOOL_ACTIONS = "tool-actions"
-        const val TOOL_ACTIONS_TITLED = "tool-actions-titled"
-        const val TOOL_ACTION_PARAMS = "tool-action-params"
-
-        /** An entry of `tool-actions-titled`. */
-        const val ID = "id"
-        const val TITLE = "title"
-    }
-
-    /**
-     * The roles a `tool-cell-schema` may name (ADR 0011): a closed vocabulary the
-     * app reads, wider than the roles Homes' catalog uses today.
-     */
-    object CellSchemaJson {
-        const val TITLE = "title"
-        const val SUBTITLE = "subtitle"
-        const val META = "meta"
-        const val BADGE = "badge"
-        const val STATE = "state"
-        const val ICON = "icon"
-        const val ACTIONS = "actions"
-    }
-
-    /** A tool's row: the keys the app reads beside the ones its `tool-cell-schema` names. */
-    object ToolRowJson {
-        /** The item's own page on Homes, a path: what a tap opens. */
-        const val PAGE = "page"
-    }
-
-    /** A refused `POST /napi/action-callback`: `{ok: false, reason}`. */
-    object ActionJson {
-        const val REASON = "reason"
-    }
 
     /**
      * `POST /napi/merken` (Share → Homes, homes#120): the note Homes kept, or
@@ -701,12 +647,11 @@ object Napi {
 
     /**
      * The app's keys in `/napi/kann`'s lists (homes ADR 0001 §2): the widget
-     * types (`tool:` and a tool def's id), the share targets, the Mehr rows.
+     * types, the share targets, the Mehr rows.
      */
     object KannKey {
         const val GERAET = "geraet"
         const val ENERGIE = "energie"
-        const val TOOL = "tool:"
         const val MERKEN = "merken"
         const val DOKUMENT = "dokument"
         const val STANDORT_IMPORT = "standort-import"
@@ -726,7 +671,7 @@ object Napi {
     object AusloeserJson {
         const val OK = PhotoJson.OK
         const val ERROR = MerkenJson.ERROR
-        const val REASON = ActionJson.REASON
+        const val REASON = "reason"
     }
 
     /**
@@ -846,18 +791,6 @@ object Napi {
         Method.GET, "/napi/portal/events",
         reply = listOf(EventJson, CardJson, GemeinsamFrameJson), accept = "text/event-stream",
         events = listOf(CARD_STATE, GEMEINSAM_FRAME),
-    )
-
-    /** The tool catalog. */
-    val TOOL_DEFS = Endpoint(Method.GET, "/napi/defs/tool", reply = listOf(ToolDefJson, CellSchemaJson))
-
-    /** A tool's rows, at the path its catalog entry names ([Endpoint.at]). */
-    val TOOL_ROWS = Endpoint(Method.GET, "/napi/portal/{tool}", reply = listOf(ToolRowJson))
-
-    /** A tool row's action. */
-    val ACTION_CALLBACK = Endpoint(
-        Method.POST, "/napi/action-callback",
-        body = listOf("action_id", "params", "confirmed"), reply = listOf(ActionJson),
     )
 
     /**

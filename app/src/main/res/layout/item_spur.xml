@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- A quiet trace (homes ADR 0001 §10): what the box does not have yet, in the
-     row look of item_widget_type, grey only — no red, no warning sign. Below the
+     start screen's row look (icon, label), grey only — no red, no warning sign. Below the
      title where it stands, then „Hier anfordern“ while Homes offers it. -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"

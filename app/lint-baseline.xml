@@ -158,49 +158,9 @@
 
 
 
-    <issue
-        id="UnusedAttribute"
-        message="Attribute `targetCellWidth` is only used in API level 31 and higher (current min is 23)"
-        errorLine1="    android:targetCellWidth=&quot;3&quot;"
-        errorLine2="    ~~~~~~~~~~~~~~~~~~~~~~~~~~~">
-        <location
-            file="src/main/res/xml/tool_widget_info.xml"
-            line="8"
-            column="5"/>
-    </issue>
 
-    <issue
-        id="UnusedAttribute"
-        message="Attribute `targetCellHeight` is only used in API level 31 and higher (current min is 23)"
-        errorLine1="    android:targetCellHeight=&quot;2&quot;"
-        errorLine2="    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
-        <location
-            file="src/main/res/xml/tool_widget_info.xml"
-            line="9"
-            column="5"/>
-    </issue>
 
-    <issue
-        id="UnusedAttribute"
-        message="Attribute `widgetFeatures` is only used in API level 28 and higher (current min is 23)"
-        errorLine1="    android:widgetFeatures=&quot;reconfigurable&quot;"
-        errorLine2="    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
-        <location
-            file="src/main/res/xml/tool_widget_info.xml"
-            line="12"
-            column="5"/>
-    </issue>
 
-    <issue
-        id="UnusedAttribute"
-        message="Attribute `previewLayout` is only used in API level 31 and higher (current min is 23)"
-        errorLine1="    android:previewLayout=&quot;@layout/widget_tool&quot;"
-        errorLine2="    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
-        <location
-            file="src/main/res/xml/tool_widget_info.xml"
-            line="16"
-            column="5"/>
-    </issue>
 
     <issue
         id="UnusedAttribute"
@@ -334,27 +294,7 @@
             column="9"/>
     </issue>
 
-    <issue
-        id="UseAppTint"
-        message="Must use `app:tint` instead of `android:tint`"
-        errorLine1="        android:tint=&quot;@color/homes_accent&quot;"
-        errorLine2="        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
-        <location
-            file="src/main/res/layout/item_widget_type.xml"
-            line="19"
-            column="9"/>
-    </issue>
 
-    <issue
-        id="UseAppTint"
-        message="Must use `app:tint` instead of `android:tint`"
-        errorLine1="        android:tint=&quot;@color/homes_accent&quot;"
-        errorLine2="        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
-        <location
-            file="src/main/res/layout/item_widget_type.xml"
-            line="39"
-            column="9"/>
-    </issue>
 
     <issue
         id="UseAppTint"
@@ -367,27 +307,7 @@
             column="9"/>
     </issue>
 
-    <issue
-        id="UseAppTint"
-        message="Must use `app:tint` instead of `android:tint`"
-        errorLine1="            android:tint=&quot;#FF7E9CFF&quot;"
-        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~~">
-        <location
-            file="src/main/res/layout/widget_tool.xml"
-            line="27"
-            column="13"/>
-    </issue>
 
-    <issue
-        id="UseAppTint"
-        message="Must use `app:tint` instead of `android:tint`"
-        errorLine1="            android:tint=&quot;#FF9AA0AE&quot;"
-        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~~">
-        <location
-            file="src/main/res/layout/widget_tool.xml"
-            line="49"
-            column="13"/>
-    </issue>
 
     <issue
         id="PluralsCandidate"
@@ -1115,16 +1035,6 @@
             column="23"/>
     </issue>
 
-    <issue
-        id="UseKtx"
-        message="Use the KTX extension function `String.toUri` instead?"
-        errorLine1="            .setData(Uri.parse(&quot;homes://tool/$appWidgetId&quot;))"
-        errorLine2="                     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
-        <location
-            file="src/main/java/cloud/dopp/homes/widget/ToolWidgetProvider.kt"
-            line="115"
-            column="22"/>
-    </issue>
 
     <issue
         id="UseKtx"
@@ -1181,93 +1091,13 @@
             column="9"/>
     </issue>
 
-    <issue
-        id="UseKtx"
-        message="Use the KTX extension function `SharedPreferences.edit` instead?"
-        errorLine1="        p(ctx).edit()"
-        errorLine2="        ~~~~~~~~~~~~~">
-        <location
-            file="src/main/java/cloud/dopp/homes/widget/WidgetStore.kt"
-            line="96"
-            column="9"/>
-    </issue>
 
-    <issue
-        id="UseKtx"
-        message="Use the KTX extension function `SharedPreferences.edit` instead?"
-        errorLine1="        p(ctx).edit().putString(&quot;toolname_$id&quot;, label).apply()"
-        errorLine2="        ~~~~~~~~~~~~~">
-        <location
-            file="src/main/java/cloud/dopp/homes/widget/WidgetStore.kt"
-            line="110"
-            column="9"/>
-    </issue>
 
-    <issue
-        id="UseKtx"
-        message="Use the KTX extension function `SharedPreferences.edit` instead?"
-        errorLine1="        p(ctx).edit()"
-        errorLine2="        ~~~~~~~~~~~~~">
-        <location
-            file="src/main/java/cloud/dopp/homes/widget/WidgetStore.kt"
-            line="114"
-            column="9"/>
-    </issue>
 
-    <issue
-        id="UseKtx"
-        message="Use the KTX extension function `SharedPreferences.edit` instead?"
-        errorLine1="        p(ctx).edit().putString(&quot;toolcells_$id&quot;, json).apply()"
-        errorLine2="        ~~~~~~~~~~~~~">
-        <location
-            file="src/main/java/cloud/dopp/homes/widget/WidgetStore.kt"
-            line="128"
-            column="9"/>
-    </issue>
 
-    <issue
-        id="UseKtx"
-        message="Use the KTX extension function `SharedPreferences.edit` instead?"
-        errorLine1="        p(ctx).edit().putString(KEY_TOOL_CATALOG, json).apply()"
-        errorLine2="        ~~~~~~~~~~~~~">
-        <location
-            file="src/main/java/cloud/dopp/homes/widget/WidgetStore.kt"
-            line="139"
-            column="9"/>
-    </issue>
 
-    <issue
-        id="UseKtx"
-        message="Use the KTX extension function `SharedPreferences.edit` instead?"
-        errorLine1="        p(ctx).edit()"
-        errorLine2="        ~~~~~~~~~~~~~">
-        <location
-            file="src/main/java/cloud/dopp/homes/widget/WidgetStore.kt"
-            line="155"
-            column="9"/>
-    </issue>
 
-    <issue
-        id="UseKtx"
-        message="Use the KTX extension function `SharedPreferences.edit` instead?"
-        errorLine1="            p(ctx).edit().remove(KEY_PENDING_TOOL).remove(KEY_PENDING_TOOL_AT).apply()"
-        errorLine2="            ~~~~~~~~~~~~~">
-        <location
-            file="src/main/java/cloud/dopp/homes/widget/WidgetStore.kt"
-            line="170"
-            column="13"/>
-    </issue>
 
-    <issue
-        id="UseKtx"
-        message="Use the KTX extension function `SharedPreferences.edit` instead?"
-        errorLine1="        p(ctx).edit().remove(KEY_PENDING_TOOL).remove(KEY_PENDING_TOOL_AT).apply()"
-        errorLine2="        ~~~~~~~~~~~~~">
-        <location
-            file="src/main/java/cloud/dopp/homes/widget/WidgetStore.kt"
-            line="183"
-            column="9"/>
-    </issue>
 
     <issue
         id="UseKtx"

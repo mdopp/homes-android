@@ -8,7 +8,7 @@ import cloud.dopp.homes.R
 /**
  * What a config screen must already show when it is **re-entered** (#96).
  *
- * Both pickers ([WidgetConfigActivity], [ToolWidgetConfigActivity]) knew the instance's binding on the reconfigure
+ * The picker ([WidgetConfigActivity]) knew the instance's binding on the reconfigure
  * path from the start — and still opened looking exactly like a first placement
  * on the device. Two reasons, both fixed here:
  *
@@ -26,7 +26,7 @@ import cloud.dopp.homes.R
  * and the scroll puts it at the **top**, [scrollTo].
  *
  * The index itself is the one piece of logic worth pinning on the JVM, so it lives
- * here rather than inline in the two pickers: [markedIndex] is the whole rule —
+ * here rather than inline in the picker: [markedIndex] is the whole rule —
  * a reconfigure marks the row carrying the current binding, a first placement
  * marks **nothing**, whatever the store happens to hold.
  */

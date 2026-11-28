@@ -13,7 +13,6 @@ import cloud.dopp.homes.data.ServerStore
 import cloud.dopp.homes.data.TokenStore
 import cloud.dopp.homes.ui.HomeActivity
 import cloud.dopp.homes.widget.DeviceWidgetProvider
-import cloud.dopp.homes.widget.ToolWidgetProvider
 import okhttp3.Protocol
 import okhttp3.Request
 import okhttp3.Response
@@ -66,7 +65,6 @@ class LiveServiceTest {
 
     /** Every widget the stream keeps current. */
     private val fed: List<Pair<Class<out android.appwidget.AppWidgetProvider>, Int>> = listOf(
-        ToolWidgetProvider::class.java to R.layout.widget_tool,
         DeviceWidgetProvider::class.java to R.layout.widget_device,
     )
 
@@ -157,7 +155,7 @@ class LiveServiceTest {
     @Test
     fun onceConnectedItPostsTheWatchSetAndReadsEveryFedWidgetAgain() {
         place(*fed.toTypedArray())
-        place(fed[0], fed[0], fed[1])
+        place(fed[0], fed[0])
         start()
         val app = shadowOf(ctx() as android.app.Application)
         app.clearBroadcastIntents()

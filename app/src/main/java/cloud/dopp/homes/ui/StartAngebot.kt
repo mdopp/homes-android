@@ -6,7 +6,6 @@ import android.view.ViewGroup
 import androidx.annotation.DrawableRes
 import cloud.dopp.homes.R
 import cloud.dopp.homes.data.Napi.KannKey
-import cloud.dopp.homes.data.ToolDefs
 import cloud.dopp.homes.kann.Kann
 import cloud.dopp.homes.kann.Liste
 import cloud.dopp.homes.kann.Modul
@@ -81,10 +80,6 @@ internal class StartAngebot(
          */
         fun archiv(kann: Kann?, base: String?): String? =
             if (kann?.hat(Liste.MEHR, KannKey.ARCHIV) == true) base?.let(Rueckholung::archivAdresse) else null
-
-        /** A widget key the picker can offer: the device, a tool the app offers. */
-        fun widget(key: String): Boolean = key == KannKey.GERAET ||
-            (key.startsWith(KannKey.TOOL) && key.removePrefix(KannKey.TOOL).let { it !in ToolDefs.NOT_OFFERED })
 
         /** A trace's icon by what its module would bring, the app's own where it has one. */
         @DrawableRes

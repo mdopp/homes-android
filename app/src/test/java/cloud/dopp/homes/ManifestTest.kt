@@ -175,7 +175,8 @@ class ManifestTest {
         )
         val hce = services.filter { it.contains(".ausloeser.") }
         assertEquals("one bound HCE service, „WLAN anbieten“'s", listOf(".ausloeser.WlanAnbietenDienst"), hce.map { Regex("""android:name="([^"]+)"""").find(it)!!.groupValues[1] })
-        (services - fgs - upload - konto.toSet() - hce.toSet()).forEach { assertTrue("$it is not a widget list", it.contains("RemoteViewsService\"")) }
+        // the tool widget's list service went with it (owner 2026-11-28): no service beyond these
+        assertEquals(emptyList<String>(), services - fgs - upload - konto.toSet() - hce.toSet())
         // dataSync is capped at 6 h a day (Android 15): never the live widgets', only the uploads' (the job says when it runs out)
         assertEquals("dataSync only for the uploads", 1, Regex("""foregroundServiceType="dataSync"""").findAll(manifest).count())
     }
@@ -502,7 +503,7 @@ class ManifestTest {
      * the active devices, the camera, the two energy widgets beside the one that
      * stays, the two Box widgets — with their list service, capture screen and
      * file provider. Their sources and widget infos are gone too. The widget
-     * for one device came back (2026-11-03).
+     * for one device came back (2026-11-03); the tool widget went (2026-11-28).
      */
     @Test
     fun theRemovedWidgetsAreNotInTheManifest() {
@@ -510,6 +511,8 @@ class ManifestTest {
             "DevicesWidgetProvider", "ActiveDevicesWidgetProvider", "CameraWidgetProvider",
             "EnergyStatsWidgetProvider", "EnergyTotalsWidgetProvider", "BoxOverviewWidgetProvider", "BoxServicesWidgetProvider",
             "ActiveDevicesRemoteViewsService", "CameraCaptureActivity",
+            // the tool widget, empty since Notizen and Dokumente went (owner 2026-11-28: „Ein leeres Widget kann weg.“)
+            "ToolWidgetProvider", "ToolRemoteViewsService", "ToolWidgetConfigActivity", "ToolActionActivity",
         )
         gone.forEach { name ->
             assertFalse("$name is still in the manifest", Regex("""android:name="\.(widget|ui)\.$name"""").containsMatchIn(manifest))
@@ -527,13 +530,14 @@ class ManifestTest {
         assertFalse("the camera", manifest.contains("android.hardware.camera"))
         val providers = Regex("""<receiver\s+android:name="\.widget\.(\w+WidgetProvider)"""").findAll(manifest).map { it.groupValues[1] }.toSet()
         assertEquals(
-            setOf("DeviceWidgetProvider", "ToolWidgetProvider"),
+            setOf("DeviceWidgetProvider"),
             providers,
         )
         assertFalse("its old picture is gone", File(RepoFiles.main, "res/layout/widget_energy.xml").exists())
         listOf(
             "energy_widget_info", "devices_widget_info", "active_devices_widget_info", "camera_widget_info",
             "energy_stats_widget_info", "energy_totals_widget_info", "box_overview_widget_info", "box_services_widget_info",
+            "tool_widget_info",
         ).forEach { assertFalse("res/xml/$it.xml is still there", File(RepoFiles.main, "res/xml/$it.xml").exists()) }
     }
 

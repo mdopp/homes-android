@@ -56,23 +56,4 @@
          gebunden, es wird nur umgehängt. %1$s = Raum bzw. Bezeichnung der Zeile. -->
     <string name="widget_config_current">%1$s · aktuell</string>
 
-    <!-- Generic schema-driven .tool widget (#70/#72): one provider for every tool. -->
-    <string name="tool_widget_label">Homes · Tool</string>
-    <string name="tool_widget_description">Liste aus Homes</string>
-    <!-- %1$s = Tool-Name, %2$d = Anzahl Einträge. -->
-    <string name="tool_title_count">%1$s · %2$d</string>
-    <string name="tool_empty">Keine Einträge</string>
-    <string name="tool_unbound">Tool wählen</string>
-    <string name="tool_config_loading">Tools werden geladen …</string>
-    <string name="tool_config_pick">Tool wählen:</string>
-    <string name="tool_config_empty">Keine listenfähigen Tools gefunden.</string>
-    <string name="tool_config_change">Tool ändern:</string>
-    <!-- Aktionsblatt der Zeile (#90/#107). %1$s = Titel der Zeile. -->
-    <string name="tool_action_confirm">„%1$s“ wirklich ausführen?</string>
-    <string name="tool_action_do">Ausführen</string>
-    <string name="tool_open">Öffnen</string>
-
-    <!-- 1x1-Tool-Kachel (#71): Erfassen bzw. Chat mit geöffneter Karte. -->
-    <!-- Noch nicht gebundene Kachel (#105): der Tipp führt in die Auswahl. -->
-
 </resources>

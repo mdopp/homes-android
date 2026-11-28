@@ -17,8 +17,7 @@ import cloud.dopp.homes.data.TokenStore
 import cloud.dopp.homes.ui.HomeActivity
 
 /**
- * What the two widget pickers share ([WidgetConfigActivity] for a device,
- * [ToolWidgetConfigActivity] for a tool): the instance they bind, the answer
+ * The widget picker's frame ([WidgetConfigActivity], the device): the instance it binds, the answer
  * to the host, the pair-first hint and the retry after pairing, the heading
  * below the status bar. A subclass fills the list ([load]) and, where the
  * person picks, binds, starts the live service and answers RESULT_OK.
@@ -35,7 +34,7 @@ abstract class WidgetPickerActivity : AppCompatActivity() {
     protected var entry = ConfigEntry.FIRST_PLACEMENT
         private set
 
-    /** What this instance shows now (an entity or a tool id), or null for a fresh widget. */
+    /** What this instance shows now (an entity id), or null for a fresh widget. */
     protected abstract fun bound(): String?
 
     /** Fill the list; the app is paired. */

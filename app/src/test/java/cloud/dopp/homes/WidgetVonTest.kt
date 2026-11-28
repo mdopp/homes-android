@@ -5,15 +5,12 @@ import androidx.test.core.app.ApplicationProvider
 import cloud.dopp.homes.data.ServerStore
 import cloud.dopp.homes.ui.HomeActivity
 import cloud.dopp.homes.widget.HomesPages
-import cloud.dopp.homes.widget.ToolActionActivity
 import cloud.dopp.homes.widget.WidgetKind
 import org.junit.After
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
-import org.robolectric.Robolectric
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
@@ -41,7 +38,7 @@ class WidgetVonTest {
     @Test
     fun theKinds() {
         assertEquals(
-            listOf("device", "tool"), // the energy widget went (owner 2026-11-28)
+            listOf("device"), // the energy and tool widgets went (owner 2026-11-28)
             WidgetKind.values().map { it.kind },
         )
         WidgetKind.values().forEach {
@@ -53,24 +50,24 @@ class WidgetVonTest {
     @Test
     fun aPageWithoutAQueryGetsOne() {
         assertEquals(
-            "https://homes.example/start?von=widget.tool",
-            HomesPages.url("https://homes.example/", HomesPages.START, WidgetKind.TOOL),
+            "https://homes.example/start?von=widget.device",
+            HomesPages.url("https://homes.example/", HomesPages.START, WidgetKind.DEVICE),
         )
     }
 
     @Test
     fun aPageWithAQueryGetsItAppended() {
         assertEquals(
-            "https://homes.example/raeume/light.flur?tab=1&von=widget.tool",
-            HomesPages.url("https://homes.example", "/raeume/light.flur?tab=1", WidgetKind.TOOL),
+            "https://homes.example/raeume/light.flur?tab=1&von=widget.device",
+            HomesPages.url("https://homes.example", "/raeume/light.flur?tab=1", WidgetKind.DEVICE),
         )
     }
 
     /** A page Homes named with a `von` of its own still carries exactly one, the widget's. */
     @Test
     fun exactlyOnceEvenWhenThePageNamedOne() {
-        val url = HomesPages.url("https://homes.example", "/raeume/x?von=widget.other&a=b", WidgetKind.TOOL)
-        assertEquals(listOf("von=widget.tool"), vons(url))
+        val url = HomesPages.url("https://homes.example", "/raeume/x?von=widget.other&a=b", WidgetKind.DEVICE)
+        assertEquals(listOf("von=widget.device"), vons(url))
         assertTrue(url, url.contains("a=b"))
     }
 
@@ -95,38 +92,8 @@ class WidgetVonTest {
 
     @Test
     fun unpairedATapStillOpensTheApp() {
-        val saved = shadowOf(HomesPages.tap(ctx, 9_500, HomesPages.START, WidgetKind.TOOL)).savedIntent
+        val saved = shadowOf(HomesPages.tap(ctx, 9_500, HomesPages.START, WidgetKind.DEVICE)).savedIntent
         assertEquals(HomeActivity::class.java.name, saved.component?.className)
-    }
-
-    /** A row of the tool widget opens its page through ToolActionActivity. */
-    @Test
-    fun aRowsTemplateCarriesItsWidgetsKind() {
-        val saved = shadowOf(ToolActionActivity.template(ctx, 9_600, WidgetKind.TOOL)).savedIntent
-        assertEquals("tool", saved.getStringExtra(ToolActionActivity.EXTRA_VON))
-    }
-
-    @Test
-    fun aRowOpensItsPageWithTheKind() {
-        ServerStore.setBaseUrl(ctx, "https://homes.example")
-        val i = Intent(ctx, ToolActionActivity::class.java)
-            .putExtra(ToolActionActivity.EXTRA_PAGE, "/raeume/light.flur")
-            .putExtra(ToolActionActivity.EXTRA_VON, "tool")
-        val activity = Robolectric.buildActivity(ToolActionActivity::class.java, i).create().get()
-        val started = shadowOf(activity).nextStartedActivity
-        assertEquals("https://homes.example/raeume/light.flur?von=widget.tool", started.data.toString())
-    }
-
-    /** An extra that is not one of the kinds is dropped, never passed through to Homes. */
-    @Test
-    fun anUnknownKindIsDropped() {
-        ServerStore.setBaseUrl(ctx, "https://homes.example")
-        val i = Intent(ctx, ToolActionActivity::class.java)
-            .putExtra(ToolActionActivity.EXTRA_PAGE, "/start")
-            .putExtra(ToolActionActivity.EXTRA_VON, "tool&x=1")
-        val activity = Robolectric.buildActivity(ToolActionActivity::class.java, i).create().get()
-        assertEquals("https://homes.example/start", shadowOf(activity).nextStartedActivity.data.toString())
-        assertNull(WidgetKind.of("tool&x=1"))
     }
 
     /** Each provider names its own kind on its page taps; none opens a page without one. */
@@ -135,9 +102,8 @@ class WidgetVonTest {
         val widget = File(RepoFiles.main, "java/cloud/dopp/homes/widget")
         val expected = mapOf(
             "DeviceWidgetProvider.kt" to WidgetKind.DEVICE,
-            "ToolWidgetProvider.kt" to WidgetKind.TOOL,
         )
-        val call = Regex("""(HomesPages\.tap|ToolActionActivity\.template)\(([^\n]*)\)""")
+        val call = Regex("""HomesPages\.tap\(([^\n]*)\)""")
         expected.forEach { (file, kind) ->
             val calls = call.findAll(File(widget, file).readText()).toList()
             assertTrue("$file opens no page", calls.isNotEmpty())

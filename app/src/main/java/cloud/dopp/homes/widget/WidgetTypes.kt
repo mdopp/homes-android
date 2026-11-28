@@ -8,10 +8,10 @@ import cloud.dopp.homes.data.Napi.KannKey
 /**
  * The typed table of pinnable widget types (#34): one entry per home-screen
  * widget provider with a fixed purpose, so the app's screen can offer every one
- * of them and pin the picked provider via `requestPinAppWidget`. The tool widget
- * is not here: it is offered once per tool in Homes' catalog. The app shows
- * them all in one list (owner, 2026-11-03): one device, the tools (the energy
- * widget went, owner 2026-11-28: the start screen's „Energie“ tile instead).
+ * of them and pin the picked provider via `requestPinAppWidget`. One is left,
+ * the device (the energy widget went, owner 2026-11-28: the start screen's
+ * „Energie“ tile instead; the tool widget went the same day: „Ein leeres
+ * Widget kann weg.“).
  *
  * Pure (label/icon are resource ids, provider is a class reference) → the table
  * itself is unit-testable on the JVM.

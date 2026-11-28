@@ -1,36 +1,29 @@
 package cloud.dopp.homes
 
 import android.appwidget.AppWidgetManager
-import android.content.ComponentName
 import android.content.Context
-import android.content.pm.PackageManager
+import android.content.Intent
 import androidx.test.core.app.ApplicationProvider
 import cloud.dopp.homes.data.ApiClient
 import cloud.dopp.homes.data.ApiClient.Merken
 import cloud.dopp.homes.data.TokenStore
-import cloud.dopp.homes.data.ToolDefs
 import cloud.dopp.homes.einrichtung.Bilder
-import cloud.dopp.homes.kann.Anbieter
 import cloud.dopp.homes.ui.ShareActivity
-import cloud.dopp.homes.ui.StartAngebot
-import cloud.dopp.homes.widget.ToolWidgetProvider
+import cloud.dopp.homes.widget.DeviceWidgetProvider
 import okhttp3.mockwebserver.MockWebServer
 import org.junit.After
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
-import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
 
 /**
  * The owner, 2026-11-27: „Widget für Notizen brauche ich nicht mehr! Widget
- * für Dokumente … Kann ganz weg.“ — neither is offered any more, and the tool widget leaves the
- * system's picker while no tool is offered. And „Wenn ich Rezepte mit der App
+ * für Dokumente … Kann ganz weg.“ — and on 2026-11-28 the tool widget with them. And „Wenn ich Rezepte mit der App
  * teile …“: a shared recipe says so and opens on Homes.
  */
 @RunWith(RobolectricTestRunner::class)
@@ -39,13 +32,6 @@ class AusgebautRezepteTest {
 
     private val ctx: Context = ApplicationProvider.getApplicationContext()
     private val server = MockWebServer()
-
-    /** Homes' catalog as it lists the tools today. */
-    private val katalog = """{"ok":true,"kind":"tool","defs":[
-          {"tool-id":"contacts","tool-label":"Kontakte","tool-api-path":"/napi/portal/contacts","tool-cell-schema":{"title":"name"}},
-          {"tool-id":"doc","tool-label":"Dokumente","tool-api-path":"/napi/portal/documents","tool-cell-schema":{"title":"title"}},
-          {"tool-id":"note","tool-label":"Notizen","tool-api-path":"/napi/portal/notes","tool-cell-schema":{"title":"title"}},
-          {"tool-id":"task","tool-label":"Erinnerungen","tool-api-path":"/napi/portal/tasks","tool-cell-schema":{"title":"title"}}]}"""
 
     @Before
     fun gekoppelt() {
@@ -65,31 +51,15 @@ class AusgebautRezepteTest {
 
     // --- the widgets that went ------------------------------------------------------------
 
+    /**
+     * The owner, 2026-11-28: „Ein leeres Widget kann weg.“ — the tool widget is gone
+     * altogether: the device widget is the one provider the app declares.
+     */
     @Test
-    fun noToolIsOfferedAnyMore() {
-        val defs = ToolDefs.parseCatalog(katalog)
-        assertEquals("all four still listable", listOf("contacts", "doc", "note", "task"), defs.filter { it.isListable }.map { it.id })
-        assertTrue("none offered", defs.none { it.isOffered })
-        assertTrue(ToolDefs.NOT_OFFERED.containsAll(setOf("doc", "note")))
-        assertFalse(StartAngebot.widget("tool:doc"))
-        assertFalse(StartAngebot.widget("tool:note"))
-        assertTrue("the device widget stays", StartAngebot.widget("geraet"))
-    }
-
-    private fun state() = ctx.packageManager.getComponentEnabledSetting(ComponentName(ctx, ToolWidgetProvider::class.java))
-
-    @Test
-    fun theToolWidgetLeavesThePickerWhileNoneIsOfferedOrPlaced() {
-        assertTrue(Anbieter.werkzeug(ctx))
-        assertEquals(PackageManager.COMPONENT_ENABLED_STATE_DISABLED, state())
-        assertFalse("nothing changes again", Anbieter.werkzeug(ctx))
-    }
-
-    @Test
-    fun aPlacedToolWidgetKeepsItsProvider() {
-        shadowOf(AppWidgetManager.getInstance(ctx)).createWidget(ToolWidgetProvider::class.java, R.layout.widget_tool)
-        assertFalse(Anbieter.werkzeug(ctx))
-        assertEquals(PackageManager.COMPONENT_ENABLED_STATE_DEFAULT, state())
+    fun theDeviceWidgetIsTheOnlyProvider() {
+        val update = Intent(AppWidgetManager.ACTION_APPWIDGET_UPDATE).setPackage(ctx.packageName)
+        val providers = ctx.packageManager.queryBroadcastReceivers(update, 0).map { it.activityInfo.name }
+        assertEquals(listOf(DeviceWidgetProvider::class.java.name), providers)
     }
 
     // --- recipes --------------------------------------------------------------------------

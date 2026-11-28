@@ -6,20 +6,17 @@ import android.appwidget.AppWidgetProvider
 import android.content.Context
 import android.content.Intent
 import android.os.Bundle
-import cloud.dopp.homes.realtime.Live
 import kotlin.concurrent.thread
 
 /**
- * What the three widget providers share: each draws an instance in [refresh]
+ * The device widget's provider frame: it draws an instance in [refresh]
  * on an update, a resize and its own [refreshAction] broadcast, reads off the
  * main thread in [async], and a failure there draws [WidgetFallback] with a
- * refresh tap. [refreshCode] keeps each kind's refresh taps apart.
+ * refresh tap. [refreshCode] keeps its refresh taps apart from other intents'.
  */
 abstract class FedWidgetProvider(
     private val refreshAction: String,
     private val refreshCode: Int,
-    /** A refresh broadcast is a widget tap, an allowed start of the live service. */
-    private val tapStartsLive: Boolean,
 ) : AppWidgetProvider() {
 
     protected abstract fun refresh(context: Context, appWidgetId: Int)
@@ -35,7 +32,6 @@ abstract class FedWidgetProvider(
     override fun onReceive(context: Context, intent: Intent) {
         super.onReceive(context, intent)
         if (intent.action != refreshAction) return
-        if (tapStartsLive) Live.ensure(context)
         val id = intent.getIntExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, AppWidgetManager.INVALID_APPWIDGET_ID)
         if (id != AppWidgetManager.INVALID_APPWIDGET_ID) refresh(context, id)
     }
