@@ -54,7 +54,7 @@ object EnergieKachel {
 
     /** „Haus 260 W · heute 5,3 kWh erzeugt“ — what the house draws now, what the sun made today (else what came from the grid). */
     private fun zeile(e: Energy): String? {
-        val haus = e.house?.watts?.let { "Haus " + watt(it) }
+        val haus = e.house?.let { "Haus " + watt(it) }
         val pv = e.totals.firstOrNull { ist(it, "pv", "supply", "solar", "produktion", "production", "erzeug", "generation") }?.today
         val bezug = e.totals.firstOrNull { ist(it, "import", "netzbezug", "netz_bezug", "bezug", "consumption") && !ist(it, "export", "einspeis") }?.today
         val heute = when {
@@ -65,11 +65,8 @@ object EnergieKachel {
         return listOfNotNull(haus, heute).joinToString(" · ").ifEmpty { null }
     }
 
-    /** Homes' totals carry no key of their own: told by the words of their key, entity and label. */
-    private fun ist(t: EnergyTotal, vararg worte: String): Boolean {
-        val text = listOfNotNull(t.key, t.entityId, t.label).joinToString(" ").lowercase()
-        return worte.any { text.contains(it) }
-    }
+    /** Homes' totals carry no key of their own: told by the words of their entity and label. */
+    private fun ist(t: EnergyTotal, vararg worte: String): Boolean = worte.any { t.words.contains(it) }
 
     private fun watt(w: Double): String =
         if (abs(w) >= KW) String.format(Locale.GERMANY, "%.1f kW", abs(w) / KW) else String.format(Locale.GERMANY, "%.0f W", abs(w))

@@ -2,7 +2,6 @@ package cloud.dopp.homes.teilen
 
 import android.content.Intent
 import android.nfc.NdefMessage
-import android.nfc.NdefRecord
 import android.os.Bundle
 import android.view.View
 import android.view.ViewGroup
@@ -171,7 +170,7 @@ class TeilenActivity : AppCompatActivity() {
                 when (a) {
                     is EinladenClient.Ausgang.Link -> {
                         stand(r, "")
-                        weiter(Inhalt(NdefMessage(arrayOf(NdefRecord.createUri(a.link))), a.link))
+                        weiter(Inhalt(AustauschActivity.ndef(a.link), a.link))
                     }
                     is EinladenClient.Ausgang.Abgelehnt -> stand(r, a.satz ?: getString(R.string.einladen_unlesbar, a.code))
                     EinladenClient.Ausgang.NichtGekoppelt -> stand(r, getString(R.string.share_not_paired))

@@ -213,15 +213,11 @@ object Napi {
         const val TOTALS = "totals"
         const val LABEL = "label"
         const val STATE = "state"
-        const val UNIT = "unit"
         const val SENSE = "sense"
         const val ENTITY_ID = "entity_id"
 
         /** A total's kWh since the house's midnight; absent when HA's history does not say. */
         const val TODAY = "today"
-
-        /** How full the battery is: a meter whose state is the percent; absent without one (mdopp/homes#228). */
-        const val CHARGE = "charge"
     }
 
     /** `GET /napi/portal/start/addable`: `{ok, rooms: [{room, cards: [device]}]}`. */
@@ -323,7 +319,6 @@ object Napi {
         const val KIND = "art"
         const val SAID = "kurz"
         const val ALREADY = "schon"
-        const val PARTIAL = "teilweise"
         const val NOTE = "notiz"
         const val ERROR = "error"
     }

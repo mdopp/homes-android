@@ -51,12 +51,6 @@ object Austausch {
     private const val BERUEHRUNG = "bei_beruehrung"
     private const val FELD = "feld_"
 
-    /** The fields „Was teilen?“ offers, in its order; the first name is always shown and not one of them. */
-    val FELDER = listOf(
-        Visitenkarte.Feld.NAME, Visitenkarte.Feld.MOBIL, Visitenkarte.Feld.TELEFON, Visitenkarte.Feld.MAIL,
-        Visitenkarte.Feld.ADRESSE, Visitenkarte.Feld.GEBURTSTAG, Visitenkarte.Feld.FIRMA,
-    )
-
     private fun p(ctx: Context) = ctx.applicationContext.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
 
     fun beiBeruehrung(ctx: Context): Boolean = p(ctx).getBoolean(BERUEHRUNG, true)

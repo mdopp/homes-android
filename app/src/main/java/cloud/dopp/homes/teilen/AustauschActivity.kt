@@ -144,7 +144,7 @@ class AustauschActivity : AppCompatActivity() {
         val g = findViewById<ViewGroup>(R.id.austausch_felder)
         g.removeAllViews()
         schalter.clear()
-        Austausch.FELDER.filter { it in f }.forEach { feld ->
+        Visitenkarte.Feld.entries.filter { it in f }.forEach { feld -> // in the card's order; the first name always shows
             val sw = SwitchCompat(this).apply {
                 text = titel(feld, f.getValue(feld))
                 isChecked = Austausch.feldAn(this@AustauschActivity, feld)
@@ -159,15 +159,9 @@ class AustauschActivity : AppCompatActivity() {
         gast?.let { wlan.text = getString(R.string.austausch_wlan, it.ssid) }
     }
 
-    private fun titel(f: Visitenkarte.Feld, w: String): String = when (f) {
-        Visitenkarte.Feld.NAME -> getString(R.string.austausch_nachname, w.substringAfterLast(' '))
-        Visitenkarte.Feld.MOBIL -> getString(R.string.karte_feld_mobil, w)
-        Visitenkarte.Feld.TELEFON -> getString(R.string.karte_feld_telefon, w)
-        Visitenkarte.Feld.MAIL -> getString(R.string.karte_feld_mail, w)
-        Visitenkarte.Feld.ADRESSE -> getString(R.string.karte_feld_adresse, w)
-        Visitenkarte.Feld.GEBURTSTAG -> getString(R.string.karte_feld_geburtstag, w)
-        Visitenkarte.Feld.FIRMA -> getString(R.string.karte_feld_firma, w)
-    }
+    /** A field's switch, as „Meine Visitenkarte“ names it; the name only by its last name, the first always shows. */
+    private fun titel(f: Visitenkarte.Feld, w: String): String =
+        if (f == Visitenkarte.Feld.NAME) getString(R.string.austausch_nachname, w.substringAfterLast(' ')) else getString(VisitenkarteActivity.TITEL.getValue(f), w)
 
     /** A new session, then its link at once: by NFC ([wie] [NFC]) or as a QR code. */
     private fun starten(wie: String?) {

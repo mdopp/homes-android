@@ -199,11 +199,6 @@ class SicherungWorker(ctx: Context, params: WorkerParameters) : Worker(ctx, para
             WorkManager.getInstance(ctx).enqueueUniqueWork(JETZT, ExistingWorkPolicy.KEEP, jetztAnfrage())
         }
 
-        /** No folder left: no daily run either. */
-        fun abbestellen(ctx: Context) {
-            WorkManager.getInstance(ctx).cancelUniqueWork(TAEGLICH)
-        }
-
         private fun daten(f: Fortschritt): Data = Data.Builder()
             .putString(QUELLE, f.quelle.wire)
             .putString(NAME, f.name)

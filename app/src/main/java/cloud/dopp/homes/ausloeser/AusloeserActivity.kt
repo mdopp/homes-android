@@ -375,9 +375,7 @@ class AusloeserActivity : AppCompatActivity() {
             name.isEmpty() -> getString(R.string.ausloeser_name_fehlt)
             kopplung == null -> Ausloeser.NICHT_GEKOPPELT
             tag != null -> null // a name only: no NFC needed
-            schreiber.bereit(this) == TagSchreiber.Bereit.KEIN_NFC -> getString(R.string.ausloeser_kein_nfc)
-            schreiber.bereit(this) == TagSchreiber.Bereit.AUS -> getString(R.string.ausloeser_nfc_aus)
-            else -> null
+            else -> schreiber.warum(this)
         }
         if (fehlt != null || kopplung == null) return stand(fehlt.orEmpty())
         val schon = offen?.takeIf { it.first == name }
@@ -390,39 +388,45 @@ class AusloeserActivity : AppCompatActivity() {
 
     private fun anlegen(kopplung: Pair<String, String>, name: String) {
         laeuft(R.string.ausloeser_legt_an, getString(R.string.ausloeser_legt_an_satz, name))
-        thread(name = "tag-anlegen") {
-            val a = client(kopplung).benennen(name, aktion = aktion())
-            runOnUiThread {
-                if (isFinishing) return@runOnUiThread
-                if (a is Ausgang.Angelegt) {
-                    offen = name to a
-                    warte(name to a)
-                    ladeTags()
-                } else {
-                    knopfRuht()
-                    stand(Ausloeser.fehler(a) ?: AusloeserClient.UNLESBAR)
-                }
-            }
+        rufe("tag-anlegen", { client(kopplung).benennen(name, aktion = aktion()) }) { a ->
+            if (a !is Ausgang.Angelegt) return@rufe false
+            offen = name to a
+            warte(name to a)
+            ladeTags()
+            true
         }
     }
 
     /** [tag] named [name] in HA; the tag itself is not written again (§2). */
     private fun sichern(kopplung: Pair<String, String>, tag: AusloeserClient.Tag, name: String) {
         laeuft(R.string.ausloeser_sichert, getString(R.string.ausloeser_sichert_satz, name))
-        thread(name = "tag-benennen") {
-            val a = client(kopplung).benennen(name, tag.tag, aktion())
+        rufe("tag-benennen", { client(kopplung).benennen(name, tag.tag, aktion()) }) { a ->
+            geaendert(a is Ausgang.Angelegt, getString(R.string.ausloeser_benannt, name))
+        }
+    }
+
+    /**
+     * [ruf] off the main thread, its answer to [gut] on it (unless the screen is going); [gut] false: the main
+     * button back and why not, in the line below it.
+     */
+    private fun rufe(name: String, ruf: () -> Ausgang, gut: (Ausgang) -> Boolean) {
+        thread(name = name) {
+            val a = ruf()
             runOnUiThread {
-                if (isFinishing) return@runOnUiThread
-                if (a is Ausgang.Angelegt) {
-                    zuklappen()
-                    stand(getString(R.string.ausloeser_benannt, name))
-                    ladeTags()
-                } else {
-                    knopfRuht()
-                    stand(Ausloeser.fehler(a) ?: AusloeserClient.UNLESBAR)
-                }
+                if (isFinishing || gut(a)) return@runOnUiThread
+                knopfRuht()
+                stand(Ausloeser.fehler(a) ?: AusloeserClient.UNLESBAR)
             }
         }
+    }
+
+    /** A change of a tag in HA came to [ja]: then the form closed, [satz] said and the list read again. */
+    private fun geaendert(ja: Boolean, satz: String): Boolean {
+        if (!ja) return false
+        zuklappen()
+        stand(satz)
+        ladeTags()
+        return true
     }
 
     private fun frageEntfernen(tag: AusloeserClient.Tag) {
@@ -441,20 +445,7 @@ class AusloeserActivity : AppCompatActivity() {
     private fun entfernen(tag: AusloeserClient.Tag, name: String) {
         val kopplung = gekoppelt() ?: return stand(Ausloeser.NICHT_GEKOPPELT)
         laeuft(R.string.ausloeser_entfernt_laeuft, getString(R.string.ausloeser_entfernt_satz, name))
-        thread(name = "tag-entfernen") {
-            val a = client(kopplung).entfernen(tag.tag)
-            runOnUiThread {
-                if (isFinishing) return@runOnUiThread
-                if (a == Ausgang.Entfernt) {
-                    zuklappen()
-                    stand(getString(R.string.ausloeser_entfernt, name))
-                    ladeTags()
-                } else {
-                    knopfRuht()
-                    stand(Ausloeser.fehler(a) ?: AusloeserClient.UNLESBAR)
-                }
-            }
-        }
+        rufe("tag-entfernen", { client(kopplung).entfernen(tag.tag) }) { a -> geaendert(a == Ausgang.Entfernt, getString(R.string.ausloeser_entfernt, name)) }
     }
 
     private fun warte(tag: Pair<String, Ausgang.Angelegt>) {

@@ -103,11 +103,9 @@ Fields the widgets read beyond a value to show:
   no other word for it and guesses nothing from `state` or `text`.
 - `today` on every energy total: what it added since the house's midnight,
   in kWh, by the Energie page's rule; absent when HA's history does not say,
-  and then the widget shows a dash, never the lifetime count.
-- `charge` on the energy picture: the battery's charge sensor as a meter, its
-  `state` the percent (the Energie page's Akku ring); absent without a battery
-  leg or a number. Without it the widget draws the Akku node without its ring
-  and the small widget shows the grid instead; its sensor joins the watch set.
+  and then the start screen's Energie tile leaves it out, never the lifetime
+  count. Homes also sends `charge` (the battery); since the energy widget
+  went (2026-11-28) the app reads only the `draw` leg and the totals.
 
 ## (c) The live stream
 

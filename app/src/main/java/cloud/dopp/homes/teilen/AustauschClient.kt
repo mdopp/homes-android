@@ -12,8 +12,6 @@ import cloud.dopp.homes.data.request
 import okhttp3.OkHttpClient
 import okhttp3.Request
 import org.json.JSONObject
-import java.io.IOException
-import java.io.InterruptedIOException
 
 /**
  * „Kontakt austauschen“ (owner approved 2026-11-28; homes `internal/napi/teilen.go`): a session on Homes whose
@@ -66,13 +64,8 @@ class AustauschClient(
 
     fun beenden(id: String): Antwort = rufe(Napi.TEILEN_ENDE.with(id).request(base, token)) { Antwort.Ok }
 
-    private fun rufe(r: Request, gut: (JSONObject) -> Antwort?): Antwort = try {
-        http.newCall(r).execute().use { antwortAus(it.code, it.body?.string(), gut) }
-    } catch (ignored: InterruptedIOException) {
-        Antwort.Zeit
-    } catch (ignored: IOException) {
-        Antwort.Offline
-    }
+    private fun rufe(r: Request, gut: (JSONObject) -> Antwort?): Antwort =
+        HomesHttp.rufe(http, r, Antwort.Zeit, Antwort.Offline) { code, body -> antwortAus(code, body, gut) }
 
     companion object {
         private val HTTP: OkHttpClient by lazy { HomesHttp.client(connect = 8, read = 15, write = 8) }

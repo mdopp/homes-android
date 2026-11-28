@@ -8,8 +8,6 @@ import cloud.dopp.homes.data.asBody
 import cloud.dopp.homes.data.json
 import cloud.dopp.homes.data.request
 import okhttp3.OkHttpClient
-import java.io.IOException
-import java.io.InterruptedIOException
 
 /**
  * „Kontaktdaten eintragen lassen“ (owner 2026-11-28): `POST
@@ -36,13 +34,9 @@ class EinladenClient(
         object Offline : Ausgang()
     }
 
-    fun einladen(): Ausgang = try {
-        http.newCall(Napi.KONTAKT_EINLADEN.request(base, token, body = Napi.KONTAKT_EINLADEN.json().asBody())).execute()
-            .use { ausgangAus(it.code, it.body?.string()) }
-    } catch (ignored: InterruptedIOException) {
-        Ausgang.Zeit
-    } catch (ignored: IOException) {
-        Ausgang.Offline
+    fun einladen(): Ausgang {
+        val r = Napi.KONTAKT_EINLADEN.request(base, token, body = Napi.KONTAKT_EINLADEN.json().asBody())
+        return HomesHttp.rufe(http, r, Ausgang.Zeit, Ausgang.Offline) { c, b -> ausgangAus(c, b) }
     }
 
     companion object {

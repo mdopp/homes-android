@@ -15,8 +15,6 @@ import cloud.dopp.homes.data.request
 import okhttp3.OkHttpClient
 import okhttp3.Request
 import org.json.JSONObject
-import java.io.IOException
-import java.io.InterruptedIOException
 
 /**
  * The phone as a trigger (homes ADR 0004 §1): `POST /napi/ausloeser` for a
@@ -181,14 +179,8 @@ class AusloeserClient(
     private fun post(endpoint: Napi.Endpoint, body: JSONObject, lies: (JSONObject) -> Ausgang?): Ausgang =
         rufe(endpoint.request(base, token, body = body.asBody()), lies)
 
-    @Suppress("SwallowedException") // the outcome is the answer: the caller says it in German
-    private fun rufe(req: Request, lies: (JSONObject) -> Ausgang?): Ausgang = try {
-        http.newCall(req).execute().use { resp -> ausgangAus(resp.code, resp.body?.string(), lies) }
-    } catch (e: InterruptedIOException) {
-        Ausgang.Zeit
-    } catch (e: IOException) {
-        Ausgang.Offline
-    }
+    private fun rufe(req: Request, lies: (JSONObject) -> Ausgang?): Ausgang =
+        HomesHttp.rufe(http, req, Ausgang.Zeit, Ausgang.Offline) { code, body -> ausgangAus(code, body, lies) }
 
     companion object {
         /** Homes asks HA, which answers in a moment; a touched tag should not wait long. */
