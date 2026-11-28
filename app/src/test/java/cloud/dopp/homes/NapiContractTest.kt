@@ -227,10 +227,10 @@ class NapiContractTest {
                 body = setOf("vorname"), sends = setOf("ok", "id", "link", "gueltig_bis", "error"),
             ),
             Route(
-                "PUT", "/napi/teilen/{id}", "internal/napi/teilen.go:140-182 at mdopp/homes#402 (56a8d35; eintragen any person's, no 403), the body :133-138 (karte, wlan internal/teilen/teilen.go:53-68)",
+                "PUT", "/napi/teilen/{id}", "internal/napi/teilen.go:140-182 at mdopp/homes#402 (f9190ef; eintragen any person's, no 403), the body :133-138 (karte, wlan internal/teilen/teilen.go:53-68)",
                 body = setOf("vorname", "karte", "wlan", "eintragen"), sends = setOf("ok", "error"),
             ),
-            // Kontakt austauschen rund (owner feedback 2026-11-28): mdopp/homes#402 at 56a8d35, not merged yet; eingang :211-231, its kandidat :217-221.
+            // Kontakt austauschen rund (owner feedback 2026-11-28): mdopp/homes#402 at f9190ef, not merged yet; eingang :211-231, its kandidat :217-221.
             Route(
                 "GET", "/napi/teilen/{id}", "internal/napi/teilen.go:184-199, the answer :194-198, eingang :235-265",
                 sends = setOf(
