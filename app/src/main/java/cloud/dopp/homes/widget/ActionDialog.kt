@@ -17,7 +17,7 @@ import cloud.dopp.homes.R
  * it means — the question; then the actions: the positive one filled in the
  * accent, a secondary one outlined, the one that opens the house outlined in
  * the warning colour; and the neutral footer („Abbrechen“, „Später“,
- * „Fertig“) last. Used by the device actions, the tool rows, the pairing,
+ * „Fertig“) last. Used by the device actions, the pairing,
  * the battery question and Share → Homes.
  *
  * The bare `AlertDialog` button row is gone: a sheet is a Homes card with the
@@ -122,8 +122,7 @@ object ActionDialog {
         val ctx = parent.context
         val v = LayoutInflater.from(ctx).inflate(R.layout.item_action_row, parent, false)
         val label = v.findViewById<TextView>(R.id.ar_label)
-        // A server-supplied title wins; the resource is the fallback (#169).
-        item.label?.takeIf { it.isNotBlank() }?.let { label.text = it } ?: label.setText(item.labelRes)
+        label.setText(item.labelRes)
         when (item.tone) {
             ActionTone.PRIMARY -> {
                 v.setBackgroundResource(R.drawable.btn_homes)
@@ -149,7 +148,7 @@ object ActionDialog {
             .apply { setText(textRes) }
 
     /**
-     * Keep the stack from pushing Abbrechen off the screen: a tool row may offer
+     * Keep the stack from pushing Abbrechen off the screen: a sheet may offer
      * many actions, and a footer that has scrolled away is a footer that has moved.
      */
     private fun capStack(activity: Activity, scroll: View) {

@@ -25,17 +25,6 @@ data class ActionItem(
     val labelRes: Int,
     val tone: ActionTone = ActionTone.NORMAL,
     val service: String? = null,
-    /**
-     * A label **Homes** supplied (`tool-actions-titled`, #169).
-     * When present it wins over [labelRes]; the titles arrive ready to read and
-     * are not shortened or translated here — the same rule as `status_text`: the
-     * server says, the client shows.
-     *
-     * [labelRes] stays required so every item has a fallback: a tool that declares
-     * no title (or an older server that sends no titles at all) still reads
-     * "Ausführen" rather than an empty row.
-     */
-    val label: String? = null,
 )
 
 /** A rendered line of the dialog, in the order it is drawn. */
@@ -109,10 +98,7 @@ data class ActionSheet(
 }
 
 /**
- * Every action dialog the app shows, assembled in one place (#113).
- *
- * The tool row's sheet (#90) slots in here rather than growing a fourth layout
- * next to the others — that is the point of this object.
+ * The device widget's action dialogs, assembled in one place (#113).
  */
 object ActionSheets {
 
@@ -133,37 +119,6 @@ object ActionSheets {
             noteRes = if (dangerous) R.string.widget_open_door_note else null,
         )
     }
-
-    /**
-     * The tool widget's confirm (#70/#90). The widget knows no verb for a catalog
-     * action id, so the wording names the row and the single action is neutral —
-     * inventing a direction would claim something the def never stated.
-     */
-    fun toolConfirm(): ActionSheet =
-        ActionSheet(listOf(ActionItem(R.string.tool_action_do, ActionTone.PRIMARY)))
-
-    /**
-     * The tool row's sheet (#90, #169): one entry per action the row can fill, in
-     * the order the tool declared them, each under its own title, then the
-     * "Abbrechen" footer [ActionSheet] appends. A title of null falls back to
-     * "Ausführen".
-     *
-     * The row itself carries one tap target (three attempts at a second one inside
-     * a collection row lost the press on the device), so its choices live here —
-     * the pattern the lock chooser (#92) proves.
-     *
-     * Nothing here is dangerous: a catalog action is whatever the tool declared,
-     * and the server decides which need confirming (the `confirm_required` 403,
-     * answered by [toolConfirm]) — the widget does not promote one on its own.
-     *
-     * With [open] the row's page on Homes is one more entry, after the actions, so
-     * an action keeps its place (#178).
-     */
-    fun toolActions(titles: List<String?>, open: Boolean = false): ActionSheet =
-        ActionSheet(
-            titles.map { ActionItem(labelRes = R.string.tool_action_do, tone = ActionTone.PRIMARY, label = it) } +
-                listOfNotNull(if (open) ActionItem(R.string.tool_open) else null),
-        )
 
     /**
      * A lock's chooser (#92). What is offered still comes from

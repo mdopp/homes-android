@@ -15,7 +15,8 @@ person's favorite devices (the owner's calls, 2026-11-02 and 2026-11-03: the
 widgets are one device per widget; the energy widget went on 2026-11-28
 („nur als Link zur Anzeige“: the start screen's „Energie“ tile opens Homes'
 Energie page, `ui/EnergieKachel.kt`), the tools Dokumente and Notizen on
-2026-11-27 („Kann ganz weg“, `ToolDefs.NOT_OFFERED`); nothing old is kept for
+2026-11-27 („Kann ganz weg“) and with them the tool widget on 2026-11-28
+(„Ein leeres Widget kann weg.“); nothing old is kept for
 a phone that had them (owner 2026-11-28: „Alles alte kann weg. Keine
 Rückwärtskompatibilität notwendig.“); no Box widgets; every confirmation is the one dialog,
 `widget/ActionDialog.kt`). It is a widget client (laib ADR 0022):
@@ -309,7 +310,7 @@ why in a `@Suppress` beside it.
 app/src/main/java/cloud/dopp/homes/
   data/        every call to Homes: Napi.kt (the calls as data), NapiRequest.kt,
                pairing, token and server store, ScreenGate
-  widget/      the device and tool widgets, the one ActionDialog,
+  widget/      the device widget, the one ActionDialog,
                publishing the shortcuts, and the widget picker
   ui/          the app's screens: start (favourites, LevelSheet), share,
                Daten sichern, Zurückholen, Standortverlauf, Homes-Konto

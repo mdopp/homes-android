@@ -27,7 +27,7 @@ import cloud.dopp.homes.verbindung.Verbindung
  * failed read draws the card read last ([WidgetCache]), and while Homes
  * cannot be reached greyed, with since when ([Verbindung.stand]).
  */
-class DeviceWidgetProvider : FedWidgetProvider(ACTION_REFRESH, 900_000, tapStartsLive = false) {
+class DeviceWidgetProvider : FedWidgetProvider(ACTION_REFRESH, 900_000) {
 
     override fun onDeleted(context: Context, ids: IntArray) {
         ids.forEach {

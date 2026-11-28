@@ -79,17 +79,15 @@ each row naming the Homes file and lines it came from.
 | Teilen → Kontakt austauschen | `POST /napi/teilen` `{vorname}`, `PUT\|GET\|DELETE /napi/teilen/{id}`: a live share session, its link for the other phone: see (n) |
 | Teilen → Kontaktdaten eintragen lassen | `POST /napi/kontakte/einladen` `{}`: a one-time link a person fills in their contact on, fetched on the tap, handed on by NFC or QR: see (m) |
 | Share → Homes | `POST /napi/merken` `{text}`: what the share sheet sent (title and link); Homes keeps the page as a note and answers `{kurz, notiz, schon, …}` or `{error}` with a German sentence (homes#120); the share sheet's Direct Share target carries the assistant's name (#188) |
-| tools | `GET /napi/defs/tool`, `POST /napi/action-callback`; the app offers no tool widget any more: `contacts` and `task` went on 2026-11-02 and 2026-11-03, `doc` (`/napi/portal/documents`) and `note` (`/napi/portal/notes`) on 2026-11-27 („Widget für Notizen brauche ich nicht mehr“, Dokumente „kann ganz weg“), all four `ToolDefs.NOT_OFFERED`. A widget placed before keeps its rows (`/napi/portal/{tool}`) while Homes serves them; nothing says it went (owner 2026-11-28: „Alles alte kann weg“). The tool widget leaves the system's widget picker while no tool is offered and none is placed |
+| tools | none since 2026-11-28 (owner: „Ein leeres Widget kann weg.“): the tool widget went with its provider, so the app calls neither `GET /napi/defs/tool` nor `POST /napi/action-callback` nor a tool's rows (`/napi/portal/{tool}`). Its last tools had gone before (`contacts` 2026-11-02, `task` 2026-11-03, `doc` and `note` 2026-11-27); a widget still placed shows Android's „Widget nicht verfügbar“ and is removed by hand |
 | Rezepte | „Öffnen“'s `rezepte` entry of `/napi/einrichtung` (its icon the app's own, its `stand` the count line Homes sends) opens `<homes>/rezepte` in a Custom Tab. Share → Homes: `POST /napi/merken`'s `{"art":"rezept","titel","notiz"}` says „‚<titel>‘ als Rezept gemerkt“ with „Ansehen“, opening `notiz`; any `notiz` is opened only as an https address on the paired Homes |
 | live stream | `POST /napi/portal/watch`, `GET /napi/portal/events` |
 | Auslöser (NFC tags, the charger) | `POST /napi/ausloeser`, `POST /napi/ausloeser/tag`, `DELETE /napi/ausloeser/tag/{tag}`, `GET /napi/ausloeser/tags`: see (k) |
 
 Fields the widgets read beyond a value to show:
 
-- `page` on every card (`/napi/portal/state`, `/napi/portal/favorites`) and
-  on every tool row with an id: the item's own page on Homes, a path
-  (`/raeume/<entity_id>`, `/kalender/erinnerung/<uid>`, `/dokumente/<id>`,
-  `/notizen/<file>`). See (d).
+- `page` on every card (`/napi/portal/state`, `/napi/portal/favorites`):
+  the item's own page on Homes, a path (`/raeume/<entity_id>`). See (d).
 - `text` on a card where Homes has its own words for the thing, as its web
   page says them (owner, 2026-11-14: „Bitte in der App und auf der Webseite
   gleich“): today an IPP printer's state sensor, „druckt · Schwarz 42 %“,
@@ -111,8 +109,8 @@ Fields the widgets read beyond a value to show:
 
 One foreground service (`realtime/LiveService.kt`, type `specialUse`, a quiet
 "Live-Widgets" notification) runs while the app is paired and a widget the
-stream keeps current is placed (one device, tools; the Box widgets are
-gone, owner 2026-11-03, the energy widget 2026-11-28). There is no switch (owner, 2026-11-08: „es ist jetzt
+stream keeps current is placed (one device; the Box widgets are
+gone, owner 2026-11-03, the energy and tool widgets 2026-11-28). There is no switch (owner, 2026-11-08: „es ist jetzt
 der einzige Weg“); an older install's stored switch value is ignored. The
 start screen keeps one row only while the battery exemption is missing:
 „Widgets aktuell halten · Tippen und „Zulassen“ wählen“. It listens for the screen itself. While the screen is on it
@@ -152,8 +150,7 @@ through their chat channel, not the app (laib ADR 0022 §3).
 ## (d) Pages
 
 A widget's body tap opens one of Homes' pages in the browser at the paired
-address: `/start` for a tool widget's
-header, a device's own page for a device widget whose device a tap cannot
+address: a device's own page for a device widget whose device a tap cannot
 switch (a lamp, a switch, a cover, a lock act on the tap instead). The app has
 no web shell of its own; its start
 screen opens Homes' pages in a Custom Tab: „Alle Geräte“ `/raeume`, a
@@ -161,18 +158,14 @@ favorite's own page on a long press (or on a tap, for a device a tap cannot
 switch).
 
 An item opens its own page, base + `page`: a favorite on the start screen, a
-tool row. Only a path on Homes is taken (it starts with a single `/`, has no
-`..`, no backslash, no whitespace); an absolute URL or anything else is never
-opened. Without a page a favorite opens `/start`, and a tool row keeps its
-tap: a row with actions opens its sheet — with "Öffnen" as one more entry,
-after the actions, when it has a page — and a row with neither does nothing.
-A collection row has one tap target, so tool rows go through one translucent
-screen (`ToolActionActivity`) that opens the page or the sheet.
+device widget. Only a path on Homes is taken (it starts with a single `/`, has
+no `..`, no backslash, no whitespace); an absolute URL or anything else is
+never opened. Without a page a favorite opens `/start`.
 
 Every page a widget opens carries `von=widget.<kind>` exactly once (`?von=…`,
 or `&von=…` after a query the page already has; a `von` of the page's own is
 replaced), so Homes counts server-side which widget a tap came from (#180).
-The kinds (`WidgetKind` in `widget/HomesPages.kt`): `device`, `tool` (`energy` went with its widget, 2026-11-28). The app counts nothing and makes no call for it; a
+The kinds (`WidgetKind` in `widget/HomesPages.kt`): `device` (`energy` and `tool` went with their widgets, 2026-11-28). The app counts nothing and makes no call for it; a
 launcher shortcut and the app's own links carry no `von`.
 
 ## (d2) The start screen's devices

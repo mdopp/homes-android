@@ -12,8 +12,8 @@ import androidx.test.core.app.ApplicationProvider
 import cloud.dopp.homes.data.ServerStore
 import cloud.dopp.homes.data.TokenStore
 import cloud.dopp.homes.ui.HomeActivity
+import cloud.dopp.homes.widget.DeviceWidgetProvider
 import cloud.dopp.homes.widget.WidgetActionReceiver
-import cloud.dopp.homes.widget.ToolWidgetProvider
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Before
@@ -49,7 +49,7 @@ class LiveHooksTest {
         ServerStore.setBaseUrl(ctx(), "https://homes.example")
         TokenStore.backend = ctx().getSharedPreferences("test_tokens", Context.MODE_PRIVATE)
         TokenStore.save(ctx(), "homes_device_T1")
-        shadowOf(AppWidgetManager.getInstance(ctx())).createWidget(ToolWidgetProvider::class.java, R.layout.widget_tool)
+        shadowOf(AppWidgetManager.getInstance(ctx())).createWidget(DeviceWidgetProvider::class.java, R.layout.widget_device)
         drain()
     }
 
@@ -68,19 +68,11 @@ class LiveHooksTest {
     /** Every tap a widget can send reaches a receiver that starts the live service. */
     @Test
     fun everyWidgetTapStartsIt() {
-        val taps = listOf(
-            ToolWidgetProvider::class.java to ToolWidgetProvider.ACTION_REFRESH,
-            // the device widget's tile: its tap goes to the device receiver
-            WidgetActionReceiver::class.java to WidgetActionReceiver.ACTION_TAP,
-        )
-        val layouts = mapOf(
-            ToolWidgetProvider::class.java to R.layout.widget_tool,
-        )
-        val shadow = shadowOf(AppWidgetManager.getInstance(ctx()))
-        val ids = layouts.mapValues { (cls, layout) -> shadow.createWidget(cls, layout) }
+        // the device widget's tile: its tap goes to the device receiver
+        val taps = listOf(WidgetActionReceiver::class.java to WidgetActionReceiver.ACTION_TAP)
         val missed = taps.filter { (cls, action) ->
             drain()
-            val tap = Intent(ctx(), cls).setAction(action).putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, ids[cls] ?: 0)
+            val tap = Intent(ctx(), cls).setAction(action).putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, 0)
             (cls.getDeclaredConstructor().newInstance() as android.content.BroadcastReceiver).onReceive(ctx(), tap)
             shadowOf(Looper.getMainLooper()).idle()
             !started()
@@ -98,7 +90,7 @@ class LiveHooksTest {
     /** The configure screens with a UI start it when they bind a widget. */
     @Test
     fun theConfigureScreensStartIt() {
-        listOf("WidgetConfigActivity.kt", "ToolWidgetConfigActivity.kt").forEach { f ->
+        listOf("WidgetConfigActivity.kt").forEach { f ->
             val src = File(RepoFiles.main, "java/cloud/dopp/homes/widget/$f").readText()
             val done = src.substringBefore("setResult(RESULT_OK, resultIntent())").substringAfterLast("fun ")
             assertTrue("$f does not start the live service where it binds", done.contains("Live.ensure("))

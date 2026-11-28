@@ -34,8 +34,6 @@
 
     <!-- Paired. -->
     <string name="home_connected">Gekoppelt mit %1$s</string>
-    <string name="home_widgets_title">Widget hinzufügen</string>
-    <string name="home_widgets_hint">Tippen legt es auf den Startbildschirm.</string>
     <string name="home_add_widget_manual">Widget über den Startbildschirm hinzufügen (lang drücken → Widgets).</string>
     <string name="home_logout">Kopplung aufheben</string>
     <string name="home_logged_out">Kopplung aufgehoben.</string>

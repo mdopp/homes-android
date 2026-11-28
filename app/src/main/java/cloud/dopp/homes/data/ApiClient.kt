@@ -1,7 +1,6 @@
 package cloud.dopp.homes.data
 
 import android.content.Context
-import cloud.dopp.homes.data.Napi.ActionJson
 import cloud.dopp.homes.data.Napi.AddableJson
 import cloud.dopp.homes.data.Napi.CardJson
 import cloud.dopp.homes.data.Napi.EnergyJson
@@ -37,20 +36,6 @@ class ApiClient(private val ctx: Context) {
 
     /** Homes refused a sensitive action (garage/door open) without confirm. */
     class SensitiveException : Exception("sensitive action needs confirmation")
-
-    /**
-     * How `POST /napi/action-callback` answered a tool-row action (#90). The three
-     * refusals Homes distinguishes need three different reactions, so they
-     * are separate values rather than one boolean:
-     *
-     * - [CONFIRM_REQUIRED] — destructive action, unconfirmed (403): ask, then
-     *   re-send with `confirmed=true`.
-     * - [FORBIDDEN] — admin-only action (403). On `/napi/` this is **always** the
-     *   answer, because `Remote-Groups` is not trustworthy there — so there is
-     *   nothing to retry and no dialog to show.
-     * - [UNKNOWN_ACTION] — the id isn't registered (404): leave the row alone.
-     */
-    enum class ActionOutcome { OK, CONFIRM_REQUIRED, FORBIDDEN, UNKNOWN_ACTION, FAILED }
 
     /**
      * What Share → Homes came to (homes#120): [Kept] — Homes has the note, [said]
@@ -187,52 +172,6 @@ class ApiClient(private val ctx: Context) {
      * start; parse it with [parseFavorites]. Null on any failure — never throws.
      */
     fun favoritesBody(): String? = getBody(Napi.FAVORITES, Napi.FAVORITES.path)
-
-    /**
-     * The tool catalog via `GET /napi/defs/tool` (#72): every tool Homes offers,
-     * with its label, rows path, actions and cell schema. This is what lets a
-     * new tool appear as an addable widget without an app rebuild.
-     *
-     * Returns the raw body so the caller can also persist it as the offline
-     * fallback for the picker; parse it with [ToolDefs.parseCatalog]. Null on any
-     * error (not paired, offline) — never throws.
-     */
-    fun toolCatalogBody(): String? = getBody(Napi.TOOL_DEFS, Napi.TOOL_DEFS.path)
-
-    /**
-     * The rows behind one tool, from the path its catalog entry names (a
-     * [Napi.TOOL_ROWS] path). The generic widget renders these through the
-     * tool's `tool-cell-schema` — no per-tool code here. A tool without such a
-     * path yields nothing.
-     */
-    fun fetchToolRows(def: ToolDef): List<JSONObject> {
-        val rows = def.apiPath?.let { Napi.TOOL_ROWS.at(it) } ?: return emptyList()
-        return ToolDefs.rows(getBody(rows, rows.path))
-    }
-
-    /**
-     * Run one declared tool action via `POST /napi/action-callback` (#90) with the
-     * body [ToolDefs.actionBody] builds — the params already resolved from the
-     * rendered row through the catalog's `tool-action-params`, so nothing here
-     * knows what a task is.
-     *
-     * Never throws: a transport failure is [ActionOutcome.FAILED], because a
-     * widget button that crashes the provider is worse than one that does nothing.
-     */
-    fun postActionCallback(
-        actionId: String,
-        params: JSONObject?,
-        confirmed: Boolean = false,
-    ): ActionOutcome {
-        return try {
-            val body = ToolDefs.actionBody(actionId, params, confirmed).asBody()
-            http.newCall(authed(Napi.ACTION_CALLBACK, body = body)).execute().use { resp ->
-                actionOutcome(resp.code, resp.body?.string())
-            }
-        } catch (e: Exception) {
-            ActionOutcome.FAILED
-        }
-    }
 
     /** GET [endpoint] at [target], returning the body, or null on any failure. */
     private fun getBody(endpoint: Napi.Endpoint, target: String): String? {
@@ -380,13 +319,7 @@ class ApiClient(private val ctx: Context) {
         /** The `POST /napi/portal/watch` body, `{"entity_ids":[…]}` (#48). */
         fun watchBody(entityIds: List<String>): JSONObject = Napi.WATCH.json(JSONArray(entityIds))
 
-        /**
-         * Classify an `/napi/action-callback` reply (#90). Both refusals Homes can
-         * give are **403**, so the status alone is ambiguous — the `reason` in the
-         * body is what separates "ask and retry" from "you may never do this". An
-         * unreadable body degrades to [ActionOutcome.FAILED] rather than to a
-         * confirm dialog for an action we can't name. Pure → JVM-testable.
-         */
+        /** What Homes' answer to Share → Homes ([Napi.MERKEN]) came to, in words for the person. */
         fun merkenOutcome(code: Int, body: String?): Merken {
             val o = HomesHttp.json(body)
             if (code in 200..299 && o != null) {
@@ -438,24 +371,5 @@ class ApiClient(private val ctx: Context) {
                 else -> Upload.Refused("Homes konnte das Foto nicht ablegen ($code). Später noch einmal teilen.")
             }
         }
-
-        fun actionOutcome(code: Int, body: String?): ActionOutcome {
-            if (code in 200..299) return ActionOutcome.OK
-            val reason = try {
-                if (body.isNullOrBlank()) "" else JSONObject(body).optString(ActionJson.REASON)
-            } catch (e: Exception) {
-                ""
-            }
-            return when {
-                code == 403 && reason == CONFIRM_REQUIRED -> ActionOutcome.CONFIRM_REQUIRED
-                code == 403 -> ActionOutcome.FORBIDDEN
-                code == 404 || reason == UNKNOWN_ACTION -> ActionOutcome.UNKNOWN_ACTION
-                else -> ActionOutcome.FAILED
-            }
-        }
-
-        /** The refusal reasons of `/napi/action-callback` the app tells apart. */
-        private const val CONFIRM_REQUIRED = "confirm_required"
-        private const val UNKNOWN_ACTION = "unknown_action"
     }
 }

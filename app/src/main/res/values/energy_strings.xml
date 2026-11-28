@@ -1,5 +1,4 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="widget_refresh">Aktualisieren</string>
     <string name="widget_load_error">konnte nicht laden</string>
 </resources>

@@ -14,7 +14,7 @@ import cloud.dopp.homes.realtime.Live
 import cloud.dopp.homes.realtime.LiveService
 import cloud.dopp.homes.verbindung.Verbindung
 import cloud.dopp.homes.verbindung.Zustand
-import cloud.dopp.homes.widget.ToolWidgetProvider
+import cloud.dopp.homes.widget.DeviceWidgetProvider
 import okhttp3.Protocol
 import okhttp3.Request
 import okhttp3.Response
@@ -65,10 +65,10 @@ class LiveVerbindungTest {
         screen(true)
         Live.open = { req, l -> listeners += l; FakeSource(req).also { opened += it } }
         Live.postWatch = { }
-        // a tool widget not yet bound: the stream is wanted, and no widget's read reaches the network —
+        // a device widget not yet bound: the stream is wanted, and no widget's read reaches the network —
         // Robolectric hands a widget update to every provider, so the box offers no energy widget here
         KannStore.neu(ctx, """{"version":1,"module":[],"app":{"widgets":["geraet"],"mehr":[]}}""", null)
-        shadowOf(android.appwidget.AppWidgetManager.getInstance(ctx)).createWidget(ToolWidgetProvider::class.java, R.layout.widget_tool)
+        shadowOf(android.appwidget.AppWidgetManager.getInstance(ctx)).createWidget(DeviceWidgetProvider::class.java, R.layout.widget_device)
     }
 
     @After

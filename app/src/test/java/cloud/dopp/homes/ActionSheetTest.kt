@@ -54,15 +54,9 @@ class ActionSheetTest {
     /** Every sheet the app can show today, including both lock variants. */
     private fun allSheets(): List<Pair<String, ActionSheet>> = buildList {
         for (verb in ConfirmVerb.values()) add("confirm/$verb" to ActionSheets.confirm(verb))
-        add("tool" to ActionSheets.toolConfirm())
         add("lock/no-latch" to ActionSheets.lock(null))
         add("lock/no-latch-0" to ActionSheets.lock(0))
         add("lock/latch" to ActionSheets.lock(1))
-        // The tool row's sheet (#90) is the fourth dialog and must obey the same
-        // rules as the other three — that is what keeps it from becoming a fourth
-        // *form*.
-        add("tool-row/one" to ActionSheets.toolActions(listOf(null)))
-        add("tool-row/several" to ActionSheets.toolActions(listOf("1 Stunde", "4 Stunden", null)))
     }
 
     // --- the shape ------------------------------------------------------------
@@ -174,7 +168,6 @@ class ActionSheetTest {
     @Test fun theWordsComeFromTheConfirmTable() {
         assertEquals("Tür öffnen", ctx.getString(ActionSheets.confirm(ConfirmVerb.UNLATCH).items.single().labelRes))
         assertEquals("Abschließen", ctx.getString(ActionSheets.lock(null).items[1].labelRes))
-        assertEquals("Ausführen", ctx.getString(ActionSheets.toolConfirm().items.single().labelRes))
         // Abbrechen is one string for every sheet — one place, one word.
         assertEquals("Abbrechen", ctx.getString(R.string.widget_confirm_no))
     }
@@ -190,10 +183,7 @@ class ActionSheetTest {
         val manifest = File(locate("src/main"), "AndroidManifest.xml").readText()
         val activities = Regex("<activity[^>]*?/>", RegexOption.DOT_MATCHES_ALL)
             .findAll(manifest).map { it.value }.toList()
-        for (name in listOf(
-            ".widget.WidgetActionActivity",
-            ".widget.ToolActionActivity",
-        )) {
+        for (name in listOf(".widget.WidgetActionActivity")) {
             val decl = activities.single { it.contains("android:name=\"$name\"") }
             assertTrue("$name needs its own task (#114)", decl.contains("android:taskAffinity=\"\""))
             assertTrue("$name must stay out of Recents", decl.contains("android:excludeFromRecents=\"true\""))

@@ -10,8 +10,8 @@ import cloud.dopp.homes.ui.HomeActivity
 /**
  * Where a widget's body tap goes: one of Homes' own pages, in the person's
  * browser — where their Authelia session is (laib ADR 0022: the app has no web
- * shell of its own; Homes' pages run in any browser). A tool row opens the
- * item's own page when Homes names one ([item]).
+ * shell of its own; Homes' pages run in any browser). A device opens its own
+ * page when Homes names one ([item]).
  *
  * The pages are Homes' (`cmd/homes/main.go`); `NapiContractTest` holds the app
  * to them. Unpaired, a tap opens the app instead, which asks for Homes' address.
@@ -89,13 +89,7 @@ object HomesPages {
  */
 enum class WidgetKind(val kind: String) {
     DEVICE("device"),
-    TOOL("tool"),
     ;
 
     val von: String get() = "widget.$kind"
-
-    companion object {
-        /** The kind an intent extra names, or null for anything else: nothing foreign reaches Homes' URL. */
-        fun of(raw: String?): WidgetKind? = values().firstOrNull { it.kind == raw }
-    }
 }

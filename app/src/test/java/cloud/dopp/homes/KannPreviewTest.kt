@@ -112,13 +112,12 @@ class KannPreviewTest {
             "wird eingerichtet", "Hier anfordern",
         ).forEach { assertTrue("$it missing in $spuren", it in spuren) }
         assertFalse("the admins' trace is on Homes' Box page", "Werkstatt" in spuren)
-        val widgets = texts(a.findViewById(R.id.widgets_group))
+        val widgets = texts(a.findViewById(R.id.geraet_widget_group))
         assertFalse("the energy widget went (owner 2026-11-28): no entry: $widgets", widgets.any { it.startsWith("Energie") })
-        // the Dokumente and Notizen widgets went (owner 2026-11-27): no entry, not even a muted one
-        assertFalse("dokumente's tool is no entry any more: $widgets", "Dokumente" in widgets || "Notizen" in widgets)
+        // the tool widget went (owner 2026-11-27, 2026-11-28): no entry, not even a muted one
+        assertFalse("a tool is no entry any more: $widgets", "Dokumente" in widgets || "Notizen" in widgets)
         draw(a, "app-start-spuren", content(a))
         draw(a, "app-mehr-spuren", section)
-        draw(a, "app-picker-spur", a.findViewById(R.id.widgets_card))
     }
 
     @Test

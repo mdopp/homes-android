@@ -136,7 +136,7 @@
 
         <!-- successCallback of requestPinAppWidget (#105): the only place the app
              learns the appWidgetId the host just assigned, so this is where a
-             pinned tool widget gets bound. Not exported — it fires only through
+             pinned widget is made to draw at once. Not exported — it fires only through
              our own PendingIntent, which runs with our identity. -->
         <receiver
             android:name=".widget.WidgetPinReceiver"
@@ -539,49 +539,6 @@
                 <data android:mimeType="text/plain" />
             </intent-filter>
         </activity>
-
-        <!-- Generic schema-driven .tool widget (#70): ONE provider that renders any
-             tool from the catalog's tool-cell-schema — a new .tool plugin becomes a
-             widget with no native code (#72 lists them in the in-app picker). -->
-        <receiver
-            android:name=".widget.ToolWidgetProvider"
-            android:exported="true"
-            android:label="@string/tool_widget_label">
-            <intent-filter>
-                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
-            </intent-filter>
-            <meta-data
-                android:name="android.appwidget.provider"
-                android:resource="@xml/tool_widget_info" />
-        </receiver>
-
-        <!-- Collection service backing the tool widget's scrollable row list (#70). -->
-        <service
-            android:name=".widget.ToolRemoteViewsService"
-            android:permission="android.permission.BIND_REMOTEVIEWS"
-            android:exported="false" />
-
-        <!-- Binds a placed tool widget to one tool-id from the live catalog (#70). -->
-        <activity
-            android:name=".widget.ToolWidgetConfigActivity"
-            android:exported="true"
-            android:label="@string/tool_widget_label"
-            android:theme="@style/Theme.Homes.Config">
-            <intent-filter>
-                <action android:name="android.appwidget.action.APPWIDGET_CONFIGURE" />
-            </intent-filter>
-        </activity>
-
-        <!-- Row target of the tool widget (#70/#90): a collection has ONE pending-
-             intent template, so every row tap lands here and offers the row's
-             actions (POST /napi/action-callback, with the server's confirm gate).
-             Invisible; no layout is set. -->
-        <activity
-            android:name=".widget.ToolActionActivity"
-            android:exported="false"
-            android:excludeFromRecents="true"
-            android:taskAffinity=""
-            android:theme="@android:style/Theme.Translucent.NoTitleBar" />
 
         <!-- The live widgets: holds /napi/portal/events while the screen is on.
              specialUse: Android 15 caps the data-sync type at 6 hours a day. -->

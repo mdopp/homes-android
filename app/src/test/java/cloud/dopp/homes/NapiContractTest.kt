@@ -162,29 +162,7 @@ class NapiContractTest {
                 sends = setOf("entity_id", "card", "entity_ids", "teil") + CARD, accept = "text/event-stream",
                 events = listOf("card_state", "active_set", "gemeinsam"),
             ),
-            Route(
-                "GET", "/napi/defs/tool", "internal/napi/tools.go:77-102",
-                sends = setOf(
-                    "ok", "kind", "defs", "tool-id", "tool-label", "tool-api-path", "tool-cell-schema", "tool-actions",
-                    "tool-actions-titled", "tool-action-params", "id", "title",
-                ),
-            ),
-            Route(
-                "POST", "/napi/action-callback",
-                "internal/napi/tools.go:276-336 (confirmed: named at :276, read by no action Homes has)",
-                body = setOf("action_id", "params", "confirmed"), required = setOf("action_id"),
-                sends = setOf("ok", "reason"),
-            ),
-            Route(
-                "GET", "/napi/portal/tasks", "internal/napi/tools.go:55, 121-177, the page :165",
-                query = mapOf("done" to setOf("1")),
-                sends = setOf("ok", "error", "tasks", "id", "page", "title", "status", "due"),
-            ),
-            Route(
-                "GET", "/napi/portal/contacts", "internal/napi/tools.go:58, 179-218, the page :210",
-                sends = setOf("ok", "error", "contacts", "id", "page", "name", "phone", "email", "birthday"),
-            ),
-            // /napi/portal/documents and /napi/portal/notes: their widgets went (owner 2026-11-27), the app calls neither
+            // the tool widget's calls (/napi/defs/tool, /napi/action-callback, /napi/portal/{tool}): it went (owner 2026-11-28)
             Route(
                 "POST", "/napi/upload", "internal/napi/upload.go:144-145, the parts upload.go:214-232",
                 body = setOf("filename", "file"), required = setOf("file"), sends = setOf("ok", "error", "id", "files"),
@@ -444,12 +422,6 @@ class NapiContractTest {
         /** The domains Homes draws as a card: `cards.Domains`, internal/cards/pages.go:21-25. */
         val HOMES_CARD_DOMAINS = setOf("sensor", "binary_sensor", "cover", "light", "switch", "climate", "media_player", "lock")
 
-        /** The rows paths Homes' tool catalog names: internal/napi/tools.go:81-93. */
-        val HOMES_TOOL_PATHS = setOf("/napi/portal/contacts", "/napi/portal/tasks") // the tools the app still renders (placed ones)
-
-        /** The cell roles Homes' tool catalog uses: internal/napi/tools.go:82-94. */
-        val HOMES_CELL_ROLES = setOf("title", "meta", "actions")
-
         /**
          * Homes' pages (cmd/homes/main.go:61-75). Not "/" and not "/healthz": "/"
          * and every path Homes does not serve land on Start (main.go:77), so a
@@ -463,7 +435,7 @@ class NapiContractTest {
             "POST /napi/ha/call", "GET /napi/portal/state", "GET /napi/portal/energy",
             "GET /napi/portal/favorites", "GET /napi/portal/start/addable",
             "POST /napi/portal/watch", "GET /napi/portal/events",
-            "GET /napi/defs/tool", "POST /napi/action-callback", "GET /napi/portal/{tool}", "POST /napi/upload",
+            "POST /napi/upload",
             "POST /napi/merken",
             "GET /napi/sicherung/stand", "POST /napi/sicherung/fehlend", "POST /napi/sicherung/uploads",
             "HEAD /napi/sicherung/uploads/{id}", "PATCH /napi/sicherung/uploads/{id}",
@@ -497,7 +469,6 @@ class NapiContractTest {
             "app/src/main/java/cloud/dopp/homes/data/ApiClient.kt",
             "app/src/main/java/cloud/dopp/homes/data/BoxApiClient.kt",
             "app/src/main/java/cloud/dopp/homes/data/Assistent.kt",
-            "app/src/main/java/cloud/dopp/homes/data/ToolDefs.kt",
             "app/src/main/java/cloud/dopp/homes/realtime/RealtimeProtocol.kt",
             "app/src/main/java/cloud/dopp/homes/data/SicherungClient.kt",
             "app/src/main/java/cloud/dopp/homes/data/StandortClient.kt",
@@ -586,8 +557,7 @@ class NapiContractTest {
                 query = Reach.get(e, "query") as List<String>,
                 allowed = Reach.get(e, "allowed") as Map<String, List<String>>,
                 body = Reach.get(e, "body") as List<String>,
-                reads = (Reach.get(e, "reply") as List<Any>).filter { it.javaClass.simpleName != "CellSchemaJson" }
-                    .flatMap { keysOf(it) }.toSet(),
+                reads = (Reach.get(e, "reply") as List<Any>).flatMap { keysOf(it) }.toSet(),
                 accept = Reach.get(e, "accept") as String?,
                 events = runCatching { Reach.get(e, "events") as List<String> }.getOrDefault(emptyList()),
                 headers = Reach.get(e, "headers") as List<String>,
@@ -598,14 +568,12 @@ class NapiContractTest {
 
     /**
      * The Homes routes a declared call reaches: its own; for a path with a `{…}`
-     * Homes does not have as such, the routes it is filled in to — for the tool
-     * rows, the paths Homes' catalog names, not every route that shape matches.
+     * Homes does not have as such, the routes it is filled in to.
      */
     private fun routesOf(d: Declared): List<Route> {
         val exact = HOMES.filter { it.method == d.method && it.path == d.path }
         if (exact.isNotEmpty()) return exact
-        val reached = HOMES.filter { it.method == d.method && same(d.path, it.path) }
-        return if (d.name == "TOOL_ROWS") reached.filter { it.path in HOMES_TOOL_PATHS } else reached
+        return HOMES.filter { it.method == d.method && same(d.path, it.path) }
     }
 
     private fun failures(check: (Declared, Route) -> List<String>): List<String> =
@@ -686,14 +654,13 @@ class NapiContractTest {
 
     /**
      * What Homes added for the app (#178, homes#30, homes#213) is read: the card's
-     * and the tool row's page, a favorite's page, and a total's today.
+     * page, a favorite's page, and a total's today.
      */
     @Test
     fun theAppReadsHomesNewFields() {
         val byName = declared.associateBy { it.name }
         assertTrue("a card's page is not read", "page" in byName.getValue("STATE").reads)
         assertTrue("a favorite's page is not read", "page" in byName.getValue("FAVORITES").reads)
-        assertTrue("a tool row's page is not read", "page" in byName.getValue("TOOL_ROWS").reads)
         assertTrue("a total's today is not read", "today" in byName.getValue("ENERGY").reads)
     }
 
@@ -702,25 +669,6 @@ class NapiContractTest {
         val have = declared.map { "${it.method} ${it.path}" }.toSet()
         val missing = NEEDED.filter { it !in have }
         assertTrue("not declared in Napi: $missing", missing.isEmpty())
-    }
-
-    @Test
-    fun theToolRowsAreThePathsHomesCatalogNames() {
-        val rows = declared.singleOrNull { it.name == "TOOL_ROWS" }
-        assertTrue("Napi declares no TOOL_ROWS", rows != null)
-        assertEquals("GET", rows!!.method)
-        HOMES_TOOL_PATHS.forEach { p ->
-            assertTrue("$p is not under ${rows.path}", same(p, rows.path))
-            assertTrue("$p is not a GET route of Homes", HOMES.any { it.method == "GET" && it.path == p })
-        }
-    }
-
-    @Test
-    fun theCellRolesHomesUsesAreOnesTheAppReads() {
-        val shape = napi.declaredClasses.firstOrNull { it.simpleName == "CellSchemaJson" }
-        assertTrue("Napi declares no CellSchemaJson", shape != null)
-        val roles = keysOf(shape!!.getField("INSTANCE").get(null))
-        assertTrue("roles the app does not read: ${HOMES_CELL_ROLES - roles}", roles.containsAll(HOMES_CELL_ROLES))
     }
 
     @Test

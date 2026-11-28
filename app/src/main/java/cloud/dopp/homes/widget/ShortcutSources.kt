@@ -6,7 +6,7 @@ import org.json.JSONObject
 /**
  * Last-seen **device catalogue**, cached so the app-icon menu can be rebuilt
  * without waiting for (or reaching) the server (#100) — the same stale-then-fresh
- * contract as [WidgetStore.toolCatalogJson].
+ * contract as the widgets' last-good state.
  *
  * The menu is republished from a background thread on every visit to the
  * app's screen; refetching the household each time and blanking the menu when

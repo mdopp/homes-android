@@ -13,18 +13,15 @@ import android.view.View
 import android.view.ViewGroup
 import android.widget.Button
 import android.widget.EditText
-import android.widget.ImageView
 import android.widget.TextView
 import android.widget.Toast
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
-import androidx.core.view.isNotEmpty
 import androidx.core.view.isVisible
 import cloud.dopp.homes.HomesConfig
 import cloud.dopp.homes.R
 import cloud.dopp.homes.data.ApiClient
-import cloud.dopp.homes.data.Napi.KannKey
 import cloud.dopp.homes.data.Assistent
 import cloud.dopp.homes.data.BoxApiClient
 import cloud.dopp.homes.data.Card
@@ -41,7 +38,6 @@ import cloud.dopp.homes.kann.KannStore
 import cloud.dopp.homes.kann.Liste
 import cloud.dopp.homes.kann.Teilen
 import cloud.dopp.homes.konto.HomesKonto
-import cloud.dopp.homes.data.ToolDef
 import cloud.dopp.homes.realtime.Live
 import cloud.dopp.homes.widget.ActionDialog
 import cloud.dopp.homes.widget.ActionItem
@@ -51,10 +47,8 @@ import cloud.dopp.homes.widget.AppShortcuts
 import cloud.dopp.homes.widget.DeviceLook
 import cloud.dopp.homes.widget.DeviceTaps
 import cloud.dopp.homes.widget.HomesPages
-import cloud.dopp.homes.widget.ToolWidgetProvider
 import cloud.dopp.homes.widget.WidgetActionReceiver
 import cloud.dopp.homes.widget.WidgetPin
-import cloud.dopp.homes.widget.WidgetStore
 import cloud.dopp.homes.widget.WidgetTypes
 import com.journeyapps.barcodescanner.ScanContract
 import com.journeyapps.barcodescanner.ScanOptions
@@ -98,7 +92,6 @@ class HomeActivity : AppCompatActivity() {
     private val notifyLauncher = registerForActivityResult(ActivityResultContracts.RequestPermission()) { }
 
     @Volatile
-    private var toolsLoading = false
 
     @Volatile
     private var devicesLoading = false
@@ -165,7 +158,6 @@ class HomeActivity : AppCompatActivity() {
         if (paired()) refreshDevices()
         KannLeser.lesen(this) // what the box can do, at most once a minute
         claim()
-        Anbieter.werkzeug(applicationContext) // the tool widget leaves the picker while no tool is offered (owner 2026-11-27)
         cloud.dopp.homes.hochladen.Hochladen.anstossen(applicationContext) // files wait: Android 15 gives the job new hours now
         // The app-icon long-press menu (#97): picks up a widget removed while away.
         if (paired()) AppShortcuts.refreshAsync(applicationContext)
@@ -214,11 +206,11 @@ class HomeActivity : AppCompatActivity() {
         renderAssistent()
         renderVersion(connected)
         if (!connected) return
-        findViewById<View>(R.id.live_row).visibility = if (Live.exempt(this)) View.GONE else View.VISIBLE
+        // „Widgets aktuell halten“: the row and its card are there only while the battery exemption is missing.
+        listOf(R.id.live_row, R.id.widgets_card).forEach { findViewById<View>(it).isVisible = !Live.exempt(this) }
         renderDevices()
         renderTelefon()
         renderWidgetTypes()
-        renderTools()
         refreshAssistent()
     }
 
@@ -336,10 +328,9 @@ class HomeActivity : AppCompatActivity() {
 
     // --- the widgets ----------------------------------------------------------
 
-    /** The device widget atop „Deine Geräte“ (owner 2026-11-28), the tools under „Widget hinzufügen“. */
+    /** The device widget atop „Deine Geräte“ (owner 2026-11-28); no other widget is offered. */
     private fun renderWidgetTypes() {
         showGeraetWidget()
-        showTools(WidgetStore.keptToolCatalog(this).filter { it.isOffered })
         renderBereiche()
     }
 
@@ -391,31 +382,6 @@ class HomeActivity : AppCompatActivity() {
         stand.setTextColor(getColor(if (Telefon.ueberfaellig(this).isEmpty()) R.color.homes_text_muted else R.color.homes_accent))
     }
 
-    private fun row(group: ViewGroup, icon: Int, label: String, onTap: () -> Unit): View {
-        val row = layoutInflater.inflate(R.layout.item_widget_type, group, false)
-        row.findViewById<ImageView>(R.id.type_icon).setImageResource(icon)
-        row.findViewById<TextView>(R.id.type_label).text = label
-        row.setOnClickListener { onTap() }
-        return row
-    }
-
-    /**
-     * The tools from Homes' catalog (`/napi/defs/tool`): the last one seen draws
-     * at once, then the fresh one replaces it. Only tools that fill a list are
-     * offered, and not the contacts ([ToolDef.isOffered]).
-     */
-    private fun renderTools() {
-        if (toolsLoading) return
-        toolsLoading = true
-        thread {
-            val fresh = WidgetStore.freshToolCatalog(applicationContext)
-            runOnUiThread {
-                toolsLoading = false
-                if (fresh != null && !isFinishing) showTools(fresh.filter { it.isOffered })
-            }
-        }
-    }
-
     /**
      * „+ Gerät als Widget auf den Startbildschirm“ atop „Deine Geräte“ (owner 2026-11-28: „oben in die
      * Liste von Geräten“): one quiet row; while the box lacks it, a quiet trace there (homes ADR 0001 §10).
@@ -432,44 +398,14 @@ class HomeActivity : AppCompatActivity() {
         })
     }
 
-    /**
-     * „Widget hinzufügen“: a row per tool; one the box lacks is a quiet trace that cannot be placed
-     * (homes ADR 0001 §10). With none, the title and its hint are gone, the card stays only for „Zulassen“.
-     */
-    private fun showTools(defs: List<ToolDef>) {
-        val group = findViewById<ViewGroup>(R.id.widgets_group)
-        group.removeAllViews()
-        val zeilen = defs.map { def ->
-            StartAngebot.Zeile(KannKey.TOOL + def.id, R.drawable.ic_services, def.label) { pinTool(def) }
-        }
-        val kept = WidgetStore.keptToolCatalog(this)
-        StartAngebot(this, KannStore.kann(this), ::renderWidgetTypes).fuellen(
-            group, Liste.WIDGETS, zeilen, { row(group, it.icon, it.label, it.tap) },
-        ) { key, m ->
-            if (!StartAngebot.widget(key) || key == KannKey.GERAET) null else kept.firstOrNull { KannKey.TOOL + it.id == key }?.label ?: m.titel
-        }
-        val tools = group.isNotEmpty()
-        listOf(R.id.widgets_titel, R.id.widgets_hinweis, R.id.widgets_group).forEach { findViewById<View>(it).isVisible = tools }
-        findViewById<View>(R.id.widgets_card).isVisible = tools || findViewById<View>(R.id.live_row).isVisible
-    }
-
-    private fun pinManager(): AppWidgetManager? {
+    /** Ask the launcher to place [provider]; without pinning (before Android 8, or a launcher that cannot) say how by hand. */
+    private fun pin(provider: Class<*>) {
         val mgr = getSystemService(AppWidgetManager::class.java)
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O || mgr == null || !mgr.isRequestPinAppWidgetSupported) {
             toast(getString(R.string.home_add_widget_manual))
-            return null
+            return
         }
-        return mgr
-    }
-
-    private fun pin(provider: Class<*>) {
-        val mgr = pinManager() ?: return
         WidgetPin.request(this, mgr, provider)
-    }
-
-    private fun pinTool(def: ToolDef) {
-        val mgr = pinManager() ?: return
-        WidgetPin.request(this, mgr, ToolWidgetProvider::class.java, def.id, def.label)
     }
 
     // --- pairing --------------------------------------------------------------
