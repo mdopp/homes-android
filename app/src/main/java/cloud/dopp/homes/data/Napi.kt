@@ -101,6 +101,20 @@ object Napi {
         }
 
         /**
+         * This endpoint at [concrete], one of its paths with every `{…}` filled; null when it is not one.
+         * A last segment `{name...}` takes the rest of the path, one segment or more (Go's ServeMux).
+         */
+        private fun at(concrete: String): Endpoint? {
+            val want = path.split('/')
+            val have = concrete.substringBefore('?').split('/')
+            val rest = want.last().let { it.startsWith("{") && it.endsWith("...}") }
+            val fits = (want.size == have.size || (rest && have.size > want.size)) && want.indices.all { i ->
+                want[i] == have[i] || (want[i].startsWith("{") && have[i].isNotEmpty())
+            } && (!rest || have.drop(want.size).all { it.isNotEmpty() })
+            return if (fits) Endpoint(method, concrete, query, allowed, body, reply, accept, events, headers, replyHeaders) else null
+        }
+
+        /**
          * This endpoint with its `{…}` segments filled by [values], in order, each one URL-encoded;
          * a `{name...}` value keeps its `/`, each segment between encoded.
          */

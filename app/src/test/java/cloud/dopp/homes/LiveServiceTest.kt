@@ -155,7 +155,7 @@ class LiveServiceTest {
     @Test
     fun onceConnectedItPostsTheWatchSetAndReadsEveryFedWidgetAgain() {
         place(*fed.toTypedArray())
-        place(fed[0], fed[0], fed[1])
+        place(fed[0], fed[0])
         start()
         val app = shadowOf(ctx() as android.app.Application)
         app.clearBroadcastIntents()

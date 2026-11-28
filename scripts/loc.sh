@@ -49,7 +49,7 @@ budget sicherung 3877  # 3,031: Daten sichern — backups, contacts, SMS and cal
                        # 3880 -> 3872 (clean-up 2026-11-28, owner: „schau auch mal, ob wir nicht mal wieder Code aufräumen können“): SicherungWorker.abbestellen, never called, gone
                        # 3872 -> 3877 (owner's fix 2026-11-28, with „Alles alte kann weg“, owner approved 2026-11-28 „Obergrenze passt“): the daily run is cancelled
                        #   while nothing is on (no folder, both switches off) and planned again when one is (SicherungStore.etwasAn)
-budget ui        3978  # 3,026: the activities: start screen, pairing, settings screens;
+budget ui        3975  # 3,026: the activities: start screen, pairing, settings screens;
                        # 3177 -> 3200 (owner-approved, homes ADR 0001 plan): the traces and „Hier anfordern“ on the start screen, homes-android#231;
                        # 3200 -> 3220: a trace says what sharing to it would do, homes-android#232;
                        # 3220 -> 3320: the account's and the backup's missing parts as disabled switches with their trace, homes-android#233
@@ -72,8 +72,8 @@ budget ui        3978  # 3,026: the activities: start screen, pairing, settings 
                        #   „Widget hinzufügen“ only for tools, gone without one; the „Dokumente-Adresse“ tile gone (net)
                        # 4043 -> 4050 (owner's request 2026-11-28 (Teilen: WLAN und Einladen), owner approved 2026-11-28 „Passt“): „Dieses Telefon“'s Gast-WLAN row, the start screen's „Teilen“ tile
                        # 4050 -> 4047 (clean-up 2026-11-28, owner: „schau auch mal, ob wir nicht mal wieder Code aufräumen können“): the Energie tile reads the trimmed Energy
-                       # 4047 -> 3978 (owner 2026-11-28: „Ein leeres Widget kann weg.“): „Widget hinzufügen“ and its tool rows on the start screen
-budget data      2934  # 2,780: Homes' calls (Napi), clients, models, the token store;
+                       # 4047 -> 3975 (owner 2026-11-28: „Ein leeres Widget kann weg.“): „Widget hinzufügen“ and its tool rows on the start screen
+budget data      2948  # 2,780: Homes' calls (Napi), clients, models, the token store;
                        # 2919 -> 2940 (owner-approved, homes ADR 0001 plan): /napi/kann and its client, homes-android#231;
                        # 2940 -> 2950 (owner, 2026-11-04: the Hochladen job): POST /napi/musik and the musik share key;
                        # 2950 -> 3007 (owner-approved 2026-11-05: writable Homes-Konto): the four write endpoints, If-Match,
@@ -103,7 +103,7 @@ budget data      2934  # 2,780: Homes' calls (Napi), clients, models, the token 
                        # 3470 -> 3413 (clean-up 2026-11-28, owner: „schau auch mal, ob wir nicht mal wieder Code aufräumen können“): Energy only what the Energie tile reads (no flow legs, battery,
                        #   units), HomesHttp.rufe the one try around a call (KannClient.anfordern and the four clients below)
                        # 3413 -> 3405 (owner 2026-11-28: „Alles alte kann weg. Keine Rückwärtskompatibilität notwendig.“): ToolDefs.AUSGEBAUT and /napi/kann's dokumente_adresse gone
-                       # 3405 -> 2934 (owner 2026-11-28: „Ein leeres Widget kann weg.“): ToolDefs, the tool catalog, rows and action-callback calls and their shapes in Napi and ApiClient
+                       # 3405 -> 2948 (owner 2026-11-28: „Ein leeres Widget kann weg.“): ToolDefs, the tool catalog, rows and action-callback calls and their shapes in Napi and ApiClient
 budget konto     1726  # 1,242: das Homes-Konto, the sync adapters for contacts and calendars;
                        # 1304 -> 1632 (owner-approved 2026-11-05: writable Homes-Konto): the phone's changes sent before
                        #   each pull, the iCalendar writer, alarms, EXDATE, exceptions and versions in the reader

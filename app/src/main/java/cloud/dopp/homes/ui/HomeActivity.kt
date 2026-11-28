@@ -78,9 +78,8 @@ import kotlin.concurrent.thread
  * in the head. „Deine Aufgaben“ in one row. „Alles auf einen Blick“: every
  * area as a tile ([Ueberblick]); what the box lacks, quiet, below it.
  * „Dieses Telefon · <name>“ ([TelefonActivity]): backups, the Homes account,
- * what the phone reports and the pairing, in one place. Last „Widget
- * hinzufügen“, the list it always was, with the row that asks for the
- * battery exemption while it is missing.
+ * what the phone reports and the pairing, in one place. Last the row that
+ * asks for the battery exemption, while it is missing.
  */
 class HomeActivity : AppCompatActivity() {
 
@@ -90,8 +89,6 @@ class HomeActivity : AppCompatActivity() {
 
     /** Android 13+: the live widgets' notification shows only with this permission. */
     private val notifyLauncher = registerForActivityResult(ActivityResultContracts.RequestPermission()) { }
-
-    @Volatile
 
     @Volatile
     private var devicesLoading = false
