@@ -49,7 +49,7 @@ budget sicherung 3887  # 3,031: Daten sichern — backups, contacts, SMS and cal
                        # 3880 -> 3872 (clean-up 2026-11-28, owner: „schau auch mal, ob wir nicht mal wieder Code aufräumen können“): SicherungWorker.abbestellen, never called, gone
                        # 3872 -> 3877 (owner's fix 2026-11-28, with „Alles alte kann weg“, owner approved 2026-11-28 „Obergrenze passt“): the daily run is cancelled
                        #   while nothing is on (no folder, both switches off) and planned again when one is (SicherungStore.etwasAn)
-                       # 3877 -> 3887 (owner feedback 2026-11-28 (Kontakt austauschen rund machen) — the raise to be OK'd in the PR): KorrekturenLauf.eine, one correction written on its own for „In meine Kontakte“
+                       # 3877 -> 3887 (owner feedback 2026-11-28 (Kontakt austauschen rund machen), owner approved 2026-11-28 „1+2 ja“): KorrekturenLauf.eine, one correction written on its own for „In meine Kontakte“
 budget ui        3973  # 3,026: the activities: start screen, pairing, settings screens;
                        # 3177 -> 3200 (owner-approved, homes ADR 0001 plan): the traces and „Hier anfordern“ on the start screen, homes-android#231;
                        # 3200 -> 3220: a trace says what sharing to it would do, homes-android#232;
@@ -106,7 +106,7 @@ budget data      2966  # 2,780: Homes' calls (Napi), clients, models, the token 
                        #   units), HomesHttp.rufe the one try around a call (KannClient.anfordern and the four clients below)
                        # 3413 -> 3405 (owner 2026-11-28: „Alles alte kann weg. Keine Rückwärtskompatibilität notwendig.“): ToolDefs.AUSGEBAUT and /napi/kann's dokumente_adresse gone
                        # 3405 -> 2948 (owner 2026-11-28: „Ein leeres Widget kann weg.“): ToolDefs, the tool catalog, rows and action-callback calls and their shapes in Napi and ApiClient
-                       # 2948 -> 2966 (owner feedback 2026-11-28 (Kontakt austauschen rund machen) — the raise to be OK'd in the PR): POST /napi/teilen/{id}/uebernehmen, the stand's eingang keys and stand values;
+                       # 2948 -> 2966 (owner feedback 2026-11-28 (Kontakt austauschen rund machen), owner approved 2026-11-28 „1+2 ja“): POST /napi/teilen/{id}/uebernehmen, the stand's eingang keys and stand values;
                        #   POST /napi/kontakte/einladen no longer called (its link is on Homes' Kontakte page) (net)
 budget konto     1726  # 1,242: das Homes-Konto, the sync adapters for contacts and calendars;
                        # 1304 -> 1632 (owner-approved 2026-11-05: writable Homes-Konto): the phone's changes sent before
@@ -165,7 +165,7 @@ budget ausloeser  3323 #   new package 2026-11-26 (owner approved 2026-11-26, ho
                        # 3329 -> 3314 (clean-up 2026-11-28, owner: „schau auch mal, ob wir nicht mal wieder Code aufräumen können“): HomesHttp.rufe in the client, TagSchreiber.warum, one helper for
                        #   the screen's three calls to HA (rufe, geaendert)
                        # 3314 -> 3309 (owner 2026-11-28: „Alles alte kann weg. Keine Rückwärtskompatibilität notwendig.“): the app's own tag scheme cloud.dopp.homes://tag/<id> no tag any more
-                       # 3309 -> 3323 (owner feedback 2026-11-28 (Kontakt austauschen rund machen) — the raise to be OK'd in the PR): „Weitergeben“, the kept cards on the Auslöser screen
+                       # 3309 -> 3323 (owner feedback 2026-11-28 (Kontakt austauschen rund machen), owner approved 2026-11-28 „1+2 ja“): „Weitergeben“, the kept cards on the Auslöser screen
                        #   (the list „Teilen“ gone), and „WLAN anbieten“'s screen naming a kept card, not a network
 budget teilen     1828  #   new package 2026-11-28 (owner approved 2026-11-28 („Ja, aber auch Karten die ich ausgelesen habe“)): Teilen per Berührung — the
                        # question, „Was teilen?“, Meine Visitenkarte, Behaltene Tags, the Keystore Tresor, vCard and QR
@@ -181,7 +181,7 @@ budget teilen     1828  #   new package 2026-11-28 (owner approved 2026-11-28 (�
                        #   fallback, on a new channel, until answered or over; a stale session no longer blocks a touch (Teilen, Austausch)
                        # 1745 -> 1716 (clean-up 2026-11-28, owner: „schau auch mal, ob wir nicht mal wieder Code aufräumen können“): HomesHttp.rufe in the two clients, the card's field lines and
                        #   order from Visitenkarte, one NDEF link record (AustauschActivity.ndef)
-                       # 1716 -> 1828 (owner feedback 2026-11-28 (Kontakt austauschen rund machen) — the raise to be OK'd in the PR): „Was teilen?“'s live state after Freigeben, the arrival
+                       # 1716 -> 1828 (owner feedback 2026-11-28 (Kontakt austauschen rund machen), owner approved 2026-11-28 „1+2 ja“): „Was teilen?“'s live state after Freigeben, the arrival
                        #   card with one tap „In meine Kontakte“ (Ankunft), the eingang and uebernehmen in AustauschClient,
                        #   the kept cards' rows for Auslöser (Weitergabe), NFC and QR on Gast-WLAN; the list „Teilen“
                        #   (TeilenActivity) and the invitation's client (EinladenClient) gone (net)
