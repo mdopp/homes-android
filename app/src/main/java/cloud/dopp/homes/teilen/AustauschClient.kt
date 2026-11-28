@@ -6,6 +6,9 @@ import cloud.dopp.homes.data.Napi
 import cloud.dopp.homes.data.Napi.TeilenNeuJson
 import cloud.dopp.homes.data.Napi.TeilenOkJson
 import cloud.dopp.homes.data.Napi.TeilenStandJson
+import cloud.dopp.homes.data.Napi.TeilenUebernehmenJson
+import cloud.dopp.homes.data.SicherungClient
+import cloud.dopp.homes.data.SicherungClient.Korrektur
 import cloud.dopp.homes.data.asBody
 import cloud.dopp.homes.data.json
 import cloud.dopp.homes.data.request
@@ -28,8 +31,11 @@ class AustauschClient(
         /** Started: its [id], the [link] (https) for the other phone, until when ([bis], RFC 3339). */
         data class Neu(val id: String, val link: String, val bis: String?) : Antwort()
 
-        /** The page was opened, the form sent. */
-        data class Stand(val geoeffnet: Boolean, val eingetragen: Boolean) : Antwort()
+        /** The page was opened, the form sent; [eingang] what the guest sent, once they did. */
+        data class Stand(val geoeffnet: Boolean, val eingetragen: Boolean, val eingang: Eingang? = null) : Antwort()
+
+        /** „In meine Kontakte“ taken: the one [korrektur] the phone writes now; null: nothing new to write. */
+        data class Uebernommen(val name: String, val korrektur: Korrektur?) : Antwort()
 
         object Ok : Antwort()
 
@@ -43,6 +49,23 @@ class AustauschClient(
         object Zeit : Antwort()
         object Offline : Antwort()
     }
+
+    /**
+     * What the guest sent (owner feedback 2026-11-28): [name], [initialen], the fields as one line each
+     * ([felder], `art` to `wert`), the person's own contact it may be ([kandidat]), and its [stand]:
+     * [OFFEN], [WARTET] (taken, for the phone to write), [FERTIG] (written), [VERWORFEN].
+     */
+    data class Eingang(
+        val id: String,
+        val name: String,
+        val initialen: String,
+        val felder: List<Pair<String, String>>,
+        val kandidat: Kandidat?,
+        val stand: String,
+    )
+
+    /** One of the person's own contacts the answer may be: its lookup key and name. */
+    data class Kandidat(val uid: String, val name: String)
 
     /** A new session whose page names [vorname] (null: Homes takes the login's). */
     fun neu(vorname: String?): Antwort = rufe(Napi.TEILEN_NEU.request(base, token, body = Napi.TEILEN_NEU.json(vorname).asBody())) { o ->
@@ -59,7 +82,17 @@ class AustauschClient(
     }
 
     fun stand(id: String): Antwort = rufe(Napi.TEILEN_STAND.with(id).request(base, token)) { o ->
-        Antwort.Stand(o.optBoolean(TeilenStandJson.GEOEFFNET, false), o.optBoolean(TeilenStandJson.EINGETRAGEN, false))
+        Antwort.Stand(o.optBoolean(TeilenStandJson.GEOEFFNET, false), o.optBoolean(TeilenStandJson.EINGETRAGEN, false), eingangAus(o))
+    }
+
+    /** „In meine Kontakte“: the answer into [ziel] (a [Kandidat]'s uid) or, "" , a new contact. */
+    fun uebernehmen(id: String, ziel: String): Antwort {
+        val e = Napi.TEILEN_UEBERNEHMEN.with(id)
+        return rufe(e.request(base, token, body = e.json(ziel).asBody())) { o ->
+            val k = o.optJSONObject(TeilenUebernehmenJson.KORREKTUR)
+            val korrektur = k?.let(SicherungClient::korrekturAus)
+            if (k != null && korrektur == null) null else Antwort.Uebernommen(o.optString(TeilenUebernehmenJson.NAME), korrektur)
+        }
     }
 
     fun beenden(id: String): Antwort = rufe(Napi.TEILEN_ENDE.with(id).request(base, token)) { Antwort.Ok }
@@ -71,6 +104,28 @@ class AustauschClient(
         private val HTTP: OkHttpClient by lazy { HomesHttp.client(connect = 8, read = 15, write = 8) }
 
         private const val HTTPS = "https"
+        const val OFFEN = Napi.TeilenEingangStand.OFFEN
+        const val WARTET = Napi.TeilenEingangStand.WARTET
+        const val FERTIG = Napi.TeilenEingangStand.FERTIG
+        const val VERWORFEN = Napi.TeilenEingangStand.VERWORFEN
+
+        /** A stand's `eingang`; null when none came or it is unreadable. */
+        fun eingangAus(o: JSONObject): Eingang? {
+            val e = o.optJSONObject(TeilenStandJson.EINGANG) ?: return null
+            val id = HomesHttp.text(e, TeilenStandJson.ID) ?: return null
+            val felder = e.optJSONArray(TeilenStandJson.FELDER)?.let { a ->
+                (0 until a.length()).mapNotNull { i ->
+                    val f = a.optJSONObject(i)
+                    val wert = f?.let { HomesHttp.text(it, TeilenStandJson.WERT) }
+                    if (f == null || wert == null) null else f.optString(TeilenStandJson.ART) to wert
+                }
+            }.orEmpty()
+            val k = e.optJSONObject(TeilenStandJson.KANDIDAT)?.let { k ->
+                HomesHttp.text(k, TeilenStandJson.UID)?.let { Kandidat(it, k.optString(TeilenStandJson.NAME)) }
+            }
+            val name = e.optString(TeilenStandJson.NAME)
+            return Eingang(id, name, e.optString(TeilenStandJson.INITIALEN).ifBlank { name.take(1) }, felder, k, e.optString(TeilenStandJson.STAND, OFFEN))
+        }
         private const val HTTP_401 = 401
         private const val HTTP_404 = 404
         private const val HTTP_410 = 410

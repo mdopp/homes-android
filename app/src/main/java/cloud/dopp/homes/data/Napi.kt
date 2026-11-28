@@ -403,18 +403,6 @@ object Napi {
         const val ERROR = MerkenJson.ERROR
     }
 
-    /**
-     * `POST /napi/kontakte/einladen` (Teilen: Kontaktdaten eintragen lassen, owner 2026-11-28): `{ok, link, text,
-     * gueltig_bis}`, a one-time link a person fills in their contact on; a refusal (403 not an admin, 503, 502)
-     * `{ok: false, error}`, a German sentence.
-     */
-    object EinladenJson {
-        const val OK = KorrekturErledigtJson.OK
-        const val LINK = FragenJson.LINK
-        const val TEXT = FragenJson.TEXT
-        const val GUELTIG_BIS = "gueltig_bis"
-        const val ERROR = MerkenJson.ERROR
-    }
 
     /**
      * Kontakt austauschen (owner 2026-11-28; homes `internal/napi/teilen.go`): `POST /napi/teilen` → 201 `{ok, id,
@@ -425,16 +413,45 @@ object Napi {
         const val OK = KorrekturErledigtJson.OK
         const val ID = "id"
         const val LINK = FragenJson.LINK
-        const val GUELTIG_BIS = EinladenJson.GUELTIG_BIS
+        const val GUELTIG_BIS = "gueltig_bis"
         const val ERROR = MerkenJson.ERROR
     }
 
-    /** `GET /napi/teilen/{id}`. */
+    /**
+     * `GET /napi/teilen/{id}`; once the guest sent, [EINGANG] `{id, name, initialen, felder: [{art, wert}], kandidat?:
+     * {uid, name, gruende}, stand}` (owner feedback 2026-11-28): the answer for the person's own contacts.
+     */
     object TeilenStandJson {
         const val OK = KorrekturErledigtJson.OK
         const val GEOEFFNET = "geoeffnet"
         const val EINGETRAGEN = "eingetragen"
-        const val GUELTIG_BIS = EinladenJson.GUELTIG_BIS
+        const val GUELTIG_BIS = TeilenNeuJson.GUELTIG_BIS
+        const val ERROR = MerkenJson.ERROR
+        const val EINGANG = "eingang"
+        const val ID = KorrekturenJson.ID
+        const val NAME = KorrekturenJson.NAME
+        const val INITIALEN = "initialen"
+        const val FELDER = "felder"
+        const val ART = KorrekturenJson.ART
+        const val WERT = "wert"
+        const val KANDIDAT = "kandidat"
+        const val UID = KorrekturenJson.UID
+        const val STAND = "stand"
+    }
+
+    /** An `eingang`'s `stand`, exactly these (wire values, not keys). */
+    object TeilenEingangStand {
+        const val OFFEN = TeilenWlan.OFFEN // the same word
+        const val WARTET = "wartet"
+        const val FERTIG = TeilJson.FERTIG // the same word
+        const val VERWORFEN = "verworfen"
+    }
+
+    /** `POST /napi/teilen/{id}/uebernehmen` `{ziel}`: `{ok, name, korrektur}`, the one correction the phone writes now. */
+    object TeilenUebernehmenJson {
+        const val OK = KorrekturErledigtJson.OK
+        const val NAME = KorrekturenJson.NAME
+        const val KORREKTUR = "korrektur"
         const val ERROR = MerkenJson.ERROR
     }
 
@@ -871,9 +888,6 @@ object Napi {
         Method.POST, "/napi/kontakte/fragen", body = listOf("name", "telefon", "mail", "anlegen", "uid"), reply = listOf(FragenJson),
     )
 
-    /** Teilen → „Kontaktdaten eintragen lassen“ (owner 2026-11-28): a one-time link, fetched only when chosen. */
-    val KONTAKT_EINLADEN = Endpoint(Method.POST, "/napi/kontakte/einladen", reply = listOf(EinladenJson))
-
     /** Kontakt austauschen: a session, its link for the other phone; `vorname` the name its page shows. */
     val TEILEN_NEU = Endpoint(Method.POST, "/napi/teilen", body = listOf(FragenJson.VORNAME), reply = listOf(TeilenNeuJson))
 
@@ -887,6 +901,9 @@ object Napi {
 
     /** „Beenden“: the page says it ended. */
     val TEILEN_ENDE = Endpoint(Method.DELETE, TEILEN_SETZEN.path, reply = listOf(TeilenOkJson))
+
+    /** „In meine Kontakte“: the guest's answer taken, `ziel` the own contact it joins ("" a new one); `korrektur` as [KORREKTUREN]'s. */
+    val TEILEN_UEBERNEHMEN = Endpoint(Method.POST, "/napi/teilen/{id}/uebernehmen", body = listOf("ziel"), reply = listOf(TeilenUebernehmenJson))
 
     /**
      * The Homes account (#206): the household's shared contacts, as [VCARD].

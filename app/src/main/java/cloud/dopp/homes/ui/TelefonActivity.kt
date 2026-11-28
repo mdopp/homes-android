@@ -28,7 +28,6 @@ import cloud.dopp.homes.standort.StandortStore
 import cloud.dopp.homes.teilen.Behalten
 import cloud.dopp.homes.teilen.BehalteneActivity
 import cloud.dopp.homes.teilen.GastWlanActivity
-import cloud.dopp.homes.teilen.TeilenActivity
 import cloud.dopp.homes.teilen.VisitenkarteActivity
 
 /**
@@ -140,7 +139,6 @@ class TelefonActivity : AppCompatActivity() {
         teilt.removeAllViews()
         val behalten = Behalten.alle(this).size
         listOf(
-            zeile(TEILEN, R.drawable.ic_ausloeser, R.string.teilen_titel, TeilenActivity::class.java) to null,
             zeile(TEILEN, R.drawable.ic_modul_kontakte, R.string.karte_titel_visitenkarte, VisitenkarteActivity::class.java) to
                 getString(if (Behalten.visitenkarte(this) != null) R.string.telefon_an else R.string.telefon_aus),
             zeile(TEILEN, R.drawable.ic_ausloeser, R.string.gast_titel, GastWlanActivity::class.java) to

@@ -1,7 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- „Kontakt austauschen“ → „Was teilen?“ (owner 2026-11-28): where it stands, the link again, the card's fields,
-     the guest Wi-Fi, the form; Freigeben, Beenden. -->
+     the guest Wi-Fi, the form; Freigeben, Beenden. Once released (owner feedback 2026-11-28) the switches give way
+     to the live state: what the page shows, waiting for the guest's data, and the card of what arrived. -->
 <ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     android:id="@+id/austausch_root"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
@@ -53,55 +55,119 @@
                 android:text="@string/austausch_qr_nochmal" />
         </LinearLayout>
 
-        <TextView
-            style="@style/Text.Homes.Title"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="@dimen/space_md"
-            android:text="@string/austausch_karte" />
-
-        <TextView
-            android:id="@+id/austausch_vorname"
-            style="@style/Text.Homes.Body"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content" />
-
         <LinearLayout
-            android:id="@+id/austausch_felder"
+            android:id="@+id/austausch_wahl"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:orientation="vertical" />
+            android:orientation="vertical">
 
-        <Button
-            android:id="@+id/austausch_karte_festlegen"
-            style="@style/Widget.Homes.Button.Ghost"
+            <TextView
+                style="@style/Text.Homes.Title"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/space_md"
+                android:text="@string/austausch_karte" />
+
+            <TextView
+                android:id="@+id/austausch_vorname"
+                style="@style/Text.Homes.Body"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content" />
+
+            <LinearLayout
+                android:id="@+id/austausch_felder"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical" />
+
+            <Button
+                android:id="@+id/austausch_karte_festlegen"
+                style="@style/Widget.Homes.Button.Ghost"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/austausch_karte_festlegen"
+                android:visibility="gone" />
+
+            <androidx.appcompat.widget.SwitchCompat
+                android:id="@+id/austausch_wlan"
+                style="@style/Text.Homes.Body"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/space_md"
+                android:visibility="gone" />
+
+            <androidx.appcompat.widget.SwitchCompat
+                android:id="@+id/austausch_eintragen"
+                style="@style/Text.Homes.Body"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/space_xs"
+                android:text="@string/austausch_eintragen" />
+
+            <Button
+                android:id="@+id/austausch_freigeben"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/space_md"
+                android:text="@string/austausch_freigeben" />
+        </LinearLayout>
+
+        <!-- Released (owner feedback 2026-11-28): one line per state, never quiet. -->
+        <LinearLayout
+            android:id="@+id/austausch_live"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="@string/austausch_karte_festlegen"
-            android:visibility="gone" />
+            android:layout_marginTop="@dimen/space_md"
+            android:orientation="vertical"
+            android:visibility="gone">
 
+            <TextView
+                android:id="@+id/austausch_sieht"
+                style="@style/Text.Homes.Title"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content" />
+
+            <TextView
+                android:id="@+id/austausch_wartet"
+                style="@style/Text.Homes.Body"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/space_sm"
+                android:text="@string/austausch_wartet" />
+
+            <com.google.android.material.progressindicator.LinearProgressIndicator
+                android:id="@+id/austausch_fortschritt"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/space_xs"
+                android:indeterminate="true"
+                android:theme="@style/ThemeOverlay.Homes.Material"
+                app:indicatorColor="@color/homes_accent"
+                app:trackColor="@color/homes_track"
+                app:trackCornerRadius="2dp" />
+
+            <include
+                android:id="@+id/austausch_ankunft"
+                layout="@layout/austausch_ankunft"
+                android:visibility="gone" />
+
+            <Button
+                android:id="@+id/austausch_aendern"
+                style="@style/Widget.Homes.Button.Ghost"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/space_sm"
+                android:text="@string/austausch_aendern" />
+        </LinearLayout>
+
+        <!-- „Kontakt austauschen“ on a touch (owner 2026-11-28, on by default: the link alone shows the first name). -->
         <androidx.appcompat.widget.SwitchCompat
-            android:id="@+id/austausch_wlan"
+            android:id="@+id/austausch_beruehrung"
             style="@style/Text.Homes.Body"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="@dimen/space_md"
-            android:visibility="gone" />
-
-        <androidx.appcompat.widget.SwitchCompat
-            android:id="@+id/austausch_eintragen"
-            style="@style/Text.Homes.Body"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="@dimen/space_xs"
-            android:text="@string/austausch_eintragen" />
-
-        <Button
-            android:id="@+id/austausch_freigeben"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="@dimen/space_md"
-            android:text="@string/austausch_freigeben" />
+            android:text="@string/austausch_beruehrung" />
 
         <TextView
             android:id="@+id/austausch_meldung"

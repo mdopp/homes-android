@@ -305,19 +305,29 @@ class KorrekturenLauf(private val client: SicherungClient, private val buch: Kon
             return Lauf.Ergebnis.UNERREICHBAR
         }
         for (k in alle) {
-            val zeilen = if (k.uid.isEmpty()) buch.neu(k.name) else buch.zeilen(k.uid, k.name)
-            val (schritte, geschrieben) = when {
-                zeilen != null -> Korrigieren.plan(k, zeilen)
-                k.uid.isEmpty() -> emptyList<Schritt>() to k.aenderungen.map { it.nr } // a new contact the phone has already
-                else -> emptyList<Schritt>() to emptyList()
-            }
-            if (schritte.isNotEmpty()) buch.schreiben(schritte)
             try {
-                client.erledigt(k.id, geschrieben)
+                eine(k)
             } catch (e: IOException) {
                 return Lauf.Ergebnis.UNERREICHBAR // written and not said: the next run finds each field as written, writes nothing and says so
             }
         }
         return Lauf.Ergebnis.FERTIG
+    }
+
+    /**
+     * [k] written into the phone's contact and reported; the numbers written. Also „Was teilen?“'s
+     * „In meine Kontakte“ (owner feedback 2026-11-28), for the one answer the person just took.
+     * Throws an IOException when the report did not reach Homes.
+     */
+    fun eine(k: Korrektur): List<Int> {
+        val zeilen = if (k.uid.isEmpty()) buch.neu(k.name) else buch.zeilen(k.uid, k.name)
+        val (schritte, geschrieben) = when {
+            zeilen != null -> Korrigieren.plan(k, zeilen)
+            k.uid.isEmpty() -> emptyList<Schritt>() to k.aenderungen.map { it.nr } // a new contact the phone has already
+            else -> emptyList<Schritt>() to emptyList()
+        }
+        if (schritte.isNotEmpty()) buch.schreiben(schritte)
+        client.erledigt(k.id, geschrieben)
+        return geschrieben
     }
 }

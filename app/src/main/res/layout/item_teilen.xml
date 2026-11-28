@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- A row of „Teilen“ (owner 2026-11-28: „eine Zeile pro Thema und dann rechts einen Button für NFC und einen
-     für das Anzeigen eines QR-Codes“): picture, name, what it is, where it stands; NFC and QR, or „Festlegen“. -->
+<!-- A kept tag under Auslöser's „Weitergeben“ (owner 2026-11-28: „eine Zeile pro Thema und dann rechts einen
+     Button für NFC und einen für das Anzeigen eines QR-Codes“; moved there 2026-11-28): picture, name, what it is; NFC and QR. -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
@@ -45,14 +45,6 @@
             android:textSize="13sp"
             android:visibility="gone" />
 
-        <TextView
-            android:id="@+id/teile_stand"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="2dp"
-            android:textColor="@color/homes_accent"
-            android:textSize="13sp"
-            android:visibility="gone" />
     </LinearLayout>
 
     <Button
@@ -70,13 +62,4 @@
         android:layout_height="wrap_content"
         android:layout_marginStart="6dp"
         android:text="@string/teilen_qr_knopf" />
-
-    <Button
-        android:id="@+id/teile_festlegen"
-        style="@style/Widget.Homes.Button.Control"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_marginStart="8dp"
-        android:text="@string/teilen_festlegen"
-        android:visibility="gone" />
 </LinearLayout>

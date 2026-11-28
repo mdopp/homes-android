@@ -1,0 +1,99 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- What the guest sent (owner feedback 2026-11-28: „Auch die Übernahme wirkt nicht spektakulär“): a warm card,
+     the initials, the name, the fields as chips, one big button; „Gehört zu …?“ when it may be one of the
+     person's own contacts; then the check. teilen/Ankunft.kt. -->
+<com.google.android.material.card.MaterialCardView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:layout_marginTop="@dimen/space_md"
+    android:theme="@style/ThemeOverlay.Homes.Material"
+    app:cardBackgroundColor="@color/homes_field"
+    app:cardCornerRadius="@dimen/radius_lg"
+    app:cardElevation="0dp"
+    app:strokeColor="@color/homes_accent"
+    app:strokeWidth="1dp">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:gravity="center_horizontal"
+        android:orientation="vertical"
+        android:padding="@dimen/card_padding">
+
+        <FrameLayout
+            android:layout_width="72dp"
+            android:layout_height="72dp">
+
+            <TextView
+                android:id="@+id/ankunft_avatar"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:background="@drawable/avatar_homes"
+                android:gravity="center"
+                android:textColor="@color/homes_accent"
+                android:textSize="26sp"
+                android:textStyle="bold" />
+
+            <ImageView
+                android:id="@+id/ankunft_haken"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:background="@drawable/haken_homes"
+                android:contentDescription="@string/ankunft_fertig_kurz"
+                android:padding="16dp"
+                android:src="@drawable/ic_check"
+                android:visibility="gone" />
+        </FrameLayout>
+
+        <TextView
+            android:id="@+id/ankunft_name"
+            style="@style/Text.Homes.Headline"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/space_sm"
+            android:gravity="center" />
+
+        <com.google.android.material.chip.ChipGroup
+            android:id="@+id/ankunft_felder"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/space_sm"
+            app:chipSpacingHorizontal="6dp"
+            app:chipSpacingVertical="2dp" />
+
+        <TextView
+            android:id="@+id/ankunft_satz"
+            style="@style/Text.Homes.Title"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/space_md"
+            android:gravity="center" />
+
+        <Button
+            android:id="@+id/ankunft_ja"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/space_md"
+            android:minHeight="56dp"
+            android:text="@string/ankunft_in_kontakte"
+            android:textSize="17sp" />
+
+        <Button
+            android:id="@+id/ankunft_neu"
+            style="@style/Widget.Homes.Button.Ghost"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/space_xs"
+            android:text="@string/ankunft_neu"
+            android:visibility="gone" />
+
+        <Button
+            android:id="@+id/ankunft_spaeter"
+            style="@style/Widget.Homes.Button.Ghost"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/space_xs"
+            android:text="@string/ankunft_spaeter" />
+    </LinearLayout>
+</com.google.android.material.card.MaterialCardView>

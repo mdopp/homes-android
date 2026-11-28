@@ -7,6 +7,7 @@ import cloud.dopp.homes.ausloeser.WlanTag
 import cloud.dopp.homes.data.Napi.TeilenKarte
 import cloud.dopp.homes.data.Napi.TeilenWlan
 import cloud.dopp.homes.data.ServerStore
+import cloud.dopp.homes.data.SicherungClient
 import cloud.dopp.homes.data.TokenStore
 import okhttp3.OkHttpClient
 import org.json.JSONObject
@@ -50,6 +51,7 @@ object Austausch {
     private const val PREFS = "austausch"
     private const val BERUEHRUNG = "bei_beruehrung"
     private const val FELD = "feld_"
+    private const val EINTRAGEN = "form_an"
 
     private fun p(ctx: Context) = ctx.applicationContext.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
 
@@ -67,6 +69,18 @@ object Austausch {
         val token = TokenStore.get(ctx)?.takeIf { it.isNotBlank() } ?: return null
         return http?.let { AustauschClient(base, token, it) } ?: AustauschClient(base, token)
     }
+
+    /** The client the phone's contacts are reported through („In meine Kontakte“, [Ankunft]); null while not paired. */
+    fun sicherung(ctx: Context): SicherungClient? {
+        val base = ServerStore.baseUrl(ctx)?.takeIf { it.isNotBlank() } ?: return null
+        val token = TokenStore.get(ctx)?.takeIf { it.isNotBlank() } ?: return null
+        return http?.let { SicherungClient(base, token, it) } ?: SicherungClient(base, token)
+    }
+
+    /** Whether „Seine Kontaktdaten eintragen lassen“ is on (owner feedback 2026-11-28: on by default, remembered). */
+    fun eintragenAn(ctx: Context): Boolean = p(ctx).getBoolean(EINTRAGEN, true)
+
+    fun setzeEintragen(ctx: Context, an: Boolean) = p(ctx).edit { putBoolean(EINTRAGEN, an) }
 
     /** The first name and fields of „Meine Visitenkarte“; null and none while it is not set. */
     fun karte(ctx: Context): Pair<String?, Map<Visitenkarte.Feld, String>> =

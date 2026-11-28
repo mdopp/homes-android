@@ -6,6 +6,7 @@ import android.nfc.NdefRecord
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
+import android.view.View
 import android.view.ViewGroup
 import android.widget.Button
 import android.widget.TextView
@@ -29,9 +30,14 @@ import kotlin.concurrent.thread
  * once: „Homes macht den Link …“ until the session is there) — and its page shows only
  * the first name until „Freigeben“ sends exactly what is switched on: the
  * card's fields (remembered per field), the guest Wi-Fi, the form to fill in
- * one's own details (an admin's; Homes says no otherwise). Pressed again, the
+ * one's own details (for one's own contacts). Pressed again, the
  * page follows. Every 3 s while open: „Link geteilt · Seite geöffnet · hat
  * eingetragen“; „Beenden“ ends it, and so does its time.
+ *
+ * Released, the screen never goes quiet (owner feedback 2026-11-28): the switches give way to one line
+ * per state — „✓ Sieht jetzt: Vorname, Mobil“, then „Wartet auf die Daten …“ with a gentle progress
+ * while the guest's form is out — and what the guest sends comes at once as [Ankunft]'s card.
+ * „Ändern“ brings the switches back.
  */
 class AustauschActivity : AppCompatActivity() {
 
@@ -42,6 +48,7 @@ class AustauschActivity : AppCompatActivity() {
     private lateinit var wlan: SwitchCompat
     private lateinit var eintragen: SwitchCompat
     private val schalter = mutableMapOf<Visitenkarte.Feld, SwitchCompat>()
+    private lateinit var ankunft: Ankunft
     private var vorname: String? = null
     private var felder: Map<Visitenkarte.Feld, String> = emptyMap()
 
@@ -50,6 +57,7 @@ class AustauschActivity : AppCompatActivity() {
     private var eingetragen = false
     private var vorbei = false
     private var fragt = false
+    private var formDraussen = false
 
     private val angebot = Anbieten(this) { satz -> stand.text = satz }
 
@@ -70,6 +78,14 @@ class AustauschActivity : AppCompatActivity() {
         freigeben = findViewById(R.id.austausch_freigeben)
         wlan = findViewById(R.id.austausch_wlan)
         eintragen = findViewById(R.id.austausch_eintragen)
+        eintragen.isChecked = Austausch.eintragenAn(this)
+        eintragen.setOnCheckedChangeListener { _, an -> Austausch.setzeEintragen(this, an) }
+        ankunft = Ankunft(this, ::satz)
+        findViewById<SwitchCompat>(R.id.austausch_beruehrung).apply {
+            isChecked = Austausch.beiBeruehrung(this@AustauschActivity)
+            setOnCheckedChangeListener { _, an -> Austausch.setzeBeiBeruehrung(this@AustauschActivity, an) }
+        }
+        findViewById<Button>(R.id.austausch_aendern).setOnClickListener { gegeben(null) }
         findViewById<Button>(R.id.austausch_nfc).setOnClickListener { Austausch.jetzt?.let { nfc(it) } }
         findViewById<Button>(R.id.austausch_qr).setOnClickListener { Austausch.jetzt?.let { qr(it) } }
         findViewById<Button>(R.id.austausch_karte_festlegen).setOnClickListener { startActivity(Intent(this, VisitenkarteActivity::class.java)) }
@@ -153,7 +169,7 @@ class AustauschActivity : AppCompatActivity() {
             schalter[feld] = sw
             g.addView(sw)
         }
-        findViewById<Button>(R.id.austausch_karte_festlegen).isVisible = f.isEmpty()
+        findViewById<Button>(R.id.austausch_karte_festlegen).isVisible = f.size < Visitenkarte.Feld.entries.size // a field empty: „Meine Visitenkarte“
         val gast = Behalten.gastWlan(this)
         wlan.isVisible = gast != null
         gast?.let { wlan.text = getString(R.string.austausch_wlan, it.ssid) }
@@ -226,10 +242,13 @@ class AustauschActivity : AppCompatActivity() {
                 freigeben.isEnabled = true
                 freigeben.text = getString(R.string.austausch_freigeben)
                 when {
-                    a is Antwort.Ok -> meldung.text = getString(R.string.austausch_freigegeben)
+                    a is Antwort.Ok -> {
+                        meldung.text = ""
+                        gegeben(sichtbar(an, netz != null) to form)
+                    }
                     a is Antwort.Vorbei -> ende(a.satz ?: getString(R.string.austausch_vorbei))
                     else -> {
-                        if (a is Antwort.Abgelehnt && a.code == HTTP_403 && form) eintragen.isChecked = false // an admin's only
+                        if (a is Antwort.Abgelehnt && a.code == HTTP_403 && form) eintragen.isChecked = false // an older Homes: an admin's only
                         meldung.text = satz(a)
                     }
                 }
@@ -254,6 +273,7 @@ class AustauschActivity : AppCompatActivity() {
                         geoeffnet = a.geoeffnet
                         eingetragen = a.eingetragen
                         if (!angebot.an) zeigeStand()
+                        a.eingang?.let { e -> angekommen(s.id, e) }
                     }
                     is Antwort.Vorbei -> ende(a.satz ?: getString(R.string.austausch_vorbei))
                     else -> Unit // no answer this time: the next one, in 3 s
@@ -276,6 +296,45 @@ class AustauschActivity : AppCompatActivity() {
         }
     }
 
+    /**
+     * Released ([was]: what the page shows, whether the form is out): the live state instead of the switches;
+     * null: the switches again („Ändern“).
+     */
+    private fun gegeben(was: Pair<String, Boolean>?) {
+        findViewById<View>(R.id.austausch_wahl).isVisible = was == null
+        findViewById<View>(R.id.austausch_live).isVisible = was != null
+        if (was == null) return
+        findViewById<TextView>(R.id.austausch_sieht).apply {
+            text = getString(R.string.austausch_sieht, was.first)
+            isVisible = was.first.isNotEmpty()
+        }
+        formDraussen = was.second
+        warteZeile()
+    }
+
+    /** „Wartet auf die Daten …“ while the form is out and nothing came; „Fertig? Dann Beenden.“ when none is out. */
+    private fun warteZeile() {
+        val wartet = formDraussen && !ankunft.da
+        findViewById<TextView>(R.id.austausch_wartet).apply {
+            isVisible = !ankunft.da
+            setText(if (formDraussen) R.string.austausch_wartet else R.string.austausch_nur_geben)
+        }
+        findViewById<View>(R.id.austausch_fortschritt).isVisible = wartet
+    }
+
+    /** The guest sent [e]: its card, on the live state (also after this screen was opened again). */
+    private fun angekommen(id: String, e: AustauschClient.Eingang) {
+        if (!findViewById<View>(R.id.austausch_live).isVisible) gegeben("" to true)
+        ankunft.sitzung = id
+        ankunft.zeigen(e)
+        warteZeile()
+    }
+
+    /** What the page shows now, in one line: the first name always, then the switched fields, the guest Wi-Fi. */
+    private fun sichtbar(an: Set<Visitenkarte.Feld>, netz: Boolean): String =
+        (listOf(getString(R.string.austausch_feld_vorname)) + Visitenkarte.Feld.entries.filter { it in an && it in felder }.map { getString(KURZ.getValue(it)) } +
+            listOfNotNull(getString(R.string.austausch_feld_wlan).takeIf { netz })).joinToString(", ")
+
     /** Over: nothing answered or asked any more, [satz] said; the buttons gone but „Schließen“. */
     private fun ende(satz: String) {
         vorbei = true
@@ -285,6 +344,9 @@ class AustauschActivity : AppCompatActivity() {
         angebot.abbrechen()
         main.removeCallbacks(abfrage)
         stand.text = satz
+        ankunft.sitzung = null
+        findViewById<View>(R.id.austausch_fortschritt).isVisible = false
+        findViewById<View>(R.id.austausch_wartet).isVisible = false
         freigeben.isEnabled = false
         findViewById<Button>(R.id.austausch_nfc).isEnabled = false
         findViewById<Button>(R.id.austausch_qr).isEnabled = false
@@ -319,6 +381,14 @@ class AustauschActivity : AppCompatActivity() {
         const val BERUEHRT = "beruehrt"
 
         private const val ABFRAGE_MS = 3_000L
+
+        /** Each field as the live line names it. */
+        private val KURZ = mapOf(
+            Visitenkarte.Feld.NAME to R.string.austausch_feld_name, Visitenkarte.Feld.MOBIL to R.string.austausch_feld_mobil,
+            Visitenkarte.Feld.TELEFON to R.string.austausch_feld_telefon, Visitenkarte.Feld.MAIL to R.string.austausch_feld_mail,
+            Visitenkarte.Feld.ADRESSE to R.string.austausch_feld_adresse, Visitenkarte.Feld.GEBURTSTAG to R.string.austausch_feld_geburtstag,
+            Visitenkarte.Feld.FIRMA to R.string.austausch_feld_firma,
+        )
         private const val HTTP_403 = 403
 
         /** The link as the one record a reader gets. */

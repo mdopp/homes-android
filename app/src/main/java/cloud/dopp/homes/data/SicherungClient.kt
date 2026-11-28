@@ -293,7 +293,8 @@ class SicherungClient(
             return (0 until list.length()).mapNotNull { i -> list.optJSONObject(i)?.let(::korrekturAus) }
         }
 
-        private fun korrekturAus(o: JSONObject): Korrektur? {
+        /** One correction as [korrekturenAus] reads it; also the one of „In meine Kontakte“ (`TEILEN_UEBERNEHMEN`). */
+        fun korrekturAus(o: JSONObject): Korrektur? {
             val id = o.optString(KorrekturenJson.ID).ifBlank { return null }
             val uid = o.optString(KorrekturenJson.UID) // "": a new contact of a person named in Immich (Homes, 2026-11-09)
             val aenderungen = o.optJSONArray(KorrekturenJson.AENDERUNGEN) ?: return null

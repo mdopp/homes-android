@@ -76,8 +76,7 @@ each row naming the Homes file and lines it came from.
 | Share → Musik, Hochladen | `POST /napi/musik`, multipart, one `file` part a request, streamed from the app's copy: see (j) |
 | Share → Homes, photos | `POST /napi/upload`, multipart `filename` then `file`, one photo a request → `{ok, id}`: the camera app's photos (one or several, `image/*`) into the folder Paperless consumes (owner, 2026-11-02). JPEG, PNG, WebP and GIF of at most 25 MB go as they are; HEIC/HEIF or anything larger is made a JPEG on the phone (long edge ≤ 4096). At most 20 a share. Homes' refusals are codes; the app says them in German by status (404 no folder, 413, 415, 429 busy, 503, 507 full) |
 | Share → Daten erfragen | `POST /napi/kontakte/fragen` `{name, telefon: [...], mail: [...], anlegen?, uid?}`: a contact's vCard from the contacts app, Homes answers the link that asks its person for what is missing: see (l) |
-| Teilen → Kontakt austauschen | `POST /napi/teilen` `{vorname}`, `PUT\|GET\|DELETE /napi/teilen/{id}`: a live share session, its link for the other phone: see (n) |
-| Teilen → Kontaktdaten eintragen lassen | `POST /napi/kontakte/einladen` `{}`: a one-time link a person fills in their contact on, fetched on the tap, handed on by NFC or QR: see (m) |
+| Kontakt austauschen | `POST /napi/teilen` `{vorname}`, `PUT\|GET\|DELETE /napi/teilen/{id}`, `POST /napi/teilen/{id}/uebernehmen` `{ziel}`: a live share session, its link for the other phone, the guest's answer into the person's own contacts: see (n) |
 | Share → Homes | `POST /napi/merken` `{text}`: what the share sheet sent (title and link); Homes keeps the page as a note and answers `{kurz, notiz, schon, …}` or `{error}` with a German sentence (homes#120); the share sheet's Direct Share target carries the assistant's name (#188) |
 | tools | none since 2026-11-28 (owner: „Ein leeres Widget kann weg.“): the tool widget went with its provider, so the app calls neither `GET /napi/defs/tool` nor `POST /napi/action-callback` nor a tool's rows (`/napi/portal/{tool}`). Its last tools had gone before (`contacts` 2026-11-02, `task` 2026-11-03, `doc` and `note` 2026-11-27); a widget still placed shows Android's „Widget nicht verfügbar“ and is removed by hand |
 | Rezepte | „Öffnen“'s `rezepte` entry of `/napi/einrichtung` (its icon the app's own, its `stand` the count line Homes sends) opens `<homes>/rezepte` in a Custom Tab. Share → Homes: `POST /napi/merken`'s `{"art":"rezept","titel","notiz"}` says „‚<titel>‘ als Rezept gemerkt“ with „Ansehen“, opening `notiz`; any `notiz` is opened only as an https address on the paired Homes |
@@ -818,28 +817,25 @@ filters nothing. The row Mehr → Auslöser is there while `/napi/kann`'s
   and is forgotten when the offer ends or the screen closes.
 - **Teilen per Berührung** (owner approved 2026-11-28; nothing leaves the
   phone but over NFC to the phone held to it, or on its screen as a QR code;
-  the one call is (m)'s). The same service listens whenever the phone is
+  the calls are (n)'s). The same service listens whenever the phone is
   unlocked; with nothing armed it answers 6A82 and, on a reader's SELECT of
   the NDEF application, posts „Ein Telefon möchte etwas von dir. Was
   teilen?“ (heads-up, at most every 30 s, no activity started from the
-  background), whose tap opens „Teilen“. Its rows (owner 2026-11-28: „eine
-  Zeile pro Thema und dann rechts einen Button für NFC und einen für das
-  Anzeigen eines QR-Codes“): „Meine Kontaktdaten“ (NDEF MIME `text/vcard`,
-  vCard 3.0 of the ticked fields of the person's own contact, „Dieses
-  Telefon“ → „Meine Visitenkarte“), „Gast-WLAN“ (the WLAN tag's record,
-  `application/vnd.wfa.wsc`; set in its form — SSID, Kennwort with „zeigen“,
-  Mit Passwort / Offen — or by „Als Gast-WLAN merken“ on a read WLAN tag's
-  card after „Ins Telefon übernehmen“), „Kontaktdaten eintragen lassen“ (an
-  NDEF URI record of (m)'s link), and each kept tag by its name (its NDEF
-  message as read). [NFC] answers exactly one reader within two minutes
-  (the NDEF file read to its end), and only while „Teilen“ is in front; the
-  row says „Halte das andere Telefon an deins … noch 1:43“, then „Geteilt.“
-  or „Abgelaufen.“ [QR] shows the code full-screen at full brightness:
-  vCard 3.0, `WIFI:`, the link; a kept tag without such a form has it off
-  with „Nur per NFC, ohne QR-Code“. Under a WLAN or vCard row „iPhone:
-  QR-Code“ (an iPhone takes neither over NFC; a link it does). A row not set
-  up shows „Festlegen“ instead (the guest Wi-Fi's form, once saved, arms it
-  at once). „Im Telefon behalten“ on the Tag-Inhalt card keeps any NDEF tag
+  background), whose tap opens „Kontakt austauschen“ (n). The list
+  „Teilen“ went with the owner's feedback of 2026-11-28; what it held is
+  now: the card — „Dieses Telefon“ → „Meine Visitenkarte“, the one place it
+  is edited, its fields released per field by (n); the guest Wi-Fi —
+  „Dieses Telefon“ → „Gast-WLAN“ (SSID, Kennwort with „zeigen“, Mit Passwort
+  / Offen, or „Als Gast-WLAN merken“ on a read WLAN tag's card after „Ins
+  Telefon übernehmen“), once saved with [NFC] (the WLAN tag's record,
+  `application/vnd.wfa.wsc`, on „WLAN anbieten“'s screen) and [QR]
+  (`WIFI:`, full-screen at full brightness); the kept tags — Auslöser →
+  „Weitergeben“, each by its name with [NFC] (its NDEF message as read, on
+  that same screen, which then names the card) and [QR] (a link, a vCard,
+  `WIFI:`; off with „Nur per NFC, ohne QR-Code“ for one without such a
+  form; „iPhone: QR-Code“ under a WLAN or vCard one); and „Kontaktdaten
+  eintragen lassen“ — on Homes' Kontakte page, no longer in the app (m).
+  „Im Telefon behalten“ on the Tag-Inhalt card keeps any NDEF tag
   under a name; a card with data of its own says „Diese Karte kann ein
   Telefon nicht nachspielen.“ Kept tags („Behaltene Tags“, deletable), the
   card and the guest Wi-Fi („Gast-WLAN“, changeable and deletable) are
@@ -1025,37 +1021,32 @@ module is on, and while that is unknown; Homes names no `teilen` key for it) tak
     lesbar geantwortet (<code>) …“; no answer in 20 s or no line: the app's
     own sentence. „Schließen“ under each, and „Noch einmal“ (the same body again) after a 5xx, a timeout or no line.
 
-## (m) Kontaktdaten eintragen lassen: a one-time link over NFC or QR
+## (m) Kontaktdaten eintragen lassen: no longer in the app
 
 (The owner's request, 2026-11-28: „eine URL, in der die Person ihre
-Kontaktdaten eintragen kann“. Homes' side is mdopp/homes#397,
-`internal/napi/kontakte_fragen.go` `einladen`, admins only.) „Teilen“'s row
-„Kontaktdaten eintragen lassen“ is there while the phone is paired and
-`/napi/kann`'s `kontakte` module is on (or that is unknown); who may use it
-Homes decides.
-
-- **The call**, on [NFC] or [QR] only — each link is good once, so nothing is
-  fetched ahead: the row says „Homes macht einen Link …“ with its buttons
-  off, then `POST /napi/kontakte/einladen` with `{}`:
-  - 200 `{"ok":true,"link","text","gueltig_bis"}` → [NFC]: an NDEF URI record
-    of `link` answers the next reader, as every row does (two minutes, once);
-    [QR]: `link` as a QR code. A `link` that is not https is no link.
-  - 403 (not an admin), 503, 502 and any other: `{"ok":false,"error"}`, Homes'
-    sentence in the row, else „Homes hat nicht lesbar geantwortet (<code>)
-    …“; 401: pair again; no answer in 15 s or no line: the app's own sentence.
-    Nothing is armed then; the buttons work again.
+Kontaktdaten eintragen kann“; mdopp/homes#397.) Until the owner's feedback
+of 2026-11-28 „Teilen“ had a row that fetched `POST /napi/kontakte/einladen`
+and handed the link on by NFC or QR. The list went; the link is made on
+Homes' Kontakte page („Kontaktdaten eintragen lassen“, beside „Daten prüfen
+lassen“, for any person since that day: the answer goes into their own
+contacts), and in the app the same form goes out with „Kontakt
+austauschen“'s „Seine Kontaktdaten eintragen lassen“ (n). The app calls
+`/napi/kontakte/einladen` no more.
 
 ## (n) Kontakt austauschen: a live share session
 
-(The owner approved 2026-11-28. Homes' side is mdopp/homes#398,
+(The owner approved 2026-11-28. Homes' side is mdopp/homes#398 and, for
+the owner's feedback of 2026-11-28 (the answer into the person's own
+contacts, `eingang`, `uebernehmen`), mdopp/homes#402,
 `internal/napi/teilen.go`, module `kontakte`; any paired person, a session
 is its person's alone, in Homes' memory only, 30 minutes at most.)
 
-- **Where it starts:** „Teilen“'s first row „Kontakt austauschen“ (while
-  paired) [NFC] or [QR] opens „Was teilen?“ (`teilen/AustauschActivity`),
-  which starts it; or a touch: a reader asking while nothing is armed, with
-  „Bei Berührung Kontakt austauschen“ on (the switch under „Teilen“'s rows,
-  on by default — the link alone shows only the first name). Then the
+- **Where it starts:** the start screen's tile „Kontakt austauschen“ (the
+  one entry since the owner's feedback of 2026-11-28) opens „Was teilen?“
+  (`teilen/AustauschActivity`) at once, which starts it and arms its link
+  for [NFC] ([QR] on the screen); or a touch: a reader asking while nothing
+  is armed, with „Bei Berührung Kontakt austauschen“ on (the switch on
+  „Was teilen?“, on by default — the link alone shows only the first name). Then the
   session starts in the background, its link answers the reader still held
   to the phone (once, two minutes, screen on), and „Was teilen?“ opens at
   once, on the touch (at most every 30 s): from one of the app's own screens
@@ -1080,15 +1071,52 @@ is its person's alone, in Homes' memory only, 30 minutes at most.)
   Kontaktkarte“, one switch per field the card has — Nachname, Mobil,
   Telefon, Mail, Adresse, Geburtstag, Firma — each remembered on the phone;
   „Gast-WLAN „<ssid>““ when one is set; „Seine Kontaktdaten eintragen
-  lassen“. „Freigeben“ → `PUT /napi/teilen/{id} {"vorname","karte":{…}|null,
+  lassen“ (on by default, remembered; owner feedback 2026-11-28). „Freigeben“
+  → `PUT /napi/teilen/{id} {"vorname","karte":{…}|null,
   "wlan":{"ssid","kennwort"|"offen":true}|null,"eintragen"}`, exactly the
   switched fields, all of it each time (what is switched off is taken back);
   `karte.name` is the whole name, `geburtstag` only as `YYYY-MM-DD` or
-  `--MM-DD`. 403 on `eintragen` (not an admin): Homes' sentence, the switch
-  off again; 400, 503: Homes' sentence.
+  `--MM-DD`. `eintragen` is any person's since the owner's feedback of
+  2026-11-28 (the guest's answer goes into the sharer's own contacts); an
+  older Homes' 403 on it: Homes' sentence, the switch off again; 400, 503:
+  Homes' sentence.
+- **Released, the screen never goes quiet** (owner feedback 2026-11-28: „Wenn
+  ich freigegeben habe … passiert bei mir nichts mehr“): the switches give
+  way to one line per state — „✓ Sieht jetzt: Vorname, Mobil, Gast-WLAN“
+  (what was released), then „Wartet auf die Daten …“ with an indeterminate
+  progress while the form is out, or „Fertig? Dann Beenden.“ when it is not.
+  „Ändern“ brings the switches back.
 - **Its state:** every 3 s while the screen is open, `GET /napi/teilen/{id}`
-  → `{"ok":true,"geoeffnet","eingetragen","gueltig_bis"}`: „Link bereit“ or
-  „Link geteilt“ (read over NFC, or the QR code shown) · „Seite geöffnet“ ·
-  „hat eingetragen“. 410 or 404, or `gueltig_bis` passed: over, said, every
-  button off but „Schließen“. „Beenden“ → `DELETE /napi/teilen/{id}`.
-
+  → `{"ok":true,"geoeffnet","eingetragen","gueltig_bis","eingang"?}`: „Link
+  bereit“ or „Link geteilt“ (read over NFC, or the QR code shown) · „Seite
+  geöffnet“ · „hat eingetragen“. 410 or 404, or `gueltig_bis` passed: over,
+  said, every button off but „Schließen“. „Beenden“ → `DELETE
+  /napi/teilen/{id}`.
+- **What the guest sent** (`eingang`, once they did): `{"id","name",
+  "initialen","felder":[{"art","wert"}],"kandidat"?:{"uid","name"},
+  "stand"}` — `wert` one line to show, `kandidat` one of the person's own
+  contacts (its lookup key, as „Kontakte übertragen“ sent it) Homes found it
+  may be, `stand` `offen`, `wartet` (taken, for the phone to write),
+  `fertig` (the phone wrote it) or `verworfen` (on Homes' review). It comes
+  at once as a card (`teilen/Ankunft.kt`): the initials, the name, the
+  fields as chips, one big „In meine Kontakte“ and a small „Später“; with a
+  `kandidat` „Gehört zu <name>?“ with „Zusammenführen“ and „Neu anlegen“.
+  `fertig` after a reopen: the check; `verworfen`: said, no buttons;
+  `wartet`: „In meine Kontakte“ alone.
+- **„In meine Kontakte“** (the tap is the person's yes; nothing reaches a
+  contact without it): with `WRITE_CONTACTS` (asked on the tap; refused:
+  „Ohne Zugriff auf Kontakte geht es nicht. Liegt in deinen Aufgaben.“),
+  `POST /napi/teilen/{id}/uebernehmen {"ziel"}` — the `kandidat`'s `uid`, or
+  `""` for a new contact — → 200 `{"ok":true,"name","korrektur"?}`
+  (none: nothing new for that contact, done at once; taken already and still
+  waiting for the phone: the same again), `korrektur` one entry of (e)'s
+  `GET /napi/kontakte/korrekturen`, which the
+  app writes into the phone's contacts at once, the same writer as the
+  backup run's (`sicherung/HandyKorrektur.kt`, `KorrekturenLauf.eine`), and
+  reports with `POST /napi/kontakte/korrekturen/{id}` (not reached: the next
+  run says it). The button says „Speichert …“ meanwhile; then the check
+  scales in (none with animations off), „<Vorname> ist in deinen
+  Kontakten.“ and a short haptic. 409 (decided already), 410, 400: Homes'
+  sentence on the card, the button works again; no answer in 15 s: the
+  app's own line. „Später“: „Liegt in deinen Aufgaben.“, nothing sent — the
+  answer waits on Homes' review, and the backup run writes it once taken.

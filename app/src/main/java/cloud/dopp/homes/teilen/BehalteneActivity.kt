@@ -23,17 +23,16 @@ class BehalteneActivity : AppCompatActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        setContentView(R.layout.activity_teilen)
-        padForSystemBars(findViewById(R.id.teilen_root))
-        findViewById<TextView>(R.id.teilen_ueberschrift).setText(R.string.behalten_titel)
+        setContentView(R.layout.activity_behalten)
+        padForSystemBars(findViewById(R.id.behalten_root))
         render()
     }
 
     private fun render() {
-        val liste = findViewById<ViewGroup>(R.id.teilen_liste)
+        val liste = findViewById<ViewGroup>(R.id.behalten_liste)
         liste.removeAllViews()
         val tags = Behalten.alle(this)
-        findViewById<TextView>(R.id.teilen_hinweis).apply {
+        findViewById<TextView>(R.id.behalten_hinweis_text).apply {
             setText(if (tags.isEmpty()) R.string.behalten_keine else R.string.behalten_hinweis)
         }
         tags.forEachIndexed { i, t ->
@@ -42,11 +41,7 @@ class BehalteneActivity : AppCompatActivity() {
                     findViewById<ImageView>(R.id.einr_bild).setImageResource(R.drawable.ic_ausloeser)
                     findViewById<TextView>(R.id.einr_titel).text = t.name
                     findViewById<TextView>(R.id.einr_unter).apply {
-                        text = when (val n = TagInhalt.lesen(t.nachricht, null)) {
-                            is TagInhalt.Wlan -> getString(R.string.teilen_art_wlan, n.netz.ssid)
-                            is TagInhalt.Homes -> getString(R.string.teilen_art_homes)
-                            is TagInhalt.Fremd -> n.zeilen.first()
-                        }
+                        text = Weitergabe.art(this@BehalteneActivity, TagInhalt.lesen(t.nachricht, null))
                         isVisible = true
                     }
                     setOnClickListener { frage(i, t.name) }

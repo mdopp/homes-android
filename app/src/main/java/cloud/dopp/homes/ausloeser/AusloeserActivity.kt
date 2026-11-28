@@ -30,6 +30,7 @@ import cloud.dopp.homes.data.ServerStore
 import cloud.dopp.homes.data.TokenStore
 import cloud.dopp.homes.realtime.Live
 import cloud.dopp.homes.teilen.Behalten
+import cloud.dopp.homes.teilen.Weitergabe
 import cloud.dopp.homes.sicherung.Anzeige
 import cloud.dopp.homes.ui.padForSystemBars
 import cloud.dopp.homes.widget.ActionDialog
@@ -143,6 +144,7 @@ class AusloeserActivity : AppCompatActivity() {
         super.onResume()
         renderLaden()
         ladeTags()
+        weitergeben()
         automationen.anfangen()
         // reader mode while in front: written while waiting, else a blank tag is offered (§2)
         if (wlan.wartet) wlan.wiederAn() else leserZurueck()
@@ -514,6 +516,9 @@ class AusloeserActivity : AppCompatActivity() {
         inhalt.dazu(TagInhaltAnsicht.Knopf(getString(R.string.inhalt_behalten)) { fertig -> behalten(e.nachricht, vorschlag, fertig) })
     }
 
+    /** „Weitergeben“: the kept cards with NFC and QR (owner feedback 2026-11-28). */
+    private fun weitergeben() = Weitergabe.zeigen(this, findViewById(R.id.ausloeser_weitergeben), findViewById(R.id.ausloeser_weitergeben_liste))
+
     /** „Im Telefon behalten“ (owner 2026-11-28): a name asked, the tag's message kept encrypted on this phone to share again. */
     private fun behalten(n: NdefMessage, vorschlag: String, fertig: (String) -> Unit) {
         val feld = EditText(this).apply {
@@ -526,6 +531,7 @@ class AusloeserActivity : AppCompatActivity() {
             .setPositiveButton(R.string.inhalt_behalten_ok) { _, _ ->
                 val name = feld.text.toString().trim().ifEmpty { vorschlag }
                 Behalten.dazu(this, name, n)
+                weitergeben()
                 fertig(getString(R.string.inhalt_behalten_fertig, name))
             }
             .setNegativeButton(R.string.ausloeser_abbrechen) { _, _ -> fertig("") }

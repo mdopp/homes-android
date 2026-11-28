@@ -227,12 +227,20 @@ class NapiContractTest {
                 body = setOf("vorname"), sends = setOf("ok", "id", "link", "gueltig_bis", "error"),
             ),
             Route(
-                "PUT", "/napi/teilen/{id}", "internal/napi/teilen.go:127-174, the body :120-125 (karte, wlan internal/teilen/teilen.go:53-68), 403 eintragen :150",
+                "PUT", "/napi/teilen/{id}", "internal/napi/teilen.go:140-182 at mdopp/homes#402 (56a8d35; eintragen any person's, no 403), the body :133-138 (karte, wlan internal/teilen/teilen.go:53-68)",
                 body = setOf("vorname", "karte", "wlan", "eintragen"), sends = setOf("ok", "error"),
             ),
+            // Kontakt austauschen rund (owner feedback 2026-11-28): mdopp/homes#402 at 56a8d35, not merged yet; eingang :211-231, its kandidat :217-221.
             Route(
-                "GET", "/napi/teilen/{id}", "internal/napi/teilen.go:176-192, the answer :191",
-                sends = setOf("ok", "geoeffnet", "eingetragen", "gueltig_bis", "error"),
+                "GET", "/napi/teilen/{id}", "internal/napi/teilen.go:184-199, the answer :194-198, eingang :235-265",
+                sends = setOf(
+                    "ok", "geoeffnet", "eingetragen", "gueltig_bis", "error",
+                    "eingang", "id", "name", "initialen", "felder", "art", "wert", "kandidat", "uid", "gruende", "stand",
+                ),
+            ),
+            Route(
+                "POST", "/napi/teilen/{id}/uebernehmen", "internal/napi/teilen.go:299-349, the body :305-307, the answer :323, :345-348 (korrektur korrekturVon, korrekturen.go:64), 400 :320, 409 :326, :336",
+                body = setOf("ziel"), sends = setOf("ok", "name", "korrektur", "error"),
             ),
             Route("DELETE", "/napi/teilen/{id}", "internal/napi/teilen.go:194-205", sends = setOf("ok", "error")),
             // Kontakt prüfen lassen (owner 2026-11-07 and 2026-11-08; mdopp/homes feat/kontakt-v2, homes#304; registered korrekturen.go:101-107, napi.go:329)
@@ -439,7 +447,8 @@ class NapiContractTest {
             "POST /napi/merken",
             "GET /napi/sicherung/stand", "POST /napi/sicherung/fehlend", "POST /napi/sicherung/uploads",
             "HEAD /napi/sicherung/uploads/{id}", "PATCH /napi/sicherung/uploads/{id}",
-            "GET /napi/sicherung/schluessel", "POST /napi/kontakte", "POST /napi/kontakte/fragen", "POST /napi/kontakte/einladen", "POST /napi/teilen", "PUT /napi/teilen/{id}", "GET /napi/teilen/{id}", "DELETE /napi/teilen/{id}",
+            "GET /napi/sicherung/schluessel", "POST /napi/kontakte", "POST /napi/kontakte/fragen", "POST /napi/teilen", "PUT /napi/teilen/{id}", "GET /napi/teilen/{id}", "DELETE /napi/teilen/{id}",
+            "POST /napi/teilen/{id}/uebernehmen",
             "GET /napi/sicherung/letzte", "GET /napi/sicherung/letzte/{quelle}/{pfad...}",
             "GET /napi/standort", "POST /napi/standort",
             "POST /napi/standort/import", "HEAD /napi/standort/import/{id}",
@@ -482,7 +491,6 @@ class NapiContractTest {
             "app/src/main/java/cloud/dopp/homes/hochladen/MusikClient.kt",
             "app/src/main/java/cloud/dopp/homes/ausloeser/AusloeserClient.kt",
             "app/src/main/java/cloud/dopp/homes/fragen/FragenClient.kt",
-            "app/src/main/java/cloud/dopp/homes/teilen/EinladenClient.kt",
             "app/src/main/java/cloud/dopp/homes/teilen/AustauschClient.kt",
             "app/src/main/java/cloud/dopp/homes/teilen/Austausch.kt",
         )

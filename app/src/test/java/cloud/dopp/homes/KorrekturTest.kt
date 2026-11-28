@@ -279,6 +279,24 @@ class KorrekturTest {
         assertEquals("[]", JSONObject(erledigt[1].second).getJSONArray("geschrieben").toString())
     }
 
+    /**
+     * „Was teilen?“'s „In meine Kontakte“ (owner feedback 2026-11-28): one correction, as `POST
+     * /napi/teilen/{id}/uebernehmen` hands it over, written and reported on its own, nothing fetched.
+     */
+    @Test
+    fun oneCorrectionIsWrittenAndReportedOnItsOwn() {
+        homes("""{"korrekturen":[]}""")
+        val k = SicherungClient.korrekturAus(
+            JSONObject("""{"id":"t1","uid":"lookup.1","name":"Hilde Oma","aenderungen":[{"nr":3,"art":"mail","vorher":"","nachher":"hilde@neu.example","nachher_art":"privat"}]}"""),
+        )!!
+        val c = SicherungClient(server.url("/").toString().trimEnd('/'), "homes_device_t", OkHttpClient())
+        val buch = Buch(mapOf("lookup.1" to zeilen))
+        assertEquals(listOf(3), KorrekturenLauf(c, buch).eine(k))
+        assertEquals(1, buch.geschrieben.size)
+        assertTrue(buch.geschrieben[0].single() is Schritt.Neu)
+        assertEquals("t1" to "[3]", erledigt.single().first to JSONObject(erledigt.single().second).getJSONArray("geschrieben").toString())
+    }
+
     @Test
     fun aMalformedReplyIsNoCorrection() {
         val out = SicherungClient.korrekturenAus(200, """{"korrekturen":[{"id":"","uid":"x","aenderungen":[]},{"id":"a","uid":"u","name":"N","aenderungen":[{"art":"mail"},{"nr":2,"art":"adresse","vorher_adresse":{"strasse":"S","plz":"1","ort":"O","land":"L"}}]}]}""")

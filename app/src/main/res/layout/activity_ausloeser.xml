@@ -483,6 +483,30 @@
                 android:layout_marginTop="@dimen/space_sm" />
         </LinearLayout>
 
+        <!-- „Weitergeben“ (owner feedback 2026-11-28): the cards kept on this phone, each with NFC and QR
+             (teilen/Weitergabe.kt); only while there is one. -->
+        <LinearLayout
+            android:id="@+id/ausloeser_weitergeben"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/space_md"
+            android:orientation="vertical"
+            android:visibility="gone">
+
+            <TextView
+                style="@style/Text.Homes.Title"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="@dimen/space_xs"
+                android:text="@string/weitergeben_titel" />
+
+            <LinearLayout
+                android:id="@+id/ausloeser_weitergeben_liste"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:background="@drawable/card_homes"
+                android:orientation="vertical" />
+        </LinearLayout>
 
         <LinearLayout
             android:layout_width="match_parent"

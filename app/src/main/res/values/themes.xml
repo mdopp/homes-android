@@ -83,6 +83,21 @@
         <item name="android:textSize">14sp</item>
     </style>
 
+    <!-- Material's card, chips and progress bar on „Was teilen?“ (owner feedback 2026-11-28), on a view of a
+         Theme.Homes screen: Material's attributes, the Homes colours and buttons kept. -->
+    <style name="ThemeOverlay.Homes.Material" parent="Theme.MaterialComponents.NoActionBar.Bridge">
+        <item name="colorPrimary">@color/homes_accent</item>
+        <item name="colorPrimaryVariant">@color/homes_accent_dark</item>
+        <item name="colorSecondary">@color/homes_accent</item>
+        <item name="colorAccent">@color/homes_accent</item>
+        <item name="colorSurface">@color/homes_field</item>
+        <item name="colorOnSurface">@color/homes_text</item>
+        <item name="android:colorBackground">@color/homes_bg</item>
+        <item name="android:textColorPrimary">@color/homes_text</item>
+        <item name="android:textColorSecondary">@color/homes_text_muted</item>
+        <item name="buttonStyle">@style/Widget.Homes.Button</item>
+    </style>
+
     <!-- A favorite's level sheet (owner, 2026-11-03): Material's bottom sheet on the Homes ground. -->
     <style name="Theme.Homes.Sheet" parent="Theme.MaterialComponents.BottomSheetDialog">
         <item name="colorPrimary">@color/homes_accent</item>

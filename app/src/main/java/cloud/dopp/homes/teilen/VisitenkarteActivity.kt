@@ -18,7 +18,7 @@ import cloud.dopp.homes.ui.padForSystemBars
  * „Meine Visitenkarte“ under „Dieses Telefon“ (owner 2026-11-28): the
  * person's own contact picked once from the phone's contacts, the fields to
  * share ticked (Name, Mobil, Telefon, Mail, Adresse, Geburtstag, Firma), kept as a vCard in the
- * [Tresor] — on this phone only, shared only when chosen in [TeilenActivity].
+ * [Tresor] — on this phone only, shared only what is switched on in „Was teilen?“ ([AustauschActivity]).
  */
 class VisitenkarteActivity : AppCompatActivity() {
 
