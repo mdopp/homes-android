@@ -121,12 +121,7 @@ internal class WlanFormular(
             return
         }
         val (name, n) = eingabe() ?: return
-        val fehlt = when (schreiber().bereit(a)) {
-            TagSchreiber.Bereit.KEIN_NFC -> a.getString(R.string.ausloeser_kein_nfc)
-            TagSchreiber.Bereit.AUS -> a.getString(R.string.ausloeser_nfc_aus)
-            TagSchreiber.Bereit.JA -> null
-        }
-        if (fehlt != null) return zeigeStand(fehlt)
+        schreiber().warum(a)?.let { return zeigeStand(it) }
         nachricht = name to n
         wartet = true
         knopf.text = a.getString(R.string.ausloeser_abbrechen)

@@ -349,48 +349,21 @@ class ApiClient(private val ctx: Context) {
             return out
         }
 
-        /** `{ok, energy: {flow, totals, charge}}` → [Energy], or null when Homes says it has none. */
+        /** `{ok, energy: {flow, totals}}` → [Energy], or null when Homes says it has none. */
         internal fun parseEnergy(root: JSONObject): Energy? {
             if (!root.optBoolean(EnergyJson.OK, false)) return null
             val e = root.optJSONObject(EnergyJson.ENERGY) ?: return null
-            val legs = mutableListOf<EnergyFlow>()
-            e.optJSONArray(EnergyJson.FLOW)?.let { arr ->
-                for (i in 0 until arr.length()) {
-                    val o = arr.optJSONObject(i) ?: continue
-                    legs.add(
-                        EnergyFlow(
-                            label = o.optString(EnergyJson.LABEL),
-                            watts = o.optString(EnergyJson.STATE).toDoubleOrNull(),
-                            unit = o.optString(EnergyJson.UNIT).ifBlank { "W" },
-                            sense = o.optString(EnergyJson.SENSE),
-                            entityId = o.optString(EnergyJson.ENTITY_ID).ifBlank { null },
-                        ),
-                    )
-                }
+            val flow = e.optJSONArray(EnergyJson.FLOW)
+            val house = (0 until (flow?.length() ?: 0)).mapNotNull { flow?.optJSONObject(it) }
+                .firstOrNull { it.optString(EnergyJson.SENSE) == "draw" }?.optString(EnergyJson.STATE)?.toDoubleOrNull()
+            val t = e.optJSONArray(EnergyJson.TOTALS)
+            val totals = (0 until (t?.length() ?: 0)).mapNotNull { t?.optJSONObject(it) }.map { o ->
+                EnergyTotal(
+                    words = listOf(o.optString(EnergyJson.ENTITY_ID), o.optString(EnergyJson.LABEL)).joinToString(" ").lowercase(),
+                    today = if (o.has(EnergyJson.TODAY)) o.optDouble(EnergyJson.TODAY).takeUnless { it.isNaN() } else null,
+                )
             }
-            val totals = mutableListOf<EnergyTotal>()
-            e.optJSONArray(EnergyJson.TOTALS)?.let { arr ->
-                for (i in 0 until arr.length()) {
-                    val o = arr.optJSONObject(i) ?: continue
-                    val entityId = o.optString(EnergyJson.ENTITY_ID)
-                    totals.add(
-                        EnergyTotal(
-                            label = o.optString(EnergyJson.LABEL),
-                            value = o.optString(EnergyJson.STATE).toDoubleOrNull(),
-                            unit = o.optString(EnergyJson.UNIT).ifBlank { "kWh" },
-                            // Homes' totals carry no key of their own: the Energie tile
-                            // classifies a slot from its entity id and label.
-                            key = entityId,
-                            entityId = entityId.ifBlank { null },
-                            today = if (o.has(EnergyJson.TODAY)) o.optDouble(EnergyJson.TODAY).takeUnless { it.isNaN() } else null,
-                        ),
-                    )
-                }
-            }
-            // how full the battery is, when Homes says it (a meter whose state is the percent)
-            val charge = e.optJSONObject(EnergyJson.CHARGE)
-            val pct = charge?.optString(EnergyJson.STATE)?.toDoubleOrNull()?.takeIf { it in 0.0..100.0 }
-            return Energy(legs, totals, pct, charge?.optString(EnergyJson.ENTITY_ID)?.ifBlank { null })
+            return Energy(house, totals)
         }
 
         /** A JSON string array (e.g. `supported_color_modes`) as a lower-case list. */

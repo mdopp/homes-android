@@ -9,8 +9,6 @@ import cloud.dopp.homes.data.request
 import okhttp3.OkHttpClient
 import org.json.JSONArray
 import org.json.JSONObject
-import java.io.IOException
-import java.io.InterruptedIOException
 
 /**
  * Daten erfragen (owner 2026-11-28): `POST /napi/kontakte/fragen` with what a
@@ -61,14 +59,7 @@ class FragenClient(
         val body = Napi.KONTAKT_FRAGEN.json(
             karte.name, JSONArray(karte.telefon), JSONArray(karte.mail), if (anlegen) true else null, uid,
         )
-        return try {
-            http.newCall(Napi.KONTAKT_FRAGEN.request(base, token, body = body.asBody())).execute()
-                .use { ausgangAus(it.code, it.body?.string()) }
-        } catch (ignored: InterruptedIOException) {
-            Ausgang.Zeit
-        } catch (ignored: IOException) {
-            Ausgang.Offline
-        }
+        return HomesHttp.rufe(http, Napi.KONTAKT_FRAGEN.request(base, token, body = body.asBody()), Ausgang.Zeit, Ausgang.Offline) { c, b -> ausgangAus(c, b) }
     }
 
     companion object {

@@ -10,6 +10,7 @@ import android.nfc.Tag
 import android.nfc.tech.Ndef
 import android.nfc.tech.NdefFormatable
 import android.os.Parcelable
+import cloud.dopp.homes.R
 import java.io.IOException
 
 /**
@@ -49,6 +50,13 @@ interface TagSchreiber {
 
     /** Whether the phone has NFC, and it is on. */
     fun bereit(ctx: Context): Bereit
+
+    /** Why no tag can be written now ([bereit]), in German; null when one can. */
+    fun warum(ctx: Context): String? = when (bereit(ctx)) {
+        Bereit.KEIN_NFC -> ctx.getString(R.string.ausloeser_kein_nfc)
+        Bereit.AUS -> ctx.getString(R.string.ausloeser_nfc_aus)
+        Bereit.JA -> null
+    }
 
     /**
      * While [activity] is in front, each tag held to the phone: [uri] asked when it comes, written onto it when

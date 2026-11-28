@@ -3,7 +3,6 @@ package cloud.dopp.homes.data
 import cloud.dopp.homes.data.Napi.AnfordernJson
 import okhttp3.OkHttpClient
 import java.io.IOException
-import java.io.InterruptedIOException
 
 /**
  * What the box can do (homes ADR 0001 §2, §10): `GET /napi/kann` with the
@@ -62,21 +61,12 @@ class KannClient(
         Antwort.Nichts
     }
 
-    @Suppress("SwallowedException") // as [lesen]: the outcome is the answer
-    fun anfordern(modul: String): Wunsch = try {
+    /** A socket timeout is [Wunsch.Zeit]: Homes waits up to 20 s for Laib. */
+    fun anfordern(modul: String): Wunsch {
         val req = Napi.KANN_ANFORDERN.request(base, token, body = Napi.KANN_ANFORDERN.json(modul).asBody())
-        http.newCall(req).execute().use { resp ->
-            val body = resp.body?.string()
-            if (resp.isSuccessful) {
-                Wunsch.Angenommen(body.orEmpty())
-            } else {
-                Wunsch.Abgelehnt(resp.code, if (resp.code == 401) null else HomesHttp.satz(body, AnfordernJson.ERROR))
-            }
+        return HomesHttp.rufe(http, req, Wunsch.Zeit, Wunsch.Offline) { code, body ->
+            if (code in 200..299) Wunsch.Angenommen(body.orEmpty()) else Wunsch.Abgelehnt(code, if (code == 401) null else HomesHttp.satz(body, AnfordernJson.ERROR))
         }
-    } catch (e: InterruptedIOException) {
-        Wunsch.Zeit // a socket timeout: Homes waits up to 20 s for Laib
-    } catch (e: IOException) {
-        Wunsch.Offline
     }
 
     companion object {

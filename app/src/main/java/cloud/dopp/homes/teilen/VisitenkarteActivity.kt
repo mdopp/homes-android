@@ -99,7 +99,8 @@ class VisitenkarteActivity : AppCompatActivity() {
         findViewById<TextView>(R.id.karte_stand).text = satz
     }
 
-    private companion object {
+    companion object {
+        /** Each field's line, „Mobil: %1$s“, here and on „Was teilen?“. */
         val TITEL = mapOf(
             Visitenkarte.Feld.NAME to R.string.karte_feld_name, Visitenkarte.Feld.MOBIL to R.string.karte_feld_mobil,
             Visitenkarte.Feld.TELEFON to R.string.karte_feld_telefon, Visitenkarte.Feld.MAIL to R.string.karte_feld_mail,

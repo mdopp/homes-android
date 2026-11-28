@@ -2,7 +2,10 @@ package cloud.dopp.homes.data
 
 import okhttp3.Interceptor
 import okhttp3.OkHttpClient
+import okhttp3.Request
 import org.json.JSONObject
+import java.io.IOException
+import java.io.InterruptedIOException
 import java.util.concurrent.TimeUnit
 
 /**
@@ -36,6 +39,18 @@ object HomesHttp {
      */
     fun text(o: JSONObject?, key: String): String? =
         if (o == null || o.isNull(key)) null else o.optString(key).trim().ifBlank { null }
+
+    /**
+     * [r] on [http], blocking: its status and body read by [aus]; no answer in time is [zeit], Homes not reached
+     * [offline]. The outcome is the answer, said in German by the caller.
+     */
+    fun <T> rufe(http: OkHttpClient, r: Request, zeit: T, offline: T, aus: (Int, String?) -> T): T = try {
+        http.newCall(r).execute().use { aus(it.code, it.body?.string()) }
+    } catch (ignored: InterruptedIOException) {
+        zeit
+    } catch (ignored: IOException) {
+        offline
+    }
 
     /** Homes' sentence under [key] in a reply [body]: its `{"fehler": …}`. */
     fun satz(body: String?, key: String): String? = text(json(body), key)
