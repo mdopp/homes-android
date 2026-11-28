@@ -151,7 +151,7 @@ budget teilen     1745  #   new package 2026-11-28 (owner approved 2026-11-28 (�
                        #   Mobil and Geburtstag on the card and the card read back (Visitenkarte)
                        # 1566 -> 1630 (owner approved 2026-11-28 (Was teilen? vorne öffnen)): the foreground tracker (Vorne) and
                        #   the touch's „Was teilen?“ opened at once while a screen of the app is in front (Teilen)
-                       # 1630 -> 1745 (field failure 2026-11-28 (Was teilen? erschien nicht) — the raise to be OK'd in the PR): „Was teilen?“
+                       # 1630 -> 1745 (field failure 2026-11-28 (Was teilen? erschien nicht), owner approved 2026-11-28 „Ja“): „Was teilen?“
                        #   started on the touch from the bound HCE service, waiting for its session; the notification only as the
                        #   fallback, on a new channel, until answered or over; a stale session no longer blocks a touch (Teilen, Austausch)
 budget fragen     442  #   new package 2026-11-28 (owner's request 2026-11-28 (Kontakte fragen), owner approved 2026-11-28 „Ja zu allen“): Share →
