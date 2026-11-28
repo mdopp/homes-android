@@ -164,6 +164,15 @@
             android:taskAffinity=""
             android:theme="@android:style/Theme.Translucent.NoTitleBar" />
 
+        <!-- „Kontaktdaten erfragen“ from the app icon's menu (owner 2026-11-28): Homes' form by the share sheet, in one
+             step. No screen of its own; not exported, only the app's own dynamic shortcut (widget/AppShortcuts, the last) starts it. -->
+        <activity
+            android:name=".teilen.LinkSchickenActivity"
+            android:exported="false"
+            android:taskAffinity=""
+            android:excludeFromRecents="true"
+            android:theme="@android:style/Theme.Translucent.NoTitleBar" />
+
         <!-- Dokument scannen: the camera app writes the photo into cache/scan/ (res/xml/scan_pfade.xml),
              the one place this provider shares, each time by a grant for that one photo. -->
         <provider

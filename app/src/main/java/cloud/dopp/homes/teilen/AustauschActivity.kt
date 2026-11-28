@@ -60,6 +60,7 @@ class AustauschActivity : AppCompatActivity() {
     private var formDraussen = false
 
     private val angebot = Anbieten(this) { satz -> stand.text = satz }
+    private val link = LinkSchicken(this, ::linkStand)
 
     private val abfrage = object : Runnable {
         override fun run() {
@@ -90,6 +91,7 @@ class AustauschActivity : AppCompatActivity() {
         findViewById<Button>(R.id.austausch_qr).setOnClickListener { Austausch.jetzt?.let { qr(it) } }
         findViewById<Button>(R.id.austausch_karte_festlegen).setOnClickListener { startActivity(Intent(this, VisitenkarteActivity::class.java)) }
         freigeben.setOnClickListener { freigeben() }
+        findViewById<Button>(R.id.austausch_link).setOnClickListener { link.los() }
         findViewById<Button>(R.id.austausch_beenden).setOnClickListener { beenden() }
         Austausch.aufraeumen()
         val s = Austausch.jetzt
@@ -253,6 +255,19 @@ class AustauschActivity : AppCompatActivity() {
                     }
                 }
             }
+        }
+    }
+
+    /** „Link schicken“ (owner 2026-11-28): „Macht den Link …“ on the button while it runs, then one line of what came of it. */
+    private fun linkStand(s: LinkSchicken.Stand) {
+        val laeuft = s == LinkSchicken.Stand.Laeuft
+        findViewById<Button>(R.id.austausch_link).apply {
+            isEnabled = !laeuft
+            setText(if (laeuft) R.string.link_laeuft else R.string.link_schicken)
+        }
+        findViewById<TextView>(R.id.austausch_link_stand).apply {
+            text = LinkSchicken.zeile(this@AustauschActivity, s).orEmpty()
+            isVisible = !laeuft
         }
     }
 

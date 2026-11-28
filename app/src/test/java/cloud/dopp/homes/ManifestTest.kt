@@ -511,6 +511,27 @@ class ManifestTest {
      * file provider. Their sources and widget infos are gone too. The widget
      * for one device came back (2026-11-03); the tool widget went (2026-11-28).
      */
+    /**
+     * „Kontaktdaten erfragen“ (owner 2026-11-28) is no static shortcut — a static one would come before the dynamic
+     * menu and push „Dokument scannen“ out — but the last dynamic one ([cloud.dopp.homes.widget.AppShortcuts]).
+     * Its trampoline is not exported, has no filter, no screen and no recents entry; a picked app is heard only by
+     * a receiver registered while the sheet is open, never one in the manifest.
+     */
+    @Test
+    fun kontaktdatenErfragenIsTheLastDynamicShortcutsTrampoline() {
+        val xml = File(RepoFiles.main, "res/xml/shortcuts.xml").readText()
+        assertFalse("no static shortcut", Regex("""<shortcut\b""").containsMatchIn(xml))
+        val activity = manifest.substringAfter("""android:name=".teilen.LinkSchickenActivity"""").substringBefore("/>")
+        assertTrue(activity, activity.contains("""android:exported="false"""") && activity.contains("""android:excludeFromRecents="true""""))
+        assertTrue(activity, activity.contains("Theme.Translucent.NoTitleBar"))
+        assertFalse(activity, activity.contains("intent-filter"))
+        val starter = sources.filter { (_, t) -> t.contains("LinkSchickenActivity::class.java") }.keys
+        assertEquals("who starts it", setOf("app/src/main/java/cloud/dopp/homes/teilen/LinkSchicken.kt"), starter)
+        assertFalse("its receiver is no manifest receiver", manifest.contains("LINK_GEWAEHLT"))
+        val wer = sources.filter { (_, t) -> t.contains("registerReceiver(") }.keys
+        assertTrue("who registers a receiver: $wer", "app/src/main/java/cloud/dopp/homes/teilen/LinkSchicken.kt" in wer)
+    }
+
     @Test
     fun theRemovedWidgetsAreNotInTheManifest() {
         val gone = listOf(

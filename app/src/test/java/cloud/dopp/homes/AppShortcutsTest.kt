@@ -10,6 +10,8 @@ import cloud.dopp.homes.einrichtung.Kurz
 import cloud.dopp.homes.einrichtung.Verknuepfung
 import cloud.dopp.homes.einrichtung.VerknuepfungActivity
 import cloud.dopp.homes.einrichtung.Verknuepfungen
+import cloud.dopp.homes.teilen.LinkSchicken
+import cloud.dopp.homes.teilen.LinkSchickenActivity
 import cloud.dopp.homes.ui.StartDevices
 import cloud.dopp.homes.widget.AppShortcuts
 import cloud.dopp.homes.widget.ShortcutDevice
@@ -148,5 +150,27 @@ class AppShortcutsTest {
         WidgetStore.setShortcutCatalog(ctx, listOf(garage))
         AppShortcuts.refresh(ctx)
         assertTrue(published().isEmpty())
+    }
+
+    /**
+     * „Kontaktdaten erfragen“ (owner 2026-11-28: „Dokument scannen“ must stay visible) comes last, after the four
+     * and the share target, so a launcher that shows the first four still shows Dokument scannen; it opens the
+     * trampoline that sends Homes' form. Unpaired, it is not published either.
+     */
+    @Test fun kontaktdatenErfragenIsTheLastAndScanningStaysInTheFirstFour() {
+        koppeln(EinrichtungTest.ANTWORT)
+        StartDevices.save(ctx, """{"ok":true,"favorites":[{"entity_id":"cover.garage","name":"Garagentor Garage","domain":"cover","device_class":"garage","state":"closed"}]}""")
+        AppShortcuts.refresh(ctx)
+        val alle = ShortcutManagerCompat.getDynamicShortcuts(ctx).sortedBy { it.rank }
+        assertEquals(LinkSchicken.VERKNUEPFUNG, alle.last().id)
+        assertEquals(listOf("kurz:garage", "kurz:einkauf", "kurz:zeitleiste", "kurz:scannen"), alle.take(4).map { it.id })
+        val i = alle.last().intent
+        assertEquals(LinkSchickenActivity::class.java.name, i.component?.className)
+        assertEquals("Kontaktdaten erfragen", alle.last().shortLabel.toString())
+    }
+
+    @Test fun unpairedKontaktdatenErfragenIsNotPublished() {
+        AppShortcuts.refresh(ctx)
+        assertTrue(ShortcutManagerCompat.getDynamicShortcuts(ctx).none { it.id == LinkSchicken.VERKNUEPFUNG })
     }
 }

@@ -55,6 +55,33 @@
                 android:text="@string/austausch_qr_nochmal" />
         </LinearLayout>
 
+        <!-- The second way (owner 2026-11-28): Homes' form by any app, for someone who is not here. -->
+        <Button
+            android:id="@+id/austausch_link"
+            style="@style/Widget.Homes.Button.Ghost"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/space_md"
+            android:text="@string/link_schicken"
+            android:textColor="@color/homes_text"
+            android:textStyle="bold" />
+
+        <TextView
+            style="@style/Text.Homes.Body"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/space_xs"
+            android:text="@string/link_unterzeile" />
+
+        <TextView
+            android:id="@+id/austausch_link_stand"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/space_xs"
+            android:textColor="@color/homes_accent"
+            android:textSize="15sp"
+            android:visibility="gone" />
+
         <LinearLayout
             android:id="@+id/austausch_wahl"
             android:layout_width="match_parent"

@@ -403,6 +403,16 @@ object Napi {
         const val ERROR = MerkenJson.ERROR
     }
 
+    /**
+     * `POST /napi/kontakte/einladen` (Link schicken, owner 2026-11-28): `{ok, link, text, gueltig_bis}`, a one-time
+     * link a person fills in their own contact on, for the sender's own contacts; a refusal (403, 503) `{ok: false,
+     * error}`, a German sentence. The app writes its own sentence around the link (the card's first name in it).
+     */
+    object EinladenJson {
+        const val OK = KorrekturErledigtJson.OK
+        const val LINK = FragenJson.LINK
+        const val ERROR = MerkenJson.ERROR
+    }
 
     /**
      * Kontakt austauschen (owner 2026-11-28; homes `internal/napi/teilen.go`): `POST /napi/teilen` → 201 `{ok, id,
@@ -887,6 +897,9 @@ object Napi {
     val KONTAKT_FRAGEN = Endpoint(
         Method.POST, "/napi/kontakte/fragen", body = listOf("name", "telefon", "mail", "anlegen", "uid"), reply = listOf(FragenJson),
     )
+
+    /** „Link schicken“ / „Kontaktdaten erfragen“: a one-time link to Homes' form, made only when tapped (no body). */
+    val KONTAKT_EINLADEN = Endpoint(Method.POST, "/napi/kontakte/einladen", reply = listOf(EinladenJson))
 
     /** Kontakt austauschen: a session, its link for the other phone; `vorname` the name its page shows. */
     val TEILEN_NEU = Endpoint(Method.POST, "/napi/teilen", body = listOf(FragenJson.VORNAME), reply = listOf(TeilenNeuJson))

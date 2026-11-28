@@ -674,8 +674,12 @@ dringend?}}], ziele: {einkauf, zeitleiste, scannen}, bereiche?: {<key>:
   scannen** (`ziele.scannen`): the camera app, then the photo goes the
   way a shared photo goes, `POST /napi/upload`. The camera app writes into
   the app's cache through the one file provider (`cache/scan/`); Android
-  wants the camera permission first, as the QR scanner declares it. The
-  share target of (b) stays last.
+  wants the camera permission first, as the QR scanner declares it. Then
+  the share target of (b), and last, while paired, **Kontaktdaten
+  erfragen** (owner 2026-11-28): „Link schicken“ of (m) in one step, the
+  highest rank, and only in a slot left over. It is no static shortcut on
+  purpose: launchers put static ones first, and „Dokument scannen“ must stay
+  among the first four (owner 2026-11-28).
 
 ## (j) Hochladen: music and Takeout ZIPs
 
@@ -834,7 +838,7 @@ filters nothing. The row Mehr → Auslöser is there while `/napi/kann`'s
   that same screen, which then names the card) and [QR] (a link, a vCard,
   `WIFI:`; off with „Nur per NFC, ohne QR-Code“ for one without such a
   form; „iPhone: QR-Code“ under a WLAN or vCard one); and „Kontaktdaten
-  eintragen lassen“ — on Homes' Kontakte page, no longer in the app (m).
+  eintragen lassen“ — on Homes' Kontakte page, and from the app as „Link schicken“ (m).
   „Im Telefon behalten“ on the Tag-Inhalt card keeps any NDEF tag
   under a name; a card with data of its own says „Diese Karte kann ein
   Telefon nicht nachspielen.“ Kept tags („Behaltene Tags“, deletable), the
@@ -1021,17 +1025,38 @@ module is on, and while that is unknown; Homes names no `teilen` key for it) tak
     lesbar geantwortet (<code>) …“; no answer in 20 s or no line: the app's
     own sentence. „Schließen“ under each, and „Noch einmal“ (the same body again) after a 5xx, a timeout or no line.
 
-## (m) Kontaktdaten eintragen lassen: no longer in the app
+## (m) Kontaktdaten eintragen lassen: „Link schicken“
 
 (The owner's request, 2026-11-28: „eine URL, in der die Person ihre
-Kontaktdaten eintragen kann“; mdopp/homes#397.) Until the owner's feedback
-of 2026-11-28 „Teilen“ had a row that fetched `POST /napi/kontakte/einladen`
-and handed the link on by NFC or QR. The list went; the link is made on
-Homes' Kontakte page („Kontaktdaten eintragen lassen“, beside „Daten prüfen
-lassen“, for any person since that day: the answer goes into their own
-contacts), and in the app the same form goes out with „Kontakt
-austauschen“'s „Seine Kontaktdaten eintragen lassen“ (n). The app calls
-`/napi/kontakte/einladen` no more.
+Kontaktdaten eintragen kann“; mdopp/homes#397. And, the same day: „Ich
+möchte weiterhin eine Möglichkeit haben, einfach vom Telefon aus dieses
+Formular zu verschicken. Intuitiv und leicht zu finden und zu nutzen.“)
+The link is made on Homes' Kontakte page too; in the app, two ways send it
+to someone who is not standing next to the person:
+
+- „Kontakt austauschen“'s big outlined **„Link schicken“** above the
+  switches („Wer nicht neben dir steht, trägt sich selbst ein.“), and
+- the launcher's last shortcut **„Kontaktdaten erfragen“** (i)
+  (`teilen/LinkSchickenActivity`, no screen of its own: one line as a toast).
+
+Each tap: „Macht den Link …“ at once, `POST /napi/kontakte/einladen` (no
+body; homes `internal/napi/kontakte_fragen.go`) → `{"ok":true,"link",
+"text","gueltig_bis"}`, a one-time link, 7 days, whose answer goes into the
+sender's own contacts (homes#402). The app reads `link` (https only) and
+writes its own sentence around it, with „Meine Visitenkarte“'s first name
+when set: „Hallo, hier ist Anna! Trag hier bitte deine Kontaktdaten für
+mich ein: <link>“ (else „Hallo! Trag hier …“), into Android's share sheet
+(`ACTION_SEND`, text/plain). Back on the screen: „Link verschickt. Sobald
+etwas eingetragen ist, bekommst du Bescheid auf Signal.“ once an app was picked
+(the sheet's IntentSender, heard by a receiver of the app's own, registered
+only while the sheet is open), else „Nicht verschickt. …“. 401: pair again;
+403, 503: Homes' `error`; 404 (a box without Kontakte): „Kontakte sind auf
+dieser Box nicht eingeschaltet.“; no answer in 15 s or no line: the app's
+own sentence. The button works again after each.
+
+What the person enters waits in the sender's „Deine Aufgaben“ on Homes, and
+its arrival is told on Signal, by Homes (owner 2026-11-28: no notification
+of the app's own; the message is mdopp/homes' work).
 
 ## (n) Kontakt austauschen: a live share session
 
