@@ -1046,18 +1046,17 @@ sender's own contacts (homes#402). The app reads `link` (https only) and
 writes its own sentence around it, with „Meine Visitenkarte“'s first name
 when set: „Hallo, hier ist Anna! Trag hier bitte deine Kontaktdaten für
 mich ein: <link>“ (else „Hallo! Trag hier …“), into Android's share sheet
-(`ACTION_SEND`, text/plain). Back on the screen: „Link verschickt. Was
-eingetragen wird, steht dann in deinen Aufgaben.“ once an app was picked
+(`ACTION_SEND`, text/plain). Back on the screen: „Link verschickt. Sobald
+etwas eingetragen ist, bekommst du Bescheid auf Signal.“ once an app was picked
 (the sheet's IntentSender, heard by a receiver of the app's own, registered
 only while the sheet is open), else „Nicht verschickt. …“. 401: pair again;
 403, 503: Homes' `error`; 404 (a box without Kontakte): „Kontakte sind auf
 dieser Box nicht eingeschaltet.“; no answer in 15 s or no line: the app's
 own sentence. The button works again after each.
 
-What the person enters waits in the sender's „Deine Aufgaben“ on Homes. The
-app does not notify the arrival yet: Homes has no route that lists an
-einladen link's answer for the app, none that takes it in one tap, and no
-live frame for it (an issue on mdopp/homes first).
+What the person enters waits in the sender's „Deine Aufgaben“ on Homes, and
+its arrival is told on Signal, by Homes (owner 2026-11-28: no notification
+of the app's own; the message is mdopp/homes' work).
 
 ## (n) Kontakt austauschen: a live share session
 

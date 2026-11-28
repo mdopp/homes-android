@@ -165,7 +165,7 @@ class LinkSchickenTest {
         a.knopf().performClick()
         warte { a.blatt() != null }
         a.zurueck(gewaehlt = true)
-        assertEquals("Link verschickt. Was eingetragen wird, steht dann in deinen Aufgaben.", a.zeile().text.toString())
+        assertEquals("Link verschickt. Sobald etwas eingetragen ist, bekommst du Bescheid auf Signal.", a.zeile().text.toString())
         assertEquals(View.VISIBLE, a.zeile().visibility)
         assertEquals("Link schicken", a.knopf().text.toString())
         assertTrue(a.knopf().isEnabled)
@@ -246,7 +246,7 @@ class LinkSchickenTest {
         assertEquals("Hallo, hier ist Anna! Trag hier bitte deine Kontaktdaten für mich ein: https://www.box.test/kontakt/abc", a.blatt()!!.text())
         assertFalse(a.isFinishing)
         a.zurueck(gewaehlt = true)
-        assertEquals("Link verschickt. Was eingetragen wird, steht dann in deinen Aufgaben.", ShadowToast.getTextOfLatestToast())
+        assertEquals("Link verschickt. Sobald etwas eingetragen ist, bekommst du Bescheid auf Signal.", ShadowToast.getTextOfLatestToast())
         assertTrue(a.isFinishing)
     }
 

@@ -134,7 +134,7 @@
     <string name="link_blatt">Link schicken mit …</string>
     <string name="link_text_name">Hallo, hier ist %1$s! Trag hier bitte deine Kontaktdaten für mich ein: %2$s</string>
     <string name="link_text">Hallo! Trag hier bitte deine Kontaktdaten für mich ein: %1$s</string>
-    <string name="link_verschickt">Link verschickt. Was eingetragen wird, steht dann in deinen Aufgaben.</string>
+    <string name="link_verschickt">Link verschickt. Sobald etwas eingetragen ist, bekommst du Bescheid auf Signal.</string>
     <string name="link_nicht_verschickt">Nicht verschickt. Tipp noch einmal, wenn du ihn schicken willst.</string>
     <string name="link_keine_app">Auf diesem Telefon ist keine App zum Verschicken.</string>
     <string name="link_aus">Kontakte sind auf dieser Box nicht eingeschaltet.</string>
