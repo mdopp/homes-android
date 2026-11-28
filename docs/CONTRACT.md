@@ -674,13 +674,12 @@ dringend?}}], ziele: {einkauf, zeitleiste, scannen}, bereiche?: {<key>:
   scannen** (`ziele.scannen`): the camera app, then the photo goes the
   way a shared photo goes, `POST /napi/upload`. The camera app writes into
   the app's cache through the one file provider (`cache/scan/`); Android
-  wants the camera permission first, as the QR scanner declares it. The
-  share target of (b) stays last.
-  First, always and on every box, the one static shortcut
-  **Kontaktdaten erfragen** (owner 2026-11-28, `res/xml/shortcuts.xml`):
-  „Link schicken“ of (m) in one step. Launchers show static shortcuts
-  before dynamic ones and about four or five in all, so on a box with all
-  four of the above the last of them may no longer fit in the menu.
+  wants the camera permission first, as the QR scanner declares it. Then
+  the share target of (b), and last, while paired, **Kontaktdaten
+  erfragen** (owner 2026-11-28): „Link schicken“ of (m) in one step, the
+  highest rank, and only in a slot left over. It is no static shortcut on
+  purpose: launchers put static ones first, and „Dokument scannen“ must stay
+  among the first four (owner 2026-11-28).
 
 ## (j) Hochladen: music and Takeout ZIPs
 
@@ -1037,7 +1036,7 @@ to someone who is not standing next to the person:
 
 - „Kontakt austauschen“'s big outlined **„Link schicken“** above the
   switches („Wer nicht neben dir steht, trägt sich selbst ein.“), and
-- the launcher's static shortcut **„Kontaktdaten erfragen“**
+- the launcher's last shortcut **„Kontaktdaten erfragen“** (i)
   (`teilen/LinkSchickenActivity`, no screen of its own: one line as a toast).
 
 Each tap: „Macht den Link …“ at once, `POST /napi/kontakte/einladen` (no

@@ -25,12 +25,13 @@ budget() { # budget <package> <cap>  — "." is the files beside the packages
 }
 known=""
 # package    cap     size on 2026-11-03, and what it is
-budget widget    2417  # 4,703: the home-screen widgets, their rendering and pinning;
+budget widget    2419  # 4,703: the home-screen widgets, their rendering and pinning;
                        # 4938 -> 3683 (owner approved 2026-11-28 (Energie nur als Link)): the energy widget's picture, flow and rendering gone
                        # 3683 -> 3680 (owner 2026-11-28): DokumenteAdresse.muster gone with the start screen's tile
                        # 3680 -> 3565 (owner 2026-11-28: „Alles alte kann weg. Keine Rückwärtskompatibilität notwendig.“): „Dokumente-Adresse kopieren“, the energy widget's stub,
                        #   „Dieses Widget gibt es nicht mehr“ and the retired share ids gone
                        # 3565 -> 2417 (owner 2026-11-28: „Ein leeres Widget kann weg.“): the tool widget: its provider, list service, rows, config and row-tap screens, its binding and catalog in WidgetStore, the pin's tool hand-off
+                       # 2417 -> 2419 (owner 2026-11-28 (Kontaktdaten erfragen als letzte Verknüpfung, „Dokument scannen“ bleibt sichtbar) — the raise to be OK'd in the PR): AppShortcuts publishes it last
 budget sicherung 3887  # 3,031: Daten sichern — backups, contacts, SMS and calls, age;
                        # 3183 -> 3199 (owner approved 2026-11-06): „Kontakte übertragen“
                        #   sends each contact's own picture as its PHOTO, ≤256 px, for Homes' „Ist das …?“ in Immich (homes#298);
@@ -108,7 +109,7 @@ budget data      2979  # 2,780: Homes' calls (Napi), clients, models, the token 
                        # 3405 -> 2948 (owner 2026-11-28: „Ein leeres Widget kann weg.“): ToolDefs, the tool catalog, rows and action-callback calls and their shapes in Napi and ApiClient
                        # 2948 -> 2966 (owner feedback 2026-11-28 (Kontakt austauschen rund machen), owner approved 2026-11-28 „1+2 ja“): POST /napi/teilen/{id}/uebernehmen, the stand's eingang keys and stand values;
                        #   POST /napi/kontakte/einladen no longer called (its link is on Homes' Kontakte page) (net)
-                       # 2966 -> 2979 (owner 2026-11-28 (Formular-Link vom Telefon verschicken) — the raise to be OK'd in the PR): POST /napi/kontakte/einladen called again, its reply shape
+                       # 2966 -> 2979 (owner 2026-11-28 (Formular-Link vom Telefon verschicken), owner approved 2026-11-28 „1 ja“): POST /napi/kontakte/einladen called again, its reply shape
 budget konto     1726  # 1,242: das Homes-Konto, the sync adapters for contacts and calendars;
                        # 1304 -> 1632 (owner-approved 2026-11-05: writable Homes-Konto): the phone's changes sent before
                        #   each pull, the iCalendar writer, alarms, EXDATE, exceptions and versions in the reader
@@ -168,7 +169,7 @@ budget ausloeser  3323 #   new package 2026-11-26 (owner approved 2026-11-26, ho
                        # 3314 -> 3309 (owner 2026-11-28: „Alles alte kann weg. Keine Rückwärtskompatibilität notwendig.“): the app's own tag scheme cloud.dopp.homes://tag/<id> no tag any more
                        # 3309 -> 3323 (owner feedback 2026-11-28 (Kontakt austauschen rund machen), owner approved 2026-11-28 „1+2 ja“): „Weitergeben“, the kept cards on the Auslöser screen
                        #   (the list „Teilen“ gone), and „WLAN anbieten“'s screen naming a kept card, not a network
-budget teilen     2058  #   new package 2026-11-28 (owner approved 2026-11-28 („Ja, aber auch Karten die ich ausgelesen habe“)): Teilen per Berührung — the
+budget teilen     2070  #   new package 2026-11-28 (owner approved 2026-11-28 („Ja, aber auch Karten die ich ausgelesen habe“)): Teilen per Berührung — the
                        # question, „Was teilen?“, Meine Visitenkarte, Behaltene Tags, the Keystore Tresor, vCard and QR
                        # 530 -> 904 (owner's request 2026-11-28 (Teilen: WLAN und Einladen), owner approved 2026-11-28 „Passt“): „Teilen“ as one row per topic with NFC and QR in place (TeilenActivity),
                        #   the guest Wi-Fi's form (GastWlanActivity), the invitation link's client (EinladenClient), a kept tag's QR
@@ -186,8 +187,10 @@ budget teilen     2058  #   new package 2026-11-28 (owner approved 2026-11-28 (�
                        #   card with one tap „In meine Kontakte“ (Ankunft), the eingang and uebernehmen in AustauschClient,
                        #   the kept cards' rows for Auslöser (Weitergabe), NFC and QR on Gast-WLAN; the list „Teilen“
                        #   (TeilenActivity) and the invitation's client (EinladenClient) gone (net)
-                       # 1828 -> 2058 (owner 2026-11-28 (Formular-Link vom Telefon verschicken) — the raise to be OK'd in the PR): „Link schicken“ on „Was teilen?“
+                       # 1828 -> 2058 (owner 2026-11-28 (Formular-Link vom Telefon verschicken), owner approved 2026-11-28 „1 ja“): „Link schicken“ on „Was teilen?“
                        #   and the launcher's „Kontaktdaten erfragen“ — the slim EinladenClient, the share sheet and what came of it (LinkSchicken), the trampoline
+                       # 2058 -> 2070 (owner 2026-11-28 (Kontaktdaten erfragen als letzte Verknüpfung, „Dokument scannen“ bleibt sichtbar) — the raise to be OK'd in the PR):
+                       #   the shortcut built as a dynamic one, published last (LinkSchicken.verknuepfung), instead of a static one
 budget fragen     433  #   new package 2026-11-28 (owner's request 2026-11-28 (Kontakte fragen), owner approved 2026-11-28 „Ja zu allen“): Share →
                        # „Homes: Daten erfragen“ — a shared vCard read (2.1 quoted-printable, 3.0), the contact looked for on Homes,
                        # the link sent by WhatsApp, SMS or any app; 442 -> 433 (clean-up 2026-11-28, owner: „schau auch mal, ob wir nicht mal wieder Code aufräumen können“): HomesHttp.rufe in the client

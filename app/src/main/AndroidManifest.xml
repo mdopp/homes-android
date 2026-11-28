@@ -165,7 +165,7 @@
             android:theme="@android:style/Theme.Translucent.NoTitleBar" />
 
         <!-- „Kontaktdaten erfragen“ from the app icon's menu (owner 2026-11-28): Homes' form by the share sheet, in one
-             step. No screen of its own; not exported, only the app's static shortcut (res/xml/shortcuts.xml) starts it. -->
+             step. No screen of its own; not exported, only the app's own dynamic shortcut (widget/AppShortcuts, the last) starts it. -->
         <activity
             android:name=".teilen.LinkSchickenActivity"
             android:exported="false"

@@ -11,6 +11,8 @@ import android.os.Looper
 import androidx.activity.ComponentActivity
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.core.content.ContextCompat
+import androidx.core.content.pm.ShortcutInfoCompat
+import androidx.core.graphics.drawable.IconCompat
 import cloud.dopp.homes.R
 import cloud.dopp.homes.teilen.EinladenClient.Ausgang
 import kotlin.concurrent.thread
@@ -89,6 +91,16 @@ class LinkSchicken(private val activity: ComponentActivity, private val zeigen: 
         @Volatile
         private var gewaehlt = false
         private var empfaenger: BroadcastReceiver? = null
+
+        /** The launcher's „Kontaktdaten erfragen“, a dynamic shortcut at [rank] (the last, owner 2026-11-28). */
+        fun verknuepfung(ctx: Context, rank: Int): ShortcutInfoCompat =
+            ShortcutInfoCompat.Builder(ctx, VERKNUEPFUNG).setShortLabel(ctx.getString(R.string.kurz_erfragen))
+                .setIcon(IconCompat.createWithResource(ctx, R.drawable.ic_shortcut_erfragen)).setRank(rank)
+                .setIntent(Intent(ctx, LinkSchickenActivity::class.java).setAction(LINK_SCHICKEN).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)).build()
+
+        /** The shortcut's id and its intent's action. */
+        const val VERKNUEPFUNG = "kontaktdaten_erfragen"
+        private const val LINK_SCHICKEN = "cloud.dopp.homes.teilen.LINK_SCHICKEN"
 
         /** Whether the share sheet is open. */
         val offen: Boolean get() = empfaenger != null

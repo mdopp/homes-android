@@ -163,7 +163,7 @@ These rules apply to every session, human or agent.
   „Kontaktdaten eintragen lassen“ is on Homes' Kontakte page, beside „Daten
   prüfen lassen“, and goes out from the phone (owner 2026-11-28: „einfach vom
   Telefon aus dieses Formular zu verschicken“; docs/CONTRACT.md (m)) by
-  „Link schicken“ on „Was teilen?“ and the launcher's one static shortcut
+  „Link schicken“ on „Was teilen?“ and the launcher's last shortcut
   „Kontaktdaten erfragen“ (`teilen/LinkSchicken.kt`, its trampoline
   `teilen/LinkSchickenActivity.kt`): Homes' one-time link in Android's share
   sheet, a picked app heard by a receiver registered only while the sheet is
@@ -330,7 +330,7 @@ app/src/main/java/cloud/dopp/homes/
   kann/        what the box can do (/napi/kann, homes ADR 0001): kept, read, „Hier anfordern“
   teilen/      „Kontakt austauschen“ („Was teilen?“, the arrival card), Meine Visitenkarte, Gast-WLAN,
                the kept tags (Auslöser's „Weitergeben“), the Keystore Tresor that keeps them, and
-               „Link schicken“ / the static shortcut „Kontaktdaten erfragen“ (Homes' form by the share sheet)
+               „Link schicken“ / the last shortcut „Kontaktdaten erfragen“ (Homes' form by the share sheet)
   hochladen/   the Hochladen job (WorkManager, dataSync while it uploads): music, Takeout ZIPs
   archiv/      Share → „Ins Archiv“: a Facebook or LinkedIn export told by its structure, its one
                file age-encrypted to the person's archive and uploaded while the share's dialog is open

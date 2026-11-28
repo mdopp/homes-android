@@ -8,7 +8,7 @@ import cloud.dopp.homes.R
 /**
  * The launcher's „Kontaktdaten erfragen“ (owner 2026-11-28): „Link schicken“ in one step, without a screen of its
  * own — „Macht den Link …“ at once, then the share sheet, then one line of what came of it, and gone. Not exported:
- * only the app's static shortcut (`res/xml/shortcuts.xml`) starts it.
+ * only the app's own shortcut ([LinkSchicken.verknuepfung], published last by `widget/AppShortcuts`) starts it.
  */
 class LinkSchickenActivity : ComponentActivity() {
 

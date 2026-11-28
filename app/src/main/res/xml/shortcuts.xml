@@ -4,21 +4,7 @@
      `merken`, one of the second images to its alias `dokument`. The share sheet shows a
      Direct Share target only beside the component it resolved, so each names its alias,
      and goes with it while the box lacks it (homes ADR 0001 §3). No static shortcut here: the app icon's menu is dynamic (#97). -->
-<shortcuts xmlns:android="http://schemas.android.com/apk/res/android"
-    xmlns:tools="http://schemas.android.com/tools">
-    <!-- Launcher shortcuts exist from API 25 on; below, the menu has none. -->
-    <shortcut
-        tools:targetApi="25"
-        android:shortcutId="kontaktdaten_erfragen"
-        android:enabled="true"
-        android:icon="@drawable/ic_shortcut_erfragen"
-        android:shortcutShortLabel="@string/kurz_erfragen"
-        android:shortcutLongLabel="@string/kurz_erfragen">
-        <intent
-            android:action="cloud.dopp.homes.teilen.LINK_SCHICKEN"
-            android:targetPackage="cloud.dopp.homes"
-            android:targetClass="cloud.dopp.homes.teilen.LinkSchickenActivity" />
-    </shortcut>
+<shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
     <share-target android:targetClass="cloud.dopp.homes.ui.TeilenMerken">
         <data android:mimeType="text/plain" />
         <category android:name="cloud.dopp.homes.category.SHARE_TO_HOMES" />
