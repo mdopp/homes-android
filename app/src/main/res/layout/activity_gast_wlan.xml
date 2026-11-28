@@ -89,6 +89,31 @@
             android:layout_marginTop="@dimen/space_md"
             android:text="@string/karte_sichern" />
 
+        <!-- Handed out from here (owner feedback 2026-11-28, „Teilen“ gone): NFC and QR, once saved. -->
+        <LinearLayout
+            android:id="@+id/gast_weitergeben"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/space_sm"
+            android:orientation="horizontal"
+            android:visibility="gone">
+
+            <Button
+                android:id="@+id/gast_nfc"
+                style="@style/Widget.Homes.Button.Control"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/austausch_nfc_nochmal" />
+
+            <Button
+                android:id="@+id/gast_qr"
+                style="@style/Widget.Homes.Button.Control"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="8dp"
+                android:text="@string/austausch_qr_nochmal" />
+        </LinearLayout>
+
         <Button
             android:id="@+id/gast_entfernen"
             style="@style/Widget.Homes.Button.Ghost"

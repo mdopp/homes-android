@@ -3,6 +3,7 @@ package cloud.dopp.homes.teilen
 import android.os.Bundle
 import android.text.method.HideReturnsTransformationMethod
 import android.text.method.PasswordTransformationMethod
+import android.view.View
 import android.widget.Button
 import android.widget.CheckBox
 import android.widget.EditText
@@ -11,6 +12,7 @@ import android.widget.TextView
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.isVisible
 import cloud.dopp.homes.R
+import cloud.dopp.homes.ausloeser.WlanAnbietenActivity
 import cloud.dopp.homes.ausloeser.WlanTag
 import cloud.dopp.homes.ui.padForSystemBars
 
@@ -18,8 +20,10 @@ import cloud.dopp.homes.ui.padForSystemBars
  * „Gast-WLAN festlegen“ (owner 2026-11-28: „WLAN Kennwort anbieten neben den
  * Kontakten“): the guest network's name, its password (with „zeigen“), with
  * a password or open — kept encrypted in the [Tresor] on this phone only,
- * changed or removed here. Opened from „Teilen“ (its „Festlegen“) it closes
- * once saved, and „Teilen“ offers it at once; from „Dieses Telefon“ it stays.
+ * changed or removed here, under „Dieses Telefon“. Since the list „Teilen“
+ * went (owner feedback 2026-11-28) it is also where it is handed out, once
+ * saved: [NFC] on „WLAN anbieten“'s screen ([WlanAnbietenActivity]), [QR]
+ * full-screen and bright, the `WIFI:` code an iPhone's camera takes.
  */
 class GastWlanActivity : AppCompatActivity() {
 
@@ -52,15 +56,28 @@ class GastWlanActivity : AppCompatActivity() {
             passwort.setText(n.passwort)
             schutz.check(if (n.schutz == WlanTag.Schutz.OFFEN) R.id.gast_offen else R.id.gast_wpa2)
         }
-        entfernen.isVisible = Behalten.gastWlan(this) != null
+        gesetzt()
         findViewById<Button>(R.id.gast_sichern).setOnClickListener { sichern() }
         entfernen.setOnClickListener {
             Behalten.setzeGastWlan(this, null)
             ssid.text.clear()
             passwort.text.clear()
-            entfernen.isVisible = false
+            gesetzt()
             stand.setText(R.string.gast_entfernt)
         }
+        findViewById<Button>(R.id.gast_nfc).setOnClickListener {
+            Behalten.gastWlan(this)?.let { n -> WlanAnbietenActivity.oeffnen(this, n.ssid, WlanTag.nachricht(n.ssid, n.passwort, n.schutz)) }
+        }
+        findViewById<Button>(R.id.gast_qr).setOnClickListener {
+            Behalten.gastWlan(this)?.let { n -> Anbieten.qr(this, getString(R.string.gast_titel), Visitenkarte.wifi(n)) }
+        }
+    }
+
+    /** Saved or not: „Entfernen“ and the NFC and QR buttons only for a saved one. */
+    private fun gesetzt() {
+        val da = Behalten.gastWlan(this) != null
+        entfernen.isVisible = da
+        findViewById<View>(R.id.gast_weitergeben).isVisible = da
     }
 
     private fun sichern() {
@@ -73,22 +90,12 @@ class GastWlanActivity : AppCompatActivity() {
             return
         }
         Behalten.setzeGastWlan(this, WlanTag.Netz(name, art.authentifizierung, geheim))
-        if (intent.getBooleanExtra(AUS_TEILEN, false)) {
-            setResult(RESULT_OK)
-            finish()
-        } else {
-            entfernen.isVisible = true
-            stand.text = getString(R.string.gast_gesichert, name)
-        }
+        gesetzt()
+        stand.text = getString(R.string.gast_gesichert, name)
     }
 
     override fun onDestroy() {
         if (isFinishing) passwort.text.clear() // the typed password stays nowhere but the Tresor
         super.onDestroy()
-    }
-
-    companion object {
-        /** Opened from „Teilen“: closes once saved, with RESULT_OK. */
-        const val AUS_TEILEN = "aus_teilen"
     }
 }

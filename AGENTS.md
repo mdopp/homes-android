@@ -75,7 +75,7 @@ These rules apply to every session, human or agent.
   phone unlocked (`@xml/apduservice`). It listens whenever the phone is
   unlocked (owner approved 2026-11-28) but answers only after an explicit
   choice: the WLAN offer while its screen is in front, or „Teilen per
-  Berührung“'s [NFC] once, for at most two minutes, while „Teilen“ or „Was teilen?“ is in front —
+  Berührung“'s [NFC] once, for at most two minutes, while „Was teilen?“ is in front —
   or, with „Bei Berührung Kontakt austauschen“ on (owner 2026-11-28, on by default), the link of the
   session a touch just started, once, within two minutes, with the screen on; else 6A82, and a reader asking
   then only makes it post that question. Recovery after a killed process rests
@@ -90,7 +90,8 @@ These rules apply to every session, human or agent.
   contacts, SMS and call log (read permissions; the one write is Kontakt prüfen lassen's, owner
   2026-11-07: before the contacts go up, the corrections the person accepted on Homes' review of
   their own contacts are written into those phone contacts, `sicherung/HandyKorrektur.kt`, data rows
-  only, never without such a correction), and is the one caller
+  only, never without such a correction — and, outside the job, on „Was teilen?“'s „In meine
+  Kontakte“ tap the one answer just taken, `teilen/Ankunft.kt`, owner feedback 2026-11-28), and is the one caller
   that does not pass `ScreenGate`. Without a granted folder or a switch on it
   makes no request. And Hochladen (the owner's call, 2026-11-04,
   `hochladen/Hochladen.kt`): the files shared to it, copied into the app's
@@ -146,23 +147,21 @@ These rules apply to every session, human or agent.
   übernehmen“ hands it to Android's own WLAN settings; Homes keeps a WLAN
   only when the person keeps the tag („Im Telefon behalten“, encrypted).
 - Teilen per Berührung (owner approved 2026-11-28: „Ja, aber auch Karten die
-  ich ausgelesen habe“; the screen as the owner drew it the same day: „eine
-  Zeile pro Thema und dann rechts einen Button für NFC und einen für das
-  Anzeigen eines QR-Codes“): a phone held to this one, with nothing armed,
-  gets nothing, and this one posts the question whose tap opens „Teilen“
-  (`teilen/TeilenActivity.kt`; also from „Dieses Telefon“ and the start
-  screen's tile). One row per topic: „Meine Kontaktdaten“ (a vCard 3.0 of the
-  fields ticked under „Meine Visitenkarte“), „Gast-WLAN“ (set under „Dieses
-  Telefon“ → „Gast-WLAN“, or by „Festlegen“ in its row, or „Als Gast-WLAN
-  merken“ on a read WLAN tag), „Kontaktdaten eintragen lassen“ (a one-time
-  link from Homes, `POST /napi/kontakte/einladen`, fetched only on the tap;
-  docs/CONTRACT.md (m)) and each tag kept on this phone („Im Telefon
-  behalten“ on the Tag-Inhalt card, NDEF tags only — a card with data of its
-  own „kann ein Telefon nicht nachspielen“). [NFC] answers one reader within
-  two minutes while the screen is in front, in the row („Geteilt.“ /
-  „Abgelaufen.“); [QR] shows the code full-screen at full brightness (vCard,
-  `WIFI:`, the link; off, with the reason, for a tag without one). A row not
-  set up says „Festlegen“. First comes „Kontakt austauschen“ (owner approved
+  ich ausgelesen habe“): a phone held to this one, with nothing armed, gets
+  nothing, and this one posts the question whose tap opens „Kontakt
+  austauschen“. Since the owner's feedback of 2026-11-28 there is no list
+  „Teilen“ any more: „Kontakt austauschen“ is the one entry (the start
+  screen's tile, opening „Was teilen?“ at once); the card is edited only
+  under „Dieses Telefon“ → „Meine Visitenkarte“ („Was teilen?“ links there
+  when a field is empty); the guest Wi-Fi is set up and handed out under
+  „Dieses Telefon“ → „Gast-WLAN“ ([NFC] on „WLAN anbieten“'s screen, [QR]
+  full-screen at full brightness, `WIFI:`); the tags kept on this phone
+  („Im Telefon behalten“ on the Tag-Inhalt card, NDEF tags only — a card
+  with data of its own „kann ein Telefon nicht nachspielen“) are handed out
+  under Auslöser → „Weitergeben“ (`teilen/Weitergabe.kt`, the same [NFC]
+  and [QR]; QR off, with the reason, for a tag without one); and
+  „Kontaktdaten eintragen lassen“ is on Homes' Kontakte page, beside „Daten
+  prüfen lassen“, no longer in the app. „Kontakt austauschen“ (owner approved
   2026-11-28; docs/CONTRACT.md (n)): a session on Homes whose link the other
   phone opens — by [NFC], [QR] or a touch while nothing is armed and „Bei
   Berührung Kontakt austauschen“ is on (the link alone shows only the first
@@ -175,7 +174,8 @@ These rules apply to every session, human or agent.
   macht den Link …“ until the session is there; refused, or not in front
   within 1.5 s: its notification) releases
   exactly the switched fields of the card, the guest Wi-Fi, the form; the
-  page follows. The card, the guest Wi-Fi and the kept tags are
+  page follows. Released, it shows one line per state and, once the guest
+  sent, a card with one tap „In meine Kontakte“ (owner feedback 2026-11-28). The card, the guest Wi-Fi and the kept tags are
   encrypted with a Keystore AES-GCM key (`teilen/Tresor.kt`, not
   EncryptedSharedPreferences), on this phone only: never sent, backed up or
   logged (`TeilenTest`).
@@ -212,7 +212,8 @@ These rules apply to every session, human or agent.
   Kontakt prüfen lassen's (owner 2026-11-07, `sicherung/HandyKorrektur.kt`),
   which writes the person's own contact only by a correction they accepted
   on Homes, as the app and not as a sync adapter; `ManifestTest` holds it to
-  data rows and to the backup run. Since 2026-11-09 („App erweitern“) Homes
+  data rows and to the backup run — and to „Was teilen?“'s „In meine
+  Kontakte“ (owner feedback 2026-11-28: the guest's answer, on that one tap). Since 2026-11-09 („App erweitern“) Homes
   sends its own changes the same way: a name its Immich person got, and a
   new contact (`uid` `""`), the one case it makes a raw contact (never
   changes or deletes one).
@@ -321,8 +322,8 @@ app/src/main/java/cloud/dopp/homes/
   standort/    location recording (Plan, Ruhe, Puffer) and the history import
   konto/       the Homes account: two sync adapters, vCard and iCal readers
   kann/        what the box can do (/napi/kann, homes ADR 0001): kept, read, „Hier anfordern“
-  teilen/      „Teilen“: one row per topic with [NFC] and [QR] — the person's card, the guest Wi-Fi, the
-               invitation link, the kept tags — and the Keystore Tresor that keeps them
+  teilen/      „Kontakt austauschen“ („Was teilen?“, the arrival card), Meine Visitenkarte, Gast-WLAN,
+               the kept tags (Auslöser's „Weitergeben“) and the Keystore Tresor that keeps them
   hochladen/   the Hochladen job (WorkManager, dataSync while it uploads): music, Takeout ZIPs
   archiv/      Share → „Ins Archiv“: a Facebook or LinkedIn export told by its structure, its one
                file age-encrypted to the person's archive and uploaded while the share's dialog is open

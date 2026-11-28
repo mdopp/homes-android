@@ -362,14 +362,8 @@
                 android:resource="@xml/apduservice" />
         </service>
 
-        <!-- „Teilen per Berührung“ (owner approved 2026-11-28): what to share with a phone held to this one,
-             the person's own card, the tags kept on this phone. -->
-        <activity
-            android:name=".teilen.TeilenActivity"
-            android:exported="false"
-            android:excludeFromRecents="true"
-            android:label="@string/teilen_titel"
-            android:theme="@style/Theme.Homes" />
+        <!-- „Teilen per Berührung“ (owner approved 2026-11-28): the person's own card for „Kontakt austauschen“.
+             The list „Teilen“ went (owner feedback 2026-11-28): „Kontakt austauschen“ is the one entry. -->
         <activity
             android:name=".teilen.VisitenkarteActivity"
             android:exported="false"

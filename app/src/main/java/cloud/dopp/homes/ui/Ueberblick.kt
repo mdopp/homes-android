@@ -24,7 +24,7 @@ import cloud.dopp.homes.kann.Kann
 import cloud.dopp.homes.kann.KannStore
 import cloud.dopp.homes.kann.Liste
 import cloud.dopp.homes.kann.hat
-import cloud.dopp.homes.teilen.TeilenActivity
+import cloud.dopp.homes.teilen.AustauschActivity
 import cloud.dopp.homes.verbindung.Verbindung
 import cloud.dopp.homes.widget.HomesPages
 
@@ -75,8 +75,8 @@ object Ueberblick {
         val homes = base?.takeIf { e != null }?.let { HomesPages.url(it, HomesPages.START) }?.let { url ->
             Bereich(HOMES, R.drawable.ic_stat_homes, a.getString(R.string.oeffnen_homes), null, null) { Abschnitte.oeffnen(a, url.toUri()) }
         }
-        // „Teilen“ (owner 2026-11-28): the phone's own, always there — nothing of it goes to the box
-        val teilen = Bereich(TEILEN, R.drawable.ic_ausloeser, a.getString(R.string.teilen_titel), null) { a.startActivity(Intent(a, TeilenActivity::class.java)) }
+        // „Kontakt austauschen“ (owner feedback 2026-11-28: the one entry, the list „Teilen“ gone): „Was teilen?“ at once
+        val teilen = Bereich(TEILEN, R.drawable.ic_modul_kontakte, a.getString(R.string.austausch_titel), null) { a.startActivity(Intent(a, AustauschActivity::class.java)) }
         return module + listOfNotNull(energie, ausloeser, teilen, archiv, homes)
     }
 

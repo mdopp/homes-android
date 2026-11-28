@@ -21,7 +21,8 @@ import kotlin.concurrent.thread
  * die ich ausgelesen habe“): another phone reading this one while nothing is
  * chosen gets nothing, and this phone asks — one heads-up notification „Ein
  * Telefon möchte etwas von dir. Was teilen?“, at most every 30 s, whose tap
- * opens „Teilen“ ([TeilenActivity]) — or, with „Bei Berührung Kontakt
+ * opens „Kontakt austauschen“ ([AustauschActivity], the one entry since the list „Teilen“ went, owner
+ * feedback 2026-11-28) — or, with „Bei Berührung Kontakt
  * austauschen“ on, opens „Was teilen?“ of the session the touch starts ([Austausch]) at once, on the touch:
  * from the app's screen in front ([Vorne]), else from the HCE service Android's NFC stack still has bound —
  * a start Android allows (field failure 2026-11-28: the notification alone was not seen). Only if that start is
@@ -69,7 +70,7 @@ object Teilen {
         zuletzt = jetzt
         val app = ctx.applicationContext
         val c = Austausch.client(app)?.takeIf { Austausch.beiBeruehrung(app) }
-            ?: return melden(app, app.getString(R.string.teilen_frage), TeilenActivity::class.java)
+            ?: return melden(app, app.getString(R.string.teilen_frage), AustauschActivity::class.java)
         val alt = Austausch.jetzt
         Austausch.jetzt = null
         Austausch.gescheitert = null

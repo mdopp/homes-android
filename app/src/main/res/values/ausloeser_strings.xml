@@ -155,6 +155,7 @@
     <string name="anbieten_halte">Halte das andere Telefon an meins</string>
     <string name="anbieten_noch">Wird angeboten – noch %1$s. Danach hört es von selbst auf.</string>
     <string name="anbieten_vorbei">Die zwei Minuten sind um: das WLAN wird nicht mehr angeboten, und dieses Telefon hat es vergessen.</string>
+    <string name="anbieten_vorbei_karte">Die zwei Minuten sind um: die Karte wird nicht mehr angeboten.</string>
     <string name="anbieten_nichts">Nichts anzubieten: das WLAN ist schon vergessen. Lies den Tag noch einmal oder füll das Formular aus.</string>
     <string name="anbieten_kann_nicht">Dieses Telefon kann sich nicht als Tag ausgeben.</string>
     <string name="anbieten_beenden">Beenden</string>

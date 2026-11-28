@@ -268,7 +268,8 @@ class ManifestTest {
      * as a sync adapter (the person's account syncs the edit), and only the
      * Homes account's raw contacts left out; a raw contact only made new, for
      * a new contact Homes asks for (owner 2026-11-09), never changed or
-     * deleted; it is called by the corrections' run alone.
+     * deleted; it is called by the corrections' run, and by „Was teilen?“'s „In meine Kontakte“ for
+     * the one answer the person just took there (owner feedback 2026-11-28).
      */
     @Test
     fun aPersonsOwnContactIsWrittenOnlyByAnAcceptedCorrection() {
@@ -281,7 +282,12 @@ class ManifestTest {
         assertTrue("not as the app", !t.contains("alsAdapter") && !t.contains("CALLER_IS_SYNCADAPTER") && !t.contains("CalendarContract"))
         assertTrue("the Homes account's raw contacts are written", t.contains("ACCOUNT_TYPE} != ?") && t.contains("HomesKonto.TYP") && t.contains("RAW_CONTACT_IS_READ_ONLY} = 0"))
         val callers = sources.filter { (p, s) -> p != "app/src/main/java/cloud/dopp/homes/sicherung/HandyKorrektur.kt" && s.contains("HandyKorrektur(") }.keys
-        assertEquals("who builds the writer", setOf("app/src/main/java/cloud/dopp/homes/sicherung/SicherungWorker.kt"), callers)
+        // and „Was teilen?“'s „In meine Kontakte“ (owner feedback 2026-11-28): the one answer the person just took, on their tap
+        assertEquals(
+            "who builds the writer",
+            setOf("app/src/main/java/cloud/dopp/homes/sicherung/SicherungWorker.kt", "app/src/main/java/cloud/dopp/homes/teilen/Ankunft.kt"),
+            callers,
+        )
     }
 
     /**

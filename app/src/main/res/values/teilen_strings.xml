@@ -3,13 +3,9 @@
 <resources>
     <string name="teilen_kanal">Teilen per Berührung</string>
     <string name="teilen_frage">Ein Telefon möchte etwas von dir. Was teilen?</string>
-    <string name="teilen_titel">Teilen</string>
-    <string name="teilen_hinweis">NFC: Das andere Telefon bekommt genau das, einmal, in den nächsten zwei Minuten, solange dieser Bildschirm offen ist. QR: der Code zum Abfotografieren.</string>
-    <string name="teilen_kontakt">Meine Kontaktdaten</string>
-    <string name="teilen_karte_fehlt">Noch nicht festgelegt</string>
+    <string name="weitergeben_titel">Weitergeben</string>
     <string name="teilen_nfc">NFC</string>
     <string name="teilen_qr_knopf">QR</string>
-    <string name="teilen_festlegen">Festlegen</string>
     <string name="teilen_iphone">iPhone: QR-Code</string>
     <string name="teilen_kein_qr">Nur per NFC, ohne QR-Code</string>
     <string name="teilen_halte">Halte das andere Telefon an deins … noch %1$s</string>
@@ -57,7 +53,7 @@
     <string name="karte_entfernen">Visitenkarte entfernen</string>
     <string name="karte_entfernt">Entfernt.</string>
     <string name="karte_gesetzt">Deine Visitenkarte ist festgelegt.</string>
-    <string name="karte_gesichert">Gesichert. Unter „Teilen“ heißt sie „Meine Kontaktdaten“.</string>
+    <string name="karte_gesichert">Gesichert. „Kontakt austauschen“ zeigt nur, was du freigibst.</string>
     <string name="karte_ohne_recht">Ohne Zugriff auf die Kontakte kann Homes die Felder nicht lesen.</string>
     <string name="karte_nicht_lesbar">Dieser Kontakt ließ sich nicht lesen.</string>
     <string name="karte_ohne_namen">ohne Namen</string>
@@ -65,7 +61,6 @@
     <string name="karte_nichts_gewaehlt">Hake mindestens ein Feld an.</string>
 
     <string name="gast_titel">Gast-WLAN</string>
-    <string name="gast_fehlt">Noch nicht festgelegt</string>
     <string name="gast_festlegen">Gast-WLAN festlegen</string>
     <string name="gast_hinweis">Das WLAN, das Gäste bekommen – am besten das Gastnetz der FRITZ!Box. Es bleibt verschlüsselt auf diesem Telefon.</string>
     <string name="gast_kennwort">Kennwort</string>
@@ -74,19 +69,15 @@
     <string name="gast_offen">Offen</string>
     <string name="gast_entfernen">Gast-WLAN entfernen</string>
     <string name="gast_entfernt">Entfernt.</string>
-    <string name="gast_gesichert">Gesichert. Unter „Teilen“ heißt „%1$s“ jetzt „Gast-WLAN“.</string>
+    <string name="gast_gesichert">Gesichert: „%1$s“. Weitergeben per NFC oder QR.</string>
     <string name="gast_merken">Als Gast-WLAN merken</string>
     <string name="gast_gemerkt">„%1$s“ ist jetzt dein Gast-WLAN.</string>
 
-    <string name="einladen_titel">Kontaktdaten eintragen lassen</string>
-    <string name="einladen_unter">Ein Link von Homes, gut für einmal</string>
-    <string name="einladen_laeuft">Homes macht einen Link …</string>
     <string name="einladen_zeit">Homes hat nicht rechtzeitig geantwortet. Bitte gleich noch einmal tippen.</string>
     <string name="einladen_offline">Homes ist gerade nicht erreichbar. Bitte später noch einmal, im WLAN zu Hause oder mit Netz.</string>
     <string name="einladen_unlesbar">Homes hat nicht lesbar geantwortet (%1$d). Bitte später noch einmal.</string>
 
     <string name="austausch_titel">Kontakt austauschen</string>
-    <string name="austausch_unter">Ein Link: das andere Telefon sieht, was du freigibst, und kann seins eintragen</string>
     <string name="austausch_beruehrung">Bei Berührung Kontakt austauschen</string>
     <string name="austausch_frage">Was teilen?</string>
     <string name="austausch_startet">Homes macht den Link …</string>
@@ -96,7 +87,6 @@
     <string name="austausch_eintragen">Seine Kontaktdaten eintragen lassen</string>
     <string name="austausch_freigeben">Freigeben</string>
     <string name="austausch_gibt_frei">Gibt frei …</string>
-    <string name="austausch_freigegeben">Freigegeben. Die Seite zeigt es jetzt.</string>
     <string name="austausch_beenden">Beenden</string>
     <string name="austausch_beendet">Beendet. Die Seite sagt es dem anderen Telefon.</string>
     <string name="austausch_vorbei">Dieses Teilen ist vorbei.</string>
@@ -106,8 +96,35 @@
     <string name="austausch_eingetragen">hat eingetragen</string>
     <string name="austausch_nfc_nochmal">Per NFC</string>
     <string name="austausch_qr_nochmal">QR-Code zeigen</string>
-    <string name="austausch_karte_festlegen">Meine Visitenkarte festlegen …</string>
+    <string name="austausch_karte_festlegen">Visitenkarte bearbeiten</string>
     <string name="austausch_nachname">Nachname: %1$s</string>
     <string name="austausch_wlan">Gast-WLAN „%1$s“</string>
+    <!-- Released (owner feedback 2026-11-28): one line per state. -->
+    <string name="austausch_sieht">✓ Sieht jetzt: %1$s</string>
+    <string name="austausch_feld_vorname">Vorname</string>
+    <string name="austausch_feld_name">Nachname</string>
+    <string name="austausch_feld_mobil">Mobil</string>
+    <string name="austausch_feld_telefon">Telefon</string>
+    <string name="austausch_feld_mail">Mail</string>
+    <string name="austausch_feld_adresse">Adresse</string>
+    <string name="austausch_feld_geburtstag">Geburtstag</string>
+    <string name="austausch_feld_firma">Firma</string>
+    <string name="austausch_feld_wlan">Gast-WLAN</string>
+    <string name="austausch_wartet">Wartet auf die Daten …</string>
+    <string name="austausch_nur_geben">Fertig? Dann Beenden.</string>
+    <string name="austausch_aendern">Ändern</string>
+    <!-- What the guest sent: the card (owner feedback 2026-11-28). -->
+    <string name="ankunft_in_kontakte">In meine Kontakte</string>
+    <string name="ankunft_gehoert">Gehört zu %1$s?</string>
+    <string name="ankunft_zusammen">Zusammenführen</string>
+    <string name="ankunft_neu">Neu anlegen</string>
+    <string name="ankunft_spaeter">Später</string>
+    <string name="ankunft_speichert">Speichert …</string>
+    <string name="ankunft_fertig">%1$s ist in deinen Kontakten.</string>
+    <string name="ankunft_fertig_kurz">Gespeichert</string>
+    <string name="ankunft_liegt">Liegt in deinen Aufgaben.</string>
+    <string name="ankunft_erlaubnis">Ohne Zugriff auf Kontakte geht es nicht. Liegt in deinen Aufgaben.</string>
+    <string name="ankunft_nicht_geschrieben">Nicht gespeichert. Bitte noch einmal tippen.</string>
+    <string name="ankunft_verworfen">Auf Homes verworfen.</string>
     <string name="austausch_beruehrt">Kontakt austauschen: Was teilen?</string>
 </resources>

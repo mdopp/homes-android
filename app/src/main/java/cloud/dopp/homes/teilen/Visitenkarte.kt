@@ -3,7 +3,6 @@ package cloud.dopp.homes.teilen
 import android.graphics.Bitmap
 import android.graphics.Color
 import android.nfc.NdefMessage
-import android.nfc.NdefRecord
 import android.provider.ContactsContract.CommonDataKinds
 import cloud.dopp.homes.ausloeser.WlanTag
 import com.google.zxing.BarcodeFormat
@@ -101,9 +100,6 @@ object Visitenkarte {
         if (vorname == null && !vcard.contains("\nN:")) out.remove(Feld.NAME) // FN is the firm's: no name
         return (vorname ?: out[Feld.NAME]?.substringBefore(' ')) to out.filterValues { it.isNotBlank() }
     }
-
-    /** The card as the one record a reader gets. */
-    fun ndef(vcard: String): NdefMessage = NdefMessage(arrayOf(NdefRecord.createMime(MIME, vcard.toByteArray(Charsets.UTF_8))))
 
     /** A WLAN as the camera app of an iPhone reads it. */
     fun wifi(n: WlanTag.Netz): String =

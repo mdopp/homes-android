@@ -27,6 +27,8 @@ import java.util.Locale
  * meins“, how long still, „Beenden“. At most two minutes from the first
  * start; then it stops by itself, forgets the credential and says so. Gone
  * from the front, nothing is answered; closed, the credential is forgotten.
+ * Also a kept card's [NFC] under „Weitergeben“ (owner feedback 2026-11-28,
+ * [KARTE]): then it names the card, not a network.
  */
 class WlanAnbietenActivity : AppCompatActivity() {
 
@@ -34,11 +36,12 @@ class WlanAnbietenActivity : AppCompatActivity() {
     private lateinit var stand: TextView
     private lateinit var knopf: Button
     private var vorbei = false
+    private var karte = false
 
     private val tick = object : Runnable {
         override fun run() {
             val rest = WlanAngebot.bis - SystemClock.elapsedRealtime()
-            if (rest <= 0) return ende(getString(R.string.anbieten_vorbei))
+            if (rest <= 0) return ende(getString(if (karte) R.string.anbieten_vorbei_karte else R.string.anbieten_vorbei))
             stand.text = getString(R.string.anbieten_noch, dauer(rest))
             main.postDelayed(this, minOf(SEKUNDE, rest))
         }
@@ -55,7 +58,9 @@ class WlanAnbietenActivity : AppCompatActivity() {
             finish()
         }
         val ssid = WlanAngebot.ssid
-        findViewById<TextView>(R.id.anbieten_netz).text = ssid?.let { getString(R.string.inhalt_wlan_name, it) }.orEmpty()
+        karte = intent.getBooleanExtra(KARTE, false)
+        if (karte) findViewById<TextView>(R.id.anbieten_titel).setText(R.string.weitergeben_titel)
+        findViewById<TextView>(R.id.anbieten_netz).text = ssid?.let { if (karte) "„$it“" else getString(R.string.inhalt_wlan_name, it) }.orEmpty()
         if (ssid == null) ende(getString(R.string.anbieten_nichts)) // the process was gone: the credential with it
     }
 
@@ -63,7 +68,7 @@ class WlanAnbietenActivity : AppCompatActivity() {
         super.onResume()
         if (vorbei) return
         warum(this)?.let { return ende(it) }
-        if (!WlanAngebot.anfangen()) return ende(getString(R.string.anbieten_vorbei))
+        if (!WlanAngebot.anfangen()) return ende(getString(if (karte) R.string.anbieten_vorbei_karte else R.string.anbieten_vorbei))
         bevorzugt(this, true)
         main.post(tick)
     }
@@ -118,10 +123,13 @@ class WlanAnbietenActivity : AppCompatActivity() {
             }
         }
 
-        /** Offer [n] ([name]): held in memory, the screen opened. */
-        fun oeffnen(ctx: Context, name: String, n: NdefMessage) {
+        /** A kept card offered, not a network (Auslöser's „Weitergeben“). */
+        const val KARTE = "karte"
+
+        /** Offer [n] ([name]; [karte]: a kept card): held in memory, the screen opened. */
+        fun oeffnen(ctx: Context, name: String, n: NdefMessage, karte: Boolean = false) {
             WlanAngebot.vorbereiten(name, n)
-            ctx.startActivity(Intent(ctx, WlanAnbietenActivity::class.java))
+            ctx.startActivity(Intent(ctx, WlanAnbietenActivity::class.java).putExtra(KARTE, karte))
         }
     }
 }
