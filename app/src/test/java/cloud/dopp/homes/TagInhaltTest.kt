@@ -78,7 +78,7 @@ class TagInhaltTest {
     @Test
     fun aHomesTagInEveryForm() {
         assertEquals(TagInhalt.Homes("homes-0123456789ab"), TagInhalt.lesen(msg(NdefRecord.createUri("https://homes.example/tag/homes-0123456789ab")), "homes.example"))
-        assertEquals(TagInhalt.Homes("homes-0123456789ab"), TagInhalt.lesen(msg(NdefRecord.createUri("cloud.dopp.homes://tag/homes-0123456789ab")), null))
+        assertTrue("the app's own scheme is no Homes tag any more", TagInhalt.lesen(msg(NdefRecord.createUri("cloud.dopp.homes://tag/homes-0123456789ab")), null) !is TagInhalt.Homes)
         val ha = msg(NdefRecord.createUri("https://www.home-assistant.io/tag/abc"), NdefRecord.createApplicationRecord("io.homeassistant.companion.android"))
         assertEquals(TagInhalt.Homes("abc"), TagInhalt.lesen(ha, null))
         assertTrue("another box's address is not ours", TagInhalt.lesen(msg(NdefRecord.createUri("https://evil.example/tag/abc")), "homes.example") is TagInhalt.Fremd)
@@ -135,7 +135,7 @@ class TagInhaltTest {
             anfragen += "${request.method} ${request.path}" to request.body.readUtf8()
             return when (request.path) {
                 "/napi/ausloeser" -> MockResponse().setBody("""{"ok":true,"name":"Bürotür"}""")
-                "/napi/ausloeser/tag" -> MockResponse().setBody("""{"ok":true,"tag":"homes-0123456789ab","uri":"cloud.dopp.homes://tag/homes-0123456789ab"}""")
+                "/napi/ausloeser/tag" -> MockResponse().setBody("""{"ok":true,"tag":"homes-0123456789ab","uri":"https://www.dopp.cloud/tag/homes-0123456789ab"}""")
                 "/napi/ausloeser/tags" -> MockResponse().setBody(
                     """{"ok":true,"tags":[{"tag":"homes-0123456789ab","name":"Bürotür","automationen":[{"id":"a1","name":"Bürolicht an"}]}],"vorschlaege":[]}""",
                 )
@@ -226,7 +226,7 @@ class TagInhaltTest {
     @Test
     fun aHomesTagSaysItsNameAndAutomationsAndTriggers() {
         val a = bildschirm()
-        halte(a, msg(NdefRecord.createUri("cloud.dopp.homes://tag/homes-0123456789ab")))
+        halte(a, msg(NdefRecord.createUri("https://${server.url("/").host}/tag/homes-0123456789ab")))
         assertEquals("Homes-Tag „Bürotür“", a.titel())
         assertTrue(a.zeilen(), a.zeilen().contains("Bürolicht an"))
         assertEquals("Bearbeiten", a.eins().text.toString())
@@ -245,7 +245,7 @@ class TagInhaltTest {
     @Test
     fun editOpensItInTheList() {
         val a = bildschirm()
-        halte(a, msg(NdefRecord.createUri("cloud.dopp.homes://tag/homes-0123456789ab")))
+        halte(a, msg(NdefRecord.createUri("https://${server.url("/").host}/tag/homes-0123456789ab")))
         a.eins().performClick()
         assertEquals(View.GONE, a.findViewById<View>(R.id.ausloeser_inhalt).visibility)
         assertEquals(View.VISIBLE, a.findViewById<View>(R.id.ausloeser_formular).visibility)
@@ -256,7 +256,7 @@ class TagInhaltTest {
     @Test
     fun aHomesTagHaDoesNotKnow() {
         val a = bildschirm()
-        halte(a, msg(NdefRecord.createUri("cloud.dopp.homes://tag/homes-ffffffffffff")))
+        halte(a, msg(NdefRecord.createUri("https://${server.url("/").host}/tag/homes-ffffffffffff")))
         assertEquals("Ein Homes-Tag, den Home Assistant nicht kennt", a.titel())
     }
 

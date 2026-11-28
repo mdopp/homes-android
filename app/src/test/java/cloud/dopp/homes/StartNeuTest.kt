@@ -168,16 +168,6 @@ class StartNeuTest {
     private fun View.name() = findViewById<TextView>(R.id.bereich_name).text.toString()
     private fun View.neu() = findViewById<View>(R.id.bereich_neu).visibility == View.VISIBLE
 
-    /** No „Dokumente-Adresse“ tile (owner 2026-11-28): Homes' Dokumente page copies it; the Dokumente tile stays. */
-    @Test
-    fun theDokumenteAdresseIsNoTileTheDokumenteTileStays() {
-        EinrichtungStore.neu(ctx(), antwort("dokumente"))
-        KannStore.neu(ctx(), """{"version":1,"module":[],"app":{"mehr":["dokumente-adresse"]},"dokumente_adresse":"anna+doc+@example.org"}""", null)
-        val namen = kacheln(start()).map { it.name() }
-        assertTrue(namen.toString(), "Dokumente" in namen)
-        assertFalse(namen.toString(), "Dokumente-Adresse" in namen)
-    }
-
     @Test
     fun aNewAreaWearsTheDotUntilOpened() {
         EinrichtungStore.neu(ctx(), antwort("dokumente", "musik"))

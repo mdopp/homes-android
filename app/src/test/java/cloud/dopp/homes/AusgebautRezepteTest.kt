@@ -4,7 +4,6 @@ import android.appwidget.AppWidgetManager
 import android.content.ComponentName
 import android.content.Context
 import android.content.pm.PackageManager
-import android.widget.TextView
 import androidx.test.core.app.ApplicationProvider
 import cloud.dopp.homes.data.ApiClient
 import cloud.dopp.homes.data.ApiClient.Merken
@@ -15,7 +14,6 @@ import cloud.dopp.homes.kann.Anbieter
 import cloud.dopp.homes.ui.ShareActivity
 import cloud.dopp.homes.ui.StartAngebot
 import cloud.dopp.homes.widget.ToolWidgetProvider
-import cloud.dopp.homes.widget.WidgetStore
 import okhttp3.mockwebserver.MockWebServer
 import org.junit.After
 import org.junit.Assert.assertEquals
@@ -31,8 +29,7 @@ import org.robolectric.annotation.Config
 
 /**
  * The owner, 2026-11-27: „Widget für Notizen brauche ich nicht mehr! Widget
- * für Dokumente … Kann ganz weg.“ — neither is offered any more, a placed one
- * fetches nothing and says to remove it, and the tool widget leaves the
+ * für Dokumente … Kann ganz weg.“ — neither is offered any more, and the tool widget leaves the
  * system's picker while no tool is offered. And „Wenn ich Rezepte mit der App
  * teile …“: a shared recipe says so and opens on Homes.
  */
@@ -73,38 +70,10 @@ class AusgebautRezepteTest {
         val defs = ToolDefs.parseCatalog(katalog)
         assertEquals("all four still listable", listOf("contacts", "doc", "note", "task"), defs.filter { it.isListable }.map { it.id })
         assertTrue("none offered", defs.none { it.isOffered })
-        assertEquals(setOf("doc", "note"), ToolDefs.AUSGEBAUT)
+        assertTrue(ToolDefs.NOT_OFFERED.containsAll(setOf("doc", "note")))
         assertFalse(StartAngebot.widget("tool:doc"))
         assertFalse(StartAngebot.widget("tool:note"))
         assertTrue("the device widget stays", StartAngebot.widget("geraet"))
-    }
-
-    @Test
-    fun aPlacedNotesWidgetSaysToRemoveItAndFetchesNothing() {
-        val mgr = AppWidgetManager.getInstance(ctx)
-        val id = shadowOf(mgr).createWidget(ToolWidgetProvider::class.java, R.layout.widget_tool)
-        WidgetStore.bindTool(ctx, id, "note", "Notizen")
-        ToolWidgetProvider().onUpdate(ctx, mgr, intArrayOf(id))
-        val v = shadowOf(mgr).getViewFor(id)
-        assertEquals(
-            "Dieses Widget gibt es nicht mehr – lange drücken und entfernen.",
-            v.findViewById<TextView>(R.id.we_text).text.toString(),
-        )
-        Thread.sleep(300)
-        assertEquals("no network", 0, server.requestCount)
-    }
-
-    @Test
-    fun aPlacedDocumentsWidgetToo() {
-        val mgr = AppWidgetManager.getInstance(ctx)
-        val id = shadowOf(mgr).createWidget(ToolWidgetProvider::class.java, R.layout.widget_tool)
-        WidgetStore.bindTool(ctx, id, "doc", "Dokumente")
-        ToolWidgetProvider().onUpdate(ctx, mgr, intArrayOf(id))
-        assertEquals(
-            "Dieses Widget gibt es nicht mehr – lange drücken und entfernen.",
-            shadowOf(mgr).getViewFor(id).findViewById<TextView>(R.id.we_text).text.toString(),
-        )
-        assertEquals(0, server.requestCount)
     }
 
     private fun state() = ctx.packageManager.getComponentEnabledSetting(ComponentName(ctx, ToolWidgetProvider::class.java))

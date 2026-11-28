@@ -128,20 +128,6 @@
             </intent-filter>
         </activity>
 
-        <!-- The energy widget, taken out (owner 2026-11-28: the start screen's „Energie“ tile instead):
-             kept so placed ones say „Dieses Widget gibt es nicht mehr“; never offered (Anbieter). -->
-        <receiver
-            android:name=".widget.EnergyWidgetProvider"
-            android:exported="true"
-            android:label="@string/energy_widget_label">
-            <intent-filter>
-                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
-            </intent-filter>
-            <meta-data
-                android:name="android.appwidget.provider"
-                android:resource="@xml/energy_widget_info" />
-        </receiver>
-
         <!-- Headless tap handler for a device: the start screen's favorites and the
              app-icon shortcuts (no visible screen). -->
         <receiver
@@ -176,15 +162,6 @@
             android:name=".einrichtung.VerknuepfungActivity"
             android:exported="false"
             android:taskAffinity=""
-            android:theme="@android:style/Theme.Translucent.NoTitleBar" />
-
-        <!-- „Dokumente-Adresse kopieren“ from the app icon's menu (owner 2026-11-10): copies the person's
-             <login>+doc+ and is gone. No screen of its own; not exported, only the app's shortcut starts it. -->
-        <activity
-            android:name=".widget.DokumenteAdresseActivity"
-            android:exported="false"
-            android:taskAffinity=""
-            android:excludeFromRecents="true"
             android:theme="@android:style/Theme.Translucent.NoTitleBar" />
 
         <!-- Dokument scannen: the camera app writes the photo into cache/scan/ (res/xml/scan_pfade.xml),
@@ -296,10 +273,10 @@
             android:label="@string/zurueck_title"
             android:theme="@style/Theme.Homes" />
 
-        <!-- Auslöser (homes ADR 0004): a touched tag. Since §5 Homes writes the box's own address,
+        <!-- Auslöser (homes ADR 0004): a touched tag. Homes writes the box's own address,
              https://${homesHost}/tag/homes-<id> (an App Link: autoVerify against Homes'
-             /.well-known/assetlinks.json); tags written before (cloud.dopp.homes://tag/<id>) and by
-             HA's app (https://www.home-assistant.io/tag/<id>) keep working. It reports the tag once,
+             /.well-known/assetlinks.json); tags HA's app wrote (https://www.home-assistant.io/tag/<id>)
+             work too. It reports the tag once,
              says what came of it in one line and closes: translucent, its own empty task, not in the
              recents. Touched it is NDEF_DISCOVERED, or a VIEW from Android's NFC service (Android 12+
              hands a touched tag's web address over as VIEW): reported at once. The box's address
@@ -315,11 +292,6 @@
             android:noHistory="true"
             android:taskAffinity=""
             android:theme="@android:style/Theme.Translucent.NoTitleBar">
-            <intent-filter>
-                <action android:name="android.nfc.action.NDEF_DISCOVERED" />
-                <category android:name="android.intent.category.DEFAULT" />
-                <data android:scheme="cloud.dopp.homes" android:host="tag" />
-            </intent-filter>
             <intent-filter>
                 <action android:name="android.nfc.action.NDEF_DISCOVERED" />
                 <category android:name="android.intent.category.DEFAULT" />

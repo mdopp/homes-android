@@ -33,10 +33,7 @@ import cloud.dopp.homes.ui.HomeActivity
  */
 object ShareTarget {
 
-    /** What every share id of this app starts with, this one and any retired one. */
-    const val ID_PREFIX = "share_"
-
-    const val ID = ID_PREFIX + "assistent"
+    const val ID = "share_assistent"
 
     /** The categories the share targets in `res/xml/shortcuts.xml` name: text, and images. */
     const val CATEGORY = "cloud.dopp.homes.category.SHARE_TO_HOMES"

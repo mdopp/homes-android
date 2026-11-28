@@ -79,7 +79,7 @@ each row naming the Homes file and lines it came from.
 | Teilen → Kontakt austauschen | `POST /napi/teilen` `{vorname}`, `PUT\|GET\|DELETE /napi/teilen/{id}`: a live share session, its link for the other phone: see (n) |
 | Teilen → Kontaktdaten eintragen lassen | `POST /napi/kontakte/einladen` `{}`: a one-time link a person fills in their contact on, fetched on the tap, handed on by NFC or QR: see (m) |
 | Share → Homes | `POST /napi/merken` `{text}`: what the share sheet sent (title and link); Homes keeps the page as a note and answers `{kurz, notiz, schon, …}` or `{error}` with a German sentence (homes#120); the share sheet's Direct Share target carries the assistant's name (#188) |
-| tools | `GET /napi/defs/tool`, `POST /napi/action-callback`; the app offers no tool widget any more: `contacts` and `task` went on 2026-11-02 and 2026-11-03, `doc` (`/napi/portal/documents`) and `note` (`/napi/portal/notes`) on 2026-11-27 („Widget für Notizen brauche ich nicht mehr“, Dokumente „kann ganz weg“). A placed `doc` or `note` widget fetches nothing and says „Dieses Widget gibt es nicht mehr – lange drücken und entfernen.“ (the app cannot take it off the home screen); a placed `contacts` or `task` one keeps its rows (`/napi/portal/{contacts,tasks}`). The tool widget leaves the system's widget picker while no tool is offered and none is placed |
+| tools | `GET /napi/defs/tool`, `POST /napi/action-callback`; the app offers no tool widget any more: `contacts` and `task` went on 2026-11-02 and 2026-11-03, `doc` (`/napi/portal/documents`) and `note` (`/napi/portal/notes`) on 2026-11-27 („Widget für Notizen brauche ich nicht mehr“, Dokumente „kann ganz weg“), all four `ToolDefs.NOT_OFFERED`. A widget placed before keeps its rows (`/napi/portal/{tool}`) while Homes serves them; nothing says it went (owner 2026-11-28: „Alles alte kann weg“). The tool widget leaves the system's widget picker while no tool is offered and none is placed |
 | Rezepte | „Öffnen“'s `rezepte` entry of `/napi/einrichtung` (its icon the app's own, its `stand` the count line Homes sends) opens `<homes>/rezepte` in a Custom Tab. Share → Homes: `POST /napi/merken`'s `{"art":"rezept","titel","notiz"}` says „‚<titel>‘ als Rezept gemerkt“ with „Ansehen“, opening `notiz`; any `notiz` is opened only as an https address on the paired Homes |
 | live stream | `POST /napi/portal/watch`, `GET /napi/portal/events` |
 | Auslöser (NFC tags, the charger) | `POST /napi/ausloeser`, `POST /napi/ausloeser/tag`, `DELETE /napi/ausloeser/tag/{tag}`, `GET /napi/ausloeser/tags`: see (k) |
@@ -577,13 +577,9 @@ the app, in the app's keys; `module` is every module, on or off, with its
 title, why it is off (`grund`), what it would bring (`bietet`), its trace
 (`spur_id`: `fehlt`, `aus`, `angefordert`, `wartet`, `abgelehnt`,
 `eingerichtet`; `spur` the German words) and whether it offers „Hier
-anfordern“ (`anfordern`). To a device whose person has one, it also gives
-`dokumente_adresse`, `<login>+doc+@<domain>` (owner 2026-11-10,
-mdopp/homes#338): the app icon's entry „Dokumente-Adresse kopieren“
-copies `<login>+doc+` (no start-screen tile since 2026-11-28: Homes'
-Dokumente page copies it), and the person types the
-sender after the `+` (`widget/DokumenteAdresse.kt`). Without it, neither is
-there.
+anfordern“ (`anfordern`). Homes' `dokumente_adresse` is not read: the app
+icon's „Dokumente-Adresse kopieren“ went on 2026-11-28 („Alles alte kann
+weg“), Homes' Dokumente page copies it.
 
 - **When the app reads:** at start and resume, at most once a minute; when
   the live stream connects (a restarted Homes may offer something else);
@@ -619,8 +615,7 @@ there.
   phone; it syncs again when the box offers it again (`HomesKonto.folgen`).
   The backup job skips a part the box lacks. The device widget's provider
   is disabled only while its key is missing and none of its widgets is
-  placed; the energy widget's (gone, 2026-11-28) is never offered and stays
-  only while one is placed (`kann/Anbieter.kt`).
+  placed (`kann/Anbieter.kt`).
 - **„Hier anfordern“:** `POST /napi/kann/anfordern {"modul": …}` → 200, the
   module's entry with its new state, which replaces the kept one. Pressed,
   the button says „Wird angefordert …“; it ends with the new state, Homes'
@@ -750,10 +745,12 @@ filters nothing. The row Mehr → Auslöser is there while `/napi/kann`'s
 `mehr` has `ausloeser` (the `geraete` module); without it, its trace.
 
 - **A touched tag.** `ausloeser/TagActivity` takes `NDEF_DISCOVERED` for
-  the box's own address `https://<homes>/tag/<id>`, what Homes writes since
-  ADR 0004 §5, `cloud.dopp.homes://tag/<id>`, what it wrote before, and
-  `https://www.home-assistant.io/tag/<id>`, what HA's own app wrote — the
-  id is what follows `/tag/`, so tags already in the house keep working.
+  the box's own address `https://<homes>/tag/<id>`, what Homes writes
+  (ADR 0004 §5), and `https://www.home-assistant.io/tag/<id>`, what HA's
+  own app wrote — the id is what follows `/tag/`. A tag Homes wrote before
+  §5, `cloud.dopp.homes://tag/<id>`, is no tag any more (owner 2026-11-28:
+  „Alles alte kann weg“): it is written over as a new tag from Mehr →
+  Auslöser, a new id whose automations are linked again.
   The box's address is taken only for the paired server's host.
   It says „Meldet …“ at once, sends `POST /napi/ausloeser
   {"art":"nfc","tag":"<id>"}` once, shows one line — „Bürotür – gemeldet“
@@ -857,7 +854,7 @@ filters nothing. The row Mehr → Auslöser is there while `/napi/kann`'s
 - **A new tag.** On the Auslöser screen: a name (the list's `vorschlaege`,
   the house's rooms from HA and a few places, as one-tap words under the
   field) → `POST /napi/ausloeser/tag {"name":"Bürotür"}` →
-  `{"ok":true,"tag":"homes-<12 hex>","uri":"cloud.dopp.homes://tag/homes-<12 hex>"}`
+  `{"ok":true,"tag":"homes-<12 hex>","uri":"https://<homes>/tag/homes-<12 hex>"}`
   (the tag in HA's registry) → „Halte den Tag ans Telefon …“ → one NDEF
   URI record with `uri`, written, or formatted onto a blank tag →
   „„Bürotür“ ist fertig. Kleb ihn hin und sag in der Werkstatt, was er tun

@@ -15,15 +15,13 @@ import cloud.dopp.homes.einrichtung.Kurz
 import cloud.dopp.homes.einrichtung.Verknuepfung
 import cloud.dopp.homes.einrichtung.VerknuepfungActivity
 import cloud.dopp.homes.einrichtung.Verknuepfungen
-import cloud.dopp.homes.kann.KannStore
 import cloud.dopp.homes.ui.StartDevices
 import kotlin.concurrent.thread
 
 /**
  * Publishes the app-icon long-press menu (owner, 2026-11-04): Garagentor,
  * Einkaufsliste, Zeitleiste and Dokument scannen ([Verknuepfungen], pure and
- * JVM-tested), then „Dokumente-Adresse kopieren“ ([DokumenteAdresse], owner
- * 2026-11-10), each only where the box has it, as **dynamic** shortcuts —
+ * JVM-tested), each only where the box has it, as **dynamic** shortcuts —
  * built from Homes' answer, so a missing target hides its shortcut, and each
  * one pinnable to the home screen like any shortcut.
  *
@@ -56,22 +54,12 @@ object AppShortcuts {
         val cap = ShortcutManagerCompat.getMaxShortcutCountPerActivity(app)
         val share = if (cap > 0) runCatching { ShareTarget.info(app, rank = cap - 1) }.getOrNull() else null
         // Android keeps a long-lived shortcut for the share sheet after it left the
-        // dynamic set: drop ours when there is no target, and any older share id
-        // an earlier version published (it would stay in the sheet beside this one).
-        runCatching {
-            val stale = ShortcutManagerCompat.getShortcuts(app, ShortcutManagerCompat.FLAG_MATCH_CACHED)
-                .map { it.id }
-                .filter { it.startsWith(ShareTarget.ID_PREFIX) && (share == null || it != ShareTarget.ID) }
-            val gone = if (share == null) (stale + ShareTarget.ID).distinct() else stale
-            if (gone.isNotEmpty()) ShortcutManagerCompat.removeLongLivedShortcuts(app, gone)
-        }
+        // dynamic set: drop ours when there is no target.
+        if (share == null) runCatching { ShortcutManagerCompat.removeLongLivedShortcuts(app, listOf(ShareTarget.ID)) }
         val paired = ServerStore.isConfigured(app) && TokenStore.isPaired(app)
         val entries = if (!paired) emptyList() else Verknuepfungen.liste(EinrichtungStore.einrichtung(app)?.ziele.orEmpty(), garage(app))
-        // „Dokumente-Adresse kopieren“ after the four, before the share target (owner 2026-11-10)
         val frei = maxOf(0, if (share == null) cap else cap - 1)
-        val adresse = KannStore.kann(app)?.dokumenteAdresse?.takeIf { paired && frei > 0 && DokumenteAdresse.kopie(it) != null }
-        val vier = entries.take(if (adresse == null) frei else frei - 1).mapIndexed { i, v -> info(app, v, i) }
-        val infos = vier + listOfNotNull(adresse?.let { DokumenteAdresse.shortcut(app, it, vier.size) }, share)
+        val infos = entries.take(frei).mapIndexed { i, v -> info(app, v, i) } + listOfNotNull(share)
         if (infos.isEmpty()) {
             runCatching { ShortcutManagerCompat.removeAllDynamicShortcuts(app) }
             return

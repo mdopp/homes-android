@@ -78,6 +78,9 @@ class SicherungStore(ctx: Context) : Gedaechtnis, Marken, Kontaktgedaechtnis {
         p.edit().putBoolean(SMS_AN, an).remove(MELDUNG + Quelle.SMS.wire).apply()
     }
 
+    /** Something to back up: a granted folder, or the contacts' or the SMS and calls' switch on. */
+    fun etwasAn(): Boolean = Lauf.QUELLEN.any { ordner(it) != null } || kontakteAn() || smsAn()
+
     override fun marke(art: Art): Long = p.getLong(MARKE + art.wire, 0L)
 
     override fun setzeMarke(art: Art, wert: Long) {

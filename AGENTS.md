@@ -14,9 +14,10 @@ family's surface of the box Laib runs, and on the app's start screen the
 person's favorite devices (the owner's calls, 2026-11-02 and 2026-11-03: the
 widgets are one device per widget; the energy widget went on 2026-11-28
 („nur als Link zur Anzeige“: the start screen's „Energie“ tile opens Homes'
-Energie page, `ui/EnergieKachel.kt`; a placed one only says to remove it), the
-tools Dokumente and Notizen on 2026-11-27 („Kann ganz weg“: a placed one only
-says to remove it, `ToolDefs.AUSGEBAUT`, no network); no Box widgets; every confirmation is the one dialog,
+Energie page, `ui/EnergieKachel.kt`), the tools Dokumente and Notizen on
+2026-11-27 („Kann ganz weg“, `ToolDefs.NOT_OFFERED`); nothing old is kept for
+a phone that had them (owner 2026-11-28: „Alles alte kann weg. Keine
+Rückwärtskompatibilität notwendig.“); no Box widgets; every confirmation is the one dialog,
 `widget/ActionDialog.kt`). It is a widget client (laib ADR 0022):
 no web shell, no messages, no approvals, no diagnostics, and for the widgets
 no network while the screen is off. The widgets stay live through one
@@ -102,8 +103,8 @@ These rules apply to every session, human or agent.
 - Auslöser (the owner's request, 2026-11-26; homes ADR 0004 §1;
   docs/CONTRACT.md (k)): the phone as a trigger for Home Assistant's
   automations, without HA's companion app. A touched NFC tag opens
-  `ausloeser/TagActivity` (`NDEF_DISCOVERED`: the box's own address, Homes'
-  older form and HA's app's; the box's address opened as a link, an App Link
+  `ausloeser/TagActivity` (`NDEF_DISCOVERED`: the box's own address and HA's
+  app's — the app's own scheme is no tag since 2026-11-28; the box's address opened as a link, an App Link
   for the build's `homesHost` placeholder, acts only on „Auslösen“ — unless Android's NFC service sent
   that VIEW, as Android 12+ does for a touched tag's web address: then it is a touch; a blank tag touched
   anywhere opens the new-tag form through `ausloeser/LeerTagActivity`, TECH_DISCOVERED), which reports it once, says one line and closes („Benennen“ for
@@ -308,7 +309,7 @@ why in a `@Suppress` beside it.
 app/src/main/java/cloud/dopp/homes/
   data/        every call to Homes: Napi.kt (the calls as data), NapiRequest.kt,
                pairing, token and server store, ScreenGate
-  widget/      the device and tool widgets (the energy one only says it went), the one ActionDialog,
+  widget/      the device and tool widgets, the one ActionDialog,
                publishing the shortcuts, and the widget picker
   ui/          the app's screens: start (favourites, LevelSheet), share,
                Daten sichern, Zurückholen, Standortverlauf, Homes-Konto

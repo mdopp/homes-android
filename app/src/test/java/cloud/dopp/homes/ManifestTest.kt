@@ -284,8 +284,8 @@ class ManifestTest {
     }
 
     /**
-     * A touched tag (homes ADR 0004): NDEF_DISCOVERED for Homes' `cloud.dopp.homes://tag/…`, HA's app's
-     * `https://www.home-assistant.io/tag/…` and, since §5, the box's own address `https://<homes>/tag/homes-…`;
+     * A touched tag (homes ADR 0004): NDEF_DISCOVERED for HA's app's `https://www.home-assistant.io/tag/…` and
+     * the box's own address `https://<homes>/tag/homes-…` (the app's scheme went, owner 2026-11-28);
      * it leaves nothing behind. NFC is optional: a phone without it installs the app.
      *
      * One VIEW, and only that one (§5, owner 2026-11-26): the box's own address as an App Link, verified
@@ -298,7 +298,7 @@ class ManifestTest {
     @Test
     fun aTouchedTagOpensOneActivityAndNfcIsOptional() {
         val tag = manifest.substringAfter("""android:name=".ausloeser.TagActivity"""").substringBefore("</activity>")
-        assertEquals("three NDEF filters", 3, Regex("android.nfc.action.NDEF_DISCOVERED").findAll(tag).count())
+        assertEquals("two NDEF filters", 2, Regex("android.nfc.action.NDEF_DISCOVERED").findAll(tag).count())
         assertEquals("one VIEW, the App Link", 1, Regex("android.intent.action.VIEW").findAll(tag).count())
         val link = tag.substringAfter("<intent-filter android:autoVerify=\"true\">").substringBefore("</intent-filter>")
         assertTrue("the VIEW filter is the verified one: $tag", link.contains("android.intent.action.VIEW"))
@@ -306,12 +306,12 @@ class ManifestTest {
         assertTrue(link, link.contains("""android:host="${'$'}{homesHost}"""") && link.contains("""android:pathPattern="/tag/homes-.*""""))
         assertFalse(link, link.contains("home-assistant.io") || link.contains("cloud.dopp.homes"))
         assertTrue(gradle, gradle.contains("manifestPlaceholders = [homesHost:"))
-        assertTrue(tag, tag.contains("""<data android:scheme="cloud.dopp.homes" android:host="tag" />"""))
+        assertFalse("the app's scheme is no tag", tag.contains("""android:scheme="cloud.dopp.homes""""))
         assertTrue(tag, tag.contains("""android:host="www.home-assistant.io"""") && tag.contains("""android:pathPrefix="/tag/""""))
         listOf("""android:excludeFromRecents="true"""", """android:noHistory="true"""", """android:taskAffinity=""""", "Translucent").forEach {
             assertTrue("$it: $tag", tag.contains(it))
         }
-        assertEquals("NDEF_DISCOVERED nowhere else", 3, Regex("android.nfc.action.NDEF_DISCOVERED").findAll(manifest).count())
+        assertEquals("NDEF_DISCOVERED nowhere else", 2, Regex("android.nfc.action.NDEF_DISCOVERED").findAll(manifest).count())
         assertEquals("autoVerify nowhere else", 1, Regex("android:autoVerify").findAll(manifest).count())
         // a blank tag touched anywhere (owner 2026-11-27): one TECH_DISCOVERED, on LeerTagActivity, for the
         // tags that can be formatted or are Ndef; never TAG_DISCOVERED (every tag at all)
@@ -527,13 +527,12 @@ class ManifestTest {
         assertFalse("the camera", manifest.contains("android.hardware.camera"))
         val providers = Regex("""<receiver\s+android:name="\.widget\.(\w+WidgetProvider)"""").findAll(manifest).map { it.groupValues[1] }.toSet()
         assertEquals(
-            // the energy widget's provider stays for widgets already placed (owner 2026-11-28), never offered
-            setOf("DeviceWidgetProvider", "EnergyWidgetProvider", "ToolWidgetProvider"),
+            setOf("DeviceWidgetProvider", "ToolWidgetProvider"),
             providers,
         )
         assertFalse("its old picture is gone", File(RepoFiles.main, "res/layout/widget_energy.xml").exists())
         listOf(
-            "devices_widget_info", "active_devices_widget_info", "camera_widget_info",
+            "energy_widget_info", "devices_widget_info", "active_devices_widget_info", "camera_widget_info",
             "energy_stats_widget_info", "energy_totals_widget_info", "box_overview_widget_info", "box_services_widget_info",
         ).forEach { assertFalse("res/xml/$it.xml is still there", File(RepoFiles.main, "res/xml/$it.xml").exists()) }
     }

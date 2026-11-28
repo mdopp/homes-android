@@ -350,6 +350,7 @@ class SicherungActivity : AppCompatActivity() {
 
     private fun merke(art: Schalter, an: Boolean) {
         if (art == Schalter.KONTAKTE) store.setzeKontakteAn(an) else store.setzeSmsAn(an)
+        SicherungWorker.planen(applicationContext)
     }
 
     /** A tap on a switch: off is off; on asks Android first, unless the permission is there. */
@@ -378,7 +379,6 @@ class SicherungActivity : AppCompatActivity() {
 
     private fun eingeschaltet(art: Schalter) {
         merke(art, true)
-        SicherungWorker.planen(applicationContext)
         renderSchalter(art)
     }
 
