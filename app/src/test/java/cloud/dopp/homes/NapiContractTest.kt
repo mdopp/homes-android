@@ -676,12 +676,11 @@ class NapiContractTest {
         assertEquals(HOMES_CARD_DOMAINS, statics()["CARD_DOMAINS"])
     }
 
-    /** No path hides in Napi outside an endpoint — a glued `ROOT + "…"` included. */
+    /** No path hides in Napi outside an endpoint. */
     @Test
     fun napiHoldsNoPathOutsideAnEndpoint() {
-        val stray = statics().filter { (name, v) -> v is String && v.startsWith("/napi") && name != "ROOT" }
+        val stray = statics().filter { (_, v) -> v is String && v.startsWith("/napi") }
         assertTrue("paths that are not endpoints: $stray", stray.isEmpty())
-        assertEquals("/napi/", statics()["ROOT"])
     }
 
     @Test
