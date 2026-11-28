@@ -127,4 +127,16 @@
     <string name="ankunft_nicht_geschrieben">Nicht gespeichert. Bitte noch einmal tippen.</string>
     <string name="ankunft_verworfen">Auf Homes verworfen.</string>
     <string name="austausch_beruehrt">Kontakt austauschen: Was teilen?</string>
+    <!-- „Link schicken“ and the launcher's „Kontaktdaten erfragen“ (owner 2026-11-28): Homes' form by any app. -->
+    <string name="link_schicken">Link schicken</string>
+    <string name="link_unterzeile">Wer nicht neben dir steht, trägt sich selbst ein.</string>
+    <string name="link_laeuft">Macht den Link …</string>
+    <string name="link_blatt">Link schicken mit …</string>
+    <string name="link_text_name">Hallo, hier ist %1$s! Trag hier bitte deine Kontaktdaten für mich ein: %2$s</string>
+    <string name="link_text">Hallo! Trag hier bitte deine Kontaktdaten für mich ein: %1$s</string>
+    <string name="link_verschickt">Link verschickt. Was eingetragen wird, steht dann in deinen Aufgaben.</string>
+    <string name="link_nicht_verschickt">Nicht verschickt. Tipp noch einmal, wenn du ihn schicken willst.</string>
+    <string name="link_keine_app">Auf diesem Telefon ist keine App zum Verschicken.</string>
+    <string name="link_aus">Kontakte sind auf dieser Box nicht eingeschaltet.</string>
+    <string name="kurz_erfragen">Kontaktdaten erfragen</string>
 </resources>

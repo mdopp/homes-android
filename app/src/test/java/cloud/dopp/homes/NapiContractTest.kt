@@ -213,11 +213,12 @@ class NapiContractTest {
                 body = setOf("name", "telefon", "mail", "anlegen", "uid"),
                 sends = setOf("ok", "kontakt", "vorname", "link", "text", "fehlt", "telefon", "neu", "error", "anlegen", "kandidaten", "uid"),
             ),
-            // Teilen → „Kontaktdaten eintragen lassen“ (owner 2026-11-28): mdopp/homes main at f4f7575, the merge of #397; no body read.
+            // „Link schicken“ / „Kontaktdaten erfragen“ (owner 2026-11-28): mdopp/homes main at c37aa28, the merge of #402
+            // (the answer into the sender's own contacts, any paired person); no body read.
             Route(
                 "POST", "/napi/kontakte/einladen",
-                "internal/napi/kontakte_fragen.go:83-97, the answer :96, registered :50 (module kontakte); refusals {ok:false,error} " +
-                    "sagNein (ausloeser.go:109): darf :63-80 (403 :71, :73; 503 :75), 503 :92",
+                "internal/napi/kontakte_fragen.go:81-96, the answer :95, registered :51 (module kontakte); refusals {ok:false,error} " +
+                    "refuse: darf :65-80 (403 :70; 503 :74), 503 :91",
                 sends = setOf("ok", "link", "text", "gueltig_bis", "error"),
             ),
             // Kontakt austauschen (owner 2026-11-28): mdopp/homes#398 at 1a55a21, not merged yet; registered teilen.go:45-48
@@ -447,7 +448,7 @@ class NapiContractTest {
             "POST /napi/merken",
             "GET /napi/sicherung/stand", "POST /napi/sicherung/fehlend", "POST /napi/sicherung/uploads",
             "HEAD /napi/sicherung/uploads/{id}", "PATCH /napi/sicherung/uploads/{id}",
-            "GET /napi/sicherung/schluessel", "POST /napi/kontakte", "POST /napi/kontakte/fragen", "POST /napi/teilen", "PUT /napi/teilen/{id}", "GET /napi/teilen/{id}", "DELETE /napi/teilen/{id}",
+            "GET /napi/sicherung/schluessel", "POST /napi/kontakte", "POST /napi/kontakte/fragen", "POST /napi/kontakte/einladen", "POST /napi/teilen", "PUT /napi/teilen/{id}", "GET /napi/teilen/{id}", "DELETE /napi/teilen/{id}",
             "POST /napi/teilen/{id}/uebernehmen",
             "GET /napi/sicherung/letzte", "GET /napi/sicherung/letzte/{quelle}/{pfad...}",
             "GET /napi/standort", "POST /napi/standort",
@@ -492,6 +493,7 @@ class NapiContractTest {
             "app/src/main/java/cloud/dopp/homes/ausloeser/AusloeserClient.kt",
             "app/src/main/java/cloud/dopp/homes/fragen/FragenClient.kt",
             "app/src/main/java/cloud/dopp/homes/teilen/AustauschClient.kt",
+            "app/src/main/java/cloud/dopp/homes/teilen/EinladenClient.kt",
             "app/src/main/java/cloud/dopp/homes/teilen/Austausch.kt",
         )
 

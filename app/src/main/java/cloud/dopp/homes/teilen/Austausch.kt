@@ -70,6 +70,13 @@ object Austausch {
         return http?.let { AustauschClient(base, token, it) } ?: AustauschClient(base, token)
     }
 
+    /** The client of „Link schicken“ ([LinkSchicken]); null while not paired. */
+    fun einladen(ctx: Context): EinladenClient? {
+        val base = ServerStore.baseUrl(ctx)?.takeIf { it.isNotBlank() } ?: return null
+        val token = TokenStore.get(ctx)?.takeIf { it.isNotBlank() } ?: return null
+        return http?.let { EinladenClient(base, token, it) } ?: EinladenClient(base, token)
+    }
+
     /** The client the phone's contacts are reported through („In meine Kontakte“, [Ankunft]); null while not paired. */
     fun sicherung(ctx: Context): SicherungClient? {
         val base = ServerStore.baseUrl(ctx)?.takeIf { it.isNotBlank() } ?: return null
