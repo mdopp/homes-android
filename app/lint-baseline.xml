@@ -155,38 +155,8 @@
             column="5"/>
     </issue>
 
-    <issue
-        id="UnusedAttribute"
-        message="Attribute `targetCellWidth` is only used in API level 31 and higher (current min is 23)"
-        errorLine1="    android:targetCellWidth=&quot;4&quot;"
-        errorLine2="    ~~~~~~~~~~~~~~~~~~~~~~~~~~~">
-        <location
-            file="src/main/res/xml/energy_widget_info.xml"
-            line="5"
-            column="5"/>
-    </issue>
 
-    <issue
-        id="UnusedAttribute"
-        message="Attribute `targetCellHeight` is only used in API level 31 and higher (current min is 23)"
-        errorLine1="    android:targetCellHeight=&quot;2&quot;"
-        errorLine2="    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
-        <location
-            file="src/main/res/xml/energy_widget_info.xml"
-            line="6"
-            column="5"/>
-    </issue>
 
-    <issue
-        id="UnusedAttribute"
-        message="Attribute `previewLayout` is only used in API level 31 and higher (current min is 23)"
-        errorLine1="    android:previewLayout=&quot;@layout/widget_energy&quot;"
-        errorLine2="    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
-        <location
-            file="src/main/res/xml/energy_widget_info.xml"
-            line="13"
-            column="5"/>
-    </issue>
 
     <issue
         id="UnusedAttribute"

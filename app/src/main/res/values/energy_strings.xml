@@ -2,8 +2,4 @@
 <resources>
     <string name="widget_refresh">Aktualisieren</string>
     <string name="widget_load_error">konnte nicht laden</string>
-
-    <!-- The energy widget, taken out (owner 2026-11-28): only for widgets already placed. -->
-    <string name="energy_widget_label">Haus-Energie</string>
-    <string name="energy_widget_description">Gibt es nicht mehr: die Energie ist eine Kachel auf dem Startbildschirm.</string>
 </resources>

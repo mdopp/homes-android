@@ -140,9 +140,8 @@ class TagStandardTest {
         assertNull("unpaired: no box's", Ausloeser.tagAus("https://www.dopp.cloud/tag/$TAG"))
         assertNull("a wish's page is no tag", Ausloeser.tagAus("https://www.dopp.cloud/tag/freigabe/f1", "www.dopp.cloud"))
         assertNull("http", Ausloeser.tagAus("http://www.dopp.cloud/tag/$TAG", "www.dopp.cloud"))
-        // the older forms keep working
-        assertEquals("abc", Ausloeser.tagAus("cloud.dopp.homes://tag/abc", "www.dopp.cloud"))
-        assertEquals("abc", Ausloeser.tagAus("https://www.home-assistant.io/tag/abc", "www.dopp.cloud"))
+        assertNull("the app's own scheme is gone (owner 2026-11-28)", Ausloeser.tagAus("cloud.dopp.homes://tag/abc", "www.dopp.cloud"))
+        assertEquals("HA's app's keeps working", "abc", Ausloeser.tagAus("https://www.home-assistant.io/tag/abc", "www.dopp.cloud"))
     }
 
     private fun oeffne(action: String, uri: String): TagActivity =

@@ -3,7 +3,6 @@ package cloud.dopp.homes.ausloeser
 import android.content.Context
 import android.os.BatteryManager
 import androidx.core.content.edit
-import cloud.dopp.homes.HomesConfig
 import cloud.dopp.homes.data.Napi
 import org.json.JSONObject
 import java.net.URI
@@ -20,9 +19,6 @@ import java.util.TimeZone
  */
 object Ausloeser {
 
-    /** What Homes writes onto a tag: `cloud.dopp.homes://tag/<id>`. */
-    private const val TAG_HOST = "tag"
-
     /** A tag written by HA's own app: `https://www.home-assistant.io/tag/<id>`; its id is what follows `/tag/`. */
     private const val HA_HOST = "www.home-assistant.io"
     private const val HA_PFAD = "/tag/"
@@ -33,7 +29,7 @@ object Ausloeser {
     /**
      * The tag's id in [text], an NDEF URI record or a link: the box's own address
      * `https://<homes>/tag/<id>` (§5, an App Link; [homes] the paired server's
-     * host, no other box's), Homes' older scheme form, or HA's app's. Anything
+     * host, no other box's) or HA's app's. Anything
      * else, or an id HA could not have made, is null.
      */
     fun tagAus(text: String?, homes: String? = null): String? {
@@ -43,7 +39,6 @@ object Ausloeser {
         val pfad = u.rawPath.orEmpty()
         val https = scheme == "https" && pfad.startsWith(HA_PFAD)
         val id = when {
-            scheme == HomesConfig.SCHEME && host == TAG_HOST -> pfad.removePrefix("/")
             https && host == HA_HOST -> pfad.removePrefix(HA_PFAD)
             https && host != null && host == homes?.lowercase() -> pfad.removePrefix(HA_PFAD)
             else -> return null

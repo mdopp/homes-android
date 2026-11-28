@@ -259,7 +259,7 @@ class AusloeserKompaktTest {
             ).setBodyDelay(1, TimeUnit.SECONDS)
         }
         val t = Robolectric.buildActivity(
-            TagActivity::class.java, Intent(NfcAdapter.ACTION_NDEF_DISCOVERED, Uri.parse("cloud.dopp.homes://tag/$TAG")),
+            TagActivity::class.java, Intent(NfcAdapter.ACTION_NDEF_DISCOVERED, Uri.parse("https://${server.url("/").host}/tag/$TAG")),
         ).setup().get()
         val zeile = t.findViewById<TextView>(R.id.tag_zeile)
         assertEquals("Meldet …", zeile.text.toString())

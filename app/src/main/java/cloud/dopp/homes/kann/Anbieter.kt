@@ -6,7 +6,6 @@ import android.content.Context
 import android.content.pm.PackageManager
 import cloud.dopp.homes.data.Napi.KannKey
 import cloud.dopp.homes.widget.DeviceWidgetProvider
-import cloud.dopp.homes.widget.EnergyWidgetProvider
 import cloud.dopp.homes.widget.ToolWidgetProvider
 import cloud.dopp.homes.widget.WidgetStore
 
@@ -23,17 +22,11 @@ import cloud.dopp.homes.widget.WidgetStore
  */
 object Anbieter {
 
-    /**
-     * Switch the device provider to what [kann] offers; the energy provider (taken out, owner 2026-11-28) is
-     * never offered and stays only while one is placed. True when one changed.
-     */
-    fun schalten(ctx: Context, kann: Kann?): Boolean {
-        val mgr = AppWidgetManager.getInstance(ctx)
-        val pm = ctx.packageManager
-        val geraet = folgen(ctx, mgr, pm, DeviceWidgetProvider::class.java, kann.hat(Liste.WIDGETS, KannKey.GERAET))
-        val energie = folgen(ctx, mgr, pm, EnergyWidgetProvider::class.java, false)
-        return geraet || energie
-    }
+    /** Switch the device provider to what [kann] offers; true when it changed. */
+    fun schalten(ctx: Context, kann: Kann?): Boolean = folgen(
+        ctx, AppWidgetManager.getInstance(ctx), ctx.packageManager, DeviceWidgetProvider::class.java,
+        kann.hat(Liste.WIDGETS, KannKey.GERAET),
+    )
 
     /** The tool widget in the system's picker: only while a tool is offered, or one of its widgets is placed. */
     fun werkzeug(ctx: Context): Boolean = folgen(

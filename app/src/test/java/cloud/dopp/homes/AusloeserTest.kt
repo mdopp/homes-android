@@ -79,7 +79,7 @@ class AusloeserTest {
     }
 
     private companion object {
-        const val NEU = """{"ok":true,"tag":"homes-0123456789ab","uri":"cloud.dopp.homes://tag/homes-0123456789ab"}"""
+        const val NEU = """{"ok":true,"tag":"homes-0123456789ab","uri":"https://www.dopp.cloud/tag/homes-0123456789ab"}"""
     }
 
     private val homes = Homes()
@@ -138,9 +138,11 @@ class AusloeserTest {
     // --- what a tag says ------------------------------------------------------------
 
     @Test
-    fun theIdOfBothForms() {
-        assertEquals("homes-0123456789ab", Ausloeser.tagAus("cloud.dopp.homes://tag/homes-0123456789ab"))
-        assertEquals("homes-0123456789ab", Ausloeser.tagAus("CLOUD.DOPP.HOMES://TAG/homes-0123456789ab/"))
+    fun theIdOfTheBoxsAndHasForm() {
+        assertEquals("homes-0123456789ab", Ausloeser.tagAus("https://www.dopp.cloud/tag/homes-0123456789ab", "www.dopp.cloud"))
+        assertEquals("homes-0123456789ab", Ausloeser.tagAus("https://WWW.DOPP.CLOUD/tag/homes-0123456789ab/", "www.dopp.cloud"))
+        // the app's own scheme is no tag any more (owner 2026-11-28: „Alles alte kann weg.“)
+        assertNull(Ausloeser.tagAus("cloud.dopp.homes://tag/homes-0123456789ab", "www.dopp.cloud"))
         // a tag HA's own app wrote keeps working: the id is what follows /tag/
         assertEquals("8a1c7e3e-2f4b-4b8e-9a51-0c6d1e2f3a4b", Ausloeser.tagAus("https://www.home-assistant.io/tag/8a1c7e3e-2f4b-4b8e-9a51-0c6d1e2f3a4b"))
         assertEquals("abc", Ausloeser.tagAus(" https://www.home-assistant.io/tag/abc?x=1 "))
@@ -238,7 +240,7 @@ class AusloeserTest {
     @Test
     fun aNewTagAndTheList() {
         assertEquals(
-            Ausgang.Angelegt("homes-0123456789ab", "cloud.dopp.homes://tag/homes-0123456789ab"),
+            Ausgang.Angelegt("homes-0123456789ab", "https://www.dopp.cloud/tag/homes-0123456789ab"),
             client().benennen("Bürotür"),
         )
         val neu = JSONObject(homes.anfragen.single().second)
@@ -254,7 +256,7 @@ class AusloeserTest {
         homes.neu = { MockResponse().setBody("""{"ok":true}""") }
         assertTrue("no uri: not a tag to write", client().benennen("x") is Ausgang.Abgelehnt)
         // the uri Homes gives is read back as the tag's id
-        assertEquals("homes-0123456789ab", Ausloeser.tagAus("cloud.dopp.homes://tag/homes-0123456789ab"))
+        assertEquals("homes-0123456789ab", Ausloeser.tagAus("https://www.dopp.cloud/tag/homes-0123456789ab", "www.dopp.cloud"))
     }
 
     // --- a touched tag --------------------------------------------------------------
@@ -269,7 +271,7 @@ class AusloeserTest {
     @Test
     fun aTouchedTagSaysMeldetAtOnceThenItsNameThenCloses() {
         homes.melden = { MockResponse().setBody("""{"ok":true,"name":"Bürotür"}""").setBodyDelay(300, TimeUnit.MILLISECONDS) }
-        val a = beruehrt("cloud.dopp.homes://tag/homes-0123456789ab")
+        val a = beruehrt("https://${server.url("/").host}/tag/homes-0123456789ab")
         assertEquals("running at once", "Meldet …", a.zeile())
         warte { a.zeile() != "Meldet …" }
         assertEquals("Bürotür – gemeldet", a.zeile())
@@ -289,7 +291,7 @@ class AusloeserTest {
     @Test
     fun unpairedTheTagSaysSoAndSendsNothing() {
         TokenStore.clear(ctx())
-        val a = beruehrt("cloud.dopp.homes://tag/abc")
+        val a = beruehrt("https://${server.url("/").host}/tag/abc")
         assertEquals(Ausloeser.NICHT_GEKOPPELT, a.zeile())
         assertTrue(homes.anfragen.isEmpty())
         shadowOf(Looper.getMainLooper()).idleFor(TagActivity.ZEIGEN_MS, TimeUnit.MILLISECONDS)
@@ -299,7 +301,7 @@ class AusloeserTest {
     @Test
     fun aFailedReportShowsHomesSentence() {
         homes.melden = { MockResponse().setResponseCode(404).setBody("""{"ok":false,"reason":"not_found"}""") }
-        val a = beruehrt("cloud.dopp.homes://tag/abc")
+        val a = beruehrt("https://${server.url("/").host}/tag/abc")
         warte { a.zeile() != "Meldet …" }
         assertTrue(a.zeile(), a.zeile().contains("kein Home Assistant"))
     }
@@ -344,7 +346,7 @@ class AusloeserTest {
         assertEquals("running on the button at once", "Legt an …", a.knopf().text.toString())
         assertFalse(a.knopf().isEnabled)
         warte { schreiber.uri != null }
-        assertEquals("cloud.dopp.homes://tag/homes-0123456789ab", schreiber.uri)
+        assertEquals("https://www.dopp.cloud/tag/homes-0123456789ab", schreiber.uri)
         assertEquals("Halte den Tag ans Telefon … („Bürotür“)", a.stand())
         assertEquals("Abbrechen", a.knopf().text.toString())
         schreiber.ergebnis!!(TagSchreiber.Ergebnis.Fertig)
@@ -366,7 +368,7 @@ class AusloeserTest {
         assertEquals("Der Tag war zu früh weg.", a.stand())
         assertEquals("Noch einmal versuchen", a.knopf().text.toString())
         a.knopf().performClick()
-        assertEquals("waits again at once", "cloud.dopp.homes://tag/homes-0123456789ab", schreiber.uri)
+        assertEquals("waits again at once", "https://www.dopp.cloud/tag/homes-0123456789ab", schreiber.uri)
         assertEquals("one tag made in HA", 1, homes.anfragen.count { it.first == "POST /napi/ausloeser/tag" })
     }
 

@@ -57,8 +57,8 @@ class SicherungWorker(ctx: Context, params: WorkerParameters) : Worker(ctx, para
             }
             val kontakte = store.kontakteAn() && kann.hat(Liste.SICHERUNG, Napi.TEIL_KONTAKTE)
             val sms = store.smsAn() && kann.hat(Liste.SICHERUNG, Quelle.SMS.wire)
-            // Nothing granted, nothing switched on: no request at all.
-            if (ordner.values.all { it == null } && !kontakte && !sms) return Result.success()
+            // Nothing granted, nothing switched on: no request at all, and the daily run only while something is on.
+            if (ordner.values.all { it == null } && !kontakte && !sms) return Result.success().also { planen(ctx) }
             val base = ServerStore.baseUrl(ctx)
             val token = TokenStore.get(ctx)
             if (base == null || token.isNullOrBlank()) {
@@ -189,9 +189,11 @@ class SicherungWorker(ctx: Context, params: WorkerParameters) : Worker(ctx, para
                 .setBackoffCriteria(BackoffPolicy.EXPONENTIAL, 1, TimeUnit.MINUTES)
                 .build()
 
-        /** The daily run, once a folder is granted; an existing schedule is kept. */
+        /** The daily run while [SicherungStore.etwasAn] (an existing schedule kept), cancelled while nothing is. */
         fun planen(ctx: Context) {
-            WorkManager.getInstance(ctx).enqueueUniquePeriodicWork(TAEGLICH, ExistingPeriodicWorkPolicy.KEEP, taeglich())
+            val wm = WorkManager.getInstance(ctx)
+            if (SicherungStore(ctx).etwasAn()) wm.enqueueUniquePeriodicWork(TAEGLICH, ExistingPeriodicWorkPolicy.KEEP, taeglich())
+            else wm.cancelUniqueWork(TAEGLICH)
         }
 
         /** "Jetzt sichern": a run now; a tap while one waits or runs adds none. */

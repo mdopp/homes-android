@@ -34,7 +34,6 @@ import cloud.dopp.homes.sicherung.SicherungWorker
 import cloud.dopp.homes.ui.HomesKontoActivity
 import cloud.dopp.homes.ui.SicherungActivity
 import cloud.dopp.homes.widget.DeviceWidgetProvider
-import cloud.dopp.homes.widget.EnergyWidgetProvider
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -223,20 +222,11 @@ class KannTeileTest {
         assertEquals(PackageManager.COMPONENT_ENABLED_STATE_DEFAULT, state(DeviceWidgetProvider::class.java))
     }
 
-    /** The energy widget went (owner 2026-11-28): never in the picker, even with the energy on the box. */
-    @Test
-    fun theEnergyWidgetIsNeverOffered() {
-        Anbieter.schalten(app, Kann.lesen(alles))
-        assertEquals(PackageManager.COMPONENT_ENABLED_STATE_DISABLED, state(EnergyWidgetProvider::class.java))
-        Anbieter.schalten(app, null)
-        assertEquals(PackageManager.COMPONENT_ENABLED_STATE_DISABLED, state(EnergyWidgetProvider::class.java))
-    }
-
     @Test
     fun aProviderWithAPlacedWidgetIsNeverDisabled() {
-        shadowOf(AppWidgetManager.getInstance(app)).createWidget(EnergyWidgetProvider::class.java, R.layout.widget_error)
-        Anbieter.schalten(app, Kann.lesen(ohneKalender))
-        assertEquals("a placed one keeps it: it says it is gone", PackageManager.COMPONENT_ENABLED_STATE_DEFAULT, state(EnergyWidgetProvider::class.java))
+        shadowOf(AppWidgetManager.getInstance(app)).createWidget(DeviceWidgetProvider::class.java, R.layout.widget_device)
+        Anbieter.schalten(app, Kann.lesen("""{"version":1,"module":[],"app":{"widgets":[]}}"""))
+        assertEquals("a placed one keeps it", PackageManager.COMPONENT_ENABLED_STATE_DEFAULT, state(DeviceWidgetProvider::class.java))
     }
 
     private fun draw(root: View, name: String) {

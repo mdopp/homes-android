@@ -1,6 +1,5 @@
 package cloud.dopp.homes
 
-import android.appwidget.AppWidgetManager
 import android.content.Context
 import android.os.Looper
 import android.os.PowerManager
@@ -12,7 +11,6 @@ import cloud.dopp.homes.data.TokenStore
 import cloud.dopp.homes.kann.KannStore
 import cloud.dopp.homes.ui.HomeActivity
 import cloud.dopp.homes.ui.StartAngebot
-import cloud.dopp.homes.widget.EnergyWidgetProvider
 import cloud.dopp.homes.widget.WidgetTypes
 import okhttp3.mockwebserver.Dispatcher
 import okhttp3.mockwebserver.MockResponse
@@ -91,19 +89,6 @@ class EnergieKachelTest {
     fun theEnergyWidgetIsNoLongerOffered() {
         assertEquals("„Widget hinzufügen“: only „Ein Gerät“ (and the tools)", listOf("geraet"), WidgetTypes.ALL.map { it.key })
         assertFalse(StartAngebot.widget("energie"))
-    }
-
-    @Test
-    fun aPlacedEnergyWidgetSaysToRemoveItAndReadsNothing() {
-        val mgr = AppWidgetManager.getInstance(ctx)
-        val id = shadowOf(mgr).createWidget(EnergyWidgetProvider::class.java, R.layout.widget_error)
-        EnergyWidgetProvider().onUpdate(ctx, mgr, intArrayOf(id))
-        assertEquals(
-            "Dieses Widget gibt es nicht mehr – lange drücken und entfernen.",
-            shadowOf(mgr).getViewFor(id).findViewById<TextView>(R.id.we_text).text.toString(),
-        )
-        Thread.sleep(300)
-        assertTrue("no network: $anfragen", anfragen.isEmpty())
     }
 
     private fun start(): HomeActivity {

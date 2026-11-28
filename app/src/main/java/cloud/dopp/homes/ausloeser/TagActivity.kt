@@ -22,7 +22,7 @@ import kotlin.concurrent.thread
 
 /**
  * A touched NFC tag (homes ADR 0004 §1): Android opens this for a tag Homes
- * wrote (`cloud.dopp.homes://tag/<id>`) or HA's app wrote
+ * wrote (the box's address, below) or HA's app wrote
  * (`https://www.home-assistant.io/tag/<id>`). It says „Meldet …“ at once,
  * posts the tag once, shows the outcome in one short line — „Bürotür –
  * gemeldet“, the unknown tag's sentence with „Benennen“ (§2: names that id on

@@ -28,7 +28,7 @@ class WidgetTypesTest {
     fun tableMatchesTheManifest() {
         val manifest = java.io.File(RepoFiles.main, "AndroidManifest.xml").readText()
         val declared = Regex("""<receiver\s+android:name="\.widget\.(\w+WidgetProvider)"""").findAll(manifest)
-            .map { it.groupValues[1] }.toSet() - "ToolWidgetProvider" - "EnergyWidgetProvider" // the energy one only for placed ones
+            .map { it.groupValues[1] }.toSet() - "ToolWidgetProvider"
         assertEquals(declared, WidgetTypes.ALL.map { it.provider.simpleName }.toSet())
     }
 

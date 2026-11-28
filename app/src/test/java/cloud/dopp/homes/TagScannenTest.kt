@@ -60,7 +60,7 @@ class TagScannenTest {
         const val TAGS = """{"ok":true,"tags":[{"tag":"homes-aaaaaaaaaaaa","name":"Scanner","aktion":"scannen-ich"},""" +
             """{"tag":"homes-bbbbbbbbbbbb","name":"Bürotür","aktion":""}],"vorschlaege":[],$AKTIONEN}"""
         const val NUR_HA = """{"ok":true,"tags":[{"tag":"homes-bbbbbbbbbbbb","name":"Bürotür"}],"vorschlaege":[]}"""
-        const val NEU = """{"ok":true,"tag":"homes-cccccccccccc","uri":"cloud.dopp.homes://tag/homes-cccccccccccc","aktion":"scannen-haushalt"}"""
+        const val NEU = """{"ok":true,"tag":"homes-cccccccccccc","uri":"https://www.dopp.cloud/tag/homes-cccccccccccc","aktion":"scannen-haushalt"}"""
     }
 
     private inner class Homes : Dispatcher() {
@@ -150,7 +150,7 @@ class TagScannenTest {
 
     @Test
     fun theActionGoesOnlyWhenChosen() {
-        assertEquals(Ausgang.Angelegt("homes-cccccccccccc", "cloud.dopp.homes://tag/homes-cccccccccccc", "scannen-haushalt"), client().benennen("Flur", aktion = "scannen-haushalt"))
+        assertEquals(Ausgang.Angelegt("homes-cccccccccccc", "https://www.dopp.cloud/tag/homes-cccccccccccc", "scannen-haushalt"), client().benennen("Flur", aktion = "scannen-haushalt"))
         assertEquals("scannen-haushalt", homes.gesendet().getString("aktion"))
         client().benennen("Flur", "homes-cccccccccccc", "")
         assertEquals("back to HA is said as \"\"", "", homes.gesendet().getString("aktion"))
@@ -190,7 +190,7 @@ class TagScannenTest {
             MockResponse().setBody("""{"ok":true,"name":"Scanner","aktion":"scannen-ich","text":"Der Scanner startet – nur für dich."}""")
                 .setBodyDelay(300, TimeUnit.MILLISECONDS)
         }
-        val t = beruehrt("cloud.dopp.homes://tag/homes-aaaaaaaaaaaa")
+        val t = beruehrt("https://${server.url("/").host}/tag/homes-aaaaaaaaaaaa")
         assertEquals("running at once", "Meldet …", t.zeile())
         warte { t.zeile() != "Meldet …" }
         assertEquals("Der Scanner startet – nur für dich.", t.zeile())
@@ -202,7 +202,7 @@ class TagScannenTest {
     @Test
     fun aTouchedScanTagThatFailsSaysWhy() {
         homes.melden = { MockResponse().setResponseCode(503).setBody("""{"ok":false,"error":"Auf dieser Box ist kein Scanner eingerichtet."}""") }
-        val t = beruehrt("cloud.dopp.homes://tag/homes-aaaaaaaaaaaa")
+        val t = beruehrt("https://${server.url("/").host}/tag/homes-aaaaaaaaaaaa")
         warte { t.zeile() != "Meldet …" }
         assertEquals("Auf dieser Box ist kein Scanner eingerichtet.", t.zeile())
     }
@@ -268,7 +268,7 @@ class TagScannenTest {
         a.knopf().performClick()
         warte { schreiber.uri != null }
         assertEquals("scannen-haushalt", homes.gesendet().getString("aktion"))
-        assertEquals("cloud.dopp.homes://tag/homes-cccccccccccc", schreiber.uri)
+        assertEquals("https://www.dopp.cloud/tag/homes-cccccccccccc", schreiber.uri)
     }
 
     @Test

@@ -59,11 +59,10 @@ data class ToolDef(
 
     /**
      * Is this tool offered as a widget? A list it can fill, and not one the
-     * owner took off the offer ([ToolDefs.NOT_OFFERED]). A widget placed before
-     * keeps working.
+     * owner took off the offer ([ToolDefs.NOT_OFFERED]).
      */
     val isOffered: Boolean
-        get() = isListable && id !in ToolDefs.NOT_OFFERED && id !in ToolDefs.AUSGEBAUT
+        get() = isListable && id !in ToolDefs.NOT_OFFERED
 }
 
 /**
@@ -105,16 +104,11 @@ object ToolDefs {
 
     /**
      * Tools Homes lists that the app does not offer as a widget: contacts
-     * (owner, 2026-11-02) and reminders (2026-11-03, they go into the phone's
-     * calendar). A placed one keeps working.
+     * (owner, 2026-11-02), reminders (2026-11-03, they go into the phone's
+     * calendar), documents and notes (2026-11-27: „Widget für Notizen brauche
+     * ich nicht mehr“, Dokumente „kann ganz weg“).
      */
-    val NOT_OFFERED = setOf(Napi.TOOL_CONTACTS, Napi.TOOL_TASKS)
-
-    /**
-     * Tools whose widget the app took out (owner 2026-11-27: „Widget für Notizen brauche ich nicht mehr“,
-     * Dokumente „kann ganz weg“): never offered, and a placed one fetches nothing and says to remove it.
-     */
-    val AUSGEBAUT = setOf(Napi.TOOL_DOC, Napi.TOOL_NOTE)
+    val NOT_OFFERED = setOf(Napi.TOOL_CONTACTS, Napi.TOOL_TASKS, Napi.TOOL_DOC, Napi.TOOL_NOTE)
 
     /**
      * A def's declared data path, as the app may call it: Homes names its rows
