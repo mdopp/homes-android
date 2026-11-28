@@ -46,7 +46,7 @@ budget sicherung 3877  # 3,031: Daten sichern — backups, contacts, SMS and cal
                        #   backups“, archiv#64): WhatsApp and Signal age-encrypted for the archive while read, from any offset with
                        #   the kept randomness (Age.ab, Age.Umschlag, Uploader.Inhalt), a part of a forgotten encryption left alone
                        # 3880 -> 3872 (clean-up 2026-11-28, owner: „schau auch mal, ob wir nicht mal wieder Code aufräumen können“): SicherungWorker.abbestellen, never called, gone
-                       # 3872 -> 3877 (owner's fix 2026-11-28, with „Alles alte kann weg“, to be OK'd in the PR): the daily run is cancelled
+                       # 3872 -> 3877 (owner's fix 2026-11-28, with „Alles alte kann weg“, owner approved 2026-11-28 „Obergrenze passt“): the daily run is cancelled
                        #   while nothing is on (no folder, both switches off) and planned again when one is (SicherungStore.etwasAn)
 budget ui        4047  # 3,026: the activities: start screen, pairing, settings screens;
                        # 3177 -> 3200 (owner-approved, homes ADR 0001 plan): the traces and „Hier anfordern“ on the start screen, homes-android#231;
