@@ -176,7 +176,7 @@ budget ausloeser  3323 #   new package 2026-11-26 (owner approved 2026-11-26, ho
                        # 3314 -> 3309 (owner 2026-11-28: „Alles alte kann weg. Keine Rückwärtskompatibilität notwendig.“): the app's own tag scheme cloud.dopp.homes://tag/<id> no tag any more
                        # 3309 -> 3323 (owner feedback 2026-11-28 (Kontakt austauschen rund machen), owner approved 2026-11-28 „1+2 ja“): „Weitergeben“, the kept cards on the Auslöser screen
                        #   (the list „Teilen“ gone), and „WLAN anbieten“'s screen naming a kept card, not a network
-budget teilen     2159  #   new package 2026-11-28 (owner approved 2026-11-28 („Ja, aber auch Karten die ich ausgelesen habe“)): Teilen per Berührung — the
+budget teilen     2161  #   new package 2026-11-28 (owner approved 2026-11-28 („Ja, aber auch Karten die ich ausgelesen habe“)): Teilen per Berührung — the
                        # question, „Was teilen?“, Meine Visitenkarte, Behaltene Tags, the Keystore Tresor, vCard and QR
                        # 530 -> 904 (owner's request 2026-11-28 (Teilen: WLAN und Einladen), owner approved 2026-11-28 „Passt“): „Teilen“ as one row per topic with NFC and QR in place (TeilenActivity),
                        #   the guest Wi-Fi's form (GastWlanActivity), the invitation link's client (EinladenClient), a kept tag's QR
@@ -200,7 +200,7 @@ budget teilen     2159  #   new package 2026-11-28 (owner approved 2026-11-28 (�
                        #   the shortcut built as a dynamic one, published last (LinkSchicken.verknuepfung), instead of a static one
                        # 2070 -> 2098 (owner field test 2026-11-29 (Daten erfragen leicht und ins eigene Adressbuch), owner approved 2026-11-29 „Beides ja“): „Kontakt fragen“ beside „Link schicken“ on „Was teilen?“, the shortcut's question „Neue Person“ / „Bestehender Kontakt“ (LinkSchickenActivity)
                        # 2098 -> 2100 (field bug 2026-11-29 (übernommene Korrektur kam nicht aufs Telefon), owner approved 2026-11-29 „Mach das“): „In meine Kontakte“ asks for the rest that waits
-                       # 2100 -> 2159 (owner 2026-11-29 (Spitznamen und Gamer-Tags) — the raise to be OK'd in the PR): „Meine Visitenkarte“ and „Was teilen?“ with Spitznamen and Gamer-Tags as two more fields (all of the contact's), read back from the card and sent as lists
+                       # 2100 -> 2161 (owner 2026-11-29 (Spitznamen und Gamer-Tags) — the raise to be OK'd in the PR): „Meine Visitenkarte“ and „Was teilen?“ with Spitznamen and Gamer-Tags as two more fields (all of the contact's), read back from the card and sent as lists
 budget fragen     575  #   new package 2026-11-28 (owner's request 2026-11-28 (Kontakte fragen), owner approved 2026-11-28 „Ja zu allen“): Share →
                        # „Homes: Daten erfragen“ — a shared vCard read (2.1 quoted-printable, 3.0), the contact looked for on Homes,
                        # the link sent by WhatsApp, SMS or any app; 442 -> 433 (clean-up 2026-11-28, owner: „schau auch mal, ob wir nicht mal wieder Code aufräumen können“): HomesHttp.rufe in the client
