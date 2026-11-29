@@ -10,12 +10,14 @@ import android.net.Uri
 import android.provider.CallLog
 import android.provider.ContactsContract
 import android.provider.ContactsContract.CommonDataKinds.Email
+import android.provider.ContactsContract.CommonDataKinds.GroupMembership
 import android.provider.ContactsContract.CommonDataKinds.Nickname
 import android.provider.ContactsContract.CommonDataKinds.Event
 import android.provider.ContactsContract.CommonDataKinds.Note
 import android.provider.ContactsContract.CommonDataKinds.Organization
 import android.provider.ContactsContract.CommonDataKinds.Phone
 import android.provider.ContactsContract.CommonDataKinds.Photo
+import android.provider.ContactsContract.CommonDataKinds.Relation
 import android.provider.ContactsContract.CommonDataKinds.StructuredName as Name
 import android.provider.ContactsContract.CommonDataKinds.StructuredPostal as Postal
 import android.provider.ContactsContract.CommonDataKinds.Website
@@ -66,6 +68,7 @@ class HandyKontakte(private val ctx: Context) : Adressbuch {
     override fun exportieren(datei: File): Int {
         if (!Erlaubnis.hat(ctx, Erlaubnis.KONTAKTE)) throw SecurityException("READ_CONTACTS")
         val geteilt = homesQuellen()
+        val gruppen = eigeneGruppen()
         var n = 0
         OutputStreamWriter(FileOutputStream(datei), Charsets.UTF_8).buffered().use { w ->
             ctx.contentResolver.query(
@@ -101,7 +104,7 @@ class HandyKontakte(private val ctx: Context) : Adressbuch {
                         continue
                     }
                     val vorher = k!!
-                    k = dazu(vorher, c)
+                    k = mitGruppe(dazu(vorher, c), c, gruppen)
                     // a name alone is not the person's: a messenger joins its own name row to every contact it knows
                     if (k != vorher && text(c, ContactsContract.Data.MIMETYPE) != Name.CONTENT_ITEM_TYPE) eigen = true
                 }
@@ -120,6 +123,16 @@ class HandyKontakte(private val ctx: Context) : Adressbuch {
         }.getOrNull()
         val jpeg = (gross ?: c.getBlob(c.getColumnIndexOrThrow(Photo.PHOTO)))?.let { KontakteAbgleich.verkleinert(it) } ?: return null
         return Base64.encodeToString(jpeg, Base64.NO_WRAP)
+    }
+
+    /** The phone's own groups (not a system group like „My Contacts“, not deleted): id → title (owner 2026-11-29). */
+    private fun eigeneGruppen(): Map<Long, String> {
+        val out = HashMap<Long, String>()
+        ctx.contentResolver.query(
+            ContactsContract.Groups.CONTENT_URI, arrayOf(ContactsContract.Groups._ID, ContactsContract.Groups.TITLE),
+            "${ContactsContract.Groups.DELETED} = 0 AND ${ContactsContract.Groups.SYSTEM_ID} IS NULL", null, null,
+        )?.use { c -> while (c.moveToNext()) c.getString(1)?.takeIf { it.isNotBlank() }?.let { out[c.getLong(0)] = it } }
+        return out
     }
 
     /** The Homes account's raw contacts, by the contact Android joined each into: their SOURCE_IDs. */
@@ -168,11 +181,18 @@ class HandyKontakte(private val ctx: Context) : Adressbuch {
                 Note.CONTENT_ITEM_TYPE -> t(Note.NOTE)?.let { k.copy(notiz = listOfNotNull(k.notiz, it).joinToString("\n")) } ?: k
                 Nickname.CONTENT_ITEM_TYPE -> t(Nickname.NAME)?.trim()?.let { n -> k.copy(spitznamen = (k.spitznamen + n).distinctBy { it.lowercase() }) } ?: k
                 ImZeile.MIME -> t(ImZeile.NAME)?.trim()?.let { n -> k.copy(profile = k.profile + Profil(ImZeile.plattform(typ(ImZeile.PROTOKOLL).takeIf { t(ImZeile.PROTOKOLL) != null }, t(ImZeile.EIGENES)), n)) } ?: k
+                Relation.CONTENT_ITEM_TYPE -> if (t(Relation.TYPE) == Relation.TYPE_REFERRED_BY.toString()) k.copy(ueber = k.ueber ?: t(Relation.NAME)?.trim()) else k
                 Website.CONTENT_ITEM_TYPE -> t(Website.URL)?.let { u ->
                     k.copy(webseiten = k.webseiten + Eintrag(u, label = t(Website.LABEL), gruppe = t(ContactsContract.Data.SYNC1)))
                 } ?: k
                 else -> k
             }
+        }
+
+        /** [k] with the group of the membership row [c] (Kennengelernt bei, owner 2026-11-29): its title in [gruppen], by id. */
+        fun mitGruppe(k: Kontakt, c: Cursor, gruppen: Map<Long, String>): Kontakt {
+            if (text(c, ContactsContract.Data.MIMETYPE) != GroupMembership.CONTENT_ITEM_TYPE) return k
+            return gruppen[text(c, GroupMembership.GROUP_ROW_ID)?.toLongOrNull()]?.let { g -> k.copy(gruppen = k.gruppen + g) } ?: k
         }
 
         /** The main number or e-mail address (Android's primary flags) as vCard 3.0's TYPE=PREF, owner 2026-11-08. */

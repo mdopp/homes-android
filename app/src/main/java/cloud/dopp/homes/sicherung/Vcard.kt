@@ -66,6 +66,9 @@ data class Kontakt(
     /** Nickname rows (owner 2026-11-29), any number; the Im rows as gamer tags and profiles. */
     val spitznamen: List<String> = emptyList(),
     val profile: List<Profil> = emptyList(),
+    /** Kennengelernt über (a Relation of TYPE_REFERRED_BY) and bei (its groups' titles), owner 2026-11-29. */
+    val ueber: String? = null,
+    val gruppen: List<String> = emptyList(),
 )
 
 /**
@@ -103,6 +106,9 @@ object Vcard {
         k.notiz?.takeIf { it.isNotBlank() }?.let { zeilen += "NOTE:${text(it)}" }
         spitznamen(k.spitznamen)?.let { zeilen += it }
         k.profile.mapNotNull(::profil).forEach { zeilen += it }
+        k.ueber?.trim()?.takeIf { it.isNotEmpty() }?.let { zeilen += "RELATED;TYPE=x-referred-by;VALUE=text:${text(it)}" }
+        k.gruppen.map { it.trim() }.filter { it.isNotEmpty() }.distinctBy { it.lowercase() }.takeIf { it.isNotEmpty() }
+            ?.let { g -> zeilen += g.joinToString(",", "CATEGORIES:") { text(it) } }
         k.webseiten.filter { it.wert.isNotBlank() }.forEach { zeilen += "URL:${text(it.wert.trim())}" }
         k.foto?.takeIf { !k.fotoVonHomes }?.let { zeilen += "PHOTO;ENCODING=b;TYPE=JPEG:$it" }
         zeilen += "END:VCARD"
