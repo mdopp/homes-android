@@ -110,21 +110,7 @@ object Visitenkarte {
     fun lesen(vcard: String): Pair<String?, Map<Feld, String>> {
         val out = mutableMapOf<Feld, String>()
         var vorname: String? = null
-        vcard.split("\r\n", "\n").forEach { z ->
-            val kopf = z.substringBefore(':')
-            val wert = z.substringAfter(':', "")
-            when {
-                kopf == "N" -> vorname = unesc(wert.split(';').getOrNull(1).orEmpty()).ifBlank { null }
-                kopf == "FN" -> unesc(wert).ifBlank { null }?.let { out[Feld.NAME] = it }
-                kopf == "TEL;TYPE=CELL" -> out[Feld.MOBIL] = unesc(wert)
-                kopf.startsWith("TEL") -> out[Feld.TELEFON] = unesc(wert)
-                kopf.startsWith("EMAIL") -> out[Feld.MAIL] = unesc(wert)
-                kopf.startsWith("ADR") -> out[Feld.ADRESSE] = unesc(wert.split(';').getOrNull(2).orEmpty())
-                kopf == "BDAY" -> out[Feld.GEBURTSTAG] = wert
-                kopf == "ORG" -> out[Feld.FIRMA] = unesc(wert)
-                else -> spitz(kopf, wert, out)
-            }
-        }
+        vcard.split("\r\n", "\n").forEach { z -> feld(z.substringBefore(':'), z.substringAfter(':', ""), out)?.let { vorname = it } }
         if (vorname == null && !vcard.contains("\nN:")) out.remove(Feld.NAME) // FN is the firm's: no name
         return (vorname ?: out[Feld.NAME]?.substringBefore(' ')) to out.filterValues { it.isNotBlank() }
     }
@@ -148,6 +134,22 @@ object Visitenkarte {
         val m = QRCodeWriter().encode(text, BarcodeFormat.QR_CODE, px, px, mapOf(EncodeHintType.CHARACTER_SET to "UTF-8", EncodeHintType.MARGIN to 1))
         val pixel = IntArray(px * px) { i -> if (m.get(i % px, i / px)) Color.BLACK else Color.WHITE }
         return Bitmap.createBitmap(pixel, px, px, Bitmap.Config.ARGB_8888)
+    }
+
+    /** One line of a card into [out]; the first name, from N, as the answer. */
+    private fun feld(kopf: String, wert: String, out: MutableMap<Feld, String>): String? {
+        when {
+            kopf == "N" -> return unesc(wert.split(';').getOrNull(1).orEmpty()).ifBlank { null }
+            kopf == "FN" -> unesc(wert).ifBlank { null }?.let { out[Feld.NAME] = it }
+            kopf == "TEL;TYPE=CELL" -> out[Feld.MOBIL] = unesc(wert)
+            kopf.startsWith("TEL") -> out[Feld.TELEFON] = unesc(wert)
+            kopf.startsWith("EMAIL") -> out[Feld.MAIL] = unesc(wert)
+            kopf.startsWith("ADR") -> out[Feld.ADRESSE] = unesc(wert.split(';').getOrNull(2).orEmpty())
+            kopf == "BDAY" -> out[Feld.GEBURTSTAG] = wert
+            kopf == "ORG" -> out[Feld.FIRMA] = unesc(wert)
+            else -> spitz(kopf, wert, out)
+        }
+        return null
     }
 
     /** A NICKNAME or X-SOCIALPROFILE line into [out] (owner 2026-11-29); any other is none of the card's. */
