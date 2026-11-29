@@ -110,7 +110,7 @@ budget data      2988  # 2,780: Homes' calls (Napi), clients, models, the token 
                        # 2948 -> 2966 (owner feedback 2026-11-28 (Kontakt austauschen rund machen), owner approved 2026-11-28 „1+2 ja“): POST /napi/teilen/{id}/uebernehmen, the stand's eingang keys and stand values;
                        #   POST /napi/kontakte/einladen no longer called (its link is on Homes' Kontakte page) (net)
                        # 2966 -> 2979 (owner 2026-11-28 (Formular-Link vom Telefon verschicken), owner approved 2026-11-28 „1 ja“): POST /napi/kontakte/einladen called again, its reply shape
-                       # 2979 -> 2988 (owner field test 2026-11-29 (Daten erfragen leicht und ins eigene Adressbuch) — the raise to be OK'd in the PR): FragenJson's wo and mail, FragenWo's values; anlegen and neu gone
+                       # 2979 -> 2988 (owner field test 2026-11-29 (Daten erfragen leicht und ins eigene Adressbuch), owner approved 2026-11-29 „Beides ja“): FragenJson's wo and mail, FragenWo's values; anlegen and neu gone
 budget konto     1726  # 1,242: das Homes-Konto, the sync adapters for contacts and calendars;
                        # 1304 -> 1632 (owner-approved 2026-11-05: writable Homes-Konto): the phone's changes sent before
                        #   each pull, the iCalendar writer, alarms, EXDATE, exceptions and versions in the reader
@@ -192,11 +192,11 @@ budget teilen     2098  #   new package 2026-11-28 (owner approved 2026-11-28 (�
                        #   and the launcher's „Kontaktdaten erfragen“ — the slim EinladenClient, the share sheet and what came of it (LinkSchicken), the trampoline
                        # 2058 -> 2070 (owner 2026-11-28 (Kontaktdaten erfragen als letzte Verknüpfung, „Dokument scannen“ bleibt sichtbar) — the raise to be OK'd in the PR):
                        #   the shortcut built as a dynamic one, published last (LinkSchicken.verknuepfung), instead of a static one
-                       # 2070 -> 2098 (owner field test 2026-11-29 (Daten erfragen leicht und ins eigene Adressbuch) — the raise to be OK'd in the PR): „Kontakt fragen“ beside „Link schicken“ on „Was teilen?“, the shortcut's question „Neue Person“ / „Bestehender Kontakt“ (LinkSchickenActivity)
+                       # 2070 -> 2098 (owner field test 2026-11-29 (Daten erfragen leicht und ins eigene Adressbuch), owner approved 2026-11-29 „Beides ja“): „Kontakt fragen“ beside „Link schicken“ on „Was teilen?“, the shortcut's question „Neue Person“ / „Bestehender Kontakt“ (LinkSchickenActivity)
 budget fragen     575  #   new package 2026-11-28 (owner's request 2026-11-28 (Kontakte fragen), owner approved 2026-11-28 „Ja zu allen“): Share →
                        # „Homes: Daten erfragen“ — a shared vCard read (2.1 quoted-printable, 3.0), the contact looked for on Homes,
                        # the link sent by WhatsApp, SMS or any app; 442 -> 433 (clean-up 2026-11-28, owner: „schau auch mal, ob wir nicht mal wieder Code aufräumen können“): HomesHttp.rufe in the client
-                       # 433 -> 575 (owner field test 2026-11-29 (Daten erfragen leicht und ins eigene Adressbuch) — the raise to be OK'd in the PR): the contact picker (KontaktWahl: the vCard by its lookup key, READ_CONTACTS asked only when the provider refuses), where Homes found it in one line, „Per E-Mail“; „aufnehmen“ gone
+                       # 433 -> 575 (owner field test 2026-11-29 (Daten erfragen leicht und ins eigene Adressbuch), owner approved 2026-11-29 „Beides ja“): the contact picker (KontaktWahl: the vCard by its lookup key, READ_CONTACTS asked only when the provider refuses), where Homes found it in one line, „Per E-Mail“; „aufnehmen“ gone
 budget verbindung 236  #   235 on 2026-11-04: what the app says about its line to Homes, one answer for the
                        # notification, the start screen and the widgets (box not reachable, no network, paused)
 budget .           45  #    33: HomesConfig.kt
