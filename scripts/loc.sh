@@ -51,7 +51,7 @@ budget sicherung 4015  # 3,031: Daten sichern — backups, contacts, SMS and cal
                        # 3872 -> 3877 (owner's fix 2026-11-28, with „Alles alte kann weg“, owner approved 2026-11-28 „Obergrenze passt“): the daily run is cancelled
                        #   while nothing is on (no folder, both switches off) and planned again when one is (SicherungStore.etwasAn)
                        # 3877 -> 3887 (owner feedback 2026-11-28 (Kontakt austauschen rund machen), owner approved 2026-11-28 „1+2 ja“): KorrekturenLauf.eine, one correction written on its own for „In meine Kontakte“
-                       # 3887 -> 4015 (field bug 2026-11-29 (übernommene Korrektur kam nicht aufs Telefon) — the raise to be OK'd in the PR): KorrekturJetzt, the taken corrections written while the app runs, without the backup; KorrekturenLauf's count without the permission, one writer at a time
+                       # 3887 -> 4015 (field bug 2026-11-29 (übernommene Korrektur kam nicht aufs Telefon), owner approved 2026-11-29 „Mach das“): KorrekturJetzt, the taken corrections written while the app runs, without the backup; KorrekturenLauf's count without the permission, one writer at a time
 budget ui        4001  # 3,026: the activities: start screen, pairing, settings screens;
                        # 3177 -> 3200 (owner-approved, homes ADR 0001 plan): the traces and „Hier anfordern“ on the start screen, homes-android#231;
                        # 3200 -> 3220: a trace says what sharing to it would do, homes-android#232;
@@ -77,7 +77,7 @@ budget ui        4001  # 3,026: the activities: start screen, pairing, settings 
                        # 4050 -> 4047 (clean-up 2026-11-28, owner: „schau auch mal, ob wir nicht mal wieder Code aufräumen können“): the Energie tile reads the trimmed Energy
                        # 4047 -> 3975 (owner 2026-11-28: „Ein leeres Widget kann weg.“): „Widget hinzufügen“ and its tool rows on the start screen
                        # 3975 -> 3973 (owner feedback 2026-11-28 (Kontakt austauschen rund machen)): the tile opens „Was teilen?“ at once, „Dieses Telefon“'s „Teilen“ row gone
-                       # 3973 -> 4001 (field bug 2026-11-29 (übernommene Korrektur kam nicht aufs Telefon) — the raise to be OK'd in the PR): the start screen asks for the corrections on its front, „Jetzt“'s line „Homes darf deine Kontakte noch nicht ändern“ and its permission request
+                       # 3973 -> 4001 (field bug 2026-11-29 (übernommene Korrektur kam nicht aufs Telefon), owner approved 2026-11-29 „Mach das“): the start screen asks for the corrections on its front, „Jetzt“'s line „Homes darf deine Kontakte noch nicht ändern“ and its permission request
 budget data      3000  # 2,780: Homes' calls (Napi), clients, models, the token store;
                        # 2919 -> 2940 (owner-approved, homes ADR 0001 plan): /napi/kann and its client, homes-android#231;
                        # 2940 -> 2950 (owner, 2026-11-04: the Hochladen job): POST /napi/musik and the musik share key;
@@ -113,7 +113,7 @@ budget data      3000  # 2,780: Homes' calls (Napi), clients, models, the token 
                        #   POST /napi/kontakte/einladen no longer called (its link is on Homes' Kontakte page) (net)
                        # 2966 -> 2979 (owner 2026-11-28 (Formular-Link vom Telefon verschicken), owner approved 2026-11-28 „1 ja“): POST /napi/kontakte/einladen called again, its reply shape
                        # 2979 -> 2988 (owner field test 2026-11-29 (Daten erfragen leicht und ins eigene Adressbuch), owner approved 2026-11-29 „Beides ja“): FragenJson's wo and mail, FragenWo's values; anlegen and neu gone
-                       # 2988 -> 3000 (field bug 2026-11-29 (übernommene Korrektur kam nicht aufs Telefon) — the raise to be OK'd in the PR): the stream's korrektur frame (KORREKTUR_FRAME, KorrekturFrameJson)
+                       # 2988 -> 3000 (field bug 2026-11-29 (übernommene Korrektur kam nicht aufs Telefon), owner approved 2026-11-29 „Mach das“): the stream's korrektur frame (KORREKTUR_FRAME, KorrekturFrameJson)
 budget konto     1726  # 1,242: das Homes-Konto, the sync adapters for contacts and calendars;
                        # 1304 -> 1632 (owner-approved 2026-11-05: writable Homes-Konto): the phone's changes sent before
                        #   each pull, the iCalendar writer, alarms, EXDATE, exceptions and versions in the reader
@@ -137,7 +137,7 @@ budget archiv     247  #   new package 2026-11-11 (owner's call in its PR): Shar
                        # LinkedIn export told by its structure, encrypted on the phone to the archive, uploaded as `sozial`
 budget realtime   632  #   635: the live stream and its foreground service; 667 -> 617 (owner approved 2026-11-28 (Energie nur als Link)): no energy watch
                        # 617 -> 614 (owner 2026-11-28: „Ein leeres Widget kann weg.“): the tool widget no longer fed
-                       # 614 -> 632 (field bug 2026-11-29 (übernommene Korrektur kam nicht aufs Telefon) — the raise to be OK'd in the PR): the korrektur frame parsed and handled, the stream's opening asks what waits
+                       # 614 -> 632 (field bug 2026-11-29 (übernommene Korrektur kam nicht aufs Telefon), owner approved 2026-11-29 „Mach das“): the korrektur frame parsed and handled, the stream's opening asks what waits
 budget ausloeser  3323 #   new package 2026-11-26 (owner approved 2026-11-26, homes ADR 0004 step 1): the phone as a
                        # trigger for HA — the touched tag's activity, the Auslöser screen (writing, naming, renaming, removing a tag;
                        # §2 owner 2026-11-26), the charger's receiver, the client;
@@ -197,7 +197,7 @@ budget teilen     2100  #   new package 2026-11-28 (owner approved 2026-11-28 (�
                        # 2058 -> 2070 (owner 2026-11-28 (Kontaktdaten erfragen als letzte Verknüpfung, „Dokument scannen“ bleibt sichtbar) — the raise to be OK'd in the PR):
                        #   the shortcut built as a dynamic one, published last (LinkSchicken.verknuepfung), instead of a static one
                        # 2070 -> 2098 (owner field test 2026-11-29 (Daten erfragen leicht und ins eigene Adressbuch), owner approved 2026-11-29 „Beides ja“): „Kontakt fragen“ beside „Link schicken“ on „Was teilen?“, the shortcut's question „Neue Person“ / „Bestehender Kontakt“ (LinkSchickenActivity)
-                       # 2098 -> 2100 (field bug 2026-11-29 (übernommene Korrektur kam nicht aufs Telefon) — the raise to be OK'd in the PR): „In meine Kontakte“ asks for the rest that waits
+                       # 2098 -> 2100 (field bug 2026-11-29 (übernommene Korrektur kam nicht aufs Telefon), owner approved 2026-11-29 „Mach das“): „In meine Kontakte“ asks for the rest that waits
 budget fragen     575  #   new package 2026-11-28 (owner's request 2026-11-28 (Kontakte fragen), owner approved 2026-11-28 „Ja zu allen“): Share →
                        # „Homes: Daten erfragen“ — a shared vCard read (2.1 quoted-printable, 3.0), the contact looked for on Homes,
                        # the link sent by WhatsApp, SMS or any app; 442 -> 433 (clean-up 2026-11-28, owner: „schau auch mal, ob wir nicht mal wieder Code aufräumen können“): HomesHttp.rufe in the client
