@@ -481,9 +481,9 @@ class KontaktFragenTest {
     private fun geteilt(i: Intent): KontaktFragenActivity =
         Robolectric.buildActivity(KontaktFragenActivity::class.java, i).create().get().also { letzte = it }
 
-    /** Started from „Kontakt fragen“: the picker first. */
+    /** Started from „Kontakt fragen“: the picker first; resumed, as a picked result is delivered only to a started screen. */
     private fun gewaehlt(): KontaktFragenActivity =
-        Robolectric.buildActivity(KontaktFragenActivity::class.java, Intent(KontaktFragenActivity.WAEHLEN)).create().get().also { letzte = it }
+        Robolectric.buildActivity(KontaktFragenActivity::class.java, Intent(KontaktFragenActivity.WAEHLEN)).setup().get().also { letzte = it }
 
     private fun sicht(id: Int): View = letzte!!.findViewById(id)
 
