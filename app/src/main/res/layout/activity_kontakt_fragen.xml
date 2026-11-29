@@ -86,13 +86,13 @@
                     android:layout_weight="1" />
             </LinearLayout>
 
+            <!-- where Homes found the contact, one line (owner field test 2026-11-29) -->
             <TextView
-                android:id="@+id/fragen_neu"
+                android:id="@+id/fragen_wo"
                 style="@style/Text.Homes.Label"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="@dimen/space_xs"
-                android:text="@string/fragen_neu"
                 android:visibility="gone" />
         </LinearLayout>
 

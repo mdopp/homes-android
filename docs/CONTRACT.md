@@ -75,7 +75,7 @@ each row naming the Homes file and lines it came from.
 | Öffnen, Deine Aufgaben | `GET /napi/einrichtung`, `POST /napi/einrichtung/apps`: see (i) |
 | Share → Musik, Hochladen | `POST /napi/musik`, multipart, one `file` part a request, streamed from the app's copy: see (j) |
 | Share → Homes, photos | `POST /napi/upload`, multipart `filename` then `file`, one photo a request → `{ok, id}`: the camera app's photos (one or several, `image/*`) into the folder Paperless consumes (owner, 2026-11-02). JPEG, PNG, WebP and GIF of at most 25 MB go as they are; HEIC/HEIF or anything larger is made a JPEG on the phone (long edge ≤ 4096). At most 20 a share. Homes' refusals are codes; the app says them in German by status (404 no folder, 413, 415, 429 busy, 503, 507 full) |
-| Share → Daten erfragen | `POST /napi/kontakte/fragen` `{name, telefon: [...], mail: [...], anlegen?, uid?}`: a contact's vCard from the contacts app, Homes answers the link that asks its person for what is missing: see (l) |
+| Daten erfragen (Share, or „Kontakt fragen“'s picker) | `POST /napi/kontakte/fragen` `{name, telefon: [...], mail: [...], uid?}`: a contact's vCard, shared from the contacts app or picked, Homes answers the link that asks its person to check and complete: see (l) |
 | Kontakt austauschen | `POST /napi/teilen` `{vorname}`, `PUT\|GET\|DELETE /napi/teilen/{id}`, `POST /napi/teilen/{id}/uebernehmen` `{ziel}`: a live share session, its link for the other phone, the guest's answer into the person's own contacts: see (n) |
 | Share → Homes | `POST /napi/merken` `{text}`: what the share sheet sent (title and link); Homes keeps the page as a note and answers `{kurz, notiz, schon, …}` or `{error}` with a German sentence (homes#120); the share sheet's Direct Share target carries the assistant's name (#188) |
 | tools | none since 2026-11-28 (owner: „Ein leeres Widget kann weg.“): the tool widget went with its provider, so the app calls neither `GET /napi/defs/tool` nor `POST /napi/action-callback` nor a tool's rows (`/napi/portal/{tool}`). Its last tools had gone before (`contacts` 2026-11-02, `task` 2026-11-03, `doc` and `note` 2026-11-27); a widget still placed shows Android's „Widget nicht verfügbar“ and is removed by hand |
@@ -987,41 +987,67 @@ filters nothing. The row Mehr → Auslöser is there while `/napi/kann`'s
   the screen says it reports only while one is placed. The last report's
   line („Lädt kabellos – gemeldet“, or why not) shows under the switch.
 
-## (l) Daten erfragen: a contact asked for what is missing
+## (l) Daten erfragen: a contact asked to check and complete
 
-(The owner's request, 2026-11-28; Homes' side is mdopp/homes#396,
-`internal/napi/kontakte_fragen.go`, admins only.) The share target „Homes: Daten erfragen“
-(`fragen/KontaktFragenActivity`, enabled while `/napi/kann`'s `kontakte`
-module is on, and while that is unknown; Homes names no `teilen` key for it) takes `ACTION_SEND` of
-`text/x-vcard` and `text/vcard` — Samsung Contacts' „Senden“ → „vCard-Datei
-(VCF)“, Google Contacts — and of `text/plain` only when the text is a vCard
-(else „Das ist keine Visitenkarte …“, and no request).
+(The owner's request, 2026-11-28; owner field test 2026-11-29. Homes' side is
+mdopp/homes#405, `internal/napi/kontakte_fragen.go`, any paired person.) One
+screen, `fragen/KontaktFragenActivity`, enabled while `/napi/kann`'s
+`kontakte` module is on, and while that is unknown (Homes names no `teilen`
+key for it). Three ways in:
+
+- the share target **„Daten erfragen (Homes)“** (the label says what it does
+  first, with Homes' icon, so it is not taken for a chat named „Homes“):
+  `ACTION_SEND` of `text/x-vcard` and `text/vcard` — Samsung Contacts'
+  „Senden“ → „vCard-Datei (VCF)“, Google Contacts — and of `text/plain` only
+  when the text is a vCard (else „Das ist keine Visitenkarte …“, and no request);
+- **„Kontakt fragen“** on „Kontakt austauschen“, under „Link schicken“
+  („Daten eines Kontakts prüfen und ergänzen lassen“), and
+- the launcher's last shortcut **„Kontaktdaten erfragen“** (m), whose
+  question „Wen möchtest du fragen?“ (the one dialog) offers „Neue Person“
+  (the link of (m)) and „Bestehender Kontakt“.
+
+The last two start the screen with the action `cloud.dopp.homes.fragen.WAEHLEN`:
+„Wähle den Kontakt …“ and Android's contact picker (`ACTION_PICK` of
+`ContactsContract.Contacts.CONTENT_URI`);
+nothing picked ends it. The picked contact is read as the vCard its contacts
+app would share (`Contacts.CONTENT_VCARD_URI` with its lookup key, taken from
+the picked URI or asked of the provider under the picker's grant;
+`fragen/KontaktWahl.kt`), „Liest den Kontakt …“ meanwhile. Where the provider
+refuses that read without READ_CONTACTS (a `SecurityException`), the screen says
+„Homes darf diesen Kontakt noch nicht lesen. Erlaube einmal den Zugriff …“
+with „Zugriff erlauben“ (the permission request) and „Schließen“; refused:
+„Ohne Zugriff kann Homes den Kontakt nicht lesen. …“ (and the share-sheet way);
+another failure „Der Kontakt ließ sich nicht lesen. …“ with „Noch einmal“.
 
 - **The card** (`fragen/GeteilteKarte.kt`): the first card only; folds undone,
   vCard 2.1's QUOTED-PRINTABLE (soft line breaks, `CHARSET`, the bare
   parameter) and 3.0/4.0 read alike; the name is `FN`, else `N`'s parts; every
   `TEL` and `EMAIL` once, in the card's order. Nothing else of it leaves the
   phone, and nothing is stored.
-- **The call:** „Sucht <Name> im Haushalts-Adressbuch …“, then `POST
-  /napi/kontakte/fragen {"name","telefon":[…],"mail":[…]}`:
-  - 200 `{"ok":true,"kontakt","vorname","link","text","fehlt":[…],"telefon"?,"neu"?}`
+- **The call:** „Sucht <Name> …“, then `POST
+  /napi/kontakte/fragen {"name","telefon":[…],"mail":[…]}`. Homes looks in the
+  person's own contacts first, then (an admin's) the household's book; in
+  none, it asks all the same with what the phone sent on the form:
+  - 200 `{"ok":true,"wo","kontakt","vorname","link","text","fehlt":[…],"telefon","mail","gueltig_bis"}`
     → „Bei <vorname> fehlen: Adresse, Geburtstag“ (`fehlt` in Homes' words, as
-    sent), or „Alles da – trotzdem fragen?“ when `fehlt` is empty; with `neu`
-    the line „Neu im Haushalts-Adressbuch angelegt.“ under it. Then, as buttons on the
-    screen (a screen of its own since 2026-11-28, no dialog), „Per WhatsApp an
-    <vorname>“ (only with `telefon` and WhatsApp installed: `https://wa.me/<digits>?text=<text>`
-    in `com.whatsapp`), „Per SMS“ (`smsto:` to `telefon`, else the card's first
-    number, `sms_body` the `text`) and „Anders teilen …“ (`ACTION_SEND` of the
-    `text` through the chooser). One tap starts it and ends the share. Without `text` the app
-    sends the `link`.
-  - 404 `{"ok":false,"error","anlegen":true}` → Homes' sentence and
-    „Ins Haushalts-Adressbuch aufnehmen und fragen“, which sends the same body
-    with `"anlegen":true`. A 404 without `anlegen` is a refusal.
+    sent), or „Alles da – trotzdem fragen?“ when `fehlt` is empty; under it one
+    line by `wo`: `eigen` „In deinen Kontakten. Die Antwort kommt dorthin
+    zurück.“, `haushalt` „Im Haushalts-Adressbuch.“, `neu` „Noch in keinem
+    Adressbuch. <vorname> prüft und ergänzt, was dein Telefon weiß; die Antwort
+    kommt in deine Kontakte.“ (none without `wo`). Then, as buttons on the
+    screen (no dialog), „Per WhatsApp an <vorname>“ (only with `telefon` and
+    WhatsApp installed: `https://wa.me/<digits>?text=<text>` in
+    `com.whatsapp`), „Per SMS“ (only with a number: `smsto:` to `telefon`, else
+    the card's first, `sms_body` the `text`), „Per E-Mail“ (only with an
+    address: `mailto:` to `mail`, else the card's first, subject „Deine
+    Kontaktdaten“, the `text`) and always „Andere App …“ (`ACTION_SEND` of the
+    `text` through the chooser). One tap starts it and ends the screen. Without
+    `text` the app sends the `link`.
   - 409 `{"kandidaten":[{"kontakt","uid"}]}` → one button per candidate (Homes'
     `error` as the question, else „Mehrere Kontakte passen. Wer ist gemeint?“);
     the pick sends the body again with its `"uid"`.
-  - `telefon` is `""` without a mobile number: no WhatsApp row then.
-  - 401: pair again; 403 (not an admin), 400, 502, 503 and any other: Homes' `error`, else „Homes hat nicht
+  - `telefon` and `mail` are `""` when the card has none.
+  - 401: pair again; 404 (a uid gone), 403, 400, 502, 503 and any other: Homes' `error`, else „Homes hat nicht
     lesbar geantwortet (<code>) …“; no answer in 20 s or no line: the app's
     own sentence. „Schließen“ under each, and „Noch einmal“ (the same body again) after a 5xx, a timeout or no line.
 
@@ -1037,7 +1063,9 @@ to someone who is not standing next to the person:
 - „Kontakt austauschen“'s big outlined **„Link schicken“** above the
   switches („Wer nicht neben dir steht, trägt sich selbst ein.“), and
 - the launcher's last shortcut **„Kontaktdaten erfragen“** (i)
-  (`teilen/LinkSchickenActivity`, no screen of its own: one line as a toast).
+  (`teilen/LinkSchickenActivity`, no screen of its own: „Wen möchtest du
+  fragen?“ first, owner field test 2026-11-29 — „Neue Person“ sends this link,
+  one line as a toast; „Bestehender Kontakt“ is (l)'s picker).
 
 Each tap: „Macht den Link …“ at once, `POST /napi/kontakte/einladen` (no
 body; homes `internal/napi/kontakte_fragen.go`) → `{"ok":true,"link",

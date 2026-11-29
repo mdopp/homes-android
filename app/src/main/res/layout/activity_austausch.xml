@@ -82,6 +82,35 @@
             android:textSize="15sp"
             android:visibility="gone" />
 
+        <!-- The third way (owner field test 2026-11-29): a contact one has, asked to check and complete its data —
+             Android's contact picker, then Daten erfragen (fragen/KontaktFragenActivity). -->
+        <Button
+            android:id="@+id/austausch_fragen"
+            style="@style/Widget.Homes.Button.Ghost"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/space_md"
+            android:text="@string/fragen_kontakt"
+            android:textColor="@color/homes_text"
+            android:textStyle="bold" />
+
+        <TextView
+            style="@style/Text.Homes.Body"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/space_xs"
+            android:text="@string/fragen_kontakt_unterzeile" />
+
+        <TextView
+            android:id="@+id/austausch_fragen_stand"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/space_xs"
+            android:text="@string/link_aus"
+            android:textColor="@color/homes_accent"
+            android:textSize="15sp"
+            android:visibility="gone" />
+
         <LinearLayout
             android:id="@+id/austausch_wahl"
             android:layout_width="match_parent"

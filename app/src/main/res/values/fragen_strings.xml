@@ -1,17 +1,20 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Share → „Homes: Daten erfragen“ (owner 2026-11-28): a contact's vCard, the link that asks for what is missing. -->
+<!-- Daten erfragen (owner 2026-11-28; owner field test 2026-11-29): a contact's vCard, shared or picked, the link that asks to check and complete. -->
 <resources>
-    <string name="fragen_label">Homes: Daten erfragen</string>
+    <string name="fragen_label">Daten erfragen (Homes)</string>
     <string name="fragen_titel">Daten erfragen</string>
     <string name="fragen_liest">Liest die Visitenkarte …</string>
-    <string name="fragen_sucht">Sucht %1$s im Haushalts-Adressbuch …</string>
+    <string name="fragen_sucht">Sucht %1$s …</string>
     <string name="fragen_fehlen">Bei %1$s fehlen: %2$s</string>
     <string name="fragen_alles_da">Alles da – trotzdem fragen?</string>
-    <string name="fragen_neu">Neu im Haushalts-Adressbuch angelegt.</string>
+    <string name="fragen_wo_eigen">In deinen Kontakten. Die Antwort kommt dorthin zurück.</string>
+    <string name="fragen_wo_haushalt">Im Haushalts-Adressbuch.</string>
+    <string name="fragen_wo_neu">Noch in keinem Adressbuch. %1$s prüft und ergänzt, was dein Telefon weiß; die Antwort kommt in deine Kontakte.</string>
     <string name="fragen_whatsapp">Per WhatsApp an %1$s</string>
     <string name="fragen_sms">Per SMS</string>
-    <string name="fragen_anders">Anders teilen …</string>
-    <string name="fragen_anlegen">Ins Haushalts-Adressbuch aufnehmen und fragen</string>
+    <string name="fragen_mail">Per E-Mail</string>
+    <string name="fragen_betreff">Deine Kontaktdaten</string>
+    <string name="fragen_anders">Andere App …</string>
     <string name="fragen_welcher">Mehrere Kontakte passen. Wer ist gemeint?</string>
     <string name="fragen_keine_karte">Das ist keine Visitenkarte. Im Adressbuch beim Kontakt „Senden“ und dann „vCard-Datei (VCF)“ wählen.</string>
     <string name="fragen_leer">Auf der Visitenkarte steht weder ein Name noch eine Nummer oder Mail-Adresse.</string>
@@ -20,5 +23,18 @@
     <string name="fragen_offline">Homes ist gerade nicht erreichbar. Bitte später noch einmal teilen, im WLAN zu Hause oder mit Netz.</string>
     <string name="fragen_schliessen">Schließen</string>
     <string name="fragen_nochmal">Noch einmal</string>
-    <string name="fragen_keine_app">Auf diesem Telefon ist dafür keine App. Bitte „Anders teilen …“ nehmen.</string>
+    <string name="fragen_keine_app">Auf diesem Telefon ist dafür keine App. Bitte „Andere App …“ nehmen.</string>
+    <string name="fragen_waehlt">Wähle den Kontakt …</string>
+    <string name="fragen_liest_kontakt">Liest den Kontakt …</string>
+    <string name="fragen_kein_waehler">Auf diesem Telefon gibt es keine Kontaktauswahl. Teile den Kontakt aus den Kontakten: „Senden“ → „vCard-Datei (VCF)“ → „Daten erfragen (Homes)“.</string>
+    <string name="fragen_zugriff">Homes darf diesen Kontakt noch nicht lesen. Erlaube einmal den Zugriff auf deine Kontakte – gelesen wird nur der gewählte.</string>
+    <string name="fragen_erlauben">Zugriff erlauben</string>
+    <string name="fragen_ohne_zugriff">Ohne Zugriff kann Homes den Kontakt nicht lesen. Du kannst ihn auch aus den Kontakten teilen: „Senden“ → „vCard-Datei (VCF)“ → „Daten erfragen (Homes)“.</string>
+    <string name="fragen_kontakt_unlesbar">Der Kontakt ließ sich nicht lesen. Wähle ihn noch einmal.</string>
+    <string name="fragen_kontakt">Kontakt fragen</string>
+    <string name="fragen_kontakt_unterzeile">Daten eines Kontakts prüfen und ergänzen lassen</string>
+    <string name="erfragen_frage">Wen möchtest du fragen?</string>
+    <string name="erfragen_erklaerung">Neue Person: ein Link, auf dem sie sich einträgt. Bestehender Kontakt: seine Daten prüfen und ergänzen lassen.</string>
+    <string name="erfragen_neu">Neue Person</string>
+    <string name="erfragen_bestehend">Bestehender Kontakt</string>
 </resources>

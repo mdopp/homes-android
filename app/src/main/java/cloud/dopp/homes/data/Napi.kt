@@ -384,23 +384,31 @@ object Napi {
     }
 
     /**
-     * `POST /napi/kontakte/fragen` (Daten erfragen, owner 2026-11-28): `{ok, kontakt, vorname, link, text, fehlt,
-     * telefon?, neu?}`; 404 `{ok: false, error, anlegen: true}` not in the household's address book, 409
+     * `POST /napi/kontakte/fragen` (Daten erfragen, owner 2026-11-28; owner field test 2026-11-29): `{ok, wo,
+     * kontakt, vorname, link, text, fehlt, telefon, mail, gueltig_bis}` — [WO] where Homes found the card
+     * ([FragenWo]: one's own contacts first, then the household's book, else in none and asked all the same); 409
      * `{kandidaten: [{kontakt, uid}]}` more than one fits, any other refusal `{error}`, a German sentence.
      */
     object FragenJson {
         const val OK = KorrekturErledigtJson.OK
+        const val WO = "wo"
         const val KONTAKT = "kontakt"
         const val VORNAME = "vorname"
         const val LINK = "link"
         const val TEXT = "text"
         const val FEHLT = "fehlt"
         const val TELEFON = "telefon"
-        const val NEU = "neu"
-        const val ANLEGEN = "anlegen"
+        const val MAIL = "mail"
         const val KANDIDATEN = "kandidaten"
         const val UID = "uid"
         const val ERROR = MerkenJson.ERROR
+    }
+
+    /** [FragenJson.WO]'s values: one's own Handy-Kontakte, the household's book, none (a new person's link, prefilled). */
+    object FragenWo {
+        const val EIGEN = "eigen"
+        const val HAUSHALT = "haushalt"
+        const val NEU = "neu"
     }
 
     /**
@@ -890,12 +898,13 @@ object Napi {
     val KONTAKTE = Endpoint(Method.POST, "/napi/kontakte", reply = listOf(KontakteJson))
 
     /**
-     * Daten erfragen (owner 2026-11-28): a shared card's name, numbers and addresses; Homes finds the contact in the
-     * household's address book ([FragenJson.UID] the one picked, `anlegen` makes it first) and answers the link
-     * that asks its person for what is missing, with the words to send.
+     * Daten erfragen (owner 2026-11-28; owner field test 2026-11-29): a shared or picked card's name, numbers and
+     * addresses; Homes finds the contact in one's own contacts, then the household's book ([FragenJson.UID] the one
+     * picked), or asks it all the same, and answers the link that asks its person to check and complete, with the
+     * words to send.
      */
     val KONTAKT_FRAGEN = Endpoint(
-        Method.POST, "/napi/kontakte/fragen", body = listOf("name", "telefon", "mail", "anlegen", "uid"), reply = listOf(FragenJson),
+        Method.POST, "/napi/kontakte/fragen", body = listOf("name", "telefon", "mail", "uid"), reply = listOf(FragenJson),
     )
 
     /** „Link schicken“ / „Kontaktdaten erfragen“: a one-time link to Homes' form, made only when tapped (no body). */

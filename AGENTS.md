@@ -165,9 +165,12 @@ These rules apply to every session, human or agent.
   Telefon aus dieses Formular zu verschicken“; docs/CONTRACT.md (m)) by
   „Link schicken“ on „Was teilen?“ and the launcher's last shortcut
   „Kontaktdaten erfragen“ (`teilen/LinkSchicken.kt`, its trampoline
-  `teilen/LinkSchickenActivity.kt`): Homes' one-time link in Android's share
+  `teilen/LinkSchickenActivity.kt`, which asks „Neue Person“ or „Bestehender
+  Kontakt“ first, owner field test 2026-11-29): Homes' one-time link in Android's share
   sheet, a picked app heard by a receiver registered only while the sheet is
-  open. „Kontakt austauschen“ (owner approved
+  open. A contact one has is asked by „Kontakt fragen“ on „Was teilen?“ and
+  the shortcut's „Bestehender Kontakt“: Android's contact picker, then Daten
+  erfragen (`fragen/`, docs/CONTRACT.md (l)). „Kontakt austauschen“ (owner approved
   2026-11-28; docs/CONTRACT.md (n)): a session on Homes whose link the other
   phone opens — by [NFC], [QR] or a touch while nothing is armed and „Bei
   Berührung Kontakt austauschen“ is on (the link alone shows only the first
@@ -336,8 +339,9 @@ app/src/main/java/cloud/dopp/homes/
                file age-encrypted to the person's archive and uploaded while the share's dialog is open
   ausloeser/   the phone as a trigger for HA (homes ADR 0004): the touched tag's activity, Mehr → Auslöser
                (HA's tags, writing a new one), „Ladestation melden“'s receiver, the client
-  fragen/      Share → „Homes: Daten erfragen“: a contact's vCard read, looked for on Homes, the link
-               that asks for what is missing sent by WhatsApp, SMS or any app (docs/CONTRACT.md (l))
+  fragen/      Daten erfragen: a contact's vCard (Share → „Daten erfragen (Homes)“, or the contact picker of
+               „Kontakt fragen“) read, looked for on Homes, the link that asks to check and complete sent by
+               WhatsApp, SMS, e-mail or any app (docs/CONTRACT.md (l))
   einrichtung/ the person's modules and tasks (/napi/einrichtung): „Öffnen“, „Deine Aufgaben“,
                the installed-apps report, the launcher's four shortcuts and their trampoline
 app/src/test/  JVM tests with Robolectric, including the preview renders

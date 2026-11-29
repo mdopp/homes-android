@@ -164,8 +164,10 @@
             android:taskAffinity=""
             android:theme="@android:style/Theme.Translucent.NoTitleBar" />
 
-        <!-- „Kontaktdaten erfragen“ from the app icon's menu (owner 2026-11-28): Homes' form by the share sheet, in one
-             step. No screen of its own; not exported, only the app's own dynamic shortcut (widget/AppShortcuts, the last) starts it. -->
+        <!-- „Kontaktdaten erfragen“ from the app icon's menu (owner 2026-11-28): one question first (owner field test
+             2026-11-29) — „Neue Person“ sends Homes' form by the share sheet, „Bestehender Kontakt“ opens the contact
+             picker of Daten erfragen. No screen of its own but the one dialog; not exported, only the app's own dynamic
+             shortcut (widget/AppShortcuts, the last) starts it. -->
         <activity
             android:name=".teilen.LinkSchickenActivity"
             android:exported="false"
@@ -521,16 +523,20 @@
             </intent-filter>
         </activity>
 
-        <!-- Share → „Homes: Daten erfragen“ (owner, 2026-11-28): a contact sent from the
-             phone's contacts app as a vCard (Samsung's „vCard-Datei (VCF)“, Google's
-             Contacts) is looked for in the household's address book, and the link that
-             asks its person for what is missing goes out by WhatsApp, SMS or any app
-             (fragen/KontaktFragenActivity.kt, a screen of its own since 2026-11-28). Plain text only when it is a vCard.
-             On while the box's `kontakte` module is (kann/Teilen.kt). -->
+        <!-- Share → „Daten erfragen (Homes)“ (owner, 2026-11-28; owner field test 2026-11-29: the label says what
+             it does first, with Homes' icon, so it is not taken for a chat named Homes): a contact sent from the
+             phone's contacts app as a vCard (Samsung's „vCard-Datei (VCF)“, Google's Contacts), or picked in
+             Android's contact picker (the action cloud.dopp.homes.fragen.WAEHLEN: „Kontakt fragen“ on „Kontakt
+             austauschen“, the launcher's „Kontaktdaten erfragen“), is looked for on Homes — one's own contacts
+             first, then the household's book — and the link that asks its person to check and complete goes out
+             by WhatsApp, SMS, e-mail or any app (fragen/KontaktFragenActivity.kt). Plain text only when it is a
+             vCard. On while the box's `kontakte` module is (kann/Teilen.kt). -->
         <activity
             android:name=".fragen.KontaktFragenActivity"
             android:exported="true"
             android:excludeFromRecents="true"
+            android:icon="@mipmap/ic_launcher"
+            android:roundIcon="@mipmap/ic_launcher_round"
             android:label="@string/fragen_label"
             android:taskAffinity=""
             android:theme="@style/Theme.Homes">
