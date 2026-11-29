@@ -36,7 +36,7 @@ object KorrekturJetzt {
     enum class Anlass { VORNE, STROM, FRAME, ENTSCHIEDEN }
 
     /** The front and the stream ask at most this often; a frame and a decision always. */
-    const val PAUSE_MS = 5 * 60 * 1000L
+    private const val PAUSE_MS = 5 * 60 * 1000L
 
     private const val PREFS = "korrektur_jetzt"
     private const val OHNE = "ohne_erlaubnis"
@@ -87,8 +87,7 @@ object KorrekturJetzt {
 
     /** The run: fetch what waits, write it with the permission, else keep its count. */
     @Suppress("TooGenericExceptionCaught", "SwallowedException") // a provider that threw: nothing written, the next ask tries again
-    @VisibleForTesting
-    internal fun laufen(ctx: Context): Lauf.Ergebnis {
+    private fun laufen(ctx: Context): Lauf.Ergebnis {
         val base = ServerStore.baseUrl(ctx)
         val token = TokenStore.get(ctx)
         if (base == null || token.isNullOrBlank() || !ScreenGate.open(ctx)) return Lauf.Ergebnis.FERTIG
