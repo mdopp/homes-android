@@ -104,11 +104,7 @@ object Vcard {
         k.titel?.takeIf { it.isNotBlank() }?.let { zeilen += "TITLE:${text(it)}" }
         k.geburtstag?.trim()?.takeIf { DATUM.matches(it) }?.let { zeilen += "BDAY:$it" }
         k.notiz?.takeIf { it.isNotBlank() }?.let { zeilen += "NOTE:${text(it)}" }
-        spitznamen(k.spitznamen)?.let { zeilen += it }
-        k.profile.mapNotNull(::profil).forEach { zeilen += it }
-        k.ueber?.trim()?.takeIf { it.isNotEmpty() }?.let { zeilen += "RELATED;TYPE=x-referred-by;VALUE=text:${text(it)}" }
-        k.gruppen.map { it.trim() }.filter { it.isNotEmpty() }.distinctBy { it.lowercase() }.takeIf { it.isNotEmpty() }
-            ?.let { g -> zeilen += g.joinToString(",", "CATEGORIES:") { text(it) } }
+        zeilen += zusaetze(k)
         k.webseiten.filter { it.wert.isNotBlank() }.forEach { zeilen += "URL:${text(it.wert.trim())}" }
         k.foto?.takeIf { !k.fotoVonHomes }?.let { zeilen += "PHOTO;ENCODING=b;TYPE=JPEG:$it" }
         zeilen += "END:VCARD"
@@ -172,6 +168,19 @@ object Vcard {
         val best = HashMap<String, Int>()
         schluessel.forEachIndexed { i, k -> if (k.isNotEmpty() && best[k].let { it == null || rang(t[i]) > rang(t[it]) }) best[k] = i }
         return t.filterIndexed { i, _ -> schluessel[i].isEmpty() || best[schluessel[i]] == i }
+    }
+
+    /**
+     * [k]'s nicknames, gamer tags, Kennengelernt über and its groups as lines (owner 2026-11-29): one
+     * NICKNAME, an X-SOCIALPROFILE each, RELATED;TYPE=x-referred-by, one CATEGORIES.
+     */
+    private fun zusaetze(k: Kontakt): List<String> {
+        val gruppen = k.gruppen.map { it.trim() }.filter { it.isNotEmpty() }.distinctBy { it.lowercase() }
+        return listOfNotNull(spitznamen(k.spitznamen)) + k.profile.mapNotNull(::profil) +
+            listOfNotNull(
+                k.ueber?.trim()?.takeIf { it.isNotEmpty() }?.let { "RELATED;TYPE=x-referred-by;VALUE=text:${text(it)}" },
+                gruppen.takeIf { it.isNotEmpty() }?.joinToString(",", "CATEGORIES:") { text(it) },
+            )
     }
 
     /** One `NICKNAME` line of [n] (a list, each value escaped: a comma stays inside its nickname); null when none. */

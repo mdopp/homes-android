@@ -32,7 +32,7 @@ budget widget    2419  # 4,703: the home-screen widgets, their rendering and pin
                        #   „Dieses Widget gibt es nicht mehr“ and the retired share ids gone
                        # 3565 -> 2417 (owner 2026-11-28: „Ein leeres Widget kann weg.“): the tool widget: its provider, list service, rows, config and row-tap screens, its binding and catalog in WidgetStore, the pin's tool hand-off
                        # 2417 -> 2419 (owner 2026-11-28 (Kontaktdaten erfragen als letzte Verknüpfung, „Dokument scannen“ bleibt sichtbar) — the raise to be OK'd in the PR): AppShortcuts publishes it last
-budget sicherung 4235  # 3,031: Daten sichern — backups, contacts, SMS and calls, age;
+budget sicherung 4244  # 3,031: Daten sichern — backups, contacts, SMS and calls, age;
                        # 3183 -> 3199 (owner approved 2026-11-06): „Kontakte übertragen“
                        #   sends each contact's own picture as its PHOTO, ≤256 px, for Homes' „Ist das …?“ in Immich (homes#298);
                        # 3199 -> 3517 (owner approved 2026-11-07: Kontakt prüfen lassen) — the accepted
@@ -53,7 +53,7 @@ budget sicherung 4235  # 3,031: Daten sichern — backups, contacts, SMS and cal
                        # 3877 -> 3887 (owner feedback 2026-11-28 (Kontakt austauschen rund machen), owner approved 2026-11-28 „1+2 ja“): KorrekturenLauf.eine, one correction written on its own for „In meine Kontakte“
                        # 3887 -> 4015 (field bug 2026-11-29 (übernommene Korrektur kam nicht aufs Telefon), owner approved 2026-11-29 „Mach das“): KorrekturJetzt, the taken corrections written while the app runs, without the backup; KorrekturenLauf's count without the permission, one writer at a time
                        # 4015 -> 4081 (owner 2026-11-29 (Spitznamen und Gamer-Tags) — the raise to be OK'd in the PR): nicknames and gamer tags read from Nickname and Im rows into the mirror's NICKNAME and X-SOCIALPROFILE (ImZeile, Vcard.spitznamen, Vcard.profil), and written by a taken correction (Korrigieren: spitzname, profil)
-                       # 4081 -> 4235 (owner 2026-11-29 (Kennengelernt über/bei, Zusatz) — the raise to be OK'd in the PR): Kennen — über as a Relation of TYPE_REFERRED_BY, bei as a group membership (the group made in the contact's account), the Zusatz as SUFFIX with the display name; read back into the mirror as RELATED x-referred-by and CATEGORIES
+                       # 4081 -> 4244 (owner 2026-11-29 (Kennengelernt über/bei, Zusatz) — the raise to be OK'd in the PR): Kennen — über as a Relation of TYPE_REFERRED_BY, bei as a group membership (the group made in the contact's account), the Zusatz as SUFFIX with the display name; read back into the mirror as RELATED x-referred-by and CATEGORIES
 budget ui        4001  # 3,026: the activities: start screen, pairing, settings screens;
                        # 3177 -> 3200 (owner-approved, homes ADR 0001 plan): the traces and „Hier anfordern“ on the start screen, homes-android#231;
                        # 3200 -> 3220: a trace says what sharing to it would do, homes-android#232;
