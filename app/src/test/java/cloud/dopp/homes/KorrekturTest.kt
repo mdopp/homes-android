@@ -177,6 +177,30 @@ class KorrekturTest {
         assertEquals(Pair(emptyList<Schritt>(), emptyList<Int>()), plan(b(6, "", "Eva Oma", "", "patenkind"), b(7, "", "", "", "")))
     }
 
+    /**
+     * Relations v3 (owner 2026-11-29): Homes' word is a row of its own (TYPE_CUSTOM + LABEL) for every role
+     * Android has no type for, a modifier and the person's own words — „Frau meines Cousins“ on Sandra's card
+     * (decision 9, the relation to the person, art andere); a former partner keeps the old kind's row; written
+     * once, a second time nothing; without a label a built-in kind keeps Android's type.
+     */
+    @Test
+    fun aRelationsLabelIsARowOfItsOwn() {
+        fun b(nr: Int, nachher: String, art: String, label: String) = Korrektur.Aenderung(nr, "beziehung", "", nachher, nachherArt = art, nachherLabel = label)
+        fun neu(name: String, label: String) = Schritt.Neu(10, Relation.CONTENT_ITEM_TYPE, mapOf(Relation.NAME to name, Relation.TYPE to Relation.TYPE_CUSTOM, Relation.LABEL to label))
+        fun plan(z: List<Zeile>, vararg x: Korrektur.Aenderung) = Korrigieren.plan(Korrektur("f", "u", "Sandra Roth", x.toList()), z)
+        assertEquals(listOf(neu("Anna Berg", "Partner/in von Thomas (Cousin/e)")), plan(zeilen, b(0, "Anna Berg", "andere", "Partner/in von Thomas (Cousin/e)")).first)
+        assertEquals(listOf(neu("Peter Roth", "Ex-Partner/in")), plan(zeilen, b(1, "Peter Roth", "expartner", "Ex-Partner/in")).first)
+        assertEquals(listOf(neu("Lisa Roth", "Kind · Patenkind")), plan(zeilen, b(2, "Lisa Roth", "kind", "Kind · Patenkind")).first)
+        assertEquals(listOf(neu("Jan Roth", "Patenkind")), plan(zeilen, b(3, "Jan Roth", "patenkind", "Patenkind")).first)
+        val da = zeilen + Zeile(9, 10, Relation.CONTENT_ITEM_TYPE, mapOf(Relation.NAME to "Anna Berg", Relation.TYPE to Relation.TYPE_CUSTOM.toString(), Relation.LABEL to "Partner/in von Thomas (Cousin/e)"))
+        assertEquals(Pair(emptyList<Schritt>(), listOf(4)), plan(da, b(4, "Anna Berg", "andere", "Partner/in von Thomas (Cousin/e)")))
+        assertEquals(
+            listOf(Schritt.Neu(10, Relation.CONTENT_ITEM_TYPE, mapOf(Relation.NAME to "Thomas Roth", Relation.TYPE to Relation.TYPE_PARTNER, Relation.LABEL to null))),
+            plan(zeilen, b(5, "Thomas Roth", "partner", "")).first,
+        )
+        assertEquals(Pair(emptyList<Schritt>(), emptyList<Int>()), plan(zeilen, b(6, "Anna Berg", "andere", ""))) // the person's words without words: nothing
+    }
+
     /** The other way: the phone's main number and e-mail go to Homes' mirror as TYPE=PREF. */
     @Test
     fun theMainOnesGoToHomesAsPref() {

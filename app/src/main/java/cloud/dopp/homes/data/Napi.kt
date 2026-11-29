@@ -377,6 +377,7 @@ object Napi {
         const val NACHHER = "nachher"
         const val VORHER_ART = "vorher_art"
         const val NACHHER_ART = "nachher_art"
+        const val NACHHER_LABEL = "nachher_label"
         const val VORHER_HAUPT = "vorher_haupt"
         const val NACHHER_HAUPT = "nachher_haupt"
         const val VORHER_ADRESSE = "vorher_adresse"

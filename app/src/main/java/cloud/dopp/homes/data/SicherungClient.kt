@@ -61,7 +61,9 @@ class SicherungClient(
          * geburtstag, firma, position, foto ([bild], a JPEG) or notiz ([nachher]
          * added to the note); [vorher] "" is new, [nachher] "" taken away; a
          * number's kind mobil, privat, geschaeftlich or andere, an e-mail's
-         * privat, geschaeftlich or andere, and whether each is the main one.
+         * privat, geschaeftlich or andere, and whether each is the main one;
+         * a relation's (beziehung) kind and Homes' German word for a row of
+         * its own ([nachherLabel], "" the kind's type; owner 2026-11-29).
          */
         data class Aenderung(
             val nr: Int,
@@ -70,6 +72,7 @@ class SicherungClient(
             val nachher: String,
             val vorherArt: String = "",
             val nachherArt: String = "",
+            val nachherLabel: String = "",
             val vorherAdresse: Anschrift? = null,
             val nachherAdresse: Anschrift? = null,
             val vorherHaupt: Boolean = false,
@@ -305,6 +308,7 @@ class SicherungClient(
                     nr = a.optInt(KorrekturenJson.NR), art = a.optString(KorrekturenJson.ART),
                     vorher = a.optString(KorrekturenJson.VORHER), nachher = a.optString(KorrekturenJson.NACHHER),
                     vorherArt = a.optString(KorrekturenJson.VORHER_ART), nachherArt = a.optString(KorrekturenJson.NACHHER_ART),
+                    nachherLabel = a.optString(KorrekturenJson.NACHHER_LABEL),
                     vorherAdresse = adresseAus(a.optJSONObject(KorrekturenJson.VORHER_ADRESSE)),
                     nachherAdresse = adresseAus(a.optJSONObject(KorrekturenJson.NACHHER_ADRESSE)),
                     vorherHaupt = a.optBoolean(KorrekturenJson.VORHER_HAUPT), nachherHaupt = a.optBoolean(KorrekturenJson.NACHHER_HAUPT),

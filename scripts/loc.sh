@@ -32,7 +32,7 @@ budget widget    2419  # 4,703: the home-screen widgets, their rendering and pin
                        #   „Dieses Widget gibt es nicht mehr“ and the retired share ids gone
                        # 3565 -> 2417 (owner 2026-11-28: „Ein leeres Widget kann weg.“): the tool widget: its provider, list service, rows, config and row-tap screens, its binding and catalog in WidgetStore, the pin's tool hand-off
                        # 2417 -> 2419 (owner 2026-11-28 (Kontaktdaten erfragen als letzte Verknüpfung, „Dokument scannen“ bleibt sichtbar) — the raise to be OK'd in the PR): AppShortcuts publishes it last
-budget sicherung 4244  # 3,031: Daten sichern — backups, contacts, SMS and calls, age;
+budget sicherung 4246  # 3,031: Daten sichern — backups, contacts, SMS and calls, age;
                        # 3183 -> 3199 (owner approved 2026-11-06): „Kontakte übertragen“
                        #   sends each contact's own picture as its PHOTO, ≤256 px, for Homes' „Ist das …?“ in Immich (homes#298);
                        # 3199 -> 3517 (owner approved 2026-11-07: Kontakt prüfen lassen) — the accepted
@@ -54,6 +54,7 @@ budget sicherung 4244  # 3,031: Daten sichern — backups, contacts, SMS and cal
                        # 3887 -> 4015 (field bug 2026-11-29 (übernommene Korrektur kam nicht aufs Telefon), owner approved 2026-11-29 „Mach das“): KorrekturJetzt, the taken corrections written while the app runs, without the backup; KorrekturenLauf's count without the permission, one writer at a time
                        # 4015 -> 4081 (owner 2026-11-29 (Spitznamen und Gamer-Tags), owner approved 2026-11-29 „Größe passt“): nicknames and gamer tags read from Nickname and Im rows into the mirror's NICKNAME and X-SOCIALPROFILE (ImZeile, Vcard.spitznamen, Vcard.profil), and written by a taken correction (Korrigieren: spitzname, profil)
                        # 4081 -> 4244 (owner 2026-11-29 (Kennengelernt über/bei, Zusatz), owner approved 2026-11-29 „Größe passt“): Kennen — über as a Relation of TYPE_REFERRED_BY, bei as a group membership (the group made in the contact's account), the Zusatz as SUFFIX with the display name; read back into the mirror as RELATED x-referred-by and CATEGORIES
+                       # 4244 -> 4246 (owner 2026-11-29 (Beziehungen v3) — the raise to be OK'd in the PR): a relation's Homes word (nachher_label) as its own Relation row, TYPE_CUSTOM + LABEL
 budget ui        4001  # 3,026: the activities: start screen, pairing, settings screens;
                        # 3177 -> 3200 (owner-approved, homes ADR 0001 plan): the traces and „Hier anfordern“ on the start screen, homes-android#231;
                        # 3200 -> 3220: a trace says what sharing to it would do, homes-android#232;
@@ -80,7 +81,7 @@ budget ui        4001  # 3,026: the activities: start screen, pairing, settings 
                        # 4047 -> 3975 (owner 2026-11-28: „Ein leeres Widget kann weg.“): „Widget hinzufügen“ and its tool rows on the start screen
                        # 3975 -> 3973 (owner feedback 2026-11-28 (Kontakt austauschen rund machen)): the tile opens „Was teilen?“ at once, „Dieses Telefon“'s „Teilen“ row gone
                        # 3973 -> 4001 (field bug 2026-11-29 (übernommene Korrektur kam nicht aufs Telefon), owner approved 2026-11-29 „Mach das“): the start screen asks for the corrections on its front, „Jetzt“'s line „Homes darf deine Kontakte noch nicht ändern“ and its permission request
-budget data      3006  # 2,780: Homes' calls (Napi), clients, models, the token store;
+budget data      3011  # 2,780: Homes' calls (Napi), clients, models, the token store;
                        # 2919 -> 2940 (owner-approved, homes ADR 0001 plan): /napi/kann and its client, homes-android#231;
                        # 2940 -> 2950 (owner, 2026-11-04: the Hochladen job): POST /napi/musik and the musik share key;
                        # 2950 -> 3007 (owner-approved 2026-11-05: writable Homes-Konto): the four write endpoints, If-Match,
@@ -117,6 +118,7 @@ budget data      3006  # 2,780: Homes' calls (Napi), clients, models, the token 
                        # 2979 -> 2988 (owner field test 2026-11-29 (Daten erfragen leicht und ins eigene Adressbuch), owner approved 2026-11-29 „Beides ja“): FragenJson's wo and mail, FragenWo's values; anlegen and neu gone
                        # 2988 -> 3000 (field bug 2026-11-29 (übernommene Korrektur kam nicht aufs Telefon), owner approved 2026-11-29 „Mach das“): the stream's korrektur frame (KORREKTUR_FRAME, KorrekturFrameJson)
                        # 3000 -> 3006 (owner 2026-11-29 (Spitznamen und Gamer-Tags), owner approved 2026-11-29 „Größe passt“): karte.spitznamen and karte.profile of PUT /napi/teilen/{id}
+                       # 3006 -> 3011 (owner 2026-11-29 (Beziehungen v3) — the raise to be OK'd in the PR): KorrekturenJson.NACHHER_LABEL, Aenderung.nachherLabel and its read
 budget konto     1726  # 1,242: das Homes-Konto, the sync adapters for contacts and calendars;
                        # 1304 -> 1632 (owner-approved 2026-11-05: writable Homes-Konto): the phone's changes sent before
                        #   each pull, the iCalendar writer, alarms, EXDATE, exceptions and versions in the reader
