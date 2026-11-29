@@ -42,6 +42,8 @@
     <string name="karte_feld_mail">Mail: %1$s</string>
     <string name="karte_feld_adresse">Adresse: %1$s</string>
     <string name="karte_feld_firma">Firma: %1$s</string>
+    <string name="karte_feld_spitznamen">Spitznamen: %1$s</string>
+    <string name="karte_feld_profile">Gamer-Tags &amp; Profile: %1$s</string>
     <string name="karte_feld_name_leer">Name</string>
     <string name="karte_feld_mobil_leer">Mobil</string>
     <string name="karte_feld_geburtstag_leer">Geburtstag</string>
@@ -49,6 +51,8 @@
     <string name="karte_feld_mail_leer">Mail</string>
     <string name="karte_feld_adresse_leer">Adresse</string>
     <string name="karte_feld_firma_leer">Firma</string>
+    <string name="karte_feld_spitznamen_leer">Spitznamen</string>
+    <string name="karte_feld_profile_leer">Gamer-Tags &amp; Profile</string>
     <string name="karte_sichern">Sichern</string>
     <string name="karte_entfernen">Visitenkarte entfernen</string>
     <string name="karte_entfernt">Entfernt.</string>
@@ -109,6 +113,8 @@
     <string name="austausch_feld_adresse">Adresse</string>
     <string name="austausch_feld_geburtstag">Geburtstag</string>
     <string name="austausch_feld_firma">Firma</string>
+    <string name="austausch_feld_spitznamen">Spitznamen</string>
+    <string name="austausch_feld_profile">Gamer-Tags</string>
     <string name="austausch_feld_wlan">Gast-WLAN</string>
     <string name="austausch_wartet">Wartet auf die Daten …</string>
     <string name="austausch_nur_geben">Fertig? Dann Beenden.</string>

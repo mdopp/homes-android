@@ -15,6 +15,32 @@ data class Adresse(
     val land: String? = null,
 )
 
+/** A gamer tag or profile (owner 2026-11-29): the platform it is on, and the name there. */
+data class Profil(val plattform: String, val name: String)
+
+/**
+ * Gamer tags and profiles as Android's Im rows hold them (owner 2026-11-29): `PROTOCOL_CUSTOM` with the
+ * platform as `CUSTOM_PROTOCOL`, the name as `DATA`; a row of a standard protocol by that protocol's name.
+ * By column name: Android deprecated Im's constants (API 31) but keeps the rows.
+ */
+object ImZeile {
+    const val MIME = "vnd.android.cursor.item/im"
+    const val NAME = "data1"
+    const val TYP = "data2"
+    const val PROTOKOLL = "data5"
+    const val EIGENES = "data6"
+    private const val EIGEN = -1
+    private const val ANDERE = 3 // Im.TYPE_OTHER
+    private val PROTOKOLLE = listOf("AIM", "MSN", "Yahoo", "Skype", "QQ", "Google Talk", "ICQ", "XMPP", "NetMeeting")
+
+    /** A row's platform: its own protocol's name, else the standard protocol's. */
+    fun plattform(protokoll: Int?, eigenes: String?): String =
+        (if (protokoll == null || protokoll == EIGEN) eigenes.orEmpty() else PROTOKOLLE.getOrNull(protokoll) ?: eigenes.orEmpty()).trim()
+
+    /** A new row's columns for [p]. */
+    fun werte(p: Profil): Map<String, Any?> = mapOf(NAME to p.name.trim(), PROTOKOLL to EIGEN, EIGENES to p.plattform.trim(), TYP to ANDERE)
+}
+
 /** One contact as the address book has it, keyed by its lookup key ([uid]). */
 data class Kontakt(
     val uid: String,
@@ -37,6 +63,9 @@ data class Kontakt(
     /** A PHOTO's JPEG, base64; [fotoVonHomes] when it is the face Homes adds (a `homes-` group or X-HOMES). */
     val foto: String? = null,
     val fotoVonHomes: Boolean = false,
+    /** Nickname rows (owner 2026-11-29), any number; the Im rows as gamer tags and profiles. */
+    val spitznamen: List<String> = emptyList(),
+    val profile: List<Profil> = emptyList(),
 )
 
 /**
@@ -72,6 +101,8 @@ object Vcard {
         k.titel?.takeIf { it.isNotBlank() }?.let { zeilen += "TITLE:${text(it)}" }
         k.geburtstag?.trim()?.takeIf { DATUM.matches(it) }?.let { zeilen += "BDAY:$it" }
         k.notiz?.takeIf { it.isNotBlank() }?.let { zeilen += "NOTE:${text(it)}" }
+        spitznamen(k.spitznamen)?.let { zeilen += it }
+        k.profile.mapNotNull(::profil).forEach { zeilen += it }
         k.webseiten.filter { it.wert.isNotBlank() }.forEach { zeilen += "URL:${text(it.wert.trim())}" }
         k.foto?.takeIf { !k.fotoVonHomes }?.let { zeilen += "PHOTO;ENCODING=b;TYPE=JPEG:$it" }
         zeilen += "END:VCARD"
@@ -135,6 +166,20 @@ object Vcard {
         val best = HashMap<String, Int>()
         schluessel.forEachIndexed { i, k -> if (k.isNotEmpty() && best[k].let { it == null || rang(t[i]) > rang(t[it]) }) best[k] = i }
         return t.filterIndexed { i, _ -> schluessel[i].isEmpty() || best[schluessel[i]] == i }
+    }
+
+    /** One `NICKNAME` line of [n] (a list, each value escaped: a comma stays inside its nickname); null when none. */
+    fun spitznamen(n: List<String>): String? =
+        n.map { it.trim() }.filter { it.isNotEmpty() }.distinctBy { it.lowercase() }.takeIf { it.isNotEmpty() }?.joinToString(",", "NICKNAME:") { text(it) }
+
+    /**
+     * A tag's line as Homes writes it (homes `caldav/profil.go`): `X-SOCIALPROFILE;TYPE=<platform>:<name>`,
+     * the platform without what would end or split a parameter; null without a name.
+     */
+    fun profil(p: Profil): String? {
+        val name = p.name.trim().ifEmpty { return null }
+        val pl = p.plattform.map { if (it < ' ' || it == '\u007f' || it in "\";:,=\\") ' ' else it }.joinToString("").split(Regex("\\s+")).filter { it.isNotEmpty() }.joinToString(" ")
+        return "X-SOCIALPROFILE" + (if (pl.isEmpty()) "" else ";TYPE=$pl") + ":" + text(name)
     }
 
     /** A text value: backslash, comma and semicolon escaped, any line break as `\n`. */

@@ -120,6 +120,7 @@ class HandyKorrektur(private val ctx: Context) : Kontaktbuch {
             ContactsContract.CommonDataKinds.Event.CONTENT_ITEM_TYPE, ContactsContract.CommonDataKinds.Organization.CONTENT_ITEM_TYPE,
             ContactsContract.CommonDataKinds.Photo.CONTENT_ITEM_TYPE, ContactsContract.CommonDataKinds.Note.CONTENT_ITEM_TYPE,
             ContactsContract.CommonDataKinds.Relation.CONTENT_ITEM_TYPE, // owner 2026-11-09: relations, Korrigieren.beziehung
+            ContactsContract.CommonDataKinds.Nickname.CONTENT_ITEM_TYPE, ImZeile.MIME, // owner 2026-11-29: nicknames and gamer tags
         )
     }
 }

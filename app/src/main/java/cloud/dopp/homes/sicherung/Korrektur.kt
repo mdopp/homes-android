@@ -3,6 +3,7 @@ package cloud.dopp.homes.sicherung
 import android.provider.ContactsContract
 import android.provider.ContactsContract.CommonDataKinds.Email
 import android.provider.ContactsContract.CommonDataKinds.Event
+import android.provider.ContactsContract.CommonDataKinds.Nickname
 import android.provider.ContactsContract.CommonDataKinds.Note
 import android.provider.ContactsContract.CommonDataKinds.Organization
 import android.provider.ContactsContract.CommonDataKinds.Phone
@@ -102,6 +103,13 @@ object Korrigieren {
         "firma" -> einzeln(a, zeilen, ziel, FIRMA)
         "position" -> einzeln(a, zeilen, ziel, POSITION)
         "beziehung" -> beziehung(a, zeilen, ziel)
+        else -> spitz(a, zeilen, ziel)
+    }
+
+    /** A nickname or a gamer tag (owner 2026-11-29); null for a kind this app does not know. */
+    private fun spitz(a: Korrektur.Aenderung, zeilen: List<Zeile>, ziel: Long): List<Schritt>? = when (a.art) {
+        "spitzname" -> wert(a, zeilen, ziel, SPITZNAME)
+        "profil" -> wert(a, zeilen, ziel, profil(a.nachherArt.ifEmpty { a.vorherArt }))
         else -> null
     }
 
@@ -117,6 +125,15 @@ object Korrigieren {
     private val GEBURTSTAG = Feld(Event.CONTENT_ITEM_TYPE, Event.START_DATE, welche = { it.typ(Event.TYPE) == Event.TYPE_BIRTHDAY }) {
         mapOf(Event.START_DATE to it, Event.TYPE to Event.TYPE_BIRTHDAY)
     }
+    /** A nickname (owner 2026-11-29): one Nickname row each, matched case aside. */
+    private val SPITZNAME = Feld(Nickname.CONTENT_ITEM_TYPE, Nickname.NAME, gleich = { it.lowercase() }) { mapOf(Nickname.NAME to it, Nickname.TYPE to Nickname.TYPE_DEFAULT) }
+
+    /** A gamer tag on [plattform] (owner 2026-11-29): an Im row of its own protocol ([ImZeile]), matched by name and platform, case aside. */
+    private fun profil(plattform: String) = Feld(
+        ImZeile.MIME, ImZeile.NAME, gleich = { it.lowercase() },
+        welche = { z -> ImZeile.plattform(z.wert(ImZeile.PROTOKOLL).toIntOrNull(), z.wert(ImZeile.EIGENES)).equals(plattform.trim(), ignoreCase = true) },
+    ) { ImZeile.werte(Profil(plattform, it)) }
+
     private val FIRMA = Feld(Organization.CONTENT_ITEM_TYPE, Organization.COMPANY) { mapOf(Organization.COMPANY to it) }
     private val POSITION = Feld(Organization.CONTENT_ITEM_TYPE, Organization.TITLE) { mapOf(Organization.TITLE to it) }
 
@@ -143,7 +160,7 @@ object Korrigieren {
     private fun wert(a: Korrektur.Aenderung, zeilen: List<Zeile>, ziel: Long, f: Feld): List<Schritt>? {
         val (mime, spalte, gleich) = Triple(f.mime, f.spalte, f.gleich)
         val werte = f.werte
-        val rows = zeilen.filter { it.mime == mime }
+        val rows = zeilen.filter { it.mime == mime && f.welche(it) }
         val neu = a.nachher.trim()
         if (a.vorher.isBlank()) {
             if (neu.isEmpty()) return null

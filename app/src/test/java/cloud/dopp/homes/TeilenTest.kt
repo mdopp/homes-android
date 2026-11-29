@@ -183,7 +183,7 @@ class TeilenTest {
 
     @Test
     fun aContactFromItsRows() {
-        val z = Visitenkarte::Zeile
+        val z = { mime: String, wert: String, art: Int -> Visitenkarte.Zeile(mime, wert, art) }
         val k = Visitenkarte.kontakt(
             listOf(
                 z("vnd.android.cursor.item/name", "Anna Muster", 0), z("vnd.android.cursor.item/phone_v2", "+49 30 1234", 1),

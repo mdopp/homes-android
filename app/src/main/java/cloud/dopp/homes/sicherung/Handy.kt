@@ -10,6 +10,7 @@ import android.net.Uri
 import android.provider.CallLog
 import android.provider.ContactsContract
 import android.provider.ContactsContract.CommonDataKinds.Email
+import android.provider.ContactsContract.CommonDataKinds.Nickname
 import android.provider.ContactsContract.CommonDataKinds.Event
 import android.provider.ContactsContract.CommonDataKinds.Note
 import android.provider.ContactsContract.CommonDataKinds.Organization
@@ -165,6 +166,8 @@ class HandyKontakte(private val ctx: Context) : Adressbuch {
                 Event.CONTENT_ITEM_TYPE ->
                     if (typ(Event.TYPE) == Event.TYPE_BIRTHDAY) k.copy(geburtstag = k.geburtstag ?: t(Event.START_DATE)) else k
                 Note.CONTENT_ITEM_TYPE -> t(Note.NOTE)?.let { k.copy(notiz = listOfNotNull(k.notiz, it).joinToString("\n")) } ?: k
+                Nickname.CONTENT_ITEM_TYPE -> t(Nickname.NAME)?.trim()?.let { n -> k.copy(spitznamen = (k.spitznamen + n).distinctBy { it.lowercase() }) } ?: k
+                ImZeile.MIME -> t(ImZeile.NAME)?.trim()?.let { n -> k.copy(profile = k.profile + Profil(ImZeile.plattform(typ(ImZeile.PROTOKOLL).takeIf { t(ImZeile.PROTOKOLL) != null }, t(ImZeile.EIGENES)), n)) } ?: k
                 Website.CONTENT_ITEM_TYPE -> t(Website.URL)?.let { u ->
                     k.copy(webseiten = k.webseiten + Eintrag(u, label = t(Website.LABEL), gruppe = t(ContactsContract.Data.SYNC1)))
                 } ?: k

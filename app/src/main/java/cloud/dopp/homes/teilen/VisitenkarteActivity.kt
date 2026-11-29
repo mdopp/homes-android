@@ -17,7 +17,7 @@ import cloud.dopp.homes.ui.padForSystemBars
 /**
  * „Meine Visitenkarte“ under „Dieses Telefon“ (owner 2026-11-28): the
  * person's own contact picked once from the phone's contacts, the fields to
- * share ticked (Name, Mobil, Telefon, Mail, Adresse, Geburtstag, Firma), kept as a vCard in the
+ * share ticked (Name, Mobil, Telefon, Mail, Adresse, Geburtstag, Firma, and since 2026-11-29 Spitznamen and Gamer-Tags & Profile), kept as a vCard in the
  * [Tresor] — on this phone only, shared only what is switched on in „Was teilen?“ ([AustauschActivity]).
  */
 class VisitenkarteActivity : AppCompatActivity() {
@@ -30,7 +30,8 @@ class VisitenkarteActivity : AppCompatActivity() {
             Visitenkarte.Feld.NAME to R.id.karte_name, Visitenkarte.Feld.MOBIL to R.id.karte_mobil,
             Visitenkarte.Feld.TELEFON to R.id.karte_telefon, Visitenkarte.Feld.MAIL to R.id.karte_mail,
             Visitenkarte.Feld.ADRESSE to R.id.karte_adresse, Visitenkarte.Feld.GEBURTSTAG to R.id.karte_geburtstag,
-            Visitenkarte.Feld.FIRMA to R.id.karte_firma,
+            Visitenkarte.Feld.FIRMA to R.id.karte_firma, Visitenkarte.Feld.SPITZNAMEN to R.id.karte_spitznamen,
+            Visitenkarte.Feld.PROFILE to R.id.karte_profile,
         ).mapValues { findViewById<CheckBox>(it.value) }
     }
 
@@ -68,7 +69,7 @@ class VisitenkarteActivity : AppCompatActivity() {
             felder.getValue(f).apply {
                 isEnabled = w != null
                 isChecked = w != null
-                text = getString(TITEL.getValue(f), w ?: "–")
+                text = getString(TITEL.getValue(f), w?.let { Visitenkarte.anzeige(f, it) } ?: "–")
             }
         }
         sag("")
@@ -81,9 +82,14 @@ class VisitenkarteActivity : AppCompatActivity() {
         } ?: return null
         val zeilen = mutableListOf<Visitenkarte.Zeile>()
         contentResolver.query(
-            ContactsContract.Data.CONTENT_URI, arrayOf(ContactsContract.Data.MIMETYPE, ContactsContract.Data.DATA1, ContactsContract.Data.DATA2),
+            ContactsContract.Data.CONTENT_URI,
+            arrayOf(ContactsContract.Data.MIMETYPE, ContactsContract.Data.DATA1, ContactsContract.Data.DATA2, ContactsContract.Data.DATA5, ContactsContract.Data.DATA6),
             "${ContactsContract.Data.CONTACT_ID} = ?", arrayOf(id.toString()), null,
-        )?.use { c -> while (c.moveToNext()) c.getString(1)?.let { zeilen += Visitenkarte.Zeile(c.getString(0), it, c.getInt(2)) } }
+        )?.use { c ->
+            while (c.moveToNext()) {
+                c.getString(1)?.let { zeilen += Visitenkarte.Zeile(c.getString(0), it, c.getInt(2), if (c.isNull(3)) null else c.getInt(3), c.getString(4)) }
+            }
+        }
         return Visitenkarte.kontakt(zeilen)
     }
 
@@ -105,7 +111,8 @@ class VisitenkarteActivity : AppCompatActivity() {
             Visitenkarte.Feld.NAME to R.string.karte_feld_name, Visitenkarte.Feld.MOBIL to R.string.karte_feld_mobil,
             Visitenkarte.Feld.TELEFON to R.string.karte_feld_telefon, Visitenkarte.Feld.MAIL to R.string.karte_feld_mail,
             Visitenkarte.Feld.ADRESSE to R.string.karte_feld_adresse, Visitenkarte.Feld.GEBURTSTAG to R.string.karte_feld_geburtstag,
-            Visitenkarte.Feld.FIRMA to R.string.karte_feld_firma,
+            Visitenkarte.Feld.FIRMA to R.string.karte_feld_firma, Visitenkarte.Feld.SPITZNAMEN to R.string.karte_feld_spitznamen,
+            Visitenkarte.Feld.PROFILE to R.string.karte_feld_profile,
         )
     }
 }

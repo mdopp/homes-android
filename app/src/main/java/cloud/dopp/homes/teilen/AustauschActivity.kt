@@ -175,7 +175,8 @@ class AustauschActivity : AppCompatActivity() {
             schalter[feld] = sw
             g.addView(sw)
         }
-        findViewById<Button>(R.id.austausch_karte_festlegen).isVisible = f.size < Visitenkarte.Feld.entries.size // a field empty: „Meine Visitenkarte“
+        // a field empty: „Meine Visitenkarte“ (nicknames and tags are optional, owner 2026-11-29)
+        findViewById<Button>(R.id.austausch_karte_festlegen).isVisible = Visitenkarte.Feld.entries.any { it !in f && it !in Visitenkarte.FREIWILLIG }
         val gast = Behalten.gastWlan(this)
         wlan.isVisible = gast != null
         gast?.let { wlan.text = getString(R.string.austausch_wlan, it.ssid) }
@@ -183,7 +184,11 @@ class AustauschActivity : AppCompatActivity() {
 
     /** A field's switch, as „Meine Visitenkarte“ names it; the name only by its last name, the first always shows. */
     private fun titel(f: Visitenkarte.Feld, w: String): String =
-        if (f == Visitenkarte.Feld.NAME) getString(R.string.austausch_nachname, w.substringAfterLast(' ')) else getString(VisitenkarteActivity.TITEL.getValue(f), w)
+        if (f == Visitenkarte.Feld.NAME) {
+            getString(R.string.austausch_nachname, w.substringAfterLast(' '))
+        } else {
+            getString(VisitenkarteActivity.TITEL.getValue(f), Visitenkarte.anzeige(f, w))
+        }
 
     /** A new session, then its link at once: by NFC ([wie] [NFC]) or as a QR code. */
     private fun starten(wie: String?) {
@@ -406,7 +411,8 @@ class AustauschActivity : AppCompatActivity() {
             Visitenkarte.Feld.NAME to R.string.austausch_feld_name, Visitenkarte.Feld.MOBIL to R.string.austausch_feld_mobil,
             Visitenkarte.Feld.TELEFON to R.string.austausch_feld_telefon, Visitenkarte.Feld.MAIL to R.string.austausch_feld_mail,
             Visitenkarte.Feld.ADRESSE to R.string.austausch_feld_adresse, Visitenkarte.Feld.GEBURTSTAG to R.string.austausch_feld_geburtstag,
-            Visitenkarte.Feld.FIRMA to R.string.austausch_feld_firma,
+            Visitenkarte.Feld.FIRMA to R.string.austausch_feld_firma, Visitenkarte.Feld.SPITZNAMEN to R.string.austausch_feld_spitznamen,
+            Visitenkarte.Feld.PROFILE to R.string.austausch_feld_profile,
         )
         private const val HTTP_403 = 403
 

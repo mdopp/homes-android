@@ -5,6 +5,9 @@ import android.graphics.Color
 import android.nfc.NdefMessage
 import android.provider.ContactsContract.CommonDataKinds
 import cloud.dopp.homes.ausloeser.WlanTag
+import cloud.dopp.homes.sicherung.ImZeile
+import cloud.dopp.homes.sicherung.Profil
+import cloud.dopp.homes.sicherung.Vcard
 import com.google.zxing.BarcodeFormat
 import com.google.zxing.EncodeHintType
 import com.google.zxing.qrcode.QRCodeWriter
@@ -17,9 +20,15 @@ import com.google.zxing.qrcode.QRCodeWriter
  */
 object Visitenkarte {
 
-    enum class Feld { NAME, MOBIL, TELEFON, MAIL, ADRESSE, GEBURTSTAG, FIRMA }
+    enum class Feld { NAME, MOBIL, TELEFON, MAIL, ADRESSE, GEBURTSTAG, FIRMA, SPITZNAMEN, PROFILE }
 
-    /** What a contact has, each field one value or none. */
+    /** The fields a card need not have: no „Visitenkarte bearbeiten“ for them. */
+    val FREIWILLIG = setOf(Feld.SPITZNAMEN, Feld.PROFILE)
+
+    /**
+     * What a contact has, each field one value or none; its nicknames and gamer tags (owner 2026-11-29)
+     * all, as one value each: one a line, a tag `<platform>\t<name>` ([anzeige] says them as text).
+     */
     data class Kontakt(
         val name: String?,
         val telefon: String?,
@@ -28,6 +37,8 @@ object Visitenkarte {
         val firma: String?,
         val mobil: String? = null,
         val geburtstag: String? = null,
+        val spitznamen: List<String> = emptyList(),
+        val profile: List<Profil> = emptyList(),
     ) {
         /** Each field's value, by [Feld]. */
         fun wert(f: Feld): String? = when (f) {
@@ -38,11 +49,23 @@ object Visitenkarte {
             Feld.ADRESSE -> adresse
             Feld.GEBURTSTAG -> geburtstag
             Feld.FIRMA -> firma
+            Feld.SPITZNAMEN -> spitznamen.joinToString("\n").ifEmpty { null }
+            Feld.PROFILE -> profile.joinToString("\n") { it.plattform + "\t" + it.name }.ifEmpty { null }
         }
     }
 
-    /** One data row of a contact: its mimetype, DATA1, and DATA2 (a phone's or an event's type). */
-    data class Zeile(val mime: String, val wert: String, val art: Int = 0)
+    /** One data row of a contact: its mimetype, DATA1, DATA2 (a phone's or an event's type), and an Im row's DATA5 and DATA6 (its protocol). */
+    data class Zeile(val mime: String, val wert: String, val art: Int = 0, val protokoll: Int? = null, val eigenes: String? = null)
+
+    /** A field's value as its line says it: the nicknames and tags one after the other, „Steam: tom_88“. */
+    fun anzeige(f: Feld, w: String): String = when (f) {
+        Feld.SPITZNAMEN -> w.lines().joinToString(", ")
+        Feld.PROFILE -> profile(w).joinToString(", ") { if (it.plattform.isEmpty()) it.name else it.plattform + ": " + it.name }
+        else -> w
+    }
+
+    /** The tags of a [Feld.PROFILE] value. */
+    fun profile(w: String): List<Profil> = w.lines().filter { it.isNotBlank() }.map { Profil(it.substringBefore('\t', "").trim(), it.substringAfter('\t').trim()) }
 
     const val MIME = "text/vcard"
 
@@ -56,6 +79,8 @@ object Visitenkarte {
             erstes(CommonDataKinds.Organization.CONTENT_ITEM_TYPE),
             mobil = erstes(tel) { it == CommonDataKinds.Phone.TYPE_MOBILE },
             geburtstag = erstes(CommonDataKinds.Event.CONTENT_ITEM_TYPE) { it == CommonDataKinds.Event.TYPE_BIRTHDAY },
+            spitznamen = zeilen.filter { it.mime == CommonDataKinds.Nickname.CONTENT_ITEM_TYPE && it.wert.isNotBlank() }.map { it.wert.trim() }.distinctBy { it.lowercase() },
+            profile = zeilen.filter { it.mime == ImZeile.MIME && it.wert.isNotBlank() }.map { Profil(ImZeile.plattform(it.protokoll, it.eigenes), it.wert.trim()) },
         )
     }
 
@@ -72,6 +97,8 @@ object Visitenkarte {
         hat(Feld.ADRESSE)?.let { zeilen += "ADR;TYPE=HOME:;;" + esc(it.replace('\n', ' ')) + ";;;;" }
         hat(Feld.GEBURTSTAG)?.let { zeilen += "BDAY:$it" }
         hat(Feld.FIRMA)?.let { zeilen += "ORG:" + esc(it) }
+        if (Feld.SPITZNAMEN in felder) Vcard.spitznamen(k.spitznamen)?.let { zeilen += it }
+        if (Feld.PROFILE in felder) zeilen += k.profile.mapNotNull(Vcard::profil)
         zeilen += "END:VCARD"
         return zeilen.joinToString("\r\n") + "\r\n"
     }
@@ -83,20 +110,7 @@ object Visitenkarte {
     fun lesen(vcard: String): Pair<String?, Map<Feld, String>> {
         val out = mutableMapOf<Feld, String>()
         var vorname: String? = null
-        vcard.split("\r\n", "\n").forEach { z ->
-            val kopf = z.substringBefore(':')
-            val wert = z.substringAfter(':', "")
-            when {
-                kopf == "N" -> vorname = unesc(wert.split(';').getOrNull(1).orEmpty()).ifBlank { null }
-                kopf == "FN" -> unesc(wert).ifBlank { null }?.let { out[Feld.NAME] = it }
-                kopf == "TEL;TYPE=CELL" -> out[Feld.MOBIL] = unesc(wert)
-                kopf.startsWith("TEL") -> out[Feld.TELEFON] = unesc(wert)
-                kopf.startsWith("EMAIL") -> out[Feld.MAIL] = unesc(wert)
-                kopf.startsWith("ADR") -> out[Feld.ADRESSE] = unesc(wert.split(';').getOrNull(2).orEmpty())
-                kopf == "BDAY" -> out[Feld.GEBURTSTAG] = wert
-                kopf == "ORG" -> out[Feld.FIRMA] = unesc(wert)
-            }
-        }
+        vcard.split("\r\n", "\n").forEach { z -> feld(z.substringBefore(':'), z.substringAfter(':', ""), out)?.let { vorname = it } }
         if (vorname == null && !vcard.contains("\nN:")) out.remove(Feld.NAME) // FN is the firm's: no name
         return (vorname ?: out[Feld.NAME]?.substringBefore(' ')) to out.filterValues { it.isNotBlank() }
     }
@@ -121,6 +135,34 @@ object Visitenkarte {
         val pixel = IntArray(px * px) { i -> if (m.get(i % px, i / px)) Color.BLACK else Color.WHITE }
         return Bitmap.createBitmap(pixel, px, px, Bitmap.Config.ARGB_8888)
     }
+
+    /** One line of a card into [out]; the first name, from N, as the answer. */
+    private fun feld(kopf: String, wert: String, out: MutableMap<Feld, String>): String? {
+        when {
+            kopf == "N" -> return unesc(wert.split(';').getOrNull(1).orEmpty()).ifBlank { null }
+            kopf == "FN" -> unesc(wert).ifBlank { null }?.let { out[Feld.NAME] = it }
+            kopf == "TEL;TYPE=CELL" -> out[Feld.MOBIL] = unesc(wert)
+            kopf.startsWith("TEL") -> out[Feld.TELEFON] = unesc(wert)
+            kopf.startsWith("EMAIL") -> out[Feld.MAIL] = unesc(wert)
+            kopf.startsWith("ADR") -> out[Feld.ADRESSE] = unesc(wert.split(';').getOrNull(2).orEmpty())
+            kopf == "BDAY" -> out[Feld.GEBURTSTAG] = wert
+            kopf == "ORG" -> out[Feld.FIRMA] = unesc(wert)
+            else -> spitz(kopf, wert, out)
+        }
+        return null
+    }
+
+    /** A NICKNAME or X-SOCIALPROFILE line into [out] (owner 2026-11-29); any other is none of the card's. */
+    private fun spitz(kopf: String, wert: String, out: MutableMap<Feld, String>) {
+        if (kopf == "NICKNAME") out[Feld.SPITZNAMEN] = liste(wert).joinToString("\n")
+        if (kopf.startsWith("X-SOCIALPROFILE")) out[Feld.PROFILE] = listOfNotNull(out[Feld.PROFILE], plattform(kopf) + "\t" + unesc(wert)).joinToString("\n")
+    }
+
+    /** A list value's items (NICKNAME), split at the unescaped commas, each unescaped. */
+    private fun liste(wert: String): List<String> = wert.split(Regex("""(?<!\\),""")).map { unesc(it).trim() }.filter { it.isNotEmpty() }
+
+    /** An X-SOCIALPROFILE's TYPE, as [Vcard.profil] writes it. */
+    private fun plattform(kopf: String): String = kopf.split(';').drop(1).firstOrNull { it.startsWith("TYPE=", ignoreCase = true) }?.substringAfter('=').orEmpty()
 
     private fun unesc(s: String) = s.replace("\\n", "\n").replace("\\,", ",").replace("\\;", ";").replace("\\\\", "\\")
 

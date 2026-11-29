@@ -500,6 +500,12 @@ object Napi {
         const val ADRESSE = "adresse"
         const val GEBURTSTAG = "geburtstag"
         const val FIRMA = "firma"
+
+        /** Owner 2026-11-29: the nicknames, `["…"]`, and the gamer tags, `[{plattform, name}]` (homes#410). */
+        const val SPITZNAMEN = "spitznamen"
+        const val PROFILE = "profile"
+        const val PLATTFORM = "plattform"
+        const val PROFIL_NAME = "name"
     }
 
     /** A `PUT /napi/teilen/{id}`'s `wlan`. */
