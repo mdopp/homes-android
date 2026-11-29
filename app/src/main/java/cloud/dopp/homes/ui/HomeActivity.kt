@@ -39,6 +39,8 @@ import cloud.dopp.homes.kann.Liste
 import cloud.dopp.homes.kann.Teilen
 import cloud.dopp.homes.konto.HomesKonto
 import cloud.dopp.homes.realtime.Live
+import cloud.dopp.homes.sicherung.Erlaubnis
+import cloud.dopp.homes.sicherung.KorrekturJetzt
 import cloud.dopp.homes.widget.ActionDialog
 import cloud.dopp.homes.widget.ActionItem
 import cloud.dopp.homes.widget.ActionSheet
@@ -85,6 +87,18 @@ class HomeActivity : AppCompatActivity() {
 
     private val scanLauncher = registerForActivityResult(ScanContract()) { result ->
         result.contents?.let { handleScanned(it) }
+    }
+
+    /** Taken corrections wait for the contacts' permission (field bug 2026-11-29): asked on the „Jetzt“ line's tap. */
+    private val kontakteLauncher = registerForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { erteilt ->
+        if (erteilt.values.all { it }) {
+            KorrekturJetzt.anstossen(this, KorrekturJetzt.Anlass.ENTSCHIEDEN)
+        } else if (Erlaubnis.KONTAKTE_SCHALTER.none { shouldShowRequestPermissionRationale(it) }) {
+            toast(getString(R.string.korrektur_erlaubnis_einstellungen))
+            runCatching { startActivity(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.fromParts("package", packageName, null))) }
+        } else {
+            toast(getString(R.string.korrektur_erlaubnis_nein))
+        }
     }
 
     /** Android 13+: the live widgets' notification shows only with this permission. */
@@ -160,9 +174,13 @@ class HomeActivity : AppCompatActivity() {
         if (paired()) AppShortcuts.refreshAsync(applicationContext)
         // The app's screen may start the live service (Android 12+): placed widgets, the switch, the pairing.
         Live.ensure(applicationContext)
+        // corrections taken on Homes: written now, not at the next backup (field bug 2026-11-29)
+        KorrekturJetzt.danach = { if (!isFinishing && paired()) renderJetzt() }
+        if (paired()) KorrekturJetzt.anstossen(this, KorrekturJetzt.Anlass.VORNE)
     }
 
     override fun onPause() {
+        KorrekturJetzt.danach = null
         runCatching { unregisterReceiver(tapDone) }
         runCatching { unregisterReceiver(kannNeu) }
         super.onPause()
@@ -346,7 +364,8 @@ class HomeActivity : AppCompatActivity() {
     /** „Jetzt“: at most two hints while something wants attention ([Jetzt]); gone without one. */
     private fun renderJetzt() {
         val group = findViewById<ViewGroup>(R.id.jetzt_group)
-        val alle = devices.orEmpty().mapNotNull(Jetzt::geraet) + Telefon.ueberfaellig(this)
+        val korrekturen = Jetzt.korrekturen(KorrekturJetzt.ohneErlaubnis(this), getString(R.string.korrektur_erlaubnis_zeile))
+        val alle = listOfNotNull(korrekturen) + devices.orEmpty().mapNotNull(Jetzt::geraet) + Telefon.ueberfaellig(this)
         val zeigen = Jetzt.zeigen(alle, Jetzt.weg(this))
         group.removeAllViews()
         zeigen.forEach { h -> group.addView(hinweis(group, h)) }
@@ -360,6 +379,7 @@ class HomeActivity : AppCompatActivity() {
             when (val z = h.ziel) {
                 is Jetzt.Ziel.Seite -> openHomes(HomesPages.item(z.page))
                 Jetzt.Ziel.Sicherung -> startActivity(Intent(this, SicherungActivity::class.java))
+                Jetzt.Ziel.KontakteErlauben -> kontakteLauncher.launch(Erlaubnis.KONTAKTE_SCHALTER)
             }
         }
         v.findViewById<View>(R.id.hinweis_weg).setOnClickListener {

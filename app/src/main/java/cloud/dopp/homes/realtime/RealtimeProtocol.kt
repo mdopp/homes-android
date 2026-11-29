@@ -12,7 +12,8 @@ import org.json.JSONObject
  * The live stream's wire (laib ADR 0022 §2; Homes' `internal/napi/live.go`):
  * `GET /napi/portal/events` sends `card_state` frames for the entities this
  * device watches, `gemeinsam` frames when the household's shared data changed
- * (the Homes account, #209), and `: ping` comments. Nothing else is read — no
+ * (the Homes account, #209), `korrektur` frames when a correction of the person's own contacts
+ * waits for the phone (field bug 2026-11-29), and `: ping` comments. Nothing else is read — no
  * notices, no approvals, no catch-up. Pure (only `org.json`), so it is
  * JVM-tested.
  */
@@ -27,15 +28,27 @@ object RealtimeProtocol {
     /** `gemeinsam`: `{"teil": "kontakte"|"kalender"}`, that part of the Homes account changed at Homes. */
     data class GemeinsamEvent(val teil: HomesKonto.Teil) : Frame
 
+    /** `korrektur`: `{"id": …}`, a correction the person took on Homes waits for this phone. */
+    data class KorrekturEvent(val id: String) : Frame
+
     /**
      * One SSE frame of [type] → what it carries, or null for anything that is not
-     * a well-formed `card_state` or `gemeinsam` frame. Every other type is
+     * a well-formed `card_state`, `gemeinsam` or `korrektur` frame. Every other type is
      * dropped here, so the stream cannot grow another purpose by accident.
      */
     fun frame(type: String?, data: String?): Frame? = when (type) {
         Napi.CARD_STATE -> parseCardState(data)
         Napi.GEMEINSAM_FRAME -> parseGemeinsam(data)
+        Napi.KORREKTUR_FRAME -> parseKorrektur(data)
         else -> null
+    }
+
+    /** A `korrektur` payload: its id; anything else is null. Never throws. */
+    @Suppress("SwallowedException", "TooGenericExceptionCaught") // a broken frame is none
+    private fun parseKorrektur(data: String?): KorrekturEvent? = try {
+        JSONObject(data.orEmpty()).optString(Napi.KorrekturFrameJson.ID).takeIf { it.isNotBlank() }?.let(::KorrekturEvent)
+    } catch (e: Exception) {
+        null
     }
 
     /** A `gemeinsam` payload: which part changed; anything else is null. Never throws. */

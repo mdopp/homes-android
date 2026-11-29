@@ -158,9 +158,11 @@ class NapiContractTest {
             Route(
                 "GET", "/napi/portal/events",
                 "internal/napi/live.go:147-180, card_state live.go:432-434, active_set live.go:376-397; " +
-                    "gemeinsam {teil: kontakte|kalender} (mdopp/homes main at e5d208c, the merge of homes#224 for homes#223) live.go:471-518",
-                sends = setOf("entity_id", "card", "entity_ids", "teil") + CARD, accept = "text/event-stream",
-                events = listOf("card_state", "active_set", "gemeinsam"),
+                    "gemeinsam {teil: kontakte|kalender} (mdopp/homes main at e5d208c, the merge of homes#224 for homes#223) live.go:471-518; " +
+                    "korrektur {id} to the person's devices only (mdopp/homes#409 at 6d59a20, field bug 2026-11-29) live.go:540-566 (out, korrekturOut), " +
+                    "the stream's person live.go:166, sent when a correction waits for the phone napi.go:179-186",
+                sends = setOf("entity_id", "card", "entity_ids", "teil", "id") + CARD, accept = "text/event-stream",
+                events = listOf("card_state", "active_set", "gemeinsam", "korrektur"),
             ),
             // the tool widget's calls (/napi/defs/tool, /napi/action-callback, /napi/portal/{tool}): it went (owner 2026-11-28)
             Route(
@@ -660,7 +662,7 @@ class NapiContractTest {
         val route = HOMES.single { it.path == "/napi/portal/events" }
         assertEquals(route.accept, events!!.accept)
         // Homes also sends active_set, but only to a watch that asks for it; the app no longer does
-        assertEquals("the frames the app reads", listOf("card_state", "gemeinsam"), events.events)
+        assertEquals("the frames the app reads", listOf("card_state", "gemeinsam", "korrektur"), events.events)
         assertTrue("a frame Homes does not send", route.events.containsAll(events.events))
     }
 

@@ -22,10 +22,11 @@ object Jetzt {
     /** One hint: its [id] (stable per thing), [stand] (what it says now: a new one shows again), its line, where it leads. */
     data class Hinweis(val id: String, val stand: String, val text: String, val ziel: Ziel)
 
-    /** Where a hint leads: a device's page on Homes, or the backup's screen. */
+    /** Where a hint leads: a device's page on Homes, the backup's screen, or asking to change contacts. */
     sealed class Ziel {
         data class Seite(val page: String?) : Ziel()
         object Sicherung : Ziel()
+        object KontakteErlauben : Ziel()
     }
 
     /** How many hints at most. */
@@ -60,6 +61,13 @@ object Jetzt {
         val tage = ((jetzt - z) / (24L * 60 * 60 * 1000)).toInt()
         return Hinweis("sicherung:" + quelle.wire, z.toString(), "$name: zuletzt vor $tage Tagen gesichert", Ziel.Sicherung)
     }
+
+    /**
+     * Taken corrections that cannot be written for want of the contacts' permission (field bug
+     * 2026-11-29): one line whose tap asks for it; [n] of them, a new count shows again.
+     */
+    fun korrekturen(n: Int, text: String): Hinweis? =
+        if (n > 0) Hinweis("korrektur:erlaubnis", n.toString(), text, Ziel.KontakteErlauben) else null
 
     /** The hints to show: not dismissed in what they say now, at most [HOECHSTENS], devices first. */
     fun zeigen(alle: List<Hinweis>, weg: Map<String, String>): List<Hinweis> =

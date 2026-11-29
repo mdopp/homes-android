@@ -294,7 +294,15 @@ object Korrigieren {
  * already carries them. A contact the phone does not have is reported with
  * nothing written. Nothing is written without a correction.
  */
-class KorrekturenLauf(private val client: SicherungClient, private val buch: Kontaktbuch) {
+class KorrekturenLauf(
+    private val client: SicherungClient,
+    private val buch: Kontaktbuch,
+    private val darf: () -> Boolean = { true },
+) {
+    /** The corrections the last [laufen] found waiting but could not write: [darf] said no (field bug 2026-11-29). */
+    var ohneErlaubnis = 0
+        private set
+
     @Suppress("SwallowedException") // Homes not answering is said by the run's result; the next run asks again
     fun laufen(): Lauf.Ergebnis {
         val alle = try {
@@ -304,6 +312,8 @@ class KorrekturenLauf(private val client: SicherungClient, private val buch: Kon
         } catch (e: IOException) {
             return Lauf.Ergebnis.UNERREICHBAR
         }
+        ohneErlaubnis = if (alle.isNotEmpty() && !darf()) alle.size else 0
+        if (ohneErlaubnis > 0) return Lauf.Ergebnis.FERTIG
         for (k in alle) {
             try {
                 eine(k)
@@ -319,7 +329,7 @@ class KorrekturenLauf(private val client: SicherungClient, private val buch: Kon
      * „In meine Kontakte“ (owner feedback 2026-11-28), for the one answer the person just took.
      * Throws an IOException when the report did not reach Homes.
      */
-    fun eine(k: Korrektur): List<Int> {
+    fun eine(k: Korrektur): List<Int> = synchronized(SCHREIBT) { // the backup, KorrekturJetzt and „In meine Kontakte“: one at a time
         val zeilen = if (k.uid.isEmpty()) buch.neu(k.name) else buch.zeilen(k.uid, k.name)
         val (schritte, geschrieben) = when {
             zeilen != null -> Korrigieren.plan(k, zeilen)
@@ -328,6 +338,10 @@ class KorrekturenLauf(private val client: SicherungClient, private val buch: Kon
         }
         if (schritte.isNotEmpty()) buch.schreiben(schritte)
         client.erledigt(k.id, geschrieben)
-        return geschrieben
+        geschrieben
+    }
+
+    private companion object {
+        val SCHREIBT = Any()
     }
 }

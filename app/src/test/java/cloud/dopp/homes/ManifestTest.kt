@@ -269,7 +269,9 @@ class ManifestTest {
      * Homes account's raw contacts left out; a raw contact only made new, for
      * a new contact Homes asks for (owner 2026-11-09), never changed or
      * deleted; it is called by the corrections' run, and by „Was teilen?“'s „In meine Kontakte“ for
-     * the one answer the person just took there (owner feedback 2026-11-28).
+     * the one answer the person just took there (owner feedback 2026-11-28), and by KorrekturJetzt (field
+     * bug 2026-11-29: what the person took on Homes, written without the backup — the same run, the same
+     * writer, while the app runs with the screen on; no job of its own).
      */
     @Test
     fun aPersonsOwnContactIsWrittenOnlyByAnAcceptedCorrection() {
@@ -285,7 +287,11 @@ class ManifestTest {
         // and „Was teilen?“'s „In meine Kontakte“ (owner feedback 2026-11-28): the one answer the person just took, on their tap
         assertEquals(
             "who builds the writer",
-            setOf("app/src/main/java/cloud/dopp/homes/sicherung/SicherungWorker.kt", "app/src/main/java/cloud/dopp/homes/teilen/Ankunft.kt"),
+            setOf(
+                "app/src/main/java/cloud/dopp/homes/sicherung/SicherungWorker.kt", "app/src/main/java/cloud/dopp/homes/teilen/Ankunft.kt",
+                // field bug 2026-11-29: a taken correction waited for a backup that never ran
+                "app/src/main/java/cloud/dopp/homes/sicherung/KorrekturJetzt.kt",
+            ),
             callers,
         )
     }
