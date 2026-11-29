@@ -341,7 +341,7 @@ after the folders, only while the switch is on and the permission granted.
   screen's „Jetzt“ says „Homes darf deine Kontakte noch nicht ändern –
   Antippen zum Erlauben“, whose tap asks) — `GET /napi/kontakte/korrekturen`
   → `{korrekturen: [{id, uid, name, aenderungen: [{nr, art, vorher,
-  nachher, vorher_art, nachher_art, vorher_haupt, nachher_haupt,
+  nachher, vorher_art, nachher_art, nachher_label, vorher_haupt, nachher_haupt,
   vorher_adresse, nachher_adresse, bild}]}]}`, the changes the person
   accepted on Homes' review of one of their own contacts. Since homes#304
   (owner 2026-11-08): a number's kind (mobil, privat, geschaeftlich,
@@ -351,6 +351,13 @@ after the folders, only while the switch is on and the permission granted.
   `IS_SUPER_PRIMARY`; `art` `foto` replaces the raw contact's picture with
   `bild` (a JPEG of at most 512 px, Homes made it from the pixels alone);
   `art` `notiz` adds `nachher` below the note after an empty line (once).
+  Since homes#416 (owner 2026-11-29, relations v3): a relation's
+  (`art` `beziehung`) `nachher_label`, when set, is Homes' German word for
+  a Relation row of its own (`TYPE_CUSTOM` + `LABEL`): every role Android
+  has no type for, Ex-/Stief-/Halb-, several roles („Kind · Patenkind“),
+  and the person's own words (`nachher_art` `andere`: her free text, or
+  the relation to her derived over others, „Partner/in von Thomas
+  (Cousin/e)“, decision 9). Without it the kind's own type, as before.
   Since homes#410 (owner 2026-11-29): `art` `spitzname` is one nickname,
   one Nickname row (`TYPE_DEFAULT`) added (`vorher` `""`) or taken away
   (`nachher` `""`), matched case aside; `art` `profil` one gamer tag or

@@ -237,7 +237,8 @@ object Korrigieren {
 
     /**
      * A relation (owner 2026-11-09): on this contact the person named nachher is its nachherArt, rows matched by
-     * name, case aside. Android has no sibling type: that and the kinds it lacks are TYPE_CUSTOM with a German label.
+     * name, case aside. Android has no sibling type: that and the kinds it lacks are TYPE_CUSTOM with a German label;
+     * Homes' own word (nachherLabel, owner 2026-11-29: every role, Ex-/Stief-/Halb-, the person's own words) is one too.
      */
     private fun beziehung(a: Korrektur.Aenderung, zeilen: List<Zeile>, ziel: Long): List<Schritt>? {
         val z = if (a.vorher.isBlank()) null else relation(zeilen, a.vorher)
@@ -252,7 +253,7 @@ object Korrigieren {
 
     /** The steps that make the relation [neu] of [a]'s kind; [z] is the row it was, [da] a row already named [neu]. */
     private fun beziehungSetzen(a: Korrektur.Aenderung, z: Zeile?, da: Zeile?, neu: String, ziel: Long): List<Schritt>? {
-        val art = beziehungsArt(a.nachherArt) ?: return null
+        val art = beziehungsArt(a.nachherArt, a.nachherLabel) ?: return null
         val selbe = z == null || z === da
         if (da != null && selbe && gleich(da, art)) return emptyList() // written already
         return when {
@@ -267,8 +268,9 @@ object Korrigieren {
     private fun relation(zeilen: List<Zeile>, name: String): Zeile? =
         zeilen.firstOrNull { it.mime == Relation.CONTENT_ITEM_TYPE && it.wert(Relation.NAME).equals(name.trim(), ignoreCase = true) }
 
-    /** The Relation row's TYPE and LABEL for a Homes kind; null for a kind Android cannot hold. */
-    private fun beziehungsArt(art: String): Map<String, Any?>? {
+    /** The Relation row's TYPE and LABEL for a Homes kind or Homes' [label]; null for a kind Android cannot hold. */
+    private fun beziehungsArt(art: String, label: String): Map<String, Any?>? {
+        if (label.isNotBlank()) return mapOf(Relation.TYPE to Relation.TYPE_CUSTOM, Relation.LABEL to label.trim())
         val typ = BEZIEHUNG[art] ?: Relation.TYPE_CUSTOM.takeIf { art in LABEL } ?: return null
         return mapOf(Relation.TYPE to typ, Relation.LABEL to LABEL[art])
     }
