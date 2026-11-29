@@ -110,7 +110,7 @@ object Korrigieren {
     private fun spitz(a: Korrektur.Aenderung, zeilen: List<Zeile>, ziel: Long): List<Schritt>? = when (a.art) {
         "spitzname" -> wert(a, zeilen, ziel, SPITZNAME)
         "profil" -> wert(a, zeilen, ziel, profil(a.nachherArt.ifEmpty { a.vorherArt }))
-        else -> null
+        else -> Kennen.schritt(a, zeilen, ziel) // Kennengelernt über, bei, the Zusatz (owner 2026-11-29)
     }
 
     /** A kind of row: its mime type, the column compared, how two values are one, which rows count, and a new value's columns. */
@@ -152,7 +152,7 @@ object Korrigieren {
         if (z.wert(spalte) != a.vorher.trim()) return null
         val given = if (vor) a.nachher.trim() else z.wert(StructuredName.GIVEN_NAME)
         val family = if (vor) z.wert(StructuredName.FAMILY_NAME) else a.nachher.trim()
-        val anzeige = listOf(given, family).filter { it.isNotEmpty() }.joinToString(" ").ifEmpty { null }
+        val anzeige = Kennen.anzeige(given, family, z.wert(StructuredName.SUFFIX)) // with its Zusatz (owner 2026-11-29)
         return listOf(Schritt.Aendern(z.id, mapOf(spalte to a.nachher.trim().ifEmpty { null }, StructuredName.DISPLAY_NAME to anzeige)))
     }
 

@@ -268,7 +268,8 @@ class ManifestTest {
      * as a sync adapter (the person's account syncs the edit), and only the
      * Homes account's raw contacts left out; a raw contact only made new, for
      * a new contact Homes asks for (owner 2026-11-09), never changed or
-     * deleted; it is called by the corrections' run, and by „Was teilen?“'s „In meine Kontakte“ for
+     * deleted; a group only made new, for a group the contact joins that its
+     * account lacks (Kennengelernt bei, owner 2026-11-29); it is called by the corrections' run, and by „Was teilen?“'s „In meine Kontakte“ for
      * the one answer the person just took there (owner feedback 2026-11-28), and by KorrekturJetzt (field
      * bug 2026-11-29: what the person took on Homes, written without the backup — the same run, the same
      * writer, while the app runs with the screen on; no job of its own).
@@ -281,6 +282,11 @@ class ManifestTest {
             val neuerRoh = m.groupValues[1] == "newInsert" && ziel == "ContactsContract.RawContacts.CONTENT_URI"
             assertTrue("HandyKorrektur writes $ziel, not a data row", neuerRoh || ziel == "ContactsContract.Data.CONTENT_URI" || ziel.startsWith("zeile("))
         }
+        // Kennengelernt bei (owner 2026-11-29): a group joined that the contact's account lacks is made there, its one other write
+        Regex("""\.insert\(\s*([^,)]*)""").findAll(t).forEach { m ->
+            assertEquals("HandyKorrektur inserts only a group", "ContactsContract.Groups.CONTENT_URI", m.groupValues[1].trim())
+        }
+        assertTrue("never a group changed or removed", !Regex("""\.(update|delete)\(\s*ContactsContract\.Groups""").containsMatchIn(t))
         assertTrue("not as the app", !t.contains("alsAdapter") && !t.contains("CALLER_IS_SYNCADAPTER") && !t.contains("CalendarContract"))
         assertTrue("the Homes account's raw contacts are written", t.contains("ACCOUNT_TYPE} != ?") && t.contains("HomesKonto.TYP") && t.contains("RAW_CONTACT_IS_READ_ONLY} = 0"))
         val callers = sources.filter { (p, s) -> p != "app/src/main/java/cloud/dopp/homes/sicherung/HandyKorrektur.kt" && s.contains("HandyKorrektur(") }.keys
