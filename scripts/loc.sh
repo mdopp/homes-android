@@ -135,9 +135,9 @@ budget hochladen  740  #   555 on 2026-11-04, a new package (owner): the Hochlad
                        # 583 -> 741 (owner, 2026-11-04: what shows as a notification shows in the open app): hochladen/Stand.kt, the row; 741 -> 740 (clean-up 2026-11-28, owner: „schau auch mal, ob wir nicht mal wieder Code aufräumen können“): lowered to its size
 budget archiv     247  #   new package 2026-11-11 (owner's call in its PR): Share → „Ins Archiv“, a Facebook or
                        # LinkedIn export told by its structure, encrypted on the phone to the archive, uploaded as `sozial`
-budget realtime   631  #   635: the live stream and its foreground service; 667 -> 617 (owner approved 2026-11-28 (Energie nur als Link)): no energy watch
+budget realtime   632  #   635: the live stream and its foreground service; 667 -> 617 (owner approved 2026-11-28 (Energie nur als Link)): no energy watch
                        # 617 -> 614 (owner 2026-11-28: „Ein leeres Widget kann weg.“): the tool widget no longer fed
-                       # 614 -> 631 (field bug 2026-11-29 (übernommene Korrektur kam nicht aufs Telefon) — the raise to be OK'd in the PR): the korrektur frame parsed and handled, the stream's opening asks what waits
+                       # 614 -> 632 (field bug 2026-11-29 (übernommene Korrektur kam nicht aufs Telefon) — the raise to be OK'd in the PR): the korrektur frame parsed and handled, the stream's opening asks what waits
 budget ausloeser  3323 #   new package 2026-11-26 (owner approved 2026-11-26, homes ADR 0004 step 1): the phone as a
                        # trigger for HA — the touched tag's activity, the Auslöser screen (writing, naming, renaming, removing a tag;
                        # §2 owner 2026-11-26), the charger's receiver, the client;
