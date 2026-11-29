@@ -50,6 +50,8 @@
         <CheckBox android:id="@+id/karte_adresse" style="@style/Text.Homes.Body" android:layout_width="match_parent" android:layout_height="wrap_content" android:enabled="false" android:text="@string/karte_feld_adresse_leer" />
         <CheckBox android:id="@+id/karte_geburtstag" style="@style/Text.Homes.Body" android:layout_width="match_parent" android:layout_height="wrap_content" android:enabled="false" android:text="@string/karte_feld_geburtstag_leer" />
         <CheckBox android:id="@+id/karte_firma" style="@style/Text.Homes.Body" android:layout_width="match_parent" android:layout_height="wrap_content" android:enabled="false" android:text="@string/karte_feld_firma_leer" />
+        <CheckBox android:id="@+id/karte_spitznamen" style="@style/Text.Homes.Body" android:layout_width="match_parent" android:layout_height="wrap_content" android:enabled="false" android:text="@string/karte_feld_spitznamen_leer" />
+        <CheckBox android:id="@+id/karte_profile" style="@style/Text.Homes.Body" android:layout_width="match_parent" android:layout_height="wrap_content" android:enabled="false" android:text="@string/karte_feld_profile_leer" />
 
         <Button
             android:id="@+id/karte_sichern"

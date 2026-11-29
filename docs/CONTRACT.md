@@ -351,6 +351,16 @@ after the folders, only while the switch is on and the permission granted.
   `IS_SUPER_PRIMARY`; `art` `foto` replaces the raw contact's picture with
   `bild` (a JPEG of at most 512 px, Homes made it from the pixels alone);
   `art` `notiz` adds `nachher` below the note after an empty line (once).
+  Since homes#410 (owner 2026-11-29): `art` `spitzname` is one nickname,
+  one Nickname row (`TYPE_DEFAULT`) added (`vorher` `""`) or taken away
+  (`nachher` `""`), matched case aside; `art` `profil` one gamer tag or
+  profile on the platform `nachher_art` (added) or `vorher_art` (taken
+  away), an Im row with `PROTOCOL_CUSTOM` and the platform as
+  `CUSTOM_PROTOCOL` (`sicherung/Vcard.kt` `ImZeile`; a standard protocol's
+  row counts by its name, XMPP, Skype …). „Kontakte übertragen“ sends the
+  Nickname rows as one `NICKNAME` (a list, each value escaped) and each Im
+  row as `X-SOCIALPROFILE;TYPE=<platform>:<name>`, the form Homes writes
+  (homes `caldav/profil.go`).
   An address's `strasse` is the one street line. The other way, „Kontakte
   übertragen“ sends the phone's primary number and e-mail as `TYPE=PREF`. `uid` is the lookup key this switch sent; the app finds the
   phone's contact by it (`Contacts.lookupContact`, which follows Android
@@ -1133,14 +1143,17 @@ is its person's alone, in Homes' memory only, 30 minutes at most.)
   (five open, twenty an hour) and every other refusal: Homes' sentence.
 - **„Was teilen?“:** the first name always (not a switch); „Meine
   Kontaktkarte“, one switch per field the card has — Nachname, Mobil,
-  Telefon, Mail, Adresse, Geburtstag, Firma — each remembered on the phone;
+  Telefon, Mail, Adresse, Geburtstag, Firma, Spitznamen, Gamer-Tags (owner
+  2026-11-29; „Meine Visitenkarte“ takes the contact's Nickname and Im rows,
+  all of them) — each remembered on the phone;
   „Gast-WLAN „<ssid>““ when one is set; „Seine Kontaktdaten eintragen
   lassen“ (on by default, remembered; owner feedback 2026-11-28). „Freigeben“
   → `PUT /napi/teilen/{id} {"vorname","karte":{…}|null,
   "wlan":{"ssid","kennwort"|"offen":true}|null,"eintragen"}`, exactly the
   switched fields, all of it each time (what is switched off is taken back);
   `karte.name` is the whole name, `geburtstag` only as `YYYY-MM-DD` or
-  `--MM-DD`. `eintragen` is any person's since the owner's feedback of
+  `--MM-DD`, `spitznamen` `["…"]`, `profile` `[{"plattform","name"}]`
+  (homes#410). `eintragen` is any person's since the owner's feedback of
   2026-11-28 (the guest's answer goes into the sharer's own contacts); an
   older Homes' 403 on it: Homes' sentence, the switch off again; 400, 503:
   Homes' sentence.

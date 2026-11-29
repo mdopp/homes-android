@@ -10,6 +10,7 @@ import cloud.dopp.homes.data.ServerStore
 import cloud.dopp.homes.data.SicherungClient
 import cloud.dopp.homes.data.TokenStore
 import okhttp3.OkHttpClient
+import org.json.JSONArray
 import org.json.JSONObject
 
 /**
@@ -108,6 +109,11 @@ object Austausch {
                 Visitenkarte.Feld.ADRESSE -> o.put(TeilenKarte.ADRESSE, w)
                 Visitenkarte.Feld.GEBURTSTAG -> if (GEBURTSTAG.matches(w)) o.put(TeilenKarte.GEBURTSTAG, w)
                 Visitenkarte.Feld.FIRMA -> o.put(TeilenKarte.FIRMA, w)
+                Visitenkarte.Feld.SPITZNAMEN -> o.put(TeilenKarte.SPITZNAMEN, JSONArray(w.lines().filter { it.isNotBlank() }))
+                Visitenkarte.Feld.PROFILE -> o.put(
+                    TeilenKarte.PROFILE,
+                    JSONArray(Visitenkarte.profile(w).map { JSONObject().put(TeilenKarte.PLATTFORM, it.plattform).put(TeilenKarte.PROFIL_NAME, it.name) }),
+                )
             }
         }
         return o.takeIf { it.length() > 0 }
