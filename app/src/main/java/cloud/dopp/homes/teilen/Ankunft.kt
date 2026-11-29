@@ -21,6 +21,7 @@ import cloud.dopp.homes.R
 import cloud.dopp.homes.data.SicherungClient.Korrektur
 import cloud.dopp.homes.sicherung.HandyKorrektur
 import cloud.dopp.homes.sicherung.Kontaktbuch
+import cloud.dopp.homes.sicherung.KorrekturJetzt
 import cloud.dopp.homes.sicherung.KorrekturenLauf
 import cloud.dopp.homes.teilen.AustauschClient.Antwort
 import cloud.dopp.homes.teilen.AustauschClient.Eingang
@@ -151,6 +152,7 @@ class Ankunft(
                 knopf.text = vorher
                 if (geschrieben == true) {
                     erledigt(animiert = true)
+                    KorrekturJetzt.anstossen(a, KorrekturJetzt.Anlass.ENTSCHIEDEN) // the rest that waits, and a report that did not arrive
                 } else {
                     gesagt = if (antwort is Antwort.Uebernommen) a.getString(R.string.ankunft_nicht_geschrieben) else satz(antwort)
                     eingang?.let(::frage)

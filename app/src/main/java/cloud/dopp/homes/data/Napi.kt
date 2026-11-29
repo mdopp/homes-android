@@ -249,6 +249,18 @@ object Napi {
         const val TEIL = "teil"
     }
 
+    /**
+     * The stream's third frame (field bug 2026-11-29, homes#409): a correction of the person's own
+     * contacts was taken on Homes and waits for the phone, `{id}`; it carries no data, the app
+     * fetches [KORREKTUREN] and writes them at once (`sicherung/KorrekturJetzt.kt`).
+     */
+    const val KORREKTUR_FRAME = "korrektur"
+
+    /** A `korrektur` frame's payload. */
+    object KorrekturFrameJson {
+        const val ID = "id"
+    }
+
     /** The values of a `gemeinsam` frame's `teil`. */
     const val TEIL_KONTAKTE = "kontakte"
     const val TEIL_KALENDER = "kalender"
@@ -821,11 +833,11 @@ object Napi {
     /** Which entities this device's widgets show; 503 while HA is down. */
     val WATCH = Endpoint(Method.POST, "/napi/portal/watch", body = listOf("entity_ids"))
 
-    /** The live stream: `card_state` frames, and `gemeinsam` for the Homes account. */
+    /** The live stream: `card_state` frames, `gemeinsam` for the Homes account, `korrektur` for the person's own contacts. */
     val EVENTS = Endpoint(
         Method.GET, "/napi/portal/events",
-        reply = listOf(EventJson, CardJson, GemeinsamFrameJson), accept = "text/event-stream",
-        events = listOf(CARD_STATE, GEMEINSAM_FRAME),
+        reply = listOf(EventJson, CardJson, GemeinsamFrameJson, KorrekturFrameJson), accept = "text/event-stream",
+        events = listOf(CARD_STATE, GEMEINSAM_FRAME, KORREKTUR_FRAME),
     )
 
     /**

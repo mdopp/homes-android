@@ -25,6 +25,7 @@ import org.junit.Assert.assertTrue
 import org.junit.After
 import org.junit.Before
 import org.junit.Test
+import cloud.dopp.homes.sicherung.KorrekturJetzt
 import org.junit.runner.RunWith
 import org.robolectric.Robolectric
 import org.robolectric.RobolectricTestRunner
@@ -262,6 +263,36 @@ class LiveServiceTest {
         listeners.last().onEvent(opened.last(), null, "active_set", """{"entity_ids":["light.flur"]}""")
         shadowOf(Looper.getMainLooper()).idleFor(java.time.Duration.ofSeconds(15))
         assertEquals(emptyList<String>(), app.broadcastIntents.mapNotNull { it.component?.className })
+    }
+
+    /**
+     * Field bug 2026-11-29: the stream's opening asks what corrections wait (a frame missed while it was
+     * down), at most every few minutes, and its `korrektur` frame writes them at once ([KorrekturJetzt]).
+     */
+    @Test
+    fun aKorrekturFrameWritesAtOnce() {
+        var laeufe = 0
+        KorrekturJetzt.vergiss()
+        KorrekturJetzt.ausfuehren = { laeufe++; it.run() }
+        KorrekturJetzt.klient = { _, token -> cloud.dopp.homes.data.SicherungClient("http://127.0.0.1:1", token, okhttp3.OkHttpClient()) } // no Homes: nothing to write
+        try {
+            place(*fed.toTypedArray())
+            start()
+            listeners.last().onOpen(opened.last(), response(200))
+            idle()
+            assertEquals("the stream opened: what waits", 1, laeufe)
+            listeners.last().onOpen(opened.last(), response(200))
+            idle()
+            assertEquals("again within the pause: nothing", 1, laeufe)
+            listeners.last().onEvent(opened.last(), null, "korrektur", """{"id":"f1"}""")
+            idle()
+            assertEquals("the frame: at once", 2, laeufe)
+            listeners.last().onEvent(opened.last(), null, "korrektur", """kaputt""")
+            idle()
+            assertEquals("a broken frame: nothing", 2, laeufe)
+        } finally {
+            KorrekturJetzt.vergiss()
+        }
     }
 
     /** An app update kills the process; MY_PACKAGE_REPLACED, an allowed start, brings it back. */

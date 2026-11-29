@@ -91,7 +91,11 @@ These rules apply to every session, human or agent.
   2026-11-07: before the contacts go up, the corrections the person accepted on Homes' review of
   their own contacts are written into those phone contacts, `sicherung/HandyKorrektur.kt`, data rows
   only, never without such a correction — and, outside the job, on „Was teilen?“'s „In meine
-  Kontakte“ tap the one answer just taken, `teilen/Ankunft.kt`, owner feedback 2026-11-28), and is the one caller
+  Kontakte“ tap the one answer just taken, `teilen/Ankunft.kt`, owner feedback 2026-11-28 — and, also outside the
+  job and independent of its switch, every correction taken on Homes as soon as the app runs with the screen on,
+  `sicherung/KorrekturJetzt.kt`, field bug 2026-11-29: the same run and writer on the app's front, the stream's
+  opening and its `korrektur` frame, no job of its own; without the contacts' permission the one „Jetzt“ line
+  „Homes darf deine Kontakte noch nicht ändern – Antippen zum Erlauben“), and is the one caller
   that does not pass `ScreenGate`. Without a granted folder or a switch on it
   makes no request. And Hochladen (the owner's call, 2026-11-04,
   `hochladen/Hochladen.kt`): the files shared to it, copied into the app's
@@ -222,7 +226,8 @@ These rules apply to every session, human or agent.
   which writes the person's own contact only by a correction they accepted
   on Homes, as the app and not as a sync adapter; `ManifestTest` holds it to
   data rows and to the backup run — and to „Was teilen?“'s „In meine
-  Kontakte“ (owner feedback 2026-11-28: the guest's answer, on that one tap). Since 2026-11-09 („App erweitern“) Homes
+  Kontakte“ (owner feedback 2026-11-28: the guest's answer, on that one tap) and to `sicherung/KorrekturJetzt.kt`
+  (field bug 2026-11-29: a taken correction is written without Daten sichern, while the app runs). Since 2026-11-09 („App erweitern“) Homes
   sends its own changes the same way: a name its Immich person got, and a
   new contact (`uid` `""`), the one case it makes a raw contact (never
   changes or deletes one).

@@ -20,6 +20,7 @@ import android.os.Handler
 import androidx.core.os.HandlerCompat
 import cloud.dopp.homes.konto.Anstoss
 import cloud.dopp.homes.konto.HomesKonto
+import cloud.dopp.homes.sicherung.KorrekturJetzt
 import android.os.IBinder
 import android.os.Looper
 import android.os.PowerManager
@@ -307,6 +308,8 @@ class LiveService : Service() {
                 resync()
                 // a restarted Homes may offer something else (homes ADR 0001 §3): a 304 when not
                 KannLeser.lesen(this@LiveService, immer = true)
+                // a korrektur frame missed while the stream was down: what waits, at most every few minutes
+                KorrekturJetzt.anstossen(this@LiveService, KorrekturJetzt.Anlass.STROM)
             }
         }
 
@@ -316,6 +319,8 @@ class LiveService : Service() {
                 if (eventSource !== source) return@post
                 when (ev) {
                     is RealtimeProtocol.GemeinsamEvent -> gemeinsam(ev.teil)
+                    // a correction taken on Homes: written now, not at the next backup (field bug 2026-11-29)
+                    is RealtimeProtocol.KorrekturEvent -> KorrekturJetzt.anstossen(this@LiveService, KorrekturJetzt.Anlass.FRAME)
                     is RealtimeProtocol.CardStateEvent -> {
                         runCatching { DeviceWidgetProvider.wakeEntity(this@LiveService, ev.entityId, ev.card) }
                     }

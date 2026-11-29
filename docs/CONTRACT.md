@@ -113,13 +113,18 @@ gone, owner 2026-11-03, the energy and tool widgets 2026-11-28). There is no swi
 der einzige Weg“); an older install's stored switch value is ignored. The
 start screen keeps one row only while the battery exemption is missing:
 „Widgets aktuell halten · Tippen und „Zulassen“ wählen“. It listens for the screen itself. While the screen is on it
-holds `GET /napi/portal/events` and reads one frame, `card_state`; on
+holds `GET /napi/portal/events` and reads its frames, `card_state`, `gemeinsam` and `korrektur`; on
 screen-off it drops the connection. Once connected it posts its watch set
 (`POST /napi/portal/watch`: `entity_ids`, the device widgets' devices; re-posted inside Homes' one-hour TTL; a 503 while
 Home Assistant is down is retried with backoff, about two minutes) and has
 every fed widget read again.
 
 - `gemeinsam` (`{teil}`) syncs that part of the Homes account, see (g).
+- `korrektur` (`{id}`, field bug 2026-11-29, homes#409; only to the streams of the device's person)
+  says a correction of the person's own contacts waits for the phone: the app fetches (e)'s `GET
+  /napi/kontakte/korrekturen` and writes them at once (`sicherung/KorrekturJetzt.kt`). The same run
+  goes when the stream opens and when the app's screen comes to the front, at most every five
+  minutes, and after „In meine Kontakte“.
 - `card_state` (`{entity_id, card}`) draws the device widgets of that entity
   without a read. Any other frame reads nothing. The app never asks for `active_set` (no `active` in its
   watch), and a stray one is not read.
@@ -328,7 +333,13 @@ after the folders, only while the switch is on and the permission granted.
   (homes#298); the face the Homes account added never.
 - **Korrekturen** (Kontakt prüfen lassen, owner 2026-11-07; Homes'
   side mdopp/homes#301; WRITE_CONTACTS, asked for by the same switch): in
-  the same run, before the contacts go up, `GET /napi/kontakte/korrekturen`
+  the same run, before the contacts go up — and since the field bug of
+  2026-11-29 independent of the backup and its switch, whenever the app runs
+  with the screen on ((c)'s `korrektur` frame, the stream's opening, the
+  app's front; `sicherung/KorrekturJetzt.kt`, READ_CONTACTS and
+  WRITE_CONTACTS; missing, nothing is written or reported, and the start
+  screen's „Jetzt“ says „Homes darf deine Kontakte noch nicht ändern –
+  Antippen zum Erlauben“, whose tap asks) — `GET /napi/kontakte/korrekturen`
   → `{korrekturen: [{id, uid, name, aenderungen: [{nr, art, vorher,
   nachher, vorher_art, nachher_art, vorher_haupt, nachher_haupt,
   vorher_adresse, nachher_adresse, bild}]}]}`, the changes the person
