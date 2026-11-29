@@ -2,6 +2,7 @@ package cloud.dopp.homes.sicherung
 
 import android.content.ContentProviderOperation
 import android.content.ContentUris
+import android.content.ContentValues
 import android.content.Context
 import android.net.Uri
 import android.provider.ContactsContract
@@ -56,8 +57,10 @@ class HandyKorrektur(private val ctx: Context) : Kontaktbuch {
                 out += Zeile(c.getLong(0), c.getLong(1), c.getString(2), werte)
             }
         }
+        val titel = gruppen() // a membership by its group's title (owner 2026-11-29)
+        val mit = out.map { z -> if (z.mime == GRUPPE) z.copy(werte = z.werte + (Kennen.TITEL to titel[z.wert("data1").toLongOrNull()])) else z }
         // a raw contact without any of these rows still takes new ones: the first of them
-        return out.ifEmpty { listOf(Zeile(-1, roh.first(), "", emptyMap())) }
+        return mit.ifEmpty { listOf(Zeile(-1, roh.first(), "", emptyMap())) }
     }
 
     private fun anzeigename(id: Long): String? =
@@ -102,17 +105,64 @@ class HandyKorrektur(private val ctx: Context) : Kontaktbuch {
                 is Schritt.Neu -> ContentProviderOperation.newInsert(ContactsContract.Data.CONTENT_URI)
                     .also { b -> if (s.roh == Korrigieren.NEU) b.withValueBackReference(ContactsContract.Data.RAW_CONTACT_ID, 0) else b.withValue(ContactsContract.Data.RAW_CONTACT_ID, s.roh) }
                     .withValue(ContactsContract.Data.MIMETYPE, s.mime)
-                    .also { b -> s.werte.forEach { (k, v) -> b.withValue(k, v) } }.build()
+                    .also { b -> mitGruppe(s).forEach { (k, v) -> b.withValue(k, v) } }.build()
                 is Schritt.Weg -> ContentProviderOperation.newDelete(zeile(s.zeile)).build()
             }
         }
         if (ops.isNotEmpty()) ctx.contentResolver.applyBatch(ContactsContract.AUTHORITY, ops)
     }
 
+    /** The phone's own groups (not deleted, not a system group): id → title. */
+    private fun gruppen(): Map<Long?, String> {
+        val out = HashMap<Long?, String>()
+        ctx.contentResolver.query(
+            ContactsContract.Groups.CONTENT_URI, arrayOf(ContactsContract.Groups._ID, ContactsContract.Groups.TITLE),
+            "${ContactsContract.Groups.DELETED} = 0", null, null,
+        )?.use { c -> while (c.moveToNext()) c.getString(1)?.let { out[c.getLong(0)] = it } }
+        return out
+    }
+
+    /**
+     * A new row's columns; a group membership's title ([Kennen.TITEL]) becomes its group's id: the group of that
+     * title in the raw contact's account, made there when it has none (owner 2026-11-29).
+     */
+    private fun mitGruppe(s: Schritt.Neu): Map<String, Any?> {
+        val titel = s.werte[Kennen.TITEL]?.toString() ?: return s.werte
+        val (typ, name) = if (s.roh == Korrigieren.NEU) konto() else kontoVon(s.roh)
+        val r = ctx.contentResolver
+        val (konto, args) = if (typ == null || name == null) {
+            "${ContactsContract.Groups.ACCOUNT_TYPE} IS NULL AND ${ContactsContract.Groups.ACCOUNT_NAME} IS NULL" to arrayOf(titel)
+        } else {
+            "${ContactsContract.Groups.ACCOUNT_TYPE} = ? AND ${ContactsContract.Groups.ACCOUNT_NAME} = ?" to arrayOf(titel, typ, name)
+        }
+        val id = r.query(
+            ContactsContract.Groups.CONTENT_URI, arrayOf(ContactsContract.Groups._ID),
+            "${ContactsContract.Groups.TITLE} = ? AND ${ContactsContract.Groups.DELETED} = 0 AND $konto", args, null,
+        )?.use { c -> if (c.moveToFirst()) c.getLong(0) else null }
+            ?: r.insert(
+                ContactsContract.Groups.CONTENT_URI,
+                ContentValues().apply {
+                    put(ContactsContract.Groups.TITLE, titel)
+                    put(ContactsContract.Groups.ACCOUNT_TYPE, typ)
+                    put(ContactsContract.Groups.ACCOUNT_NAME, name)
+                    put(ContactsContract.Groups.GROUP_VISIBLE, 1)
+                },
+            )?.let { ContentUris.parseId(it) }
+        return s.werte - Kennen.TITEL + (ContactsContract.CommonDataKinds.GroupMembership.GROUP_ROW_ID to id)
+    }
+
+    /** The account of the raw contact [roh]: its type and name, null for the phone itself. */
+    private fun kontoVon(roh: Long): Pair<String?, String?> =
+        ctx.contentResolver.query(
+            ContentUris.withAppendedId(ContactsContract.RawContacts.CONTENT_URI, roh),
+            arrayOf(ContactsContract.RawContacts.ACCOUNT_TYPE, ContactsContract.RawContacts.ACCOUNT_NAME), null, null, null,
+        )?.use { c -> if (c.moveToFirst()) c.getString(0) to c.getString(1) else null } ?: (null to null)
+
     private fun zeile(id: Long): Uri = ContentUris.withAppendedId(ContactsContract.Data.CONTENT_URI, id)
 
     private companion object {
         const val GOOGLE = "com.google"
+        const val GRUPPE = ContactsContract.CommonDataKinds.GroupMembership.CONTENT_ITEM_TYPE
         val DATEN = (1..10).map { "data$it" }.toTypedArray()
         val MIMES = listOf(
             ContactsContract.CommonDataKinds.StructuredName.CONTENT_ITEM_TYPE, ContactsContract.CommonDataKinds.Phone.CONTENT_ITEM_TYPE,
@@ -121,6 +171,7 @@ class HandyKorrektur(private val ctx: Context) : Kontaktbuch {
             ContactsContract.CommonDataKinds.Photo.CONTENT_ITEM_TYPE, ContactsContract.CommonDataKinds.Note.CONTENT_ITEM_TYPE,
             ContactsContract.CommonDataKinds.Relation.CONTENT_ITEM_TYPE, // owner 2026-11-09: relations, Korrigieren.beziehung
             ContactsContract.CommonDataKinds.Nickname.CONTENT_ITEM_TYPE, ImZeile.MIME, // owner 2026-11-29: nicknames and gamer tags
+            ContactsContract.CommonDataKinds.GroupMembership.CONTENT_ITEM_TYPE, // owner 2026-11-29: Kennengelernt bei, Kennen
         )
     }
 }

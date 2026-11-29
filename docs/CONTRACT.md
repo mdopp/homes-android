@@ -361,6 +361,19 @@ after the folders, only while the switch is on and the permission granted.
   Nickname rows as one `NICKNAME` (a list, each value escaped) and each Im
   row as `X-SOCIALPROFILE;TYPE=<platform>:<name>`, the form Homes writes
   (homes `caldav/profil.go`).
+  Since homes#411 (owner 2026-11-29, the owner's own notes, decided on
+  Homes' page of their own contact): `art` `ueber` sets the one Relation
+  row of `TYPE_REFERRED_BY` to `nachher` (`""` takes it away); `art`
+  `gruppe` joins the group `nachher` or leaves `vorher` (a membership, by
+  the group's title, case aside; a group the contact's account lacks is
+  made there, `HandyKorrektur`); `art` `zusatz` sets
+  `StructuredName.SUFFIX` where it still is `vorher`, with the display name
+  „Vorname Nachname (Zusatz)“ (`FAMILY_NAME` untouched; a name's
+  correction keeps the Zusatz in the display name). How a Samsung phone
+  shows SUFFIX is not yet looked at on a device. „Kontakte übertragen“
+  sends the referred-by Relation as `RELATED;TYPE=x-referred-by;VALUE=text`
+  and the phone's own groups (not a system group) as `CATEGORIES`
+  (`sicherung/Kennen.kt`).
   An address's `strasse` is the one street line. The other way, „Kontakte
   übertragen“ sends the phone's primary number and e-mail as `TYPE=PREF`. `uid` is the lookup key this switch sent; the app finds the
   phone's contact by it (`Contacts.lookupContact`, which follows Android
