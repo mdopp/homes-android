@@ -6,10 +6,12 @@ import android.content.Intent
 import android.content.IntentSender
 import android.os.Looper
 import android.view.View
+import android.view.ViewGroup
 import android.widget.Button
 import android.widget.TextView
 import androidx.test.core.app.ApplicationProvider
 import cloud.dopp.homes.data.TokenStore
+import cloud.dopp.homes.fragen.KontaktFragenActivity
 import cloud.dopp.homes.teilen.Austausch
 import cloud.dopp.homes.teilen.AustauschActivity
 import cloud.dopp.homes.teilen.Behalten
@@ -36,6 +38,7 @@ import org.robolectric.Robolectric
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
+import org.robolectric.shadows.ShadowDialog
 import org.robolectric.shadows.ShadowToast
 import java.time.Duration
 import java.util.concurrent.CopyOnWriteArrayList
@@ -145,6 +148,24 @@ class LinkSchickenTest {
         assertFalse("nothing asked before the tap", homes.anfragen.contains("POST /napi/kontakte/einladen"))
     }
 
+    /** „Kontakt fragen“ beside it (owner field test 2026-11-29): its subline, and a tap opens Daten erfragen's picker. */
+    @Test
+    fun kontaktFragenIsBesideItAndOpensThePicker() {
+        val a = austausch()
+        val fragen = a.findViewById<Button>(R.id.austausch_fragen)
+        assertEquals("Kontakt fragen", fragen.text.toString())
+        val root = fragen.parent as ViewGroup
+        assertTrue("after Link schicken", root.indexOfChild(a.knopf()) < root.indexOfChild(fragen))
+        val unter = ArrayList<View>().also { a.window.decorView.findViewsWithText(it, "Daten eines Kontakts prüfen und ergänzen lassen", View.FIND_VIEWS_WITH_TEXT) }
+        assertEquals("the subline", 1, unter.size)
+        fragen.performClick()
+        val i = shadowOf(a).nextStartedActivity
+        assertEquals(KontaktFragenActivity::class.java.name, i.component?.className)
+        assertEquals(KontaktFragenActivity.WAEHLEN, i.action)
+        assertEquals("started, nothing to say", View.GONE, a.findViewById<View>(R.id.austausch_fragen_stand).visibility)
+        assertFalse(homes.anfragen.any { it.startsWith("POST /napi/kontakte") })
+    }
+
     @Test
     fun aTapSaysItAtOnceThenTheSheetGetsTheLinkInAFriendlySentence() {
         homes.einladen = { MockResponse().setBody(LINK).setBodyDelay(300, TimeUnit.MILLISECONDS) }
@@ -237,10 +258,41 @@ class LinkSchickenTest {
         assertEquals(EinladenClient.Ausgang.Abgelehnt(403, "Nein."), EinladenClient.ausgangAus(403, """{"ok":false,"error":"Nein."}"""))
     }
 
+    /**
+     * The shortcut asks first (owner field test 2026-11-29), in the one dialog: „Neue Person“ or „Bestehender
+     * Kontakt“, Abbrechen under them; nothing is made before a pick, and Abbrechen ends it.
+     */
+    @Test
+    fun theShortcutAsksWhomFirst() {
+        val a = Robolectric.buildActivity(LinkSchickenActivity::class.java, Intent("cloud.dopp.homes.teilen.LINK_SCHICKEN")).setup().get()
+        val d = ShadowDialog.getLatestDialog() as android.app.AlertDialog
+        assertEquals("Kontaktdaten erfragen", d.findViewById<TextView>(R.id.ad_title)!!.text.toString())
+        assertTrue(d.findViewById<TextView>(R.id.ad_message)!!.text.startsWith("Wen möchtest du fragen?"))
+        val stapel = d.findViewById<ViewGroup>(R.id.ad_items)!!
+        assertEquals(listOf("Neue Person", "Bestehender Kontakt"), (0 until stapel.childCount).map { stapel.getChildAt(it).findViewById<TextView>(R.id.ar_label).text.toString() })
+        assertFalse(homes.anfragen.any { it.startsWith("POST /napi/kontakte/einladen") })
+        d.cancel()
+        shadowOf(Looper.getMainLooper()).idle()
+        assertTrue("Abbrechen ends it", a.isFinishing)
+    }
+
+    /** „Bestehender Kontakt“: Daten erfragen with the contact picker first, and gone; no link made. */
+    @Test
+    fun theShortcutsExistingContactOpensThePicker() {
+        val a = Robolectric.buildActivity(LinkSchickenActivity::class.java).setup().get()
+        waehle(1)
+        val i = shadowOf(a).nextStartedActivity
+        assertEquals(KontaktFragenActivity::class.java.name, i.component?.className)
+        assertEquals(KontaktFragenActivity.WAEHLEN, i.action)
+        assertTrue(a.isFinishing)
+        assertFalse(homes.anfragen.any { it.startsWith("POST /napi/kontakte/einladen") })
+    }
+
     @Test
     fun theShortcutSendsInOneStepAndIsGone() {
         val c = Robolectric.buildActivity(LinkSchickenActivity::class.java, Intent("cloud.dopp.homes.teilen.LINK_SCHICKEN")).setup()
         val a = c.get()
+        waehle(0)
         assertEquals("said at once", "Macht den Link …", ShadowToast.getTextOfLatestToast())
         warte { a.blatt() != null }
         assertEquals("Hallo, hier ist Anna! Trag hier bitte deine Kontaktdaten für mich ein: https://www.box.test/kontakt/abc", a.blatt()!!.text())
@@ -254,6 +306,7 @@ class LinkSchickenTest {
     fun theShortcutSaysAFailureAndIsGone() {
         homes.einladen = { MockResponse().setResponseCode(503).setBody("""{"ok":false,"error":"Das Formular ist gerade aus."}""") }
         val a = Robolectric.buildActivity(LinkSchickenActivity::class.java).setup().get()
+        waehle(0)
         warte { a.isFinishing }
         assertEquals("Das Formular ist gerade aus.", ShadowToast.getTextOfLatestToast())
         assertNull(a.blatt())
@@ -263,8 +316,16 @@ class LinkSchickenTest {
     fun theShortcutOfflineIsSaid() {
         server.shutdown()
         val a = Robolectric.buildActivity(LinkSchickenActivity::class.java).setup().get()
+        waehle(0)
         warte { a.isFinishing }
         assertEquals("Homes ist gerade nicht erreichbar. Bitte später noch einmal, im WLAN zu Hause oder mit Netz.", ShadowToast.getTextOfLatestToast())
+    }
+
+    /** The shortcut's question answered: [i] 0 „Neue Person“, 1 „Bestehender Kontakt“. */
+    private fun waehle(i: Int) {
+        val d = ShadowDialog.getLatestDialog() as android.app.AlertDialog
+        d.findViewById<ViewGroup>(R.id.ad_items)!!.getChildAt(i).performClick()
+        shadowOf(Looper.getMainLooper()).idle()
     }
 
     companion object {

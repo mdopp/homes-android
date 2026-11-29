@@ -1,5 +1,7 @@
 package cloud.dopp.homes
 
+import android.Manifest
+import android.app.Activity
 import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
@@ -8,6 +10,7 @@ import android.content.pm.PackageInfo
 import android.content.pm.PackageManager
 import android.net.Uri
 import android.os.Looper
+import android.provider.ContactsContract
 import android.view.View
 import android.view.ViewGroup
 import android.widget.Button
@@ -18,6 +21,7 @@ import cloud.dopp.homes.fragen.FragenClient
 import cloud.dopp.homes.fragen.FragenClient.Ausgang
 import cloud.dopp.homes.fragen.GeteilteKarte
 import cloud.dopp.homes.fragen.KontaktFragenActivity
+import cloud.dopp.homes.fragen.KontaktWahl
 import cloud.dopp.homes.fragen.Weitergeben
 import cloud.dopp.homes.kann.Kann
 import cloud.dopp.homes.kann.Teilen
@@ -46,13 +50,15 @@ import java.util.concurrent.CopyOnWriteArrayList
 import java.util.concurrent.TimeUnit
 
 /**
- * Share → „Homes: Daten erfragen“ (owner 2026-11-28): the card a contacts app
- * shares is read tolerantly (Samsung's vCard 2.1 with QUOTED-PRINTABLE,
- * Google's 3.0), Homes' answer is said on the screen itself in each state
- * (owner 2026-11-28: „direkt als Screen“, never a dialog) — reading, running,
- * done (WhatsApp, SMS, any app as buttons, one tap sends), not found
- * („aufnehmen und fragen“), more than one (a button each), failed, timed out,
- * not paired — and the target follows the box's `kontakte` module.
+ * Daten erfragen (owner 2026-11-28; owner field test 2026-11-29): the card a
+ * contacts app shares, or the contact picked in Android's picker, is read
+ * tolerantly (Samsung's vCard 2.1 with QUOTED-PRINTABLE, Google's 3.0), Homes'
+ * answer is said on the screen itself in each state (owner 2026-11-28: „direkt
+ * als Screen“, never a dialog) — reading, picking, running, found in one's own
+ * contacts, in the household's book, in none (asked all the same), no way but
+ * „Andere App …“, more than one (a button each), failed, timed out, not paired,
+ * the picker cancelled or refused — and the target follows the box's `kontakte`
+ * module.
  */
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [34])
@@ -138,10 +144,12 @@ class KontaktFragenTest {
     @Test
     fun everyAnswerIsAnOutcome() {
         val g = FragenClient.ausgangAus(200, GEFUNDEN) as Ausgang.Gefunden
-        assertEquals(Ausgang.Gefunden("Anna Schäfer", "Anna", TEXT, listOf("Adresse", "Geburtstag"), "+491512345678"), g)
-        assertTrue((FragenClient.ausgangAus(200, """{"ok":true,"kontakt":"A","link":"https://x/k"}""") as Ausgang.Gefunden).text == "https://x/k")
-        assertEquals(Ausgang.NichtDa(NICHT_DA), FragenClient.ausgangAus(404, """{"ok":false,"error":"$NICHT_DA","anlegen":true}"""))
-        assertEquals("a 404 without anlegen is a refusal", Ausgang.Abgelehnt(404, null), FragenClient.ausgangAus(404, "404 page not found"))
+        assertEquals(Ausgang.Gefunden("Anna Schäfer", "Anna", TEXT, listOf("Adresse", "Geburtstag"), "+491512345678", "anna@example.org", "eigen"), g)
+        val alt = FragenClient.ausgangAus(200, """{"ok":true,"kontakt":"A","link":"https://x/k","telefon":"","mail":""}""") as Ausgang.Gefunden
+        assertEquals("https://x/k", alt.text)
+        assertEquals("\"\" is none", Triple(null, null, null), Triple(alt.telefon, alt.mail, alt.wo))
+        assertEquals("a uid gone", Ausgang.Abgelehnt(404, WEG), FragenClient.ausgangAus(404, """{"ok":false,"error":"$WEG"}"""))
+        assertEquals(Ausgang.Abgelehnt(404, null), FragenClient.ausgangAus(404, "404 page not found"))
         assertEquals(
             Ausgang.Mehrere(listOf(FragenClient.Kandidat("Anna Schäfer (Schwester)", "u1"), FragenClient.Kandidat("Anna Schäfer", "u2")), null),
             FragenClient.ausgangAus(409, MEHRERE),
@@ -162,9 +170,9 @@ class KontaktFragenTest {
         assertEquals(2, body.getJSONArray("telefon").length())
         assertEquals("anna@example.org", body.getJSONArray("mail").getString(0))
         assertFalse(body.has("anlegen") || body.has("uid"))
-        c.fragen(k, anlegen = true, uid = "u2")
+        c.fragen(k, uid = "u2")
         val wieder = JSONObject(homes.anfragen.last().second)
-        assertTrue(wieder.getBoolean("anlegen"))
+        assertFalse("no step to add it any more", wieder.has("anlegen"))
         assertEquals("u2", wieder.getString("uid"))
 
         homes.antwort = { MockResponse().setBody(GEFUNDEN).setBodyDelay(2, TimeUnit.SECONDS) }
@@ -179,8 +187,8 @@ class KontaktFragenTest {
     fun runningSaysWhomItLooksForThenWhatIsMissingAndTheWays() {
         homes.antwort = { MockResponse().setBody(GEFUNDEN).setBodyDelay(600, TimeUnit.MILLISECONDS) }
         val a = geteilt(text(GOOGLE))
-        warte { meldung() == "Sucht Anna Schäfer im Haushalts-Adressbuch …" }
-        assertEquals("running", "Sucht Anna Schäfer im Haushalts-Adressbuch …", meldung())
+        warte { meldung() == "Sucht Anna Schäfer …" }
+        assertEquals("running", "Sucht Anna Schäfer …", meldung())
         assertEquals("Anna Schäfer", (sicht(R.id.fragen_name) as TextView).text.toString())
         assertEquals("AS", (sicht(R.id.fragen_initialen) as TextView).text.toString())
         assertEquals("its progress", View.VISIBLE, sicht(R.id.fragen_laeuft).visibility)
@@ -188,8 +196,8 @@ class KontaktFragenTest {
         warte { meldung().startsWith("Bei") }
         assertEquals("Bei Anna fehlen: Adresse, Geburtstag", meldung())
         assertEquals("done: no progress", View.GONE, sicht(R.id.fragen_laeuft).visibility)
-        assertEquals("not made just now", View.GONE, sicht(R.id.fragen_neu).visibility)
-        assertEquals("no WhatsApp on this phone", listOf("Per SMS", "Anders teilen …"), wahl())
+        assertEquals("found in one's own contacts", "In deinen Kontakten. Die Antwort kommt dorthin zurück.", wo())
+        assertEquals("no WhatsApp on this phone", listOf("Per SMS", "Per E-Mail", "Andere App …"), wahl())
         assertNull("no dialog at all", ShadowDialog.getLatestDialog())
         tippe("Per SMS")
         val sms = shadowOf(a).nextStartedActivity
@@ -209,7 +217,7 @@ class KontaktFragenTest {
         )
         val a = geteilt(text(GOOGLE))
         warte { meldung().startsWith("Bei") }
-        assertEquals(listOf("Per WhatsApp an Anna", "Per SMS", "Anders teilen …"), wahl())
+        assertEquals(listOf("Per WhatsApp an Anna", "Per SMS", "Per E-Mail", "Andere App …"), wahl())
         tippe("Per WhatsApp an Anna")
         val wa = shadowOf(a).nextStartedActivity
         assertEquals(Weitergeben.WHATSAPP, wa.`package`)
@@ -220,7 +228,7 @@ class KontaktFragenTest {
 
         val b = geteilt(text(GOOGLE))
         warte { meldung().startsWith("Bei") }
-        tippe("Anders teilen …")
+        tippe("Andere App …")
         val chooser = shadowOf(b).nextStartedActivity
         assertEquals(Intent.ACTION_CHOOSER, chooser.action)
         @Suppress("DEPRECATION")
@@ -234,23 +242,53 @@ class KontaktFragenTest {
         geteilt(text(GOOGLE))
         warte { meldung().startsWith("Alles") }
         assertEquals("Alles da – trotzdem fragen?", meldung())
-        assertEquals("no number from Homes: SMS to the card's", listOf("Per SMS", "Anders teilen …"), wahl())
+        assertEquals("no number or address from Homes: the card's", listOf("Per SMS", "Per E-Mail", "Andere App …"), wahl())
+        assertEquals("a Homes that does not say where: no line", View.GONE, sicht(R.id.fragen_wo).visibility)
     }
 
+    /**
+     * Owner field test 2026-11-29: where Homes found the contact is one line, and only the household's card says
+     * „Haushalts-Adressbuch“; a contact in no book is asked all the same, never „aufnehmen“ first.
+     */
     @Test
-    fun notFoundOffersToAddThenAsks() {
-        homes.antwort = { MockResponse().setResponseCode(404).setBody("""{"ok":false,"error":"$NICHT_DA","anlegen":true}""") }
-        geteilt(text(SAMSUNG))
-        warte { meldung() == NICHT_DA }
-        assertEquals(listOf("Ins Haushalts-Adressbuch aufnehmen und fragen"), wahl())
-        homes.antwort = { MockResponse().setBody(GEFUNDEN.replace("\"ok\":true", "\"ok\":true,\"neu\":true")) }
-        tippe("Ins Haushalts-Adressbuch aufnehmen und fragen")
-        warte { meldung().contains("fehlen") }
-        assertEquals("Bei Anna fehlen: Adresse, Geburtstag", meldung())
-        assertEquals(View.VISIBLE, sicht(R.id.fragen_neu).visibility)
-        assertEquals("Neu im Haushalts-Adressbuch angelegt.", (sicht(R.id.fragen_neu) as TextView).text.toString())
-        assertNull(ShadowDialog.getLatestDialog())
-        assertTrue(JSONObject(homes.anfragen.last().second).getBoolean("anlegen"))
+    fun whereItWasFoundIsOneLineAndNotFoundIsAskedAtOnce() {
+        for ((wo, zeile) in listOf(
+            "haushalt" to "Im Haushalts-Adressbuch.",
+            "neu" to "Noch in keinem Adressbuch. Anna prüft und ergänzt, was dein Telefon weiß; die Antwort kommt in deine Kontakte.",
+        )) {
+            homes.antwort = { MockResponse().setBody(GEFUNDEN.replace("\"wo\":\"eigen\"", "\"wo\":\"$wo\"")) }
+            geteilt(text(GOOGLE))
+            warte { meldung().startsWith("Bei") }
+            assertEquals(wo, zeile, wo())
+            assertEquals(wo, listOf("Per SMS", "Per E-Mail", "Andere App …"), wahl())
+            assertTrue(wo, wahl().none { it.contains("aufnehmen") })
+        }
+        assertEquals("one request each, no second step", 2, homes.anfragen.size)
+        assertFalse(homes.anfragen.any { JSONObject(it.second).has("anlegen") })
+    }
+
+    /** E-Mail with an address: `mailto:` to it, the subject and Homes' text. */
+    @Test
+    fun anAddressIsWrittenTo() {
+        val a = geteilt(text(GOOGLE))
+        warte { meldung().startsWith("Bei") }
+        tippe("Per E-Mail")
+        val m = shadowOf(a).nextStartedActivity
+        assertEquals(Intent.ACTION_SENDTO, m.action)
+        assertEquals("mailto:anna@example.org", m.data.toString())
+        assertEquals("Deine Kontaktdaten", m.getStringExtra(Intent.EXTRA_SUBJECT))
+        assertEquals(TEXT, m.getStringExtra(Intent.EXTRA_TEXT))
+        assertTrue(a.isFinishing)
+    }
+
+    /** No number and no address, on the card or from Homes: only „Andere App …“, still one tap. */
+    @Test
+    fun noWayButAnyApp() {
+        homes.antwort = { MockResponse().setBody("""{"ok":true,"wo":"neu","kontakt":"Jürgen","vorname":"Jürgen","link":"https://x/k","text":"$TEXT","fehlt":["Mobilnummer","E-Mail"],"telefon":"","mail":""}""") }
+        geteilt(text("BEGIN:VCARD\nVERSION:3.0\nFN:Jürgen\nEND:VCARD\n"))
+        warte { meldung().startsWith("Bei") }
+        assertEquals("Bei Jürgen fehlen: Mobilnummer, E-Mail", meldung())
+        assertEquals(listOf("Andere App …"), wahl())
     }
 
     @Test
@@ -317,6 +355,93 @@ class KontaktFragenTest {
         assertTrue("← closes", letzte!!.isFinishing)
     }
 
+    // --- the contact picker (Kontakt fragen; the shortcut's „Bestehender Kontakt“) --------------
+
+    /** Picked: „Wähle den Kontakt …“, Android's picker, the contact's vCard by its lookup key, then asked as shared. */
+    @Test
+    fun aPickedContactIsReadAsItsVcardAndAsked() {
+        shadowOf(ctx().contentResolver).registerInputStream(KontaktWahl.vcard("0r7-ANNA"), ByteArrayInputStream(GOOGLE.toByteArray()))
+        val a = gewaehlt()
+        assertEquals("Wähle den Kontakt …", meldung())
+        val pick = shadowOf(a).nextStartedActivityForResult
+        assertEquals(Intent.ACTION_PICK, pick.intent.action)
+        assertEquals(ContactsContract.Contacts.CONTENT_URI, pick.intent.data)
+        shadowOf(a).receiveResult(pick.intent, Activity.RESULT_OK, Intent().setData(PICKED))
+        warte { meldung().startsWith("Bei") }
+        assertEquals("Bei Anna fehlen: Adresse, Geburtstag", meldung())
+        val body = JSONObject(homes.anfragen.last().second)
+        assertEquals("Anna Schäfer", body.getString("name"))
+        assertEquals("anna@example.org", body.getJSONArray("mail").getString(0))
+        assertEquals("In deinen Kontakten. Die Antwort kommt dorthin zurück.", wo())
+    }
+
+    /** Nothing picked: back where it was started, no request. */
+    @Test
+    fun aCancelledPickEndsIt() {
+        val a = gewaehlt()
+        val pick = shadowOf(a).nextStartedActivityForResult
+        shadowOf(a).receiveResult(pick.intent, Activity.RESULT_CANCELED, null)
+        shadowOf(Looper.getMainLooper()).idle()
+        assertTrue(a.isFinishing)
+        assertTrue(homes.anfragen.isEmpty())
+    }
+
+    /**
+     * A provider that wants READ_CONTACTS for the vCard: one honest line and „Zugriff erlauben“; allowed, read again
+     * and asked; refused, said with the share sheet's way. A read that fails otherwise: „Noch einmal“ picks again.
+     */
+    @Test
+    fun aRefusedReadAsksForTheContactsOnce() {
+        val uri = KontaktWahl.vcard("0r7-ANNA")
+        shadowOf(ctx().contentResolver).registerInputStreamSupplier(uri) { throw SecurityException("READ_CONTACTS") }
+        val a = gewaehlt()
+        shadowOf(a).receiveResult(shadowOf(a).nextStartedActivityForResult.intent, Activity.RESULT_OK, Intent().setData(PICKED))
+        warte { meldung().startsWith("Homes darf") }
+        assertEquals("Homes darf diesen Kontakt noch nicht lesen. Erlaube einmal den Zugriff auf deine Kontakte – gelesen wird nur der gewählte.", meldung())
+        assertEquals(listOf("Zugriff erlauben", "Schließen"), wahl())
+        assertTrue("nothing asked yet", homes.anfragen.isEmpty())
+        tippe("Zugriff erlauben")
+        val frage = shadowOf(a).lastRequestedPermission
+        assertEquals(listOf(Manifest.permission.READ_CONTACTS), frage.requestedPermissions.toList())
+        shadowOf(ctx().contentResolver).registerInputStream(uri, ByteArrayInputStream(GOOGLE.toByteArray()))
+        shadowOf(ApplicationProvider.getApplicationContext<android.app.Application>()).grantPermissions(Manifest.permission.READ_CONTACTS)
+        a.onRequestPermissionsResult(frage.requestCode, frage.requestedPermissions, intArrayOf(PackageManager.PERMISSION_GRANTED))
+        warte { meldung().startsWith("Bei") }
+        assertEquals("Bei Anna fehlen: Adresse, Geburtstag", meldung())
+
+        shadowOf(ApplicationProvider.getApplicationContext<android.app.Application>()).denyPermissions(Manifest.permission.READ_CONTACTS)
+        shadowOf(ctx().contentResolver).registerInputStreamSupplier(uri) { throw SecurityException("READ_CONTACTS") }
+        val b = gewaehlt()
+        shadowOf(b).receiveResult(shadowOf(b).nextStartedActivityForResult.intent, Activity.RESULT_OK, Intent().setData(PICKED))
+        warte { meldung().startsWith("Homes darf") }
+        tippe("Zugriff erlauben")
+        val nein = shadowOf(b).lastRequestedPermission
+        b.onRequestPermissionsResult(nein.requestCode, nein.requestedPermissions, intArrayOf(PackageManager.PERMISSION_DENIED))
+        shadowOf(Looper.getMainLooper()).idle()
+        assertTrue(meldung(), meldung().startsWith("Ohne Zugriff kann Homes den Kontakt nicht lesen."))
+        assertEquals(listOf("Schließen"), wahl())
+
+        shadowOf(ctx().contentResolver).registerInputStreamSupplier(uri) { throw java.io.FileNotFoundException("weg") }
+        val c = gewaehlt()
+        shadowOf(c).receiveResult(shadowOf(c).nextStartedActivityForResult.intent, Activity.RESULT_OK, Intent().setData(PICKED))
+        warte { meldung().startsWith("Der Kontakt") }
+        assertEquals(listOf("Noch einmal", "Schließen"), wahl())
+        tippe("Noch einmal")
+        assertEquals("picked again", Intent.ACTION_PICK, shadowOf(c).nextStartedActivityForResult.intent.action)
+    }
+
+    /** The lookup key: from the picked address itself; „Kontakt fragen“ on „Was teilen?“ opens the picker's screen. */
+    @Test
+    fun theLookupKeyAndTheWayIn() {
+        assertEquals("0r7-ANNA", KontaktWahl.schluessel(ctx().contentResolver, PICKED))
+        assertEquals("content://com.android.contacts/contacts/as_vcard/0r7-ANNA", KontaktWahl.vcard("0r7-ANNA").toString())
+        val von = Robolectric.buildActivity(Activity::class.java).setup().get()
+        assertTrue(KontaktWahl.starten(von))
+        val i = shadowOf(von).nextStartedActivity
+        assertEquals(KontaktFragenActivity::class.java.name, i.component?.className)
+        assertEquals(KontaktFragenActivity.WAEHLEN, i.action)
+    }
+
     // --- the share sheet ------------------------------------------------------------
 
     @Test
@@ -356,9 +481,15 @@ class KontaktFragenTest {
     private fun geteilt(i: Intent): KontaktFragenActivity =
         Robolectric.buildActivity(KontaktFragenActivity::class.java, i).create().get().also { letzte = it }
 
+    /** Started from „Kontakt fragen“: the picker first; resumed, as a picked result is delivered only to a started screen. */
+    private fun gewaehlt(): KontaktFragenActivity =
+        Robolectric.buildActivity(KontaktFragenActivity::class.java, Intent(KontaktFragenActivity.WAEHLEN)).setup().get().also { letzte = it }
+
     private fun sicht(id: Int): View = letzte!!.findViewById(id)
 
     private fun meldung(): String = (sicht(R.id.fragen_stand) as TextView).text.toString()
+
+    private fun wo(): String = (sicht(R.id.fragen_wo) as TextView).text.toString()
 
     private fun knoepfe(): List<Button> = (sicht(R.id.fragen_knoepfe) as ViewGroup).let { k -> (0 until k.childCount).map { k.getChildAt(it) as Button } }
 
@@ -381,9 +512,10 @@ class KontaktFragenTest {
 
     private companion object {
         const val TEXT = "Hallo Anna, magst du kurz deine Adresse und deinen Geburtstag eintragen? https://www.box.test/k/abc123"
-        const val NICHT_DA = "Jürgen Müller steht nicht im Haushalts-Adressbuch."
-        const val GEFUNDEN = """{"ok":true,"kontakt":"Anna Schäfer","vorname":"Anna","link":"https://www.box.test/k/abc123",""" +
-            """"text":"$TEXT","fehlt":["Adresse","Geburtstag"],"telefon":"+491512345678"}"""
+        val PICKED: Uri = Uri.parse("content://com.android.contacts/contacts/lookup/0r7-ANNA/42")
+        const val WEG = "Diesen Kontakt gibt es nicht mehr. Teile ihn noch einmal aus den Kontakten."
+        const val GEFUNDEN = """{"ok":true,"wo":"eigen","kontakt":"Anna Schäfer","vorname":"Anna","link":"https://www.box.test/k/abc123",""" +
+            """"text":"$TEXT","fehlt":["Adresse","Geburtstag"],"telefon":"+491512345678","mail":"anna@example.org","gueltig_bis":"2099-01-01T00:00:00Z"}"""
         const val MEHRERE = """{"ok":false,"kandidaten":[{"kontakt":"Anna Schäfer (Schwester)","uid":"u1"},{"kontakt":"Anna Schäfer","uid":"u2"},{"kontakt":"ohne"}]}"""
 
         /** Samsung Contacts → „Senden“ → „vCard-Datei (VCF)“: vCard 2.1, CRLF, QUOTED-PRINTABLE with a soft break, a photo. */

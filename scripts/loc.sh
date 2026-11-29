@@ -76,7 +76,7 @@ budget ui        3973  # 3,026: the activities: start screen, pairing, settings 
                        # 4050 -> 4047 (clean-up 2026-11-28, owner: „schau auch mal, ob wir nicht mal wieder Code aufräumen können“): the Energie tile reads the trimmed Energy
                        # 4047 -> 3975 (owner 2026-11-28: „Ein leeres Widget kann weg.“): „Widget hinzufügen“ and its tool rows on the start screen
                        # 3975 -> 3973 (owner feedback 2026-11-28 (Kontakt austauschen rund machen)): the tile opens „Was teilen?“ at once, „Dieses Telefon“'s „Teilen“ row gone
-budget data      2979  # 2,780: Homes' calls (Napi), clients, models, the token store;
+budget data      2988  # 2,780: Homes' calls (Napi), clients, models, the token store;
                        # 2919 -> 2940 (owner-approved, homes ADR 0001 plan): /napi/kann and its client, homes-android#231;
                        # 2940 -> 2950 (owner, 2026-11-04: the Hochladen job): POST /napi/musik and the musik share key;
                        # 2950 -> 3007 (owner-approved 2026-11-05: writable Homes-Konto): the four write endpoints, If-Match,
@@ -110,6 +110,7 @@ budget data      2979  # 2,780: Homes' calls (Napi), clients, models, the token 
                        # 2948 -> 2966 (owner feedback 2026-11-28 (Kontakt austauschen rund machen), owner approved 2026-11-28 „1+2 ja“): POST /napi/teilen/{id}/uebernehmen, the stand's eingang keys and stand values;
                        #   POST /napi/kontakte/einladen no longer called (its link is on Homes' Kontakte page) (net)
                        # 2966 -> 2979 (owner 2026-11-28 (Formular-Link vom Telefon verschicken), owner approved 2026-11-28 „1 ja“): POST /napi/kontakte/einladen called again, its reply shape
+                       # 2979 -> 2988 (owner field test 2026-11-29 (Daten erfragen leicht und ins eigene Adressbuch), owner approved 2026-11-29 „Beides ja“): FragenJson's wo and mail, FragenWo's values; anlegen and neu gone
 budget konto     1726  # 1,242: das Homes-Konto, the sync adapters for contacts and calendars;
                        # 1304 -> 1632 (owner-approved 2026-11-05: writable Homes-Konto): the phone's changes sent before
                        #   each pull, the iCalendar writer, alarms, EXDATE, exceptions and versions in the reader
@@ -169,7 +170,7 @@ budget ausloeser  3323 #   new package 2026-11-26 (owner approved 2026-11-26, ho
                        # 3314 -> 3309 (owner 2026-11-28: „Alles alte kann weg. Keine Rückwärtskompatibilität notwendig.“): the app's own tag scheme cloud.dopp.homes://tag/<id> no tag any more
                        # 3309 -> 3323 (owner feedback 2026-11-28 (Kontakt austauschen rund machen), owner approved 2026-11-28 „1+2 ja“): „Weitergeben“, the kept cards on the Auslöser screen
                        #   (the list „Teilen“ gone), and „WLAN anbieten“'s screen naming a kept card, not a network
-budget teilen     2070  #   new package 2026-11-28 (owner approved 2026-11-28 („Ja, aber auch Karten die ich ausgelesen habe“)): Teilen per Berührung — the
+budget teilen     2098  #   new package 2026-11-28 (owner approved 2026-11-28 („Ja, aber auch Karten die ich ausgelesen habe“)): Teilen per Berührung — the
                        # question, „Was teilen?“, Meine Visitenkarte, Behaltene Tags, the Keystore Tresor, vCard and QR
                        # 530 -> 904 (owner's request 2026-11-28 (Teilen: WLAN und Einladen), owner approved 2026-11-28 „Passt“): „Teilen“ as one row per topic with NFC and QR in place (TeilenActivity),
                        #   the guest Wi-Fi's form (GastWlanActivity), the invitation link's client (EinladenClient), a kept tag's QR
@@ -191,9 +192,11 @@ budget teilen     2070  #   new package 2026-11-28 (owner approved 2026-11-28 (�
                        #   and the launcher's „Kontaktdaten erfragen“ — the slim EinladenClient, the share sheet and what came of it (LinkSchicken), the trampoline
                        # 2058 -> 2070 (owner 2026-11-28 (Kontaktdaten erfragen als letzte Verknüpfung, „Dokument scannen“ bleibt sichtbar) — the raise to be OK'd in the PR):
                        #   the shortcut built as a dynamic one, published last (LinkSchicken.verknuepfung), instead of a static one
-budget fragen     433  #   new package 2026-11-28 (owner's request 2026-11-28 (Kontakte fragen), owner approved 2026-11-28 „Ja zu allen“): Share →
+                       # 2070 -> 2098 (owner field test 2026-11-29 (Daten erfragen leicht und ins eigene Adressbuch), owner approved 2026-11-29 „Beides ja“): „Kontakt fragen“ beside „Link schicken“ on „Was teilen?“, the shortcut's question „Neue Person“ / „Bestehender Kontakt“ (LinkSchickenActivity)
+budget fragen     575  #   new package 2026-11-28 (owner's request 2026-11-28 (Kontakte fragen), owner approved 2026-11-28 „Ja zu allen“): Share →
                        # „Homes: Daten erfragen“ — a shared vCard read (2.1 quoted-printable, 3.0), the contact looked for on Homes,
                        # the link sent by WhatsApp, SMS or any app; 442 -> 433 (clean-up 2026-11-28, owner: „schau auch mal, ob wir nicht mal wieder Code aufräumen können“): HomesHttp.rufe in the client
+                       # 433 -> 575 (owner field test 2026-11-29 (Daten erfragen leicht und ins eigene Adressbuch), owner approved 2026-11-29 „Beides ja“): the contact picker (KontaktWahl: the vCard by its lookup key, READ_CONTACTS asked only when the provider refuses), where Homes found it in one line, „Per E-Mail“; „aufnehmen“ gone
 budget verbindung 236  #   235 on 2026-11-04: what the app says about its line to Homes, one answer for the
                        # notification, the start screen and the widgets (box not reachable, no network, paused)
 budget .           45  #    33: HomesConfig.kt

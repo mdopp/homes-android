@@ -205,20 +205,22 @@ class NapiContractTest {
                 "internal/napi/kontakte.go:49-122 (text/vcard :65-69), registered napi.go:242, the reply internal/caldav/spiegel.go:277-282",
                 sends = setOf("kontakte", "neu", "geaendert", "entfernt", "fehler"),
             ),
-            // Daten erfragen (owner 2026-11-28): mdopp/homes#396 at b2e0b70, not merged yet.
+            // Daten erfragen (owner 2026-11-28; owner field test 2026-11-29: one's own contacts first, a contact in no
+            // book asked at once, prefilled): mdopp/homes#405 at c219465, not merged yet.
             Route(
                 "POST", "/napi/kontakte/fragen",
-                "internal/napi/kontakte_fragen.go:54-79, the body :46-52, registered :38-43 (module kontakte); 409 kandidaten :101-106, " +
-                    "404 anlegen :108, the answer :121-135; refusals {ok:false,error} sagNein :63-71, :86, :100, :115, :125",
-                body = setOf("name", "telefon", "mail", "anlegen", "uid"),
-                sends = setOf("ok", "kontakt", "vorname", "link", "text", "fehlt", "telefon", "neu", "error", "anlegen", "kandidaten", "uid"),
+                "internal/napi/kontakte_fragen.go:107-125, the body :59-66, registered :51-57 (module kontakte); where :130-178 " +
+                    "(409 kandidaten :159, 404 a uid gone :164), the answer :210-212; refusals {ok:false,error} refuse: darf :76-88 " +
+                    "(403 :81, 503 :83), 400 :116, :118, 502 :140, 503 :196",
+                body = setOf("name", "telefon", "mail", "uid"),
+                sends = setOf("ok", "wo", "kontakt", "vorname", "link", "text", "fehlt", "telefon", "mail", "gueltig_bis", "error", "kandidaten", "uid"),
             ),
             // „Link schicken“ / „Kontaktdaten erfragen“ (owner 2026-11-28): mdopp/homes main at c37aa28, the merge of #402
             // (the answer into the sender's own contacts, any paired person); no body read.
             Route(
                 "POST", "/napi/kontakte/einladen",
-                "internal/napi/kontakte_fragen.go:81-96, the answer :95, registered :51 (module kontakte); refusals {ok:false,error} " +
-                    "refuse: darf :65-80 (403 :70; 503 :74), 503 :91",
+                "internal/napi/kontakte_fragen.go:91-105 (mdopp/homes#405 at c219465), the answer :104, registered :56 (module kontakte); " +
+                    "refusals {ok:false,error} refuse: darf :76-88 (403 :81; 503 :83), 503 :100",
                 sends = setOf("ok", "link", "text", "gueltig_bis", "error"),
             ),
             // Kontakt austauschen (owner 2026-11-28): mdopp/homes#398 at 1a55a21, not merged yet; registered teilen.go:45-48

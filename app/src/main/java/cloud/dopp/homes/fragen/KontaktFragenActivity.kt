@@ -1,16 +1,23 @@
 package cloud.dopp.homes.fragen
 
+import android.Manifest
 import android.content.ActivityNotFoundException
 import android.content.Intent
+import android.content.pm.PackageManager
+import android.net.Uri
 import android.os.Bundle
+import android.provider.ContactsContract
 import android.view.View
 import android.view.ViewGroup
 import android.widget.Button
 import android.widget.LinearLayout
 import android.widget.TextView
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
+import androidx.core.content.ContextCompat
 import androidx.core.view.isVisible
 import cloud.dopp.homes.R
+import cloud.dopp.homes.data.Napi
 import cloud.dopp.homes.data.ServerStore
 import cloud.dopp.homes.data.TokenStore
 import cloud.dopp.homes.einrichtung.EinrichtungLeser
@@ -23,15 +30,31 @@ import java.io.InputStream
 import kotlin.concurrent.thread
 
 /**
- * Share → „Homes: Daten erfragen“ (owner 2026-11-28): a contact shared as a vCard ([GeteilteKarte]) is looked
- * for in the household's address book (`POST /napi/kontakte/fragen`), and the link that asks its person for
- * what is missing goes out by WhatsApp, SMS or any app. One screen, opened directly (owner 2026-11-28: „direkt
- * als Screen … Ein Klick weniger“): initials and name, the state line, and every choice as a button on it —
- * one tap sends and ends the share. Nothing is stored on the phone. On while `kontakte` is (kann/Teilen.kt).
+ * Daten erfragen (owner 2026-11-28): a contact shared as a vCard ([GeteilteKarte]) — by Share → „Daten erfragen
+ * (Homes)“, or picked in Android's contact picker from „Kontakt fragen“ on „Kontakt austauschen“ and the launcher's
+ * „Kontaktdaten erfragen“ ([WAEHLEN], [KontaktWahl]; owner field test 2026-11-29: the share target is hard to find)
+ * — is looked for on Homes (`POST /napi/kontakte/fragen`: one's own contacts first, then the household's book, else
+ * asked all the same), and the link that asks its person to check and complete goes out by WhatsApp, SMS, e-mail or
+ * any app. One screen, opened directly (owner 2026-11-28: „direkt als Screen … Ein Klick weniger“): initials and
+ * name, the state line, where Homes found it in one line, and every choice as a button on it — one tap sends and
+ * ends it. Nothing is stored on the phone. On while `kontakte` is (kann/Teilen.kt).
  */
 class KontaktFragenActivity : AppCompatActivity() {
 
     private var client: FragenClient? = null
+
+    /** The contact picked, kept for a second read once the person allowed it. */
+    private var gewaehlt: Uri? = null
+
+    private val waehler = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { r ->
+        val uri = r.data?.data.takeIf { r.resultCode == RESULT_OK }
+        if (uri == null) finish() else gewaehltLesen(uri) // nothing picked: back where it was started
+    }
+
+    private val erlauben = registerForActivityResult(ActivityResultContracts.RequestPermission()) { ja ->
+        val uri = gewaehlt
+        if (ja && uri != null) gewaehltLesen(uri) else sagen(getString(R.string.fragen_ohne_zugriff))
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -46,18 +69,69 @@ class KontaktFragenActivity : AppCompatActivity() {
         }
         client = http?.let { FragenClient(base, token, it) } ?: FragenClient(base, token)
         val geteilt = intent ?: Intent()
+        if (geteilt.action == WAEHLEN) {
+            @Suppress("DEPRECATION") // getParcelable(key, Uri::class.java) is API 33
+            val schon = savedInstanceState?.getParcelable<Uri>(GEWAEHLT)
+            when {
+                schon != null -> gewaehltLesen(schon) // recreated after the pick: read and asked again
+                savedInstanceState == null -> waehlen()
+                else -> zeige(getString(R.string.fragen_waehlt), laeuft = true) // the picker is open: its result comes
+            }
+            return
+        }
         zeige(getString(R.string.fragen_liest), laeuft = true)
         thread {
             val karte = lesen(geteilt)?.let(GeteilteKarte::lies)
+            runOnUiThread { if (!isFinishing) weiter(karte, getString(R.string.fragen_keine_karte)) }
+        }
+    }
+
+    override fun onSaveInstanceState(outState: Bundle) {
+        super.onSaveInstanceState(outState)
+        gewaehlt?.let { outState.putParcelable(GEWAEHLT, it) }
+    }
+
+    /** Android's contact picker, „Wähle den Kontakt …“ meanwhile. */
+    private fun waehlen() {
+        zeige(getString(R.string.fragen_waehlt), laeuft = true)
+        try {
+            waehler.launch(Intent(Intent.ACTION_PICK, ContactsContract.Contacts.CONTENT_URI))
+        } catch (ignored: ActivityNotFoundException) {
+            sagen(getString(R.string.fragen_kein_waehler))
+        }
+    }
+
+    /** The picked contact's vCard, read off the main thread; a refusal of the provider asks for the contacts once. */
+    private fun gewaehltLesen(uri: Uri) {
+        gewaehlt = uri
+        zeige(getString(R.string.fragen_liest_kontakt), laeuft = true)
+        thread {
+            val r = runCatching { KontaktWahl.oeffnen(contentResolver, uri)?.use { text(it) } }
             runOnUiThread {
+                val fehler = r.exceptionOrNull()
                 when {
                     isFinishing -> Unit
-                    karte == null -> sagen(getString(R.string.fragen_keine_karte))
-                    karte.leer -> sagen(getString(R.string.fragen_leer))
-                    else -> fragen(karte)
+                    fehler is SecurityException && !darfLesen() -> zeige(
+                        getString(R.string.fragen_zugriff),
+                        listOf(
+                            getString(R.string.fragen_erlauben) to { erlauben.launch(Manifest.permission.READ_CONTACTS) },
+                            getString(R.string.fragen_schliessen) to { finish() },
+                        ),
+                    )
+                    fehler != null -> sagen(getString(R.string.fragen_kontakt_unlesbar), ::waehlen)
+                    else -> weiter(r.getOrNull()?.let(GeteilteKarte::lies), getString(R.string.fragen_kontakt_unlesbar))
                 }
             }
         }
+    }
+
+    private fun darfLesen() = ContextCompat.checkSelfPermission(this, Manifest.permission.READ_CONTACTS) == PackageManager.PERMISSION_GRANTED
+
+    /** The card read: asked for, or why not ([keine] when it was none). */
+    private fun weiter(karte: GeteilteKarte.Karte?, keine: String) = when {
+        karte == null -> sagen(keine)
+        karte.leer -> sagen(getString(R.string.fragen_leer))
+        else -> fragen(karte)
     }
 
     /** The shared text: the file (a VCF) when one came, else the text itself; at most [MAX_BYTES]. */
@@ -66,21 +140,20 @@ class KontaktFragenActivity : AppCompatActivity() {
         return runCatching { contentResolver.openInputStream(uri)?.use { text(it) } }.getOrNull()
     }
 
-    private fun fragen(karte: GeteilteKarte.Karte, anlegen: Boolean = false, uid: String? = null) {
+    private fun fragen(karte: GeteilteKarte.Karte, uid: String? = null) {
         val c = client ?: return
         val wer = karte.name.ifBlank { karte.telefon.firstOrNull() ?: karte.mail.first() }
         kopf(wer)
         zeige(getString(R.string.fragen_sucht, wer), laeuft = true)
         thread {
-            val a = c.fragen(karte, anlegen, uid)
-            runOnUiThread { if (!isFinishing) zeigen(karte, a) { fragen(karte, anlegen, uid) } }
+            val a = c.fragen(karte, uid)
+            runOnUiThread { if (!isFinishing) zeigen(karte, a) { fragen(karte, uid) } }
         }
     }
 
     private fun zeigen(karte: GeteilteKarte.Karte, a: Ausgang, nochmal: () -> Unit) {
         when (a) {
             is Ausgang.Gefunden -> gefunden(karte, a)
-            is Ausgang.NichtDa -> zeige(a.satz, listOf(getString(R.string.fragen_anlegen) to { fragen(karte, anlegen = true) }))
             is Ausgang.Mehrere -> zeige(a.satz ?: getString(R.string.fragen_welcher), a.kandidaten.map { k -> k.kontakt to { fragen(karte, uid = k.uid) } }, gefuellt = false)
             // a refusal stays one; a box that answered badly may answer next time
             is Ausgang.Abgelehnt -> sagen(a.satz ?: getString(R.string.fragen_unlesbar, a.code), nochmal.takeIf { a.code >= HTTP_500 })
@@ -90,19 +163,33 @@ class KontaktFragenActivity : AppCompatActivity() {
         }
     }
 
-    /** What is missing, and the ways to send the link: WhatsApp only with Homes' number and WhatsApp there. */
+    /**
+     * What is missing, where Homes found it, and the ways to send the link: WhatsApp only with Homes' mobile number
+     * and WhatsApp there, SMS with a number, e-mail with an address, any app always.
+     */
     private fun gefunden(karte: GeteilteKarte.Karte, g: Ausgang.Gefunden) {
         kopf(g.kontakt.ifBlank { g.vorname })
+        val nummer = g.telefon ?: karte.telefon.firstOrNull()
+        val mail = g.mail ?: karte.mail.firstOrNull()
         val wege = buildList {
             if (g.telefon != null && EinrichtungLeser.installiert(this@KontaktFragenActivity, Weitergeben.WHATSAPP)) {
                 add(getString(R.string.fragen_whatsapp, g.vorname) to Weitergeben.whatsapp(g.telefon, g.text))
             }
-            add(getString(R.string.fragen_sms) to Weitergeben.sms(g.telefon ?: karte.telefon.firstOrNull(), g.text))
+            if (nummer != null) add(getString(R.string.fragen_sms) to Weitergeben.sms(nummer, g.text))
+            if (mail != null) add(getString(R.string.fragen_mail) to Weitergeben.mail(mail, getString(R.string.fragen_betreff), g.text))
             add(getString(R.string.fragen_anders) to Weitergeben.anders(g.text, getString(R.string.fragen_titel)))
         }
         val fehlt = g.fehlt.joinToString(", ") { it.replaceFirstChar(Char::uppercaseChar) }
         val satz = if (g.fehlt.isEmpty()) getString(R.string.fragen_alles_da) else getString(R.string.fragen_fehlen, g.vorname, fehlt)
-        zeige(satz, wege.map { (wort, weg) -> wort to { senden(weg) } }, neu = g.neu)
+        zeige(satz, wege.map { (wort, weg) -> wort to { senden(weg) } }, wo = woZeile(g))
+    }
+
+    /** Where Homes found the contact, in one line; none from a Homes that does not say. */
+    private fun woZeile(g: Ausgang.Gefunden): String? = when (g.wo) {
+        Napi.FragenWo.EIGEN -> getString(R.string.fragen_wo_eigen)
+        Napi.FragenWo.HAUSHALT -> getString(R.string.fragen_wo_haushalt)
+        Napi.FragenWo.NEU -> getString(R.string.fragen_wo_neu, g.vorname.ifBlank { g.kontakt })
+        else -> null
     }
 
     private fun senden(weg: Intent) {
@@ -122,11 +209,14 @@ class KontaktFragenActivity : AppCompatActivity() {
         kreis.isVisible = kreis.text.isNotEmpty()
     }
 
-    /** The state line, its progress while [laeuft], „Neu … angelegt.“ when [neu], [knoepfe] full width: the first filled when [gefuellt]. */
-    private fun zeige(text: String, knoepfe: List<Pair<String, () -> Unit>> = emptyList(), laeuft: Boolean = false, neu: Boolean = false, gefuellt: Boolean = true) {
+    /** The state line, its progress while [laeuft], [wo] under it, [knoepfe] full width: the first filled when [gefuellt]. */
+    private fun zeige(text: String, knoepfe: List<Pair<String, () -> Unit>> = emptyList(), laeuft: Boolean = false, wo: String? = null, gefuellt: Boolean = true) {
         findViewById<TextView>(R.id.fragen_stand).text = text
         findViewById<View>(R.id.fragen_laeuft).isVisible = laeuft
-        findViewById<View>(R.id.fragen_neu).isVisible = neu
+        findViewById<TextView>(R.id.fragen_wo).apply {
+            this.text = wo.orEmpty()
+            isVisible = wo != null
+        }
         val reihe = findViewById<ViewGroup>(R.id.fragen_knoepfe)
         reihe.removeAllViews()
         knoepfe.forEachIndexed { i, (wort, tippen) ->
@@ -167,6 +257,10 @@ class KontaktFragenActivity : AppCompatActivity() {
             val worte = name.split(' ').filter { w -> w.firstOrNull()?.isLetter() == true && !w.endsWith(".") }
             return listOfNotNull(worte.firstOrNull(), worte.drop(1).lastOrNull()).joinToString("") { it.first().uppercase() }
         }
+
+        /** The intent's action that opens the contact picker first (Kontakt fragen; the launcher's chooser). */
+        const val WAEHLEN = "cloud.dopp.homes.fragen.WAEHLEN"
+        private const val GEWAEHLT = "gewaehlt"
 
         /** The tests' client with short timeouts; null: [FragenClient]'s own. */
         var http: OkHttpClient? = null

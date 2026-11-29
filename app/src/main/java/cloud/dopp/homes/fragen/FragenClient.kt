@@ -11,9 +11,11 @@ import org.json.JSONArray
 import org.json.JSONObject
 
 /**
- * Daten erfragen (owner 2026-11-28): `POST /napi/kontakte/fragen` with what a
- * shared card says; Homes looks for the contact in the household's address
- * book and answers the link its person fills in, with the words to send.
+ * Daten erfragen (owner 2026-11-28; owner field test 2026-11-29): `POST
+ * /napi/kontakte/fragen` with what a shared or picked card says; Homes looks
+ * for the contact in one's own contacts, then the household's address book,
+ * or asks it all the same, and answers the link its person checks and
+ * completes, with the words to send.
  * Homes decides what is missing and what the message says; the app only
  * hands it on. Blocking; call it off the main thread.
  */
@@ -29,7 +31,8 @@ class FragenClient(
     sealed class Ausgang {
         /**
          * The contact and the link: [vorname] whom to address, [text] the message with the link, [fehlt] what is
-         * missing in Homes' words, [telefon] the number to send to, [neu] made just now.
+         * missing in Homes' words, [telefon] the mobile number and [mail] the address to send to, [wo] where Homes
+         * found it ([Napi.FragenWo]; null from a Homes that does not say).
          */
         data class Gefunden(
             val kontakt: String,
@@ -37,11 +40,9 @@ class FragenClient(
             val text: String,
             val fehlt: List<String>,
             val telefon: String? = null,
-            val neu: Boolean = false,
+            val mail: String? = null,
+            val wo: String? = null,
         ) : Ausgang()
-
-        /** 404 with `anlegen`: not in the household's address book; [satz] Homes' sentence. */
-        data class NichtDa(val satz: String) : Ausgang()
 
         /** 409: more than one fits. */
         data class Mehrere(val kandidaten: List<Kandidat>, val satz: String?) : Ausgang()
@@ -54,20 +55,17 @@ class FragenClient(
         object Offline : Ausgang()
     }
 
-    /** Ask for [karte]'s contact; [anlegen] makes it first, [uid] names the one picked. */
-    fun fragen(karte: GeteilteKarte.Karte, anlegen: Boolean = false, uid: String? = null): Ausgang {
-        val body = Napi.KONTAKT_FRAGEN.json(
-            karte.name, JSONArray(karte.telefon), JSONArray(karte.mail), if (anlegen) true else null, uid,
-        )
+    /** Ask for [karte]'s contact; [uid] names the one picked. */
+    fun fragen(karte: GeteilteKarte.Karte, uid: String? = null): Ausgang {
+        val body = Napi.KONTAKT_FRAGEN.json(karte.name, JSONArray(karte.telefon), JSONArray(karte.mail), uid)
         return HomesHttp.rufe(http, Napi.KONTAKT_FRAGEN.request(base, token, body = body.asBody()), Ausgang.Zeit, Ausgang.Offline) { c, b -> ausgangAus(c, b) }
     }
 
     companion object {
-        /** Homes reads one address book; the answer comes in a moment. */
+        /** Homes reads two address books at most; the answer comes in a moment. */
         private val HTTP: OkHttpClient by lazy { HomesHttp.client(connect = 8, read = 20, write = 8) }
 
         private const val HTTP_401 = 401
-        private const val HTTP_404 = 404
         private const val HTTP_409 = 409
 
         /** A reply, by its status: what to show. */
@@ -76,14 +74,13 @@ class FragenClient(
             val satz = HomesHttp.text(o, FragenJson.ERROR)
             return when {
                 code == HTTP_401 -> Ausgang.NichtGekoppelt
-                code == HTTP_404 && o?.optBoolean(FragenJson.ANLEGEN, false) == true && satz != null -> Ausgang.NichtDa(satz)
                 code == HTTP_409 -> kandidaten(o)?.let { Ausgang.Mehrere(it, satz) } ?: Ausgang.Abgelehnt(code, satz)
                 code in 200..299 && o?.optBoolean(FragenJson.OK, false) == true -> gefunden(o) ?: Ausgang.Abgelehnt(code, null)
                 else -> Ausgang.Abgelehnt(code, satz)
             }
         }
 
-        /** `{kontakt, vorname, link, text, fehlt, telefon?, neu?}`; null without a text or link to send. */
+        /** `{wo, kontakt, vorname, link, text, fehlt, telefon, mail}`; null without a text or link to send. */
         private fun gefunden(o: JSONObject): Ausgang.Gefunden? {
             val text = HomesHttp.text(o, FragenJson.TEXT) ?: HomesHttp.text(o, FragenJson.LINK) ?: return null
             val kontakt = HomesHttp.text(o, FragenJson.KONTAKT).orEmpty()
@@ -94,7 +91,8 @@ class FragenClient(
                 text = text,
                 fehlt = (0 until (f?.length() ?: 0)).mapNotNull { f?.optString(it)?.trim()?.ifEmpty { null } },
                 telefon = HomesHttp.text(o, FragenJson.TELEFON),
-                neu = o.optBoolean(FragenJson.NEU, false),
+                mail = HomesHttp.text(o, FragenJson.MAIL),
+                wo = HomesHttp.text(o, FragenJson.WO),
             )
         }
 

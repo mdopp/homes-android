@@ -16,6 +16,7 @@ import androidx.core.view.isVisible
 import cloud.dopp.homes.R
 import cloud.dopp.homes.ausloeser.WlanAnbietenActivity
 import cloud.dopp.homes.ausloeser.WlanAngebot
+import cloud.dopp.homes.fragen.KontaktWahl
 import cloud.dopp.homes.teilen.AustauschClient.Antwort
 import cloud.dopp.homes.ui.padForSystemBars
 import java.text.SimpleDateFormat
@@ -92,6 +93,9 @@ class AustauschActivity : AppCompatActivity() {
         findViewById<Button>(R.id.austausch_karte_festlegen).setOnClickListener { startActivity(Intent(this, VisitenkarteActivity::class.java)) }
         freigeben.setOnClickListener { freigeben() }
         findViewById<Button>(R.id.austausch_link).setOnClickListener { link.los() }
+        findViewById<Button>(R.id.austausch_fragen).setOnClickListener { // „Kontakt fragen“ (owner field test 2026-11-29)
+            findViewById<View>(R.id.austausch_fragen_stand).isVisible = !KontaktWahl.starten(this)
+        }
         findViewById<Button>(R.id.austausch_beenden).setOnClickListener { beenden() }
         Austausch.aufraeumen()
         val s = Austausch.jetzt
