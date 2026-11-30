@@ -62,7 +62,9 @@ import kotlin.concurrent.thread
  * **Pairing.** The person enters Homes' address; the app opens
  * `<homes>/pair-device` in a Custom Tab, where their Authelia session is; they
  * confirm; Homes redirects to `cloud.dopp.homes://pair#token=homes_device_…`, which
- * lands back here. Homes' device page also shows a QR code
+ * lands back here. Homes' Willkommen page fills the address in with
+ * `cloud.dopp.homes://koppeln?server=…` and the app asks first (onboarding 2026-11-30).
+ * Homes' device page also shows a QR code, an admin's, behind a small link
  * (`cloud.dopp.homes://setup?server=…&token=…`), scanned in-app — it has no
  * intent filter, so no web page can point the app at a foreign server.
  *
@@ -131,7 +133,7 @@ class HomeActivity : AppCompatActivity() {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_home)
         findViewById<Button>(R.id.connect_btn).setOnClickListener { onConnect() }
-        findViewById<Button>(R.id.qr_scan_btn).setOnClickListener { startScan() }
+        findViewById<View>(R.id.qr_scan_btn).setOnClickListener { startScan() }
         findViewById<View>(R.id.telefon_zeile).setOnClickListener { startActivity(Intent(this, TelefonActivity::class.java)) }
         // The live row (owner 2026-11-03; no switch since 2026-11-08): there while the exemption is missing, a tap asks for it.
         val onLiveRow = View.OnClickListener { requestExemption() }
@@ -268,7 +270,7 @@ class HomeActivity : AppCompatActivity() {
         when {
             shown == null && devicesFailed -> group.addView(note(getString(R.string.home_devices_unreadable)))
             shown == null -> group.addView(note(getString(R.string.home_devices_loading)))
-            shown.isEmpty() -> group.addView(note(getString(R.string.home_devices_none)))
+            shown.isEmpty() -> group.addView(note(getString(R.string.home_devices_none)).apply { setOnClickListener { openHomes(HomesPages.RAEUME) } })
             else -> ansicht.kacheln(group, Jetzt.ordnen(shown)) // what wants attention first, then what is on (owner 2026-11-27)
         }
         renderJetzt()
@@ -500,6 +502,11 @@ class HomeActivity : AppCompatActivity() {
     private fun handleDeepLink(intent: Intent?) {
         if (intent == null) return
         val data = intent.data ?: return
+        if (PairLinks.isKoppelnLink(data)) {
+            intent.data = null
+            koppeln(PairLinks.koppelnServer(data))
+            return
+        }
         if (!PairLinks.isPairLink(data)) return
         intent.data = null // handled once, not again on a recreate
         val server = Pairing.pending(this)
@@ -516,6 +523,21 @@ class HomeActivity : AppCompatActivity() {
             getString(R.string.pairing_confirm_link, ServerStore.hostOf(server)),
             onNo = { Pairing.cancel(this) },
         ) { pair(server, token) }
+    }
+
+    /**
+     * Willkommen's `cloud.dopp.homes://koppeln?server=…` (onboarding 2026-11-30): the address
+     * filled in, then the one question naming the host; nothing is stored before „Koppeln“.
+     */
+    private fun koppeln(server: String?) {
+        when {
+            paired() -> toast(getString(R.string.koppeln_schon, ServerStore.host(this) ?: ""))
+            server == null -> toast(getString(R.string.koppeln_ohne_adresse))
+            else -> {
+                findViewById<EditText>(R.id.server_url).setText(server)
+                confirm(getString(R.string.pairing_confirm_server, ServerStore.hostOf(server))) { onConnect() }
+            }
+        }
     }
 
     /** Ask before pairing; [message] names the host. The app's one dialog ([ActionDialog]). */

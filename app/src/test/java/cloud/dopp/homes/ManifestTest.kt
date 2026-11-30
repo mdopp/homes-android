@@ -303,6 +303,22 @@ class ManifestTest {
     }
 
     /**
+     * The app's own scheme opens the start screen only, for two hosts: Homes' `pair` redirect and
+     * Willkommen's `koppeln` (onboarding 2026-11-30), which fills the address and asks, never with a
+     * token. The setup QR, which may carry one, is scanned in-app and has no filter.
+     */
+    @Test
+    fun theAppsSchemeIsPairAndKoppelnOnTheStartScreen() {
+        val home = manifest.substringAfter("""android:name=".ui.HomeActivity"""").substringBefore("</activity>")
+        listOf("pair", "koppeln").forEach { host ->
+            val filter = home.split("<intent-filter").firstOrNull { it.contains("""android:host="$host"""") }
+            assertTrue("$host: $home", filter != null && filter.contains("android.intent.category.BROWSABLE") && filter.contains("""android:scheme="cloud.dopp.homes""""))
+        }
+        assertEquals("the scheme nowhere else", 2, Regex("""android:scheme="cloud\.dopp\.homes"""").findAll(manifest).count())
+        assertFalse("the setup QR has no filter", manifest.contains("""android:host="setup""""))
+    }
+
+    /**
      * A touched tag (homes ADR 0004): NDEF_DISCOVERED for HA's app's `https://www.home-assistant.io/tag/…` and
      * the box's own address `https://<homes>/tag/homes-…` (the app's scheme went, owner 2026-11-28);
      * it leaves nothing behind. NFC is optional: a phone without it installs the app.

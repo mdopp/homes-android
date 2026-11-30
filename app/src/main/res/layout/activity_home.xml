@@ -92,12 +92,19 @@
                 android:layout_marginTop="@dimen/space_sm"
                 android:text="@string/home_connect" />
 
-            <Button
+            <!-- The QR code of Box → Geräte is an admin's (onboarding 2026-11-30): a small
+                 link apart, never the way for a family member, who types or taps the address. -->
+            <TextView
                 android:id="@+id/qr_scan_btn"
-                style="@style/Widget.Homes.Button.Ghost"
+                style="@style/Text.Homes.Label"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="@dimen/space_xs"
+                android:layout_marginTop="@dimen/space_md"
+                android:background="?attr/selectableItemBackground"
+                android:gravity="center"
+                android:minHeight="48dp"
+                android:paddingTop="@dimen/space_xs"
+                android:paddingBottom="@dimen/space_xs"
                 android:text="@string/qr_scan" />
         </LinearLayout>
 

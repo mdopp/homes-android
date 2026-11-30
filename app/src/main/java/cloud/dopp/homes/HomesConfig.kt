@@ -30,4 +30,11 @@ object HomesConfig {
      */
     const val SETUP_HOST = "setup"
     const val SETUP_SERVER_PARAM = "server"
+
+    /**
+     * Homes' Willkommen page hands the app its address (onboarding 2026-11-30):
+     * `cloud.dopp.homes://koppeln?server=<url>`. It fills the address only and
+     * asks, naming the host; it never carries a token.
+     */
+    const val KOPPELN_HOST = "koppeln"
 }

@@ -5,7 +5,7 @@ import cloud.dopp.homes.HomesConfig
 
 /**
  * Recognises what Homes hands the app to pair it: the device token, the `pair`
- * redirect deep link and the `setup` QR content — under the one scheme
+ * redirect deep link, the `setup` QR content and Willkommen's `koppeln` link — under the one scheme
  * [HomesConfig.SCHEME] and the one prefix [HomesConfig.TOKEN_PREFIX] (laib ADR
  * 0022). Nothing here throws.
  */
@@ -23,6 +23,19 @@ object PairLinks {
 
     private fun ours(uri: Uri, host: String): Boolean =
         HomesConfig.SCHEME.equals(uri.scheme, ignoreCase = true) && host.equals(uri.host, ignoreCase = true)
+
+    /** True iff [uri] is Willkommen's `koppeln` link — an address or not. */
+    fun isKoppelnLink(uri: Uri): Boolean = ours(uri, HomesConfig.KOPPELN_HOST)
+
+    /**
+     * The address of `cloud.dopp.homes://koppeln?server=<url>` as the app stores
+     * it ([ServerStore.normalize]: https only), or null.
+     */
+    fun koppelnServer(uri: Uri): String? {
+        if (!isKoppelnLink(uri)) return null
+        val raw = runCatching { uri.getQueryParameter(HomesConfig.SETUP_SERVER_PARAM) }.getOrNull() ?: return null
+        return ServerStore.normalize(raw)
+    }
 
     /** True iff [uri] is a `pair` deep link — valid token or not. */
     fun isPairLink(uri: Uri): Boolean = ours(uri, HomesConfig.PAIR_HOST)

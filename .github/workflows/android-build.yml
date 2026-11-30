@@ -189,6 +189,7 @@ jobs:
             app/build/outputs/apk/**/*.apk
             app/build/outputs/bundle/**/*.aab
             app/build/reports/lint-results-debug.html
+            app/build/widget-preview/
           if-no-files-found: ignore
   pins:
     # actions by commit, base images by digest; Dependabot moves them (laib ADR 0034, laib#1165)

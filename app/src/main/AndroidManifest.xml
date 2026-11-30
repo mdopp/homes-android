@@ -83,7 +83,9 @@
         <!-- The app's one screen: pairing, then the widgets. It also takes the
              redirect from Homes' /pair-device, cloud.dopp.homes://pair#token=….
              The setup QR is scanned in-app and has NO intent filter: a link
-             from any web page could otherwise point the app at a foreign server. -->
+             from any web page could otherwise point the app at a foreign server
+             with a token. Willkommen's cloud.dopp.homes://koppeln?server=… (onboarding
+             2026-11-30) carries no token: it fills the address and asks, naming the host. -->
         <activity
             android:name=".ui.HomeActivity"
             android:exported="true"
@@ -102,6 +104,12 @@
                 <category android:name="android.intent.category.DEFAULT" />
                 <category android:name="android.intent.category.BROWSABLE" />
                 <data android:scheme="cloud.dopp.homes" android:host="pair" />
+            </intent-filter>
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="cloud.dopp.homes" android:host="koppeln" />
             </intent-filter>
         </activity>
         <!-- One device per widget (restored by the owner, 2026-11-03). -->

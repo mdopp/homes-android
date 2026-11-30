@@ -12,6 +12,7 @@ to them. Any change here is a **cross-repo change** with `mdopp/homes`.
 | device-token prefix | `homes_device_` | `app.TokenPrefix` |
 | pair deep link | `cloud.dopp.homes://pair#token=…&id=…` | `app.Scheme`, `pages/pair.go` |
 | setup QR content | `cloud.dopp.homes://setup?server=…&token=…` | `pages/geraete.go` |
+| Willkommen's address link | `cloud.dopp.homes://koppeln?server=…` | `pages/willkommen.go` |
 
 The scheme is named after the domain on purpose: a bare `homes://` could be
 registered by any other app on the phone and catch the token in the redirect.
@@ -34,10 +35,20 @@ registered by any other app on the phone and catch the token in the redirect.
   then `GET /napi/whoami` against that server (200 with a `uid`). Then it is
   stored encrypted on the device; if that write fails, the app says so and
   stays unpaired.
-- The setup QR is QR content, not a link: the manifest has an intent filter for
-  `cloud.dopp.homes://pair` only, so no web page can point the app at a foreign
-  server. `server` is required; `token` is optional (present → paired once
-  confirmed and checked; absent → the app opens `/pair-device` there).
+- The setup QR is QR content, not a link: the manifest has no intent filter for
+  `setup`, so no web page can hand the app a foreign server with a token.
+  `server` is required; `token` is optional (present → paired once confirmed and
+  checked; absent → the app opens `/pair-device` there). It is an admin's (Box →
+  Geräte, the token is theirs): the first screen shows it as a small link „Für
+  Admins: Telefon für jemand anderen einrichten (QR-Code)“, never as the way.
+- Willkommen's address link (onboarding 2026-11-30): Homes' `/willkommen`
+  step „Handy koppeln“ opens `intent://koppeln?server=<Homes>#Intent;scheme=cloud.dopp.homes;package=cloud.dopp.homes;S.browser_fallback_url=…;end`,
+  which Chrome hands to the app as `cloud.dopp.homes://koppeln?server=<url>`
+  (the second intent filter beside `pair`). It never carries a token: the app
+  fills the address field (https only, else „Dieser Link nennt keine Adresse
+  von Homes.“) and asks „Mit <host> verbinden und dort koppeln?“; only
+  „Koppeln“ stores the address and opens `/pair-device`, as typing it would. A
+  paired phone keeps its pairing and says with whom.
 - The assistant's name comes from `GET /napi/assistent` → `{"name": "Homes"}`
   (the box's one setting, Laib's box.yml `assistant`; „Homes“ when unset). The
   app keeps the last name in plain prefs, forgets it on unpairing and shows
