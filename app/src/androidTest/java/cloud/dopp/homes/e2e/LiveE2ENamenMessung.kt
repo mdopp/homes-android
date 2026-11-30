@@ -87,7 +87,7 @@ class LiveE2ENamenMessung {
                 val st = stand(roh).put("nach", s.was).put("geschrieben", werteJson(s.werte)).put("zeilen_geaendert", n)
                 // the key from before: does Android still find the contact by it (the UID the mirror has)?
                 schluessel?.let { alt ->
-                    val gefunden = ContactsContract.Contacts.lookupContact(cr, ContactsContract.Contacts.getLookupUri(-1, alt))
+                    val gefunden = ContactsContract.Contacts.lookupContact(cr, Uri.withAppendedPath(ContactsContract.Contacts.CONTENT_LOOKUP_URI, alt))
                     st.put("alter_schluessel", alt).put("alter_schluessel_findet", gefunden?.let { ContentUris.parseId(it) } ?: JSONObject.NULL)
                 }
                 schluessel = st.optJSONObject("kontakt")?.optString("lookup")
