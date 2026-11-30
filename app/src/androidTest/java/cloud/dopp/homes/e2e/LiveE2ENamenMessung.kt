@@ -188,13 +188,21 @@ class LiveE2ENamenMessung {
             val o = JSONObject().put("index", i).put("raw_id", r)
             cr.query(
                 ContactsContract.RawContacts.CONTENT_URI,
-                arrayOf(ContactsContract.RawContacts.CONTACT_ID, ContactsContract.RawContacts.ACCOUNT_TYPE, ContactsContract.RawContacts.RAW_CONTACT_IS_READ_ONLY, ContactsContract.RawContacts.SOURCE_ID),
+                arrayOf(ContactsContract.RawContacts.CONTACT_ID, ContactsContract.RawContacts.ACCOUNT_TYPE, ContactsContract.RawContacts.SOURCE_ID),
                 "${ContactsContract.RawContacts._ID} = ?", arrayOf(r.toString()), null,
             )?.use { c ->
                 if (c.moveToFirst()) {
-                    o.put("contact_id", c.getLong(0)).put("konto_typ", c.getString(1) ?: JSONObject.NULL).put("nur_lesen", c.getInt(2) == 1).put("source_id", c.getString(3) ?: JSONObject.NULL)
+                    o.put("contact_id", c.getLong(0)).put("konto_typ", c.getString(1) ?: JSONObject.NULL).put("source_id", c.getString(2) ?: JSONObject.NULL)
                 }
             }
+            // read only as the app asks it (HandyKontakte.nurLesen): the column is a selection, not a projection
+            o.put(
+                "nur_lesen",
+                cr.query(
+                    ContactsContract.RawContacts.CONTENT_URI, arrayOf(ContactsContract.RawContacts._ID),
+                    "${ContactsContract.RawContacts._ID} = ? AND ${ContactsContract.RawContacts.RAW_CONTACT_IS_READ_ONLY} = 1", arrayOf(r.toString()), null,
+                )?.use { it.count > 0 } ?: JSONObject.NULL,
+            )
             cr.query(
                 ContactsContract.Data.CONTENT_URI, ZEILEN_SPALTEN,
                 "${ContactsContract.Data.RAW_CONTACT_ID} = ? AND ${ContactsContract.Data.MIMETYPE} = ?", arrayOf(r.toString(), StructuredName.CONTENT_ITEM_TYPE), null,
