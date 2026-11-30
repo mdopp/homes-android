@@ -81,7 +81,7 @@ budget ui        4001  # 3,026: the activities: start screen, pairing, settings 
                        # 4047 -> 3975 (owner 2026-11-28: „Ein leeres Widget kann weg.“): „Widget hinzufügen“ and its tool rows on the start screen
                        # 3975 -> 3973 (owner feedback 2026-11-28 (Kontakt austauschen rund machen)): the tile opens „Was teilen?“ at once, „Dieses Telefon“'s „Teilen“ row gone
                        # 3973 -> 4001 (field bug 2026-11-29 (übernommene Korrektur kam nicht aufs Telefon), owner approved 2026-11-29 „Mach das“): the start screen asks for the corrections on its front, „Jetzt“'s line „Homes darf deine Kontakte noch nicht ändern“ and its permission request
-                       # 4246 -> 4375 (field bug 2026-11-30 (Namen halb übernommen) — the raise to be OK'd in the PR): GanzerName, a whole name written into every name row in one batch or none, NFC-compared, what the phone has said back;
+                       # 4246 -> 4375 (field bug 2026-11-30 (Namen halb übernommen), owner approved 2026-11-30 „Ja“): GanzerName, a whole name written into every name row in one batch or none, NFC-compared, what the phone has said back;
                        #   the export's name from the first writable raw contact's row, the one the correction writes; a refused batch reported as nothing written
 budget data      3050  # 2,780: Homes' calls (Napi), clients, models, the token store;
                        # 2919 -> 2940 (owner-approved, homes ADR 0001 plan): /napi/kann and its client, homes-android#231;
@@ -121,7 +121,7 @@ budget data      3050  # 2,780: Homes' calls (Napi), clients, models, the token 
                        # 2988 -> 3000 (field bug 2026-11-29 (übernommene Korrektur kam nicht aufs Telefon), owner approved 2026-11-29 „Mach das“): the stream's korrektur frame (KORREKTUR_FRAME, KorrekturFrameJson)
                        # 3000 -> 3006 (owner 2026-11-29 (Spitznamen und Gamer-Tags), owner approved 2026-11-29 „Größe passt“): karte.spitznamen and karte.profile of PUT /napi/teilen/{id}
                        # 3006 -> 3011 (owner 2026-11-29 (Beziehungen v3), owner 2026-11-29 (ADR 0005: Archiv veröffentlicht, Homes übernimmt), approved): KorrekturenJson.NACHHER_LABEL, Aenderung.nachherLabel and its read
-                       # 3011 -> 3050 (field bug 2026-11-30 (Namen halb übernommen) — the raise to be OK'd in the PR): the whole name's vorher_name, nachher_name, erzwingen read; the report's abweichend sent
+                       # 3011 -> 3050 (field bug 2026-11-30 (Namen halb übernommen), owner approved 2026-11-30 „Ja“): the whole name's vorher_name, nachher_name, erzwingen read; the report's abweichend sent
 budget konto     1726  # 1,242: das Homes-Konto, the sync adapters for contacts and calendars;
                        # 1304 -> 1632 (owner-approved 2026-11-05: writable Homes-Konto): the phone's changes sent before
                        #   each pull, the iCalendar writer, alarms, EXDATE, exceptions and versions in the reader
