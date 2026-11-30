@@ -101,12 +101,13 @@ class HandyKorrektur(private val ctx: Context) : Kontaktbuch {
         }
         for (s in schritte) {
             ops += when (s) {
-                is Schritt.Aendern -> ContentProviderOperation.newUpdate(zeile(s.zeile)).also { b -> s.werte.forEach { (k, v) -> b.withValue(k, v) } }.build()
+                // a row that went meanwhile fails the whole batch: all or none (field bug 2026-11-30)
+                is Schritt.Aendern -> ContentProviderOperation.newUpdate(zeile(s.zeile)).withExpectedCount(1).also { b -> s.werte.forEach { (k, v) -> b.withValue(k, v) } }.build()
                 is Schritt.Neu -> ContentProviderOperation.newInsert(ContactsContract.Data.CONTENT_URI)
                     .also { b -> if (s.roh == Korrigieren.NEU) b.withValueBackReference(ContactsContract.Data.RAW_CONTACT_ID, 0) else b.withValue(ContactsContract.Data.RAW_CONTACT_ID, s.roh) }
                     .withValue(ContactsContract.Data.MIMETYPE, s.mime)
                     .also { b -> mitGruppe(s).forEach { (k, v) -> b.withValue(k, v) } }.build()
-                is Schritt.Weg -> ContentProviderOperation.newDelete(zeile(s.zeile)).build()
+                is Schritt.Weg -> ContentProviderOperation.newDelete(zeile(s.zeile)).withExpectedCount(1).build()
             }
         }
         if (ops.isNotEmpty()) ctx.contentResolver.applyBatch(ContactsContract.AUTHORITY, ops)

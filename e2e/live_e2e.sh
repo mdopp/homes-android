@@ -23,6 +23,9 @@
 #  10 the box gone (the owner, 2026-11-04: it read „Pausiert, Bildschirm aus“): the fake
 #     Homes stopped, the notification says „Box nicht erreichbar“ and not „Pausiert“;
 #     the screen off and Homes back: no request; the screen on: the stream opens, „Widgets live“
+#  11 a name is one unit (field bug 2026-11-30, „Björn Siebrands)“): a contact saved with only the display
+#     name „Björn Würfel (Siebrands)“, split by Android's own provider, is corrected as one whole name in its
+#     real row; against a name the phone no longer has nothing is written; a batch refused halfway leaves it
 set -uo pipefail
 LOG=${HOMES_LOG:-homes.log}
 OUT=${E2E_OUT:-e2e-out}
@@ -291,6 +294,13 @@ sleep 20
 wake
 wait_for "$m" OPEN 1 30 && pass "10 the screen on: the stream opens again" || fail "10 no OPEN after the box came back"
 says b "Widgets live" 20 && pass "10 the notification says „Widgets live“ again" || fail "10 not live again ($(grep -m1 -o 'android.text=[^)]*' "$OUT/notification-10b.txt"))"
+
+# 11 -------------------------------------------------------------------------
+on am instrument -w -r -e class cloud.dopp.homes.e2e.LiveE2EName $PKG.test/androidx.test.runner.AndroidJUnitRunner > "$OUT/name.txt"
+grep -q "OK (3 tests)" "$OUT/name.txt" \
+  && pass "11 a whole name: written into the real row as one, nothing on another name, nothing on a refused batch" \
+  || { grep -m3 -E 'AssertionError|Exception' "$OUT/name.txt"; fail "11 a whole name"; }
+say "11 Android's split: $(adb logcat -d -s LiveE2EName:I | grep -m1 -o 'Android split.*')"
 
 adb logcat -d > "$OUT/logcat.txt"
 cp "$LOG" "$OUT/" 2>/dev/null

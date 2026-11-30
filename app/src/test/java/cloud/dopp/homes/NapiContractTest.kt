@@ -251,15 +251,16 @@ class NapiContractTest {
             // Kontakt prüfen lassen (owner 2026-11-07 and 2026-11-08; mdopp/homes feat/kontakt-v2, homes#304; registered korrekturen.go:101-107, napi.go:329)
             Route(
                 "GET", "/napi/kontakte/korrekturen",
-                "internal/napi/korrekturen.go:51-73, a correction :33-38 and its change :28-31, the change internal/kontaktantwort/felder.go:243-257 (art spitzname, profil since mdopp/homes#410; ueber, gruppe, zusatz since mdopp/homes#411; nachher_label since mdopp/homes#416, main at 8df2018), an address felder.go:15-22 (strasse the one street line, Zeilenweise)",
+                "internal/napi/korrekturen.go:53-84, a correction :36-41 and its change :31-34, the change internal/kontaktantwort/felder.go:243-263 (art spitzname, profil since mdopp/homes#410; ueber, gruppe, zusatz since mdopp/homes#411; nachher_label since mdopp/homes#416, main at 8df2018; art name, vorher_name, nachher_name, erzwingen since mdopp/homes#429 at 2c956f8, a whole name internal/kontaktantwort/name.go:25-30), an address felder.go:15-22 (strasse the one street line, Zeilenweise)",
                 sends = setOf(
                     "korrekturen", "id", "uid", "name", "aenderungen", "nr", "art", "vorher", "nachher", "vorher_art", "nachher_art", "nachher_label",
                     "vorher_haupt", "nachher_haupt", "vorher_adresse", "nachher_adresse", "strasse", "plz", "ort", "land", "bild", "fehler",
+                    "vorher_name", "nachher_name", "erzwingen", "vorname", "nachname", "zusatz", "anzeige",
                 ),
             ),
             Route(
-                "POST", "/napi/kontakte/korrekturen/{id}", "internal/napi/korrekturen.go:75-99",
-                body = setOf("geschrieben"), sends = setOf("ok", "fehler"),
+                "POST", "/napi/kontakte/korrekturen/{id}", "internal/napi/korrekturen.go:86-124 (abweichend since mdopp/homes#429 at 2c956f8, :94-100)",
+                body = setOf("geschrieben", "abweichend"), sends = setOf("ok", "fehler"),
             ),
             // Sicherung zurückholen (mdopp/homes main at 433fb1a, the merge of homes#219 for homes#209; registered sicherung.go:131-132).
             Route(

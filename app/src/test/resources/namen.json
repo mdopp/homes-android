@@ -1,0 +1,293 @@
+{
+ "_": "A whole name's correction, before → after, as Homes builds it (internal/kontaktantwort/name.go, caldav korrigiertGanzerName) and the app writes it (homes-android sicherung/Korrektur.kt, Korrigieren.name). telefon is the phone's StructuredName row (given, middle, family, suffix; null: none), vorher and nachher the change's vorher_name and nachher_name (no zusatz: not part of it), danach the row after (middle empty, the display name anzeige), am_handy what the phone reports when it did not write. Field bug 2026-11-30. homes-android pins a copy: app/src/test/resources/namen.json.",
+ "faelle": [
+  {
+   "was": "nur ein Anzeigename „Björn Würfel (Siebrands)“, so geteilt wie im Spiegel",
+   "telefon": {
+    "vorname": "Björn Würfel",
+    "weitere": "",
+    "nachname": "Siebrands)",
+    "zusatz": ""
+   },
+   "vorher": {
+    "vorname": "Björn Würfel",
+    "nachname": "Siebrands)"
+   },
+   "nachher": {
+    "vorname": "Björn",
+    "nachname": "Würfel geb. Siebrands"
+   },
+   "geschrieben": true,
+   "danach": {
+    "vorname": "Björn",
+    "nachname": "Würfel geb. Siebrands",
+    "zusatz": "",
+    "anzeige": "Björn Würfel geb. Siebrands"
+   }
+  },
+  {
+   "was": "Feldfehler 2026-11-30: das Telefon hat einen anderen Namen als der Spiegel – nichts, auch nicht der Vorname",
+   "telefon": {
+    "vorname": "Björn",
+    "weitere": "Würfel",
+    "nachname": "(Siebrands)",
+    "zusatz": ""
+   },
+   "vorher": {
+    "vorname": "Björn Würfel",
+    "nachname": "Siebrands)"
+   },
+   "nachher": {
+    "vorname": "Björn",
+    "nachname": "Würfel geb. Siebrands"
+   },
+   "geschrieben": false,
+   "am_handy": {
+    "vorname": "Björn Würfel",
+    "nachname": "(Siebrands)",
+    "zusatz": "",
+    "anzeige": "Björn Würfel (Siebrands)"
+   }
+  },
+  {
+   "was": "„Trotzdem so eintragen“: dasselbe, erzwungen",
+   "telefon": {
+    "vorname": "Björn",
+    "weitere": "Würfel",
+    "nachname": "(Siebrands)",
+    "zusatz": ""
+   },
+   "vorher": {
+    "vorname": "Björn Würfel",
+    "nachname": "Siebrands)"
+   },
+   "nachher": {
+    "vorname": "Björn",
+    "nachname": "Würfel geb. Siebrands"
+   },
+   "erzwingen": true,
+   "geschrieben": true,
+   "danach": {
+    "vorname": "Björn",
+    "nachname": "Würfel geb. Siebrands",
+    "zusatz": "",
+    "anzeige": "Björn Würfel geb. Siebrands"
+   }
+  },
+  {
+   "was": "Umlaute zerlegt (NFD) auf dem Telefon, zusammengesetzt (NFC) in Homes",
+   "telefon": {
+    "vorname": "Björn",
+    "weitere": "",
+    "nachname": "Müller",
+    "zusatz": ""
+   },
+   "vorher": {
+    "vorname": "Björn",
+    "nachname": "Müller"
+   },
+   "nachher": {
+    "vorname": "Björn",
+    "nachname": "Müller-Lüdenscheidt"
+   },
+   "geschrieben": true,
+   "danach": {
+    "vorname": "Björn",
+    "nachname": "Müller-Lüdenscheidt",
+    "zusatz": "",
+    "anzeige": "Björn Müller-Lüdenscheidt"
+   }
+  },
+  {
+   "was": "Leerzeichen am Rand und doppelt",
+   "telefon": {
+    "vorname": " Anna  Lena ",
+    "weitere": "",
+    "nachname": "Berg ",
+    "zusatz": ""
+   },
+   "vorher": {
+    "vorname": "Anna Lena",
+    "nachname": "Berg"
+   },
+   "nachher": {
+    "vorname": "Anna-Lena",
+    "nachname": "Berg"
+   },
+   "geschrieben": true,
+   "danach": {
+    "vorname": "Anna-Lena",
+    "nachname": "Berg",
+    "zusatz": "",
+    "anzeige": "Anna-Lena Berg"
+   }
+  },
+  {
+   "was": "zweiter Vorname im eigenen Feld des Telefons",
+   "telefon": {
+    "vorname": "Hans",
+    "weitere": "Peter",
+    "nachname": "Meier",
+    "zusatz": ""
+   },
+   "vorher": {
+    "vorname": "Hans Peter",
+    "nachname": "Meier"
+   },
+   "nachher": {
+    "vorname": "Hans-Peter",
+    "nachname": "Meier"
+   },
+   "geschrieben": true,
+   "danach": {
+    "vorname": "Hans-Peter",
+    "nachname": "Meier",
+    "zusatz": "",
+    "anzeige": "Hans-Peter Meier"
+   }
+  },
+  {
+   "was": "Doppelname mit „geb.“",
+   "telefon": {
+    "vorname": "Maria",
+    "weitere": "",
+    "nachname": "Schmidt geb. Weber",
+    "zusatz": ""
+   },
+   "vorher": {
+    "vorname": "Maria",
+    "nachname": "Schmidt geb. Weber"
+   },
+   "nachher": {
+    "vorname": "Maria",
+    "nachname": "Weber"
+   },
+   "geschrieben": true,
+   "danach": {
+    "vorname": "Maria",
+    "nachname": "Weber",
+    "zusatz": "",
+    "anzeige": "Maria Weber"
+   }
+  },
+  {
+   "was": "ohne Zusatz in der Korrektur bleibt der des Telefons",
+   "telefon": {
+    "vorname": "Thomas",
+    "weitere": "",
+    "nachname": "Müller",
+    "zusatz": "Kita"
+   },
+   "vorher": {
+    "vorname": "Thomas",
+    "nachname": "Müller"
+   },
+   "nachher": {
+    "vorname": "Tom",
+    "nachname": "Müller"
+   },
+   "geschrieben": true,
+   "danach": {
+    "vorname": "Tom",
+    "nachname": "Müller",
+    "zusatz": "Kita",
+    "anzeige": "Tom Müller (Kita)"
+   }
+  },
+  {
+   "was": "der Zusatz mit dem Namen geändert",
+   "telefon": {
+    "vorname": "Thomas",
+    "weitere": "",
+    "nachname": "Müller",
+    "zusatz": "Kita"
+   },
+   "vorher": {
+    "vorname": "Thomas",
+    "nachname": "Müller",
+    "zusatz": "Kita"
+   },
+   "nachher": {
+    "vorname": "Thomas",
+    "nachname": "Müller",
+    "zusatz": "Schule"
+   },
+   "geschrieben": true,
+   "danach": {
+    "vorname": "Thomas",
+    "nachname": "Müller",
+    "zusatz": "Schule",
+    "anzeige": "Thomas Müller (Schule)"
+   }
+  },
+  {
+   "was": "ein anderer Zusatz auf dem Telefon",
+   "telefon": {
+    "vorname": "Thomas",
+    "weitere": "",
+    "nachname": "Müller",
+    "zusatz": "Kita"
+   },
+   "vorher": {
+    "vorname": "Thomas",
+    "nachname": "Müller",
+    "zusatz": ""
+   },
+   "nachher": {
+    "vorname": "Thomas",
+    "nachname": "Müller",
+    "zusatz": "Schule"
+   },
+   "geschrieben": false,
+   "am_handy": {
+    "vorname": "Thomas",
+    "nachname": "Müller",
+    "zusatz": "Kita",
+    "anzeige": "Thomas Müller (Kita)"
+   }
+  },
+  {
+   "was": "schon so (eine Meldung, die Homes nicht erreichte)",
+   "telefon": {
+    "vorname": "Björn",
+    "weitere": "",
+    "nachname": "Würfel geb. Siebrands",
+    "zusatz": ""
+   },
+   "vorher": {
+    "vorname": "Björn Würfel",
+    "nachname": "Siebrands)"
+   },
+   "nachher": {
+    "vorname": "Björn",
+    "nachname": "Würfel geb. Siebrands"
+   },
+   "geschrieben": true,
+   "danach": {
+    "vorname": "Björn",
+    "nachname": "Würfel geb. Siebrands",
+    "zusatz": "",
+    "anzeige": "Björn Würfel geb. Siebrands"
+   }
+  },
+  {
+   "was": "ein neuer Kontakt ohne Namenszeile",
+   "telefon": null,
+   "vorher": {
+    "vorname": "",
+    "nachname": ""
+   },
+   "nachher": {
+    "vorname": "Yvonne",
+    "nachname": "Huber"
+   },
+   "geschrieben": true,
+   "danach": {
+    "vorname": "Yvonne",
+    "nachname": "Huber",
+    "zusatz": "",
+    "anzeige": "Yvonne Huber"
+   }
+  }
+ ]
+}

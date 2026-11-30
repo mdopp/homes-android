@@ -69,15 +69,17 @@ class HandyKontakte(private val ctx: Context) : Adressbuch {
         if (!Erlaubnis.hat(ctx, Erlaubnis.KONTAKTE)) throw SecurityException("READ_CONTACTS")
         val geteilt = homesQuellen()
         val gruppen = eigeneGruppen()
+        val nurLesen = nurLesen()
         var n = 0
         OutputStreamWriter(FileOutputStream(datei), Charsets.UTF_8).buffered().use { w ->
             ctx.contentResolver.query(
-                ContactsContract.Data.CONTENT_URI, SPALTEN, null, null, "${ContactsContract.Data.CONTACT_ID} ASC",
+                ContactsContract.Data.CONTENT_URI, SPALTEN, null, null, "${ContactsContract.Data.CONTACT_ID} ASC, ${ContactsContract.Data.RAW_CONTACT_ID} ASC",
             )?.use { c ->
                 var id = -1L
                 var k: Kontakt? = null
                 var mitHomes = false
                 var eigen = false
+                var nameRang = 0
                 fun fertig() {
                     val karte = k ?: return
                     if (!mitHomes || eigen) {
@@ -93,6 +95,7 @@ class HandyKontakte(private val ctx: Context) : Adressbuch {
                         val quellen = geteilt[kid].orEmpty()
                         mitHomes = quellen.isNotEmpty()
                         eigen = false
+                        nameRang = 0
                         val schluessel = text(c, ContactsContract.Data.LOOKUP_KEY)?.let { HomesKonto.ohneHomes(it, quellen) }
                         val uid = schluessel?.ifEmpty { null } ?: kid.toString()
                         // a joined contact's display name may be the shared card's: the person's own name row says it
@@ -102,6 +105,11 @@ class HandyKontakte(private val ctx: Context) : Adressbuch {
                     if (text(c, ContactsContract.Data.MIMETYPE) == Photo.CONTENT_ITEM_TYPE) {
                         k = k!!.copy(foto = k!!.foto ?: bild(c))
                         continue
+                    }
+                    if (text(c, ContactsContract.Data.MIMETYPE) == Name.CONTENT_ITEM_TYPE) { // the name: the row the correction writes (GanzerName)
+                        val rang = nameRang(c, nurLesen)
+                        if (rang <= nameRang) continue
+                        nameRang = rang
                     }
                     val vorher = k!!
                     k = mitGruppe(dazu(vorher, c), c, gruppen)
@@ -124,6 +132,24 @@ class HandyKontakte(private val ctx: Context) : Adressbuch {
         val jpeg = (gross ?: c.getBlob(c.getColumnIndexOrThrow(Photo.PHOTO)))?.let { KontakteAbgleich.verkleinert(it) } ?: return null
         return Base64.encodeToString(jpeg, Base64.NO_WRAP)
     }
+
+    /**
+     * The raw contacts the app may not write (a messenger's, read only): their ids. A contact's name is taken from
+     * the first name row of a writable one, as the correction writes it (field bug 2026-11-30: the name sent to Homes
+     * was the last row's, a messenger's, and the phone then checked the correction against another).
+     */
+    private fun nurLesen(): Set<Long> {
+        val out = HashSet<Long>()
+        ctx.contentResolver.query(
+            ContactsContract.RawContacts.CONTENT_URI, arrayOf(ContactsContract.RawContacts._ID),
+            "${ContactsContract.RawContacts.RAW_CONTACT_IS_READ_ONLY} = 1", null, null,
+        )?.use { c -> while (c.moveToNext()) out += c.getLong(0) }
+        return out
+    }
+
+    /** How good a name row [c] is: 2 one of a writable raw contact, 1 one of a read-only one; the first of the best counts. */
+    private fun nameRang(c: Cursor, nurLesen: Set<Long>): Int =
+        if (c.getLong(c.getColumnIndexOrThrow(ContactsContract.Data.RAW_CONTACT_ID)) in nurLesen) 1 else 2
 
     /** The phone's own groups (not a system group like „My Contacts“, not deleted): id → title (owner 2026-11-29). */
     private fun eigeneGruppen(): Map<Long, String> {
