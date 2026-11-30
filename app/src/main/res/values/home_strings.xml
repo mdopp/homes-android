@@ -13,7 +13,7 @@
     <string name="home_connect">Koppeln</string>
     <string name="home_enter_url">Bitte die Adresse eingeben.</string>
     <string name="home_reconnect">Bei %1$s anmelden, um die Kopplung abzuschließen.</string>
-    <string name="qr_scan">QR-Code scannen</string>
+    <string name="qr_scan">Für Admins: Telefon für jemand anderen einrichten (QR-Code)</string>
     <string name="qr_prompt">QR-Code von Box → Geräte scannen</string>
     <string name="qr_invalid">Kein gültiger Kopplungs-Code.</string>
     <string name="pairing_success">Gekoppelt ✓</string>
@@ -24,6 +24,9 @@
     <string name="pairing_confirm_link">Mit %1$s koppeln? Die App speichert dann deinen Zugang zu Homes.</string>
     <string name="pairing_confirm_setup">Mit %1$s koppeln? Die App wechselt dann zu Homes unter dieser Adresse und speichert den Zugang.</string>
     <string name="pairing_confirm_server">Mit %1$s verbinden und dort koppeln?</string>
+    <!-- Willkommen's koppeln link (onboarding 2026-11-30) -->
+    <string name="koppeln_schon">Dieses Telefon ist schon mit %1$s gekoppelt.</string>
+    <string name="koppeln_ohne_adresse">Dieser Link nennt keine Adresse von Homes. Trag sie hier ein.</string>
     <string name="pairing_confirm_yes">Koppeln</string>
     <string name="pairing_confirm_no">Abbrechen</string>
     <string name="pairing_refused">Homes kennt diesen Zugang nicht. Bitte neu koppeln.</string>
@@ -45,7 +48,7 @@
     <!-- The start screen's devices (owner, 2026-11-02). -->
     <string name="home_devices_title">Deine Geräte</string>
     <string name="home_devices_hint">Tippen schaltet, lange drücken öffnet das Gerät in Homes.</string>
-    <string name="home_devices_none">Noch keine Favoriten. Markiere in Homes ein Gerät mit ☆, dann steht es hier.</string>
+    <string name="home_devices_none">Noch keine Favoriten. Tippe in Homes bei einem Licht auf ☆, dann steht es hier.\nZu den Räumen →</string>
     <string name="home_devices_unreadable">Deine Favoriten lassen sich gerade nicht laden.</string>
     <string name="home_devices_loading">Lädt …</string>
     <string name="home_devices_all">Alle Geräte</string>

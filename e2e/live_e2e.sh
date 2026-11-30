@@ -3,6 +3,9 @@
 # Needs: adb with one device, the fake Homes (e2e/fake_homes.py) on the host's 8443
 # logging to $HOMES_LOG, the debug and androidTest APKs built against e2e/make_ca.sh.
 #
+#   0 the first screen, unpaired (onboarding 2026-11-30): the address and „Koppeln“, the QR code an
+#     admin's small link; Homes' Willkommen link cloud.dopp.homes://koppeln?server=… fills the address
+#     and asks, naming the host; back, the address stays in the field (pictures in $OUT/erster-bildschirm*.png)
 #   1 the app starts the service: foreground (specialUse on 34+), OPEN and WATCH
 #   2 screen off: CLOSE within 5 s; forced idle for 90 s: no OPEN, no WATCH
 #   3 screen on: exactly one OPEN, a WATCH that names the device widget's device
@@ -72,6 +75,28 @@ on settings put system screen_off_timeout 1800000
 on locksettings set-disabled true >/dev/null 2>&1 || true
 adb install -r -g "$APK" >/dev/null || { fail "install"; exit 1; }
 adb install -r "$TEST_APK" >/dev/null || { fail "install tests"; exit 1; }
+# 0 --------------------------------------------------------------------------
+wake
+shot() { on screencap -p /sdcard/s.png && adb pull /sdcard/s.png "$OUT/$1.png" >/dev/null 2>&1
+  on uiautomator dump /sdcard/ui.xml >/dev/null 2>&1; adb pull /sdcard/ui.xml "$OUT/$1.xml" >/dev/null 2>&1; }
+on am start -W -n $PKG/.ui.HomeActivity >/dev/null
+sleep 3
+shot erster-bildschirm
+grep -q 'resource-id="cloud.dopp.homes:id/connect_btn"' "$OUT/erster-bildschirm.xml" \
+  && grep -q 'Für Admins: Telefon für jemand anderen einrichten' "$OUT/erster-bildschirm.xml" \
+  && pass "0 unpaired: the address and Koppeln, the QR code an admin's link" || fail "0 the first screen is not the pairing"
+on am start -W -a android.intent.action.VIEW -d "'cloud.dopp.homes://koppeln?server=https%3A%2F%2Fwww.example.org'" >/dev/null
+sleep 3
+shot erster-bildschirm-link
+grep -q 'Mit www.example.org verbinden und dort koppeln?' "$OUT/erster-bildschirm-link.xml" \
+  && pass "0 Willkommen's link asks, naming the host" || fail "0 no question for Willkommen's link"
+on input keyevent KEYCODE_BACK
+sleep 2
+shot erster-bildschirm-link-abgebrochen
+grep -q 'text="https://www.example.org"' "$OUT/erster-bildschirm-link-abgebrochen.xml" \
+  && pass "0 the address stays in the field" || fail "0 the address is not filled in"
+on am force-stop $PKG
+
 # right after an install the widget service may not take the grant yet: up to three tries
 for try in 1 2 3; do
   on appwidget grantbind --package $PKG --user 0
