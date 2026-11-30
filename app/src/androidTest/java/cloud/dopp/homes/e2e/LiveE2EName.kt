@@ -108,11 +108,15 @@ class LiveE2EName {
         buch.schreiben(schritte)
         val z = zeile()
         assertEquals(listOf("Björn", null, "Würfel geb. Siebrands", null, "Björn Würfel geb. Siebrands"), z)
+        // the contact's own display name, as the dialer shows it (its lookup key changes with the name: by its raw contact)
         val anzeige = ctx.contentResolver.query(
-            ContactsContract.Contacts.CONTENT_URI, arrayOf(ContactsContract.Contacts.DISPLAY_NAME), "${ContactsContract.Contacts.LOOKUP_KEY} = ?", arrayOf(uid), null,
-        )?.use { c -> if (c.moveToFirst()) c.getString(0) else null }
+            ContactsContract.RawContacts.CONTENT_URI, arrayOf(ContactsContract.RawContacts.CONTACT_ID), "${ContactsContract.RawContacts._ID} = ?", arrayOf(roh.toString()), null,
+        )?.use { c -> if (c.moveToFirst()) c.getLong(0) else null }?.let { id ->
+            ctx.contentResolver.query(ContentUris.withAppendedId(ContactsContract.Contacts.CONTENT_URI, id), arrayOf(ContactsContract.Contacts.DISPLAY_NAME), null, null, null)
+                ?.use { c -> if (c.moveToFirst()) c.getString(0) else null }
+        }
         assertEquals("Björn Würfel geb. Siebrands", anzeige)
-        // a second run finds it written: nothing to write, said written
+        // a second run, by the key Homes has (Android follows it to the renamed contact), finds it written: nothing to write, said written
         assertEquals(Pair(emptyList<Schritt>(), listOf(0)), Korrigieren.plan(k, buch.zeilen(uid, ANZEIGE)!!))
     }
 
