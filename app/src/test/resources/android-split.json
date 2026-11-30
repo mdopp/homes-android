@@ -1,0 +1,3799 @@
+{
+ "_": "What Android's contacts provider stores for a name, measured (homes-android LiveE2ENamenMessung, live-e2e job namen-messung; homes Namen-Entwurf PR 0, owner 2026-11-30). Not edited by hand: e2e/namen_messung_zusammen.py from the job's artifacts. Per shape: what was put in (eingabe), the states after it and after each write (staende: each raw contact's StructuredName row, the contact's display names, whose name row it shows (name_roh: a raw contact's index), its lookup key with the run's ids as {rohN}, whether the key from before still finds it, the card „Kontakte übertragen“ exports), and zeile, the name row as made, which the name vectors (namen.json) read. ueberall_gleich: every API level and locale stored the same; else je_messung has each. The copy: mdopp/homes internal/kontaktantwort/testdata/android-split.json and homes-android app/src/test/resources/android-split.json.",
+ "gemessen": [
+  {
+   "api": 31,
+   "release": "12",
+   "locale": "de-DE",
+   "fingerprint": "google/sdk_gphone64_x86_64/emulator64_x86_64_arm64:12/SE1A.220826.008/10564458:userdebug/dev-keys"
+  },
+  {
+   "api": 31,
+   "release": "12",
+   "locale": "en-US",
+   "fingerprint": "google/sdk_gphone64_x86_64/emulator64_x86_64_arm64:12/SE1A.220826.008/10564458:userdebug/dev-keys"
+  },
+  {
+   "api": 34,
+   "release": "14",
+   "locale": "de-DE",
+   "fingerprint": "google/sdk_gphone64_x86_64/emu64xa:14/UE1A.230829.050/12077443:userdebug/dev-keys"
+  },
+  {
+   "api": 34,
+   "release": "14",
+   "locale": "en-US",
+   "fingerprint": "google/sdk_gphone64_x86_64/emu64xa:14/UE1A.230829.050/12077443:userdebug/dev-keys"
+  },
+  {
+   "api": 35,
+   "release": "15",
+   "locale": "de-DE",
+   "fingerprint": "google/sdk_gphone64_x86_64/emu64xa:15/AE3A.240806.043/12960925:userdebug/dev-keys"
+  },
+  {
+   "api": 35,
+   "release": "15",
+   "locale": "en-US",
+   "fingerprint": "google/sdk_gphone64_x86_64/emu64xa:15/AE3A.240806.043/12960925:userdebug/dev-keys"
+  }
+ ],
+ "formen": {
+  "anzeige-geb-klammer": {
+   "was": "nur Anzeigename, Feldfall Björn",
+   "eingabe": [
+    {
+     "name": {
+      "anzeige": "Björn Würfel (Geb. Siebrands)"
+     },
+     "konto": null,
+     "nur_lesen": false,
+     "source_id": null,
+     "firma": null
+    }
+   ],
+   "ueberall_gleich": true,
+   "staende": [
+    {
+     "nach": "angelegt",
+     "roh": [
+      {
+       "konto_typ": null,
+       "nur_lesen": false,
+       "source_id": null,
+       "name": {
+        "anzeige": "Björn Würfel (Geb. Siebrands)",
+        "praefix": null,
+        "vorname": "Björn Würfel",
+        "weitere": "(Geb.",
+        "nachname": "Siebrands)",
+        "suffix": null,
+        "phon_vorname": null,
+        "phon_weitere": null,
+        "phon_nachname": null,
+        "full_name_style": "1",
+        "phonetic_name_style": "0",
+        "data_version": "0"
+       },
+       "name_nfd": []
+      }
+     ],
+     "kontakt": {
+      "anzeige": "Björn Würfel (Geb. Siebrands)",
+      "anzeige_alternativ": "Siebrands), Björn Würfel (Geb.",
+      "anzeige_quelle": "40",
+      "name_roh": 0,
+      "lautschrift": null,
+      "lookup": "0r{roh0}-2C3C464C4456524C34324036322C4E3A322C4C2A44304E"
+     },
+     "karte": {
+      "N": "Siebrands);Björn Würfel;(Geb.;;",
+      "FN": "Björn Würfel (Geb. Siebrands)",
+      "uid_ist_lookup": true
+     }
+    }
+   ],
+   "zeile": {
+    "vorname": "Björn Würfel",
+    "weitere": "(Geb.",
+    "nachname": "Siebrands)",
+    "zusatz": ""
+   },
+   "zeile_ueberall_gleich": true
+  },
+  "anzeige-klammer": {
+   "was": "nur Anzeigename mit Klammer",
+   "eingabe": [
+    {
+     "name": {
+      "anzeige": "Björn Würfel (Siebrands)"
+     },
+     "konto": null,
+     "nur_lesen": false,
+     "source_id": null,
+     "firma": null
+    }
+   ],
+   "ueberall_gleich": true,
+   "staende": [
+    {
+     "nach": "angelegt",
+     "roh": [
+      {
+       "konto_typ": null,
+       "nur_lesen": false,
+       "source_id": null,
+       "name": {
+        "anzeige": "Björn Würfel (Siebrands)",
+        "praefix": null,
+        "vorname": "Björn",
+        "weitere": "Würfel",
+        "nachname": "(Siebrands)",
+        "suffix": null,
+        "phon_vorname": null,
+        "phon_weitere": null,
+        "phon_nachname": null,
+        "full_name_style": "1",
+        "phonetic_name_style": "0",
+        "data_version": "0"
+       },
+       "name_nfd": []
+      }
+     ],
+     "kontakt": {
+      "anzeige": "Björn Würfel (Siebrands)",
+      "anzeige_alternativ": "(Siebrands), Björn Würfel",
+      "anzeige_quelle": "40",
+      "name_roh": 0,
+      "lautschrift": null,
+      "lookup": "0r{roh0}-2C3C464C4456524C3432404E3A322C4C2A44304E"
+     },
+     "karte": {
+      "N": "(Siebrands);Björn;Würfel;;",
+      "FN": "Björn Würfel (Siebrands)",
+      "uid_ist_lookup": true
+     }
+    }
+   ],
+   "zeile": {
+    "vorname": "Björn",
+    "weitere": "Würfel",
+    "nachname": "(Siebrands)",
+    "zusatz": ""
+   },
+   "zeile_ueberall_gleich": true
+  },
+  "anzeige-geb-klammer-2": {
+   "was": "nur Anzeigename, Klammer mit Geb.",
+   "eingabe": [
+    {
+     "name": {
+      "anzeige": "Jörg Kübel (Geb. Sander)"
+     },
+     "konto": null,
+     "nur_lesen": false,
+     "source_id": null,
+     "firma": null
+    }
+   ],
+   "ueberall_gleich": true,
+   "staende": [
+    {
+     "nach": "angelegt",
+     "roh": [
+      {
+       "konto_typ": null,
+       "nur_lesen": false,
+       "source_id": null,
+       "name": {
+        "anzeige": "Jörg Kübel (Geb. Sander)",
+        "praefix": null,
+        "vorname": "Jörg Kübel",
+        "weitere": "(Geb.",
+        "nachname": "Sander)",
+        "suffix": null,
+        "phon_vorname": null,
+        "phon_weitere": null,
+        "phon_nachname": null,
+        "full_name_style": "1",
+        "phonetic_name_style": "0",
+        "data_version": "0"
+       },
+       "name_nfd": []
+      }
+     ],
+     "kontakt": {
+      "anzeige": "Jörg Kübel (Geb. Sander)",
+      "anzeige_alternativ": "Sander), Jörg Kübel (Geb.",
+      "anzeige_quelle": "40",
+      "name_roh": 0,
+      "lautschrift": null,
+      "lookup": "0r{roh0}-3C464C363E522C324036322C4E2A4430324C"
+     },
+     "karte": {
+      "N": "Sander);Jörg Kübel;(Geb.;;",
+      "FN": "Jörg Kübel (Geb. Sander)",
+      "uid_ist_lookup": true
+     }
+    }
+   ],
+   "zeile": {
+    "vorname": "Jörg Kübel",
+    "weitere": "(Geb.",
+    "nachname": "Sander)",
+    "zusatz": ""
+   },
+   "zeile_ueberall_gleich": true
+  },
+  "anzeige-zusatz-klammer": {
+   "was": "nur Anzeigename, Zusatz in Klammern",
+   "eingabe": [
+    {
+     "name": {
+      "anzeige": "Alex (Urlaub Kreta)"
+     },
+     "konto": null,
+     "nur_lesen": false,
+     "source_id": null,
+     "firma": null
+    }
+   ],
+   "ueberall_gleich": true,
+   "staende": [
+    {
+     "nach": "angelegt",
+     "roh": [
+      {
+       "konto_typ": null,
+       "nur_lesen": false,
+       "source_id": null,
+       "name": {
+        "anzeige": "Alex (Urlaub Kreta)",
+        "praefix": null,
+        "vorname": "Alex",
+        "weitere": "(Urlaub",
+        "nachname": "Kreta)",
+        "suffix": null,
+        "phon_vorname": null,
+        "phon_weitere": null,
+        "phon_nachname": null,
+        "full_name_style": "1",
+        "phonetic_name_style": "0",
+        "data_version": "0"
+       },
+       "name_nfd": []
+      }
+     ],
+     "kontakt": {
+      "anzeige": "Alex (Urlaub Kreta)",
+      "anzeige_alternativ": "Kreta), Alex (Urlaub",
+      "anzeige_quelle": "40",
+      "name_roh": 0,
+      "lautschrift": null,
+      "lookup": "0r{roh0}-2A403258524C402A522C3E4C32502A"
+     },
+     "karte": {
+      "N": "Kreta);Alex;(Urlaub;;",
+      "FN": "Alex (Urlaub Kreta)",
+      "uid_ist_lookup": true
+     }
+    }
+   ],
+   "zeile": {
+    "vorname": "Alex",
+    "weitere": "(Urlaub",
+    "nachname": "Kreta)",
+    "zusatz": ""
+   },
+   "zeile_ueberall_gleich": true
+  },
+  "anzeige-zusatz-klammer-2": {
+   "was": "nur Anzeigename, Zusatz in Klammern nach ganzem Namen",
+   "eingabe": [
+    {
+     "name": {
+      "anzeige": "Thomas Müller (Kita)"
+     },
+     "konto": null,
+     "nur_lesen": false,
+     "source_id": null,
+     "firma": null
+    }
+   ],
+   "ueberall_gleich": true,
+   "staende": [
+    {
+     "nach": "angelegt",
+     "roh": [
+      {
+       "konto_typ": null,
+       "nur_lesen": false,
+       "source_id": null,
+       "name": {
+        "anzeige": "Thomas Müller (Kita)",
+        "praefix": null,
+        "vorname": "Thomas",
+        "weitere": "Müller",
+        "nachname": "(Kita)",
+        "suffix": null,
+        "phon_vorname": null,
+        "phon_weitere": null,
+        "phon_nachname": null,
+        "full_name_style": "1",
+        "phonetic_name_style": "0",
+        "data_version": "0"
+       },
+       "name_nfd": []
+      }
+     ],
+     "kontakt": {
+      "anzeige": "Thomas Müller (Kita)",
+      "anzeige_alternativ": "(Kita), Thomas Müller",
+      "anzeige_quelle": "40",
+      "name_roh": 0,
+      "lautschrift": null,
+      "lookup": "0r{roh0}-503846422A4E42524040324C3E3A502A"
+     },
+     "karte": {
+      "N": "(Kita);Thomas;Müller;;",
+      "FN": "Thomas Müller (Kita)",
+      "uid_ist_lookup": true
+     }
+    }
+   ],
+   "zeile": {
+    "vorname": "Thomas",
+    "weitere": "Müller",
+    "nachname": "(Kita)",
+    "zusatz": ""
+   },
+   "zeile_ueberall_gleich": true
+  },
+  "anzeige-zusatz-strich": {
+   "was": "nur Anzeigename, Zusatz nach Schrägstrich",
+   "eingabe": [
+    {
+     "name": {
+      "anzeige": "Tom / Kita"
+     },
+     "konto": null,
+     "nur_lesen": false,
+     "source_id": null,
+     "firma": null
+    }
+   ],
+   "ueberall_gleich": true,
+   "staende": [
+    {
+     "nach": "angelegt",
+     "roh": [
+      {
+       "konto_typ": null,
+       "nur_lesen": false,
+       "source_id": null,
+       "name": {
+        "anzeige": "Tom / Kita",
+        "praefix": null,
+        "vorname": "Tom",
+        "weitere": "/",
+        "nachname": "Kita",
+        "suffix": null,
+        "phon_vorname": null,
+        "phon_weitere": null,
+        "phon_nachname": null,
+        "full_name_style": "1",
+        "phonetic_name_style": "0",
+        "data_version": "0"
+       },
+       "name_nfd": []
+      }
+     ],
+     "kontakt": {
+      "anzeige": "Tom / Kita",
+      "anzeige_alternativ": "Kita, Tom /",
+      "anzeige_quelle": "40",
+      "name_roh": 0,
+      "lautschrift": null,
+      "lookup": "0r{roh0}-5046423E3A502A"
+     },
+     "karte": {
+      "N": "Kita;Tom;/;;",
+      "FN": "Tom / Kita",
+      "uid_ist_lookup": true
+     }
+    }
+   ],
+   "zeile": {
+    "vorname": "Tom",
+    "weitere": "/",
+    "nachname": "Kita",
+    "zusatz": ""
+   },
+   "zeile_ueberall_gleich": true
+  },
+  "anzeige-komma": {
+   "was": "nur Anzeigename, Nachname, Vorname",
+   "eingabe": [
+    {
+     "name": {
+      "anzeige": "Kraus, Tom"
+     },
+     "konto": null,
+     "nur_lesen": false,
+     "source_id": null,
+     "firma": null
+    }
+   ],
+   "ueberall_gleich": true,
+   "staende": [
+    {
+     "nach": "angelegt",
+     "roh": [
+      {
+       "konto_typ": null,
+       "nur_lesen": false,
+       "source_id": null,
+       "name": {
+        "anzeige": "Kraus, Tom",
+        "praefix": null,
+        "vorname": "Tom",
+        "weitere": null,
+        "nachname": "Kraus",
+        "suffix": null,
+        "phon_vorname": null,
+        "phon_weitere": null,
+        "phon_nachname": null,
+        "full_name_style": "1",
+        "phonetic_name_style": "0",
+        "data_version": "0"
+       },
+       "name_nfd": []
+      }
+     ],
+     "kontakt": {
+      "anzeige": "Tom Kraus",
+      "anzeige_alternativ": "Kraus, Tom",
+      "anzeige_quelle": "40",
+      "name_roh": 0,
+      "lautschrift": null,
+      "lookup": "0r{roh0}-5046423E4C2A524E"
+     },
+     "karte": {
+      "N": "Kraus;Tom;;;",
+      "FN": "Tom Kraus",
+      "uid_ist_lookup": true
+     }
+    }
+   ],
+   "zeile": {
+    "vorname": "Tom",
+    "weitere": "",
+    "nachname": "Kraus",
+    "zusatz": ""
+   },
+   "zeile_ueberall_gleich": true
+  },
+  "anzeige-komma-bemerkung": {
+   "was": "nur Anzeigename, Bemerkung nach Komma",
+   "eingabe": [
+    {
+     "name": {
+      "anzeige": "Alexander Block, Lasertag OS aber wann?"
+     },
+     "konto": null,
+     "nur_lesen": false,
+     "source_id": null,
+     "firma": null
+    }
+   ],
+   "ueberall_gleich": true,
+   "staende": [
+    {
+     "nach": "angelegt",
+     "roh": [
+      {
+       "konto_typ": null,
+       "nur_lesen": false,
+       "source_id": null,
+       "name": {
+        "anzeige": "Alexander Block, Lasertag OS aber wann?",
+        "praefix": null,
+        "vorname": "Alexander Block Lasertag OS",
+        "weitere": "aber",
+        "nachname": "wann?",
+        "suffix": null,
+        "phon_vorname": null,
+        "phon_weitere": null,
+        "phon_nachname": null,
+        "full_name_style": "1",
+        "phonetic_name_style": "0",
+        "data_version": "0"
+       },
+       "name_nfd": []
+      }
+     ],
+     "kontakt": {
+      "anzeige": "Alexander Block Lasertag OS aber wann?",
+      "anzeige_alternativ": "wann?, Alexander Block Lasertag OS aber",
+      "anzeige_quelle": "40",
+      "name_roh": 0,
+      "lautschrift": null,
+      "lookup": "0r{roh0}-2A4032582A4430324C2C40462E3E402A4E324C502A36464E2A2C324C562A4444"
+     },
+     "karte": {
+      "N": "wann?;Alexander Block Lasertag OS;aber;;",
+      "FN": "Alexander Block Lasertag OS aber wann?",
+      "uid_ist_lookup": true
+     }
+    }
+   ],
+   "zeile": {
+    "vorname": "Alexander Block Lasertag OS",
+    "weitere": "aber",
+    "nachname": "wann?",
+    "zusatz": ""
+   },
+   "zeile_ueberall_gleich": true
+  },
+  "anzeige-doppelname": {
+   "was": "nur Anzeigename, Doppelnamen",
+   "eingabe": [
+    {
+     "name": {
+      "anzeige": "Anna-Lena Berg-Schmidt"
+     },
+     "konto": null,
+     "nur_lesen": false,
+     "source_id": null,
+     "firma": null
+    }
+   ],
+   "ueberall_gleich": true,
+   "staende": [
+    {
+     "nach": "angelegt",
+     "roh": [
+      {
+       "konto_typ": null,
+       "nur_lesen": false,
+       "source_id": null,
+       "name": {
+        "anzeige": "Anna-Lena Berg-Schmidt",
+        "praefix": null,
+        "vorname": "Anna-Lena",
+        "weitere": null,
+        "nachname": "Berg-Schmidt",
+        "suffix": null,
+        "phon_vorname": null,
+        "phon_weitere": null,
+        "phon_nachname": null,
+        "full_name_style": "1",
+        "phonetic_name_style": "0",
+        "data_version": "0"
+       },
+       "name_nfd": []
+      }
+     ],
+     "kontakt": {
+      "anzeige": "Anna-Lena Berg-Schmidt",
+      "anzeige_alternativ": "Berg-Schmidt, Anna-Lena",
+      "anzeige_quelle": "40",
+      "name_roh": 0,
+      "lautschrift": null,
+      "lookup": "0r{roh0}-2A44442A4032442A2C324C364E2E38423A3050"
+     },
+     "karte": {
+      "N": "Berg-Schmidt;Anna-Lena;;;",
+      "FN": "Anna-Lena Berg-Schmidt",
+      "uid_ist_lookup": true
+     }
+    }
+   ],
+   "zeile": {
+    "vorname": "Anna-Lena",
+    "weitere": "",
+    "nachname": "Berg-Schmidt",
+    "zusatz": ""
+   },
+   "zeile_ueberall_gleich": true
+  },
+  "anzeige-adel": {
+   "was": "nur Anzeigename, von der",
+   "eingabe": [
+    {
+     "name": {
+      "anzeige": "Ursula von der Heide"
+     },
+     "konto": null,
+     "nur_lesen": false,
+     "source_id": null,
+     "firma": null
+    }
+   ],
+   "ueberall_gleich": true,
+   "staende": [
+    {
+     "nach": "angelegt",
+     "roh": [
+      {
+       "konto_typ": null,
+       "nur_lesen": false,
+       "source_id": null,
+       "name": {
+        "anzeige": "Ursula von der Heide",
+        "praefix": null,
+        "vorname": "Ursula von",
+        "weitere": "der",
+        "nachname": "Heide",
+        "suffix": null,
+        "phon_vorname": null,
+        "phon_weitere": null,
+        "phon_nachname": null,
+        "full_name_style": "1",
+        "phonetic_name_style": "0",
+        "data_version": "0"
+       },
+       "name_nfd": []
+      }
+     ],
+     "kontakt": {
+      "anzeige": "Ursula von der Heide",
+      "anzeige_alternativ": "Heide, Ursula von der",
+      "anzeige_quelle": "40",
+      "name_roh": 0,
+      "lautschrift": null,
+      "lookup": "0r{roh0}-524C4E52402A54464430324C38323A3032"
+     },
+     "karte": {
+      "N": "Heide;Ursula von;der;;",
+      "FN": "Ursula von der Heide",
+      "uid_ist_lookup": true
+     }
+    }
+   ],
+   "zeile": {
+    "vorname": "Ursula von",
+    "weitere": "der",
+    "nachname": "Heide",
+    "zusatz": ""
+   },
+   "zeile_ueberall_gleich": true
+  },
+  "anzeige-zwei-vornamen": {
+   "was": "nur Anzeigename, zwei Vornamen",
+   "eingabe": [
+    {
+     "name": {
+      "anzeige": "Hans Peter Meier"
+     },
+     "konto": null,
+     "nur_lesen": false,
+     "source_id": null,
+     "firma": null
+    }
+   ],
+   "ueberall_gleich": true,
+   "staende": [
+    {
+     "nach": "angelegt",
+     "roh": [
+      {
+       "konto_typ": null,
+       "nur_lesen": false,
+       "source_id": null,
+       "name": {
+        "anzeige": "Hans Peter Meier",
+        "praefix": null,
+        "vorname": "Hans",
+        "weitere": "Peter",
+        "nachname": "Meier",
+        "suffix": null,
+        "phon_vorname": null,
+        "phon_weitere": null,
+        "phon_nachname": null,
+        "full_name_style": "1",
+        "phonetic_name_style": "0",
+        "data_version": "0"
+       },
+       "name_nfd": []
+      }
+     ],
+     "kontakt": {
+      "anzeige": "Hans Peter Meier",
+      "anzeige_alternativ": "Meier, Hans Peter",
+      "anzeige_quelle": "40",
+      "name_roh": 0,
+      "lautschrift": null,
+      "lookup": "0r{roh0}-382A444E483250324C42323A324C"
+     },
+     "karte": {
+      "N": "Meier;Hans;Peter;;",
+      "FN": "Hans Peter Meier",
+      "uid_ist_lookup": true
+     }
+    }
+   ],
+   "zeile": {
+    "vorname": "Hans",
+    "weitere": "Peter",
+    "nachname": "Meier",
+    "zusatz": ""
+   },
+   "zeile_ueberall_gleich": true
+  },
+  "anzeige-titel": {
+   "was": "nur Anzeigename, Titel",
+   "eingabe": [
+    {
+     "name": {
+      "anzeige": "Dr. Eva Roth"
+     },
+     "konto": null,
+     "nur_lesen": false,
+     "source_id": null,
+     "firma": null
+    }
+   ],
+   "ueberall_gleich": false,
+   "je_messung": {
+    "api31-de-DE": {
+     "staende": [
+      {
+       "nach": "angelegt",
+       "roh": [
+        {
+         "konto_typ": null,
+         "nur_lesen": false,
+         "source_id": null,
+         "name": {
+          "anzeige": "Dr. Eva Roth",
+          "praefix": null,
+          "vorname": "Dr",
+          "weitere": "Eva",
+          "nachname": "Roth",
+          "suffix": null,
+          "phon_vorname": null,
+          "phon_weitere": null,
+          "phon_nachname": null,
+          "full_name_style": "1",
+          "phonetic_name_style": "0",
+          "data_version": "0"
+         },
+         "name_nfd": []
+        }
+       ],
+       "kontakt": {
+        "anzeige": "Dr Eva Roth",
+        "anzeige_alternativ": "Roth, Dr Eva",
+        "anzeige_quelle": "40",
+        "name_roh": 0,
+        "lautschrift": null,
+        "lookup": "0r{roh0}-304C32542A4C465038"
+       },
+       "karte": {
+        "N": "Roth;Dr;Eva;;",
+        "FN": "Dr Eva Roth",
+        "uid_ist_lookup": true
+       }
+      }
+     ]
+    },
+    "api31-en-US": {
+     "staende": [
+      {
+       "nach": "angelegt",
+       "roh": [
+        {
+         "konto_typ": null,
+         "nur_lesen": false,
+         "source_id": null,
+         "name": {
+          "anzeige": "Dr. Eva Roth",
+          "praefix": "Dr.",
+          "vorname": "Eva",
+          "weitere": null,
+          "nachname": "Roth",
+          "suffix": null,
+          "phon_vorname": null,
+          "phon_weitere": null,
+          "phon_nachname": null,
+          "full_name_style": "1",
+          "phonetic_name_style": "0",
+          "data_version": "0"
+         },
+         "name_nfd": []
+        }
+       ],
+       "kontakt": {
+        "anzeige": "Dr. Eva Roth",
+        "anzeige_alternativ": "Dr. Roth, Eva",
+        "anzeige_quelle": "40",
+        "name_roh": 0,
+        "lautschrift": null,
+        "lookup": "0r{roh0}-304C32542A4C465038"
+       },
+       "karte": {
+        "N": "Roth;Eva;;Dr.;",
+        "FN": "Dr. Eva Roth",
+        "uid_ist_lookup": true
+       }
+      }
+     ]
+    },
+    "api34-de-DE": {
+     "staende": [
+      {
+       "nach": "angelegt",
+       "roh": [
+        {
+         "konto_typ": null,
+         "nur_lesen": false,
+         "source_id": null,
+         "name": {
+          "anzeige": "Dr. Eva Roth",
+          "praefix": null,
+          "vorname": "Dr",
+          "weitere": "Eva",
+          "nachname": "Roth",
+          "suffix": null,
+          "phon_vorname": null,
+          "phon_weitere": null,
+          "phon_nachname": null,
+          "full_name_style": "1",
+          "phonetic_name_style": "0",
+          "data_version": "0"
+         },
+         "name_nfd": []
+        }
+       ],
+       "kontakt": {
+        "anzeige": "Dr Eva Roth",
+        "anzeige_alternativ": "Roth, Dr Eva",
+        "anzeige_quelle": "40",
+        "name_roh": 0,
+        "lautschrift": null,
+        "lookup": "0r{roh0}-304C32542A4C465038"
+       },
+       "karte": {
+        "N": "Roth;Dr;Eva;;",
+        "FN": "Dr Eva Roth",
+        "uid_ist_lookup": true
+       }
+      }
+     ]
+    },
+    "api34-en-US": {
+     "staende": [
+      {
+       "nach": "angelegt",
+       "roh": [
+        {
+         "konto_typ": null,
+         "nur_lesen": false,
+         "source_id": null,
+         "name": {
+          "anzeige": "Dr. Eva Roth",
+          "praefix": "Dr.",
+          "vorname": "Eva",
+          "weitere": null,
+          "nachname": "Roth",
+          "suffix": null,
+          "phon_vorname": null,
+          "phon_weitere": null,
+          "phon_nachname": null,
+          "full_name_style": "1",
+          "phonetic_name_style": "0",
+          "data_version": "0"
+         },
+         "name_nfd": []
+        }
+       ],
+       "kontakt": {
+        "anzeige": "Dr. Eva Roth",
+        "anzeige_alternativ": "Dr. Roth, Eva",
+        "anzeige_quelle": "40",
+        "name_roh": 0,
+        "lautschrift": null,
+        "lookup": "0r{roh0}-304C32542A4C465038"
+       },
+       "karte": {
+        "N": "Roth;Eva;;Dr.;",
+        "FN": "Dr. Eva Roth",
+        "uid_ist_lookup": true
+       }
+      }
+     ]
+    },
+    "api35-de-DE": {
+     "staende": [
+      {
+       "nach": "angelegt",
+       "roh": [
+        {
+         "konto_typ": null,
+         "nur_lesen": false,
+         "source_id": null,
+         "name": {
+          "anzeige": "Dr. Eva Roth",
+          "praefix": null,
+          "vorname": "Dr",
+          "weitere": "Eva",
+          "nachname": "Roth",
+          "suffix": null,
+          "phon_vorname": null,
+          "phon_weitere": null,
+          "phon_nachname": null,
+          "full_name_style": "1",
+          "phonetic_name_style": "0",
+          "data_version": "0"
+         },
+         "name_nfd": []
+        }
+       ],
+       "kontakt": {
+        "anzeige": "Dr Eva Roth",
+        "anzeige_alternativ": "Roth, Dr Eva",
+        "anzeige_quelle": "40",
+        "name_roh": 0,
+        "lautschrift": null,
+        "lookup": "0r{roh0}-304C32542A4C465038"
+       },
+       "karte": {
+        "N": "Roth;Dr;Eva;;",
+        "FN": "Dr Eva Roth",
+        "uid_ist_lookup": true
+       }
+      }
+     ]
+    },
+    "api35-en-US": {
+     "staende": [
+      {
+       "nach": "angelegt",
+       "roh": [
+        {
+         "konto_typ": null,
+         "nur_lesen": false,
+         "source_id": null,
+         "name": {
+          "anzeige": "Dr. Eva Roth",
+          "praefix": "Dr.",
+          "vorname": "Eva",
+          "weitere": null,
+          "nachname": "Roth",
+          "suffix": null,
+          "phon_vorname": null,
+          "phon_weitere": null,
+          "phon_nachname": null,
+          "full_name_style": "1",
+          "phonetic_name_style": "0",
+          "data_version": "0"
+         },
+         "name_nfd": []
+        }
+       ],
+       "kontakt": {
+        "anzeige": "Dr. Eva Roth",
+        "anzeige_alternativ": "Dr. Roth, Eva",
+        "anzeige_quelle": "40",
+        "name_roh": 0,
+        "lautschrift": null,
+        "lookup": "0r{roh0}-304C32542A4C465038"
+       },
+       "karte": {
+        "N": "Roth;Eva;;Dr.;",
+        "FN": "Dr. Eva Roth",
+        "uid_ist_lookup": true
+       }
+      }
+     ]
+    }
+   },
+   "staende": [
+    {
+     "nach": "angelegt",
+     "roh": [
+      {
+       "konto_typ": null,
+       "nur_lesen": false,
+       "source_id": null,
+       "name": {
+        "anzeige": "Dr. Eva Roth",
+        "praefix": null,
+        "vorname": "Dr",
+        "weitere": "Eva",
+        "nachname": "Roth",
+        "suffix": null,
+        "phon_vorname": null,
+        "phon_weitere": null,
+        "phon_nachname": null,
+        "full_name_style": "1",
+        "phonetic_name_style": "0",
+        "data_version": "0"
+       },
+       "name_nfd": []
+      }
+     ],
+     "kontakt": {
+      "anzeige": "Dr Eva Roth",
+      "anzeige_alternativ": "Roth, Dr Eva",
+      "anzeige_quelle": "40",
+      "name_roh": 0,
+      "lautschrift": null,
+      "lookup": "0r{roh0}-304C32542A4C465038"
+     },
+     "karte": {
+      "N": "Roth;Dr;Eva;;",
+      "FN": "Dr Eva Roth",
+      "uid_ist_lookup": true
+     }
+    }
+   ],
+   "zeile": {
+    "vorname": "Dr",
+    "weitere": "Eva",
+    "nachname": "Roth",
+    "zusatz": ""
+   },
+   "zeile_ueberall_gleich": false
+  },
+  "anzeige-jr": {
+   "was": "nur Anzeigename, Jr.",
+   "eingabe": [
+    {
+     "name": {
+      "anzeige": "Karl Weiß Jr."
+     },
+     "konto": null,
+     "nur_lesen": false,
+     "source_id": null,
+     "firma": null
+    }
+   ],
+   "ueberall_gleich": false,
+   "je_messung": {
+    "api31-de-DE": {
+     "staende": [
+      {
+       "nach": "angelegt",
+       "roh": [
+        {
+         "konto_typ": null,
+         "nur_lesen": false,
+         "source_id": null,
+         "name": {
+          "anzeige": "Karl Weiß Jr.",
+          "praefix": null,
+          "vorname": "Karl",
+          "weitere": "Weiß",
+          "nachname": "Jr",
+          "suffix": null,
+          "phon_vorname": null,
+          "phon_weitere": null,
+          "phon_nachname": null,
+          "full_name_style": "1",
+          "phonetic_name_style": "0",
+          "data_version": "0"
+         },
+         "name_nfd": []
+        }
+       ],
+       "kontakt": {
+        "anzeige": "Karl Weiß Jr",
+        "anzeige_alternativ": "Jr, Karl Weiß",
+        "anzeige_quelle": "40",
+        "name_roh": 0,
+        "lautschrift": null,
+        "lookup": "0r{roh0}-3E2A4C4056323A4E4E3C4C"
+       },
+       "karte": {
+        "N": "Jr;Karl;Weiß;;",
+        "FN": "Karl Weiß Jr",
+        "uid_ist_lookup": true
+       }
+      }
+     ]
+    },
+    "api31-en-US": {
+     "staende": [
+      {
+       "nach": "angelegt",
+       "roh": [
+        {
+         "konto_typ": null,
+         "nur_lesen": false,
+         "source_id": null,
+         "name": {
+          "anzeige": "Karl Weiß Jr.",
+          "praefix": null,
+          "vorname": "Karl",
+          "weitere": null,
+          "nachname": "Weiß",
+          "suffix": "Jr.",
+          "phon_vorname": null,
+          "phon_weitere": null,
+          "phon_nachname": null,
+          "full_name_style": "1",
+          "phonetic_name_style": "0",
+          "data_version": "0"
+         },
+         "name_nfd": []
+        }
+       ],
+       "kontakt": {
+        "anzeige": "Karl Weiß, Jr.",
+        "anzeige_alternativ": "Weiß, Karl, Jr.",
+        "anzeige_quelle": "40",
+        "name_roh": 0,
+        "lautschrift": null,
+        "lookup": "0r{roh0}-3E2A4C4056323A4E4E3C4C"
+       },
+       "karte": {
+        "N": "Weiß;Karl;;;Jr.",
+        "FN": "Karl Weiß\\, Jr.",
+        "uid_ist_lookup": true
+       }
+      }
+     ]
+    },
+    "api34-de-DE": {
+     "staende": [
+      {
+       "nach": "angelegt",
+       "roh": [
+        {
+         "konto_typ": null,
+         "nur_lesen": false,
+         "source_id": null,
+         "name": {
+          "anzeige": "Karl Weiß Jr.",
+          "praefix": null,
+          "vorname": "Karl",
+          "weitere": "Weiß",
+          "nachname": "Jr",
+          "suffix": null,
+          "phon_vorname": null,
+          "phon_weitere": null,
+          "phon_nachname": null,
+          "full_name_style": "1",
+          "phonetic_name_style": "0",
+          "data_version": "0"
+         },
+         "name_nfd": []
+        }
+       ],
+       "kontakt": {
+        "anzeige": "Karl Weiß Jr",
+        "anzeige_alternativ": "Jr, Karl Weiß",
+        "anzeige_quelle": "40",
+        "name_roh": 0,
+        "lautschrift": null,
+        "lookup": "0r{roh0}-3E2A4C4056323A4E4E3C4C"
+       },
+       "karte": {
+        "N": "Jr;Karl;Weiß;;",
+        "FN": "Karl Weiß Jr",
+        "uid_ist_lookup": true
+       }
+      }
+     ]
+    },
+    "api34-en-US": {
+     "staende": [
+      {
+       "nach": "angelegt",
+       "roh": [
+        {
+         "konto_typ": null,
+         "nur_lesen": false,
+         "source_id": null,
+         "name": {
+          "anzeige": "Karl Weiß Jr.",
+          "praefix": null,
+          "vorname": "Karl",
+          "weitere": null,
+          "nachname": "Weiß",
+          "suffix": "Jr.",
+          "phon_vorname": null,
+          "phon_weitere": null,
+          "phon_nachname": null,
+          "full_name_style": "1",
+          "phonetic_name_style": "0",
+          "data_version": "0"
+         },
+         "name_nfd": []
+        }
+       ],
+       "kontakt": {
+        "anzeige": "Karl Weiß, Jr.",
+        "anzeige_alternativ": "Weiß, Karl, Jr.",
+        "anzeige_quelle": "40",
+        "name_roh": 0,
+        "lautschrift": null,
+        "lookup": "0r{roh0}-3E2A4C4056323A4E4E3C4C"
+       },
+       "karte": {
+        "N": "Weiß;Karl;;;Jr.",
+        "FN": "Karl Weiß\\, Jr.",
+        "uid_ist_lookup": true
+       }
+      }
+     ]
+    },
+    "api35-de-DE": {
+     "staende": [
+      {
+       "nach": "angelegt",
+       "roh": [
+        {
+         "konto_typ": null,
+         "nur_lesen": false,
+         "source_id": null,
+         "name": {
+          "anzeige": "Karl Weiß Jr.",
+          "praefix": null,
+          "vorname": "Karl",
+          "weitere": "Weiß",
+          "nachname": "Jr",
+          "suffix": null,
+          "phon_vorname": null,
+          "phon_weitere": null,
+          "phon_nachname": null,
+          "full_name_style": "1",
+          "phonetic_name_style": "0",
+          "data_version": "0"
+         },
+         "name_nfd": []
+        }
+       ],
+       "kontakt": {
+        "anzeige": "Karl Weiß Jr",
+        "anzeige_alternativ": "Jr, Karl Weiß",
+        "anzeige_quelle": "40",
+        "name_roh": 0,
+        "lautschrift": null,
+        "lookup": "0r{roh0}-3E2A4C4056323A4E4E3C4C"
+       },
+       "karte": {
+        "N": "Jr;Karl;Weiß;;",
+        "FN": "Karl Weiß Jr",
+        "uid_ist_lookup": true
+       }
+      }
+     ]
+    },
+    "api35-en-US": {
+     "staende": [
+      {
+       "nach": "angelegt",
+       "roh": [
+        {
+         "konto_typ": null,
+         "nur_lesen": false,
+         "source_id": null,
+         "name": {
+          "anzeige": "Karl Weiß Jr.",
+          "praefix": null,
+          "vorname": "Karl",
+          "weitere": null,
+          "nachname": "Weiß",
+          "suffix": "Jr.",
+          "phon_vorname": null,
+          "phon_weitere": null,
+          "phon_nachname": null,
+          "full_name_style": "1",
+          "phonetic_name_style": "0",
+          "data_version": "0"
+         },
+         "name_nfd": []
+        }
+       ],
+       "kontakt": {
+        "anzeige": "Karl Weiß, Jr.",
+        "anzeige_alternativ": "Weiß, Karl, Jr.",
+        "anzeige_quelle": "40",
+        "name_roh": 0,
+        "lautschrift": null,
+        "lookup": "0r{roh0}-3E2A4C4056323A4E4E3C4C"
+       },
+       "karte": {
+        "N": "Weiß;Karl;;;Jr.",
+        "FN": "Karl Weiß\\, Jr.",
+        "uid_ist_lookup": true
+       }
+      }
+     ]
+    }
+   },
+   "staende": [
+    {
+     "nach": "angelegt",
+     "roh": [
+      {
+       "konto_typ": null,
+       "nur_lesen": false,
+       "source_id": null,
+       "name": {
+        "anzeige": "Karl Weiß Jr.",
+        "praefix": null,
+        "vorname": "Karl",
+        "weitere": "Weiß",
+        "nachname": "Jr",
+        "suffix": null,
+        "phon_vorname": null,
+        "phon_weitere": null,
+        "phon_nachname": null,
+        "full_name_style": "1",
+        "phonetic_name_style": "0",
+        "data_version": "0"
+       },
+       "name_nfd": []
+      }
+     ],
+     "kontakt": {
+      "anzeige": "Karl Weiß Jr",
+      "anzeige_alternativ": "Jr, Karl Weiß",
+      "anzeige_quelle": "40",
+      "name_roh": 0,
+      "lautschrift": null,
+      "lookup": "0r{roh0}-3E2A4C4056323A4E4E3C4C"
+     },
+     "karte": {
+      "N": "Jr;Karl;Weiß;;",
+      "FN": "Karl Weiß Jr",
+      "uid_ist_lookup": true
+     }
+    }
+   ],
+   "zeile": {
+    "vorname": "Karl",
+    "weitere": "Weiß",
+    "nachname": "Jr",
+    "zusatz": ""
+   },
+   "zeile_ueberall_gleich": false
+  },
+  "anzeige-geb": {
+   "was": "nur Anzeigename, geb. ohne Klammer",
+   "eingabe": [
+    {
+     "name": {
+      "anzeige": "Maria Schmidt geb. Weber"
+     },
+     "konto": null,
+     "nur_lesen": false,
+     "source_id": null,
+     "firma": null
+    }
+   ],
+   "ueberall_gleich": true,
+   "staende": [
+    {
+     "nach": "angelegt",
+     "roh": [
+      {
+       "konto_typ": null,
+       "nur_lesen": false,
+       "source_id": null,
+       "name": {
+        "anzeige": "Maria Schmidt geb. Weber",
+        "praefix": null,
+        "vorname": "Maria Schmidt",
+        "weitere": "geb.",
+        "nachname": "Weber",
+        "suffix": null,
+        "phon_vorname": null,
+        "phon_weitere": null,
+        "phon_nachname": null,
+        "full_name_style": "1",
+        "phonetic_name_style": "0",
+        "data_version": "0"
+       },
+       "name_nfd": []
+      }
+     ],
+     "kontakt": {
+      "anzeige": "Maria Schmidt geb. Weber",
+      "anzeige_alternativ": "Weber, Maria Schmidt geb.",
+      "anzeige_quelle": "40",
+      "name_roh": 0,
+      "lautschrift": null,
+      "lookup": "0r{roh0}-422A4C3A2A4E2E38423A305036322C56322C324C"
+     },
+     "karte": {
+      "N": "Weber;Maria Schmidt;geb.;;",
+      "FN": "Maria Schmidt geb. Weber",
+      "uid_ist_lookup": true
+     }
+    }
+   ],
+   "zeile": {
+    "vorname": "Maria Schmidt",
+    "weitere": "geb.",
+    "nachname": "Weber",
+    "zusatz": ""
+   },
+   "zeile_ueberall_gleich": true
+  },
+  "anzeige-nfd": {
+   "was": "nur Anzeigename, Umlaute NFD",
+   "eingabe": [
+    {
+     "name": {
+      "anzeige": {
+       "text": "Jürgen Öztürk",
+       "nfd": true,
+       "nfc": "Jürgen Öztürk"
+      }
+     },
+     "konto": null,
+     "nur_lesen": false,
+     "source_id": null,
+     "firma": null
+    }
+   ],
+   "ueberall_gleich": true,
+   "staende": [
+    {
+     "nach": "angelegt",
+     "roh": [
+      {
+       "konto_typ": null,
+       "nur_lesen": false,
+       "source_id": null,
+       "name": {
+        "anzeige": "Jürgen Öztürk",
+        "praefix": null,
+        "vorname": "Jürgen",
+        "weitere": null,
+        "nachname": "Öztürk",
+        "suffix": null,
+        "phon_vorname": null,
+        "phon_weitere": null,
+        "phon_nachname": null,
+        "full_name_style": "1",
+        "phonetic_name_style": "0",
+        "data_version": "0"
+       },
+       "name_nfd": [
+        "anzeige",
+        "nachname",
+        "vorname"
+       ]
+      }
+     ],
+     "kontakt": {
+      "anzeige": "Jürgen Öztürk",
+      "anzeige_alternativ": "Öztürk, Jürgen",
+      "anzeige_quelle": "40",
+      "name_roh": 0,
+      "lautschrift": null,
+      "lookup": "0r{roh0}-3C524C363244465C50524C3E"
+     },
+     "karte": {
+      "N": "Öztürk;Jürgen;;;",
+      "FN": "Jürgen Öztürk",
+      "uid_ist_lookup": true
+     }
+    }
+   ],
+   "zeile": {
+    "vorname": "Jürgen",
+    "weitere": "",
+    "nachname": "Öztürk",
+    "zusatz": ""
+   },
+   "zeile_ueberall_gleich": true
+  },
+  "anzeige-ein-wort": {
+   "was": "nur Anzeigename, ein Wort",
+   "eingabe": [
+    {
+     "name": {
+      "anzeige": "Oma"
+     },
+     "konto": null,
+     "nur_lesen": false,
+     "source_id": null,
+     "firma": null
+    }
+   ],
+   "ueberall_gleich": true,
+   "staende": [
+    {
+     "nach": "angelegt",
+     "roh": [
+      {
+       "konto_typ": null,
+       "nur_lesen": false,
+       "source_id": null,
+       "name": {
+        "anzeige": "Oma",
+        "praefix": null,
+        "vorname": "Oma",
+        "weitere": null,
+        "nachname": null,
+        "suffix": null,
+        "phon_vorname": null,
+        "phon_weitere": null,
+        "phon_nachname": null,
+        "full_name_style": "1",
+        "phonetic_name_style": "0",
+        "data_version": "0"
+       },
+       "name_nfd": []
+      }
+     ],
+     "kontakt": {
+      "anzeige": "Oma",
+      "anzeige_alternativ": "Oma",
+      "anzeige_quelle": "40",
+      "name_roh": 0,
+      "lautschrift": null,
+      "lookup": "0r{roh0}-46422A"
+     },
+     "karte": {
+      "N": ";Oma;;;",
+      "FN": "Oma",
+      "uid_ist_lookup": true
+     }
+    }
+   ],
+   "zeile": {
+    "vorname": "Oma",
+    "weitere": "",
+    "nachname": "",
+    "zusatz": ""
+   },
+   "zeile_ueberall_gleich": true
+  },
+  "anzeige-emoji": {
+   "was": "nur Anzeigename, Emoji",
+   "eingabe": [
+    {
+     "name": {
+      "anzeige": "Papa ❤️"
+     },
+     "konto": null,
+     "nur_lesen": false,
+     "source_id": null,
+     "firma": null
+    }
+   ],
+   "ueberall_gleich": true,
+   "staende": [
+    {
+     "nach": "angelegt",
+     "roh": [
+      {
+       "konto_typ": null,
+       "nur_lesen": false,
+       "source_id": null,
+       "name": {
+        "anzeige": "Papa ❤️",
+        "praefix": null,
+        "vorname": "Papa",
+        "weitere": null,
+        "nachname": "❤️",
+        "suffix": null,
+        "phon_vorname": null,
+        "phon_weitere": null,
+        "phon_nachname": null,
+        "full_name_style": "1",
+        "phonetic_name_style": "0",
+        "data_version": "0"
+       },
+       "name_nfd": []
+      }
+     ],
+     "kontakt": {
+      "anzeige": "Papa ❤️",
+      "anzeige_alternativ": "❤️, Papa",
+      "anzeige_quelle": "40",
+      "name_roh": 0,
+      "lautschrift": null,
+      "lookup": "0r{roh0}-482A482A"
+     },
+     "karte": {
+      "N": "❤️;Papa;;;",
+      "FN": "Papa ❤️",
+      "uid_ist_lookup": true
+     }
+    }
+   ],
+   "zeile": {
+    "vorname": "Papa",
+    "weitere": "",
+    "nachname": "❤️",
+    "zusatz": ""
+   },
+   "zeile_ueberall_gleich": true
+  },
+  "anzeige-firma": {
+   "was": "nur Anzeigename, eine Firma",
+   "eingabe": [
+    {
+     "name": {
+      "anzeige": "Bäckerei Schmidt GmbH"
+     },
+     "konto": null,
+     "nur_lesen": false,
+     "source_id": null,
+     "firma": null
+    }
+   ],
+   "ueberall_gleich": true,
+   "staende": [
+    {
+     "nach": "angelegt",
+     "roh": [
+      {
+       "konto_typ": null,
+       "nur_lesen": false,
+       "source_id": null,
+       "name": {
+        "anzeige": "Bäckerei Schmidt GmbH",
+        "praefix": null,
+        "vorname": "Bäckerei",
+        "weitere": "Schmidt",
+        "nachname": "GmbH",
+        "suffix": null,
+        "phon_vorname": null,
+        "phon_weitere": null,
+        "phon_nachname": null,
+        "full_name_style": "1",
+        "phonetic_name_style": "0",
+        "data_version": "0"
+       },
+       "name_nfd": []
+      }
+     ],
+     "kontakt": {
+      "anzeige": "Bäckerei Schmidt GmbH",
+      "anzeige_alternativ": "GmbH, Bäckerei Schmidt",
+      "anzeige_quelle": "40",
+      "name_roh": 0,
+      "lautschrift": null,
+      "lookup": "0r{roh0}-2C2A2E3E324C323A4E2E38423A305036422C38"
+     },
+     "karte": {
+      "N": "GmbH;Bäckerei;Schmidt;;",
+      "FN": "Bäckerei Schmidt GmbH",
+      "uid_ist_lookup": true
+     }
+    }
+   ],
+   "zeile": {
+    "vorname": "Bäckerei",
+    "weitere": "Schmidt",
+    "nachname": "GmbH",
+    "zusatz": ""
+   },
+   "zeile_ueberall_gleich": true
+  },
+  "anzeige-leerzeichen": {
+   "was": "nur Anzeigename, Leerzeichen am Rand und doppelt",
+   "eingabe": [
+    {
+     "name": {
+      "anzeige": "  Anna   Lena  Berg "
+     },
+     "konto": null,
+     "nur_lesen": false,
+     "source_id": null,
+     "firma": null
+    }
+   ],
+   "ueberall_gleich": true,
+   "staende": [
+    {
+     "nach": "angelegt",
+     "roh": [
+      {
+       "konto_typ": null,
+       "nur_lesen": false,
+       "source_id": null,
+       "name": {
+        "anzeige": "  Anna   Lena  Berg ",
+        "praefix": null,
+        "vorname": "Anna",
+        "weitere": "Lena",
+        "nachname": "Berg",
+        "suffix": null,
+        "phon_vorname": null,
+        "phon_weitere": null,
+        "phon_nachname": null,
+        "full_name_style": "1",
+        "phonetic_name_style": "0",
+        "data_version": "0"
+       },
+       "name_nfd": []
+      }
+     ],
+     "kontakt": {
+      "anzeige": "Anna Lena Berg",
+      "anzeige_alternativ": "Berg, Anna Lena",
+      "anzeige_quelle": "40",
+      "name_roh": 0,
+      "lautschrift": null,
+      "lookup": "0r{roh0}-2A44442A4032442A2C324C36"
+     },
+     "karte": {
+      "N": "Berg;Anna;Lena;;",
+      "FN": "Anna Lena Berg",
+      "uid_ist_lookup": true
+     }
+    }
+   ],
+   "zeile": {
+    "vorname": "Anna",
+    "weitere": "Lena",
+    "nachname": "Berg",
+    "zusatz": ""
+   },
+   "zeile_ueberall_gleich": true
+  },
+  "teile-weitere": {
+   "was": "Teile, zweiter Vorname im eigenen Feld",
+   "eingabe": [
+    {
+     "name": {
+      "vorname": "Hans",
+      "weitere": "Peter",
+      "nachname": "Meier"
+     },
+     "konto": null,
+     "nur_lesen": false,
+     "source_id": null,
+     "firma": null
+    }
+   ],
+   "ueberall_gleich": true,
+   "staende": [
+    {
+     "nach": "angelegt",
+     "roh": [
+      {
+       "konto_typ": null,
+       "nur_lesen": false,
+       "source_id": null,
+       "name": {
+        "anzeige": "Hans Peter Meier",
+        "praefix": null,
+        "vorname": "Hans",
+        "weitere": "Peter",
+        "nachname": "Meier",
+        "suffix": null,
+        "phon_vorname": null,
+        "phon_weitere": null,
+        "phon_nachname": null,
+        "full_name_style": "1",
+        "phonetic_name_style": "0",
+        "data_version": "0"
+       },
+       "name_nfd": []
+      }
+     ],
+     "kontakt": {
+      "anzeige": "Hans Peter Meier",
+      "anzeige_alternativ": "Meier, Hans Peter",
+      "anzeige_quelle": "40",
+      "name_roh": 0,
+      "lautschrift": null,
+      "lookup": "0r{roh0}-382A444E483250324C42323A324C"
+     },
+     "karte": {
+      "N": "Meier;Hans;Peter;;",
+      "FN": "Hans Peter Meier",
+      "uid_ist_lookup": true
+     }
+    }
+   ],
+   "zeile": {
+    "vorname": "Hans",
+    "weitere": "Peter",
+    "nachname": "Meier",
+    "zusatz": ""
+   },
+   "zeile_ueberall_gleich": true
+  },
+  "teile-titel": {
+   "was": "Teile mit Präfix",
+   "eingabe": [
+    {
+     "name": {
+      "praefix": "Dr.",
+      "vorname": "Eva",
+      "nachname": "Roth"
+     },
+     "konto": null,
+     "nur_lesen": false,
+     "source_id": null,
+     "firma": null
+    }
+   ],
+   "ueberall_gleich": true,
+   "staende": [
+    {
+     "nach": "angelegt",
+     "roh": [
+      {
+       "konto_typ": null,
+       "nur_lesen": false,
+       "source_id": null,
+       "name": {
+        "anzeige": "Dr. Eva Roth",
+        "praefix": "Dr.",
+        "vorname": "Eva",
+        "weitere": null,
+        "nachname": "Roth",
+        "suffix": null,
+        "phon_vorname": null,
+        "phon_weitere": null,
+        "phon_nachname": null,
+        "full_name_style": "1",
+        "phonetic_name_style": "0",
+        "data_version": "0"
+       },
+       "name_nfd": []
+      }
+     ],
+     "kontakt": {
+      "anzeige": "Dr. Eva Roth",
+      "anzeige_alternativ": "Dr. Roth, Eva",
+      "anzeige_quelle": "40",
+      "name_roh": 0,
+      "lautschrift": null,
+      "lookup": "0r{roh0}-304C32542A4C465038"
+     },
+     "karte": {
+      "N": "Roth;Eva;;Dr.;",
+      "FN": "Dr. Eva Roth",
+      "uid_ist_lookup": true
+     }
+    }
+   ],
+   "zeile": {
+    "vorname": "Eva",
+    "weitere": "",
+    "nachname": "Roth",
+    "zusatz": ""
+   },
+   "zeile_ueberall_gleich": true
+  },
+  "teile-jr": {
+   "was": "Teile mit Suffix Jr.",
+   "eingabe": [
+    {
+     "name": {
+      "vorname": "Karl",
+      "nachname": "Weiß",
+      "suffix": "Jr."
+     },
+     "konto": null,
+     "nur_lesen": false,
+     "source_id": null,
+     "firma": null
+    }
+   ],
+   "ueberall_gleich": true,
+   "staende": [
+    {
+     "nach": "angelegt",
+     "roh": [
+      {
+       "konto_typ": null,
+       "nur_lesen": false,
+       "source_id": null,
+       "name": {
+        "anzeige": "Karl Weiß, Jr.",
+        "praefix": null,
+        "vorname": "Karl",
+        "weitere": null,
+        "nachname": "Weiß",
+        "suffix": "Jr.",
+        "phon_vorname": null,
+        "phon_weitere": null,
+        "phon_nachname": null,
+        "full_name_style": "1",
+        "phonetic_name_style": "0",
+        "data_version": "0"
+       },
+       "name_nfd": []
+      }
+     ],
+     "kontakt": {
+      "anzeige": "Karl Weiß, Jr.",
+      "anzeige_alternativ": "Weiß, Karl, Jr.",
+      "anzeige_quelle": "40",
+      "name_roh": 0,
+      "lautschrift": null,
+      "lookup": "0r{roh0}-3E2A4C4056323A4E4E3C4C"
+     },
+     "karte": {
+      "N": "Weiß;Karl;;;Jr.",
+      "FN": "Karl Weiß\\, Jr.",
+      "uid_ist_lookup": true
+     }
+    }
+   ],
+   "zeile": {
+    "vorname": "Karl",
+    "weitere": "",
+    "nachname": "Weiß",
+    "zusatz": "Jr."
+   },
+   "zeile_ueberall_gleich": true
+  },
+  "teile-zusatz": {
+   "was": "Teile mit dem Zusatz des Besitzers im Suffix",
+   "eingabe": [
+    {
+     "name": {
+      "vorname": "Thomas",
+      "nachname": "Müller",
+      "suffix": "Kita"
+     },
+     "konto": null,
+     "nur_lesen": false,
+     "source_id": null,
+     "firma": null
+    }
+   ],
+   "ueberall_gleich": true,
+   "staende": [
+    {
+     "nach": "angelegt",
+     "roh": [
+      {
+       "konto_typ": null,
+       "nur_lesen": false,
+       "source_id": null,
+       "name": {
+        "anzeige": "Thomas Müller, Kita",
+        "praefix": null,
+        "vorname": "Thomas",
+        "weitere": null,
+        "nachname": "Müller",
+        "suffix": "Kita",
+        "phon_vorname": null,
+        "phon_weitere": null,
+        "phon_nachname": null,
+        "full_name_style": "1",
+        "phonetic_name_style": "0",
+        "data_version": "0"
+       },
+       "name_nfd": []
+      }
+     ],
+     "kontakt": {
+      "anzeige": "Thomas Müller, Kita",
+      "anzeige_alternativ": "Müller, Thomas, Kita",
+      "anzeige_quelle": "40",
+      "name_roh": 0,
+      "lautschrift": null,
+      "lookup": "0r{roh0}-503846422A4E42524040324C3E3A502A"
+     },
+     "karte": {
+      "N": "Müller;Thomas;;;Kita",
+      "FN": "Thomas Müller\\, Kita",
+      "uid_ist_lookup": true
+     }
+    }
+   ],
+   "zeile": {
+    "vorname": "Thomas",
+    "weitere": "",
+    "nachname": "Müller",
+    "zusatz": "Kita"
+   },
+   "zeile_ueberall_gleich": true
+  },
+  "teile-nfd": {
+   "was": "Teile, Umlaute NFD",
+   "eingabe": [
+    {
+     "name": {
+      "vorname": {
+       "text": "Björn",
+       "nfd": true,
+       "nfc": "Björn"
+      },
+      "nachname": {
+       "text": "Müller",
+       "nfd": true,
+       "nfc": "Müller"
+      }
+     },
+     "konto": null,
+     "nur_lesen": false,
+     "source_id": null,
+     "firma": null
+    }
+   ],
+   "ueberall_gleich": true,
+   "staende": [
+    {
+     "nach": "angelegt",
+     "roh": [
+      {
+       "konto_typ": null,
+       "nur_lesen": false,
+       "source_id": null,
+       "name": {
+        "anzeige": "Björn Müller",
+        "praefix": null,
+        "vorname": "Björn",
+        "weitere": null,
+        "nachname": "Müller",
+        "suffix": null,
+        "phon_vorname": null,
+        "phon_weitere": null,
+        "phon_nachname": null,
+        "full_name_style": "1",
+        "phonetic_name_style": "0",
+        "data_version": "0"
+       },
+       "name_nfd": [
+        "anzeige",
+        "nachname",
+        "vorname"
+       ]
+      }
+     ],
+     "kontakt": {
+      "anzeige": "Björn Müller",
+      "anzeige_alternativ": "Müller, Björn",
+      "anzeige_quelle": "40",
+      "name_roh": 0,
+      "lautschrift": null,
+      "lookup": "0r{roh0}-2C3C464C4442524040324C"
+     },
+     "karte": {
+      "N": "Müller;Björn;;;",
+      "FN": "Björn Müller",
+      "uid_ist_lookup": true
+     }
+    }
+   ],
+   "zeile": {
+    "vorname": "Björn",
+    "weitere": "",
+    "nachname": "Müller",
+    "zusatz": ""
+   },
+   "zeile_ueberall_gleich": true
+  },
+  "teile-leerzeichen": {
+   "was": "Teile mit Leerzeichen am Rand und doppelt",
+   "eingabe": [
+    {
+     "name": {
+      "vorname": " Anna  Lena ",
+      "nachname": "Berg "
+     },
+     "konto": null,
+     "nur_lesen": false,
+     "source_id": null,
+     "firma": null
+    }
+   ],
+   "ueberall_gleich": true,
+   "staende": [
+    {
+     "nach": "angelegt",
+     "roh": [
+      {
+       "konto_typ": null,
+       "nur_lesen": false,
+       "source_id": null,
+       "name": {
+        "anzeige": "Anna  Lena Berg",
+        "praefix": null,
+        "vorname": " Anna  Lena ",
+        "weitere": null,
+        "nachname": "Berg ",
+        "suffix": null,
+        "phon_vorname": null,
+        "phon_weitere": null,
+        "phon_nachname": null,
+        "full_name_style": "1",
+        "phonetic_name_style": "0",
+        "data_version": "0"
+       },
+       "name_nfd": []
+      }
+     ],
+     "kontakt": {
+      "anzeige": "Anna  Lena Berg",
+      "anzeige_alternativ": "Berg, Anna  Lena",
+      "anzeige_quelle": "40",
+      "name_roh": 0,
+      "lautschrift": null,
+      "lookup": "0r{roh0}-2A44442A4032442A2C324C36"
+     },
+     "karte": {
+      "N": "Berg ; Anna  Lena ;;;",
+      "FN": "Anna  Lena Berg",
+      "uid_ist_lookup": true
+     }
+    }
+   ],
+   "zeile": {
+    "vorname": " Anna  Lena ",
+    "weitere": "",
+    "nachname": "Berg ",
+    "zusatz": ""
+   },
+   "zeile_ueberall_gleich": true
+  },
+  "teile-geb": {
+   "was": "Teile, Nachname mit geb.",
+   "eingabe": [
+    {
+     "name": {
+      "vorname": "Maria",
+      "nachname": "Schmidt geb. Weber"
+     },
+     "konto": null,
+     "nur_lesen": false,
+     "source_id": null,
+     "firma": null
+    }
+   ],
+   "ueberall_gleich": true,
+   "staende": [
+    {
+     "nach": "angelegt",
+     "roh": [
+      {
+       "konto_typ": null,
+       "nur_lesen": false,
+       "source_id": null,
+       "name": {
+        "anzeige": "Maria Schmidt geb. Weber",
+        "praefix": null,
+        "vorname": "Maria",
+        "weitere": null,
+        "nachname": "Schmidt geb. Weber",
+        "suffix": null,
+        "phon_vorname": null,
+        "phon_weitere": null,
+        "phon_nachname": null,
+        "full_name_style": "1",
+        "phonetic_name_style": "0",
+        "data_version": "0"
+       },
+       "name_nfd": []
+      }
+     ],
+     "kontakt": {
+      "anzeige": "Maria Schmidt geb. Weber",
+      "anzeige_alternativ": "Schmidt geb. Weber, Maria",
+      "anzeige_quelle": "40",
+      "name_roh": 0,
+      "lautschrift": null,
+      "lookup": "0r{roh0}-422A4C3A2A4E2E38423A305036322C56322C324C"
+     },
+     "karte": {
+      "N": "Schmidt geb. Weber;Maria;;;",
+      "FN": "Maria Schmidt geb. Weber",
+      "uid_ist_lookup": true
+     }
+    }
+   ],
+   "zeile": {
+    "vorname": "Maria",
+    "weitere": "",
+    "nachname": "Schmidt geb. Weber",
+    "zusatz": ""
+   },
+   "zeile_ueberall_gleich": true
+  },
+  "teile-geb-2": {
+   "was": "Teile, Nachname mit geb. (nach einer Korrektur)",
+   "eingabe": [
+    {
+     "name": {
+      "vorname": "Björn",
+      "nachname": "Würfel geb. Siebrands"
+     },
+     "konto": null,
+     "nur_lesen": false,
+     "source_id": null,
+     "firma": null
+    }
+   ],
+   "ueberall_gleich": true,
+   "staende": [
+    {
+     "nach": "angelegt",
+     "roh": [
+      {
+       "konto_typ": null,
+       "nur_lesen": false,
+       "source_id": null,
+       "name": {
+        "anzeige": "Björn Würfel geb. Siebrands",
+        "praefix": null,
+        "vorname": "Björn",
+        "weitere": null,
+        "nachname": "Würfel geb. Siebrands",
+        "suffix": null,
+        "phon_vorname": null,
+        "phon_weitere": null,
+        "phon_nachname": null,
+        "full_name_style": "1",
+        "phonetic_name_style": "0",
+        "data_version": "0"
+       },
+       "name_nfd": []
+      }
+     ],
+     "kontakt": {
+      "anzeige": "Björn Würfel geb. Siebrands",
+      "anzeige_alternativ": "Würfel geb. Siebrands, Björn",
+      "anzeige_quelle": "40",
+      "name_roh": 0,
+      "lautschrift": null,
+      "lookup": "0r{roh0}-2C3C464C4456524C34324036322C4E3A322C4C2A44304E"
+     },
+     "karte": {
+      "N": "Würfel geb. Siebrands;Björn;;;",
+      "FN": "Björn Würfel geb. Siebrands",
+      "uid_ist_lookup": true
+     }
+    }
+   ],
+   "zeile": {
+    "vorname": "Björn",
+    "weitere": "",
+    "nachname": "Würfel geb. Siebrands",
+    "zusatz": ""
+   },
+   "zeile_ueberall_gleich": true
+  },
+  "teile-ein-wort": {
+   "was": "Teile, nur ein Vorname",
+   "eingabe": [
+    {
+     "name": {
+      "vorname": "Oma"
+     },
+     "konto": null,
+     "nur_lesen": false,
+     "source_id": null,
+     "firma": null
+    }
+   ],
+   "ueberall_gleich": true,
+   "staende": [
+    {
+     "nach": "angelegt",
+     "roh": [
+      {
+       "konto_typ": null,
+       "nur_lesen": false,
+       "source_id": null,
+       "name": {
+        "anzeige": "Oma",
+        "praefix": null,
+        "vorname": "Oma",
+        "weitere": null,
+        "nachname": null,
+        "suffix": null,
+        "phon_vorname": null,
+        "phon_weitere": null,
+        "phon_nachname": null,
+        "full_name_style": "1",
+        "phonetic_name_style": "0",
+        "data_version": "0"
+       },
+       "name_nfd": []
+      }
+     ],
+     "kontakt": {
+      "anzeige": "Oma",
+      "anzeige_alternativ": "Oma",
+      "anzeige_quelle": "40",
+      "name_roh": 0,
+      "lautschrift": null,
+      "lookup": "0r{roh0}-46422A"
+     },
+     "karte": {
+      "N": ";Oma;;;",
+      "FN": "Oma",
+      "uid_ist_lookup": true
+     }
+    }
+   ],
+   "zeile": {
+    "vorname": "Oma",
+    "weitere": "",
+    "nachname": "",
+    "zusatz": ""
+   },
+   "zeile_ueberall_gleich": true
+  },
+  "teile-lautschrift": {
+   "was": "Teile mit Lautschrift",
+   "eingabe": [
+    {
+     "name": {
+      "vorname": "Jürgen",
+      "nachname": "Öztürk",
+      "phon_vorname": "Juergen",
+      "phon_nachname": "Oeztuerk"
+     },
+     "konto": null,
+     "nur_lesen": false,
+     "source_id": null,
+     "firma": null
+    }
+   ],
+   "ueberall_gleich": true,
+   "staende": [
+    {
+     "nach": "angelegt",
+     "roh": [
+      {
+       "konto_typ": null,
+       "nur_lesen": false,
+       "source_id": null,
+       "name": {
+        "anzeige": "Jürgen Öztürk",
+        "praefix": null,
+        "vorname": "Jürgen",
+        "weitere": null,
+        "nachname": "Öztürk",
+        "suffix": null,
+        "phon_vorname": "Juergen",
+        "phon_weitere": null,
+        "phon_nachname": "Oeztuerk",
+        "full_name_style": "1",
+        "phonetic_name_style": "3",
+        "data_version": "0"
+       },
+       "name_nfd": []
+      }
+     ],
+     "kontakt": {
+      "anzeige": "Jürgen Öztürk",
+      "anzeige_alternativ": "Öztürk, Jürgen",
+      "anzeige_quelle": "40",
+      "name_roh": 0,
+      "lautschrift": "Oeztuerk Juergen",
+      "lookup": "0r{roh0}-3C524C363244465C50524C3E"
+     },
+     "karte": {
+      "N": "Öztürk;Jürgen;;;",
+      "FN": "Jürgen Öztürk",
+      "uid_ist_lookup": true
+     }
+    }
+   ],
+   "zeile": {
+    "vorname": "Jürgen",
+    "weitere": "",
+    "nachname": "Öztürk",
+    "zusatz": ""
+   },
+   "zeile_ueberall_gleich": true
+  },
+  "teile-und-anzeige": {
+   "was": "Teile und ein Anzeigename, der nicht dazu passt (wie die App mit Zusatz schreibt)",
+   "eingabe": [
+    {
+     "name": {
+      "vorname": "Björn",
+      "nachname": "Würfel",
+      "anzeige": "Björn Würfel (Geb. Siebrands)"
+     },
+     "konto": null,
+     "nur_lesen": false,
+     "source_id": null,
+     "firma": null
+    }
+   ],
+   "ueberall_gleich": true,
+   "staende": [
+    {
+     "nach": "angelegt",
+     "roh": [
+      {
+       "konto_typ": null,
+       "nur_lesen": false,
+       "source_id": null,
+       "name": {
+        "anzeige": "Björn Würfel (Geb. Siebrands)",
+        "praefix": null,
+        "vorname": "Björn",
+        "weitere": null,
+        "nachname": "Würfel",
+        "suffix": null,
+        "phon_vorname": null,
+        "phon_weitere": null,
+        "phon_nachname": null,
+        "full_name_style": "1",
+        "phonetic_name_style": "0",
+        "data_version": "0"
+       },
+       "name_nfd": []
+      }
+     ],
+     "kontakt": {
+      "anzeige": "Björn Würfel",
+      "anzeige_alternativ": "Würfel, Björn",
+      "anzeige_quelle": "40",
+      "name_roh": 0,
+      "lautschrift": null,
+      "lookup": "0r{roh0}-2C3C464C4456524C343240"
+     },
+     "karte": {
+      "N": "Würfel;Björn;;;",
+      "FN": "Björn Würfel",
+      "uid_ist_lookup": true
+     }
+    }
+   ],
+   "zeile": {
+    "vorname": "Björn",
+    "weitere": "",
+    "nachname": "Würfel",
+    "zusatz": ""
+   },
+   "zeile_ueberall_gleich": true
+  },
+  "firma": {
+   "was": "nur eine Firma, keine Namenszeile",
+   "eingabe": [
+    {
+     "name": null,
+     "konto": null,
+     "nur_lesen": false,
+     "source_id": null,
+     "firma": "Bäckerei Schmidt GmbH"
+    }
+   ],
+   "ueberall_gleich": true,
+   "staende": [
+    {
+     "nach": "angelegt",
+     "roh": [
+      {
+       "konto_typ": null,
+       "nur_lesen": false,
+       "source_id": null,
+       "name": null,
+       "name_nfd": null
+      }
+     ],
+     "kontakt": {
+      "anzeige": "Bäckerei Schmidt GmbH",
+      "anzeige_alternativ": "Bäckerei Schmidt GmbH",
+      "anzeige_quelle": "30",
+      "name_roh": 0,
+      "lautschrift": null,
+      "lookup": "0r{roh0}-2C2A2E3E324C323A4E2E38423A305036422C38"
+     },
+     "karte": {
+      "N": ";;;;",
+      "FN": "Bäckerei Schmidt GmbH",
+      "uid_ist_lookup": true
+     }
+    }
+   ]
+  },
+  "schreiben-feldweise-alt": {
+   "was": "Feldfall: nur Anzeigename, dann nur GIVEN_NAME geschrieben (der alte Schreiber pro Feld)",
+   "eingabe": [
+    {
+     "name": {
+      "anzeige": "Björn Würfel (Geb. Siebrands)"
+     },
+     "konto": null,
+     "nur_lesen": false,
+     "source_id": null,
+     "firma": null
+    },
+    {
+     "schritt": "nur Vorname",
+     "roh": 0,
+     "werte": {
+      "vorname": "Björn"
+     }
+    }
+   ],
+   "ueberall_gleich": true,
+   "staende": [
+    {
+     "nach": "angelegt",
+     "roh": [
+      {
+       "konto_typ": null,
+       "nur_lesen": false,
+       "source_id": null,
+       "name": {
+        "anzeige": "Björn Würfel (Geb. Siebrands)",
+        "praefix": null,
+        "vorname": "Björn Würfel",
+        "weitere": "(Geb.",
+        "nachname": "Siebrands)",
+        "suffix": null,
+        "phon_vorname": null,
+        "phon_weitere": null,
+        "phon_nachname": null,
+        "full_name_style": "1",
+        "phonetic_name_style": "0",
+        "data_version": "0"
+       },
+       "name_nfd": []
+      }
+     ],
+     "kontakt": {
+      "anzeige": "Björn Würfel (Geb. Siebrands)",
+      "anzeige_alternativ": "Siebrands), Björn Würfel (Geb.",
+      "anzeige_quelle": "40",
+      "name_roh": 0,
+      "lautschrift": null,
+      "lookup": "0r{roh0}-2C3C464C4456524C34324036322C4E3A322C4C2A44304E"
+     },
+     "karte": {
+      "N": "Siebrands);Björn Würfel;(Geb.;;",
+      "FN": "Björn Würfel (Geb. Siebrands)",
+      "uid_ist_lookup": true
+     }
+    },
+    {
+     "nach": "nur Vorname",
+     "geschrieben": {
+      "vorname": "Björn"
+     },
+     "roh": [
+      {
+       "konto_typ": null,
+       "nur_lesen": false,
+       "source_id": null,
+       "name": {
+        "anzeige": "Björn (Geb. Siebrands)",
+        "praefix": null,
+        "vorname": "Björn",
+        "weitere": "(Geb.",
+        "nachname": "Siebrands)",
+        "suffix": null,
+        "phon_vorname": null,
+        "phon_weitere": null,
+        "phon_nachname": null,
+        "full_name_style": "1",
+        "phonetic_name_style": "0",
+        "data_version": "1"
+       },
+       "name_nfd": []
+      }
+     ],
+     "kontakt": {
+      "anzeige": "Björn (Geb. Siebrands)",
+      "anzeige_alternativ": "Siebrands), Björn (Geb.",
+      "anzeige_quelle": "40",
+      "name_roh": 0,
+      "lautschrift": null,
+      "lookup": "0r{roh0}-2C3C464C4436322C4E3A322C4C2A44304E"
+     },
+     "alter_schluessel_findet_ihn": true,
+     "karte": {
+      "N": "Siebrands);Björn;(Geb.;;",
+      "FN": "Björn (Geb. Siebrands)",
+      "uid_ist_lookup": true
+     }
+    }
+   ],
+   "zeile": {
+    "vorname": "Björn Würfel",
+    "weitere": "(Geb.",
+    "nachname": "Siebrands)",
+    "zusatz": ""
+   },
+   "zeile_ueberall_gleich": true,
+   "zeilen": [
+    {
+     "nach": "angelegt",
+     "zeile": {
+      "vorname": "Björn Würfel",
+      "weitere": "(Geb.",
+      "nachname": "Siebrands)",
+      "zusatz": ""
+     },
+     "ueberall_gleich": true
+    },
+    {
+     "nach": "nur Vorname",
+     "zeile": {
+      "vorname": "Björn",
+      "weitere": "(Geb.",
+      "nachname": "Siebrands)",
+      "zusatz": ""
+     },
+     "ueberall_gleich": true
+    }
+   ]
+  },
+  "schreiben-ganz-heute": {
+   "was": "Feldfall: nur Anzeigename, dann der ganze Name wie GanzerName heute schreibt",
+   "eingabe": [
+    {
+     "name": {
+      "anzeige": "Björn Würfel (Geb. Siebrands)"
+     },
+     "konto": null,
+     "nur_lesen": false,
+     "source_id": null,
+     "firma": null
+    },
+    {
+     "schritt": "ganzer Name mit Anzeigename",
+     "roh": 0,
+     "werte": {
+      "vorname": "Björn",
+      "weitere": null,
+      "nachname": "Geb. Siebrands",
+      "suffix": null,
+      "anzeige": "Björn Geb. Siebrands"
+     }
+    }
+   ],
+   "ueberall_gleich": true,
+   "staende": [
+    {
+     "nach": "angelegt",
+     "roh": [
+      {
+       "konto_typ": null,
+       "nur_lesen": false,
+       "source_id": null,
+       "name": {
+        "anzeige": "Björn Würfel (Geb. Siebrands)",
+        "praefix": null,
+        "vorname": "Björn Würfel",
+        "weitere": "(Geb.",
+        "nachname": "Siebrands)",
+        "suffix": null,
+        "phon_vorname": null,
+        "phon_weitere": null,
+        "phon_nachname": null,
+        "full_name_style": "1",
+        "phonetic_name_style": "0",
+        "data_version": "0"
+       },
+       "name_nfd": []
+      }
+     ],
+     "kontakt": {
+      "anzeige": "Björn Würfel (Geb. Siebrands)",
+      "anzeige_alternativ": "Siebrands), Björn Würfel (Geb.",
+      "anzeige_quelle": "40",
+      "name_roh": 0,
+      "lautschrift": null,
+      "lookup": "0r{roh0}-2C3C464C4456524C34324036322C4E3A322C4C2A44304E"
+     },
+     "karte": {
+      "N": "Siebrands);Björn Würfel;(Geb.;;",
+      "FN": "Björn Würfel (Geb. Siebrands)",
+      "uid_ist_lookup": true
+     }
+    },
+    {
+     "nach": "ganzer Name mit Anzeigename",
+     "geschrieben": {
+      "vorname": "Björn",
+      "weitere": null,
+      "nachname": "Geb. Siebrands",
+      "suffix": null,
+      "anzeige": "Björn Geb. Siebrands"
+     },
+     "roh": [
+      {
+       "konto_typ": null,
+       "nur_lesen": false,
+       "source_id": null,
+       "name": {
+        "anzeige": "Björn Geb. Siebrands",
+        "praefix": null,
+        "vorname": "Björn",
+        "weitere": null,
+        "nachname": "Geb. Siebrands",
+        "suffix": null,
+        "phon_vorname": null,
+        "phon_weitere": null,
+        "phon_nachname": null,
+        "full_name_style": "1",
+        "phonetic_name_style": "0",
+        "data_version": "1"
+       },
+       "name_nfd": []
+      }
+     ],
+     "kontakt": {
+      "anzeige": "Björn Geb. Siebrands",
+      "anzeige_alternativ": "Geb. Siebrands, Björn",
+      "anzeige_quelle": "40",
+      "name_roh": 0,
+      "lautschrift": null,
+      "lookup": "0r{roh0}-2C3C464C4436322C4E3A322C4C2A44304E"
+     },
+     "alter_schluessel_findet_ihn": true,
+     "karte": {
+      "N": "Geb. Siebrands;Björn;;;",
+      "FN": "Björn Geb. Siebrands",
+      "uid_ist_lookup": true
+     }
+    }
+   ],
+   "zeile": {
+    "vorname": "Björn Würfel",
+    "weitere": "(Geb.",
+    "nachname": "Siebrands)",
+    "zusatz": ""
+   },
+   "zeile_ueberall_gleich": true,
+   "zeilen": [
+    {
+     "nach": "angelegt",
+     "zeile": {
+      "vorname": "Björn Würfel",
+      "weitere": "(Geb.",
+      "nachname": "Siebrands)",
+      "zusatz": ""
+     },
+     "ueberall_gleich": true
+    },
+    {
+     "nach": "ganzer Name mit Anzeigename",
+     "zeile": {
+      "vorname": "Björn",
+      "weitere": "",
+      "nachname": "Geb. Siebrands",
+      "zusatz": ""
+     },
+     "ueberall_gleich": true
+    }
+   ]
+  },
+  "schreiben-teile-ohne-anzeige": {
+   "was": "nur Anzeigename, dann Teile ohne Anzeigename (rechnet Android ihn neu?)",
+   "eingabe": [
+    {
+     "name": {
+      "anzeige": "Björn Würfel (Geb. Siebrands)"
+     },
+     "konto": null,
+     "nur_lesen": false,
+     "source_id": null,
+     "firma": null
+    },
+    {
+     "schritt": "Teile, Anzeigename gelöscht",
+     "roh": 0,
+     "werte": {
+      "vorname": "Björn",
+      "weitere": null,
+      "nachname": "Würfel",
+      "suffix": "Geb. Siebrands",
+      "anzeige": null
+     }
+    }
+   ],
+   "ueberall_gleich": true,
+   "staende": [
+    {
+     "nach": "angelegt",
+     "roh": [
+      {
+       "konto_typ": null,
+       "nur_lesen": false,
+       "source_id": null,
+       "name": {
+        "anzeige": "Björn Würfel (Geb. Siebrands)",
+        "praefix": null,
+        "vorname": "Björn Würfel",
+        "weitere": "(Geb.",
+        "nachname": "Siebrands)",
+        "suffix": null,
+        "phon_vorname": null,
+        "phon_weitere": null,
+        "phon_nachname": null,
+        "full_name_style": "1",
+        "phonetic_name_style": "0",
+        "data_version": "0"
+       },
+       "name_nfd": []
+      }
+     ],
+     "kontakt": {
+      "anzeige": "Björn Würfel (Geb. Siebrands)",
+      "anzeige_alternativ": "Siebrands), Björn Würfel (Geb.",
+      "anzeige_quelle": "40",
+      "name_roh": 0,
+      "lautschrift": null,
+      "lookup": "0r{roh0}-2C3C464C4456524C34324036322C4E3A322C4C2A44304E"
+     },
+     "karte": {
+      "N": "Siebrands);Björn Würfel;(Geb.;;",
+      "FN": "Björn Würfel (Geb. Siebrands)",
+      "uid_ist_lookup": true
+     }
+    },
+    {
+     "nach": "Teile, Anzeigename gelöscht",
+     "geschrieben": {
+      "vorname": "Björn",
+      "weitere": null,
+      "nachname": "Würfel",
+      "suffix": "Geb. Siebrands",
+      "anzeige": null
+     },
+     "roh": [
+      {
+       "konto_typ": null,
+       "nur_lesen": false,
+       "source_id": null,
+       "name": {
+        "anzeige": "Björn Würfel, Geb. Siebrands",
+        "praefix": null,
+        "vorname": "Björn",
+        "weitere": null,
+        "nachname": "Würfel",
+        "suffix": "Geb. Siebrands",
+        "phon_vorname": null,
+        "phon_weitere": null,
+        "phon_nachname": null,
+        "full_name_style": "1",
+        "phonetic_name_style": "0",
+        "data_version": "1"
+       },
+       "name_nfd": []
+      }
+     ],
+     "kontakt": {
+      "anzeige": "Björn Würfel, Geb. Siebrands",
+      "anzeige_alternativ": "Würfel, Björn, Geb. Siebrands",
+      "anzeige_quelle": "40",
+      "name_roh": 0,
+      "lautschrift": null,
+      "lookup": "0r{roh0}-2C3C464C4456524C34324036322C4E3A322C4C2A44304E"
+     },
+     "alter_schluessel_findet_ihn": true,
+     "karte": {
+      "N": "Würfel;Björn;;;Geb. Siebrands",
+      "FN": "Björn Würfel\\, Geb. Siebrands",
+      "uid_ist_lookup": true
+     }
+    }
+   ],
+   "zeile": {
+    "vorname": "Björn Würfel",
+    "weitere": "(Geb.",
+    "nachname": "Siebrands)",
+    "zusatz": ""
+   },
+   "zeile_ueberall_gleich": true,
+   "zeilen": [
+    {
+     "nach": "angelegt",
+     "zeile": {
+      "vorname": "Björn Würfel",
+      "weitere": "(Geb.",
+      "nachname": "Siebrands)",
+      "zusatz": ""
+     },
+     "ueberall_gleich": true
+    },
+    {
+     "nach": "Teile, Anzeigename gelöscht",
+     "zeile": {
+      "vorname": "Björn",
+      "weitere": "",
+      "nachname": "Würfel",
+      "zusatz": "Geb. Siebrands"
+     },
+     "ueberall_gleich": true
+    }
+   ]
+  },
+  "umbenennen-telefon-anzeige": {
+   "was": "reiner Telefon-Kontakt, umbenannt über den Anzeigenamen (Lookup-Key?)",
+   "eingabe": [
+    {
+     "name": {
+      "anzeige": "Tom Kraus"
+     },
+     "konto": null,
+     "nur_lesen": false,
+     "source_id": null,
+     "firma": null
+    },
+    {
+     "schritt": "Anzeigename neu",
+     "roh": 0,
+     "werte": {
+      "anzeige": "Thomas Kraus",
+      "vorname": null,
+      "weitere": null,
+      "nachname": null
+     }
+    }
+   ],
+   "ueberall_gleich": true,
+   "staende": [
+    {
+     "nach": "angelegt",
+     "roh": [
+      {
+       "konto_typ": null,
+       "nur_lesen": false,
+       "source_id": null,
+       "name": {
+        "anzeige": "Tom Kraus",
+        "praefix": null,
+        "vorname": "Tom",
+        "weitere": null,
+        "nachname": "Kraus",
+        "suffix": null,
+        "phon_vorname": null,
+        "phon_weitere": null,
+        "phon_nachname": null,
+        "full_name_style": "1",
+        "phonetic_name_style": "0",
+        "data_version": "0"
+       },
+       "name_nfd": []
+      }
+     ],
+     "kontakt": {
+      "anzeige": "Tom Kraus",
+      "anzeige_alternativ": "Kraus, Tom",
+      "anzeige_quelle": "40",
+      "name_roh": 0,
+      "lautschrift": null,
+      "lookup": "0r{roh0}-5046423E4C2A524E"
+     },
+     "karte": {
+      "N": "Kraus;Tom;;;",
+      "FN": "Tom Kraus",
+      "uid_ist_lookup": true
+     }
+    },
+    {
+     "nach": "Anzeigename neu",
+     "geschrieben": {
+      "anzeige": "Thomas Kraus",
+      "vorname": null,
+      "weitere": null,
+      "nachname": null
+     },
+     "roh": [
+      {
+       "konto_typ": null,
+       "nur_lesen": false,
+       "source_id": null,
+       "name": {
+        "anzeige": "Thomas Kraus",
+        "praefix": null,
+        "vorname": "Thomas",
+        "weitere": null,
+        "nachname": "Kraus",
+        "suffix": null,
+        "phon_vorname": null,
+        "phon_weitere": null,
+        "phon_nachname": null,
+        "full_name_style": "1",
+        "phonetic_name_style": "0",
+        "data_version": "1"
+       },
+       "name_nfd": []
+      }
+     ],
+     "kontakt": {
+      "anzeige": "Thomas Kraus",
+      "anzeige_alternativ": "Kraus, Thomas",
+      "anzeige_quelle": "40",
+      "name_roh": 0,
+      "lautschrift": null,
+      "lookup": "0r{roh0}-503846422A4E3E4C2A524E"
+     },
+     "alter_schluessel_findet_ihn": true,
+     "karte": {
+      "N": "Kraus;Thomas;;;",
+      "FN": "Thomas Kraus",
+      "uid_ist_lookup": true
+     }
+    }
+   ],
+   "zeile": {
+    "vorname": "Tom",
+    "weitere": "",
+    "nachname": "Kraus",
+    "zusatz": ""
+   },
+   "zeile_ueberall_gleich": true,
+   "zeilen": [
+    {
+     "nach": "angelegt",
+     "zeile": {
+      "vorname": "Tom",
+      "weitere": "",
+      "nachname": "Kraus",
+      "zusatz": ""
+     },
+     "ueberall_gleich": true
+    },
+    {
+     "nach": "Anzeigename neu",
+     "zeile": {
+      "vorname": "Thomas",
+      "weitere": "",
+      "nachname": "Kraus",
+      "zusatz": ""
+     },
+     "ueberall_gleich": true
+    }
+   ]
+  },
+  "umbenennen-telefon-teile": {
+   "was": "reiner Telefon-Kontakt, umbenannt über die Teile",
+   "eingabe": [
+    {
+     "name": {
+      "anzeige": "Tom Kraus"
+     },
+     "konto": null,
+     "nur_lesen": false,
+     "source_id": null,
+     "firma": null
+    },
+    {
+     "schritt": "Teile neu",
+     "roh": 0,
+     "werte": {
+      "vorname": "Thomas",
+      "weitere": null,
+      "nachname": "Kraus",
+      "anzeige": null
+     }
+    }
+   ],
+   "ueberall_gleich": true,
+   "staende": [
+    {
+     "nach": "angelegt",
+     "roh": [
+      {
+       "konto_typ": null,
+       "nur_lesen": false,
+       "source_id": null,
+       "name": {
+        "anzeige": "Tom Kraus",
+        "praefix": null,
+        "vorname": "Tom",
+        "weitere": null,
+        "nachname": "Kraus",
+        "suffix": null,
+        "phon_vorname": null,
+        "phon_weitere": null,
+        "phon_nachname": null,
+        "full_name_style": "1",
+        "phonetic_name_style": "0",
+        "data_version": "0"
+       },
+       "name_nfd": []
+      }
+     ],
+     "kontakt": {
+      "anzeige": "Tom Kraus",
+      "anzeige_alternativ": "Kraus, Tom",
+      "anzeige_quelle": "40",
+      "name_roh": 0,
+      "lautschrift": null,
+      "lookup": "0r{roh0}-5046423E4C2A524E"
+     },
+     "karte": {
+      "N": "Kraus;Tom;;;",
+      "FN": "Tom Kraus",
+      "uid_ist_lookup": true
+     }
+    },
+    {
+     "nach": "Teile neu",
+     "geschrieben": {
+      "vorname": "Thomas",
+      "weitere": null,
+      "nachname": "Kraus",
+      "anzeige": null
+     },
+     "roh": [
+      {
+       "konto_typ": null,
+       "nur_lesen": false,
+       "source_id": null,
+       "name": {
+        "anzeige": "Thomas Kraus",
+        "praefix": null,
+        "vorname": "Thomas",
+        "weitere": null,
+        "nachname": "Kraus",
+        "suffix": null,
+        "phon_vorname": null,
+        "phon_weitere": null,
+        "phon_nachname": null,
+        "full_name_style": "1",
+        "phonetic_name_style": "0",
+        "data_version": "1"
+       },
+       "name_nfd": []
+      }
+     ],
+     "kontakt": {
+      "anzeige": "Thomas Kraus",
+      "anzeige_alternativ": "Kraus, Thomas",
+      "anzeige_quelle": "40",
+      "name_roh": 0,
+      "lautschrift": null,
+      "lookup": "0r{roh0}-503846422A4E3E4C2A524E"
+     },
+     "alter_schluessel_findet_ihn": true,
+     "karte": {
+      "N": "Kraus;Thomas;;;",
+      "FN": "Thomas Kraus",
+      "uid_ist_lookup": true
+     }
+    }
+   ],
+   "zeile": {
+    "vorname": "Tom",
+    "weitere": "",
+    "nachname": "Kraus",
+    "zusatz": ""
+   },
+   "zeile_ueberall_gleich": true,
+   "zeilen": [
+    {
+     "nach": "angelegt",
+     "zeile": {
+      "vorname": "Tom",
+      "weitere": "",
+      "nachname": "Kraus",
+      "zusatz": ""
+     },
+     "ueberall_gleich": true
+    },
+    {
+     "nach": "Teile neu",
+     "zeile": {
+      "vorname": "Thomas",
+      "weitere": "",
+      "nachname": "Kraus",
+      "zusatz": ""
+     },
+     "ueberall_gleich": true
+    }
+   ]
+  },
+  "umbenennen-google": {
+   "was": "Google-Konto mit SOURCE_ID, umbenannt (Lookup-Key?)",
+   "eingabe": [
+    {
+     "name": {
+      "anzeige": "Thomas Kraus"
+     },
+     "konto": {
+      "typ": "com.google",
+      "name": "e2e.messung@gmail.com"
+     },
+     "nur_lesen": false,
+     "source_id": "e2e-google-1",
+     "firma": null
+    },
+    {
+     "schritt": "Teile neu",
+     "roh": 0,
+     "werte": {
+      "vorname": "Thomas",
+      "weitere": null,
+      "nachname": "Krause",
+      "anzeige": null
+     }
+    }
+   ],
+   "ueberall_gleich": true,
+   "staende": [
+    {
+     "nach": "angelegt",
+     "roh": [
+      {
+       "konto_typ": "com.google",
+       "nur_lesen": false,
+       "source_id": "e2e-google-1",
+       "name": {
+        "anzeige": "Thomas Kraus",
+        "praefix": null,
+        "vorname": "Thomas",
+        "weitere": null,
+        "nachname": "Kraus",
+        "suffix": null,
+        "phon_vorname": null,
+        "phon_weitere": null,
+        "phon_nachname": null,
+        "full_name_style": "1",
+        "phonetic_name_style": "0",
+        "data_version": "0"
+       },
+       "name_nfd": []
+      }
+     ],
+     "kontakt": {
+      "anzeige": "Thomas Kraus",
+      "anzeige_alternativ": "Kraus, Thomas",
+      "anzeige_quelle": "40",
+      "name_roh": 0,
+      "lautschrift": null,
+      "lookup": "1239ie2e-google-1"
+     },
+     "karte": {
+      "N": "Kraus;Thomas;;;",
+      "FN": "Thomas Kraus",
+      "uid_ist_lookup": true
+     }
+    },
+    {
+     "nach": "Teile neu",
+     "geschrieben": {
+      "vorname": "Thomas",
+      "weitere": null,
+      "nachname": "Krause",
+      "anzeige": null
+     },
+     "roh": [
+      {
+       "konto_typ": "com.google",
+       "nur_lesen": false,
+       "source_id": "e2e-google-1",
+       "name": {
+        "anzeige": "Thomas Krause",
+        "praefix": null,
+        "vorname": "Thomas",
+        "weitere": null,
+        "nachname": "Krause",
+        "suffix": null,
+        "phon_vorname": null,
+        "phon_weitere": null,
+        "phon_nachname": null,
+        "full_name_style": "1",
+        "phonetic_name_style": "0",
+        "data_version": "1"
+       },
+       "name_nfd": []
+      }
+     ],
+     "kontakt": {
+      "anzeige": "Thomas Krause",
+      "anzeige_alternativ": "Krause, Thomas",
+      "anzeige_quelle": "40",
+      "name_roh": 0,
+      "lautschrift": null,
+      "lookup": "1239ie2e-google-1"
+     },
+     "alter_schluessel_findet_ihn": true,
+     "karte": {
+      "N": "Krause;Thomas;;;",
+      "FN": "Thomas Krause",
+      "uid_ist_lookup": true
+     }
+    }
+   ],
+   "zeile": {
+    "vorname": "Thomas",
+    "weitere": "",
+    "nachname": "Kraus",
+    "zusatz": ""
+   },
+   "zeile_ueberall_gleich": true,
+   "zeilen": [
+    {
+     "nach": "angelegt",
+     "zeile": {
+      "vorname": "Thomas",
+      "weitere": "",
+      "nachname": "Kraus",
+      "zusatz": ""
+     },
+     "ueberall_gleich": true
+    },
+    {
+     "nach": "Teile neu",
+     "zeile": {
+      "vorname": "Thomas",
+      "weitere": "",
+      "nachname": "Krause",
+      "zusatz": ""
+     },
+     "ueberall_gleich": true
+    }
+   ]
+  },
+  "zwei-roh": {
+   "was": "Telefon „Tom Kraus“ und Test-Konto „Thomas Kraus“, verknüpft",
+   "eingabe": [
+    {
+     "name": {
+      "anzeige": "Tom Kraus"
+     },
+     "konto": null,
+     "nur_lesen": false,
+     "source_id": null,
+     "firma": null
+    },
+    {
+     "name": {
+      "anzeige": "Thomas Kraus"
+     },
+     "konto": {
+      "typ": "cloud.dopp.homes.e2e.messung",
+      "name": "e2e"
+     },
+     "nur_lesen": false,
+     "source_id": null,
+     "firma": null
+    },
+    {
+     "schritt": "Telefon-Zeile neu",
+     "roh": 0,
+     "werte": {
+      "vorname": "Tom",
+      "weitere": null,
+      "nachname": "Krauß",
+      "anzeige": null
+     }
+    }
+   ],
+   "ueberall_gleich": true,
+   "staende": [
+    {
+     "nach": "angelegt",
+     "roh": [
+      {
+       "konto_typ": null,
+       "nur_lesen": false,
+       "source_id": null,
+       "name": {
+        "anzeige": "Tom Kraus",
+        "praefix": null,
+        "vorname": "Tom",
+        "weitere": null,
+        "nachname": "Kraus",
+        "suffix": null,
+        "phon_vorname": null,
+        "phon_weitere": null,
+        "phon_nachname": null,
+        "full_name_style": "1",
+        "phonetic_name_style": "0",
+        "data_version": "0"
+       },
+       "name_nfd": []
+      },
+      {
+       "konto_typ": "cloud.dopp.homes.e2e.messung",
+       "nur_lesen": false,
+       "source_id": null,
+       "name": {
+        "anzeige": "Thomas Kraus",
+        "praefix": null,
+        "vorname": "Thomas",
+        "weitere": null,
+        "nachname": "Kraus",
+        "suffix": null,
+        "phon_vorname": null,
+        "phon_weitere": null,
+        "phon_nachname": null,
+        "full_name_style": "1",
+        "phonetic_name_style": "0",
+        "data_version": "0"
+       },
+       "name_nfd": []
+      }
+     ],
+     "kontakt": {
+      "anzeige": "Tom Kraus",
+      "anzeige_alternativ": "Kraus, Tom",
+      "anzeige_quelle": "40",
+      "name_roh": 0,
+      "lautschrift": null,
+      "lookup": "0r{roh0}-5046423E4C2A524E.3844r{roh1}-503846422A4E3E4C2A524E"
+     },
+     "karte": {
+      "N": "Kraus;Tom;;;",
+      "FN": "Tom Kraus",
+      "uid_ist_lookup": true
+     }
+    },
+    {
+     "nach": "Telefon-Zeile neu",
+     "geschrieben": {
+      "vorname": "Tom",
+      "weitere": null,
+      "nachname": "Krauß",
+      "anzeige": null
+     },
+     "roh": [
+      {
+       "konto_typ": null,
+       "nur_lesen": false,
+       "source_id": null,
+       "name": {
+        "anzeige": "Tom Krauß",
+        "praefix": null,
+        "vorname": "Tom",
+        "weitere": null,
+        "nachname": "Krauß",
+        "suffix": null,
+        "phon_vorname": null,
+        "phon_weitere": null,
+        "phon_nachname": null,
+        "full_name_style": "1",
+        "phonetic_name_style": "0",
+        "data_version": "1"
+       },
+       "name_nfd": []
+      },
+      {
+       "konto_typ": "cloud.dopp.homes.e2e.messung",
+       "nur_lesen": false,
+       "source_id": null,
+       "name": {
+        "anzeige": "Thomas Kraus",
+        "praefix": null,
+        "vorname": "Thomas",
+        "weitere": null,
+        "nachname": "Kraus",
+        "suffix": null,
+        "phon_vorname": null,
+        "phon_weitere": null,
+        "phon_nachname": null,
+        "full_name_style": "1",
+        "phonetic_name_style": "0",
+        "data_version": "0"
+       },
+       "name_nfd": []
+      }
+     ],
+     "kontakt": {
+      "anzeige": "Tom Krauß",
+      "anzeige_alternativ": "Krauß, Tom",
+      "anzeige_quelle": "40",
+      "name_roh": 0,
+      "lautschrift": null,
+      "lookup": "0r{roh0}-5046423E4C2A524E4E.3844r{roh1}-503846422A4E3E4C2A524E"
+     },
+     "alter_schluessel_findet_ihn": true,
+     "karte": {
+      "N": "Krauß;Tom;;;",
+      "FN": "Tom Krauß",
+      "uid_ist_lookup": true
+     }
+    }
+   ],
+   "zeile": {
+    "vorname": "Tom",
+    "weitere": "",
+    "nachname": "Kraus",
+    "zusatz": ""
+   },
+   "zeile_ueberall_gleich": true,
+   "zeilen": [
+    {
+     "nach": "angelegt",
+     "zeile": {
+      "vorname": "Tom",
+      "weitere": "",
+      "nachname": "Kraus",
+      "zusatz": ""
+     },
+     "ueberall_gleich": true
+    },
+    {
+     "nach": "Telefon-Zeile neu",
+     "zeile": {
+      "vorname": "Tom",
+      "weitere": "",
+      "nachname": "Krauß",
+      "zusatz": ""
+     },
+     "ueberall_gleich": true
+    }
+   ]
+  },
+  "zwei-roh-konto-zuerst": {
+   "was": "Test-Konto „Thomas Kraus“ zuerst, dann Telefon „Tom Kraus“, verknüpft",
+   "eingabe": [
+    {
+     "name": {
+      "anzeige": "Thomas Kraus"
+     },
+     "konto": {
+      "typ": "cloud.dopp.homes.e2e.messung",
+      "name": "e2e"
+     },
+     "nur_lesen": false,
+     "source_id": null,
+     "firma": null
+    },
+    {
+     "name": {
+      "anzeige": "Tom Kraus"
+     },
+     "konto": null,
+     "nur_lesen": false,
+     "source_id": null,
+     "firma": null
+    },
+    {
+     "schritt": "Telefon-Zeile neu",
+     "roh": 1,
+     "werte": {
+      "vorname": "Tom",
+      "weitere": null,
+      "nachname": "Krauß",
+      "anzeige": null
+     }
+    }
+   ],
+   "ueberall_gleich": true,
+   "staende": [
+    {
+     "nach": "angelegt",
+     "roh": [
+      {
+       "konto_typ": "cloud.dopp.homes.e2e.messung",
+       "nur_lesen": false,
+       "source_id": null,
+       "name": {
+        "anzeige": "Thomas Kraus",
+        "praefix": null,
+        "vorname": "Thomas",
+        "weitere": null,
+        "nachname": "Kraus",
+        "suffix": null,
+        "phon_vorname": null,
+        "phon_weitere": null,
+        "phon_nachname": null,
+        "full_name_style": "1",
+        "phonetic_name_style": "0",
+        "data_version": "0"
+       },
+       "name_nfd": []
+      },
+      {
+       "konto_typ": null,
+       "nur_lesen": false,
+       "source_id": null,
+       "name": {
+        "anzeige": "Tom Kraus",
+        "praefix": null,
+        "vorname": "Tom",
+        "weitere": null,
+        "nachname": "Kraus",
+        "suffix": null,
+        "phon_vorname": null,
+        "phon_weitere": null,
+        "phon_nachname": null,
+        "full_name_style": "1",
+        "phonetic_name_style": "0",
+        "data_version": "0"
+       },
+       "name_nfd": []
+      }
+     ],
+     "kontakt": {
+      "anzeige": "Tom Kraus",
+      "anzeige_alternativ": "Kraus, Tom",
+      "anzeige_quelle": "40",
+      "name_roh": 1,
+      "lautschrift": null,
+      "lookup": "3844r{roh0}-503846422A4E3E4C2A524E.0r{roh1}-5046423E4C2A524E"
+     },
+     "karte": {
+      "N": "Kraus;Thomas;;;",
+      "FN": "Tom Kraus",
+      "uid_ist_lookup": true
+     }
+    },
+    {
+     "nach": "Telefon-Zeile neu",
+     "geschrieben": {
+      "vorname": "Tom",
+      "weitere": null,
+      "nachname": "Krauß",
+      "anzeige": null
+     },
+     "roh": [
+      {
+       "konto_typ": "cloud.dopp.homes.e2e.messung",
+       "nur_lesen": false,
+       "source_id": null,
+       "name": {
+        "anzeige": "Thomas Kraus",
+        "praefix": null,
+        "vorname": "Thomas",
+        "weitere": null,
+        "nachname": "Kraus",
+        "suffix": null,
+        "phon_vorname": null,
+        "phon_weitere": null,
+        "phon_nachname": null,
+        "full_name_style": "1",
+        "phonetic_name_style": "0",
+        "data_version": "0"
+       },
+       "name_nfd": []
+      },
+      {
+       "konto_typ": null,
+       "nur_lesen": false,
+       "source_id": null,
+       "name": {
+        "anzeige": "Tom Krauß",
+        "praefix": null,
+        "vorname": "Tom",
+        "weitere": null,
+        "nachname": "Krauß",
+        "suffix": null,
+        "phon_vorname": null,
+        "phon_weitere": null,
+        "phon_nachname": null,
+        "full_name_style": "1",
+        "phonetic_name_style": "0",
+        "data_version": "1"
+       },
+       "name_nfd": []
+      }
+     ],
+     "kontakt": {
+      "anzeige": "Tom Krauß",
+      "anzeige_alternativ": "Krauß, Tom",
+      "anzeige_quelle": "40",
+      "name_roh": 1,
+      "lautschrift": null,
+      "lookup": "3844r{roh0}-503846422A4E3E4C2A524E.0r{roh1}-5046423E4C2A524E4E"
+     },
+     "alter_schluessel_findet_ihn": true,
+     "karte": {
+      "N": "Kraus;Thomas;;;",
+      "FN": "Tom Krauß",
+      "uid_ist_lookup": true
+     }
+    }
+   ],
+   "zeile": {
+    "vorname": "Thomas",
+    "weitere": "",
+    "nachname": "Kraus",
+    "zusatz": ""
+   },
+   "zeile_ueberall_gleich": true,
+   "zeilen": [
+    {
+     "nach": "angelegt",
+     "zeile": {
+      "vorname": "Thomas",
+      "weitere": "",
+      "nachname": "Kraus",
+      "zusatz": ""
+     },
+     "ueberall_gleich": true
+    },
+    {
+     "nach": "Telefon-Zeile neu",
+     "zeile": {
+      "vorname": "Thomas",
+      "weitere": "",
+      "nachname": "Kraus",
+      "zusatz": ""
+     },
+     "ueberall_gleich": true
+    }
+   ]
+  },
+  "messenger-nur-lesen": {
+   "was": "Telefon „Tom Kraus“ und ein schreibgeschützter Messenger „Tommy“, verknüpft",
+   "eingabe": [
+    {
+     "name": {
+      "anzeige": "Tom Kraus"
+     },
+     "konto": null,
+     "nur_lesen": false,
+     "source_id": null,
+     "firma": null
+    },
+    {
+     "name": {
+      "anzeige": "Tommy"
+     },
+     "konto": {
+      "typ": "cloud.dopp.homes.e2e.messenger",
+      "name": "e2e"
+     },
+     "nur_lesen": true,
+     "source_id": null,
+     "firma": null
+    }
+   ],
+   "ueberall_gleich": true,
+   "staende": [
+    {
+     "nach": "angelegt",
+     "roh": [
+      {
+       "konto_typ": null,
+       "nur_lesen": false,
+       "source_id": null,
+       "name": {
+        "anzeige": "Tom Kraus",
+        "praefix": null,
+        "vorname": "Tom",
+        "weitere": null,
+        "nachname": "Kraus",
+        "suffix": null,
+        "phon_vorname": null,
+        "phon_weitere": null,
+        "phon_nachname": null,
+        "full_name_style": "1",
+        "phonetic_name_style": "0",
+        "data_version": "0"
+       },
+       "name_nfd": []
+      },
+      {
+       "konto_typ": "cloud.dopp.homes.e2e.messenger",
+       "nur_lesen": true,
+       "source_id": null,
+       "name": {
+        "anzeige": "Tommy",
+        "praefix": null,
+        "vorname": "Tommy",
+        "weitere": null,
+        "nachname": null,
+        "suffix": null,
+        "phon_vorname": null,
+        "phon_weitere": null,
+        "phon_nachname": null,
+        "full_name_style": "1",
+        "phonetic_name_style": "0",
+        "data_version": "0"
+       },
+       "name_nfd": []
+      }
+     ],
+     "kontakt": {
+      "anzeige": "Tom Kraus",
+      "anzeige_alternativ": "Kraus, Tom",
+      "anzeige_quelle": "40",
+      "name_roh": 0,
+      "lautschrift": null,
+      "lookup": "0r{roh0}-5046423E4C2A524E.3489r{roh1}-504642425A"
+     },
+     "karte": {
+      "N": "Kraus;Tom;;;",
+      "FN": "Tom Kraus",
+      "uid_ist_lookup": true
+     }
+    }
+   ],
+   "zeile": {
+    "vorname": "Tom",
+    "weitere": "",
+    "nachname": "Kraus",
+    "zusatz": ""
+   },
+   "zeile_ueberall_gleich": true
+  }
+ }
+}

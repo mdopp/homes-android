@@ -400,7 +400,13 @@ after the folders, only while the switch is on and the permission granted.
   the report says nothing written. Both sides hold to the golden vectors
   `internal/kontaktantwort/testdata/namen.json` (the app's copy
   `app/src/test/resources/namen.json`, `GanzerNameTest`); e2e step 11 runs
-  the writer on the real contacts provider (`LiveE2EName`).
+  the writer on the real contacts provider (`LiveE2EName`). Their phone rows
+  are measured, never written by hand: what Android's provider stores for
+  each name shape on API 31, 34 and 35 in en-US and de-DE
+  (`LiveE2ENamenMessung`, live-e2e job `namen-messung`, compiled by
+  `e2e/namen_messung_zusammen.py` into homes'
+  `testdata/android-split.json`, the app's copy
+  `app/src/test/resources/android-split.json`).
   An address's `strasse` is the one street line. The other way, „Kontakte
   übertragen“ sends the phone's primary number and e-mail as `TYPE=PREF`. `uid` is the lookup key this switch sent; the app finds the
   phone's contact by it (`Contacts.lookupContact`, which follows Android

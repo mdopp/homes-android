@@ -32,8 +32,9 @@ import org.robolectric.annotation.Config
  * contact's rows and the correction's „before“ from the same strings, and the per-field writer checked each
  * field on its own; nothing held a phone whose name row differs from what Homes knows. Here: the golden
  * vectors both sides hold to (`src/test/resources/namen.json`, a copy of mdopp/homes
- * `internal/kontaktantwort/testdata/namen.json` at mdopp/homes#429), all or none, and what the phone says
- * instead. The real contacts provider is e2e's (`LiveE2EName`).
+ * `internal/kontaktantwort/testdata/namen.json`), all or none, and what the phone says instead. Their phone rows
+ * are what Android's provider stored, measured (`src/test/resources/android-split.json`, a copy of homes'
+ * `testdata/android-split.json`, from `LiveE2ENamenMessung`); the real contacts provider is e2e's (`LiveE2EName`).
  */
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [34])
@@ -54,6 +55,19 @@ class GanzerNameTest {
         )
     }
 
+    /** The measured row [ref] names in android-split.json: "<shape>", or "<shape>@<n>" after its n-th write; stored alike on every Android. */
+    private fun gemessen(formen: JSONObject, was: String, ref: String): Zeile {
+        val f = formen.optJSONObject(ref.substringBefore('@')) ?: error("$was: the phone row $ref is not measured")
+        val (z, gleich) = if ('@' in ref) {
+            val n = f.getJSONArray("zeilen").getJSONObject(ref.substringAfter('@').toInt())
+            n.getJSONObject("zeile") to n.getBoolean("ueberall_gleich")
+        } else {
+            f.getJSONObject("zeile") to f.getBoolean("zeile_ueberall_gleich")
+        }
+        assertTrue("$was: $ref stored alike on every Android measured", gleich)
+        return zeile(z)
+    }
+
     /** [z] after [s]: its columns written over. */
     private fun nach(z: Zeile, s: Schritt): Zeile = when (s) {
         is Schritt.Aendern -> z.copy(werte = z.werte + s.werte.mapValues { (_, v) -> v?.toString() })
@@ -65,11 +79,13 @@ class GanzerNameTest {
     fun theGoldenVectors() {
         val text = javaClass.classLoader!!.getResourceAsStream("namen.json")!!.bufferedReader().use { it.readText() }
         val faelle = JSONObject(text).getJSONArray("faelle")
+        // the phone's rows are measured, not written here: android-split.json (LiveE2ENamenMessung, homes Namen-Entwurf PR 0)
+        val gemessen = JSONObject(javaClass.classLoader!!.getResourceAsStream("android-split.json")!!.bufferedReader().use { it.readText() }).getJSONObject("formen")
         assertTrue("only ${faelle.length()} cases", faelle.length() >= 10)
         for (i in 0 until faelle.length()) {
             val g = faelle.getJSONObject(i)
             val was = g.getString("was")
-            val row = g.optJSONObject("telefon")?.let(::zeile)
+            val row = g.optString("telefon").ifEmpty { null }?.let { ref -> gemessen(gemessen, was, ref) }
             val zeilen = listOfNotNull(row).ifEmpty { listOf(Zeile(-1, 10, "", emptyMap())) }
             val a = Korrektur.Aenderung(
                 0, GanzerName.ART, "", "", vorherName = name(g.getJSONObject("vorher")), nachherName = name(g.getJSONObject("nachher")),
