@@ -28,7 +28,7 @@ concurrency:
 
 env:
   # mdopp/homes at the commit whose e2e/namen and cmd/homesdemo -radicale this runs (moved with each side's change)
-  HOMES_REF: 8a3dad050a9ae1fa914c02df94dfceb3c8b254c1
+  HOMES_REF: 7259045a0b7fb34a76b1dc613f192a07fe0f6bed
 
 jobs:
   namen:
