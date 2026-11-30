@@ -1,5 +1,6 @@
 package cloud.dopp.homes.sicherung
 
+import android.content.OperationApplicationException
 import android.provider.ContactsContract
 import android.provider.ContactsContract.CommonDataKinds.Email
 import android.provider.ContactsContract.CommonDataKinds.Event
@@ -44,7 +45,7 @@ interface Kontaktbuch {
      */
     fun neu(name: String): List<Zeile>?
 
-    /** [schritte], all or none. */
+    /** [schritte], all or none: an OperationApplicationException when a row changed or went meanwhile, and nothing written. */
     fun schreiben(schritte: List<Schritt>)
 }
 
@@ -87,13 +88,24 @@ object Korrigieren {
                 schritte += w
             }
             stand = nachher(stand, w)
+            for (x in s.drop(1)) { // a whole name: each of the contact's name rows
+                schritte += x
+                stand = nachher(stand, x)
+            }
         }
         return schritte to geschrieben
     }
 
-    /** The write for [a]: a list of one, empty when nothing is to write (there already), null when it cannot be. */
+    /** What the phone has instead of a whole name of [k] it cannot write, by the change's number (field bug 2026-11-30). */
+    fun abweichend(k: Korrektur, zeilen: List<Zeile>): Map<Int, Korrektur.Name> {
+        val ziel = zeilen.firstOrNull()?.roh ?: return emptyMap()
+        return k.aenderungen.mapNotNull { a -> GanzerName.amHandy(a, zeilen, ziel)?.let { a.nr to it } }.toMap()
+    }
+
+    /** The writes for [a]: one, or for a whole name one per name row; empty when nothing is to write (there already), null when it cannot be. */
     private fun schritt(a: Korrektur.Aenderung, zeilen: List<Zeile>, ziel: Long): List<Schritt>? = when (a.art) {
-        "vorname", "nachname" -> name(a, zeilen, ziel)
+        GanzerName.ART -> GanzerName.schritt(a, zeilen, ziel) // a whole name, all or none (field bug 2026-11-30)
+        "vorname", "nachname" -> name(a, zeilen, ziel) // a correction made before Homes sent whole names
         "telefon" -> wert(a, zeilen, ziel, Feld(Phone.CONTENT_ITEM_TYPE, Phone.NUMBER, gleich = { Vcard.telSchluessel(it) }) { n -> mapOf(Phone.NUMBER to n, Phone.TYPE to telefonTyp(a.nachherArt)) + haupt(a) })
         "mail" -> wert(a, zeilen, ziel, Feld(Email.CONTENT_ITEM_TYPE, Email.ADDRESS, gleich = { it.lowercase() }) { n -> mapOf(Email.ADDRESS to n, Email.TYPE to mailTyp(a.nachherArt)) + haupt(a) })
         "foto" -> foto(a, zeilen, ziel)
@@ -355,9 +367,19 @@ class KorrekturenLauf(
             k.uid.isEmpty() -> emptyList<Schritt>() to k.aenderungen.map { it.nr } // a new contact the phone has already
             else -> emptyList<Schritt>() to emptyList()
         }
-        if (schritte.isNotEmpty()) buch.schreiben(schritte)
-        client.erledigt(k.id, geschrieben)
-        geschrieben
+        val abweichend = zeilen?.let { Korrigieren.abweichend(k, it) }.orEmpty()
+        val gesagt = if (schritte.isEmpty() || alleOderKeine(schritte)) geschrieben else emptyList()
+        client.erledigt(k.id, gesagt, abweichend)
+        gesagt
+    }
+
+    /** [schritte] written, all or none ([Kontaktbuch.schreiben]): false when the phone refused the batch, so none is. */
+    @Suppress("SwallowedException") // said to Homes: nothing of it written, the page offers it again
+    private fun alleOderKeine(schritte: List<Schritt>): Boolean = try {
+        buch.schreiben(schritte)
+        true
+    } catch (e: OperationApplicationException) {
+        false
     }
 
     private companion object {

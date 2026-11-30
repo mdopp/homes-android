@@ -381,6 +381,26 @@ after the folders, only while the switch is on and the permission granted.
   sends the referred-by Relation as `RELATED;TYPE=x-referred-by;VALUE=text`
   and the phone's own groups (not a system group) as `CATEGORIES`
   (`sicherung/Kennen.kt`).
+  Since homes#429 (field bug 2026-11-30, „Björn Siebrands)“): **a name is
+  one unit**, `art` `name` with `vorher_name` and `nachher_name`, each
+  `{vorname, nachname, zusatz?, anzeige}` (`vorname` with any further given
+  names; no `zusatz` key: the phone's own Zusatz is neither compared nor
+  changed), and `erzwingen`. The app writes it into the contact's name rows
+  in one batch — `GIVEN_NAME`, `MIDDLE_NAME` emptied (folded into the first
+  name), `FAMILY_NAME`, `SUFFIX`, `DISPLAY_NAME` „Vorname Nachname (Zusatz)“
+  — only where the first writable raw contact's name row (the one „Kontakte
+  übertragen“ sends, never a messenger's) still is `vorher_name`, compared
+  NFC, trimmed, single spaces; or whatever it is with `erzwingen`; else
+  nothing, and the report carries `abweichend: [{nr, name}]`, the name the
+  phone has, which Homes shows with „Trotzdem so eintragen“ and „Anpassen“
+  (`sicherung/GanzerName.kt`). Homes no longer sends `vorname` or `nachname`;
+  the app still writes them for a correction fetched before. Every update
+  and delete of a correction's batch expects its one row
+  (`withExpectedCount(1)`): a row gone meanwhile refuses the whole batch and
+  the report says nothing written. Both sides hold to the golden vectors
+  `internal/kontaktantwort/testdata/namen.json` (the app's copy
+  `app/src/test/resources/namen.json`, `GanzerNameTest`); e2e step 11 runs
+  the writer on the real contacts provider (`LiveE2EName`).
   An address's `strasse` is the one street line. The other way, „Kontakte
   übertragen“ sends the phone's primary number and e-mail as `TYPE=PREF`. `uid` is the lookup key this switch sent; the app finds the
   phone's contact by it (`Contacts.lookupContact`, which follows Android
@@ -391,13 +411,13 @@ after the folders, only while the switch is on and the permission granted.
   the raw contact with the name; a field changed on the phone meanwhile is
   left alone. The writes go as the app, not as a sync adapter, so the
   contact's own account (Google) syncs them. Then `POST
-  /napi/kontakte/korrekturen/{id}` `{geschrieben: [nr…]}`: what it wrote,
+  /napi/kontakte/korrekturen/{id}` `{geschrieben: [nr…], abweichend: [{nr, name}]}`: what it wrote,
   or found written already; Homes shows the rest as not written. A phone
   contact is never touched without such a correction. Homes' own come the
   same way (owner 2026-11-09, „App erweitern“; only to the Immich key
   owner's devices): a contact whose Immich person was renamed gets
-  `vorname`/`nachname`, and `uid` `""` is a **new contact** of a person
-  newly named in Immich, `name` its name, `vorname`, `nachname` and the
+  its whole name (`name`), and `uid` `""` is a **new contact** of a person
+  newly named in Immich, `name` its name, its whole name (`art` `name`) and the
   face as `foto`. The app makes one raw contact with those rows in one
   write, in the Google account most of the person's contacts are in (none:
   the phone itself), unless a contact of that name is there already

@@ -70,6 +70,8 @@ class HomesKontoAusschlussTest {
             val c = MatrixCursor(spalten)
             when (uri.path) {
                 ContactsContract.RawContacts.CONTENT_URI.path -> {
+                    // the read-only raw contacts (a messenger's, whose name row is not the one sent): none here
+                    if (selection.orEmpty().contains(ContactsContract.RawContacts.RAW_CONTACT_IS_READ_ONLY)) return c
                     // what HandyKontakte asks: the raw contacts of one account type
                     assertTrue(selection, selection!!.contains(ContactsContract.RawContacts.ACCOUNT_TYPE))
                     roh.filter { it.konto == args!![0] }.forEach { r ->
