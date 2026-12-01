@@ -338,8 +338,9 @@ after the folders, only while the switch is on and the permission granted.
   folded; its phonetic parts as `X-PHONETIC-FIRST-NAME`, `-MIDDLE-NAME`,
   `-LAST-NAME`; the row itself as `X-HOMES-NAMENSZEILE:<Data._ID>;<DATA_VERSION>`
   for a correction to name it. A contact's UID stays the lookup key it was
-  first sent with (`sicherung/FesteUid.kt`): one renamed on the phone, whose
-  key carries its name, keeps it while Android still finds the contact by it.
+  first sent with (`sicherung/FesteUid.kt`), kept with its raw contacts: one
+  renamed on the phone, whose key carries its name, or joined anew by
+  Android under another contact id, keeps it.
 - **Korrekturen** (Kontakt prüfen lassen, owner 2026-11-07; Homes'
   side mdopp/homes#301; WRITE_CONTACTS, asked for by the same switch): in
   the same run, before the contacts go up — and since the field bug of
