@@ -417,6 +417,25 @@ after the folders, only while the switch is on and the permission granted.
   `e2e/namen_messung_zusammen.py` into homes'
   `testdata/android-split.json`, the app's copy
   `app/src/test/resources/android-split.json`).
+  Since mdopp/homes#433 (the name redesign, homes Namen-Entwurf 2026-11-30,
+  owner „Ja“): **a name 1:1**, `art` `name` with `vorher_teile` and
+  `nachher_teile`, each the name exactly as a StructuredName row keeps it
+  (`{praefix, vorname, weitere, nachname, suffix, anzeige, phon_vorname,
+  phon_weitere, phon_nachname, zeile, version}`; `zeile`/`version` the row
+  and its `DATA_VERSION` as the export's `X-HOMES-NAMENSZEILE` said). The app
+  (`sicherung/EinName.kt`) writes **only that row** — else the row of the
+  raw contact whose name Android shows, else the first — and every other
+  writable name row that had the same name before; a row with another name
+  stays. It writes only where the row still has that version or the same
+  name (the five parts, NFC, trimmed, single spaces), or whatever with
+  `erzwingen`; the five parts as they are (nothing folded), the phonetic
+  parts the change carries, and `DISPLAY_NAME` empty unless the change has
+  one: Android makes it of the parts. Not written, the report carries
+  `namen: [{nr, name}]`, the row as the phone has it now 1:1, which Homes'
+  page shows beside the name after, one tap each way. Every report also
+  carries `karte`, the contact's card as „Kontakte übertragen“ sends it
+  after the run (`HandyKontakte.karte`): Homes puts it into its mirror, so
+  the next backup finds it unchanged.
   An address's `strasse` is the one street line. The other way, „Kontakte
   übertragen“ sends the phone's primary number and e-mail as `TYPE=PREF`. `uid` is the lookup key this switch sent; the app finds the
   phone's contact by it (`Contacts.lookupContact`, which follows Android

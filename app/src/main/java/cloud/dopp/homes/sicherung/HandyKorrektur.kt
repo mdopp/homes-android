@@ -46,6 +46,7 @@ class HandyKorrektur(private val ctx: Context) : Kontaktbuch {
         )?.use { c -> while (c.moveToNext()) roh += c.getLong(0) }
         if (roh.isEmpty()) return null
         val out = ArrayList<Zeile>()
+        val zeigt = namensRoh(kontakt) // the raw contact whose name Android shows (homes Namen-Entwurf 2026-11-30, rule 3)
         val spalten = arrayOf(ContactsContract.Data._ID, ContactsContract.Data.RAW_CONTACT_ID, ContactsContract.Data.MIMETYPE) + DATEN
         r.query(
             ContactsContract.Data.CONTENT_URI, spalten,
@@ -54,7 +55,7 @@ class HandyKorrektur(private val ctx: Context) : Kontaktbuch {
         )?.use { c ->
             while (c.moveToNext()) {
                 val werte = DATEN.associateWith { s -> c.getColumnIndex(s).let { i -> if (i < 0 || c.isNull(i)) null else c.getString(i) } }
-                out += Zeile(c.getLong(0), c.getLong(1), c.getString(2), werte)
+                out += Zeile(c.getLong(0), c.getLong(1), c.getString(2), werte + (EinName.ZEIGT to (if (c.getLong(1) == zeigt) "1" else null)))
             }
         }
         val titel = gruppen() // a membership by its group's title (owner 2026-11-29)
@@ -62,6 +63,14 @@ class HandyKorrektur(private val ctx: Context) : Kontaktbuch {
         // a raw contact without any of these rows still takes new ones: the first of them
         return mit.ifEmpty { listOf(Zeile(-1, roh.first(), "", emptyMap())) }
     }
+
+    /** The contact [id]'s `NAME_RAW_CONTACT_ID`; null unknown. */
+    private fun namensRoh(id: Long): Long? =
+        ctx.contentResolver.query(
+            ContentUris.withAppendedId(ContactsContract.Contacts.CONTENT_URI, id), arrayOf(ContactsContract.Contacts.NAME_RAW_CONTACT_ID), null, null, null,
+        )?.use { c -> if (c.moveToFirst() && !c.isNull(0)) c.getLong(0) else null }
+
+    override fun karte(uid: String): String? = HandyKontakte(ctx).karte(uid)
 
     private fun anzeigename(id: Long): String? =
         ctx.contentResolver.query(
@@ -164,7 +173,7 @@ class HandyKorrektur(private val ctx: Context) : Kontaktbuch {
     private companion object {
         const val GOOGLE = "com.google"
         const val GRUPPE = ContactsContract.CommonDataKinds.GroupMembership.CONTENT_ITEM_TYPE
-        val DATEN = (1..10).map { "data$it" }.toTypedArray()
+        val DATEN = (1..10).map { "data$it" }.toTypedArray() + ContactsContract.Data.DATA_VERSION
         val MIMES = listOf(
             ContactsContract.CommonDataKinds.StructuredName.CONTENT_ITEM_TYPE, ContactsContract.CommonDataKinds.Phone.CONTENT_ITEM_TYPE,
             ContactsContract.CommonDataKinds.Email.CONTENT_ITEM_TYPE, ContactsContract.CommonDataKinds.StructuredPostal.CONTENT_ITEM_TYPE,

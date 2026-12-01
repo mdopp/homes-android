@@ -10,7 +10,7 @@ import androidx.core.content.edit
  * contact id. The app keeps each UID it sent with a raw contact of that contact (raw contacts keep
  * their ids through renames and joins): a contact whose key is not one it sent keeps the UID kept
  * with one of its raw contacts. [uid] for each contact of an export, then [fertig] forgets the UIDs
- * no contact has any more.
+ * no contact has any more, or [dazu] after the export of one contact.
  */
 class FesteUid(ctx: Context) {
 
@@ -34,6 +34,11 @@ class FesteUid(ctx: Context) {
             clear()
             benutzt.forEach { (u, roh) -> putLong(u, roh) }
         }
+    }
+
+    /** After the export of one contact: its UID kept beside the others. */
+    fun dazu() {
+        prefs.edit { benutzt.forEach { (u, roh) -> putLong(u, roh) } }
     }
 
     private companion object {

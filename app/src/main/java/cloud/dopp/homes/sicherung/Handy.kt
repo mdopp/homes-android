@@ -29,6 +29,8 @@ import cloud.dopp.homes.konto.KontakteAbgleich
 import java.io.File
 import java.io.FileOutputStream
 import java.io.OutputStreamWriter
+import java.io.StringWriter
+import java.io.Writer
 import java.text.Normalizer
 
 /** The permissions behind the two switches (laib ADR 0029): each switch asks for its own. */
@@ -68,68 +70,93 @@ class HandyKontakte(private val ctx: Context) : Adressbuch {
 
     override fun exportieren(datei: File): Int {
         if (!Erlaubnis.hat(ctx, Erlaubnis.KONTAKTE)) throw SecurityException("READ_CONTACTS")
+        val uids = FesteUid(ctx)
+        val n = OutputStreamWriter(FileOutputStream(datei), Charsets.UTF_8).buffered().use { w -> karten(w, null, uids) }
+        uids.fertig()
+        return n
+    }
+
+    /**
+     * The card of the one contact [uid] (its lookup key as sent, or its id) as [exportieren] writes it, byte for byte;
+     * null when the phone has no such contact. For the report after a correction (homes Namen-Entwurf 2026-11-30): Homes
+     * puts this card into its mirror, so the next backup finds it unchanged.
+     */
+    fun karte(uid: String): String? {
+        if (!Erlaubnis.hat(ctx, Erlaubnis.KONTAKTE)) return null
+        val kid = if (uid.all { it.isDigit() }) {
+            uid.toLongOrNull()
+        } else {
+            ContactsContract.Contacts.lookupContact(ctx.contentResolver, Uri.withAppendedPath(ContactsContract.Contacts.CONTENT_LOOKUP_URI, Uri.encode(uid)))
+                ?.let { ContentUris.parseId(it) }
+        } ?: return null
+        val uids = FesteUid(ctx)
+        val w = StringWriter()
+        if (karten(w, kid, uids) == 0) return null
+        uids.dazu()
+        return w.toString()
+    }
+
+    /** Every contact's card into [w] — or the contact [nur]'s alone — with its UID for good ([uids]); how many. */
+    private fun karten(w: Writer, nur: Long?, uids: FesteUid): Int {
         val geteilt = homesQuellen()
         val gruppen = eigeneGruppen()
         val nurLesen = nurLesen()
         val namensRoh = namensRoh()
-        val uids = FesteUid(ctx)
         var n = 0
-        OutputStreamWriter(FileOutputStream(datei), Charsets.UTF_8).buffered().use { w ->
-            ctx.contentResolver.query(
-                ContactsContract.Data.CONTENT_URI, SPALTEN, null, null, "${ContactsContract.Data.CONTACT_ID} ASC, ${ContactsContract.Data.RAW_CONTACT_ID} ASC",
-            )?.use { c ->
-                var id = -1L
-                var k: Kontakt? = null
-                var mitHomes = false
-                var eigen = false
-                var nameRang = 0
-                var kontaktAnzeige: String? = null
-                val rohe = ArrayList<Long>() // the contact's raw contacts, the UID's for good (FesteUid)
-                fun fertig() {
-                    val karte = k ?: return
-                    if (!mitHomes || eigen) {
-                        // FN is the name row's own display name (Namen-Entwurf 2026-11-30); a contact without one keeps Android's
-                        val fn = if (nameRang > 0) karte.anzeigename else karte.anzeigename ?: kontaktAnzeige
-                        w.write(Vcard.karte(karte.copy(uid = uids.uid(rohe, karte.uid), anzeigename = fn, telefone = Vcard.einmalJeNummer(karte.telefone))))
-                        n++
-                    }
+        ctx.contentResolver.query(
+            ContactsContract.Data.CONTENT_URI, SPALTEN, nur?.let { "${ContactsContract.Data.CONTACT_ID} = ?" }, nur?.let { arrayOf(it.toString()) },
+            "${ContactsContract.Data.CONTACT_ID} ASC, ${ContactsContract.Data.RAW_CONTACT_ID} ASC",
+        )?.use { c ->
+            var id = -1L
+            var k: Kontakt? = null
+            var mitHomes = false
+            var eigen = false
+            var nameRang = 0
+            var kontaktAnzeige: String? = null
+            val rohe = ArrayList<Long>() // the contact's raw contacts, the UID's for good (FesteUid)
+            fun fertig() {
+                val karte = k ?: return
+                if (!mitHomes || eigen) {
+                    // FN is the name row's own display name (Namen-Entwurf 2026-11-30); a contact without one keeps Android's
+                    val fn = if (nameRang > 0) karte.anzeigename else karte.anzeigename ?: kontaktAnzeige
+                    w.write(Vcard.karte(karte.copy(uid = uids.uid(rohe, karte.uid), anzeigename = fn, telefone = Vcard.einmalJeNummer(karte.telefone))))
+                    n++
                 }
-                while (c.moveToNext()) {
-                    val kid = c.getLong(c.getColumnIndexOrThrow(ContactsContract.Data.CONTACT_ID))
-                    if (kid != id || k == null) {
-                        fertig()
-                        id = kid
-                        val quellen = geteilt[kid].orEmpty()
-                        mitHomes = quellen.isNotEmpty()
-                        eigen = false
-                        nameRang = 0
-                        val schluessel = text(c, ContactsContract.Data.LOOKUP_KEY)?.let { HomesKonto.ohneHomes(it, quellen) }
-                        val uid = schluessel?.ifEmpty { null } ?: kid.toString()
-                        // a joined contact's display name may be the shared card's: the person's own name row says it
-                        kontaktAnzeige = if (mitHomes) null else text(c, ContactsContract.Data.DISPLAY_NAME)
-                        k = Kontakt(uid = uid)
-                        rohe.clear()
-                    }
-                    c.getLong(c.getColumnIndexOrThrow(ContactsContract.Data.RAW_CONTACT_ID)).let { if (it !in rohe) rohe += it }
-                    if (text(c, ContactsContract.RawContacts.ACCOUNT_TYPE) == HomesKonto.TYP) continue
-                    if (text(c, ContactsContract.Data.MIMETYPE) == Photo.CONTENT_ITEM_TYPE) {
-                        k = k!!.copy(foto = k!!.foto ?: bild(c))
-                        continue
-                    }
-                    if (text(c, ContactsContract.Data.MIMETYPE) == Name.CONTENT_ITEM_TYPE) { // the name: the row the correction writes (GanzerName)
-                        val rang = nameRang(c, nurLesen, namensRoh[kid])
-                        if (rang <= nameRang) continue
-                        nameRang = rang
-                    }
-                    val vorher = k!!
-                    k = mitGruppe(dazu(vorher, c), c, gruppen)
-                    // a name alone is not the person's: a messenger joins its own name row to every contact it knows
-                    if (k != vorher && text(c, ContactsContract.Data.MIMETYPE) != Name.CONTENT_ITEM_TYPE) eigen = true
-                }
-                fertig()
             }
+            while (c.moveToNext()) {
+                val kid = c.getLong(c.getColumnIndexOrThrow(ContactsContract.Data.CONTACT_ID))
+                if (kid != id || k == null) {
+                    fertig()
+                    id = kid
+                    val quellen = geteilt[kid].orEmpty()
+                    mitHomes = quellen.isNotEmpty()
+                    eigen = false
+                    nameRang = 0
+                    val schluessel = text(c, ContactsContract.Data.LOOKUP_KEY)?.let { HomesKonto.ohneHomes(it, quellen) }
+                    val uid = schluessel?.ifEmpty { null } ?: kid.toString()
+                    // a joined contact's display name may be the shared card's: the person's own name row says it
+                    kontaktAnzeige = if (mitHomes) null else text(c, ContactsContract.Data.DISPLAY_NAME)
+                    k = Kontakt(uid = uid)
+                    rohe.clear()
+                }
+                c.getLong(c.getColumnIndexOrThrow(ContactsContract.Data.RAW_CONTACT_ID)).let { if (it !in rohe) rohe += it }
+                if (text(c, ContactsContract.RawContacts.ACCOUNT_TYPE) == HomesKonto.TYP) continue
+                if (text(c, ContactsContract.Data.MIMETYPE) == Photo.CONTENT_ITEM_TYPE) {
+                    k = k!!.copy(foto = k!!.foto ?: bild(c))
+                    continue
+                }
+                if (text(c, ContactsContract.Data.MIMETYPE) == Name.CONTENT_ITEM_TYPE) { // the name: the row the correction writes (GanzerName)
+                    val rang = nameRang(c, nurLesen, namensRoh[kid])
+                    if (rang <= nameRang) continue
+                    nameRang = rang
+                }
+                val vorher = k!!
+                k = mitGruppe(dazu(vorher, c), c, gruppen)
+                // a name alone is not the person's: a messenger joins its own name row to every contact it knows
+                if (k != vorher && text(c, ContactsContract.Data.MIMETYPE) != Name.CONTENT_ITEM_TYPE) eigen = true
+            }
+            fertig()
         }
-        uids.fertig()
         return n
     }
 

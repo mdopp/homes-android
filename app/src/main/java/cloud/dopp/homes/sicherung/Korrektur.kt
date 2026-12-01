@@ -47,6 +47,9 @@ interface Kontaktbuch {
 
     /** [schritte], all or none: an OperationApplicationException when a row changed or went meanwhile, and nothing written. */
     fun schreiben(schritte: List<Schritt>)
+
+    /** The contact [uid]'s card as „Kontakte übertragen“ sends it, for the report after a run (homes Namen-Entwurf 2026-11-30); null none. */
+    fun karte(uid: String): String? = null
 }
 
 /**
@@ -99,12 +102,16 @@ object Korrigieren {
     /** What the phone has instead of a whole name of [k] it cannot write, by the change's number (field bug 2026-11-30). */
     fun abweichend(k: Korrektur, zeilen: List<Zeile>): Map<Int, Korrektur.Name> {
         val ziel = zeilen.firstOrNull()?.roh ?: return emptyMap()
-        return k.aenderungen.mapNotNull { a -> GanzerName.amHandy(a, zeilen, ziel)?.let { a.nr to it } }.toMap()
+        return k.aenderungen.filter { it.nachherTeile == null }.mapNotNull { a -> GanzerName.amHandy(a, zeilen, ziel)?.let { a.nr to it } }.toMap()
     }
+
+    /** By the change's number, each name 1:1 of [k] not in [geschrieben]: its row as the phone has it (homes Namen-Entwurf 2026-11-30). */
+    fun namen(k: Korrektur, zeilen: List<Zeile>, geschrieben: List<Int>): Map<Int, Korrektur.Teile> =
+        k.aenderungen.filter { it.nr !in geschrieben }.mapNotNull { a -> EinName.jetzt(a, zeilen)?.let { a.nr to it } }.toMap()
 
     /** The writes for [a]: one, or for a whole name one per name row; empty when nothing is to write (there already), null when it cannot be. */
     private fun schritt(a: Korrektur.Aenderung, zeilen: List<Zeile>, ziel: Long): List<Schritt>? = when (a.art) {
-        GanzerName.ART -> GanzerName.schritt(a, zeilen, ziel) // a whole name, all or none (field bug 2026-11-30)
+        GanzerName.ART -> if (a.nachherTeile != null) EinName.schritt(a, zeilen, ziel) else GanzerName.schritt(a, zeilen, ziel) // a whole name, all or none (field bug 2026-11-30); 1:1 since Namen-Entwurf 2026-11-30
         "vorname", "nachname" -> name(a, zeilen, ziel) // a correction made before Homes sent whole names
         "telefon" -> wert(a, zeilen, ziel, Feld(Phone.CONTENT_ITEM_TYPE, Phone.NUMBER, gleich = { Vcard.telSchluessel(it) }) { n -> mapOf(Phone.NUMBER to n, Phone.TYPE to telefonTyp(a.nachherArt)) + haupt(a) })
         "mail" -> wert(a, zeilen, ziel, Feld(Email.CONTENT_ITEM_TYPE, Email.ADDRESS, gleich = { it.lowercase() }) { n -> mapOf(Email.ADDRESS to n, Email.TYPE to mailTyp(a.nachherArt)) + haupt(a) })
@@ -369,7 +376,9 @@ class KorrekturenLauf(
         }
         val abweichend = zeilen?.let { Korrigieren.abweichend(k, it) }.orEmpty()
         val gesagt = if (schritte.isEmpty() || alleOderKeine(schritte)) geschrieben else emptyList()
-        client.erledigt(k.id, gesagt, abweichend)
+        // a name not written: its row as it is (the rows read before: a refused batch wrote nothing); the card after the run, for Homes' mirror
+        val namen = zeilen?.let { Korrigieren.namen(k, it, gesagt) }.orEmpty()
+        client.erledigt(k.id, gesagt, abweichend, namen, k.uid.takeIf { it.isNotEmpty() }?.let { buch.karte(it) })
         gesagt
     }
 
