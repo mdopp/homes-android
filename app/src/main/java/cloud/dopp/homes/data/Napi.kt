@@ -266,9 +266,7 @@ object Napi {
      * page on Homes, `{uid}`; the app sends that contact's card as the phone has it now ([KARTE], `sicherung/KorrekturJetzt.kt`).
      */
     const val KARTE_FRAME = "karte"
-
-    /** The body field that carries one contact's card (`korrekturen/{id}`, `…/frisch`, `kontakte/karte`): the frame's own word. */
-    private const val KARTE_FELD = KARTE_FRAME
+    private const val KARTE_FELD = KARTE_FRAME // the body field of one contact's card, the frame's own word
 
     /** A `karte` frame's payload. */
     object KarteFrameJson {
@@ -1000,11 +998,7 @@ object Napi {
         Method.POST, "/napi/kontakte/korrekturen/{id}", body = listOf("geschrieben", "namen", KARTE_FELD), reply = listOf(KorrekturErledigtJson),
     )
 
-    /**
-     * Before the phone writes correction `{id}` (owner 2026-12-01, frisch vor dem Schreiben): the contact's card as the
-     * phone has it now; Homes puts it into its mirror and answers what is still right to write (the rest waits on Homes'
-     * page as a conflict, both values, one tap).
-     */
+    /** Before the phone writes correction `{id}` (owner 2026-12-01): the contact's card now; Homes answers what is still right to write. */
     val KORREKTUR_FRISCH = Endpoint(Method.POST, "/napi/kontakte/korrekturen/{id}/frisch", body = listOf(KARTE_FELD), reply = listOf(KorrekturFrischJson))
 
     /** One contact's card as the phone has it now, asked for by the stream's `karte` frame: into Homes' mirror. */
