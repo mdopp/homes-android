@@ -383,40 +383,23 @@ after the folders, only while the switch is on and the permission granted.
   row of `TYPE_REFERRED_BY` to `nachher` (`""` takes it away); `art`
   `gruppe` joins the group `nachher` or leaves `vorher` (a membership, by
   the group's title, case aside; a group the contact's account lacks is
-  made there, `HandyKorrektur`); `art` `zusatz` sets
-  `StructuredName.SUFFIX` where it still is `vorher`, with the display name
-  „Vorname Nachname (Zusatz)“ (`FAMILY_NAME` untouched; a name's
-  correction keeps the Zusatz in the display name). How a Samsung phone
-  shows SUFFIX is not yet looked at on a device. „Kontakte übertragen“
+  made there, `HandyKorrektur`); the Zusatz is the name's
+  `StructuredName.SUFFIX`, part of a change `name` 1:1 (since mdopp/homes
+  PR 8 no `art` of its own). How a Samsung phone shows SUFFIX is not yet
+  looked at on a device. „Kontakte übertragen“
   sends the referred-by Relation as `RELATED;TYPE=x-referred-by;VALUE=text`
   and the phone's own groups (not a system group) as `CATEGORIES`
   (`sicherung/Kennen.kt`).
-  Since homes#429 (field bug 2026-11-30, „Björn Siebrands)“): **a name is
-  one unit**, `art` `name` with `vorher_name` and `nachher_name`, each
-  `{vorname, nachname, zusatz?, anzeige}` (`vorname` with any further given
-  names; no `zusatz` key: the phone's own Zusatz is neither compared nor
-  changed), and `erzwingen`. The app writes it into the contact's name rows
-  in one batch — `GIVEN_NAME`, `MIDDLE_NAME` emptied (folded into the first
-  name), `FAMILY_NAME`, `SUFFIX`, `DISPLAY_NAME` „Vorname Nachname (Zusatz)“
-  — only where the first writable raw contact's name row (the one „Kontakte
-  übertragen“ sends, never a messenger's) still is `vorher_name`, compared
-  NFC, trimmed, single spaces; or whatever it is with `erzwingen`; else
-  nothing, and the report carries `abweichend: [{nr, name}]`, the name the
-  phone has, which Homes shows with „Trotzdem so eintragen“ and „Anpassen“
-  (`sicherung/GanzerName.kt`). Homes no longer sends `vorname` or `nachname`;
-  the app still writes them for a correction fetched before. Every update
-  and delete of a correction's batch expects its one row
+  Every update and delete of a correction's batch expects its one row
   (`withExpectedCount(1)`): a row gone meanwhile refuses the whole batch and
-  the report says nothing written. Both sides hold to the golden vectors
-  `internal/kontaktantwort/testdata/namen.json` (the app's copy
-  `app/src/test/resources/namen.json`, `GanzerNameTest`); e2e step 11 runs
-  the writer on the real contacts provider (`LiveE2EName`). Their phone rows
-  are measured, never written by hand: what Android's provider stores for
-  each name shape on API 31, 34 and 35 in en-US and de-DE
-  (`LiveE2ENamenMessung`, live-e2e job `namen-messung`, compiled by
-  `e2e/namen_messung_zusammen.py` into homes'
+  the report says nothing written. What Android's provider stores for each
+  name shape on API 31, 34 and 35 in en-US and de-DE is measured, never
+  written by hand (`LiveE2ENamenMessung`, live-e2e job `namen-messung`,
+  compiled by `e2e/namen_messung_zusammen.py` into homes'
   `testdata/android-split.json`, the app's copy
-  `app/src/test/resources/android-split.json`).
+  `app/src/test/resources/android-split.json`); e2e step 11 runs the
+  writer on the real contacts provider (`LiveE2EName`), and `namen-e2e` the
+  name's whole way against Homes.
   Since mdopp/homes#433 (the name redesign, homes Namen-Entwurf 2026-11-30,
   owner „Ja“): **a name 1:1**, `art` `name` with `vorher_teile` and
   `nachher_teile`, each the name exactly as a StructuredName row keeps it

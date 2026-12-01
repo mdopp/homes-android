@@ -171,7 +171,7 @@ class TeilenTest {
     fun theCardIsAVcard30OfTheTickedFields() {
         val v = Visitenkarte.vcard(anna, setOf(Visitenkarte.Feld.NAME, Visitenkarte.Feld.TELEFON, Visitenkarte.Feld.FIRMA))
         assertEquals(
-            "BEGIN:VCARD\r\nVERSION:3.0\r\nFN:Anna Muster\r\nN:Muster;Anna;;;\r\nTEL;TYPE=VOICE:+49 30 1234\r\nORG:Muster\\; GmbH\r\nEND:VCARD\r\n",
+            "BEGIN:VCARD\r\nVERSION:3.0\r\nFN:Anna Muster\r\nN:;;;;\r\nTEL;TYPE=VOICE:+49 30 1234\r\nORG:Muster\\; GmbH\r\nEND:VCARD\r\n",
             v,
         )
         assertFalse("not ticked: not in it", v.contains("anna@example.org") || v.contains("Hauptstr"))

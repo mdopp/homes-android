@@ -559,7 +559,7 @@ class AustauschTest {
         assertEquals("a new contact", "", uebernahmen().single().getString("ziel"))
         assertTrue("written into the phone", buch.geschrieben.isNotEmpty())
         warte { homes.anfragen.any { it.first == "POST /napi/kontakte/korrekturen/k1" } }
-        assertEquals(listOf(0, 1, 2), homes.anfragen.first { it.first == "POST /napi/kontakte/korrekturen/k1" }.second.let { JSONObject(it).getJSONArray("geschrieben") }.let { j -> (0 until j.length()).map(j::getInt) })
+        assertEquals(listOf(0, 2), homes.anfragen.first { it.first == "POST /napi/kontakte/korrekturen/k1" }.second.let { JSONObject(it).getJSONArray("geschrieben") }.let { j -> (0 until j.length()).map(j::getInt) })
         shadowOf(Looper.getMainLooper()).idleFor(Duration.ofSeconds(3))
         warte { homes.anfragen.count { it.first == "GET /napi/teilen/s1" } > 2 }
         assertFalse("the next poll keeps it done", a.zu(R.id.ankunft_haken))
@@ -675,7 +675,7 @@ class AustauschTest {
         const val EINGANG_KANDIDAT = """{"id":"e1","name":"Anna Beispiel","initialen":"AB","felder":[{"art":"telefon","wert":"+49 170 1234567"},{"art":"mail","wert":"anna@example.org"}],""" +
             """"kandidat":{"uid":"lk1","name":"Anna B.","gruende":["mobil"]},"stand":"offen"}"""
         const val UEBERNOMMEN = """{"ok":true,"name":"Anna Beispiel","korrektur":{"id":"k1","uid":"","name":"Anna Beispiel","aenderungen":[""" +
-            """{"nr":0,"art":"vorname","vorher":"","nachher":"Anna"},{"nr":1,"art":"nachname","vorher":"","nachher":"Beispiel"},""" +
+            """{"nr":0,"art":"name","vorher":"","nachher":"Anna Beispiel","vorher_teile":{},"nachher_teile":{"vorname":"Anna","nachname":"Beispiel"}},""" +
             """{"nr":2,"art":"telefon","vorher":"","nachher":"+49 170 1234567","nachher_art":"mobil"}]}}"""
         const val NEU = """{"ok":true,"id":"s1","link":"https://www.box.test/t/tok","gueltig_bis":"2099-01-01T00:00:00Z"}"""
         const val STAND = """{"ok":true,"geoeffnet":false,"eingetragen":false,"gueltig_bis":"2099-01-01T00:00:00Z"}"""

@@ -23,6 +23,9 @@ import java.text.Normalizer
  */
 object EinName {
 
+    /** The art of a name's change. */
+    const val ART = "name"
+
     /** The column [HandyKorrektur] adds to a row of the raw contact whose name Android shows: "1". */
     const val ZEIGT = "homes_zeigt"
 
@@ -78,7 +81,7 @@ object EinName {
 
     /** The row of [a]'s name as the phone has it now, for Homes to show beside the name after; null when [a] is no name 1:1 or there is no row. */
     fun jetzt(a: Korrektur.Aenderung, zeilen: List<Zeile>): Korrektur.Teile? =
-        a.vorherTeile?.takeIf { a.art == GanzerName.ART && a.nachherTeile != null }?.let { v -> zeile(zeilen, v)?.let(::teile) }
+        a.vorherTeile?.takeIf { a.art == ART && a.nachherTeile != null }?.let { v -> zeile(zeilen, v)?.let(::teile) }
 
     /** A name row's columns for [n]: the five parts as they are (NFC), its display name or none (Android makes it), the phonetic parts it has. */
     private fun werte(n: Korrektur.Teile): Map<String, Any?> {

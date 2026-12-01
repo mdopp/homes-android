@@ -32,7 +32,7 @@ budget widget    2419  # 4,703: the home-screen widgets, their rendering and pin
                        #   „Dieses Widget gibt es nicht mehr“ and the retired share ids gone
                        # 3565 -> 2417 (owner 2026-11-28: „Ein leeres Widget kann weg.“): the tool widget: its provider, list service, rows, config and row-tap screens, its binding and catalog in WidgetStore, the pin's tool hand-off
                        # 2417 -> 2419 (owner 2026-11-28 (Kontaktdaten erfragen als letzte Verknüpfung, „Dokument scannen“ bleibt sichtbar) — the raise to be OK'd in the PR): AppShortcuts publishes it last
-budget sicherung 4614  # 3,031: Daten sichern — backups, contacts, SMS and calls, age;
+budget sicherung 4486  # 3,031: Daten sichern — backups, contacts, SMS and calls, age;
                        # 3183 -> 3199 (owner approved 2026-11-06): „Kontakte übertragen“
                        #   sends each contact's own picture as its PHOTO, ≤256 px, for Homes' „Ist das …?“ in Immich (homes#298);
                        # 3199 -> 3517 (owner approved 2026-11-07: Kontakt prüfen lassen) — the accepted
@@ -57,6 +57,7 @@ budget sicherung 4614  # 3,031: Daten sichern — backups, contacts, SMS and cal
                        # 4244 -> 4246 (owner 2026-11-29 (Beziehungen v3), owner 2026-11-29 (ADR 0005: Archiv veröffentlicht, Homes übernimmt), approved): a relation's Homes word (nachher_label) as its own Relation row, TYPE_CUSTOM + LABEL
                        # 4375 -> 4466 (owner 2026-11-30 (Namen: ein Modell für alle Stationen), owner approved 2026-12-01 „Ja“): the export's name 1:1 — the row whose name Android shows (NAME_RAW_CONTACT_ID, else the first writable), N and FN from it, NFC, its phonetic parts and X-HOMES-NAMENSZEILE (id;version); a contact's UID kept for good across renames (FesteUid)
                        # 4466 -> 4614 (owner 2026-11-30 (Namen: ein Modell für alle Stationen), owner approved 2026-12-01 „Ja“): the correction writes a name 1:1 (EinName: only the row it names, others of the same name, over the version or name seen, the display name left to Android), reports the row as it is when not written and the contact's card after the run (HandyKontakte.karte, Kontaktbuch.karte, FesteUid.dazu)
+                       # 4614 -> 4486 (owner 2026-11-30 (Namen: ein Modell für alle Stationen), lowered): the folded name writer (GanzerName), the per-field names, Kennen's Zusatz and the old report (abweichend) gone
 budget ui        4001  # 3,026: the activities: start screen, pairing, settings screens;
                        # 3177 -> 3200 (owner-approved, homes ADR 0001 plan): the traces and „Hier anfordern“ on the start screen, homes-android#231;
                        # 3200 -> 3220: a trace says what sharing to it would do, homes-android#232;
@@ -85,7 +86,7 @@ budget ui        4001  # 3,026: the activities: start screen, pairing, settings 
                        # 3973 -> 4001 (field bug 2026-11-29 (übernommene Korrektur kam nicht aufs Telefon), owner approved 2026-11-29 „Mach das“): the start screen asks for the corrections on its front, „Jetzt“'s line „Homes darf deine Kontakte noch nicht ändern“ and its permission request
                        # 4246 -> 4375 (field bug 2026-11-30 (Namen halb übernommen), owner approved 2026-11-30 „Ja“): GanzerName, a whole name written into every name row in one batch or none, NFC-compared, what the phone has said back;
                        #   the export's name from the first writable raw contact's row, the one the correction writes; a refused batch reported as nothing written
-budget data      3100  # 2,780: Homes' calls (Napi), clients, models, the token store;
+budget data      3076  # 2,780: Homes' calls (Napi), clients, models, the token store;
                        # 2919 -> 2940 (owner-approved, homes ADR 0001 plan): /napi/kann and its client, homes-android#231;
                        # 2940 -> 2950 (owner, 2026-11-04: the Hochladen job): POST /napi/musik and the musik share key;
                        # 2950 -> 3007 (owner-approved 2026-11-05: writable Homes-Konto): the four write endpoints, If-Match,
@@ -125,6 +126,7 @@ budget data      3100  # 2,780: Homes' calls (Napi), clients, models, the token 
                        # 3006 -> 3011 (owner 2026-11-29 (Beziehungen v3), owner 2026-11-29 (ADR 0005: Archiv veröffentlicht, Homes übernimmt), approved): KorrekturenJson.NACHHER_LABEL, Aenderung.nachherLabel and its read
                        # 3011 -> 3050 (field bug 2026-11-30 (Namen halb übernommen), owner approved 2026-11-30 „Ja“): the whole name's vorher_name, nachher_name, erzwingen read; the report's abweichend sent
                        # 3050 -> 3100 (owner 2026-11-30 (Namen: ein Modell für alle Stationen), owner approved 2026-12-01 „Ja“): the client reads vorher_teile and nachher_teile (Korrektur.Teile) and reports namen and karte
+                       # 3100 -> 3076 (owner 2026-11-30 (Namen: ein Modell für alle Stationen), lowered): the folded name writer (GanzerName), the per-field names, Kennen's Zusatz and the old report (abweichend) gone
 budget konto     1726  # 1,242: das Homes-Konto, the sync adapters for contacts and calendars;
                        # 1304 -> 1632 (owner-approved 2026-11-05: writable Homes-Konto): the phone's changes sent before
                        #   each pull, the iCalendar writer, alarms, EXDATE, exceptions and versions in the reader

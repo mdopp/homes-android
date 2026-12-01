@@ -73,7 +73,8 @@ class KorrekturJetztTest {
                         synchronized(erledigt) { abgerufen++ }
                         MockResponse().setBody(
                             if (!wartet) """{"korrekturen":[]}""" else
-                                """{"korrekturen":[{"id":"f1","uid":"lookup.1","name":"Hilde Oma","aenderungen":[{"nr":1,"art":"nachname","vorher":"Oma","nachher":"Oma-Beispiel"}]}]}""",
+                                """{"korrekturen":[{"id":"f1","uid":"lookup.1","name":"Hilde Oma","aenderungen":[{"nr":1,"art":"name","vorher":"Hilde Oma","nachher":"Hilde Oma-Beispiel",""" +
+                                    """"vorher_teile":{"vorname":"Hilde","nachname":"Oma"},"nachher_teile":{"vorname":"Hilde","nachname":"Oma-Beispiel"}}]}]}""",
                         )
                     }
                     request.method == "POST" && path.startsWith("/napi/kontakte/korrekturen/") -> {
@@ -113,7 +114,7 @@ class KorrekturJetztTest {
         erlauben(true)
         KorrekturJetzt.anstossen(ctx(), Anlass.FRAME)
         assertEquals(1, buch.geschrieben.size)
-        assertEquals(StructuredName.FAMILY_NAME, (buch.geschrieben[0].single() as Schritt.Aendern).werte.keys.first())
+        assertEquals("Oma-Beispiel", (buch.geschrieben[0].single() as Schritt.Aendern).werte[StructuredName.FAMILY_NAME]) // the name 1:1 (homes Namen-Entwurf 2026-11-30)
         assertEquals("f1" to "[1]", erledigt.single().first to JSONObject(erledigt.single().second).getJSONArray("geschrieben").toString())
         assertEquals(0, KorrekturJetzt.ohneErlaubnis(ctx()))
         assertNull(Jetzt.korrekturen(KorrekturJetzt.ohneErlaubnis(ctx()), "x"))

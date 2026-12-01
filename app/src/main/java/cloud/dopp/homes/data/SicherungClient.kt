@@ -78,9 +78,7 @@ class SicherungClient(
             val vorherHaupt: Boolean = false,
             val nachherHaupt: Boolean = false,
             val bild: ByteArray? = null,
-            /** A whole name (art `name`, field bug 2026-11-30): before and after; [erzwingen] writes it whatever the phone has. */
-            val vorherName: Name? = null,
-            val nachherName: Name? = null,
+            /** [erzwingen] writes a name whatever the phone has. */
             val erzwingen: Boolean = false,
             /** A name 1:1 (homes Namen-Entwurf 2026-11-30): before as the phone had it, with its row; after. */
             val vorherTeile: Teile? = null,
@@ -105,12 +103,6 @@ class SicherungClient(
             val zeile: Long = 0,
             val version: String = "",
         )
-
-        /**
-         * A whole name: the first name (any further given names in it), the last name, the
-         * Zusatz ([zusatz] null: not part of the change, the phone's own stays) and the display name.
-         */
-        data class Name(val vorname: String, val nachname: String, val zusatz: String?, val anzeige: String = "")
 
         /** A postal address as the page asks for it. */
         data class Anschrift(val strasse: String, val plz: String, val ort: String, val land: String)
@@ -298,15 +290,14 @@ class SicherungClient(
         rufe(Napi.KORREKTUREN.request(base, token)) { resp -> korrekturenAus(resp.code, resp.body?.string()) }
 
     /**
-     * What the phone wrote of correction [id]: the numbers in [geschrieben]; a whole name it did not write
-     * because it has another one, that one by its number ([abweichend], field bug 2026-11-30). A 404
-     * (nothing waits) is no error.
+     * What the phone wrote of correction [id]: the numbers in [geschrieben]; of a name it did not write, its row as
+     * the phone has it now by its number ([namen]); the contact's card after the run ([karte]; homes Namen-Entwurf
+     * 2026-11-30). A 404 (nothing waits) is no error.
      */
-    fun erledigt(id: String, geschrieben: List<Int>, abweichend: Map<Int, Korrektur.Name> = emptyMap(), namen: Map<Int, Korrektur.Teile> = emptyMap(), karte: String? = null) {
+    fun erledigt(id: String, geschrieben: List<Int>, namen: Map<Int, Korrektur.Teile> = emptyMap(), karte: String? = null) {
         val e = Napi.KORREKTUR_ERLEDIGT.with(id)
-        val ab = JSONArray(abweichend.map { (nr, n) -> JSONObject().put(KorrekturenJson.NR, nr).put(KorrekturenJson.NAME, nameJson(n)) })
         val zeilen = JSONArray(namen.map { (nr, n) -> JSONObject().put(KorrekturenJson.NR, nr).put(KorrekturenJson.NAME, teileJson(n)) })
-        rufe(json(e, e.json(JSONArray(geschrieben), ab, zeilen, karte))) { resp ->
+        rufe(json(e, e.json(JSONArray(geschrieben), zeilen, karte))) { resp ->
             if (resp.code !in 200..299 && resp.code != 404) throw Abgelehnt(resp.code, satzAus(resp.body?.string()))
         }
     }
@@ -351,24 +342,12 @@ class SicherungClient(
                     nachherAdresse = adresseAus(a.optJSONObject(KorrekturenJson.NACHHER_ADRESSE)),
                     vorherHaupt = a.optBoolean(KorrekturenJson.VORHER_HAUPT), nachherHaupt = a.optBoolean(KorrekturenJson.NACHHER_HAUPT),
                     bild = a.optString(KorrekturenJson.BILD).ifEmpty { null }?.let { runCatching { Base64.decode(it, Base64.DEFAULT) }.getOrNull() },
-                    vorherName = nameAus(a.optJSONObject(KorrekturenJson.VORHER_NAME)), nachherName = nameAus(a.optJSONObject(KorrekturenJson.NACHHER_NAME)),
                     erzwingen = a.optBoolean(KorrekturenJson.ERZWINGEN),
                     vorherTeile = teileAus(a.optJSONObject(KorrekturenJson.VORHER_TEILE)), nachherTeile = teileAus(a.optJSONObject(KorrekturenJson.NACHHER_TEILE)),
                 )
             }
             return Korrektur(id, uid, o.optString(KorrekturenJson.NAME), liste)
         }
-
-        /** A whole name; its `zusatz` only when the key is there. */
-        private fun nameAus(o: JSONObject?): Korrektur.Name? = o?.let {
-            Korrektur.Name(
-                it.optString(KorrekturenJson.VORNAME), it.optString(KorrekturenJson.NACHNAME),
-                if (it.has(KorrekturenJson.ZUSATZ)) it.optString(KorrekturenJson.ZUSATZ) else null, it.optString(KorrekturenJson.ANZEIGE),
-            )
-        }
-
-        private fun nameJson(n: Korrektur.Name): JSONObject = JSONObject().put(KorrekturenJson.VORNAME, n.vorname).put(KorrekturenJson.NACHNAME, n.nachname)
-            .put(KorrekturenJson.ZUSATZ, n.zusatz.orEmpty()).put(KorrekturenJson.ANZEIGE, n.anzeige)
 
         /** A name 1:1 (homes `namen.Name`). */
         private fun teileAus(o: JSONObject?): Korrektur.Teile? = o?.let {

@@ -62,7 +62,7 @@ class KorrekturTest {
         val k = Korrektur(
             "f1", "lookup", "Hilde Oma",
             listOf(
-                a(0, "nachname", "Oma", "Beispiel"),
+                Korrektur.Aenderung(0, "name", "", "", vorherTeile = Korrektur.Teile(vorname = "Hilde", nachname = "Oma"), nachherTeile = Korrektur.Teile(vorname = "Hilde", nachname = "Beispiel")),
                 a(2, "telefon", "0711 445566", "0711 445577", "geschaeftlich"), // the phone writes it with spaces
                 a(3, "telefon", "", "0171 2345678", "mobil"),
                 a(4, "mail", "hilde@example.org", ""),
@@ -74,7 +74,16 @@ class KorrekturTest {
         )
         val (schritte, geschrieben) = Korrigieren.plan(k, zeilen)
         assertEquals(listOf(0, 2, 3, 4, 5, 6, 7), geschrieben)
-        assertEquals(Schritt.Aendern(1, mapOf(StructuredName.FAMILY_NAME to "Beispiel", StructuredName.DISPLAY_NAME to "Hilde Beispiel")), schritte[0])
+        assertEquals( // the name 1:1, its display name Android's to make (homes Namen-Entwurf 2026-11-30)
+            Schritt.Aendern(
+                1,
+                mapOf(
+                    StructuredName.PREFIX to null, StructuredName.GIVEN_NAME to "Hilde", StructuredName.MIDDLE_NAME to null,
+                    StructuredName.FAMILY_NAME to "Beispiel", StructuredName.SUFFIX to null, StructuredName.DISPLAY_NAME to null,
+                ),
+            ),
+            schritte[0],
+        )
         assertEquals(Schritt.Aendern(2, mapOf(Phone.NUMBER to "0711 445577", Phone.TYPE to Phone.TYPE_WORK)), schritte[1])
         assertEquals(Schritt.Neu(10, Phone.CONTENT_ITEM_TYPE, mapOf(Phone.NUMBER to "0171 2345678", Phone.TYPE to Phone.TYPE_MOBILE)), schritte[2])
         assertEquals(Schritt.Weg(3), schritte[3])
@@ -88,7 +97,9 @@ class KorrekturTest {
 
     @Test
     fun aFieldChangedOnThePhoneIsLeftAloneAndOneWrittenAlreadyIsSaidWritten() {
-        val k = Korrektur("f", "u", "Hilde Oma", listOf(a(0, "vorname", "Hildegard", "Hilde"), a(1, "vorname", "Hilda", "Hildchen"), a(2, "telefon", "0711 999", "0711 445566")))
+        fun name(nr: Int, vor: String, nach: String) =
+            Korrektur.Aenderung(nr, "name", "", "", vorherTeile = Korrektur.Teile(vorname = vor, nachname = "Oma"), nachherTeile = Korrektur.Teile(vorname = nach, nachname = "Oma"))
+        val k = Korrektur("f", "u", "Hilde Oma", listOf(name(0, "Hildegard", "Hilde"), name(1, "Hilda", "Hildchen"), a(2, "telefon", "0711 999", "0711 445566")))
         val (schritte, geschrieben) = Korrigieren.plan(k, zeilen)
         assertTrue("writes $schritte", schritte.isEmpty())
         assertEquals(listOf(0, 2), geschrieben) // both hold what they should; „Hilda“ was never there
@@ -268,9 +279,9 @@ class KorrekturTest {
     fun aNewContactIsMadeOnceWithItsNameAndFace() {
         val bild = byteArrayOf(-1, -40)
         homes(
-            """{"korrekturen":[{"id":"n1","uid":"","name":"Yvonne Huber","aenderungen":[{"nr":0,"art":"vorname","nachher":"Yvonne"},""" +
-                """{"nr":1,"art":"nachname","nachher":"Huber"},{"nr":2,"art":"foto","bild":"/9g="}]},""" +
-                """{"id":"n2","uid":"","name":"Lia","aenderungen":[{"nr":0,"art":"vorname","nachher":"Lia"},{"nr":1,"art":"nachname"}]}]}""",
+            """{"korrekturen":[{"id":"n1","uid":"","name":"Yvonne Huber","aenderungen":[{"nr":0,"art":"name","nachher":"Yvonne Huber","vorher_teile":{},""" +
+                """"nachher_teile":{"vorname":"Yvonne","nachname":"Huber"}},{"nr":2,"art":"foto","bild":"/9g="}]},""" +
+                """{"id":"n2","uid":"","name":"Lia","aenderungen":[{"nr":0,"art":"name","nachher":"Lia","vorher_teile":{},"nachher_teile":{"vorname":"Lia"}}]}]}""",
         )
         val c = SicherungClient(server.url("/").toString().trimEnd('/'), "homes_device_t", OkHttpClient())
         val buch = Buch(emptyMap(), namen = setOf("Lia"))
@@ -278,19 +289,25 @@ class KorrekturTest {
         assertEquals(1, buch.geschrieben.size)
         val (name, foto) = buch.geschrieben[0]
         assertEquals(
-            Schritt.Neu(Korrigieren.NEU, StructuredName.CONTENT_ITEM_TYPE, mapOf(StructuredName.GIVEN_NAME to "Yvonne", StructuredName.DISPLAY_NAME to "Yvonne Huber", StructuredName.FAMILY_NAME to "Huber")),
+            Schritt.Neu(
+                Korrigieren.NEU, StructuredName.CONTENT_ITEM_TYPE,
+                mapOf(
+                    StructuredName.PREFIX to null, StructuredName.GIVEN_NAME to "Yvonne", StructuredName.MIDDLE_NAME to null,
+                    StructuredName.FAMILY_NAME to "Huber", StructuredName.SUFFIX to null, StructuredName.DISPLAY_NAME to null,
+                ),
+            ),
             name,
         )
         assertTrue(foto is Schritt.Neu && foto.roh == Korrigieren.NEU && foto.mime == Photo.CONTENT_ITEM_TYPE && (foto.werte[Photo.PHOTO] as ByteArray).contentEquals(bild))
-        assertEquals("n1" to "[0,1,2]", erledigt[0].first to JSONObject(erledigt[0].second).getJSONArray("geschrieben").toString())
-        assertEquals("n2" to "[0,1]", erledigt[1].first to JSONObject(erledigt[1].second).getJSONArray("geschrieben").toString())
+        assertEquals("n1" to "[0,2]", erledigt[0].first to JSONObject(erledigt[0].second).getJSONArray("geschrieben").toString())
+        assertEquals("n2" to "[0]", erledigt[1].first to JSONObject(erledigt[1].second).getJSONArray("geschrieben").toString())
     }
 
     @Test
     fun theRunWritesWhatWasTakenAndSaysSo() {
         homes(
             """{"korrekturen":[{"id":"f1","uid":"lookup.1","name":"Hilde Oma","aenderungen":[{"nr":1,"art":"telefon","vorher":"0711 445566","nachher":"0711 445577","vorher_art":"privat","nachher_art":"privat"}]},""" +
-                """{"id":"f2","uid":"nicht-da","name":"Karl","aenderungen":[{"nr":0,"art":"vorname","vorher":"Karl","nachher":"Carl"}]}]}""",
+                """{"id":"f2","uid":"nicht-da","name":"Karl","aenderungen":[{"nr":0,"art":"name","vorher":"Karl","nachher":"Carl","vorher_teile":{"vorname":"Karl"},"nachher_teile":{"vorname":"Carl"}}]}]}""",
         )
         val c = SicherungClient(server.url("/").toString().trimEnd('/'), "homes_device_t", OkHttpClient())
         assertEquals(2, c.korrekturen().size)
