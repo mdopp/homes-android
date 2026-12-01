@@ -57,6 +57,25 @@ class VcardTest {
         assertEquals(2, Vcard.anzahl(karte + Vcard.karte(Kontakt(uid = "b", anzeigename = "Ben"))))
     }
 
+    /**
+     * The name 1:1 (homes Namen-Entwurf 2026-11-30): N's five parts and FN of one name row as they are, its
+     * phonetic parts as Apple writes them, the row itself as `X-HOMES-NAMENSZEILE:<id>;<version>`.
+     */
+    @Test
+    fun theNameGoesOneToOneWithItsRow() {
+        val k = Kontakt(
+            uid = "u", anzeigename = "Kraus, Tom", praefix = "Dr.", vorname = "Tom", weitere = "W.", nachname = "Kraus", suffix = "Kita",
+            phonVorname = "Tomm", phonNachname = "Krauss", namensZeile = "4711;3",
+        )
+        assertEquals(
+            listOf(
+                "BEGIN:VCARD", "VERSION:3.0", "UID:u", "FN:Kraus\\, Tom", "N:Kraus;Tom;W.;Dr.;Kita",
+                "X-PHONETIC-FIRST-NAME:Tomm", "X-PHONETIC-LAST-NAME:Krauss", "X-HOMES-NAMENSZEILE:4711;3", "END:VCARD",
+            ),
+            zeilen(Vcard.karte(k)),
+        )
+    }
+
     @Test
     fun textIsEscaped() {
         assertEquals("a\\\\b\\,c\\;d\\ne\\nf", Vcard.text("a\\b,c;d\ne\r\nf"))

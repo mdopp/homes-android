@@ -9,6 +9,15 @@ name: namen-e2e
 
 on:
   workflow_dispatch:
+    inputs:
+      homes_ref:
+        description: 'mdopp/homes commit to run against (a PR of the name redesign); empty: HOMES_REF'
+        required: false
+        default: ''
+      api_levels:
+        description: 'API levels, a JSON list'
+        required: false
+        default: '[34]'
   schedule:
     - cron: '41 4 * * 1' # weekly, Monday morning: API 31, 34 and 35
   pull_request:
@@ -27,8 +36,8 @@ concurrency:
   cancel-in-progress: true
 
 env:
-  # mdopp/homes at the commit whose e2e/namen and cmd/homesdemo -radicale this runs (moved with each side's change)
-  HOMES_REF: 4ff924e3378ed8b31bc8b0e88fb3d5ba5eda73ff
+  # mdopp/homes at the commit whose e2e/namen and cmd/homesdemo -radicale this runs (moved with each side's change): homes#433's merge (PR 3 of the name redesign)
+  HOMES_REF: 263b174c250c1498d9f17f9d6fda18b1f9fa2442
 
 jobs:
   namen:
@@ -37,14 +46,14 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        api-level: ${{ fromJSON(github.event_name == 'schedule' && '[31, 34, 35]' || '[34]') }}
+        api-level: ${{ fromJSON(github.event_name == 'schedule' && '[31, 34, 35]' || inputs.api_levels || '[34]') }}
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
 
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
           repository: mdopp/homes
-          ref: ${{ env.HOMES_REF }}
+          ref: ${{ inputs.homes_ref || env.HOMES_REF }}
           path: homes
 
       - name: Enable KVM
