@@ -321,6 +321,8 @@ class LiveService : Service() {
                     is RealtimeProtocol.GemeinsamEvent -> gemeinsam(ev.teil)
                     // a correction taken on Homes: written now, not at the next backup (field bug 2026-11-29)
                     is RealtimeProtocol.KorrekturEvent -> KorrekturJetzt.anstossen(this@LiveService, KorrekturJetzt.Anlass.FRAME)
+                    // the person opened this contact's page on Homes: its card as the phone has it now (owner 2026-12-01)
+                    is RealtimeProtocol.KarteEvent -> KorrekturJetzt.karte(this@LiveService, ev.uid)
                     is RealtimeProtocol.CardStateEvent -> {
                         runCatching { DeviceWidgetProvider.wakeEntity(this@LiveService, ev.entityId, ev.card) }
                     }

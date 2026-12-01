@@ -29,6 +29,7 @@ on:
       - 'app/src/androidTest/java/cloud/dopp/homes/e2e/LiveE2ENamenWeg.kt'
       - 'e2e/namen_weg.sh'
       - 'e2e/tls_vor.py'
+      - 'app/src/main/java/cloud/dopp/homes/realtime/**'
       - '.github/workflows/namen-e2e.yml'
 
 concurrency:
@@ -36,8 +37,8 @@ concurrency:
   cancel-in-progress: true
 
 env:
-  # mdopp/homes at the commit whose e2e/namen and cmd/homesdemo -radicale this runs (moved with each side's change): homes PR 8 of the name redesign, its head
-  HOMES_REF: cedfc4ea8e8342f92b4e9c985a5e6baff2d40d64
+  # mdopp/homes at the commit whose e2e/namen and cmd/homesdemo -radicale this runs (moved with each side's change): homes#437 (frisch vor dem Schreiben), its head
+  HOMES_REF: 93483935b40d29200ae7eafd9ef937793ccec7ff
 
 jobs:
   namen:

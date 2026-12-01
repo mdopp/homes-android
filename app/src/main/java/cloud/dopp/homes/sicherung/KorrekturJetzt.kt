@@ -10,6 +10,7 @@ import cloud.dopp.homes.data.ScreenGate
 import cloud.dopp.homes.data.ServerStore
 import cloud.dopp.homes.data.SicherungClient
 import cloud.dopp.homes.data.TokenStore
+import java.io.IOException
 import java.util.concurrent.Executors
 import java.util.concurrent.atomic.AtomicBoolean
 
@@ -60,6 +61,10 @@ object KorrekturJetzt {
     @VisibleForTesting
     internal var buch: (Context) -> Kontaktbuch = { HandyKorrektur(it) }
 
+    /** One contact's card as the export has it; the tests' a map. */
+    @VisibleForTesting
+    internal var karten: (Context) -> (String) -> String? = { c -> HandyKontakte(c)::karte }
+
     /** Told on the main thread after each run (the start screen draws „Jetzt“ again). */
     @Volatile
     var danach: (() -> Unit)? = null
@@ -79,6 +84,35 @@ object KorrekturJetzt {
                 main.post { danach?.invoke() }
             },
         )
+    }
+
+    /**
+     * The card of [uid] as the phone has it now, to Homes (owner 2026-12-01): the stream's `karte` frame — the person
+     * opened that contact's page on Homes, which follows it. On the one thread; without the permission to read contacts,
+     * or with the screen off, nothing goes (the page says how old its card is).
+     */
+    fun karte(ctx: Context, uid: String) {
+        val app = ctx.applicationContext
+        ausfuehren(Runnable { karteSenden(app, uid) })
+    }
+
+    /** [uid]'s card through [client], as [karte] reads it („Kontakte übertragen“'s export); false when the phone has no such contact. Throws an IOException. */
+    fun karteSenden(client: SicherungClient, karte: (String) -> String?, uid: String): Boolean {
+        val k = karte(uid) ?: return false
+        client.karte(k)
+        return true
+    }
+
+    @Suppress("SwallowedException") // Homes not reached: the page says how old its card is
+    private fun karteSenden(ctx: Context, uid: String) {
+        val base = ServerStore.baseUrl(ctx)
+        val token = TokenStore.get(ctx)
+        if (base == null || token.isNullOrBlank() || !ScreenGate.open(ctx)) return
+        try {
+            karteSenden(klient(base, token), karten(ctx), uid)
+        } catch (e: IOException) {
+            return
+        }
     }
 
     /** How many taken corrections wait for the permission to change contacts; 0 none. */
@@ -108,6 +142,7 @@ object KorrekturJetzt {
         ausfuehren = { faden.execute(it) }
         klient = { base, token -> SicherungClient(base, token) }
         buch = { HandyKorrektur(it) }
+        karten = { c -> HandyKontakte(c)::karte }
     }
 
     private fun p(ctx: Context) = ctx.applicationContext.getSharedPreferences(PREFS, Context.MODE_PRIVATE)

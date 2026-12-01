@@ -262,11 +262,78 @@ class KorrekturTest {
         server.start()
     }
 
-    private class Buch(val zeilen: Map<String, List<Zeile>>, val namen: Set<String> = emptySet()) : Kontaktbuch {
+    private class Buch(val zeilen: Map<String, List<Zeile>>, val namen: Set<String> = emptySet(), val karten: Map<String, String> = emptyMap()) : Kontaktbuch {
         val geschrieben = ArrayList<List<Schritt>>()
         override fun zeilen(uid: String, name: String) = zeilen[uid]
         override fun neu(name: String) = if (name in namen) null else listOf(Zeile(-1, Korrigieren.NEU, "", emptyMap()))
         override fun schreiben(schritte: List<Schritt>) { geschrieben += schritte }
+        override fun karte(uid: String) = karten[uid]
+    }
+
+    private val frisch = ArrayList<Pair<String, String>>()
+
+    /** A Homes that serves [antwort] and checks each correction fresh: [geprueft] by its id the answer of `…/frisch` (code to body). */
+    private fun homesFrisch(antwort: String, geprueft: Map<String, Pair<Int, String>>) {
+        server.dispatcher = object : Dispatcher() {
+            override fun dispatch(request: RecordedRequest): MockResponse {
+                val path = request.path.orEmpty()
+                return when {
+                    request.method == "GET" && path == "/napi/kontakte/korrekturen" -> MockResponse().setBody(antwort)
+                    request.method == "POST" && path.endsWith("/frisch") -> {
+                        val id = path.removeSuffix("/frisch").substringAfterLast('/')
+                        synchronized(frisch) { frisch += id to request.body.readUtf8() }
+                        val (code, body) = geprueft.getValue(id)
+                        MockResponse().setResponseCode(code).setBody(body)
+                    }
+                    request.method == "POST" && path.startsWith("/napi/kontakte/korrekturen/") -> {
+                        synchronized(erledigt) { erledigt += path.substringAfterLast('/') to request.body.readUtf8() }
+                        MockResponse().setBody("""{"ok":true}""")
+                    }
+                    else -> MockResponse().setResponseCode(404)
+                }
+            }
+        }
+        server.start()
+    }
+
+    /**
+     * Owner 2026-12-01 (frisch vor dem Schreiben): before a correction is written the contact's card as the phone has it
+     * goes to Homes, and only what Homes answers is still right is written; the rest waits on Homes' page. Nothing left,
+     * or nothing waits (404): nothing written, nothing said. Homes not reached: nothing written, the run says so.
+     */
+    @Test
+    fun ersteFrischDannGeschrieben() {
+        val tel = """{"nr":1,"art":"telefon","vorher":"0711 445566","nachher":"0711 445577","vorher_art":"privat","nachher_art":"privat"}"""
+        val name = """{"nr":0,"art":"name","vorher":"Hilde Oma","nachher":"Hilde Huber","vorher_teile":{"vorname":"Hilde","nachname":"Oma"},"nachher_teile":{"vorname":"Hilde","nachname":"Huber"}}"""
+        homesFrisch(
+            """{"korrekturen":[{"id":"f1","uid":"lookup.1","name":"Hilde Oma","aenderungen":[$name,$tel]},""" +
+                """{"id":"f2","uid":"lookup.1","name":"Hilde Oma","aenderungen":[$tel]},{"id":"f3","uid":"lookup.1","name":"Hilde Oma","aenderungen":[$tel]}]}""",
+            mapOf(
+                "f1" to (200 to """{"korrektur":{"id":"f1","uid":"lookup.1","name":"Hilde Oma","aenderungen":[$tel]}}"""),
+                "f2" to (404 to """{"fehler":"Diese Korrektur wartet nicht mehr auf das Handy."}"""),
+                "f3" to (200 to """{"korrektur":{"id":"f3","uid":"lookup.1","name":"Hilde Oma","aenderungen":[]}}"""),
+            ),
+        )
+        val c = SicherungClient(server.url("/").toString().trimEnd('/'), "homes_device_t", OkHttpClient())
+        val buch = Buch(mapOf("lookup.1" to zeilen), karten = mapOf("lookup.1" to "BEGIN:VCARD\r\nUID:lookup.1\r\nEND:VCARD\r\n"))
+        assertEquals(Lauf.Ergebnis.FERTIG, KorrekturenLauf(c, buch).laufen())
+        assertEquals(listOf("f1", "f2", "f3"), frisch.map { it.first })
+        assertEquals("BEGIN:VCARD\r\nUID:lookup.1\r\nEND:VCARD\r\n", JSONObject(frisch[0].second).getString("karte"))
+        assertEquals("only the number, Homes' answer", listOf(listOf(Schritt.Aendern(2, mapOf(Phone.NUMBER to "0711 445577")))), buch.geschrieben)
+        assertEquals(listOf("f1"), erledigt.map { it.first })
+        assertEquals("[1]", JSONObject(erledigt[0].second).getJSONArray("geschrieben").toString())
+    }
+
+    @Test
+    fun frischNichtErreichtNichtsGeschrieben() {
+        homesFrisch(
+            """{"korrekturen":[{"id":"f1","uid":"lookup.1","name":"Hilde Oma","aenderungen":[{"nr":1,"art":"mail","nachher":"h@example.org"}]}]}""",
+            mapOf("f1" to (503 to """{"fehler":"Die Box antwortet gerade nicht."}""")),
+        )
+        val c = SicherungClient(server.url("/").toString().trimEnd('/'), "homes_device_t", OkHttpClient())
+        val buch = Buch(mapOf("lookup.1" to zeilen), karten = mapOf("lookup.1" to "BEGIN:VCARD\r\nUID:lookup.1\r\nEND:VCARD\r\n"))
+        assertEquals(Lauf.Ergebnis.UNERREICHBAR, KorrekturenLauf(c, buch).laufen())
+        assertTrue(buch.geschrieben.isEmpty() && erledigt.isEmpty())
     }
 
     /**

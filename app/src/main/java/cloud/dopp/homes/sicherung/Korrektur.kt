@@ -339,11 +339,13 @@ class KorrekturenLauf(
     }
 
     /**
-     * [k] written into the phone's contact and reported; the numbers written. Also „Was teilen?“'s
+     * [korrektur] checked against the phone's card now ([frisch]), written into the phone's contact and reported; the
+     * numbers written. Also „Was teilen?“'s
      * „In meine Kontakte“ (owner feedback 2026-11-28), for the one answer the person just took.
      * Throws an IOException when the report did not reach Homes.
      */
-    fun eine(k: Korrektur): List<Int> = synchronized(SCHREIBT) { // the backup, KorrekturJetzt and „In meine Kontakte“: one at a time
+    fun eine(korrektur: Korrektur): List<Int> = synchronized(SCHREIBT) { // the backup, KorrekturJetzt and „In meine Kontakte“: one at a time
+        val k = frisch(korrektur) ?: return@synchronized emptyList()
         val zeilen = if (k.uid.isEmpty()) buch.neu(k.name) else buch.zeilen(k.uid, k.name)
         val (schritte, geschrieben) = when {
             zeilen != null -> Korrigieren.plan(k, zeilen)
@@ -357,6 +359,25 @@ class KorrekturenLauf(
         gesagt
     }
 
+    /**
+     * [k] as Homes checked it against the contact's card as the phone has it now (owner 2026-12-01, frisch vor dem
+     * Schreiben): the card goes first, Homes puts it into its mirror and answers what is still right to write — a change
+     * the phone's card no longer fits waits on Homes' page as a conflict, both values, one tap. Null when nothing of it is
+     * left to write. A new contact, or one the phone does not have, as it is; so is one whose card Homes takes for
+     * another contact's (409): the rows' own check stays ([EinName]). Throws an IOException when Homes was not reached:
+     * nothing is written.
+     */
+    private fun frisch(k: Korrektur): Korrektur? {
+        val karte = k.uid.takeIf { it.isNotEmpty() }?.let { buch.karte(it) } ?: return k
+        val geprueft = try {
+            client.frisch(k.id, karte)
+        } catch (e: SicherungClient.Abgelehnt) {
+            if (e.code != ANDERE_KARTE) throw e
+            k
+        }
+        return geprueft?.takeIf { it.aenderungen.isNotEmpty() }
+    }
+
     /** [schritte] written, all or none ([Kontaktbuch.schreiben]): false when the phone refused the batch, so none is. */
     @Suppress("SwallowedException") // said to Homes: nothing of it written, the page offers it again
     private fun alleOderKeine(schritte: List<Schritt>): Boolean = try {
@@ -368,5 +389,6 @@ class KorrekturenLauf(
 
     private companion object {
         val SCHREIBT = Any()
+        const val ANDERE_KARTE = 409
     }
 }

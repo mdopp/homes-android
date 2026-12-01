@@ -11,17 +11,28 @@ import android.provider.ContactsContract.CommonDataKinds.StructuredName
 import android.util.Base64
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
+import cloud.dopp.homes.data.Napi
 import cloud.dopp.homes.data.SicherungClient
+import cloud.dopp.homes.data.request
+import cloud.dopp.homes.realtime.Live
+import cloud.dopp.homes.realtime.RealtimeProtocol
 import cloud.dopp.homes.sicherung.HandyKontakte
 import cloud.dopp.homes.sicherung.HandyKorrektur
 import cloud.dopp.homes.sicherung.Kontaktbuch
+import cloud.dopp.homes.sicherung.KorrekturJetzt
 import cloud.dopp.homes.sicherung.KorrekturenLauf
 import cloud.dopp.homes.sicherung.Schritt
+import okhttp3.Response
+import okhttp3.sse.EventSource
+import okhttp3.sse.EventSourceListener
 import org.json.JSONArray
 import org.json.JSONObject
 import org.junit.Test
 import org.junit.runner.RunWith
 import java.io.File
+import java.util.concurrent.CountDownLatch
+import java.util.concurrent.TimeUnit
+import java.util.concurrent.atomic.AtomicInteger
 
 /**
  * The phone's half of a name's whole way (homes Namen-Entwurf, part 3; owner 2026-11-30 „Mach das“), one step per
@@ -32,8 +43,9 @@ import java.io.File
  * are left out. Each call writes what the phone has then to `files/namen-weg/<fall>.json` for the driver to pull.
  *
  * Steps: `anlegen` (`form`: base64 JSON {roh: [{name: {anzeige, vorname, …}, konto: [typ, name], nur_lesen, firma}]}),
- * `hochladen`, `aendern` (`form`: base64 JSON {roh, werte}: a name row changed as a contacts app does), `korrigieren`,
- * `korrigieren-halb` (a batch the provider refuses halfway), `lesen`, `weg`. `homes` is Homes' address.
+ * `hochladen`, `aendern` (`form`: base64 JSON {roh, werte, firma}: a name row or the company changed as a contacts app
+ * does), `korrigieren`, `korrigieren-halb` (a batch the provider refuses halfway), `strom` (the app's live stream for
+ * `sekunden`, a `karte` frame answered: „Seite frisch“, owner 2026-12-01), `lesen`, `weg`. `homes` is Homes' address.
  */
 @RunWith(AndroidJUnit4::class)
 class LiveE2ENamenWeg {
@@ -55,6 +67,7 @@ class LiveE2ENamenWeg {
                 "aendern" -> aendern(form())
                 "korrigieren" -> aus.put("lauf", KorrekturenLauf(klient(), HandyKorrektur(ctx)).laufen().name)
                 "korrigieren-halb" -> aus.put("lauf", KorrekturenLauf(klient(), Halb(HandyKorrektur(ctx))).laufen().name)
+                "strom" -> aus.put("karten", strom(args.getString("sekunden")?.toLongOrNull() ?: STROM_SEKUNDEN))
                 "weg" -> weg()
                 "lesen" -> Unit
                 else -> error("unknown step ${args.getString("schritt")}")
@@ -68,7 +81,40 @@ class LiveE2ENamenWeg {
 
     private fun form(): JSONObject = JSONObject(String(Base64.decode(args.getString("form").orEmpty(), Base64.DEFAULT), Charsets.UTF_8))
 
-    private fun klient() = SicherungClient(args.getString("homes") ?: "https://10.0.2.2:8443", "demo")
+    private fun homes() = args.getString("homes") ?: "https://10.0.2.2:8443"
+
+    private fun klient() = SicherungClient(homes(), "demo")
+
+    /**
+     * The app's live stream as LiveService holds it ([Live.open], [RealtimeProtocol]), for at most [sekunden]: a `karte`
+     * frame — the owner opened the contact's page on Homes (owner 2026-12-01) — answered as the service answers it
+     * ([KorrekturJetzt.karteSenden], the export's card); it ends after the first. How many cards went.
+     */
+    private fun strom(sekunden: Long): Int {
+        val gesendet = AtomicInteger()
+        val fertig = CountDownLatch(1)
+        val k = klient()
+        val quelle = Live.open(
+            Napi.EVENTS.request(homes(), "demo"),
+            object : EventSourceListener() {
+                override fun onEvent(eventSource: EventSource, id: String?, type: String?, data: String) {
+                    val ev = RealtimeProtocol.frame(type, data) as? RealtimeProtocol.KarteEvent ?: return
+                    Thread {
+                        try {
+                            if (KorrekturJetzt.karteSenden(k, HandyKontakte(ctx)::karte, ev.uid)) gesendet.incrementAndGet()
+                        } finally {
+                            fertig.countDown()
+                        }
+                    }.start()
+                }
+
+                override fun onFailure(eventSource: EventSource, t: Throwable?, response: Response?) = fertig.countDown()
+            },
+        )
+        fertig.await(sekunden, TimeUnit.SECONDS)
+        quelle.cancel()
+        return gesendet.get()
+    }
 
     private fun ids(): List<Long> = roh.readText().split(",").filter { it.isNotBlank() }.map { it.toLong() }
 
@@ -130,10 +176,15 @@ class LiveE2ENamenWeg {
         return JSONObject().put("kontakte", k.kontakte).put("neu", k.neu).put("geaendert", k.geaendert).put("entfernt", k.entfernt)
     }
 
-    /** The person renames the contact on the phone (the conflict: between the link and the decision). */
+    /** The person renames the contact on the phone (the conflict: between the link and the decision), or changes its company (`firma`). */
     private fun aendern(f: JSONObject) {
-        val zeile = namensZeile(ids()[f.optInt("roh")]) ?: error("no name row")
-        val w = f.getJSONObject("werte")
+        val roh = ids()[f.optInt("roh")]
+        f.optString("firma").ifEmpty { null }?.let { firma ->
+            val zeile = zeile(roh, Organization.CONTENT_ITEM_TYPE) ?: error("no company row")
+            cr.update(ContentUris.withAppendedId(ContactsContract.Data.CONTENT_URI, zeile), ContentValues().apply { put(Organization.COMPANY, firma) }, null, null)
+        }
+        val w = f.optJSONObject("werte") ?: return
+        val zeile = namensZeile(roh) ?: error("no name row")
         val v = ContentValues()
         for (k in w.keys()) if (w.isNull(k)) v.putNull(SPALTEN.getValue(k)) else v.put(SPALTEN.getValue(k), w.getString(k))
         cr.update(ContentUris.withAppendedId(ContactsContract.Data.CONTENT_URI, zeile), v, null, null)
@@ -146,11 +197,20 @@ class LiveE2ENamenWeg {
 
     private fun Uri.alsSync(): Uri = buildUpon().appendQueryParameter(ContactsContract.CALLER_IS_SYNCADAPTER, "true").build()
 
-    private fun namensZeile(r: Long): Long? =
+    private fun namensZeile(r: Long): Long? = zeile(r, StructuredName.CONTENT_ITEM_TYPE)
+
+    private fun zeile(r: Long, mime: String): Long? =
         cr.query(
             ContactsContract.Data.CONTENT_URI, arrayOf(ContactsContract.Data._ID),
-            "${ContactsContract.Data.RAW_CONTACT_ID} = ? AND ${ContactsContract.Data.MIMETYPE} = ?", arrayOf(r.toString(), StructuredName.CONTENT_ITEM_TYPE), null,
+            "${ContactsContract.Data.RAW_CONTACT_ID} = ? AND ${ContactsContract.Data.MIMETYPE} = ?", arrayOf(r.toString(), mime), null,
         )?.use { c -> if (c.moveToFirst()) c.getLong(0) else null }
+
+    /** The company of the raw contact [r] (the value conflict's field, owner 2026-12-01); null none. */
+    private fun firma(r: Long): String? =
+        cr.query(
+            ContactsContract.Data.CONTENT_URI, arrayOf(Organization.COMPANY),
+            "${ContactsContract.Data.RAW_CONTACT_ID} = ? AND ${ContactsContract.Data.MIMETYPE} = ?", arrayOf(r.toString(), Organization.CONTENT_ITEM_TYPE), null,
+        )?.use { c -> if (c.moveToFirst()) c.getString(0) else null }
 
     /** What the phone has: the contact (display name, lookup key, whose name it shows), each raw contact's name row, the card it exports. */
     private fun stand(): JSONObject {
@@ -200,6 +260,7 @@ class LiveE2ENamenWeg {
             rohe.put(o)
         }
         st.put("roh", rohe)
+        ids.firstOrNull()?.let { firma(it) }?.let { st.put("firma", it) }
         lookup?.let { key -> karte(key, kontaktId!!, zeilen)?.let { st.put("karte", it) } }
         return st
     }
@@ -225,6 +286,7 @@ class LiveE2ENamenWeg {
     }
 
     private companion object {
+        const val STROM_SEKUNDEN = 60L
         val SPALTEN = linkedMapOf(
             "anzeige" to StructuredName.DISPLAY_NAME,
             "praefix" to StructuredName.PREFIX,

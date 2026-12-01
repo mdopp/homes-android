@@ -13,7 +13,8 @@ import org.json.JSONObject
  * `GET /napi/portal/events` sends `card_state` frames for the entities this
  * device watches, `gemeinsam` frames when the household's shared data changed
  * (the Homes account, #209), `korrektur` frames when a correction of the person's own contacts
- * waits for the phone (field bug 2026-11-29), and `: ping` comments. Nothing else is read — no
+ * waits for the phone (field bug 2026-11-29), `karte` frames when the person opened one of their
+ * contacts' page on Homes (owner 2026-12-01), and `: ping` comments. Nothing else is read — no
  * notices, no approvals, no catch-up. Pure (only `org.json`), so it is
  * JVM-tested.
  */
@@ -31,16 +32,28 @@ object RealtimeProtocol {
     /** `korrektur`: `{"id": …}`, a correction the person took on Homes waits for this phone. */
     data class KorrekturEvent(val id: String) : Frame
 
+    /** `karte`: `{"uid": …}`, Homes asks for that contact's card as the phone has it now. */
+    data class KarteEvent(val uid: String) : Frame
+
     /**
      * One SSE frame of [type] → what it carries, or null for anything that is not
-     * a well-formed `card_state`, `gemeinsam` or `korrektur` frame. Every other type is
+     * a well-formed `card_state`, `gemeinsam`, `korrektur` or `karte` frame. Every other type is
      * dropped here, so the stream cannot grow another purpose by accident.
      */
     fun frame(type: String?, data: String?): Frame? = when (type) {
         Napi.CARD_STATE -> parseCardState(data)
         Napi.GEMEINSAM_FRAME -> parseGemeinsam(data)
         Napi.KORREKTUR_FRAME -> parseKorrektur(data)
+        Napi.KARTE_FRAME -> parseKarte(data)
         else -> null
+    }
+
+    /** A `karte` payload: its uid; anything else is null. Never throws. */
+    @Suppress("SwallowedException", "TooGenericExceptionCaught") // a broken frame is none
+    private fun parseKarte(data: String?): KarteEvent? = try {
+        JSONObject(data.orEmpty()).optString(Napi.KarteFrameJson.UID).takeIf { it.isNotBlank() }?.let(::KarteEvent)
+    } catch (e: Exception) {
+        null
     }
 
     /** A `korrektur` payload: its id; anything else is null. Never throws. */
