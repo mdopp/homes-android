@@ -173,6 +173,7 @@ class LiveE2ENamenWeg {
             }
         }
         val rohe = JSONArray()
+        val zeilen = ArrayList<String>() // the name rows' ids: the card carries the one it sends (X-HOMES-NAMENSZEILE)
         for (r in ids) {
             val o = JSONObject().put("raw_id", r)
             cr.query(
@@ -193,20 +194,29 @@ class LiveE2ENamenWeg {
                     val z = JSONObject()
                     for ((j, k) in SPALTEN.keys.withIndex()) z.put(k, if (c.isNull(j)) JSONObject.NULL else c.getString(j))
                     o.put("name", z)
+                    zeilen += z.getString("data_id")
                 }
             }
             rohe.put(o)
         }
         st.put("roh", rohe)
-        lookup?.let { key -> karte(key, kontaktId!!)?.let { st.put("karte", it) } }
+        lookup?.let { key -> karte(key, kontaktId!!, zeilen)?.let { st.put("karte", it) } }
         return st
     }
 
-    private fun karte(lookup: String, kontaktId: Long): String? {
+    /**
+     * The contact's card in the app's export: the one that carries one of its name rows ([zeilen], X-HOMES-NAMENSZEILE) —
+     * its UID is the one kept for good, no longer always the lookup key (homes Namen-Entwurf 2026-11-30, rule 4) — else
+     * the one of its lookup key or id.
+     */
+    private fun karte(lookup: String, kontaktId: Long, zeilen: List<String>): String? {
         val f = File(ctx.cacheDir, "namen-weg-lesen.vcf")
         HandyKontakte(ctx).exportieren(f)
-        val text = f.readText().also { f.delete() }
-        return text.split("END:VCARD").firstOrNull { it.contains("\r\nUID:$lookup\r\n") || it.contains("\r\nUID:$kontaktId\r\n") }?.let { it.trim() + "\r\nEND:VCARD\r\n" }
+        val karten = f.readText().also { f.delete() }.split("END:VCARD").filter { it.contains("BEGIN:VCARD") }
+        return (
+            karten.firstOrNull { k -> zeilen.any { k.contains("\r\nX-HOMES-NAMENSZEILE:$it;") } }
+                ?: karten.firstOrNull { it.contains("\r\nUID:$lookup\r\n") || it.contains("\r\nUID:$kontaktId\r\n") }
+            )?.let { it.trim() + "\r\nEND:VCARD\r\n" }
     }
 
     /** The phone's book, whose provider refuses a write halfway: the real rows, the real batch and one row that went. */

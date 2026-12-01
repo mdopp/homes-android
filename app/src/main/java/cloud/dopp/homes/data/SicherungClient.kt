@@ -82,6 +82,28 @@ class SicherungClient(
             val vorherName: Name? = null,
             val nachherName: Name? = null,
             val erzwingen: Boolean = false,
+            /** A name 1:1 (homes Namen-Entwurf 2026-11-30): before as the phone had it, with its row; after. */
+            val vorherTeile: Teile? = null,
+            val nachherTeile: Teile? = null,
+        )
+
+        /**
+         * A name 1:1, exactly a StructuredName row (homes Namen-Entwurf 2026-11-30, `namen.Name`): its five parts, its display
+         * name ([anzeige] "" in a name after: Android makes it of the parts), the phonetic parts, and the row it was read from
+         * ([zeile] `Data._ID`, 0 unknown; [version] its `DATA_VERSION`).
+         */
+        data class Teile(
+            val praefix: String = "",
+            val vorname: String = "",
+            val weitere: String = "",
+            val nachname: String = "",
+            val suffix: String = "",
+            val anzeige: String = "",
+            val phonVorname: String = "",
+            val phonWeitere: String = "",
+            val phonNachname: String = "",
+            val zeile: Long = 0,
+            val version: String = "",
         )
 
         /**
@@ -280,10 +302,11 @@ class SicherungClient(
      * because it has another one, that one by its number ([abweichend], field bug 2026-11-30). A 404
      * (nothing waits) is no error.
      */
-    fun erledigt(id: String, geschrieben: List<Int>, abweichend: Map<Int, Korrektur.Name> = emptyMap()) {
+    fun erledigt(id: String, geschrieben: List<Int>, abweichend: Map<Int, Korrektur.Name> = emptyMap(), namen: Map<Int, Korrektur.Teile> = emptyMap(), karte: String? = null) {
         val e = Napi.KORREKTUR_ERLEDIGT.with(id)
         val ab = JSONArray(abweichend.map { (nr, n) -> JSONObject().put(KorrekturenJson.NR, nr).put(KorrekturenJson.NAME, nameJson(n)) })
-        rufe(json(e, e.json(JSONArray(geschrieben), ab))) { resp ->
+        val zeilen = JSONArray(namen.map { (nr, n) -> JSONObject().put(KorrekturenJson.NR, nr).put(KorrekturenJson.NAME, teileJson(n)) })
+        rufe(json(e, e.json(JSONArray(geschrieben), ab, zeilen, karte))) { resp ->
             if (resp.code !in 200..299 && resp.code != 404) throw Abgelehnt(resp.code, satzAus(resp.body?.string()))
         }
     }
@@ -330,6 +353,7 @@ class SicherungClient(
                     bild = a.optString(KorrekturenJson.BILD).ifEmpty { null }?.let { runCatching { Base64.decode(it, Base64.DEFAULT) }.getOrNull() },
                     vorherName = nameAus(a.optJSONObject(KorrekturenJson.VORHER_NAME)), nachherName = nameAus(a.optJSONObject(KorrekturenJson.NACHHER_NAME)),
                     erzwingen = a.optBoolean(KorrekturenJson.ERZWINGEN),
+                    vorherTeile = teileAus(a.optJSONObject(KorrekturenJson.VORHER_TEILE)), nachherTeile = teileAus(a.optJSONObject(KorrekturenJson.NACHHER_TEILE)),
                 )
             }
             return Korrektur(id, uid, o.optString(KorrekturenJson.NAME), liste)
@@ -345,6 +369,22 @@ class SicherungClient(
 
         private fun nameJson(n: Korrektur.Name): JSONObject = JSONObject().put(KorrekturenJson.VORNAME, n.vorname).put(KorrekturenJson.NACHNAME, n.nachname)
             .put(KorrekturenJson.ZUSATZ, n.zusatz.orEmpty()).put(KorrekturenJson.ANZEIGE, n.anzeige)
+
+        /** A name 1:1 (homes `namen.Name`). */
+        private fun teileAus(o: JSONObject?): Korrektur.Teile? = o?.let {
+            Korrektur.Teile(
+                it.optString(KorrekturenJson.PRAEFIX), it.optString(KorrekturenJson.VORNAME), it.optString(KorrekturenJson.WEITERE),
+                it.optString(KorrekturenJson.NACHNAME), it.optString(KorrekturenJson.SUFFIX), it.optString(KorrekturenJson.ANZEIGE),
+                it.optString(KorrekturenJson.PHON_VORNAME), it.optString(KorrekturenJson.PHON_WEITERE), it.optString(KorrekturenJson.PHON_NACHNAME),
+                it.optLong(KorrekturenJson.ZEILE), it.optString(KorrekturenJson.VERSION),
+            )
+        }
+
+        private fun teileJson(n: Korrektur.Teile): JSONObject = JSONObject()
+            .put(KorrekturenJson.PRAEFIX, n.praefix).put(KorrekturenJson.VORNAME, n.vorname).put(KorrekturenJson.WEITERE, n.weitere)
+            .put(KorrekturenJson.NACHNAME, n.nachname).put(KorrekturenJson.SUFFIX, n.suffix).put(KorrekturenJson.ANZEIGE, n.anzeige)
+            .put(KorrekturenJson.PHON_VORNAME, n.phonVorname).put(KorrekturenJson.PHON_WEITERE, n.phonWeitere).put(KorrekturenJson.PHON_NACHNAME, n.phonNachname)
+            .put(KorrekturenJson.ZEILE, n.zeile).put(KorrekturenJson.VERSION, n.version)
 
         private fun adresseAus(o: JSONObject?): Korrektur.Anschrift? = o?.let {
             Korrektur.Anschrift(
