@@ -21,12 +21,18 @@ class FesteUid(private val ctx: Context) {
     private val bekannt: MutableMap<String, Long> =
         prefs.all.mapNotNull { (k, v) -> (v as? Long)?.let { k to it } }.toMap(HashMap())
     private val benutzt = HashMap<String, Long>()
+    private val gefunden = HashMap<String, Long?>() // lookupContact's answers, each UID asked once an export
 
-    /** The UID of contact [id] whose lookup key (without the Homes account's part) is [schluessel]. */
+    /**
+     * The UID of contact [id] whose lookup key (without the Homes account's part) is [schluessel]: that key when the app
+     * sent it before; else a UID it sent before that Android still finds as this contact — first those it kept with
+     * this contact's id, then any other (a rename may join the contact anew under another id); else the key.
+     */
     fun uid(id: Long, schluessel: String): String {
         val uid = when {
             schluessel in bekannt -> schluessel
-            else -> bekannt.entries.firstOrNull { (u, kid) -> kid == id && u !in benutzt && findet(u) == id }?.key ?: schluessel
+            else -> bekannt.entries.sortedByDescending { it.value == id }
+                .firstOrNull { (u, _) -> u !in benutzt && u != schluessel && gefunden.getOrPut(u) { findet(u) } == id }?.key ?: schluessel
         }
         benutzt[uid] = id
         return uid
