@@ -59,17 +59,21 @@ object EinName {
      */
     fun schritt(a: Korrektur.Aenderung, zeilen: List<Zeile>, ziel: Long): List<Schritt>? {
         val vorher = a.vorherTeile ?: return null
-        val nachher = a.nachherTeile ?: return null
-        if (leer(nachher)) return null
+        val nachher = a.nachherTeile?.takeIf { !leer(it) } ?: return null
         val z = zeile(zeilen, vorher)
             ?: return if (leer(vorher) || a.erzwingen) listOf(Schritt.Neu(ziel, StructuredName.CONTENT_ITEM_TYPE, werte(nachher))) else null
         val jetzt = teile(z)
-        val gesehen = vorher.zeile == z.id && vorher.version.isNotEmpty() && vorher.version == jetzt.version
         return when {
             gleich(jetzt, nachher) -> emptyList()
-            !gesehen && !gleich(jetzt, vorher) && !a.erzwingen -> null
+            !gesehen(a, z, jetzt) -> null
             else -> (listOf(z) + namenszeilen(zeilen).filter { it.id != z.id && gleich(teile(it), vorher) }).map { Schritt.Aendern(it.id, werte(nachher)) }
         }
+    }
+
+    /** Whether [a] may be written over the row [z], which holds [jetzt]: the version or the name it was made against, or [Korrektur.Aenderung.erzwingen]. */
+    private fun gesehen(a: Korrektur.Aenderung, z: Zeile, jetzt: Korrektur.Teile): Boolean {
+        val v = a.vorherTeile ?: return false
+        return a.erzwingen || gleich(jetzt, v) || v.zeile == z.id && v.version.isNotEmpty() && v.version == jetzt.version
     }
 
     /** The row of [a]'s name as the phone has it now, for Homes to show beside the name after; null when [a] is no name 1:1 or there is no row. */
