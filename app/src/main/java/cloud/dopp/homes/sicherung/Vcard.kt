@@ -50,6 +50,11 @@ data class Kontakt(
     val weitere: String? = null,
     val praefix: String? = null,
     val suffix: String? = null,
+    /** The name row's phonetic parts, and the row itself as `<Data._ID>;<DATA_VERSION>` (Namen-Entwurf 2026-11-30). */
+    val phonVorname: String? = null,
+    val phonWeitere: String? = null,
+    val phonNachname: String? = null,
+    val namensZeile: String? = null,
     val telefone: List<Eintrag> = emptyList(),
     val mails: List<Eintrag> = emptyList(),
     val adressen: List<Adresse> = emptyList(),
@@ -92,6 +97,9 @@ object Vcard {
         zeilen += "UID:${text(k.uid)}"
         zeilen += "FN:${text(anzeigename(k))}"
         zeilen += "N:" + listOf(k.nachname, k.vorname, k.weitere, k.praefix, k.suffix).joinToString(";") { text(it.orEmpty()) }
+        listOf("FIRST" to k.phonVorname, "MIDDLE" to k.phonWeitere, "LAST" to k.phonNachname)
+            .forEach { (teil, v) -> v?.takeIf { it.isNotBlank() }?.let { zeilen += "X-PHONETIC-$teil-NAME:${text(it)}" } }
+        k.namensZeile?.let { zeilen += "X-HOMES-NAMENSZEILE:$it" } // the row a correction names (Data._ID;DATA_VERSION)
         k.telefone.filter { it.wert.isNotBlank() }.forEach { zeilen += "TEL${typen(it.typen)}:${text(it.wert)}" }
         k.mails.filter { it.wert.isNotBlank() }.forEach { zeilen += "EMAIL${typen(listOf("internet") + it.typen)}:${text(it.wert)}" }
         k.adressen.forEach { a ->

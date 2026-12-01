@@ -330,7 +330,16 @@ after the folders, only while the switch is on and the permission granted.
   No contact on the phone: no request. A contact's own picture goes as its
   `PHOTO;ENCODING=b;TYPE=JPEG` (Android's large one, else the thumbnail,
   at most 256 px a side), for Homes to ask Immich whose face it is
-  (homes#298); the face the Homes account added never.
+  (homes#298); the face the Homes account added never. The name goes 1:1
+  (homes Namen-Entwurf 2026-11-30, owner „Ja“): N's five parts and FN both
+  from one name row — the one whose name Android shows
+  (`Contacts.NAME_RAW_CONTACT_ID`) when it is writable, else the first
+  writable, else a read-only one — as they are, in Unicode NFC, nothing
+  folded; its phonetic parts as `X-PHONETIC-FIRST-NAME`, `-MIDDLE-NAME`,
+  `-LAST-NAME`; the row itself as `X-HOMES-NAMENSZEILE:<Data._ID>;<DATA_VERSION>`
+  for a correction to name it. A contact's UID stays the lookup key it was
+  first sent with (`sicherung/FesteUid.kt`): one renamed on the phone, whose
+  key carries its name, keeps it while Android still finds the contact by it.
 - **Korrekturen** (Kontakt prüfen lassen, owner 2026-11-07; Homes'
   side mdopp/homes#301; WRITE_CONTACTS, asked for by the same switch): in
   the same run, before the contacts go up — and since the field bug of

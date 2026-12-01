@@ -29,6 +29,7 @@ import cloud.dopp.homes.konto.KontakteAbgleich
 import java.io.File
 import java.io.FileOutputStream
 import java.io.OutputStreamWriter
+import java.text.Normalizer
 
 /** The permissions behind the two switches (laib ADR 0029): each switch asks for its own. */
 object Erlaubnis {
@@ -70,6 +71,8 @@ class HandyKontakte(private val ctx: Context) : Adressbuch {
         val geteilt = homesQuellen()
         val gruppen = eigeneGruppen()
         val nurLesen = nurLesen()
+        val namensRoh = namensRoh()
+        val uids = FesteUid(ctx)
         var n = 0
         OutputStreamWriter(FileOutputStream(datei), Charsets.UTF_8).buffered().use { w ->
             ctx.contentResolver.query(
@@ -80,10 +83,13 @@ class HandyKontakte(private val ctx: Context) : Adressbuch {
                 var mitHomes = false
                 var eigen = false
                 var nameRang = 0
+                var kontaktAnzeige: String? = null
                 fun fertig() {
                     val karte = k ?: return
                     if (!mitHomes || eigen) {
-                        w.write(Vcard.karte(karte.copy(telefone = Vcard.einmalJeNummer(karte.telefone))))
+                        // FN is the name row's own display name (Namen-Entwurf 2026-11-30); a contact without one keeps Android's
+                        val fn = if (nameRang > 0) karte.anzeigename else karte.anzeigename ?: kontaktAnzeige
+                        w.write(Vcard.karte(karte.copy(uid = uids.uid(id, karte.uid), anzeigename = fn, telefone = Vcard.einmalJeNummer(karte.telefone))))
                         n++
                     }
                 }
@@ -99,7 +105,8 @@ class HandyKontakte(private val ctx: Context) : Adressbuch {
                         val schluessel = text(c, ContactsContract.Data.LOOKUP_KEY)?.let { HomesKonto.ohneHomes(it, quellen) }
                         val uid = schluessel?.ifEmpty { null } ?: kid.toString()
                         // a joined contact's display name may be the shared card's: the person's own name row says it
-                        k = Kontakt(uid = uid, anzeigename = if (mitHomes) null else text(c, ContactsContract.Data.DISPLAY_NAME))
+                        kontaktAnzeige = if (mitHomes) null else text(c, ContactsContract.Data.DISPLAY_NAME)
+                        k = Kontakt(uid = uid)
                     }
                     if (text(c, ContactsContract.RawContacts.ACCOUNT_TYPE) == HomesKonto.TYP) continue
                     if (text(c, ContactsContract.Data.MIMETYPE) == Photo.CONTENT_ITEM_TYPE) {
@@ -107,7 +114,7 @@ class HandyKontakte(private val ctx: Context) : Adressbuch {
                         continue
                     }
                     if (text(c, ContactsContract.Data.MIMETYPE) == Name.CONTENT_ITEM_TYPE) { // the name: the row the correction writes (GanzerName)
-                        val rang = nameRang(c, nurLesen)
+                        val rang = nameRang(c, nurLesen, namensRoh[kid])
                         if (rang <= nameRang) continue
                         nameRang = rang
                     }
@@ -119,6 +126,7 @@ class HandyKontakte(private val ctx: Context) : Adressbuch {
                 fertig()
             }
         }
+        uids.fertig()
         return n
     }
 
@@ -147,9 +155,28 @@ class HandyKontakte(private val ctx: Context) : Adressbuch {
         return out
     }
 
-    /** How good a name row [c] is: 2 one of a writable raw contact, 1 one of a read-only one; the first of the best counts. */
-    private fun nameRang(c: Cursor, nurLesen: Set<Long>): Int =
-        if (c.getLong(c.getColumnIndexOrThrow(ContactsContract.Data.RAW_CONTACT_ID)) in nurLesen) 1 else 2
+    /** By contact, the raw contact whose name Android shows (`Contacts.NAME_RAW_CONTACT_ID`). */
+    private fun namensRoh(): Map<Long, Long> {
+        val out = HashMap<Long, Long>()
+        ctx.contentResolver.query(
+            ContactsContract.Contacts.CONTENT_URI, arrayOf(ContactsContract.Contacts._ID, ContactsContract.Contacts.NAME_RAW_CONTACT_ID), null, null, null,
+        )?.use { c -> while (c.moveToNext()) if (!c.isNull(1)) out[c.getLong(0)] = c.getLong(1) }
+        return out
+    }
+
+    /**
+     * How good a name row [c] is (Namen-Entwurf 2026-11-30, rule 3): 3 the row of the raw contact whose name Android
+     * shows ([zeigt]) when it is writable, 2 one of another writable raw contact, 1 one of a read-only one; the first of
+     * the best counts (the smallest raw id). N and FN both come from it.
+     */
+    private fun nameRang(c: Cursor, nurLesen: Set<Long>, zeigt: Long?): Int {
+        val roh = c.getLong(c.getColumnIndexOrThrow(ContactsContract.Data.RAW_CONTACT_ID))
+        return when {
+            roh in nurLesen -> 1
+            roh == zeigt -> 3
+            else -> 2
+        }
+    }
 
     /** The phone's own groups (not a system group like „My Contacts“, not deleted): id → title (owner 2026-11-29). */
     private fun eigeneGruppen(): Map<Long, String> {
@@ -184,10 +211,12 @@ class HandyKontakte(private val ctx: Context) : Adressbuch {
             fun t(spalte: String) = text(c, spalte)
             fun typ(spalte: String) = c.getColumnIndex(spalte).let { if (it < 0 || c.isNull(it)) 0 else c.getInt(it) }
             return when (t(ContactsContract.Data.MIMETYPE)) {
-                Name.CONTENT_ITEM_TYPE -> k.copy(
-                    anzeigename = k.anzeigename ?: t(Name.DISPLAY_NAME),
-                    nachname = t(Name.FAMILY_NAME), vorname = t(Name.GIVEN_NAME), weitere = t(Name.MIDDLE_NAME),
-                    praefix = t(Name.PREFIX), suffix = t(Name.SUFFIX),
+                Name.CONTENT_ITEM_TYPE -> k.copy( // one row's name, all of it (Namen-Entwurf 2026-11-30): N and FN from the same row, NFC
+                    anzeigename = nfc(t(Name.DISPLAY_NAME)),
+                    nachname = nfc(t(Name.FAMILY_NAME)), vorname = nfc(t(Name.GIVEN_NAME)), weitere = nfc(t(Name.MIDDLE_NAME)),
+                    praefix = nfc(t(Name.PREFIX)), suffix = nfc(t(Name.SUFFIX)),
+                    phonVorname = nfc(t(Name.PHONETIC_GIVEN_NAME)), phonWeitere = nfc(t(Name.PHONETIC_MIDDLE_NAME)), phonNachname = nfc(t(Name.PHONETIC_FAMILY_NAME)),
+                    namensZeile = t(ContactsContract.Data._ID)?.let { z -> z + ";" + t(ContactsContract.Data.DATA_VERSION).orEmpty() },
                 )
                 Phone.CONTENT_ITEM_TYPE -> t(Phone.NUMBER)?.let { k.copy(telefone = k.telefone + Eintrag(it, (telefonTypen(typ(Phone.TYPE)) + haupt(c)).distinct())) } ?: k
                 Email.CONTENT_ITEM_TYPE -> t(Email.ADDRESS)?.let { k.copy(mails = k.mails + Eintrag(it, ortTyp(typ(Email.TYPE)) + haupt(c))) } ?: k
@@ -221,6 +250,9 @@ class HandyKontakte(private val ctx: Context) : Adressbuch {
             return gruppen[text(c, GroupMembership.GROUP_ROW_ID)?.toLongOrNull()]?.let { g -> k.copy(gruppen = k.gruppen + g) } ?: k
         }
 
+        /** [s] in Unicode's NFC (Namen-Entwurf 2026-11-30: a name typed on one phone is the same on another); null stays null. */
+        private fun nfc(s: String?): String? = s?.let { Normalizer.normalize(it, Normalizer.Form.NFC) }
+
         /** The main number or e-mail address (Android's primary flags) as vCard 3.0's TYPE=PREF, owner 2026-11-08. */
         private fun haupt(c: Cursor): List<String> =
             listOf(ContactsContract.Data.IS_SUPER_PRIMARY, ContactsContract.Data.IS_PRIMARY)
@@ -237,7 +269,7 @@ class HandyKontakte(private val ctx: Context) : Adressbuch {
             ContactsContract.Data.DATA1, ContactsContract.Data.DATA2, ContactsContract.Data.DATA3, ContactsContract.Data.DATA4,
             ContactsContract.Data.DATA5, ContactsContract.Data.DATA6, ContactsContract.Data.DATA7, ContactsContract.Data.DATA8,
             ContactsContract.Data.DATA9, ContactsContract.Data.DATA10, ContactsContract.Data.RAW_CONTACT_ID, Photo.PHOTO,
-            ContactsContract.Data.IS_PRIMARY, ContactsContract.Data.IS_SUPER_PRIMARY,
+            ContactsContract.Data.IS_PRIMARY, ContactsContract.Data.IS_SUPER_PRIMARY, ContactsContract.Data._ID, ContactsContract.Data.DATA_VERSION,
         )
 
         /** Android's phone type as vCard 3.0 TYPE values. */
