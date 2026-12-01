@@ -267,6 +267,9 @@ object Napi {
      */
     const val KARTE_FRAME = "karte"
 
+    /** The body field that carries one contact's card (`korrekturen/{id}`, `…/frisch`, `kontakte/karte`): the frame's own word. */
+    private const val KARTE_FELD = KARTE_FRAME
+
     /** A `karte` frame's payload. */
     object KarteFrameJson {
         const val UID = "uid"
@@ -421,7 +424,7 @@ object Napi {
      * (404: nothing of it waits any more).
      */
     object KorrekturFrischJson {
-        const val KORREKTUR = "korrektur"
+        const val KORREKTUR = KORREKTUR_FRAME
         const val FEHLER = "fehler"
     }
 
@@ -994,7 +997,7 @@ object Napi {
      * run (homes Namen-Entwurf 2026-11-30).
      */
     val KORREKTUR_ERLEDIGT = Endpoint(
-        Method.POST, "/napi/kontakte/korrekturen/{id}", body = listOf("geschrieben", "namen", "karte"), reply = listOf(KorrekturErledigtJson),
+        Method.POST, "/napi/kontakte/korrekturen/{id}", body = listOf("geschrieben", "namen", KARTE_FELD), reply = listOf(KorrekturErledigtJson),
     )
 
     /**
@@ -1002,10 +1005,10 @@ object Napi {
      * phone has it now; Homes puts it into its mirror and answers what is still right to write (the rest waits on Homes'
      * page as a conflict, both values, one tap).
      */
-    val KORREKTUR_FRISCH = Endpoint(Method.POST, "/napi/kontakte/korrekturen/{id}/frisch", body = listOf("karte"), reply = listOf(KorrekturFrischJson))
+    val KORREKTUR_FRISCH = Endpoint(Method.POST, "/napi/kontakte/korrekturen/{id}/frisch", body = listOf(KARTE_FELD), reply = listOf(KorrekturFrischJson))
 
     /** One contact's card as the phone has it now, asked for by the stream's `karte` frame: into Homes' mirror. */
-    val KARTE = Endpoint(Method.POST, "/napi/kontakte/karte", body = listOf("karte"), reply = listOf(KorrekturErledigtJson))
+    val KARTE = Endpoint(Method.POST, "/napi/kontakte/karte", body = listOf(KARTE_FELD), reply = listOf(KorrekturErledigtJson))
 
     val GEMEINSAM_KONTAKTE = Endpoint(
         Method.GET, "/napi/gemeinsam/kontakte", query = listOf(SCHREIBBAR_QUERY), allowed = mapOf(SCHREIBBAR_QUERY to listOf("1")),
