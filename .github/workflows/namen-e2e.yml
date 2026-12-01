@@ -36,8 +36,8 @@ concurrency:
   cancel-in-progress: true
 
 env:
-  # mdopp/homes at the commit whose e2e/namen and cmd/homesdemo -radicale this runs (moved with each side's change): homes#435's merge (PR 7 of the name redesign)
-  HOMES_REF: 78e24cf9d286ac4b1d2a89864ed58fff7cfa3ed0
+  # mdopp/homes at the commit whose e2e/namen and cmd/homesdemo -radicale this runs (moved with each side's change): homes PR 8 of the name redesign, its head
+  HOMES_REF: cedfc4ea8e8342f92b4e9c985a5e6baff2d40d64
 
 jobs:
   namen:
