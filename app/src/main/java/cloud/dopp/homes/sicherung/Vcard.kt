@@ -96,10 +96,7 @@ object Vcard {
         zeilen += "VERSION:3.0"
         zeilen += "UID:${text(k.uid)}"
         zeilen += "FN:${text(anzeigename(k))}"
-        zeilen += "N:" + listOf(k.nachname, k.vorname, k.weitere, k.praefix, k.suffix).joinToString(";") { text(it.orEmpty()) }
-        listOf("FIRST" to k.phonVorname, "MIDDLE" to k.phonWeitere, "LAST" to k.phonNachname)
-            .forEach { (teil, v) -> v?.takeIf { it.isNotBlank() }?.let { zeilen += "X-PHONETIC-$teil-NAME:${text(it)}" } }
-        k.namensZeile?.let { zeilen += "X-HOMES-NAMENSZEILE:$it" } // the row a correction names (Data._ID;DATA_VERSION)
+        zeilen += namensZeilen(k)
         k.telefone.filter { it.wert.isNotBlank() }.forEach { zeilen += "TEL${typen(it.typen)}:${text(it.wert)}" }
         k.mails.filter { it.wert.isNotBlank() }.forEach { zeilen += "EMAIL${typen(listOf("internet") + it.typen)}:${text(it.wert)}" }
         k.adressen.forEach { a ->
@@ -118,6 +115,16 @@ object Vcard {
         zeilen += "END:VCARD"
         return zeilen.joinToString("") { falte(it) + CRLF }
     }
+
+    /**
+     * [k]'s name 1:1 (homes Namen-Entwurf 2026-11-30): N's five parts, the phonetic parts as Apple writes them, the row a
+     * correction names (`X-HOMES-NAMENSZEILE:<Data._ID>;<DATA_VERSION>`).
+     */
+    private fun namensZeilen(k: Kontakt): List<String> =
+        listOf("N:" + listOf(k.nachname, k.vorname, k.weitere, k.praefix, k.suffix).joinToString(";") { text(it.orEmpty()) }) +
+            listOf("FIRST" to k.phonVorname, "MIDDLE" to k.phonWeitere, "LAST" to k.phonNachname)
+                .mapNotNull { (teil, v) -> v?.takeIf { it.isNotBlank() }?.let { "X-PHONETIC-$teil-NAME:${text(it)}" } } +
+            listOfNotNull(k.namensZeile?.let { "X-HOMES-NAMENSZEILE:$it" })
 
     /**
      * [k] without the links Homes adds to each household card: a URL that
