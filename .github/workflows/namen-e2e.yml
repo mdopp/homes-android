@@ -37,7 +37,7 @@ concurrency:
 
 env:
   # mdopp/homes at the commit whose e2e/namen and cmd/homesdemo -radicale this runs (moved with each side's change): homes PR 7 of the name redesign, its head
-  HOMES_REF: 4e95f3b2da2344ee6b3c616f88adbeeba0f008b3
+  HOMES_REF: 9b49ce1bd400cc7189c3d376e07ddf9f9c6aa219
 
 jobs:
   namen:
