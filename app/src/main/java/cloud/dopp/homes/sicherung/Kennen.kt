@@ -2,7 +2,6 @@ package cloud.dopp.homes.sicherung
 
 import android.provider.ContactsContract.CommonDataKinds.GroupMembership
 import android.provider.ContactsContract.CommonDataKinds.Relation
-import android.provider.ContactsContract.CommonDataKinds.StructuredName
 import cloud.dopp.homes.data.SicherungClient.Korrektur
 
 /**
