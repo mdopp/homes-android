@@ -84,12 +84,13 @@ class HandyKontakte(private val ctx: Context) : Adressbuch {
                 var eigen = false
                 var nameRang = 0
                 var kontaktAnzeige: String? = null
+                val rohe = ArrayList<Long>() // the contact's raw contacts, the UID's for good (FesteUid)
                 fun fertig() {
                     val karte = k ?: return
                     if (!mitHomes || eigen) {
                         // FN is the name row's own display name (Namen-Entwurf 2026-11-30); a contact without one keeps Android's
                         val fn = if (nameRang > 0) karte.anzeigename else karte.anzeigename ?: kontaktAnzeige
-                        w.write(Vcard.karte(karte.copy(uid = uids.uid(id, karte.uid), anzeigename = fn, telefone = Vcard.einmalJeNummer(karte.telefone))))
+                        w.write(Vcard.karte(karte.copy(uid = uids.uid(rohe, karte.uid), anzeigename = fn, telefone = Vcard.einmalJeNummer(karte.telefone))))
                         n++
                     }
                 }
@@ -107,7 +108,9 @@ class HandyKontakte(private val ctx: Context) : Adressbuch {
                         // a joined contact's display name may be the shared card's: the person's own name row says it
                         kontaktAnzeige = if (mitHomes) null else text(c, ContactsContract.Data.DISPLAY_NAME)
                         k = Kontakt(uid = uid)
+                        rohe.clear()
                     }
+                    c.getLong(c.getColumnIndexOrThrow(ContactsContract.Data.RAW_CONTACT_ID)).let { if (it !in rohe) rohe += it }
                     if (text(c, ContactsContract.RawContacts.ACCOUNT_TYPE) == HomesKonto.TYP) continue
                     if (text(c, ContactsContract.Data.MIMETYPE) == Photo.CONTENT_ITEM_TYPE) {
                         k = k!!.copy(foto = k!!.foto ?: bild(c))
