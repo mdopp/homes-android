@@ -58,7 +58,7 @@ budget sicherung 4542  # 3,031: Daten sichern — backups, contacts, SMS and cal
                        # 4375 -> 4466 (owner 2026-11-30 (Namen: ein Modell für alle Stationen), owner approved 2026-12-01 „Ja“): the export's name 1:1 — the row whose name Android shows (NAME_RAW_CONTACT_ID, else the first writable), N and FN from it, NFC, its phonetic parts and X-HOMES-NAMENSZEILE (id;version); a contact's UID kept for good across renames (FesteUid)
                        # 4466 -> 4614 (owner 2026-11-30 (Namen: ein Modell für alle Stationen), owner approved 2026-12-01 „Ja“): the correction writes a name 1:1 (EinName: only the row it names, others of the same name, over the version or name seen, the display name left to Android), reports the row as it is when not written and the contact's card after the run (HandyKontakte.karte, Kontaktbuch.karte, FesteUid.dazu)
                        # 4614 -> 4486 (owner 2026-11-30 (Namen: ein Modell für alle Stationen), lowered): the folded name writer (GanzerName), the per-field names, Kennen's Zusatz and the old report (abweichend) gone
-                       # 4486 -> 4542 (owner 2026-12-01 (frisch vor dem Schreiben, Sperre aufheben) — the raise to be OK'd in the PR): before a correction is written the contact's card goes to Homes first and only what Homes still finds right is written (KorrekturenLauf.frisch); the stream's karte frame answered with that one card (KorrekturJetzt.karte, karteSenden)
+                       # 4486 -> 4542 (owner 2026-12-01 (frisch vor dem Schreiben, Sperre aufheben), owner approved 2026-12-01 „Ja“): before a correction is written the contact's card goes to Homes first and only what Homes still finds right is written (KorrekturenLauf.frisch); the stream's karte frame answered with that one card (KorrekturJetzt.karte, karteSenden)
 budget ui        4001  # 3,026: the activities: start screen, pairing, settings screens;
                        # 3177 -> 3200 (owner-approved, homes ADR 0001 plan): the traces and „Hier anfordern“ on the start screen, homes-android#231;
                        # 3200 -> 3220: a trace says what sharing to it would do, homes-android#232;
@@ -128,7 +128,7 @@ budget data      3132  # 2,780: Homes' calls (Napi), clients, models, the token 
                        # 3011 -> 3050 (field bug 2026-11-30 (Namen halb übernommen), owner approved 2026-11-30 „Ja“): the whole name's vorher_name, nachher_name, erzwingen read; the report's abweichend sent
                        # 3050 -> 3100 (owner 2026-11-30 (Namen: ein Modell für alle Stationen), owner approved 2026-12-01 „Ja“): the client reads vorher_teile and nachher_teile (Korrektur.Teile) and reports namen and karte
                        # 3100 -> 3076 (owner 2026-11-30 (Namen: ein Modell für alle Stationen), lowered): the folded name writer (GanzerName), the per-field names, Kennen's Zusatz and the old report (abweichend) gone
-                       # 3076 -> 3132 (owner 2026-12-01 (frisch vor dem Schreiben, Sperre aufheben) — the raise to be OK'd in the PR): Napi's KORREKTUR_FRISCH and KARTE, the karte frame; SicherungClient.frisch and karte
+                       # 3076 -> 3132 (owner 2026-12-01 (frisch vor dem Schreiben, Sperre aufheben), owner approved 2026-12-01 „Ja“): Napi's KORREKTUR_FRISCH and KARTE, the karte frame; SicherungClient.frisch and karte
 budget konto     1726  # 1,242: das Homes-Konto, the sync adapters for contacts and calendars;
                        # 1304 -> 1632 (owner-approved 2026-11-05: writable Homes-Konto): the phone's changes sent before
                        #   each pull, the iCalendar writer, alarms, EXDATE, exceptions and versions in the reader
@@ -153,7 +153,7 @@ budget archiv     247  #   new package 2026-11-11 (owner's call in its PR): Shar
 budget realtime   647  #   635: the live stream and its foreground service; 667 -> 617 (owner approved 2026-11-28 (Energie nur als Link)): no energy watch
                        # 617 -> 614 (owner 2026-11-28: „Ein leeres Widget kann weg.“): the tool widget no longer fed
                        # 614 -> 632 (field bug 2026-11-29 (übernommene Korrektur kam nicht aufs Telefon), owner approved 2026-11-29 „Mach das“): the korrektur frame parsed and handled, the stream's opening asks what waits
-                       # 632 -> 647 (owner 2026-12-01 (frisch vor dem Schreiben, Sperre aufheben) — the raise to be OK'd in the PR): the karte frame read (KarteEvent) and handed to KorrekturJetzt
+                       # 632 -> 647 (owner 2026-12-01 (frisch vor dem Schreiben, Sperre aufheben), owner approved 2026-12-01 „Ja“): the karte frame read (KarteEvent) and handed to KorrekturJetzt
 budget ausloeser  3323 #   new package 2026-11-26 (owner approved 2026-11-26, homes ADR 0004 step 1): the phone as a
                        # trigger for HA — the touched tag's activity, the Auslöser screen (writing, naming, renaming, removing a tag;
                        # §2 owner 2026-11-26), the charger's receiver, the client;
