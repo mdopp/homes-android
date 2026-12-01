@@ -256,12 +256,12 @@ class NapiContractTest {
                     "korrekturen", "id", "uid", "name", "aenderungen", "nr", "art", "vorher", "nachher", "vorher_art", "nachher_art", "nachher_label",
                     "vorher_haupt", "nachher_haupt", "vorher_adresse", "nachher_adresse", "strasse", "plz", "ort", "land", "bild", "fehler",
                     "vorher_name", "nachher_name", "erzwingen", "vorname", "nachname", "zusatz", "anzeige",
-                    // a name 1:1 (mdopp/homes#433 at 03cd744: internal/kontaktantwort/felder.go:270-275, the name internal/namen/name.go:12-24)
+                    // a name 1:1 (mdopp/homes#433 at 263b174: internal/kontaktantwort/felder.go:270-275, the name internal/namen/name.go:12-24)
                     "vorher_teile", "nachher_teile", "praefix", "weitere", "suffix", "phon_vorname", "phon_weitere", "phon_nachname", "zeile", "version",
                 ),
             ),
             Route(
-                "POST", "/napi/kontakte/korrekturen/{id}", "internal/napi/korrekturen.go:86-124 (abweichend since mdopp/homes#429 at 2c956f8, :94-100; namen and karte since mdopp/homes#433 at 03cd744, :103-146, the body :109-119)",
+                "POST", "/napi/kontakte/korrekturen/{id}", "internal/napi/korrekturen.go:86-124 (abweichend since mdopp/homes#429 at 2c956f8, :94-100; namen and karte since mdopp/homes#433 at 263b174, :103-146, the body :109-119)",
                 body = setOf("geschrieben", "abweichend", "namen", "karte"), sends = setOf("ok", "fehler"),
             ),
             // Sicherung zurückholen (mdopp/homes main at 433fb1a, the merge of homes#219 for homes#209; registered sicherung.go:131-132).
