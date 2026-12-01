@@ -32,7 +32,7 @@ budget widget    2419  # 4,703: the home-screen widgets, their rendering and pin
                        #   „Dieses Widget gibt es nicht mehr“ and the retired share ids gone
                        # 3565 -> 2417 (owner 2026-11-28: „Ein leeres Widget kann weg.“): the tool widget: its provider, list service, rows, config and row-tap screens, its binding and catalog in WidgetStore, the pin's tool hand-off
                        # 2417 -> 2419 (owner 2026-11-28 (Kontaktdaten erfragen als letzte Verknüpfung, „Dokument scannen“ bleibt sichtbar) — the raise to be OK'd in the PR): AppShortcuts publishes it last
-budget sicherung 4471  # 3,031: Daten sichern — backups, contacts, SMS and calls, age;
+budget sicherung 4478  # 3,031: Daten sichern — backups, contacts, SMS and calls, age;
                        # 3183 -> 3199 (owner approved 2026-11-06): „Kontakte übertragen“
                        #   sends each contact's own picture as its PHOTO, ≤256 px, for Homes' „Ist das …?“ in Immich (homes#298);
                        # 3199 -> 3517 (owner approved 2026-11-07: Kontakt prüfen lassen) — the accepted
@@ -55,7 +55,7 @@ budget sicherung 4471  # 3,031: Daten sichern — backups, contacts, SMS and cal
                        # 4015 -> 4081 (owner 2026-11-29 (Spitznamen und Gamer-Tags), owner approved 2026-11-29 „Größe passt“): nicknames and gamer tags read from Nickname and Im rows into the mirror's NICKNAME and X-SOCIALPROFILE (ImZeile, Vcard.spitznamen, Vcard.profil), and written by a taken correction (Korrigieren: spitzname, profil)
                        # 4081 -> 4244 (owner 2026-11-29 (Kennengelernt über/bei, Zusatz), owner approved 2026-11-29 „Größe passt“): Kennen — über as a Relation of TYPE_REFERRED_BY, bei as a group membership (the group made in the contact's account), the Zusatz as SUFFIX with the display name; read back into the mirror as RELATED x-referred-by and CATEGORIES
                        # 4244 -> 4246 (owner 2026-11-29 (Beziehungen v3), owner 2026-11-29 (ADR 0005: Archiv veröffentlicht, Homes übernimmt), approved): a relation's Homes word (nachher_label) as its own Relation row, TYPE_CUSTOM + LABEL
-                       # 4375 -> 4471 (owner 2026-11-30 (Namen: ein Modell für alle Stationen) — the raise to be OK'd in the PR): the export's name 1:1 — the row whose name Android shows (NAME_RAW_CONTACT_ID, else the first writable), N and FN from it, NFC, its phonetic parts and X-HOMES-NAMENSZEILE (id;version); a contact's UID kept for good across renames (FesteUid)
+                       # 4375 -> 4478 (owner 2026-11-30 (Namen: ein Modell für alle Stationen) — the raise to be OK'd in the PR): the export's name 1:1 — the row whose name Android shows (NAME_RAW_CONTACT_ID, else the first writable), N and FN from it, NFC, its phonetic parts and X-HOMES-NAMENSZEILE (id;version); a contact's UID kept for good across renames (FesteUid)
 budget ui        4001  # 3,026: the activities: start screen, pairing, settings screens;
                        # 3177 -> 3200 (owner-approved, homes ADR 0001 plan): the traces and „Hier anfordern“ on the start screen, homes-android#231;
                        # 3200 -> 3220: a trace says what sharing to it would do, homes-android#232;
