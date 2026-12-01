@@ -1,0 +1,153 @@
+# A name's whole way (homes Namen-Entwurf part 3, owner 2026-11-30 „Mach das“): a real Android's
+# contacts provider (emulator) and the app's own export and correction run, against cmd/homesdemo of
+# mdopp/homes at HOMES_REF with its contacts in a real Radicale (pip), the guest's form and the
+# owner's decision in Playwright. e2e/namen_weg.sh has the steps, mdopp/homes e2e/namen the cases.
+#
+# Not a required check: today's code fails the cases in homes' e2e/namen/erwartet-rot.json (the
+# plan's „erst rot“), marked there as expected failures; the job's summary has the table.
+name: namen-e2e
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '41 4 * * 1' # weekly, Monday morning: API 31, 34 and 35
+  pull_request:
+    branches: [main]
+    paths:
+      - 'app/src/main/java/cloud/dopp/homes/sicherung/**'
+      - 'app/src/main/java/cloud/dopp/homes/data/SicherungClient.kt'
+      - 'app/src/main/java/cloud/dopp/homes/teilen/Visitenkarte.kt'
+      - 'app/src/androidTest/java/cloud/dopp/homes/e2e/LiveE2ENamenWeg.kt'
+      - 'e2e/namen_weg.sh'
+      - 'e2e/tls_vor.py'
+      - '.github/workflows/namen-e2e.yml'
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  # mdopp/homes at the commit whose e2e/namen and cmd/homesdemo -radicale this runs (moved with each side's change)
+  HOMES_REF: 4ff924e3378ed8b31bc8b0e88fb3d5ba5eda73ff
+
+jobs:
+  namen:
+    runs-on: ubuntu-latest
+    timeout-minutes: 50
+    strategy:
+      fail-fast: false
+      matrix:
+        api-level: ${{ fromJSON(github.event_name == 'schedule' && '[31, 34, 35]' || '[34]') }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          repository: mdopp/homes
+          ref: ${{ env.HOMES_REF }}
+          path: homes
+
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@cf277c60eb25467037889841efdb72551f06f6c3 # v4.9.1
+        with:
+          distribution: temurin
+          java-version: 17
+
+      - name: Set up Gradle (cached)
+        uses: gradle/actions/setup-gradle@ed408507eac070d1f99cc633dbcf757c94c7933a # v4.4.3
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@9fc6c4e9069bf8d3d10b2204b1fb8f6ef7065407 # v3.2.2
+        with:
+          packages: platform-tools
+
+      - uses: actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e # v7.0.0
+        with:
+          go-version-file: homes/go.mod
+          cache-dependency-path: homes/go.sum
+
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 22
+
+      # A throwaway CA, made here and gone with the runner; the debug-only trust in it (the app speaks HTTPS only)
+      - name: Throwaway CA
+        run: bash e2e/make_ca.sh e2e/out
+
+      - name: Build the app and its e2e steps
+        run: ./gradlew :app:assembleDebug :app:assembleDebugAndroidTest --stacktrace
+
+      - name: Radicale, Homes and TLS in front of it
+        run: |
+          python3 -m venv radicale-venv && radicale-venv/bin/pip install -q radicale
+          mkdir -p radicale-data
+          printf '[server]\nhosts = 127.0.0.1:5232\n[auth]\ntype = none\n[rights]\ntype = authenticated\n[storage]\nfilesystem_folder = %s/radicale-data\n' "$PWD" > radicale.conf
+          nohup radicale-venv/bin/radicale --config radicale.conf > radicale.log 2>&1 &
+          for i in $(seq 1 30); do curl -s -o /dev/null http://127.0.0.1:5232/ && break; sleep 0.5; done
+          # anna's principal, as a login on the box makes it: her Handy-Kontakte are made in it
+          curl -s -o /dev/null -u anna:x -X PROPFIND -H 'Depth: 0' http://127.0.0.1:5232/anna/
+          (cd homes && go build -o ../homesdemo ./cmd/homesdemo)
+          nohup ./homesdemo -addr 127.0.0.1:8651 -radicale http://127.0.0.1:5232 > homesdemo.log 2>&1 &
+          for i in $(seq 1 60); do curl -s -o /dev/null http://127.0.0.1:8651/start && break; sleep 0.5; done
+          nohup python3 e2e/tls_vor.py --port 8443 --ziel 127.0.0.1:8651 --cert e2e/out/server.pem --key e2e/out/server.key > tls_vor.log 2>&1 &
+          for i in $(seq 1 20); do curl -sk -o /dev/null https://127.0.0.1:8443/start && break; sleep 0.5; done
+          curl -sk -o /dev/null -w 'Homes through TLS: %{http_code}\n' https://127.0.0.1:8443/start
+
+      - name: Playwright
+        working-directory: homes/e2e
+        run: |
+          npm ci
+          npx playwright install chromium
+
+      - name: AVD cache
+        uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
+        id: avd-cache
+        with:
+          path: |
+            ~/.android/avd/*
+            ~/.android/adb*
+          key: avd-${{ matrix.api-level }}-google_apis-x86_64
+
+      - name: Create the AVD and its snapshot
+        if: steps.avd-cache.outputs.cache-hit != 'true'
+        uses: reactivecircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d # v2.38.0
+        with:
+          api-level: ${{ matrix.api-level }}
+          target: google_apis
+          arch: x86_64
+          force-avd-creation: false
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
+          disable-animations: false
+          script: echo "AVD snapshot for the cache"
+
+      - name: The names' whole way
+        uses: reactivecircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d # v2.38.0
+        env:
+          E2E_OUT: e2e-out
+          HOMES_DIR: homes
+        with:
+          api-level: ${{ matrix.api-level }}
+          target: google_apis
+          arch: x86_64
+          force-avd-creation: false
+          emulator-options: -no-snapshot-save -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
+          disable-animations: true
+          script: bash e2e/namen_weg.sh
+
+      - name: Keep the evidence
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: namen-e2e-api-${{ matrix.api-level }}
+          path: |
+            e2e-out/
+            radicale.log
+            homesdemo.log
+            tls_vor.log
+          if-no-files-found: warn
