@@ -4,6 +4,7 @@ import android.util.Base64
 import cloud.dopp.homes.data.Napi.DateiJson
 import cloud.dopp.homes.data.Napi.FehlendJson
 import cloud.dopp.homes.data.Napi.KontakteJson
+import cloud.dopp.homes.data.Napi.KorrekturFrischJson
 import cloud.dopp.homes.data.Napi.KorrekturenJson
 import cloud.dopp.homes.data.Napi.LetzteJson
 import cloud.dopp.homes.data.Napi.SchluesselJson
@@ -299,6 +300,30 @@ class SicherungClient(
         val zeilen = JSONArray(namen.map { (nr, n) -> JSONObject().put(KorrekturenJson.NR, nr).put(KorrekturenJson.NAME, teileJson(n)) })
         rufe(json(e, e.json(JSONArray(geschrieben), zeilen, karte))) { resp ->
             if (resp.code !in 200..299 && resp.code != 404) throw Abgelehnt(resp.code, satzAus(resp.body?.string()))
+        }
+    }
+
+    /**
+     * Correction [id] as Homes checked it against [karte], the contact's card as the phone has it now (owner 2026-12-01,
+     * frisch vor dem Schreiben): what is still right to write; null when nothing of it waits any more (404). Throws
+     * [Abgelehnt] or an IOException: then nothing is written.
+     */
+    fun frisch(id: String, karte: String): Korrektur? {
+        val e = Napi.KORREKTUR_FRISCH.with(id)
+        return rufe(json(e, e.json(karte))) { resp ->
+            val body = resp.body?.string()
+            when {
+                resp.code == 404 -> null
+                resp.code !in 200..299 -> throw Abgelehnt(resp.code, satzAus(body))
+                else -> HomesHttp.json(body)?.optJSONObject(KorrekturFrischJson.KORREKTUR)?.let(::korrekturAus) ?: throw Abgelehnt(resp.code, null)
+            }
+        }
+    }
+
+    /** One contact's card as the phone has it now, into Homes' mirror (the stream's `karte` frame); throws [Abgelehnt] or an IOException. */
+    fun karte(karte: String) {
+        rufe(json(Napi.KARTE, Napi.KARTE.json(karte))) { resp ->
+            if (resp.code !in 200..299) throw Abgelehnt(resp.code, satzAus(resp.body?.string()))
         }
     }
 

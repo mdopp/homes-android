@@ -261,6 +261,18 @@ object Napi {
         const val ID = "id"
     }
 
+    /**
+     * The stream's fourth frame (owner 2026-12-01, frisch vor dem Schreiben): the person opened one of their contacts'
+     * page on Homes, `{uid}`; the app sends that contact's card as the phone has it now ([KARTE], `sicherung/KorrekturJetzt.kt`).
+     */
+    const val KARTE_FRAME = "karte"
+    private const val KARTE_FELD = KARTE_FRAME // the body field of one contact's card, the frame's own word
+
+    /** A `karte` frame's payload. */
+    object KarteFrameJson {
+        const val UID = "uid"
+    }
+
     /** The values of a `gemeinsam` frame's `teil`. */
     const val TEIL_KONTAKTE = "kontakte"
     const val TEIL_KALENDER = "kalender"
@@ -401,6 +413,16 @@ object Napi {
         const val PLZ = "plz"
         const val ORT = "ort"
         const val LAND = "land"
+        const val FEHLER = "fehler"
+    }
+
+    /**
+     * `POST /napi/kontakte/korrekturen/{id}/frisch` (owner 2026-12-01): `{korrektur}`, the correction as Homes checked it
+     * against the card the phone has now — what is still right to write, in [KorrekturenJson]'s keys — or `{fehler}`
+     * (404: nothing of it waits any more).
+     */
+    object KorrekturFrischJson {
+        const val KORREKTUR = KORREKTUR_FRAME
         const val FEHLER = "fehler"
     }
 
@@ -854,11 +876,11 @@ object Napi {
     /** Which entities this device's widgets show; 503 while HA is down. */
     val WATCH = Endpoint(Method.POST, "/napi/portal/watch", body = listOf("entity_ids"))
 
-    /** The live stream: `card_state` frames, `gemeinsam` for the Homes account, `korrektur` for the person's own contacts. */
+    /** The live stream: `card_state` frames, `gemeinsam` for the Homes account, `korrektur` and `karte` for the person's own contacts. */
     val EVENTS = Endpoint(
         Method.GET, "/napi/portal/events",
-        reply = listOf(EventJson, CardJson, GemeinsamFrameJson, KorrekturFrameJson), accept = "text/event-stream",
-        events = listOf(CARD_STATE, GEMEINSAM_FRAME, KORREKTUR_FRAME),
+        reply = listOf(EventJson, CardJson, GemeinsamFrameJson, KorrekturFrameJson, KarteFrameJson), accept = "text/event-stream",
+        events = listOf(CARD_STATE, GEMEINSAM_FRAME, KORREKTUR_FRAME, KARTE_FRAME),
     )
 
     /**
@@ -973,8 +995,14 @@ object Napi {
      * run (homes Namen-Entwurf 2026-11-30).
      */
     val KORREKTUR_ERLEDIGT = Endpoint(
-        Method.POST, "/napi/kontakte/korrekturen/{id}", body = listOf("geschrieben", "namen", "karte"), reply = listOf(KorrekturErledigtJson),
+        Method.POST, "/napi/kontakte/korrekturen/{id}", body = listOf("geschrieben", "namen", KARTE_FELD), reply = listOf(KorrekturErledigtJson),
     )
+
+    /** Before the phone writes correction `{id}` (owner 2026-12-01): the contact's card now; Homes answers what is still right to write. */
+    val KORREKTUR_FRISCH = Endpoint(Method.POST, "/napi/kontakte/korrekturen/{id}/frisch", body = listOf(KARTE_FELD), reply = listOf(KorrekturFrischJson))
+
+    /** One contact's card as the phone has it now, asked for by the stream's `karte` frame: into Homes' mirror. */
+    val KARTE = Endpoint(Method.POST, "/napi/kontakte/karte", body = listOf(KARTE_FELD), reply = listOf(KorrekturErledigtJson))
 
     val GEMEINSAM_KONTAKTE = Endpoint(
         Method.GET, "/napi/gemeinsam/kontakte", query = listOf(SCHREIBBAR_QUERY), allowed = mapOf(SCHREIBBAR_QUERY to listOf("1")),

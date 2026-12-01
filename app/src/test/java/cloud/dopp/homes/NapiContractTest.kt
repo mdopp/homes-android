@@ -160,9 +160,10 @@ class NapiContractTest {
                 "internal/napi/live.go:147-180, card_state live.go:432-434, active_set live.go:376-397; " +
                     "gemeinsam {teil: kontakte|kalender} (mdopp/homes main at e5d208c, the merge of homes#224 for homes#223) live.go:471-518; " +
                     "korrektur {id} to the person's devices only (mdopp/homes#409 at 6d59a20, field bug 2026-11-29) live.go:540-566 (out, korrekturOut), " +
-                    "the stream's person live.go:166, sent when a correction waits for the phone napi.go:179-186",
-                sends = setOf("entity_id", "card", "entity_ids", "teil", "id") + CARD, accept = "text/event-stream",
-                events = listOf("card_state", "active_set", "gemeinsam", "korrektur"),
+                    "the stream's person live.go:166, sent when a correction waits for the phone napi.go:179-186; " +
+                    "karte {uid} to the person's devices only (owner 2026-12-01, mdopp/homes feat/frisch-vor-dem-schreiben) live.go karteOut, napi.go Rufen",
+                sends = setOf("entity_id", "card", "entity_ids", "teil", "id", "uid") + CARD, accept = "text/event-stream",
+                events = listOf("card_state", "active_set", "gemeinsam", "korrektur", "karte"),
             ),
             // the tool widget's calls (/napi/defs/tool, /napi/action-callback, /napi/portal/{tool}): it went (owner 2026-11-28)
             Route(
@@ -263,6 +264,22 @@ class NapiContractTest {
             Route(
                 "POST", "/napi/kontakte/korrekturen/{id}", "internal/napi/korrekturen.go (namen and karte since mdopp/homes#433; abweichend gone with mdopp/homes PR 8)",
                 body = setOf("geschrieben", "namen", "karte"), sends = setOf("ok", "fehler"),
+            ),
+            // frisch vor dem Schreiben (owner 2026-12-01; mdopp/homes feat/frisch-vor-dem-schreiben): internal/napi/korrekturen.go frisch and
+            // eineKarte, the card read by karte; the answer's korrektur korrekturVon, the keys of GET /napi/kontakte/korrekturen's one
+            Route(
+                "POST", "/napi/kontakte/korrekturen/{id}/frisch", "internal/napi/korrekturen.go (frisch, karte), kontaktantwort/frisch.go (Store.Frisch, Passt)",
+                body = setOf("karte"), required = setOf("karte"),
+                sends = setOf(
+                    "korrektur", "fehler", "id", "uid", "name", "aenderungen", "nr", "art", "vorher", "nachher", "vorher_art", "nachher_art", "nachher_label",
+                    "vorher_haupt", "nachher_haupt", "vorher_adresse", "nachher_adresse", "strasse", "plz", "ort", "land", "bild", "erzwingen",
+                    "vorname", "nachname", "anzeige", "vorher_teile", "nachher_teile", "praefix", "weitere", "suffix", "phon_vorname", "phon_weitere",
+                    "phon_nachname", "zeile", "version",
+                ),
+            ),
+            Route(
+                "POST", "/napi/kontakte/karte", "internal/napi/korrekturen.go (eineKarte, karte); asked by live.go karteOut",
+                body = setOf("karte"), required = setOf("karte"), sends = setOf("ok", "fehler"),
             ),
             // Sicherung zurückholen (mdopp/homes main at 433fb1a, the merge of homes#219 for homes#209; registered sicherung.go:131-132).
             Route(
@@ -455,7 +472,7 @@ class NapiContractTest {
             "POST /napi/merken",
             "GET /napi/sicherung/stand", "POST /napi/sicherung/fehlend", "POST /napi/sicherung/uploads",
             "HEAD /napi/sicherung/uploads/{id}", "PATCH /napi/sicherung/uploads/{id}",
-            "GET /napi/sicherung/schluessel", "POST /napi/kontakte", "POST /napi/kontakte/fragen", "POST /napi/kontakte/einladen", "POST /napi/teilen", "PUT /napi/teilen/{id}", "GET /napi/teilen/{id}", "DELETE /napi/teilen/{id}",
+            "GET /napi/sicherung/schluessel", "POST /napi/kontakte", "POST /napi/kontakte/korrekturen/{id}/frisch", "POST /napi/kontakte/karte", "POST /napi/kontakte/fragen", "POST /napi/kontakte/einladen", "POST /napi/teilen", "PUT /napi/teilen/{id}", "GET /napi/teilen/{id}", "DELETE /napi/teilen/{id}",
             "POST /napi/teilen/{id}/uebernehmen",
             "GET /napi/sicherung/letzte", "GET /napi/sicherung/letzte/{quelle}/{pfad...}",
             "GET /napi/standort", "POST /napi/standort",
@@ -665,7 +682,7 @@ class NapiContractTest {
         val route = HOMES.single { it.path == "/napi/portal/events" }
         assertEquals(route.accept, events!!.accept)
         // Homes also sends active_set, but only to a watch that asks for it; the app no longer does
-        assertEquals("the frames the app reads", listOf("card_state", "gemeinsam", "korrektur"), events.events)
+        assertEquals("the frames the app reads", listOf("card_state", "gemeinsam", "korrektur", "karte"), events.events)
         assertTrue("a frame Homes does not send", route.events.containsAll(events.events))
     }
 

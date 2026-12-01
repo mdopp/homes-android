@@ -163,6 +163,32 @@ class KorrekturJetztTest {
         assertEquals("not paired: no request", 3, abgerufen)
     }
 
+    /**
+     * Owner 2026-12-01: the stream's `karte` frame — the person opened a contact's page on Homes — sends that one card as
+     * the export has it now; a contact the phone does not have, nothing; the screen off or not paired, no request.
+     */
+    @Test
+    fun eineKarteFrisch() {
+        val karten = ArrayList<String>()
+        server.dispatcher = object : Dispatcher() {
+            override fun dispatch(request: RecordedRequest): MockResponse {
+                if (request.method == "POST" && request.path == "/napi/kontakte/karte") synchronized(karten) { karten += request.body.readUtf8() }
+                return MockResponse().setBody("""{"ok":true}""")
+            }
+        }
+        KorrekturJetzt.karten = { { uid -> if (uid == "lookup.1") "BEGIN:VCARD\r\nUID:lookup.1\r\nEND:VCARD\r\n" else null } }
+        KorrekturJetzt.karte(ctx(), "lookup.1")
+        KorrekturJetzt.karte(ctx(), "nicht-da")
+        assertEquals(1, karten.size)
+        assertEquals("BEGIN:VCARD\r\nUID:lookup.1\r\nEND:VCARD\r\n", JSONObject(karten[0]).getString("karte"))
+        shadowOf(ctx().getSystemService(PowerManager::class.java)).setIsInteractive(false)
+        KorrekturJetzt.karte(ctx(), "lookup.1")
+        assertEquals("the screen off: nothing", 1, karten.size)
+        assertEquals(RealtimeProtocol.KarteEvent("k1"), RealtimeProtocol.frame("karte", """{"uid":"k1"}"""))
+        assertNull(RealtimeProtocol.frame("karte", """{}"""))
+        assertNull(RealtimeProtocol.frame("karte", "kaputt"))
+    }
+
     /** The stream's frame: `korrektur` `{id}` is read, nothing else of it; a broken one is none. */
     @Test
     fun derRahmen() {

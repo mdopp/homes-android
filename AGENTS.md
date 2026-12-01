@@ -94,7 +94,8 @@ These rules apply to every session, human or agent.
   Kontakte“ tap the one answer just taken, `teilen/Ankunft.kt`, owner feedback 2026-11-28 — and, also outside the
   job and independent of its switch, every correction taken on Homes as soon as the app runs with the screen on,
   `sicherung/KorrekturJetzt.kt`, field bug 2026-11-29: the same run and writer on the app's front, the stream's
-  opening and its `korrektur` frame, no job of its own; without the contacts' permission the one „Jetzt“ line
+  opening and its `korrektur` frame, no job of its own; before it writes, the contact's card goes to Homes first and only what
+  Homes still finds right is written (owner 2026-12-01), and the stream's `karte` frame sends one contact's card on its own; without the contacts' permission the one „Jetzt“ line
   „Homes darf deine Kontakte noch nicht ändern – Antippen zum Erlauben“), and is the one caller
   that does not pass `ScreenGate`. Without a granted folder or a switch on it
   makes no request. And Hochladen (the owner's call, 2026-11-04,

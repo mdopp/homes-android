@@ -68,7 +68,7 @@ each row naming the Homes file and lines it came from.
 | one device (widget, restored 2026-11-03) | `GET /napi/portal/state`, `POST /napi/ha/call`; its picker `GET /napi/portal/start/addable` |
 | app-icon shortcuts | Garagentor, Einkaufsliste, Zeitleiste, Dokument scannen: see (i); the garage among the favourites, else `GET /napi/portal/start/addable` (without cameras: Homes draws no card for one), `POST /napi/ha/call` |
 | the start screen's „Energie“ tile (owner 2026-11-28: the energy widget went, „nur als Link zur Anzeige“) | `GET /napi/portal/energy`: the house's `draw` leg now and the sun's total `today` (else the grid's), as one line „Haus 260 W · heute 5,3 kWh erzeugt“; read when the start screen draws, at most every five minutes, with the screen on, only while `/napi/kann` lists `widgets` `energie`; the tap opens `/energie` in a Custom Tab |
-| Daten sichern | `GET /napi/sicherung/stand`, `POST /napi/sicherung/fehlend`, `POST /napi/sicherung/uploads`, `HEAD`/`PATCH /napi/sicherung/uploads/{id}`, `GET /napi/sicherung/schluessel`, `POST /napi/kontakte`, `GET /napi/kontakte/korrekturen`, `POST /napi/kontakte/korrekturen/{id}`, `GET /napi/sicherung/letzte`, `GET /napi/sicherung/letzte/{quelle}/{pfad...}`: see (e) |
+| Daten sichern | `GET /napi/sicherung/stand`, `POST /napi/sicherung/fehlend`, `POST /napi/sicherung/uploads`, `HEAD`/`PATCH /napi/sicherung/uploads/{id}`, `GET /napi/sicherung/schluessel`, `POST /napi/kontakte`, `GET /napi/kontakte/korrekturen`, `POST /napi/kontakte/korrekturen/{id}`, `POST /napi/kontakte/korrekturen/{id}/frisch`, `POST /napi/kontakte/karte`, `GET /napi/sicherung/letzte`, `GET /napi/sicherung/letzte/{quelle}/{pfad...}`: see (e) |
 | Standortverlauf | `GET /napi/standort`, `POST /napi/standort`, `…/standort/import…`: see (f) |
 | Homes-Konto | `GET /napi/gemeinsam/kontakte`, `GET /napi/gemeinsam/kalender` (`?schreibbar=1`), `PUT\|DELETE /napi/gemeinsam/kalender/{kalender}/{uid}`, `PUT\|DELETE /napi/gemeinsam/kontakte/{uid}`: see (g) |
 | what the box can do | `GET /napi/kann`, `POST /napi/kann/anfordern`: see (h) |
@@ -113,7 +113,7 @@ gone, owner 2026-11-03, the energy and tool widgets 2026-11-28). There is no swi
 der einzige Weg“); an older install's stored switch value is ignored. The
 start screen keeps one row only while the battery exemption is missing:
 „Widgets aktuell halten · Tippen und „Zulassen“ wählen“. It listens for the screen itself. While the screen is on it
-holds `GET /napi/portal/events` and reads its frames, `card_state`, `gemeinsam` and `korrektur`; on
+holds `GET /napi/portal/events` and reads its frames, `card_state`, `gemeinsam`, `korrektur` and `karte`; on
 screen-off it drops the connection. Once connected it posts its watch set
 (`POST /napi/portal/watch`: `entity_ids`, the device widgets' devices; re-posted inside Homes' one-hour TTL; a 503 while
 Home Assistant is down is retried with backoff, about two minutes) and has
@@ -125,6 +125,11 @@ every fed widget read again.
   /napi/kontakte/korrekturen` and writes them at once (`sicherung/KorrekturJetzt.kt`). The same run
   goes when the stream opens and when the app's screen comes to the front, at most every five
   minutes, and after „In meine Kontakte“.
+- `karte` (`{uid}`, owner 2026-12-01; only to the streams of the device's person) says the person
+  opened that contact's page on Homes: the app sends the contact's card as „Kontakte übertragen“
+  exports it, `POST /napi/kontakte/karte` `{karte}` → `{ok}`, into Homes' mirror; the page follows
+  it („aktualisiert gerade …“). Without the contacts' permission, or with the screen off, nothing goes
+  (the page says „Stand vom …“).
 - `card_state` (`{entity_id, card}`) draws the device widgets of that entity
   without a read. Any other frame reads nothing. The app never asks for `active_set` (no `active` in its
   watch), and a stray one is not read.
@@ -428,8 +433,15 @@ after the folders, only while the switch is on and the permission granted.
   messenger's read-only one) that still holds `vorher`, or adds a row to
   the raw contact with the name; a field changed on the phone meanwhile is
   left alone. The writes go as the app, not as a sync adapter, so the
-  contact's own account (Google) syncs them. Then `POST
-  /napi/kontakte/korrekturen/{id}` `{geschrieben: [nr…], abweichend: [{nr, name}]}`: what it wrote,
+  contact's own account (Google) syncs them. **Before it writes** (owner 2026-12-01, frisch vor dem
+  Schreiben) the app sends the contact's card as its export has it now, `POST
+  /napi/kontakte/korrekturen/{id}/frisch` `{karte}` → `{korrektur}` (one entry of the list above, 404:
+  nothing of it waits): Homes puts the card into its mirror, checks each change again against it,
+  and answers what is still right to write; only that is written. A change the phone's card no longer
+  fits is not in it: it waits on Homes' page as a conflict, both values, one tap. Homes not reached:
+  nothing is written, the next run asks again; a 409 (Homes takes the card for another contact's):
+  the correction as it came, the rows' own check stays. Then `POST
+  /napi/kontakte/korrekturen/{id}` `{geschrieben: [nr…], namen: [{nr, name}], karte}`: what it wrote,
   or found written already; Homes shows the rest as not written. A phone
   contact is never touched without such a correction. Homes' own come the
   same way (owner 2026-11-09, „App erweitern“; only to the Immich key
