@@ -17,18 +17,10 @@ object Kennen {
     /** A group membership row's group title, as [HandyKorrektur] adds it to the row (and a new one carries it). */
     const val TITEL = "homes_titel"
 
-    /** The display name of a name's parts: „Thomas Müller (Kita)“; null when it has none. */
-    fun anzeige(vorname: String, nachname: String, zusatz: String): String? {
-        val name = listOf(vorname.trim(), nachname.trim()).filter { it.isNotEmpty() }.joinToString(" ")
-        val z = zusatz.trim()
-        return (if (z.isEmpty() || name.isEmpty()) name else "$name ($z)").ifEmpty { null }
-    }
-
     /** The write for one of these changes; null for a kind it is not. */
     fun schritt(a: Korrektur.Aenderung, zeilen: List<Zeile>, ziel: Long): List<Schritt>? = when (a.art) {
         "ueber" -> ueber(a, zeilen, ziel)
         "gruppe" -> gruppe(a, zeilen, ziel)
-        "zusatz" -> zusatz(a, zeilen)
         else -> null
     }
 
@@ -53,25 +45,6 @@ object Kennen {
             a.nachher.isBlank() -> listOfNotNull(z?.let { Schritt.Weg(it.id) })
             z != null -> emptyList() // a member already
             else -> listOf(Schritt.Neu(ziel, GroupMembership.CONTENT_ITEM_TYPE, mapOf(TITEL to titel)))
-        }
-    }
-
-    /** The Zusatz: the name row's suffix, where it still is the one before; the display name with it. */
-    private fun zusatz(a: Korrektur.Aenderung, zeilen: List<Zeile>): List<Schritt>? {
-        val z = zeilen.firstOrNull { it.mime == StructuredName.CONTENT_ITEM_TYPE } ?: return null
-        val neu = a.nachher.trim()
-        return when (z.wert(StructuredName.SUFFIX)) {
-            neu -> emptyList()
-            a.vorher.trim() -> listOf(
-                Schritt.Aendern(
-                    z.id,
-                    mapOf(
-                        StructuredName.SUFFIX to neu.ifEmpty { null },
-                        StructuredName.DISPLAY_NAME to anzeige(z.wert(StructuredName.GIVEN_NAME), z.wert(StructuredName.FAMILY_NAME), neu),
-                    ),
-                ),
-            )
-            else -> null // changed on the phone meanwhile
         }
     }
 }

@@ -43,21 +43,17 @@ class KennenTest {
         val k = Korrektur(
             "f", "u", "Thomas Kita",
             listOf(
-                a(0, "nachname", "Kita", ""),
-                a(1, "zusatz", "", "Kita"),
                 a(2, "gruppe", "", "Kita"),
                 a(3, "gruppe", "", "yoga"), // a member already
                 a(4, "gruppe", "Yoga", ""),
                 a(5, "ueber", "", "Björn Beispiel"),
-                a(6, "zusatz", "Schule", "Hort"), // the phone's is another: changed meanwhile
+                a(6, "zusatz", "Schule", "Hort"), // the Zusatz is the name's suffix now (homes Namen-Entwurf 2026-11-30): no art of its own, nothing written
             ),
         )
         val (schritte, geschrieben) = Korrigieren.plan(k, zeilen)
-        assertEquals(listOf(0, 1, 2, 3, 4, 5), geschrieben)
+        assertEquals(listOf(2, 3, 4, 5), geschrieben)
         assertEquals(
             listOf(
-                Schritt.Aendern(1, mapOf(StructuredName.FAMILY_NAME to null, StructuredName.DISPLAY_NAME to "Thomas")),
-                Schritt.Aendern(1, mapOf(StructuredName.SUFFIX to "Kita", StructuredName.DISPLAY_NAME to "Thomas (Kita)")),
                 Schritt.Neu(10, GroupMembership.CONTENT_ITEM_TYPE, mapOf(Kennen.TITEL to "Kita")),
                 Schritt.Weg(3),
                 Schritt.Neu(10, Relation.CONTENT_ITEM_TYPE, mapOf(Relation.NAME to "Björn Beispiel", Relation.TYPE to Relation.TYPE_REFERRED_BY)),
@@ -73,7 +69,6 @@ class KennenTest {
         assertEquals(listOf(Schritt.Aendern(4, mapOf(Relation.NAME to "Lisa"))), plan(a(0, "ueber", "Björn", "Lisa")).first)
         assertEquals(listOf(Schritt.Weg(4)), plan(a(0, "ueber", "Björn", "")).first)
         assertEquals(Pair(emptyList<Schritt>(), listOf(0)), plan(a(0, "ueber", "", "björn")))
-        assertEquals("a name change keeps the Zusatz", "Thomas Müller (Kita)", Kennen.anzeige("Thomas", "Müller", "Kita"))
     }
 
     @Test

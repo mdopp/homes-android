@@ -90,7 +90,7 @@ object Visitenkarte {
         val name = hat(Feld.NAME)
         val zeilen = mutableListOf("BEGIN:VCARD", "VERSION:3.0")
         zeilen += "FN:" + esc(name ?: hat(Feld.FIRMA).orEmpty())
-        name?.let { zeilen += "N:" + esc(it.substringAfterLast(' ')) + ";" + esc(it.substringBeforeLast(' ', "")) + ";;;" }
+        name?.let { zeilen += "N:;;;;" } // a name is one unit (homes Namen-Entwurf 2026-11-30): never split at a space; the receiver reads FN
         hat(Feld.MOBIL)?.let { zeilen += "TEL;TYPE=CELL:" + esc(it) }
         hat(Feld.TELEFON)?.let { zeilen += "TEL;TYPE=VOICE:" + esc(it) }
         hat(Feld.MAIL)?.let { zeilen += "EMAIL;TYPE=INTERNET:" + esc(it) }

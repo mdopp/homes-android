@@ -145,7 +145,7 @@ class HandyKontakte(private val ctx: Context) : Adressbuch {
                     k = k!!.copy(foto = k!!.foto ?: bild(c))
                     continue
                 }
-                if (text(c, ContactsContract.Data.MIMETYPE) == Name.CONTENT_ITEM_TYPE) { // the name: the row the correction writes (GanzerName)
+                if (text(c, ContactsContract.Data.MIMETYPE) == Name.CONTENT_ITEM_TYPE) { // the name: the row the correction writes (EinName)
                     val rang = nameRang(c, nurLesen, namensRoh[kid])
                     if (rang <= nameRang) continue
                     nameRang = rang

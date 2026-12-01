@@ -383,8 +383,6 @@ object Napi {
         const val VORHER_ADRESSE = "vorher_adresse"
         const val NACHHER_ADRESSE = "nachher_adresse"
         const val BILD = "bild"
-        const val VORHER_NAME = "vorher_name"
-        const val NACHHER_NAME = "nachher_name"
         const val ERZWINGEN = "erzwingen"
         const val VORHER_TEILE = "vorher_teile"
         const val NACHHER_TEILE = "nachher_teile"
@@ -398,7 +396,6 @@ object Napi {
         const val VERSION = "version"
         const val VORNAME = "vorname"
         const val NACHNAME = "nachname"
-        const val ZUSATZ = "zusatz"
         const val ANZEIGE = "anzeige"
         const val STRASSE = "strasse"
         const val PLZ = "plz"
@@ -971,12 +968,12 @@ object Napi {
     val KORREKTUREN = Endpoint(Method.GET, "/napi/kontakte/korrekturen", reply = listOf(KorrekturenJson))
 
     /**
-     * What the phone wrote of one: `{geschrieben: [nr…], abweichend: [{nr, name}]}`; every other accepted change of it it
-     * could not, a whole name because the phone has another: that one (field bug 2026-11-30); a name 1:1 not written
-     * (`namen`): its row as the phone has it now; `karte`: the contact's card after the run (homes Namen-Entwurf 2026-11-30).
+     * What the phone wrote of one: `{geschrieben: [nr…], namen: [{nr, name}], karte}`; every other accepted change of it it
+     * could not; a name 1:1 not written (`namen`): its row as the phone has it now; `karte`: the contact's card after the
+     * run (homes Namen-Entwurf 2026-11-30).
      */
     val KORREKTUR_ERLEDIGT = Endpoint(
-        Method.POST, "/napi/kontakte/korrekturen/{id}", body = listOf("geschrieben", "abweichend", "namen", "karte"), reply = listOf(KorrekturErledigtJson),
+        Method.POST, "/napi/kontakte/korrekturen/{id}", body = listOf("geschrieben", "namen", "karte"), reply = listOf(KorrekturErledigtJson),
     )
 
     val GEMEINSAM_KONTAKTE = Endpoint(

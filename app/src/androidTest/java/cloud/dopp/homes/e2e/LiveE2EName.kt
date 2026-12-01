@@ -10,7 +10,7 @@ import android.util.Log
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import cloud.dopp.homes.data.SicherungClient.Korrektur
-import cloud.dopp.homes.sicherung.GanzerName
+import cloud.dopp.homes.sicherung.EinName
 import cloud.dopp.homes.sicherung.HandyKontakte
 import cloud.dopp.homes.sicherung.HandyKorrektur
 import cloud.dopp.homes.sicherung.Korrigieren
@@ -29,9 +29,9 @@ import java.io.File
  * A name is one unit, on Android's real contacts provider (field bug 2026-11-30: „Björn Siebrands)“; e2e/live_e2e.sh
  * step 11). The unit tests' rows are what a test wrote; here Android itself splits a contact saved with nothing but
  * its display name „Björn Würfel (Siebrands)“, as a phone's contacts app or a sync leaves one. „Kontakte übertragen“
- * sends that name as Homes then knows it; the whole-name correction made against it is written into the row as one
- * (first name, middle name folded in, last name, display name); against a name the phone no longer has it writes
- * nothing and says what the phone has; and a batch the provider refuses halfway leaves the name as it was.
+ * sends that name 1:1 with its row (homes Namen-Entwurf 2026-11-30); the correction made against it is written into
+ * that row as one, nothing folded, the display name Android's to make; against a name the phone no longer has it writes
+ * nothing and says the row as it is; and a batch the provider refuses halfway leaves the name as it was.
  */
 @RunWith(AndroidJUnit4::class)
 class LiveE2EName {
@@ -73,15 +73,16 @@ class LiveE2EName {
             )?.use { c -> if (c.moveToFirst()) c.getString(0) else null }
         } ?: error("no contact for raw contact $roh")
 
-    /** The name „Kontakte übertragen“ sends for this contact, as Homes reads its N (the additional names in the first name). */
-    private fun wieHomes(uid: String): Korrektur.Name {
+    /** The name „Kontakte übertragen“ sends for this contact, 1:1, with the row it names (N and X-HOMES-NAMENSZEILE). */
+    private fun wieHomes(uid: String): Korrektur.Teile {
         val f = File(ctx.cacheDir, "e2e-name.vcf")
         HandyKontakte(ctx).exportieren(f)
         val karte = f.readText().also { f.delete() }.split("END:VCARD").firstOrNull { it.contains("UID:$uid\r\n") }
         assertNotNull("the contact is exported", karte)
         val n = karte!!.lineSequence().first { it.startsWith("N:") }.removePrefix("N:").trim().split(";").map { it.replace("\\,", ",") } + List(5) { "" }
-        Log.i(TAG, "Android split „$ANZEIGE“ into N=${n.take(5)}")
-        return Korrektur.Name(GanzerName.form(n[1] + " " + n[2]), GanzerName.form(n[0]), null)
+        val zeile = karte.lineSequence().first { it.startsWith("X-HOMES-NAMENSZEILE:") }.removePrefix("X-HOMES-NAMENSZEILE:").trim().split(";")
+        Log.i(TAG, "Android split „$ANZEIGE“ into N=${n.take(5)}, row $zeile")
+        return Korrektur.Teile(praefix = n[3], vorname = n[1], weitere = n[2], nachname = n[0], suffix = n[4], zeile = zeile[0].toLong(), version = zeile.getOrElse(1) { "" })
     }
 
     /** The contact's name row: given, middle, family, suffix, display name. */
@@ -92,9 +93,9 @@ class LiveE2EName {
             "${ContactsContract.Data.RAW_CONTACT_ID} = ? AND ${ContactsContract.Data.MIMETYPE} = ?", arrayOf(roh.toString(), StructuredName.CONTENT_ITEM_TYPE), null,
         )?.use { c -> if (c.moveToFirst()) (0..4).map { c.getString(it) } else null } ?: error("no name row")
 
-    private fun korrektur(vorher: Korrektur.Name) = Korrektur(
+    private fun korrektur(vorher: Korrektur.Teile) = Korrektur(
         "e2e", schluessel(), ANZEIGE,
-        listOf(Korrektur.Aenderung(0, GanzerName.ART, "", "", vorherName = vorher, nachherName = Korrektur.Name("Björn", "Würfel geb. Siebrands", ""))),
+        listOf(Korrektur.Aenderung(0, EinName.ART, "", "", vorherTeile = vorher, nachherTeile = Korrektur.Teile(vorname = "Björn", nachname = "Würfel geb. Siebrands"))),
     )
 
     @Test
@@ -124,15 +125,15 @@ class LiveE2EName {
     fun aNameThePhoneNoLongerHasIsNotTouchedAndSaid() {
         val uid = schluessel()
         val vor = zeile()
-        val k = korrektur(Korrektur.Name("Björn Würfel", "Siebrands)", null)) // the field bug's „before“
+        val k = korrektur(Korrektur.Teile(vorname = "Björn Würfel", nachname = "Siebrands)")) // the field bug's „before“, no row named
         val zeilen = HandyKorrektur(ctx).zeilen(uid, ANZEIGE)!!
         val (schritte, geschrieben) = Korrigieren.plan(k, zeilen)
         val ist = wieHomes(uid)
-        if (ist.vorname == "Björn Würfel" && ist.nachname == "Siebrands)") return // Android split it just so: nothing to show here
+        if (ist.vorname == "Björn Würfel" && ist.weitere.isEmpty() && ist.nachname == "Siebrands)") return // Android split it just so: nothing to show here
         assertTrue("writes $schritte", schritte.isEmpty() && geschrieben.isEmpty())
-        val ab = Korrigieren.abweichend(k, zeilen)[0]
-        assertNotNull(ab)
-        assertEquals(GanzerName.form(ist.vorname) to GanzerName.form(ist.nachname), ab!!.vorname to ab.nachname)
+        val jetzt = EinName.jetzt(k.aenderungen[0], zeilen)
+        assertNotNull(jetzt)
+        assertEquals(listOf(ist.vorname, ist.weitere, ist.nachname), listOf(EinName.form(jetzt!!.vorname), EinName.form(jetzt.weitere), EinName.form(jetzt.nachname)))
         assertEquals(vor, zeile())
     }
 
