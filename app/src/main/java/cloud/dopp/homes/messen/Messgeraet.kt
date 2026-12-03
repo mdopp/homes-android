@@ -27,7 +27,7 @@ class Messgeraet(
     private val ctx: Context?,
     private val box: String?,
     /** The tests' server on loopback; the phone never measures itself (§3). */
-    @VisibleForTesting internal val selbstErlaubt: Boolean = false,
+    @get:VisibleForTesting internal val selbstErlaubt: Boolean = false,
 ) {
 
     /** [m] measured, or why not — never a thrown error. */

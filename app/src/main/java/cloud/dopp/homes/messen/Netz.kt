@@ -7,7 +7,6 @@ import android.net.NetworkCapabilities
 import android.net.nsd.NsdManager
 import android.net.nsd.NsdServiceInfo
 import android.net.wifi.WifiInfo
-import android.net.wifi.WifiManager
 import android.os.Build
 import org.json.JSONArray
 import org.json.JSONObject
@@ -28,6 +27,7 @@ object Netz {
     private const val MAX_DIENSTE = 10
     private const val UNBEKANNT = "unbekannt"
     private const val ADRESSEN = "adressen"
+    private const val UNBEKANNTE_SSID = "<unknown ssid>" // WifiManager.UNKNOWN_SSID, a constant only from Android 11
 
     private fun aktiv(ctx: Context): Triple<ConnectivityManager, NetworkCapabilities?, LinkProperties?>? {
         val cm = ctx.getSystemService(ConnectivityManager::class.java) ?: return null
@@ -80,7 +80,7 @@ object Netz {
     private fun ssid(caps: NetworkCapabilities?): String {
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q) return "nicht erlaubt"
         val s = (caps?.transportInfo as? WifiInfo)?.ssid
-        return s?.takeIf { it.isNotBlank() && it != WifiManager.UNKNOWN_SSID }?.trim('"') ?: "nicht erlaubt"
+        return s?.takeIf { it.isNotBlank() && it != UNBEKANNTE_SSID }?.trim('"') ?: "nicht erlaubt"
     }
 
     /** `mdns`: a `.local` name resolved, or a service type browsed for [SUCHEN_S] s and each found resolved. */
