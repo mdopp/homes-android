@@ -14,7 +14,8 @@ import org.json.JSONObject
  * device watches, `gemeinsam` frames when the household's shared data changed
  * (the Homes account, #209), `korrektur` frames when a correction of the person's own contacts
  * waits for the phone (field bug 2026-11-29), `karte` frames when the person opened one of their
- * contacts' page on Homes (owner 2026-12-01), and `: ping` comments. Nothing else is read — no
+ * contacts' page on Homes (owner 2026-12-01), `messung` frames when a measurement for the Werkstatt waits
+ * (homes ADR 0006), and `: ping` comments. Nothing else is read — no
  * notices, no approvals, no catch-up. Pure (only `org.json`), so it is
  * JVM-tested.
  */
@@ -35,9 +36,12 @@ object RealtimeProtocol {
     /** `karte`: `{"uid": …}`, Homes asks for that contact's card as the phone has it now. */
     data class KarteEvent(val uid: String) : Frame
 
+    /** `messung`: `{"id": …}`, a measurement for the Werkstatt waits for this phone (homes ADR 0006). */
+    data class MessungEvent(val id: String) : Frame
+
     /**
      * One SSE frame of [type] → what it carries, or null for anything that is not
-     * a well-formed `card_state`, `gemeinsam`, `korrektur` or `karte` frame. Every other type is
+     * a well-formed `card_state`, `gemeinsam`, `korrektur`, `karte` or `messung` frame. Every other type is
      * dropped here, so the stream cannot grow another purpose by accident.
      */
     fun frame(type: String?, data: String?): Frame? = when (type) {
@@ -45,7 +49,16 @@ object RealtimeProtocol {
         Napi.GEMEINSAM_FRAME -> parseGemeinsam(data)
         Napi.KORREKTUR_FRAME -> parseKorrektur(data)
         Napi.KARTE_FRAME -> parseKarte(data)
+        Napi.MESSUNG_FRAME -> parseMessung(data)
         else -> null
+    }
+
+    /** A `messung` payload: its id; anything else is null. Never throws. */
+    @Suppress("SwallowedException", "TooGenericExceptionCaught") // a broken frame is none
+    private fun parseMessung(data: String?): MessungEvent? = try {
+        JSONObject(data.orEmpty()).optString(Napi.MessungFrameJson.ID).takeIf { it.isNotBlank() }?.let(::MessungEvent)
+    } catch (e: Exception) {
+        null
     }
 
     /** A `karte` payload: its uid; anything else is null. Never throws. */

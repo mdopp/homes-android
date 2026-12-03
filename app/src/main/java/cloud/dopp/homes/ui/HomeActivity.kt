@@ -177,6 +177,7 @@ class HomeActivity : AppCompatActivity() {
         // corrections taken on Homes: written now, not at the next backup (field bug 2026-11-29)
         KorrekturJetzt.danach = { if (!isFinishing && paired()) renderJetzt() }
         if (paired()) KorrekturJetzt.anstossen(this, KorrekturJetzt.Anlass.VORNE)
+        if (paired()) cloud.dopp.homes.messen.MessungFrage.holen(this) // a measurement for the Werkstatt waits (homes ADR 0006)
     }
 
     override fun onPause() {

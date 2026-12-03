@@ -20,8 +20,9 @@ Energie page, `ui/EnergieKachel.kt`), the tools Dokumente and Notizen on
 a phone that had them (owner 2026-11-28: „Alles alte kann weg. Keine
 Rückwärtskompatibilität notwendig.“); no Box widgets; every confirmation is the one dialog,
 `widget/ActionDialog.kt`). It is a widget client (laib ADR 0022):
-no web shell, no messages, no approvals, no diagnostics, and for the widgets
-no network while the screen is off. The widgets stay live through one
+no web shell, no messages, no approvals, no diagnostics of its own — its one
+diagnostic is what the Werkstatt asks it to measure, with its person's yes
+each time (below) —, and for the widgets no network while the screen is off. The widgets stay live through one
 `specialUse` foreground service (`realtime/LiveService.kt`) that holds the
 stream only while the screen is on. The one thing beyond the widgets is
 Daten sichern (#194, laib ADR 0029; renamed 2026-11-03): it picks up the phone's WhatsApp
@@ -53,7 +54,9 @@ These rules apply to every session, human or agent.
   are „Haushalts-Kontakte“ and „Haushalts-Kalender“ (the owner's call,
   2026-11-05), and asking for a module is an „Anfrage“, not a „Wunsch“.
 - Messages to people go through their chat channel (laib ADR 0022 §3), not the
-  app. Three notifications, and only these: the live service's quiet one,
+  app. Four notifications, and only these: the Werkstatt's measurement — its
+  question and what came of it (owner 2026-12-03, homes ADR 0006; channel
+  `messung`, `messen/MessungFrage.kt`) —, the live service's quiet one,
   the Hochladen job's while it uploads and for what came of it, and „Teilen
   per Berührung“'s question „Ein Telefon möchte etwas von dir. Was teilen?“
   when another phone reads this one (owner approved 2026-11-28; at most every
@@ -203,6 +206,20 @@ These rules apply to every session, human or agent.
   when a batch goes — live in `standort/Plan.kt` and `standort/Ruhe.kt`,
   plain and unit-tested.
 
+- Das Telefon misst für die Werkstatt (the owner, 2026-12-03: „Baue es, aber
+  nicht nur auf die Box, sondern auch das Internet.“; homes ADR 0006, laib ADR
+  0022 amendment 2026-12-03; docs/CONTRACT.md (o)): a `messung` frame, the
+  stream's opening or the app's front fetch what the Werkstatt asked this phone
+  for; its person is asked on the app's screen (or by the `messung`
+  notification) „Die Werkstatt möchte vom Telefon aus prüfen: …“ — Erlauben,
+  „Für 10 Minuten alle Messungen erlauben“ (kept on this phone only), Ablehnen,
+  Später. Only her yes measures, one kind of a fixed list (ping, tcp, dns,
+  mdns, http, ipp, netinfo) at one target, checked again on the phone
+  (`messen/Ziel.kt`), at most 30 in 10 minutes, at most 20 s; what leaves the
+  phone is the result and nothing else, a page's body only from the house. No
+  service, job, alarm, poll or permission of its own: threads while the app's
+  process runs, with the screen on.
+
 ## Das Homes-Konto
 
 - The owner's call, 2026-11-03 (#206): the household's shared contacts,
@@ -348,6 +365,8 @@ app/src/main/java/cloud/dopp/homes/
   fragen/      Daten erfragen: a contact's vCard (Share → „Daten erfragen (Homes)“, or the contact picker of
                „Kontakt fragen“) read, looked for on Homes, the link that asks to check and complete sent by
                WhatsApp, SMS, e-mail or any app (docs/CONTRACT.md (l))
+  messen/      Das Telefon misst für die Werkstatt (homes ADR 0006): the question, the kinds and their
+               check, a plain-socket HTTP/1.1 and IPP, the network as Android says it, the client
   einrichtung/ the person's modules and tasks (/napi/einrichtung): „Öffnen“, „Deine Aufgaben“,
                the installed-apps report, the launcher's four shortcuts and their trampoline
 app/src/test/  JVM tests with Robolectric, including the preview renders

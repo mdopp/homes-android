@@ -273,6 +273,40 @@ object Napi {
         const val UID = "uid"
     }
 
+    /**
+     * The stream's fifth frame (homes ADR 0006, owner 2026-12-03): a measurement for the Werkstatt waits for this phone,
+     * `{id}`; it carries no data, the app fetches [MESSUNGEN] and asks its person (`messen/MessungFrage.kt`).
+     */
+    const val MESSUNG_FRAME = "messung"
+
+    /** A `messung` frame's payload. */
+    object MessungFrameJson {
+        const val ID = "id"
+    }
+
+    /**
+     * `GET /napi/messen` (homes ADR 0006 §6): `{messungen: [{id, art, ziel, port, tls, kopf, beschreibung, von, bis_ms}]}`,
+     * what waits for this device; `beschreibung` is Homes' one German sentence, shown as it is.
+     */
+    object MessungenJson {
+        const val MESSUNGEN = "messungen"
+        const val ID = "id"
+        const val ART = "art"
+        const val ZIEL = "ziel"
+        const val PORT = "port"
+        const val TLS = "tls"
+        const val KOPF = "kopf"
+        const val BESCHREIBUNG = "beschreibung"
+        const val VON = "von"
+        const val BIS_MS = "bis_ms"
+    }
+
+    /** `POST /napi/messen/{id}/antwort` and `/ergebnis`: `{ok}`, or `{fehler}` with Homes' sentence (409: taken or expired). */
+    object MessungAntwortJson {
+        const val OK = "ok"
+        const val FEHLER = "fehler"
+    }
+
     /** The values of a `gemeinsam` frame's `teil`. */
     const val TEIL_KONTAKTE = "kontakte"
     const val TEIL_KALENDER = "kalender"
@@ -876,11 +910,11 @@ object Napi {
     /** Which entities this device's widgets show; 503 while HA is down. */
     val WATCH = Endpoint(Method.POST, "/napi/portal/watch", body = listOf("entity_ids"))
 
-    /** The live stream: `card_state` frames, `gemeinsam` for the Homes account, `korrektur` and `karte` for the person's own contacts. */
+    /** The live stream: `card_state` frames, `gemeinsam` for the Homes account, `korrektur` and `karte` for the person's own contacts, `messung`. */
     val EVENTS = Endpoint(
         Method.GET, "/napi/portal/events",
-        reply = listOf(EventJson, CardJson, GemeinsamFrameJson, KorrekturFrameJson, KarteFrameJson), accept = "text/event-stream",
-        events = listOf(CARD_STATE, GEMEINSAM_FRAME, KORREKTUR_FRAME, KARTE_FRAME),
+        reply = listOf(EventJson, CardJson, GemeinsamFrameJson, KorrekturFrameJson, KarteFrameJson, MessungFrameJson), accept = "text/event-stream",
+        events = listOf(CARD_STATE, GEMEINSAM_FRAME, KORREKTUR_FRAME, KARTE_FRAME, MESSUNG_FRAME),
     )
 
     /**
@@ -1140,4 +1174,17 @@ object Napi {
 
     /** Where a wish stands that waits for an admin; polled while the Auslöser screen is open, never in the background. */
     val TAG_FREIGABE = Endpoint(Method.GET, "/napi/ausloeser/freigabe/{id}", reply = listOf(AusloeserJson, FreigabeJson))
+
+    // --- Das Telefon misst für die Werkstatt (homes ADR 0006, owner 2026-12-03) ---
+
+    /** What waits for this device: none expired, none another phone took. */
+    val MESSUNGEN = Endpoint(Method.GET, "/napi/messen", reply = listOf(MessungenJson))
+
+    /** The person's answer on this phone: the first phone to answer takes it; 409 when another did or it expired. */
+    val MESSUNG_ANTWORT = Endpoint(Method.POST, "/napi/messen/{id}/antwort", body = listOf("erlaubt"), reply = listOf(MessungAntwortJson))
+
+    /** The result, only from the phone that said yes: at most 16 KB; `daten` as homes ADR 0006 §2 names them per kind. */
+    val MESSUNG_ERGEBNIS = Endpoint(
+        Method.POST, "/napi/messen/{id}/ergebnis", body = listOf("ok", "zusammenfassung", "ms", "fehler", "daten"), reply = listOf(MessungAntwortJson),
+    )
 }

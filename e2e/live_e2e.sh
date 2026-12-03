@@ -23,6 +23,9 @@
 #  10 the box gone (the owner, 2026-11-04: it read „Pausiert, Bildschirm aus“): the fake
 #     Homes stopped, the notification says „Box nicht erreichbar“ and not „Pausiert“;
 #     the screen off and Homes back: no request; the screen on: the stream opens, „Widgets live“
+#  12 the phone measures for the Werkstatt (owner 2026-12-03, homes ADR 0006): a messung frame asks the person on
+#     the app's screen; „Erlauben“ measures HTTP and IPP against the host's target (10.0.2.2:8631) and Homes gets
+#     the result, the screen says „Gemessen“; „Ablehnen“ measures nothing
 #  11 a name is one unit (field bug 2026-11-30, „Björn Siebrands)“): a contact saved with only the display
 #     name „Björn Würfel (Siebrands)“, split by Android's own provider, is corrected as one whole name in its
 #     real row; against a name the phone no longer has nothing is written; a batch refused halfway leaves it
@@ -301,6 +304,55 @@ grep -q "OK (3 tests)" "$OUT/name.txt" \
   && pass "11 a whole name: written into the real row as one, nothing on another name, nothing on a refused batch" \
   || { grep -m3 -E 'AssertionError|Exception' "$OUT/name.txt"; fail "11 a whole name"; }
 say "11 Android's split: $(adb logcat -d -s LiveE2EName:I | grep -m1 -o 'Android split.*')"
+
+# 12 -------------------------------------------------------------------------
+# tap the node whose text is $1 on the screen, within $2 seconds; the dump kept as $OUT/messung-$3.xml
+tippen() {
+  local i b
+  for i in $(seq 1 "$2"); do
+    on uiautomator dump /sdcard/ui.xml >/dev/null 2>&1
+    on cat /sdcard/ui.xml > "$OUT/messung-$3.xml"
+    b=$(grep -o "text=\"$1\"[^>]*bounds=\"\[[0-9]*,[0-9]*\]\[[0-9]*,[0-9]*\]\"" "$OUT/messung-$3.xml" | grep -o '\[[0-9]*,[0-9]*\]\[[0-9]*,[0-9]*\]' | head -1)
+    if [ -n "$b" ]; then
+      set -- $(echo "$b" | sed 's/\]\[/,/; s/[][]//g' | tr ',' ' ')
+      on input tap $(( ($1 + $3) / 2 )) $(( ($2 + $4) / 2 ))
+      return 0
+    fi
+    sleep 1
+  done
+  return 1
+}
+# one measurement asked by the fake Homes, answered by tapping $2 on the screen; its id in $MID
+messen() { # art ziel antwort tag
+  local r
+  r=$(curl -sk "https://127.0.0.1:8443/ctl/messung?art=$1&ziel=$2")
+  MID=$(echo "$r" | sed -n 's/.*"id": "\([^"]*\)".*/\1/p')
+  echo "$r" | grep -q '"streams": [1-9]' || say "12 $4: no open stream for the frame ($r)"
+  tippen "$3" 30 "$4"
+}
+wake
+on am start -W -n $PKG/.ui.HomeActivity >/dev/null
+for i in $(seq 1 30); do curl -sk https://127.0.0.1:8443/ctl/streams | grep -q '"streams": [1-9]' && break; sleep 1; done
+m=$(mark)
+messen http "http://10.0.2.2:8631/drucker" Erlauben http && pass "12 the question „Erlauben“ is on the screen" || fail "12 no question on the screen"
+wait_for "$m" "MESSUNG_ERGEBNIS $MID ok=true HTTP 200" 1 40 && pass "12 HTTP measured from the phone, the result at Homes" \
+  || fail "12 no HTTP result ($(grep MESSUNG "$LOG" | tail -2 | tr '\n' ' '))"
+[ "$(since "$m" "ZIEL GET /drucker")" -eq 1 ] && pass "12 one request to the target" || fail "12 requests to the target: $(since "$m" "ZIEL GET")"
+tippen Fertig 20 http-ende && pass "12 the screen says what came of it, until „Fertig“" || fail "12 no „Fertig“ after the measurement"
+grep -q 'text="Gemessen"' "$OUT/messung-http-ende.xml" && pass "12 „Gemessen“" || fail "12 the screen does not say „Gemessen“"
+on am start -W -n $PKG/.ui.HomeActivity >/dev/null
+m=$(mark)
+messen ipp "ipp://10.0.2.2:8631/ipp/print" Erlauben ipp || fail "12 no question for IPP"
+wait_for "$m" "MESSUNG_ERGEBNIS $MID ok=true Drucker bereit" 1 40 && pass "12 IPP: the printer's state read from the phone" \
+  || fail "12 no IPP result ($(grep MESSUNG "$LOG" | tail -2 | tr '\n' ' '))"
+tippen Fertig 20 ipp-ende || true
+on am start -W -n $PKG/.ui.HomeActivity >/dev/null
+m=$(mark)
+messen tcp "10.0.2.2" Ablehnen nein || fail "12 no question to refuse"
+wait_for "$m" "MESSUNG_ANTWORT $MID erlaubt=false" 1 20 && pass "12 „Ablehnen“ goes to Homes" || fail "12 the refusal did not reach Homes"
+sleep 3
+[ "$(since "$m" "MESSUNG_ERGEBNIS")" -eq 0 ] && pass "12 refused: nothing measured" || fail "12 measured although refused"
+on input keyevent KEYCODE_BACK
 
 adb logcat -d > "$OUT/logcat.txt"
 cp "$LOG" "$OUT/" 2>/dev/null

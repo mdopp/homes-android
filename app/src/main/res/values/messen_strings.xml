@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Das Telefon misst für die Werkstatt (owner 2026-12-03, homes ADR 0006): the question, its answers, the result -->
+<resources>
+    <string name="messung_kanal">Messungen für die Werkstatt</string>
+    <string name="messung_frage">Die Werkstatt möchte vom Telefon aus prüfen:</string>
+    <string name="messung_von">Gefragt von %1$s · gilt bis %2$s Uhr</string>
+    <string name="messung_erlauben">Erlauben</string>
+    <string name="messung_alle">Für 10 Minuten alle Messungen erlauben</string>
+    <string name="messung_ablehnen">Ablehnen</string>
+    <string name="messung_laeuft">Misst … höchstens 20 Sekunden.</string>
+    <string name="messung_sagt">Sagt Homes Bescheid …</string>
+    <string name="messung_titel_gemessen">Gemessen</string>
+    <string name="messung_titel_nicht">Nicht gemessen</string>
+    <string name="messung_titel_abgelehnt">Abgelehnt</string>
+    <string name="messung_gemessen">Gemessen: %1$s</string>
+    <string name="messung_nicht">Nicht gemessen: %1$s</string>
+    <string name="messung_ungesendet">Homes hat das Ergebnis nicht bekommen; die Werkstatt sieht es nicht.</string>
+    <string name="messung_abgelehnt">Abgelehnt. Die Werkstatt erfährt, dass du Nein gesagt hast.</string>
+    <string name="messung_vorbei">Die Anfrage gilt nicht mehr: Ein anderes Telefon hat schon geantwortet, oder sie ist abgelaufen.</string>
+    <string name="messung_offline">Homes ist gerade nicht erreichbar. Später noch einmal antippen.</string>
+    <string name="messung_zeit">Homes hat nicht rechtzeitig geantwortet. Später noch einmal antippen.</string>
+    <string name="messung_zu_viele">Höchstens 30 Messungen in 10 Minuten. Bitte später noch einmal.</string>
+</resources>

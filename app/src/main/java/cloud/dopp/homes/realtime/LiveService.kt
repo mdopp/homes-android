@@ -20,6 +20,7 @@ import android.os.Handler
 import androidx.core.os.HandlerCompat
 import cloud.dopp.homes.konto.Anstoss
 import cloud.dopp.homes.konto.HomesKonto
+import cloud.dopp.homes.messen.MessungFrage
 import cloud.dopp.homes.sicherung.KorrekturJetzt
 import android.os.IBinder
 import android.os.Looper
@@ -310,6 +311,7 @@ class LiveService : Service() {
                 KannLeser.lesen(this@LiveService, immer = true)
                 // a korrektur frame missed while the stream was down: what waits, at most every few minutes
                 KorrekturJetzt.anstossen(this@LiveService, KorrekturJetzt.Anlass.STROM)
+                MessungFrage.holen(this@LiveService) // a messung frame missed while the stream was down (homes ADR 0006)
             }
         }
 
@@ -323,6 +325,8 @@ class LiveService : Service() {
                     is RealtimeProtocol.KorrekturEvent -> KorrekturJetzt.anstossen(this@LiveService, KorrekturJetzt.Anlass.FRAME)
                     // the person opened this contact's page on Homes: its card as the phone has it now (owner 2026-12-01)
                     is RealtimeProtocol.KarteEvent -> KorrekturJetzt.karte(this@LiveService, ev.uid)
+                    // the Werkstatt asks this phone to measure: its person is asked first (homes ADR 0006)
+                    is RealtimeProtocol.MessungEvent -> MessungFrage.holen(this@LiveService)
                     is RealtimeProtocol.CardStateEvent -> {
                         runCatching { DeviceWidgetProvider.wakeEntity(this@LiveService, ev.entityId, ev.card) }
                     }
