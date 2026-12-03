@@ -87,7 +87,7 @@ budget ui        4002  # 3,026: the activities: start screen, pairing, settings 
                        # 3973 -> 4001 (field bug 2026-11-29 (übernommene Korrektur kam nicht aufs Telefon), owner approved 2026-11-29 „Mach das“): the start screen asks for the corrections on its front, „Jetzt“'s line „Homes darf deine Kontakte noch nicht ändern“ and its permission request
                        # 4246 -> 4375 (field bug 2026-11-30 (Namen halb übernommen), owner approved 2026-11-30 „Ja“): GanzerName, a whole name written into every name row in one batch or none, NFC-compared, what the phone has said back;
                        #   the export's name from the first writable raw contact's row, the one the correction writes; a refused batch reported as nothing written
-                       # 4001 -> 4002 (owner 2026-12-03 (Telefon misst für die Werkstatt) — the raise to be OK'd in the PR): HomeActivity's front fetches what the Werkstatt asked this phone to measure (MessungFrage.holen)
+                       # 4001 -> 4002 (owner 2026-12-03 (Telefon misst für die Werkstatt), owner approved 2026-12-03 „Ja“): HomeActivity's front fetches what the Werkstatt asked this phone to measure (MessungFrage.holen)
 budget data      3176  # 2,780: Homes' calls (Napi), clients, models, the token store;
                        # 2919 -> 2940 (owner-approved, homes ADR 0001 plan): /napi/kann and its client, homes-android#231;
                        # 2940 -> 2950 (owner, 2026-11-04: the Hochladen job): POST /napi/musik and the musik share key;
@@ -130,7 +130,7 @@ budget data      3176  # 2,780: Homes' calls (Napi), clients, models, the token 
                        # 3050 -> 3100 (owner 2026-11-30 (Namen: ein Modell für alle Stationen), owner approved 2026-12-01 „Ja“): the client reads vorher_teile and nachher_teile (Korrektur.Teile) and reports namen and karte
                        # 3100 -> 3076 (owner 2026-11-30 (Namen: ein Modell für alle Stationen), lowered): the folded name writer (GanzerName), the per-field names, Kennen's Zusatz and the old report (abweichend) gone
                        # 3076 -> 3132 (owner 2026-12-01 (frisch vor dem Schreiben, Sperre aufheben), owner approved 2026-12-01 „Ja“): Napi's KORREKTUR_FRISCH and KARTE, the karte frame; SicherungClient.frisch and karte
-                       # 3132 -> 3176 (owner 2026-12-03 (Telefon misst für die Werkstatt) — the raise to be OK'd in the PR): Napi's three /napi/messen calls, the messung frame and their reply keys
+                       # 3132 -> 3176 (owner 2026-12-03 (Telefon misst für die Werkstatt), owner approved 2026-12-03 „Ja“): Napi's three /napi/messen calls, the messung frame and their reply keys
 budget konto     1726  # 1,242: das Homes-Konto, the sync adapters for contacts and calendars;
                        # 1304 -> 1632 (owner-approved 2026-11-05: writable Homes-Konto): the phone's changes sent before
                        #   each pull, the iCalendar writer, alarms, EXDATE, exceptions and versions in the reader
@@ -156,7 +156,7 @@ budget realtime   664  #   635: the live stream and its foreground service; 667 
                        # 617 -> 614 (owner 2026-11-28: „Ein leeres Widget kann weg.“): the tool widget no longer fed
                        # 614 -> 632 (field bug 2026-11-29 (übernommene Korrektur kam nicht aufs Telefon), owner approved 2026-11-29 „Mach das“): the korrektur frame parsed and handled, the stream's opening asks what waits
                        # 632 -> 647 (owner 2026-12-01 (frisch vor dem Schreiben, Sperre aufheben), owner approved 2026-12-01 „Ja“): the karte frame read (KarteEvent) and handed to KorrekturJetzt
-                       # 647 -> 664 (owner 2026-12-03 (Telefon misst für die Werkstatt) — the raise to be OK'd in the PR): the messung frame read (MessungEvent) and handed to MessungFrage, also when the stream opens
+                       # 647 -> 664 (owner 2026-12-03 (Telefon misst für die Werkstatt), owner approved 2026-12-03 „Ja“): the messung frame read (MessungEvent) and handed to MessungFrage, also when the stream opens
 budget ausloeser  3323 #   new package 2026-11-26 (owner approved 2026-11-26, homes ADR 0004 step 1): the phone as a
                        # trigger for HA — the touched tag's activity, the Auslöser screen (writing, naming, renaming, removing a tag;
                        # §2 owner 2026-11-26), the charger's receiver, the client;
@@ -222,7 +222,7 @@ budget fragen     575  #   new package 2026-11-28 (owner's request 2026-11-28 (K
                        # „Homes: Daten erfragen“ — a shared vCard read (2.1 quoted-printable, 3.0), the contact looked for on Homes,
                        # the link sent by WhatsApp, SMS or any app; 442 -> 433 (clean-up 2026-11-28, owner: „schau auch mal, ob wir nicht mal wieder Code aufräumen können“): HomesHttp.rufe in the client
                        # 433 -> 575 (owner field test 2026-11-29 (Daten erfragen leicht und ins eigene Adressbuch), owner approved 2026-11-29 „Beides ja“): the contact picker (KontaktWahl: the vCard by its lookup key, READ_CONTACTS asked only when the provider refuses), where Homes found it in one line, „Per E-Mail“; „aufnehmen“ gone
-budget messen     1269  #   new package 2026-12-03 (owner 2026-12-03 (Telefon misst für die Werkstatt) — the raise to be OK'd in the PR): Das Telefon misst für die Werkstatt (homes ADR 0006) — the question
+budget messen     1269  #   new package 2026-12-03 (owner 2026-12-03 (Telefon misst für die Werkstatt), owner approved 2026-12-03 „Ja“): Das Telefon misst für die Werkstatt (homes ADR 0006) — the question
                        # and its notification (MessungFrage, MessungActivity), the kinds' check (Ziel), ping/tcp/dns/http/ipp (Messgeraet), a plain-socket
                        # HTTP/1.1 with the certificate read (Http1), IPP's request and reply (Ipp), netinfo and mDNS (Netz), the client, the phone's 10 minutes and its 30 (Freigabe)
 budget verbindung 236  #   235 on 2026-11-04: what the app says about its line to Homes, one answer for the
