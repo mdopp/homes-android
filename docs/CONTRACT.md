@@ -77,6 +77,7 @@ each row naming the Homes file and lines it came from.
 | Share → Homes, photos | `POST /napi/upload`, multipart `filename` then `file`, one photo a request → `{ok, id}`: the camera app's photos (one or several, `image/*`) into the folder Paperless consumes (owner, 2026-11-02). JPEG, PNG, WebP and GIF of at most 25 MB go as they are; HEIC/HEIF or anything larger is made a JPEG on the phone (long edge ≤ 4096). At most 20 a share. Homes' refusals are codes; the app says them in German by status (404 no folder, 413, 415, 429 busy, 503, 507 full) |
 | Daten erfragen (Share, or „Kontakt fragen“'s picker) | `POST /napi/kontakte/fragen` `{name, telefon: [...], mail: [...], uid?}`: a contact's vCard, shared from the contacts app or picked, Homes answers the link that asks its person to check and complete: see (l) |
 | Kontakt austauschen | `POST /napi/teilen` `{vorname}`, `PUT\|GET\|DELETE /napi/teilen/{id}`, `POST /napi/teilen/{id}/uebernehmen` `{ziel}`: a live share session, its link for the other phone, the guest's answer into the person's own contacts: see (n) |
+| Messungen | `GET /napi/messen`, `POST /napi/messen/{id}/antwort` `{erlaubt}`, `POST /napi/messen/{id}/ergebnis` `{ok, zusammenfassung, ms, fehler?, daten}`: a measurement the Werkstatt asked this phone for, only after its person's yes: see (o) |
 | Share → Homes | `POST /napi/merken` `{text}`: what the share sheet sent (title and link); Homes keeps the page as a note and answers `{kurz, notiz, schon, …}` or `{error}` with a German sentence (homes#120); the share sheet's Direct Share target carries the assistant's name (#188) |
 | tools | none since 2026-11-28 (owner: „Ein leeres Widget kann weg.“): the tool widget went with its provider, so the app calls neither `GET /napi/defs/tool` nor `POST /napi/action-callback` nor a tool's rows (`/napi/portal/{tool}`). Its last tools had gone before (`contacts` 2026-11-02, `task` 2026-11-03, `doc` and `note` 2026-11-27); a widget still placed shows Android's „Widget nicht verfügbar“ and is removed by hand |
 | Rezepte | „Öffnen“'s `rezepte` entry of `/napi/einrichtung` (its icon the app's own, its `stand` the count line Homes sends) opens `<homes>/rezepte` in a Custom Tab. Share → Homes: `POST /napi/merken`'s `{"art":"rezept","titel","notiz"}` says „‚<titel>‘ als Rezept gemerkt“ with „Ansehen“, opening `notiz`; any `notiz` is opened only as an https address on the paired Homes |
@@ -113,7 +114,7 @@ gone, owner 2026-11-03, the energy and tool widgets 2026-11-28). There is no swi
 der einzige Weg“); an older install's stored switch value is ignored. The
 start screen keeps one row only while the battery exemption is missing:
 „Widgets aktuell halten · Tippen und „Zulassen“ wählen“. It listens for the screen itself. While the screen is on it
-holds `GET /napi/portal/events` and reads its frames, `card_state`, `gemeinsam`, `korrektur` and `karte`; on
+holds `GET /napi/portal/events` and reads its frames, `card_state`, `gemeinsam`, `korrektur`, `karte` and `messung`; on
 screen-off it drops the connection. Once connected it posts its watch set
 (`POST /napi/portal/watch`: `entity_ids`, the device widgets' devices; re-posted inside Homes' one-hour TTL; a 503 while
 Home Assistant is down is retried with backoff, about two minutes) and has
@@ -125,6 +126,9 @@ every fed widget read again.
   /napi/kontakte/korrekturen` and writes them at once (`sicherung/KorrekturJetzt.kt`). The same run
   goes when the stream opens and when the app's screen comes to the front, at most every five
   minutes, and after „In meine Kontakte“.
+- `messung` (`{id}`, owner 2026-12-03, homes ADR 0006; only to the streams of the request's person) says a
+  measurement for the Werkstatt waits: the app fetches (o)'s `GET /napi/messen` and asks its person. The same
+  fetch goes when the stream opens and when the app's screen comes to the front.
 - `karte` (`{uid}`, owner 2026-12-01; only to the streams of the device's person) says the person
   opened that contact's page on Homes: the app sends the contact's card as „Kontakte übertragen“
   exports it, `POST /napi/kontakte/karte` `{karte}` → `{ok}`, into Homes' mirror; the page follows
@@ -1267,3 +1271,36 @@ is its person's alone, in Homes' memory only, 30 minutes at most.)
   sentence on the card, the button works again; no answer in 15 s: the
   app's own line. „Später“: „Liegt in deinen Aufgaben.“, nothing sent — the
   answer waits on Homes' review, and the backup run writes it once taken.
+
+## (o) Das Telefon misst für die Werkstatt
+
+The owner, 2026-12-03 („Baue es, aber nicht nur auf die Box, sondern auch das Internet.“; homes ADR 0006, laib
+ADR 0022 amendment 2026-12-03): a Laib hand that may measure (the Werkstatt's claude, the owner at Laib's shell)
+asks one person's phone for one measurement with `laib messen <person> <art> [<ziel>] …`; Homes queues it and
+sends the stream's `messung` frame (c). Nothing is measured without the person's yes on this phone.
+
+- **What waits:** `GET /napi/messen` → `{"messungen":[{"id","art","ziel","port","tls","kopf","beschreibung",
+  "von","bis_ms"}]}` — for this device, none expired, none another phone took; `beschreibung` is Homes' German
+  sentence, shown as it is. A kind the app does not know is left out (`messen/MessenClient.kt`).
+- **The question** (`messen/MessungFrage.kt`, `messen/MessungActivity.kt`): on the app's screen when one is in
+  front, else the one notification on channel `messung` (its tap opens the screen; „Erlauben“ and „Ablehnen“
+  answer from it): „Die Werkstatt möchte vom Telefon aus prüfen: <beschreibung>“, „Gefragt von <von> · gilt bis
+  HH:MM Uhr“, [Erlauben] [Für 10 Minuten alle Messungen erlauben] [Ablehnen] and „Später“, which answers nothing.
+  The 10 minutes are kept on this phone only, never sent; during them a request is measured without asking and
+  its result still shown as a notification.
+- **The answer:** `POST /napi/messen/{id}/antwort {"erlaubt":true|false}` → `{"ok":true}`; 409 `{"fehler"}` when
+  another phone answered or it expired, 404 when it is not this person's — Homes' sentence on the dialog.
+- **The measurement** (`messen/Messgeraet.kt`, `Http1.kt`, `Ipp.kt`, `Netz.kt`), at most 20 s in all, each step 5 s,
+  checked again on the phone first (`messen/Ziel.kt`: one host or IP literal, one port, no list, range, CIDR or
+  wildcard, no `user:pass@`, never loopback, any, multicast or broadcast; at most 30 per 10 minutes):
+  `ping` (the system's `ping`, ICMP; else a TCP connect to the port, 443, 80 — `weg` says which), `tcp` (a
+  connect, with `tls` a handshake whose certificate is read even when untrusted), `dns` (the system resolver),
+  `mdns` (a `.local` name, or a service type browsed 5 s by NsdManager), `http` (GET or HEAD over its own socket,
+  redirects to http(s) only, at most 5; the first 2 KB of the body only from the house — a private, link-local or
+  unique-local address, a `.local` or one-label name, the box's own domain), `ipp` (one Get-Printer-Attributes)
+  and `netinfo` (ConnectivityManager and LinkProperties; the SSID only where Android shows it without a
+  permission, else „nicht erlaubt“). No cookie, no credential, no request body but IPP's own.
+- **The result:** `POST /napi/messen/{id}/ergebnis {"ok","zusammenfassung","ms","fehler"?,"daten"}` → `{"ok":true}`
+  (409 when it expired), `daten` as homes ADR 0006 §2 names them per kind. The person sees „Gemessen: <zusammenfassung>“
+  (or „Nicht gemessen: …“, „Abgelehnt.“, Homes away, too many) on the dialog until „Fertig“. What leaves the
+  phone is this result and nothing else.

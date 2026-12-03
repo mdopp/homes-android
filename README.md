@@ -50,8 +50,15 @@ contacts and calendar are on the phone.
   mail and the calendar app see them.
 - **Standortverlauf:** if you switch it on, the phone records where you
   were and keeps it in your own Reitti on the box, nobody else's.
+- **Measures for the Werkstatt, only with your yes:** when the box's
+  Werkstatt asks („Die Werkstatt möchte vom Telefon aus prüfen: …“), the
+  phone checks one address — in the house or on the Internet — from where
+  you are: reachable, its name, a printer's state, your own network. You
+  tap Erlauben or Ablehnen each time (or allow ten minutes), and see what
+  it found.
 - **Without Google:** no Google Play services, no Firebase, no ads. The
-  app talks to your box and nothing else. Contacts, SMS, calls and
+  app talks to your box and nothing else, but for a measurement you
+  allowed. Contacts, SMS, calls and
   location are asked for only when you switch on the part that needs
   them.
 

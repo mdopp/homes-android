@@ -70,6 +70,9 @@ class ManifestTest {
     /** „Teilen per Berührung“ (owner approved 2026-11-28): its one question, in one file; never foreground. */
     private val teilenFile = "app/src/main/java/cloud/dopp/homes/teilen/Teilen.kt"
 
+    /** Das Telefon misst für die Werkstatt (owner 2026-12-03, homes ADR 0006): its question and its result, in one file; never foreground. */
+    private val messungFile = "app/src/main/java/cloud/dopp/homes/messen/MessungFrage.kt"
+
     /** The Hochladen job (owner, 2026-11-04): its worker, its foreground and its notification, in one file. */
     private val hochladenFile = "app/src/main/java/cloud/dopp/homes/hochladen/Hochladen.kt"
 
@@ -395,16 +398,17 @@ class ManifestTest {
     }
 
     /**
-     * Three notifications: the live service's, the Hochladen job's (owner,
-     * 2026-11-04), and „Teilen per Berührung“'s question when a phone reads
-     * this one (owner approved 2026-11-28); each in its one file, and only the
-     * first two go foreground.
+     * Four notifications: the live service's, the Hochladen job's (owner,
+     * 2026-11-04), „Teilen per Berührung“'s question when a phone reads
+     * this one (owner approved 2026-11-28), and the Werkstatt's measurement —
+     * its question and what came of it (owner 2026-12-03, homes ADR 0006);
+     * each in its one file, and only the first two go foreground.
      */
     @Test
     fun noOtherNotificationNoWebShellNoVoiceInTheSources() {
         val hits = noneSay(
             "NotificationCompat", "NotificationManager", "NotificationChannel",
-            except = setOf(serviceFile, hochladenFile, teilenFile),
+            except = setOf(serviceFile, hochladenFile, teilenFile, messungFile),
         ) + noneSay("startForeground", except = setOf(serviceFile)) + noneSay(
             "TrustedWebActivity", "androidx.browser.trusted", "RecognizerIntent", "SpeechRecognizer",
         ) + noneSay("DATA_SYNC", "dataSync", except = setOf(hochladenFile))

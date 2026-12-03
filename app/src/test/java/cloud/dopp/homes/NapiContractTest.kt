@@ -161,9 +161,23 @@ class NapiContractTest {
                     "gemeinsam {teil: kontakte|kalender} (mdopp/homes main at e5d208c, the merge of homes#224 for homes#223) live.go:471-518; " +
                     "korrektur {id} to the person's devices only (mdopp/homes#409 at 6d59a20, field bug 2026-11-29) live.go:540-566 (out, korrekturOut), " +
                     "the stream's person live.go:166, sent when a correction waits for the phone napi.go:179-186; " +
-                    "karte {uid} to the person's devices only (owner 2026-12-01, mdopp/homes feat/frisch-vor-dem-schreiben) live.go karteOut, napi.go Rufen",
+                    "karte {uid} to the person's devices only (owner 2026-12-01, mdopp/homes feat/frisch-vor-dem-schreiben) live.go karteOut, napi.go Rufen; " +
+                    "messung {id} to the request's person (homes ADR 0006, mdopp/homes feat/telefon-misst) live.go:562-567 (messungOut), napi.go:193",
                 sends = setOf("entity_id", "card", "entity_ids", "teil", "id", "uid") + CARD, accept = "text/event-stream",
-                events = listOf("card_state", "active_set", "gemeinsam", "korrektur", "karte"),
+                events = listOf("card_state", "active_set", "gemeinsam", "korrektur", "karte", "messung"),
+            ),
+            // Das Telefon misst für die Werkstatt (homes ADR 0006 §6, owner 2026-12-03; mdopp/homes feat/telefon-misst, registered messen.go:43-50)
+            Route(
+                "GET", "/napi/messen", "internal/napi/messen.go:66-73, a request messen.go:30-40",
+                sends = setOf("messungen", "id", "art", "ziel", "port", "tls", "kopf", "beschreibung", "von", "bis_ms", "fehler"),
+            ),
+            Route(
+                "POST", "/napi/messen/{id}/antwort", "internal/napi/messen.go:75-85, the answer :97-108 (409 ErrWeg, 404 ErrFremd), 400 :81",
+                body = setOf("erlaubt"), required = setOf("erlaubt"), sends = setOf("ok", "fehler"),
+            ),
+            Route(
+                "POST", "/napi/messen/{id}/ergebnis", "internal/napi/messen.go:87-95, the body internal/messen/messen.go:75-81, the answer messen.go:97-108",
+                body = setOf("ok", "zusammenfassung", "ms", "fehler", "daten"), sends = setOf("ok", "fehler"),
             ),
             // the tool widget's calls (/napi/defs/tool, /napi/action-callback, /napi/portal/{tool}): it went (owner 2026-11-28)
             Route(
@@ -487,6 +501,7 @@ class NapiContractTest {
             "DELETE /napi/ausloeser/tag/{tag}",
             "GET /napi/automationen", "POST /napi/ausloeser/tag/{tag}/verbinden", "POST /napi/ausloeser/tag/{tag}/loesen",
             "POST /napi/ausloeser/tag/{tag}/neu", "GET /napi/ausloeser/freigabe/{id}",
+            "GET /napi/messen", "POST /napi/messen/{id}/antwort", "POST /napi/messen/{id}/ergebnis",
         )
 
         const val NAPI = "cloud.dopp.homes.data.Napi"
@@ -519,6 +534,7 @@ class NapiContractTest {
             "app/src/main/java/cloud/dopp/homes/teilen/AustauschClient.kt",
             "app/src/main/java/cloud/dopp/homes/teilen/EinladenClient.kt",
             "app/src/main/java/cloud/dopp/homes/teilen/Austausch.kt",
+            "app/src/main/java/cloud/dopp/homes/messen/MessenClient.kt",
         )
 
         private val literal = Regex(""""((?:[^"\\]|\\.)*)"""")
@@ -682,7 +698,7 @@ class NapiContractTest {
         val route = HOMES.single { it.path == "/napi/portal/events" }
         assertEquals(route.accept, events!!.accept)
         // Homes also sends active_set, but only to a watch that asks for it; the app no longer does
-        assertEquals("the frames the app reads", listOf("card_state", "gemeinsam", "korrektur", "karte"), events.events)
+        assertEquals("the frames the app reads", listOf("card_state", "gemeinsam", "korrektur", "karte", "messung"), events.events)
         assertTrue("a frame Homes does not send", route.events.containsAll(events.events))
     }
 

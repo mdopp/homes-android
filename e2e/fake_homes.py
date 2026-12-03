@@ -25,6 +25,15 @@ what the e2e asserts on, one timestamped line each:
                     an active_set pushed through /ctl/active_set to n open streams;
                     /napi/portal/active answers those ids from then on, as Homes would
 
+  MESSUNG <id> <art> <ziel> -> n
+                    /ctl/messung?art=…&ziel=…[&port=…]: a measurement for the Werkstatt (homes ADR 0006)
+                    waits for the phone and a messung frame goes to n open streams
+  MESSUNG_ANTWORT <id> erlaubt=<true|false>, MESSUNG_ERGEBNIS <id> ok=<true|false> <zusammenfassung>
+                    the phone's answer and result (POST /napi/messen/{id}/antwort|ergebnis)
+  ZIEL <method> <path>
+                    a request to the measured target on --ziel-port (plain HTTP): a small page at
+                    every GET, an IPP printer's Get-Printer-Attributes answer at POST /ipp/print
+
 The stream writes ": ping" every second and watches its socket, so a stream
 the phone dropped shows as CLOSE within about 0.1 s. /ctl/* is the e2e's own control, unauthed, local.
 Standard library only.
@@ -50,6 +59,53 @@ def log(event):
         log_file.write(line + "\n")
         log_file.flush()
     print(line, flush=True)
+
+
+MESSUNGEN = {}  # id -> the request as Homes' /napi/messen lists it, while it waits
+
+
+def ipp_antwort():
+    """A printer's Get-Printer-Attributes answer: idle, no reason, one toner at 42 %."""
+    import struct
+    out = struct.pack(">hhi", 0x0101, 0, 1) + b"\x01"
+
+    def wert(tag, name, value):
+        n = name.encode()
+        return struct.pack(">bh", tag, len(n)) + n + struct.pack(">h", len(value)) + value
+
+    out += wert(0x47, "attributes-charset", b"utf-8") + b"\x04"
+    out += wert(0x23, "printer-state", struct.pack(">i", 3)) + wert(0x44, "printer-state-reasons", b"none")
+    out += wert(0x41, "printer-make-and-model", b"E2E Drucker") + wert(0x42, "marker-names", b"Schwarz")
+    out += wert(0x21, "marker-levels", struct.pack(">i", 42)) + b"\x03"
+    return out
+
+
+class Ziel(BaseHTTPRequestHandler):
+    """The measured target: plain HTTP, what a printer in the house serves."""
+
+    def log_message(self, *args):
+        pass
+
+    def antwort(self, ctype, body):
+        self.send_response(200)
+        self.send_header("Content-Type", ctype)
+        self.send_header("Content-Length", str(len(body)))
+        self.send_header("Server", "E2E-Drucker")
+        self.end_headers()
+        self.wfile.write(body)
+
+    def do_GET(self):
+        log("ZIEL GET " + self.path)
+        self.antwort("text/html", b"<h1>Drucker E2E</h1>")
+
+    def do_HEAD(self):
+        log("ZIEL HEAD " + self.path)
+        self.antwort("text/html", b"")
+
+    def do_POST(self):
+        self.rfile.read(int(self.headers.get("Content-Length") or 0))
+        log("ZIEL POST " + self.path)
+        self.antwort("application/ipp", ipp_antwort())
 
 
 def card(entity_id, state):
@@ -134,6 +190,9 @@ class Homes(BaseHTTPRequestHandler):
             return self.reply(200, {"ok": True, "card": card(entity, "on")})
         if url.path.startswith("/napi/gemeinsam/") and url.path.rsplit("/", 1)[1] in GEMEINSAM:
             return self.gemeinsam(url.path.rsplit("/", 1)[1])
+        if url.path == "/napi/messen":
+            with lock:
+                return self.reply(200, {"messungen": list(MESSUNGEN.values())})
         if url.path in REPLIES:
             return self.reply(200, REPLIES[url.path])
         return self.reply(404, {"ok": False, "error": "no_such_path"})
@@ -210,7 +269,22 @@ class Homes(BaseHTTPRequestHandler):
             good = 'name="filename"' in body and 'name="file"; filename="Foto-' in body and "PNG" in body
             log("UPLOAD " + ("ok" if good else "bad"))
             return self.reply(200, {"ok": True, "id": "Foto.png"})
+        if url.path.startswith("/napi/messen/"):
+            return self.messung(url.path, body)
         log("POST " + url.path)
+        return self.reply(200, {"ok": True})
+
+    def messung(self, path, body):
+        _, _, _, mid, was = path.split("/")
+        o = json.loads(body or "{}")
+        with lock:
+            offen = MESSUNGEN.pop(mid, None) if was == "antwort" else True
+        if offen is None:
+            return self.reply(409, {"fehler": "Ein anderes Telefon hat schon geantwortet, oder die Anfrage ist abgelaufen."})
+        if was == "antwort":
+            log("MESSUNG_ANTWORT %s erlaubt=%s" % (mid, str(o.get("erlaubt")).lower()))
+        else:
+            log("MESSUNG_ERGEBNIS %s ok=%s %s" % (mid, str(o.get("ok")).lower(), o.get("zusammenfassung")))
         return self.reply(200, {"ok": True})
 
     def events(self):
@@ -293,6 +367,16 @@ class Homes(BaseHTTPRequestHandler):
             n = self.push("gemeinsam", {"teil": teil})
             log("GEMEINSAM_FRAME %s -> %d" % (teil, n))
             return self.reply(200, {"streams": n})
+        if url.path == "/ctl/messung":
+            with lock:
+                mid = "e2e-%d" % (len(MESSUNGEN) + int(time.time() * 1000))
+                port = int(q.get("port", ["0"])[0])
+                MESSUNGEN[mid] = {"id": mid, "art": q["art"][0], "ziel": q["ziel"][0], "port": port, "tls": False, "kopf": False,
+                                  "beschreibung": "E2E: %s %s" % (q["art"][0], q["ziel"][0]), "von": "claude:e2e",
+                                  "bis_ms": int((time.time() + 600) * 1000)}
+            n = self.push("messung", {"id": mid})
+            log("MESSUNG %s %s %s -> %d" % (mid, q["art"][0], q["ziel"][0], n))
+            return self.reply(200, {"id": mid, "streams": n})
         if url.path == "/ctl/streams":
             with lock:
                 return self.reply(200, {"streams": len(streams)})
@@ -306,8 +390,12 @@ def main():
     p.add_argument("--cert", required=True)
     p.add_argument("--key", required=True)
     p.add_argument("--log", default="homes.log")
+    p.add_argument("--ziel-port", type=int, default=8631)
     a = p.parse_args()
     log_file = open(a.log, "a")
+    ziel = ThreadingHTTPServer(("0.0.0.0", a.ziel_port), Ziel)
+    ziel.daemon_threads = True
+    threading.Thread(target=ziel.serve_forever, daemon=True).start()
     server = ThreadingHTTPServer(("0.0.0.0", a.port), Homes)
     server.daemon_threads = True
     ctx = ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER)

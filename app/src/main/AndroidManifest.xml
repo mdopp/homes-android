@@ -175,6 +175,16 @@
             android:excludeFromRecents="true"
             android:theme="@android:style/Theme.Translucent.NoTitleBar" />
 
+        <!-- Das Telefon misst für die Werkstatt (owner 2026-12-03, homes ADR 0006): the person's question in the one
+             dialog, „Erlauben“, „Für 10 Minuten alle Messungen erlauben“, „Ablehnen“, and what came of it. Not
+             exported: only messen/MessungFrage starts it, from the app's screen in front or its notification. -->
+        <activity
+            android:name=".messen.MessungActivity"
+            android:exported="false"
+            android:taskAffinity=""
+            android:excludeFromRecents="true"
+            android:theme="@android:style/Theme.Translucent.NoTitleBar" />
+
         <!-- Dokument scannen: the camera app writes the photo into cache/scan/ (res/xml/scan_pfade.xml),
              the one place this provider shares, each time by a grant for that one photo. -->
         <provider
