@@ -222,7 +222,7 @@ budget fragen     575  #   new package 2026-11-28 (owner's request 2026-11-28 (K
                        # „Homes: Daten erfragen“ — a shared vCard read (2.1 quoted-printable, 3.0), the contact looked for on Homes,
                        # the link sent by WhatsApp, SMS or any app; 442 -> 433 (clean-up 2026-11-28, owner: „schau auch mal, ob wir nicht mal wieder Code aufräumen können“): HomesHttp.rufe in the client
                        # 433 -> 575 (owner field test 2026-11-29 (Daten erfragen leicht und ins eigene Adressbuch), owner approved 2026-11-29 „Beides ja“): the contact picker (KontaktWahl: the vCard by its lookup key, READ_CONTACTS asked only when the provider refuses), where Homes found it in one line, „Per E-Mail“; „aufnehmen“ gone
-budget messen     1233  #   new package 2026-12-03 (owner 2026-12-03 (Telefon misst für die Werkstatt) — the raise to be OK'd in the PR): Das Telefon misst für die Werkstatt (homes ADR 0006) — the question
+budget messen     1269  #   new package 2026-12-03 (owner 2026-12-03 (Telefon misst für die Werkstatt) — the raise to be OK'd in the PR): Das Telefon misst für die Werkstatt (homes ADR 0006) — the question
                        # and its notification (MessungFrage, MessungActivity), the kinds' check (Ziel), ping/tcp/dns/http/ipp (Messgeraet), a plain-socket
                        # HTTP/1.1 with the certificate read (Http1), IPP's request and reply (Ipp), netinfo and mDNS (Netz), the client, the phone's 10 minutes and its 30 (Freigabe)
 budget verbindung 236  #   235 on 2026-11-04: what the app says about its line to Homes, one answer for the

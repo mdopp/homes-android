@@ -87,36 +87,58 @@ object Http1 {
      */
     fun abrufen(uri: URI, methode: String, body: ByteArray? = null, typ: String? = null): Antwort {
         val sicher = uri.scheme in setOf("https", "ipps")
-        val port = if (uri.port > 0) uri.port else if (uri.scheme.startsWith("ipp")) IPP_PORT else if (sicher) 443 else 80
+        val port = portVon(uri, sicher)
         val start = System.nanoTime()
         val roh = Socket().apply { soTimeout = WARTEN_MS; connect(InetSocketAddress(uri.host, port), WARTEN_MS) }
         val (s, tls) = if (sicher) tls(roh, uri.host, port) else roh to null
         s.use {
             if (tls?.vertraut == false) return Antwort(0, emptyMap(), ByteArray(0), ms(start), tls)
-            val pfad = (uri.rawPath?.ifEmpty { null } ?: "/") + (uri.rawQuery?.let { "?$it" } ?: "")
-            val kopf = StringBuilder("$methode $pfad HTTP/1.1\r\nHost: ${uri.host}${if (uri.port > 0) ":${uri.port}" else ""}\r\n")
-            kopf.append("User-Agent: Homes-Messung\r\nAccept: */*\r\nConnection: close\r\n")
-            if (body != null) kopf.append("Content-Type: $typ\r\nContent-Length: ${body.size}\r\n")
-            kopf.append("\r\n")
             val aus = s.getOutputStream()
-            aus.write(kopf.toString().toByteArray(Charsets.ISO_8859_1))
+            aus.write(anfrage(uri, methode, body, typ))
             body?.let(aus::write)
             aus.flush()
             val ein = s.getInputStream().buffered()
             val status = zeile(ein).split(' ').getOrNull(1)?.toIntOrNull() ?: throw IOException("keine HTTP-Antwort")
-            val felder = LinkedHashMap<String, String>()
-            while (true) {
-                val z = zeile(ein)
-                if (z.isEmpty()) break
-                val (n, v) = z.split(':', limit = 2).let { it[0].trim().lowercase() to it.getOrElse(1) { "" }.trim() }
-                felder[n] = v
-            }
+            val felder = kopfzeilen(ein)
             val inhalt = if (methode == "HEAD") ByteArray(0) else koerper(ein, felder)
             return Antwort(status, felder, inhalt, ms(start), tls)
         }
     }
 
+    /** The port [uri] names, else its scheme's: ipp(s) 631, https 443, http 80. */
+    private fun portVon(uri: URI, sicher: Boolean): Int = when {
+        uri.port > 0 -> uri.port
+        uri.scheme.startsWith("ipp") -> IPP_PORT
+        sicher -> HTTPS_PORT
+        else -> HTTP_PORT
+    }
+
+    /** The request's head: [methode], the path, Host, no cookie, no credential; with [body] its type and length. */
+    private fun anfrage(uri: URI, methode: String, body: ByteArray?, typ: String?): ByteArray {
+        val pfad = (uri.rawPath?.ifEmpty { null } ?: "/") + (uri.rawQuery?.let { "?$it" } ?: "")
+        val host = uri.host + if (uri.port > 0) ":${uri.port}" else ""
+        val kopf = StringBuilder("$methode $pfad HTTP/1.1\r\nHost: $host\r\n")
+        kopf.append("User-Agent: Homes-Messung\r\nAccept: */*\r\nConnection: close\r\n")
+        if (body != null) kopf.append("Content-Type: $typ\r\nContent-Length: ${body.size}\r\n")
+        kopf.append("\r\n")
+        return kopf.toString().toByteArray(Charsets.ISO_8859_1)
+    }
+
+    /** The reply's header fields, names lower case, up to the blank line. */
+    private fun kopfzeilen(ein: InputStream): Map<String, String> {
+        val felder = LinkedHashMap<String, String>()
+        while (true) {
+            val z = zeile(ein)
+            if (z.isEmpty()) break
+            val teile = z.split(':', limit = 2)
+            felder[teile[0].trim().lowercase()] = teile.getOrElse(1) { "" }.trim()
+        }
+        return felder
+    }
+
     private const val IPP_PORT = 631
+    private const val HTTPS_PORT = 443
+    private const val HTTP_PORT = 80
 
     fun ms(startNanos: Long): Long = (System.nanoTime() - startNanos) / 1_000_000
 

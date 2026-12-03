@@ -79,18 +79,19 @@ object Ipp {
             val tag = bb.get().toInt() and 0xFF
             if (tag == ENDE) break
             if (tag < 0x10) continue // a group's delimiter
-            if (bb.remaining() < 2) return null
             val name = String(stueck(bb) ?: return null, Charsets.UTF_8)
             val roh = stueck(bb) ?: return null
-            val v: Any = when (tag) {
-                INTEGER, ENUM -> if (roh.size == 4) ByteBuffer.wrap(roh).int else 0
-                BOOLEAN -> roh.firstOrNull()?.toInt() == 1
-                else -> String(roh, Charsets.UTF_8)
-            }
             if (name.isNotEmpty()) letzter = name
-            letzter?.let { out.getOrPut(it) { mutableListOf() }.add(v) }
+            letzter?.let { out.getOrPut(it) { mutableListOf() }.add(wert(tag, roh)) }
         }
         return Antwort(status, out)
+    }
+
+    /** One value as its tag says: a number, a yes or no, else text. */
+    private fun wert(tag: Int, roh: ByteArray): Any = when (tag) {
+        INTEGER, ENUM -> if (roh.size == 4) ByteBuffer.wrap(roh).int else 0
+        BOOLEAN -> roh.firstOrNull()?.toInt() == 1
+        else -> String(roh, Charsets.UTF_8)
     }
 
     private fun stueck(bb: ByteBuffer): ByteArray? {

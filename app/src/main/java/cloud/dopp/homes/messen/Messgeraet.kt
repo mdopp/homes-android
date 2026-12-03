@@ -153,15 +153,28 @@ class Messgeraet(
             if (hinweis.isNotEmpty()) break
             uri = weiter
         }
+        return Ergebnis(true, httpSatz(a.status, gesamt, kette.length() - 1, hinweis), gesamt, daten = httpDaten(a, kette, gesamt, uri, m.kopf))
+    }
+
+    /** What an HTTP measurement keeps: status, chain, time, server, type, TLS; the body's first 2 KB only from the house. */
+    private fun httpDaten(a: Http1.Antwort, kette: JSONArray, gesamt: Long, uri: URI, kopf: Boolean): JSONObject {
         val daten = JSONObject().put("status", a.status).put(KETTE, kette).put(MS, gesamt)
             .put("server", a.kopf["server"]).put("typ", a.kopf["content-type"])
         a.tls?.let { tlsDaten(daten, it) }
-        if (!m.kopf && Ziel.istLan(uri.host, aufloesen(uri.host), box)) {
+        if (!kopf && Ziel.istLan(uri.host, aufloesen(uri.host), box)) {
             daten.put("koerper", String(a.koerper.copyOf(minOf(a.koerper.size, KOERPER_LAN)), Charsets.UTF_8))
         }
-        val n = kette.length() - 1
-        val nach = if (n > 0) " nach $n Weiterleitung${if (n > 1) "en" else ""}" else ""
-        return Ergebnis(true, "HTTP ${a.status} in $gesamt ms$nach" + if (hinweis.isEmpty()) "" else " ($hinweis)", gesamt, daten = daten)
+        return daten
+    }
+
+    /** „HTTP 200 in 120 ms nach 1 Weiterleitung (…)“. */
+    private fun httpSatz(status: Int, ms: Long, weiter: Int, hinweis: String): String {
+        val nach = when {
+            weiter == 1 -> " nach 1 Weiterleitung"
+            weiter > 1 -> " nach $weiter Weiterleitungen"
+            else -> ""
+        }
+        return "HTTP $status in $ms ms$nach" + if (hinweis.isEmpty()) "" else " ($hinweis)"
     }
 
     /** Where a 3xx of [a] points, resolved against [uri]; null for any other answer. */
