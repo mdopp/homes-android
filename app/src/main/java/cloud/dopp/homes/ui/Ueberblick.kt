@@ -14,6 +14,7 @@ import androidx.core.content.edit
 import androidx.core.net.toUri
 import androidx.core.view.isVisible
 import cloud.dopp.homes.R
+import cloud.dopp.homes.auftraege.AuftraegeActivity
 import cloud.dopp.homes.ausloeser.AusloeserActivity
 import cloud.dopp.homes.data.Napi.KannKey
 import cloud.dopp.homes.data.ServerStore
@@ -34,7 +35,7 @@ import cloud.dopp.homes.widget.HomesPages
  * under „Öffnen“ (Dokumente, Zeitleiste, Musik, Rezepte, …, each with the
  * line Homes says where it stands), Energie (Homes' page, the house's power
  * and today's yield as its line, [EnergieKachel]), Auslöser and Dein Archiv as the box
- * offers them, „Teilen“ (the phone's own, always), and Homes itself (no „Dokumente-Adresse“ tile: Homes' Dokumente
+ * offers them, the Aufträge on an admin's phone, „Teilen“ (the phone's own, always), and Homes itself (no „Dokumente-Adresse“ tile: Homes' Dokumente
  * page copies it, owner 2026-11-28). Each only while it is there, as the rows were. A small green dot
  * marks an area the person has never opened on this phone; the areas there
  * when the grid first drew count as opened.
@@ -63,6 +64,10 @@ object Ueberblick {
         val ausloeser = Bereich(KannKey.AUSLOESER, R.drawable.ic_ausloeser, a.getString(R.string.ausloeser_title), au?.stand, au?.neu) {
             a.startActivity(Intent(a, AusloeserActivity::class.java))
         }.takeIf { kann.hat(Liste.MEHR, KannKey.AUSLOESER) }
+        // the Aufträge (laib ADR 0038 §4): only on a phone Homes names them for, an admin's
+        val auftraege = Bereich(KannKey.AUFTRAEGE, R.drawable.ic_modul_werkstatt, a.getString(R.string.auftraege_titel), null) {
+            a.startActivity(Intent(a, AuftraegeActivity::class.java))
+        }.takeIf { kann?.nennt(Liste.MEHR, KannKey.AUFTRAEGE) == true }
         val ar = von[KannKey.ARCHIV]
         val archiv = StartAngebot.archiv(kann, base)?.let { url ->
             Bereich(KannKey.ARCHIV, R.drawable.ic_archiv, a.getString(R.string.archiv_title), ar?.stand, ar?.neu) { Abschnitte.oeffnen(a, url.toUri()) }
@@ -77,7 +82,7 @@ object Ueberblick {
         }
         // „Kontakt austauschen“ (owner feedback 2026-11-28: the one entry, the list „Teilen“ gone): „Was teilen?“ at once
         val teilen = Bereich(TEILEN, R.drawable.ic_modul_kontakte, a.getString(R.string.austausch_titel), null) { a.startActivity(Intent(a, AustauschActivity::class.java)) }
-        return module + listOfNotNull(energie, ausloeser, teilen, archiv, homes)
+        return module + listOfNotNull(energie, ausloeser, auftraege, teilen, archiv, homes)
     }
 
     /** The box has the energy (`widgets` `energie`, the energie module on); false while unknown. */

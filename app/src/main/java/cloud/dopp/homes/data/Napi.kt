@@ -785,6 +785,7 @@ object Napi {
         const val ARCHIV = "archiv"
         const val KONTAKT_FRAGEN = "kontakt-fragen" // „Daten erfragen“'s component key: on while the kontakte module is (kann/Teilen.kt)
         const val AUSLOESER = "ausloeser" // the geraete module's Mehr row: NFC tags and the charger (homes ADR 0004)
+        const val AUFTRAEGE = "auftraege" // the Aufträge, an admin's device only (laib ADR 0038 §4): the screen and „An einen Auftrag“
     }
 
     /**
@@ -1187,4 +1188,106 @@ object Napi {
     val MESSUNG_ERGEBNIS = Endpoint(
         Method.POST, "/napi/messen/{id}/ergebnis", body = listOf("ok", "zusammenfassung", "ms", "fehler", "daten"), reply = listOf(MessungAntwortJson),
     )
+
+    // --- Aufträge (laib ADR 0038 §4): the Auftragsbrett, passed through by Homes for the admins ---
+
+    /**
+     * A card as the board says it (laib_auftrag, passed through by Homes' `internal/napi/auftraege.go`): the list's
+     * `{karten: [{id, titel, stand, art, arbeiter, aktualisiert, kontext, link}]}`, one card with its `verlauf`;
+     * `neu`'s `{id}`, `arbeiter`'s effect `wirkung`; any refusal `{fehler}` with a German sentence (403 not an admin,
+     * 422 the board's own, 503 no board yet, 502 Laib away, 504 too slow).
+     */
+    object AuftragJson {
+        const val KARTEN = "karten"
+        const val ID = "id"
+        const val TITEL = "titel"
+        const val STAND = "stand"
+        const val ART = "art"
+        const val ARBEITER = "arbeiter"
+        const val AKTUALISIERT = "aktualisiert"
+        const val KONTEXT = "kontext"
+        const val LINK = "link"
+        const val VERLAUF = "verlauf"
+        const val WIRKUNG = "wirkung"
+        const val FEHLER = "fehler"
+    }
+
+    /** A card's `kontext`: tokens used against the worker's window, and when Hermes compressed it. */
+    object KontextJson {
+        const val BENUTZT = "benutzt"
+        const val FENSTER = "fenster"
+        const val VERDICHTET_UM = "verdichtet_um"
+    }
+
+    /** One entry of a card's `verlauf`: who (`du`, `arbeiter`, `bote`, `laib`), when, the text, its files, its choices. */
+    object VerlaufJson {
+        const val VON = "von"
+        const val NAME = "name"
+        const val ZEIT = "zeit"
+        const val TEXT = "text"
+        const val ANHAENGE = "anhaenge"
+        const val WAHL = "wahl"
+    }
+
+    /** One attachment of an entry: `{id, name, typ, groesse}`; its bytes from [AUFTRAG_ANHANG]. */
+    object AnhangJson {
+        const val ID = "id"
+        const val NAME = "name"
+        const val TYP = "typ"
+        const val GROESSE = "groesse"
+    }
+
+    /** The dictation's answer: `{text}`, or `{fehler}`. */
+    object DiktatJson {
+        const val TEXT = "text"
+        const val FEHLER = "fehler"
+    }
+
+    /** The values of a card's `stand`, `art` and `arbeiter`, as the board writes them. */
+    object Brett {
+        const val BEREIT = "bereit"
+        const val LAEUFT = "laeuft"
+        const val RUECKFRAGE = "rueckfrage"
+        const val PRUEFUNG = "pruefung"
+        const val FERTIG = "fertig"
+        const val BLOCKIERT = "blockiert"
+        const val ARCHIVIERT = "archiviert"
+        const val AUFTRAG = "auftrag"
+        const val BOX_AUFGABE = "box-aufgabe"
+        const val FREIGABE = "freigabe"
+        const val QWEN = "qwen"
+        const val CLAUDE = "claude"
+    }
+
+    /** The cards, the board's and today's Box-Aufgaben and open Inbox proposals; polled only while the screen is open. */
+    val AUFTRAEGE = Endpoint(Method.GET, "/napi/auftraege", reply = listOf(AuftragJson, KontextJson))
+
+    /** One card with its thread. */
+    val AUFTRAG = Endpoint(Method.GET, "/napi/auftraege/{id}", reply = listOf(AuftragJson, KontextJson, VerlaufJson, AnhangJson))
+
+    /** A new card from the admin: its title and his text; the board gives it its worker. */
+    val AUFTRAG_NEU = Endpoint(Method.POST, "/napi/auftraege", body = listOf("titel", "text"), reply = listOf(AuftragJson))
+
+    /** His message, or the choice button he tapped, onto the card. */
+    val AUFTRAG_NACHRICHT = Endpoint(Method.POST, "/napi/auftraege/{id}/nachricht", body = listOf("text", "wahl"), reply = listOf(AuftragJson))
+
+    /** A file onto the card (a photo, a screenshot, a sketch, any file), multipart, at most 25 MB. */
+    val AUFTRAG_ANHAENGEN = Endpoint(Method.POST, "/napi/auftraege/{id}/anhang", body = listOf("datei"), reply = listOf(AuftragJson))
+
+    /** A refusal of the attachment's bytes: only `{fehler}` (the bytes themselves are no JSON). */
+    object AnhangFehlerJson {
+        const val FEHLER = "fehler"
+    }
+
+    /** One attachment's bytes, its type in `Content-Type`; a refusal `{fehler}`. */
+    val AUFTRAG_ANHANG = Endpoint(Method.GET, "/napi/auftraege/{id}/anhang/{aid}", reply = listOf(AnhangFehlerJson))
+
+    /** Who works on it: qwen or claude; the board's answer says the effect. */
+    val AUFTRAG_ARBEITER = Endpoint(Method.POST, "/napi/auftraege/{id}/arbeiter", body = listOf("auf"), reply = listOf(AuftragJson))
+
+    /** The dictation: a 16-bit mono PCM WAV to the box's Whisper, the words back; nothing kept. */
+    val AUFTRAG_DIKTAT = Endpoint(Method.POST, "/napi/auftraege/diktat", reply = listOf(DiktatJson))
+
+    /** The dictation's body type. */
+    const val WAV = "audio/wav"
 }

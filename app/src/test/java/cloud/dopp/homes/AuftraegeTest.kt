@@ -1,0 +1,238 @@
+package cloud.dopp.homes
+
+import android.content.ComponentName
+import android.content.pm.PackageManager
+import android.net.Uri
+import androidx.test.core.app.ApplicationProvider
+import cloud.dopp.homes.auftraege.Ansicht
+import cloud.dopp.homes.auftraege.AuftraegeActivity
+import cloud.dopp.homes.auftraege.AuftraegeClient
+import cloud.dopp.homes.auftraege.AuftraegeClient.Antwort
+import cloud.dopp.homes.auftraege.AuftragTeilenActivity
+import cloud.dopp.homes.auftraege.Diktat
+import cloud.dopp.homes.auftraege.Karte
+import cloud.dopp.homes.kann.Kann
+import cloud.dopp.homes.kann.Liste
+import cloud.dopp.homes.kann.Teilen
+import okhttp3.OkHttpClient
+import okhttp3.mockwebserver.MockResponse
+import okhttp3.mockwebserver.MockWebServer
+import okio.Buffer
+import org.json.JSONObject
+import org.junit.After
+import org.junit.Assert.assertArrayEquals
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
+import org.junit.Before
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
+import java.util.TimeZone
+import java.util.concurrent.TimeUnit
+
+/**
+ * Aufträge (laib ADR 0038 §4): the board's answers read as Homes passes them through, what the app sends (the
+ * message or the choice, the file as multipart, the WAV), each failure as a sentence (Homes' own, too slow, no
+ * network), the links that open a card, the share target only on an admin's phone, the dictation's WAV header.
+ */
+@RunWith(RobolectricTestRunner::class)
+@Config(sdk = [34])
+class AuftraegeTest {
+
+    private lateinit var server: MockWebServer
+    private lateinit var c: AuftraegeClient
+
+    @Before
+    fun setUp() {
+        server = MockWebServer()
+        server.start()
+        val http = OkHttpClient.Builder().readTimeout(1, TimeUnit.SECONDS).build()
+        c = AuftraegeClient(server.url("/").toString().trimEnd('/'), "tok", http, http)
+    }
+
+    @After
+    fun tearDown() = server.shutdown()
+
+    private fun json(code: Int, body: String) = server.enqueue(MockResponse().setResponseCode(code).setBody(body))
+
+    private val liste = """{"karten":[
+        {"id":"t_1","titel":"Drucker im Flur","stand":"rueckfrage","art":"auftrag","arbeiter":"qwen","aktualisiert":"2026-12-04T10:00:00Z",
+         "kontext":{"benutzt":12000,"fenster":32000,"verdichtet_um":null},"link":null},
+        {"id":"bx_2","titel":"Update Immich","stand":"laeuft","art":"box-aufgabe","arbeiter":null,"aktualisiert":"2026-12-04T09:00:00+01:00","kontext":null,"link":null},
+        {"id":"f_3","titel":"Neuer Dienst","stand":"pruefung","art":"freigabe","arbeiter":null,"aktualisiert":"x","kontext":null,"link":"https://laib.example/inbox/3"},
+        {"titel":"ohne id"}]}"""
+
+    @Test
+    fun dieListeWieDasBrettSieSagt() {
+        json(200, liste)
+        val r = c.liste() as Antwort.Ok
+        assertEquals(listOf("t_1", "bx_2", "f_3"), r.wert.map { it.id })
+        val k = r.wert[0]
+        assertEquals("qwen", k.arbeiter)
+        assertEquals(12000L, k.kontext?.benutzt)
+        assertNull(k.kontext?.verdichtetUm)
+        assertNull(r.wert[1].arbeiter)
+        assertEquals("https://laib.example/inbox/3", r.wert[2].link)
+        val req = server.takeRequest()
+        assertEquals("GET", req.method)
+        assertEquals("/napi/auftraege", req.path)
+        assertEquals("Bearer tok", req.getHeader("Authorization"))
+    }
+
+    @Test
+    fun eineKarteMitIhremVerlauf() {
+        json(
+            200,
+            """{"id":"t_1","titel":"Drucker","stand":"rueckfrage","art":"auftrag","arbeiter":"claude","aktualisiert":"2026-12-04T10:00:00Z",
+            "kontext":{"benutzt":5,"fenster":10,"verdichtet_um":"2026-12-04T09:00:00Z"},"link":null,"verlauf":[
+            {"von":"du","name":"Michael","zeit":"2026-12-04T09:00:00Z","text":"Der Drucker druckt nicht.","anhaenge":[{"id":"a1","name":"foto.jpg","typ":"image/jpeg","groesse":2048}],"wahl":null},
+            {"von":"arbeiter","name":"Claude","zeit":"2026-12-04T09:05:00Z","text":"Welcher?","anhaenge":[],"wahl":["Flur","Büro"]}]}""",
+        )
+        val v = (c.zeige("t_1") as Antwort.Ok).wert
+        assertEquals("/napi/auftraege/t_1", server.takeRequest().path)
+        assertEquals(2, v.eintraege.size)
+        assertEquals("a1", v.eintraege[0].anhaenge.single().id)
+        assertNull(v.eintraege[0].wahl)
+        assertEquals(listOf("Flur", "Büro"), v.eintraege[1].wahl)
+        assertEquals("2026-12-04T09:00:00Z", v.karte.kontext?.verdichtetUm)
+    }
+
+    @Test
+    fun nachrichtOderWahlNieBeides() {
+        json(200, """{"ok":true}""")
+        json(200, """{"ok":true}""")
+        assertTrue(c.nachricht("t_1", "Hallo", null) is Antwort.Ok)
+        assertTrue(c.nachricht("t_1", null, "Flur") is Antwort.Ok)
+        val a = server.takeRequest()
+        assertEquals("/napi/auftraege/t_1/nachricht", a.path)
+        assertEquals(JSONObject().put("text", "Hallo").toString(), JSONObject(a.body.readUtf8()).toString())
+        val b = JSONObject(server.takeRequest().body.readUtf8())
+        assertEquals("Flur", b.getString("wahl"))
+        assertFalse(b.has("text"))
+    }
+
+    @Test
+    fun neuGibtDieIdUndArbeiterDieWirkung() {
+        json(200, """{"id":"t_9"}""")
+        json(200, """{"id":"t_9","arbeiter":"claude","wirkung":"Claude: die Aufgabe verlässt das Haus."}""")
+        assertEquals("t_9", (c.neu("Titel", "Text") as Antwort.Ok).wert)
+        assertEquals("Claude: die Aufgabe verlässt das Haus.", (c.arbeiter("t_9", "claude") as Antwort.Ok).wert)
+        assertEquals("""{"titel":"Titel","text":"Text"}""", server.takeRequest().body.readUtf8())
+        val r = server.takeRequest()
+        assertEquals("/napi/auftraege/t_9/arbeiter", r.path)
+        assertEquals("""{"auf":"claude"}""", r.body.readUtf8())
+    }
+
+    @Test
+    fun einAnhangAlsMultipartUndSeineBytesZurueck() {
+        json(200, """{"id":"a2"}""")
+        server.enqueue(MockResponse().setHeader("Content-Type", "image/svg+xml").setBody(Buffer().writeUtf8("<svg/>")))
+        assertTrue(c.anhaengen("t_1", "skizze.png", "image/png", byteArrayOf(1, 2, 3)) is Antwort.Ok)
+        val d = (c.anhang("t_1", "a2") as Antwort.Ok).wert
+        val up = server.takeRequest()
+        assertEquals("/napi/auftraege/t_1/anhang", up.path)
+        val body = up.body.readUtf8()
+        assertTrue(body, body.contains("""name="datei"; filename="skizze.png"""") && body.contains("Content-Type: image/png"))
+        assertEquals("/napi/auftraege/t_1/anhang/a2", server.takeRequest().path)
+        assertEquals("<svg/>", String(d.bytes))
+        assertTrue(d.typ.startsWith("image/svg+xml"))
+    }
+
+    @Test
+    fun dasDiktatGehtAlsWav() {
+        json(200, """{"text":"Bitte den Drucker prüfen"}""")
+        val wav = Diktat.wav(ByteArray(3200), Diktat.RATE)
+        assertEquals("Bitte den Drucker prüfen", (c.diktat(wav) as Antwort.Ok).wert)
+        val r = server.takeRequest()
+        assertEquals("/napi/auftraege/diktat", r.path)
+        assertEquals("audio/wav", r.getHeader("Content-Type"))
+        assertArrayEquals(wav, r.body.readByteArray())
+    }
+
+    @Test
+    fun jedesScheiternIstEinSatz() {
+        val ctx = ApplicationProvider.getApplicationContext<android.content.Context>()
+        json(403, """{"fehler":"Aufträge gibt es nur für die Admins der Box."}""")
+        json(503, "kaputt")
+        val nein = c.liste()
+        assertEquals("Aufträge gibt es nur für die Admins der Box.", AuftraegeActivity.satz(ctx, nein))
+        val roh = c.liste()
+        assertEquals("Homes hat abgelehnt (503). Versuch es später noch einmal.", AuftraegeActivity.satz(ctx, roh))
+        server.enqueue(MockResponse().setBody("{}").setHeadersDelay(3, TimeUnit.SECONDS))
+        val zeit = c.liste()
+        assertEquals(Antwort.Zeit, zeit)
+        assertTrue(AuftraegeActivity.satz(ctx, zeit).contains("nicht rechtzeitig"))
+        server.shutdown()
+        assertEquals(Antwort.Offline, c.liste())
+        assertTrue(AuftraegeActivity.satz(ctx, Antwort.Offline).contains("nicht erreichbar"))
+        server = MockWebServer().also { it.start() } // for tearDown
+    }
+
+    @Test
+    fun dieLinksOeffnenEineKarte() {
+        assertEquals("t_1", AuftraegeActivity.idAus(Uri.parse("cloud.dopp.homes://auftrag/t_1")))
+        assertEquals("t_1", AuftraegeActivity.idAus(Uri.parse("https://www.example.org/auftraege/t_1")))
+        assertNull(AuftraegeActivity.idAus(Uri.parse("cloud.dopp.homes://pair/t_1")))
+        assertNull(AuftraegeActivity.idAus(Uri.parse("https://www.example.org/auftraege/")))
+        assertNull(AuftraegeActivity.idAus(Uri.parse("https://www.example.org/auftraege/t_1/x")))
+        assertNull(AuftraegeActivity.idAus(Uri.parse("cloud.dopp.homes://auftrag/%3Cscript%3E")))
+        assertNull(AuftraegeActivity.idAus(null))
+    }
+
+    @Test
+    fun geteiltWirdNurAnOffeneAuftraege() {
+        fun k(id: String, stand: String, art: String = "auftrag") = Karte(id, id, stand, art, null, "", null, null)
+        val z = AuftragTeilenActivity.ziele(listOf(k("a", "laeuft"), k("b", "rueckfrage"), k("c", "fertig"), k("d", "archiviert"), k("e", "bereit", "box-aufgabe")))
+        assertEquals(listOf("b", "a"), z.map { it.id })
+    }
+
+    /** „An einen Auftrag“: off in the manifest, on only when Homes names the Aufträge in this phone's mehr. */
+    @Test
+    fun dasTeilenNurAufDemTelefonEinesAdmins() {
+        val ctx = ApplicationProvider.getApplicationContext<android.content.Context>()
+        val cn = ComponentName(ctx, AuftragTeilenActivity::class.java)
+        assertFalse(Teilen.an(ctx, "auftraege"))
+        Teilen.schalten(ctx, null)
+        assertFalse("unknown: not offered", Teilen.an(ctx, "auftraege"))
+        Teilen.schalten(ctx, Kann(emptyList(), mapOf(Liste.MEHR to setOf("ausloeser"))))
+        assertFalse("another person's phone", Teilen.an(ctx, "auftraege"))
+        Teilen.schalten(ctx, Kann(emptyList(), emptyMap()))
+        assertFalse("mehr not sent: no", Teilen.an(ctx, "auftraege"))
+        Teilen.schalten(ctx, Kann(emptyList(), mapOf(Liste.MEHR to setOf("auftraege"))))
+        assertTrue("an admin's phone", Teilen.an(ctx, "auftraege"))
+        assertEquals(PackageManager.COMPONENT_ENABLED_STATE_ENABLED, ctx.packageManager.getComponentEnabledSetting(cn))
+    }
+
+    @Test
+    fun dieWorteUndDieZeit() {
+        val ctx = ApplicationProvider.getApplicationContext<android.content.Context>()
+        assertEquals("Fragt dich", Ansicht.stand(ctx, "rueckfrage"))
+        assertEquals("neu-erfunden", Ansicht.stand(ctx, "neu-erfunden"))
+        assertEquals("12 k", Ansicht.tausend(12_345))
+        assertEquals("999", Ansicht.tausend(999))
+        assertEquals(1_764_842_400_000L, Ansicht.ms("2025-12-04T10:00:00Z"))
+        assertEquals(1_764_842_400_000L, Ansicht.ms("2025-12-04T11:00:00+01:00"))
+        assertEquals(1_764_842_400_000L, Ansicht.ms("2025-12-04T10:00:00.123Z"))
+        assertNull(Ansicht.ms("gestern"))
+        val utc = TimeZone.getTimeZone("UTC")
+        assertEquals("10:00", Ansicht.zeit(1_764_842_400_000L, 1_764_842_400_000L + 3_600_000L, utc))
+        assertEquals("4.12. 10:00", Ansicht.zeit(1_764_842_400_000L, 1_764_842_400_000L + 86_400_000L, utc))
+        assertTrue(Ansicht.bewegt("laeuft"))
+        assertFalse(Ansicht.bewegt("rueckfrage"))
+    }
+
+    @Test
+    fun dieAufnahmeIstEinWav() {
+        val pcm = ByteArray(32) { it.toByte() }
+        val w = Diktat.wav(pcm, 16000)
+        assertEquals(44 + 32, w.size)
+        assertEquals("RIFF", String(w, 0, 4))
+        assertEquals("WAVE", String(w, 8, 4))
+        assertEquals("data", String(w, 36, 4))
+        assertEquals(16000, (w[24].toInt() and 0xff) or ((w[25].toInt() and 0xff) shl 8))
+        assertArrayEquals(pcm, w.copyOfRange(44, w.size))
+    }
+}

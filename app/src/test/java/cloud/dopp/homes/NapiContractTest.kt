@@ -64,6 +64,16 @@ class NapiContractTest {
             "max_temp", "hvac_modes", "volume_level", "media_title", "media_artist",
         )
 
+        /**
+         * What the board's laib_auftrag answers hold (laib ADR 0038 §4, the contract's „The door for Homes“), passed
+         * through by Homes as they are: a card, its kontext, its verlauf with anhaenge and wahl, neu's id,
+         * arbeiter's wirkung, and any refusal's fehler.
+         */
+        val BRETT = setOf(
+            "karten", "id", "titel", "stand", "art", "arbeiter", "aktualisiert", "kontext", "link", "verlauf", "wirkung", "fehler",
+            "benutzt", "fenster", "verdichtet_um", "von", "name", "zeit", "text", "anhaenge", "wahl", "typ", "groesse",
+        )
+
         /** One energy meter: internal/napi/energy.go:87-100, labelled at :145, :155, :183, :192. */
         val METER = setOf("entity_id", "name", "state", "device_class", "unit", "label", "sense")
 
@@ -178,6 +188,31 @@ class NapiContractTest {
             Route(
                 "POST", "/napi/messen/{id}/ergebnis", "internal/napi/messen.go:87-95, the body internal/messen/messen.go:75-81, the answer messen.go:97-108",
                 body = setOf("ok", "zusammenfassung", "ms", "fehler", "daten"), sends = setOf("ok", "fehler"),
+            ),
+            // Aufträge (laib ADR 0038 §4, owner 2026-12-04; mdopp/homes feat/auftraege, registered auftraege.go:58-69): the board's
+            // laib_auftrag answers passed through as they are (BRETT), any refusal {fehler}; admins only (403 auftraege.go:73-87)
+            Route("GET", "/napi/auftraege", "internal/napi/auftraege.go:59, liste passed through :111-129", sends = BRETT),
+            Route(
+                "POST", "/napi/auftraege", "internal/napi/auftraege.go:131-142, neu passed through :111-129",
+                body = setOf("titel", "text"), sends = BRETT,
+            ),
+            Route("GET", "/napi/auftraege/{id}", "internal/napi/auftraege.go:62-64, zeige passed through :111-129", sends = BRETT),
+            Route(
+                "POST", "/napi/auftraege/{id}/nachricht", "internal/napi/auftraege.go:146-162, wahl → antworte, text → schreibe",
+                body = setOf("text", "wahl"), sends = BRETT,
+            ),
+            Route(
+                "POST", "/napi/auftraege/{id}/anhang", "internal/napi/auftraege.go:176-208, the part \"datei\" :180, haenge-an",
+                body = setOf("datei"), required = setOf("datei"), sends = BRETT,
+            ),
+            Route("GET", "/napi/auftraege/{id}/anhang/{aid}", "internal/napi/auftraege.go:210-231, the bytes or {fehler}", sends = setOf("fehler")),
+            Route(
+                "POST", "/napi/auftraege/{id}/arbeiter", "internal/napi/auftraege.go:164-174, auf qwen|claude :169",
+                body = setOf("auf"), required = setOf("auf"), sends = BRETT,
+            ),
+            Route(
+                "POST", "/napi/auftraege/diktat", "internal/napi/auftraege.go:233-266, a WAV to HA's STT, {text} :265",
+                sends = setOf("text", "fehler"),
             ),
             // the tool widget's calls (/napi/defs/tool, /napi/action-callback, /napi/portal/{tool}): it went (owner 2026-11-28)
             Route(
@@ -502,6 +537,9 @@ class NapiContractTest {
             "GET /napi/automationen", "POST /napi/ausloeser/tag/{tag}/verbinden", "POST /napi/ausloeser/tag/{tag}/loesen",
             "POST /napi/ausloeser/tag/{tag}/neu", "GET /napi/ausloeser/freigabe/{id}",
             "GET /napi/messen", "POST /napi/messen/{id}/antwort", "POST /napi/messen/{id}/ergebnis",
+            "GET /napi/auftraege", "POST /napi/auftraege", "GET /napi/auftraege/{id}", "POST /napi/auftraege/{id}/nachricht",
+            "POST /napi/auftraege/{id}/anhang", "GET /napi/auftraege/{id}/anhang/{aid}", "POST /napi/auftraege/{id}/arbeiter",
+            "POST /napi/auftraege/diktat",
         )
 
         const val NAPI = "cloud.dopp.homes.data.Napi"
@@ -535,6 +573,7 @@ class NapiContractTest {
             "app/src/main/java/cloud/dopp/homes/teilen/EinladenClient.kt",
             "app/src/main/java/cloud/dopp/homes/teilen/Austausch.kt",
             "app/src/main/java/cloud/dopp/homes/messen/MessenClient.kt",
+            "app/src/main/java/cloud/dopp/homes/auftraege/AuftraegeClient.kt",
         )
 
         private val literal = Regex(""""((?:[^"\\]|\\.)*)"""")

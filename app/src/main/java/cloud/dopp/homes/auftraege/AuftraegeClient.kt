@@ -1,0 +1,196 @@
+package cloud.dopp.homes.auftraege
+
+import cloud.dopp.homes.data.HomesHttp
+import cloud.dopp.homes.data.Napi
+import cloud.dopp.homes.data.Napi.AnhangJson
+import cloud.dopp.homes.data.Napi.AuftragJson
+import cloud.dopp.homes.data.Napi.DiktatJson
+import cloud.dopp.homes.data.Napi.KontextJson
+import cloud.dopp.homes.data.Napi.VerlaufJson
+import cloud.dopp.homes.data.asBody
+import cloud.dopp.homes.data.json
+import cloud.dopp.homes.data.request
+import okhttp3.MediaType.Companion.toMediaType
+import okhttp3.MediaType.Companion.toMediaTypeOrNull
+import okhttp3.MultipartBody
+import okhttp3.OkHttpClient
+import okhttp3.Request
+import okhttp3.RequestBody.Companion.toRequestBody
+import org.json.JSONArray
+import org.json.JSONObject
+import java.io.IOException
+import java.io.InterruptedIOException
+
+/** A card's `kontext`: tokens used of the worker's window, and when Hermes compressed it (null: never). */
+data class Kontext(val benutzt: Long, val fenster: Long, val verdichtetUm: String?)
+
+/** One card of the board, a Box-Aufgabe or an open Inbox proposal, as the board says it (laib ADR 0038 §4). */
+data class Karte(
+    val id: String,
+    val titel: String,
+    val stand: String,
+    val art: String,
+    val arbeiter: String?,
+    val aktualisiert: String,
+    val kontext: Kontext?,
+    val link: String?,
+)
+
+/** One file of a thread's entry; its bytes come by [AuftraegeClient.anhang]. */
+data class Anhang(val id: String, val name: String, val typ: String, val groesse: Long)
+
+/** One entry of a card's thread: who (`du`, `arbeiter`, `bote`, `laib`), when, the text, the files, the choices. */
+data class Eintrag(val von: String, val name: String, val zeit: String, val text: String, val anhaenge: List<Anhang>, val wahl: List<String>?)
+
+/** A card with its thread. */
+data class Verlauf(val karte: Karte, val eintraege: List<Eintrag>)
+
+/** An attachment's bytes and the type the board gave it. */
+class Datei(val bytes: ByteArray, val typ: String)
+
+/**
+ * Homes' `/napi/auftraege` (homes `internal/napi/auftraege.go`): the board passed through, an admin's device only.
+ * The app keeps no state of a card and decides nothing (ADR 0038 §4): it shows what the board says and sends what
+ * its person typed, tapped, shared, drew or said. Blocking; call it off the main thread.
+ */
+class AuftraegeClient(
+    private val base: String,
+    private val token: String,
+    private val http: OkHttpClient = HTTP,
+    private val langsam: OkHttpClient = LANGSAM,
+) {
+
+    /** What came of a call: its value, Homes' sentence why not, no answer in time, or Homes not reached. */
+    sealed class Antwort<out T> {
+        data class Ok<T>(val wert: T) : Antwort<T>()
+        data class Nein(val code: Int, val satz: String?) : Antwort<Nothing>()
+        object Zeit : Antwort<Nothing>()
+        object Offline : Antwort<Nothing>()
+    }
+
+    fun liste(): Antwort<List<Karte>> = rufe(http, Napi.AUFTRAEGE.request(base, token)) { o -> kartenAus(o) }
+
+    fun zeige(id: String): Antwort<Verlauf> = rufe(http, Napi.AUFTRAG.with(id).request(base, token)) { o -> verlaufAus(o) }
+
+    /** A new card: the board's id. */
+    fun neu(titel: String, text: String): Antwort<String> {
+        val e = Napi.AUFTRAG_NEU
+        return rufe(http, e.request(base, token, body = e.json(titel, text).asBody())) { o -> HomesHttp.text(o, AuftragJson.ID) }
+    }
+
+    /** His message ([text]) or a choice he tapped ([wahl]), exactly one of them. */
+    fun nachricht(id: String, text: String?, wahl: String?): Antwort<Unit> {
+        val e = Napi.AUFTRAG_NACHRICHT.with(id)
+        return rufe(http, e.request(base, token, body = e.json(text, wahl).asBody())) { }
+    }
+
+    /** Who works on it; the board's sentence of what that means, when it says one. */
+    fun arbeiter(id: String, auf: String): Antwort<String?> {
+        val e = Napi.AUFTRAG_ARBEITER.with(id)
+        return rufe(http, e.request(base, token, body = e.json(auf).asBody())) { o -> HomesHttp.text(o, AuftragJson.WIRKUNG) }
+    }
+
+    /** A file onto the card, multipart as Homes reads it. */
+    fun anhaengen(id: String, name: String, typ: String, bytes: ByteArray): Antwort<Unit> {
+        val e = Napi.AUFTRAG_ANHAENGEN.with(id)
+        val body = MultipartBody.Builder().setType(MultipartBody.FORM)
+            .addFormDataPart(e.body.first(), name, bytes.toRequestBody((typ.toMediaTypeOrNull() ?: OCTETS)))
+            .build()
+        return rufe(langsam, e.request(base, token, body = body)) { }
+    }
+
+    /** One attachment's bytes, as the board holds it. */
+    fun anhang(id: String, aid: String): Antwort<Datei> = holen(Napi.AUFTRAG_ANHANG.with(id, aid).request(base, token))
+
+    /** A recording (a 16-bit mono WAV, held in memory only) to the box's Whisper; the words. */
+    fun diktat(wav: ByteArray): Antwort<String> {
+        val req = Napi.AUFTRAG_DIKTAT.request(base, token, body = wav.toRequestBody(Napi.WAV.toMediaType()))
+        return rufe(langsam, req) { o -> HomesHttp.text(o, DiktatJson.TEXT) }
+    }
+
+    private fun holen(r: Request): Antwort<Datei> = try {
+        langsam.newCall(r).execute().use { res ->
+            val typ = res.body?.contentType()?.toString().orEmpty()
+            val bytes = res.body?.bytes() ?: ByteArray(0)
+            if (res.isSuccessful) {
+                Antwort.Ok(Datei(bytes, typ))
+            } else {
+                Antwort.Nein(res.code, HomesHttp.satz(String(bytes), AuftragJson.FEHLER))
+            }
+        }
+    } catch (ignored: InterruptedIOException) {
+        Antwort.Zeit
+    } catch (ignored: IOException) {
+        Antwort.Offline
+    }
+
+    companion object {
+        private val HTTP: OkHttpClient by lazy { HomesHttp.client(connect = 8, read = 35, write = 15) }
+
+        /** Attachments up to 25 MB and the dictation: Homes waits 30 s for Laib, 90 s for Whisper. */
+        private val LANGSAM: OkHttpClient by lazy { HomesHttp.client(connect = 8, read = 100, write = 120) }
+        private val OCTETS = "application/octet-stream".toMediaType()
+
+        /** [r] read by [aus] on a 2xx; Homes' sentence (`fehler`) on anything else. */
+        private fun <T> rufe(http: OkHttpClient, r: Request, aus: (JSONObject?) -> T?): Antwort<T> =
+            HomesHttp.rufe(http, r, Antwort.Zeit, Antwort.Offline) { code, body -> antwortAus(code, body, aus) }
+
+        fun <T> antwortAus(code: Int, body: String?, aus: (JSONObject?) -> T?): Antwort<T> {
+            val o = HomesHttp.json(body)
+            if (code !in 200..299) return Antwort.Nein(code, HomesHttp.text(o, AuftragJson.FEHLER))
+            val wert = aus(o) ?: return Antwort.Nein(code, HomesHttp.text(o, AuftragJson.FEHLER))
+            return Antwort.Ok(wert)
+        }
+
+        /** The list: a card without an id is left out. */
+        fun kartenAus(o: JSONObject?): List<Karte>? {
+            val list = o?.optJSONArray(AuftragJson.KARTEN) ?: return null
+            return (0 until list.length()).mapNotNull { i -> list.optJSONObject(i)?.let(::karteAus) }
+        }
+
+        fun karteAus(o: JSONObject): Karte? {
+            val id = HomesHttp.text(o, AuftragJson.ID) ?: return null
+            return Karte(
+                id = id,
+                titel = HomesHttp.text(o, AuftragJson.TITEL) ?: id,
+                stand = HomesHttp.text(o, AuftragJson.STAND).orEmpty(),
+                art = HomesHttp.text(o, AuftragJson.ART) ?: Napi.Brett.AUFTRAG,
+                arbeiter = HomesHttp.text(o, AuftragJson.ARBEITER),
+                aktualisiert = HomesHttp.text(o, AuftragJson.AKTUALISIERT).orEmpty(),
+                kontext = o.optJSONObject(AuftragJson.KONTEXT)?.let(::kontextAus),
+                link = HomesHttp.text(o, AuftragJson.LINK),
+            )
+        }
+
+        private fun kontextAus(o: JSONObject): Kontext? {
+            val fenster = o.optLong(KontextJson.FENSTER, 0L)
+            if (fenster <= 0L) return null
+            return Kontext(o.optLong(KontextJson.BENUTZT, 0L), fenster, HomesHttp.text(o, KontextJson.VERDICHTET_UM))
+        }
+
+        /** One card with its thread. */
+        fun verlaufAus(o: JSONObject?): Verlauf? {
+            val karte = o?.let(::karteAus) ?: return null
+            val list = o.optJSONArray(AuftragJson.VERLAUF) ?: JSONArray()
+            return Verlauf(karte, (0 until list.length()).mapNotNull { i -> list.optJSONObject(i)?.let(::eintragAus) })
+        }
+
+        private fun eintragAus(o: JSONObject): Eintrag {
+            val anh = o.optJSONArray(VerlaufJson.ANHAENGE) ?: JSONArray()
+            val wahl = o.optJSONArray(VerlaufJson.WAHL)?.let { a -> (0 until a.length()).map { a.optString(it) }.filter { it.isNotBlank() } }
+            return Eintrag(
+                von = HomesHttp.text(o, VerlaufJson.VON).orEmpty(),
+                name = HomesHttp.text(o, VerlaufJson.NAME).orEmpty(),
+                zeit = HomesHttp.text(o, VerlaufJson.ZEIT).orEmpty(),
+                text = o.optString(VerlaufJson.TEXT).takeUnless { o.isNull(VerlaufJson.TEXT) }.orEmpty(),
+                anhaenge = (0 until anh.length()).mapNotNull { i -> anh.optJSONObject(i)?.let(::anhangAus) },
+                wahl = wahl?.takeIf { it.isNotEmpty() },
+            )
+        }
+
+        private fun anhangAus(o: JSONObject): Anhang? {
+            val id = HomesHttp.text(o, AnhangJson.ID) ?: return null
+            return Anhang(id, HomesHttp.text(o, AnhangJson.NAME) ?: id, HomesHttp.text(o, AnhangJson.TYP).orEmpty(), o.optLong(AnhangJson.GROESSE, 0L))
+        }
+    }
+}

@@ -50,6 +50,9 @@ class Kann(val module: List<Modul>, private val app: Map<Liste, Set<String>>) {
     /** Does the box offer [key] in [liste]? A list Homes did not send: yes. */
     fun hat(liste: Liste, key: String): Boolean = app[liste]?.contains(key) ?: true
 
+    /** Does Homes name [key] in [liste]? Unlike [hat] no yes on a list not sent: for what only some may see (the admins' Aufträge). */
+    fun nennt(liste: Liste, key: String): Boolean = app[liste]?.contains(key) == true
+
     /** The off modules that leave a trace in the app: every one but the admins'. */
     val spuren: List<Modul> get() = module.filter { !it.an && !it.admins }
 
