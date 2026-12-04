@@ -30,6 +30,9 @@ what the e2e asserts on, one timestamped line each:
                     waits for the phone and a messung frame goes to n open streams
   MESSUNG_ANTWORT <id> erlaubt=<true|false>, MESSUNG_ERGEBNIS <id> ok=<true|false> <zusammenfassung>
                     the phone's answer and result (POST /napi/messen/{id}/antwort|ergebnis)
+  AUFTRAG POST <path>
+                    what the admin sends to the Aufträge (/napi/auftraege…, homes internal/napi/auftraege.go), served
+                    from the sample board below once /ctl/kann?auftraege=1 named them in /napi/kann
   ZIEL <method> <path>
                     a request to the measured target on --ziel-port (plain HTTP): a small page at
                     every GET, an IPP printer's Get-Printer-Attributes answer at POST /ipp/print
@@ -40,6 +43,8 @@ Standard library only.
 """
 import argparse
 import json
+import struct
+import zlib
 import select
 import ssl
 import threading
@@ -66,7 +71,6 @@ MESSUNGEN = {}  # id -> the request as Homes' /napi/messen lists it, while it wa
 
 def ipp_antwort():
     """A printer's Get-Printer-Attributes answer: idle, no reason, one toner at 42 %."""
-    import struct
     out = struct.pack(">hhi", 0x0101, 0, 1) + b"\x01"
 
     def wert(tag, name, value):
@@ -161,6 +165,134 @@ def ohne(text, kind, uid):
     return out + text
 
 
+# The Aufträge (laib ADR 0038 §4; homes-android docs/CONTRACT.md (p)): a sample board in the shapes of
+# homes internal/napi/auftraege.go, German, for e2e/auftraege_bilder.sh's pictures. The times are fixed at
+# start, so a look every few seconds finds the same board and the screen does not redraw.
+BEGINN = time.time()
+
+
+def vor(minuten):
+    return time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(BEGINN - minuten * 60))
+
+
+def png(breite, hoehe, punkte):
+    """A grey-on-paper PNG of breite x hoehe, the pixels of punkte(x, y) dark: a pencil sketch, standard library only."""
+    zeilen = b"".join(
+        b"\x00" + b"".join(b"\x33\x33\x3a" if punkte(x, y) else b"\xfb\xf8\xf0" for x in range(breite)) for y in range(hoehe))
+
+    def stueck(art, daten):
+        return struct.pack(">I", len(daten)) + art + daten + struct.pack(">I", zlib.crc32(art + daten) & 0xFFFFFFFF)
+    return (b"\x89PNG\r\n\x1a\n" + stueck(b"IHDR", struct.pack(">IIBBBBB", breite, hoehe, 8, 2, 0, 0, 0))
+            + stueck(b"IDAT", zlib.compress(zeilen, 9)) + stueck(b"IEND", b""))
+
+
+def skizze(x, y):
+    """The game's screen as the person drew it: a frame, the score and lives up top, three rows of invaders, the cannon."""
+    if x in (4, 5, 354, 355) or y in (4, 5, 234, 235):
+        return 4 <= x <= 355 and 4 <= y <= 235
+    if 14 <= y <= 22 and (20 <= x <= 90 and (x // 6) % 2 == 0):  # „Punkte“
+        return True
+    if 14 <= y <= 22 and any(abs(x - c) <= 4 for c in (300, 315, 330)):  # three lives
+        return True
+    for reihe in range(3):
+        for spalte in range(7):
+            cx, cy = 60 + spalte * 40, 50 + reihe * 30
+            if abs(x - cx) <= 10 and abs(y - cy) <= 6 and not (abs(x - cx) <= 4 and y - cy >= 2):
+                return True
+    if 200 <= y <= 214 and abs(x - 180) <= (16 if y >= 207 else 3):  # the cannon
+        return True
+    return x == 180 and 150 <= y <= 196 and y % 8 < 5  # its shot
+
+
+SKIZZE_PNG = png(360, 240, skizze)
+
+WEG_SVG = """<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 220" font-family="sans-serif" font-size="15">
+<defs><marker id="p" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+<path d="M0,0 L10,5 L0,10 z" fill="#555"/></marker></defs>
+<rect width="640" height="220" fill="#fff"/>
+<g stroke="#555" stroke-width="2" fill="none" marker-end="url(#p)">
+<line x1="140" y1="60" x2="228" y2="60"/><line x1="412" y1="60" x2="498" y2="60"/><line x1="320" y1="90" x2="320" y2="138"/></g>
+<g stroke="#4a6fa5" stroke-width="2" fill="#eaf0fa">
+<rect x="16" y="34" width="124" height="52" rx="8"/><rect x="230" y="34" width="180" height="52" rx="8"/>
+<rect x="500" y="34" width="124" height="52" rx="8"/><rect x="230" y="140" width="180" height="52" rx="8"/></g>
+<g fill="#222" text-anchor="middle">
+<text x="78" y="65">Handy / PC</text><text x="320" y="58">apps.dopp.cloud</text><text x="320" y="76" font-size="12">/space</text>
+<text x="562" y="58">Container</text><text x="562" y="76" font-size="12">nginx, statisch</text>
+<text x="320" y="164">spiel.js</text><text x="320" y="182" font-size="12">Canvas, Wischen</text></g>
+<text x="184" y="52" font-size="11" fill="#555" text-anchor="middle">HTTPS</text>
+</svg>""".encode()
+
+PDF = b"%PDF-1.4\n% Testseite E2E\n%%EOF\n"
+
+KARTEN = [
+    {"id": "a-17", "titel": "Space-Invader-Spiel unter apps.dopp.cloud/space", "stand": "laeuft", "art": "auftrag",
+     "arbeiter": "qwen", "aktualisiert": vor(3), "kontext": {"benutzt": 48213, "fenster": 131072, "verdichtet_um": None},
+     "link": None},
+    {"id": "a-18", "titel": "Einkaufsliste nach Läden sortieren", "stand": "rueckfrage", "art": "auftrag",
+     "arbeiter": "qwen", "aktualisiert": vor(12), "kontext": {"benutzt": 11904, "fenster": 131072, "verdichtet_um": None},
+     "link": None},
+    {"id": "inbox-41", "titel": "Neuer Dienst „space“ unter apps.dopp.cloud/space", "stand": "rueckfrage", "art": "freigabe",
+     "arbeiter": None, "aktualisiert": vor(20), "kontext": None, "link": "https://laib.e2e.example/inbox/41"},
+    {"id": "box-update", "titel": "Nächtliches Update: Immich wartet auf Speicherplatz", "stand": "blockiert",
+     "art": "box-aufgabe", "arbeiter": None, "aktualisiert": vor(310), "kontext": None,
+     "link": "https://laib.e2e.example/aufgaben/update"},
+    {"id": "a-12", "titel": "Drucker-Fehler prüfen", "stand": "fertig", "art": "auftrag", "arbeiter": "claude",
+     "aktualisiert": vor(26 * 60), "kontext": {"benutzt": 151000, "fenster": 200000, "verdichtet_um": vor(27 * 60)},
+     "link": None},
+]
+
+
+def eintrag(von, name, minuten, text, anhaenge=(), wahl=None):
+    return {"von": von, "name": name, "zeit": vor(minuten), "text": text, "anhaenge": list(anhaenge), "wahl": wahl}
+
+
+ANHAENGE = {  # (card, id) -> (type, bytes)
+    ("a-17", "weg"): ("image/svg+xml", WEG_SVG),
+    ("a-17", "skizze"): ("image/png", SKIZZE_PNG),
+    ("a-12", "testseite"): ("application/pdf", PDF),
+}
+
+
+def anhang(karte, aid, name):
+    typ, daten = ANHAENGE[(karte, aid)]
+    return {"id": aid, "name": name, "typ": typ, "groesse": len(daten)}
+
+
+VERLAEUFE = {
+    "a-17": [
+        eintrag("du", "Du", 55, "Bau den Kindern ein kleines Space-Invader-Spiel, erreichbar unter apps.dopp.cloud/space. "
+                "Am PC mit den Pfeiltasten, am Handy mit Wischen."),
+        eintrag("arbeiter", "Qwen 4", 52, "Mach ich. Plan: eine statische Seite mit Canvas, ausgeliefert von einem kleinen "
+                "nginx-Container unter apps.dopp.cloud/space. So läuft es:", [anhang("a-17", "weg", "weg.svg")]),
+        eintrag("du", "Du", 40, "So soll der Bildschirm aussehen: Punkte oben links, Leben oben rechts.",
+                [anhang("a-17", "skizze", "skizze.png")]),
+        eintrag("arbeiter", "Qwen 4", 30, "Verstanden. Die Spielfläche steht, die Invader bewegen sich und schießen zurück. "
+                "Als Nächstes: Punkte, Leben und das Wischen."),
+        eintrag("arbeiter", "Qwen 4", 3, "Das Wischen ist eingebaut, ich teste es gerade auf einem kleinen Bildschirm."),
+    ],
+    "a-18": [
+        eintrag("du", "Du", 15, "Sortier die Einkaufsliste nach den Läden, in denen wir einkaufen."),
+        eintrag("arbeiter", "Qwen 4", 12, "Auf der Liste stehen 23 Dinge für vier Läden: Edeka, dm, Aldi und den "
+                "Wochenmarkt. Soll ich nur nach Laden sortieren, oder im Edeka auch nach Gang, so wie ihr durch den Laden geht?",
+                wahl=["Nach Laden", "Nach Gang", "Beides"]),
+    ],
+    "inbox-41": [
+        eintrag("laib", "Laib", 20, "Qwen 4 schlägt vor: ein neuer Dienst „space“, öffentlich unter apps.dopp.cloud/space, "
+                "ohne Anmeldung. Das entscheidest du in der Inbox."),
+    ],
+    "box-update": [
+        eintrag("laib", "Laib", 310, "Das nächtliche Update hat Immich nicht erneuert: auf /srv sind nur noch 2 GB frei, "
+                "das neue Image braucht 5 GB. Die anderen 11 Dienste sind erneuert."),
+    ],
+    "a-12": [
+        eintrag("du", "Du", 27 * 60, "Der Drucker im Büro druckt seit gestern nicht mehr vom Handy."),
+        eintrag("arbeiter", "Claude Code", 26 * 60, "Gefunden: der Drucker hat nach dem Stromausfall eine neue Adresse "
+                "bekommen, die Handys suchten ihn noch unter der alten. Er hat jetzt eine feste; eine Testseite ist "
+                "gedruckt.", [anhang("a-12", "testseite", "testseite.pdf")]),
+    ],
+}
+
+
 class Homes(BaseHTTPRequestHandler):
     def log_message(self, *args):
         pass
@@ -190,12 +322,45 @@ class Homes(BaseHTTPRequestHandler):
             return self.reply(200, {"ok": True, "card": card(entity, "on")})
         if url.path.startswith("/napi/gemeinsam/") and url.path.rsplit("/", 1)[1] in GEMEINSAM:
             return self.gemeinsam(url.path.rsplit("/", 1)[1])
+        if url.path.startswith("/napi/auftraege"):
+            return self.auftraege_lesen(url.path)
         if url.path == "/napi/messen":
             with lock:
                 return self.reply(200, {"messungen": list(MESSUNGEN.values())})
         if url.path in REPLIES:
             return self.reply(200, REPLIES[url.path])
         return self.reply(404, {"ok": False, "error": "no_such_path"})
+
+    def auftraege_lesen(self, path):
+        """The list, one card with its thread, or an attachment's bytes."""
+        teile = path.split("/")[3:]  # [] | [id] | [id, anhang, aid]
+        if not teile:
+            return self.reply(200, {"karten": KARTEN})
+        karte = next((k for k in KARTEN if k["id"] == teile[0]), None)
+        if karte is None:
+            return self.reply(422, {"fehler": "Diesen Auftrag gibt es nicht."})
+        if len(teile) == 3 and teile[1] == "anhang" and (teile[0], teile[2]) in ANHAENGE:
+            typ, daten = ANHAENGE[(teile[0], teile[2])]
+            self.send_response(200)
+            self.send_header("Content-Type", typ)
+            self.send_header("Content-Length", str(len(daten)))
+            self.end_headers()
+            self.wfile.write(daten)
+            return
+        if len(teile) != 1:
+            return self.reply(404, {"fehler": "Diesen Anhang gibt es nicht."})
+        return self.reply(200, dict(karte, verlauf=VERLAEUFE.get(karte["id"], [])))
+
+    def auftraege_schreiben(self, path, body):
+        """What the admin sends: logged, answered as the board would; the sample board stays as it is."""
+        log("AUFTRAG POST " + path)
+        if path == "/napi/auftraege":
+            return self.reply(200, {"id": "a-19"})
+        if path == "/napi/auftraege/diktat":
+            return self.reply(200, {"text": "Mach die Invader am Anfang etwas langsamer."})
+        if path.endswith("/arbeiter"):
+            return self.reply(200, {"message": "Ab der nächsten Nachricht arbeitet Claude Code daran."})
+        return self.reply(200, {"ok": True})
 
     def gemeinsam(self, part):
         ctype, text = GEMEINSAM[part]
@@ -271,6 +436,8 @@ class Homes(BaseHTTPRequestHandler):
             return self.reply(200, {"ok": True, "id": "Foto.png"})
         if url.path.startswith("/napi/messen/"):
             return self.messung(url.path, body)
+        if url.path.startswith("/napi/auftraege"):
+            return self.auftraege_schreiben(url.path, body)
         log("POST " + url.path)
         return self.reply(200, {"ok": True})
 
@@ -377,6 +544,12 @@ class Homes(BaseHTTPRequestHandler):
             n = self.push("messung", {"id": mid})
             log("MESSUNG %s %s %s -> %d" % (mid, q["art"][0], q["ziel"][0], n))
             return self.reply(200, {"id": mid, "streams": n})
+        if url.path == "/ctl/kann":
+            # the Aufträge named for this device, an admin's (homes ADR 0001 §2): Mehr's tile and the screen
+            with lock:
+                REPLIES["/napi/kann"] = {"version": 1, "module": [], "app": {"mehr": ["ausloeser", "auftraege"]}}
+            log("KANN auftraege")
+            return self.reply(200, {"ok": True})
         if url.path == "/ctl/streams":
             with lock:
                 return self.reply(200, {"streams": len(streams)})

@@ -29,6 +29,10 @@
 #  11 a name is one unit (field bug 2026-11-30, „Björn Siebrands)“): a contact saved with only the display
 #     name „Björn Würfel (Siebrands)“, split by Android's own provider, is corrected as one whole name in its
 #     real row; against a name the phone no longer has nothing is written; a batch refused halfway leaves it
+#  13 the Aufträge in pictures (owner 2026-12-04, to look at before they are live): with /napi/kann naming them,
+#     the start screen's tile opens the list; the game's card, the field with the keyboard, the worker's question,
+#     the shopping list's choices and an unfolded fold's two panes kept as e2e-out/auftraege-*.png
+#     (e2e/auftraege_bilder.sh, against the fake Homes' sample board)
 set -uo pipefail
 LOG=${HOMES_LOG:-homes.log}
 OUT=${E2E_OUT:-e2e-out}
@@ -353,6 +357,9 @@ wait_for "$m" "MESSUNG_ANTWORT $MID erlaubt=false" 1 20 && pass "12 „Ablehnen�
 sleep 3
 [ "$(since "$m" "MESSUNG_ERGEBNIS")" -eq 0 ] && pass "12 refused: nothing measured" || fail "12 measured although refused"
 on input keyevent KEYCODE_BACK
+
+# 13 -------------------------------------------------------------------------
+E2E_OUT=$OUT bash e2e/auftraege_bilder.sh || fail "13 the Aufträge pictured (e2e/auftraege_bilder.sh)"
 
 adb logcat -d > "$OUT/logcat.txt"
 cp "$LOG" "$OUT/" 2>/dev/null
