@@ -16,7 +16,7 @@ import kotlin.concurrent.thread
 
 /**
  * The open card (laib ADR 0038 §4): its head (title, state, worker with the switch, the context gauge, the way to
- * the Inbox for a `freigabe`), its thread (the person's words right, the others' left, pictures inline and SVG
+ * the Inbox for a `freigabe`), its thread (the person's words right, the others' left, pictures inline (a diagram too)
  * drawn as one, a tap to zoom, the choice buttons of a question) and the [Eingabe] below. Drawn again only when
  * the board says something new, so a poll neither jumps the scroll nor fetches a picture twice.
  */
