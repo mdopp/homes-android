@@ -59,7 +59,7 @@ budget sicherung 4542  # 3,031: Daten sichern — backups, contacts, SMS and cal
                        # 4466 -> 4614 (owner 2026-11-30 (Namen: ein Modell für alle Stationen), owner approved 2026-12-01 „Ja“): the correction writes a name 1:1 (EinName: only the row it names, others of the same name, over the version or name seen, the display name left to Android), reports the row as it is when not written and the contact's card after the run (HandyKontakte.karte, Kontaktbuch.karte, FesteUid.dazu)
                        # 4614 -> 4486 (owner 2026-11-30 (Namen: ein Modell für alle Stationen), lowered): the folded name writer (GanzerName), the per-field names, Kennen's Zusatz and the old report (abweichend) gone
                        # 4486 -> 4542 (owner 2026-12-01 (frisch vor dem Schreiben, Sperre aufheben), owner approved 2026-12-01 „Ja“): before a correction is written the contact's card goes to Homes first and only what Homes still finds right is written (KorrekturenLauf.frisch); the stream's karte frame answered with that one card (KorrekturJetzt.karte, karteSenden)
-budget ui        4007  # 4002 -> 4007 (owner approval PENDING (laib ADR 0038 stage 1, piece D, 2026-12-04)): the Aufträge tile on the start screen, an admin's phone only;
+budget ui        4007  # 4002 -> 4007 (owner approved 2026-12-04 (all caps lifted for the ADR 0038 build, cleanup afterwards), laib ADR 0038 stage 1 piece D): the Aufträge tile on the start screen, an admin's phone only;
                        # 3,026: the activities: start screen, pairing, settings screens;
                        # 3177 -> 3200 (owner-approved, homes ADR 0001 plan): the traces and „Hier anfordern“ on the start screen, homes-android#231;
                        # 3200 -> 3220: a trace says what sharing to it would do, homes-android#232;
@@ -89,7 +89,7 @@ budget ui        4007  # 4002 -> 4007 (owner approval PENDING (laib ADR 0038 sta
                        # 4246 -> 4375 (field bug 2026-11-30 (Namen halb übernommen), owner approved 2026-11-30 „Ja“): GanzerName, a whole name written into every name row in one batch or none, NFC-compared, what the phone has said back;
                        #   the export's name from the first writable raw contact's row, the one the correction writes; a refused batch reported as nothing written
                        # 4001 -> 4002 (owner 2026-12-03 (Telefon misst für die Werkstatt), owner approved 2026-12-03 „Ja“): HomeActivity's front fetches what the Werkstatt asked this phone to measure (MessungFrage.holen)
-budget data      3279  # 3176 -> 3279 (owner approval PENDING (laib ADR 0038 stage 1, piece D, 2026-12-04)): /napi/auftraege — eight endpoints and the board's keys (AuftragJson …), pinned by NapiContractTest;
+budget data      3279  # 3176 -> 3279 (owner approved 2026-12-04 (all caps lifted for the ADR 0038 build, cleanup afterwards), laib ADR 0038 stage 1 piece D): /napi/auftraege — eight endpoints and the board's keys (AuftragJson …), pinned by NapiContractTest;
                        # 2,780: Homes' calls (Napi), clients, models, the token store;
                        # 2919 -> 2940 (owner-approved, homes ADR 0001 plan): /napi/kann and its client, homes-android#231;
                        # 2940 -> 2950 (owner, 2026-11-04: the Hochladen job): POST /napi/musik and the musik share key;
@@ -140,7 +140,7 @@ budget konto     1726  # 1,242: das Homes-Konto, the sync adapters for contacts 
                        #   PHOTO read, written as the contact's picture with its hash read back, the person's own sent, at most 256 px
 budget standort  1001  # 1,046: Standortverlauf — recording, batching, import;
                        # 1098 -> 1001 (clean-up 2026-11-28, owner: „schau auch mal, ob wir nicht mal wieder Code aufräumen können“): lowered to its size
-budget kann      468  #   452 -> 468 (owner approval PENDING (laib ADR 0038 stage 1, piece D, 2026-12-04)): „An einen Auftrag“ switched by mehr, off until Homes names it (Kann.nennt);
+budget kann      468  #   452 -> 468 (owner approved 2026-12-04 (all caps lifted for the ADR 0038 build, cleanup afterwards), laib ADR 0038 stage 1 piece D): „An einen Auftrag“ switched by mehr, off until Homes names it (Kann.nennt);
                        #   340 on 2026-11-04: what the box can do, /napi/kann kept and read, „Hier anfordern“ (homes ADR 0001);
                        # 360 -> 420 (owner-approved, homes ADR 0001 plan): the share targets switched by teilen, homes-android#232;
                        # 420 -> 460: the widget providers switched by widgets, homes-android#233
@@ -228,7 +228,7 @@ budget fragen     575  #   new package 2026-11-28 (owner's request 2026-11-28 (K
 budget messen     1269  #   new package 2026-12-03 (owner 2026-12-03 (Telefon misst für die Werkstatt), owner approved 2026-12-03 „Ja“): Das Telefon misst für die Werkstatt (homes ADR 0006) — the question
                        # and its notification (MessungFrage, MessungActivity), the kinds' check (Ziel), ping/tcp/dns/http/ipp (Messgeraet), a plain-socket
                        # HTTP/1.1 with the certificate read (Http1), IPP's request and reply (Ipp), netinfo and mDNS (Netz), the client, the phone's 10 minutes and its 30 (Freigabe)
-budget auftraege 1492  #   new package 2026-12-04 (owner approval PENDING (laib ADR 0038 stage 1, piece D, 2026-12-04)): Aufträge, the Auftragsbrett on an admin's phone — the
+budget auftraege 1492  #   new package 2026-12-04 (owner approved 2026-12-04 (all caps lifted for the ADR 0038 build, cleanup afterwards), laib ADR 0038 stage 1 piece D): Aufträge, the Auftragsbrett on an admin's phone — the
                        # list and the card's chat side by side when unfolded (AuftraegeActivity, KarteAnsicht, Ansicht), the input with
                        # dictation into memory (Eingabe, Diktat), pictures and SVG inline (Bild), the S Pen sketch (Skizze), the new card and
                        # the sketch dialogs, the share target „An einen Auftrag“, the client
