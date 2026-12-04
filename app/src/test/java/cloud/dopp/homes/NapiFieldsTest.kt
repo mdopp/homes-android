@@ -23,7 +23,8 @@ import java.io.File
 /**
  * The `/napi` fields Homes added for the app (#178, mdopp/homes#30):
  *
- * - no SVG library, no SVG code (the app draws its own icon only);
+ * - no SVG library, no SVG code (the app draws its own icon only); the one exception is an Auftrag's
+ *   attachment (laib ADR 0038 §4: a Werkstatt diagram), drawn by an offline WebView in auftraege/Bild.kt;
  * - every card with an id names its own page on Homes (`page`): a
  *   start-screen device opens base + page, a card without one opens
  *   `/start`, and only a path on Homes is ever opened;
@@ -53,12 +54,13 @@ class NapiFieldsTest {
         Assistent.clear(ctx())
     }
 
-    /** No SVG is left: not the library, not a path, not a parser. */
+    /** No SVG is left: not the library, not a path, not a parser; an Auftrag's attachment is shown as it came (Bild.kt). */
     @Test
     fun noSvgIsLeft() {
         val gradle = File(RepoFiles.root, "app/build.gradle").readText()
         assertFalse("androidsvg is still a dependency", gradle.contains("androidsvg"))
-        val svg = RepoFiles.mainKotlin().filter { f ->
+        val bild = "app/src/main/java/cloud/dopp/homes/auftraege/Bild.kt"
+        val svg = RepoFiles.mainKotlin().filter { RepoFiles.relative(it) != bild }.filter { f ->
             f.readLines().any { NapiContractTest.code(it).contains("svg", ignoreCase = true) }
         }.map { RepoFiles.relative(it) }
         assertTrue("SVG in the code: $svg", svg.isEmpty())
