@@ -8,38 +8,47 @@ import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
 import android.view.View
-import android.widget.Button
-import android.widget.EditText
 import android.widget.LinearLayout
 import android.widget.TextView
 import androidx.activity.ComponentActivity
 import androidx.activity.OnBackPressedCallback
 import androidx.core.net.toUri
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowCompat
+import androidx.core.view.WindowInsetsCompat
 import cloud.dopp.homes.HomesConfig
 import cloud.dopp.homes.R
 import cloud.dopp.homes.auftraege.AuftraegeClient.Antwort
 import cloud.dopp.homes.data.ServerStore
 import cloud.dopp.homes.data.TokenStore
-import cloud.dopp.homes.ui.padForSystemBars
+import cloud.dopp.homes.einrichtung.Abschnitte
 import kotlin.concurrent.thread
 
 /**
- * Aufträge (laib ADR 0038 §4, owner 2026-12-04): the Auftragsbrett on the admin's phone. The cards with their state,
- * worker and context gauge; a card is its chat. Folded one pane: the list, or the card with „← Aufträge“; from
- * 600 dp wide (unfolded, a tablet) the list and the card side by side. The open card survives a fold or unfold, a
- * turn and a recreate. Opened from Mehr, by `cloud.dopp.homes://auftrag/<id>` and by Homes'
- * `https://www.<domain>/auftraege/<id>` (the Bote's nudge). Looks again every few seconds while a card runs, now
- * and then otherwise, and only while it is on screen. What a card is and does is the board's; the app shows it.
+ * Aufträge (laib ADR 0038 §4; the owner's redesign 2026-12-04: minimal, self-explanatory, room for the keyboard): the
+ * Auftragsbrett on the admin's phone. The list in the order of what waits for him ([Ansicht.ordnen]), the done ones
+ * folded under „Erledigt (n)“, and below it one line like a chat's that files a new card; a card is its chat
+ * ([KarteAnsicht]). Folded one pane: the list, or the card with its back arrow; from 600 dp wide (unfolded, a tablet)
+ * the list and the card side by side. The open card survives a fold or unfold, a turn and a recreate. Opened from
+ * Mehr, by `cloud.dopp.homes://auftrag/<id>` and by Homes' `https://www.<domain>/auftraege/<id>` (the Bote's nudge).
+ * Looks again every few seconds while a card runs, now and then otherwise, and only while it is on screen. What a
+ * card is and does is the board's; the app shows it.
  */
 class AuftraegeActivity : ComponentActivity() {
 
     internal var client: AuftraegeClient? = null
     internal var offen: String? = null
     private var karten: List<Karte> = emptyList()
+    private var erledigtAuf = false
     private val haupt = Handler(Looper.getMainLooper())
     private var sichtbar = false
     private lateinit var karte: KarteAnsicht
+    private lateinit var neu: Eingabe
     private val nochmal = Runnable { laden() }
+
+    /** Is the keyboard open now (the window's insets say so)? */
+    internal var tastatur = false
+        private set
 
     /** The system back: from a card to the list while only one pane shows. */
     private val zurListe = object : OnBackPressedCallback(false) {
@@ -48,16 +57,33 @@ class AuftraegeActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        WindowCompat.setDecorFitsSystemWindows(window, false)
         setContentView(R.layout.activity_auftraege)
-        padForSystemBars(findViewById(R.id.auftraege_root))
         client = clientFuer(this)
         offen = savedInstanceState?.getString(OFFEN) ?: idAus(intent?.data)
         karte = KarteAnsicht(this)
-        findViewById<Button>(R.id.auftraege_zurueck).setOnClickListener { oeffne(null) }
-        findViewById<Button>(R.id.auftraege_neu).setOnClickListener { client?.let { c -> NeuDialog.zeigen(this, c, "") { id -> oeffne(id) } } }
+        neu = Eingabe(this, findViewById(R.id.auftraege_neu), null)
+        einruecken()
+        findViewById<View>(R.id.auftraege_zurueck).setOnClickListener { oeffne(null) }
         if (client == null) findViewById<TextView>(R.id.auftraege_liste_status).setText(R.string.auftraege_nicht_gekoppelt)
         onBackPressedDispatcher.addCallback(this, zurListe)
         anordnen()
+    }
+
+    /** Edge to edge (the same on every Android): the root padded by the system bars, and by the keyboard while it is
+     *  open, so the field sits right above it and nothing hides under the header or the keys. */
+    private fun einruecken() {
+        ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.auftraege_root)) { v, insets ->
+            val bars = insets.getInsets(WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout())
+            val ime = insets.getInsets(WindowInsetsCompat.Type.ime())
+            v.setPadding(bars.left, bars.top, bars.right, maxOf(bars.bottom, ime.bottom))
+            val auf = insets.isVisible(WindowInsetsCompat.Type.ime())
+            if (auf != tastatur) {
+                tastatur = auf
+                karte.kopf()
+            }
+            WindowInsetsCompat.CONSUMED
+        }
     }
 
     override fun onNewIntent(intent: Intent) {
@@ -91,6 +117,7 @@ class AuftraegeActivity : ComponentActivity() {
 
     override fun onDestroy() {
         karte.weg()
+        neu.weg()
         super.onDestroy()
     }
 
@@ -120,11 +147,7 @@ class AuftraegeActivity : ComponentActivity() {
         }
         findViewById<View>(R.id.auftraege_zurueck).visibility = if (zwei) View.GONE else View.VISIBLE
         zurListe.isEnabled = offen != null && !zwei
-        val leer = offen == null
-        findViewById<View>(R.id.auftraege_karte_leer).visibility = if (leer) View.VISIBLE else View.GONE
-        listOf(R.id.auftraege_kopf, R.id.auftraege_scroll, R.id.auftraege_eingabe).forEach {
-            findViewById<View>(it).visibility = if (leer) View.GONE else View.VISIBLE
-        }
+        this.karte.anordnen(offen == null)
     }
 
     /** The list and, when one is open, the card; then the next look, sooner while something runs. */
@@ -139,12 +162,10 @@ class AuftraegeActivity : ComponentActivity() {
                 if (isDestroyed) return@runOnUiThread
                 zeigeListe(liste)
                 if (verlauf != null && id == offen) karte.zeigen(verlauf)
-                if (sichtbar) haupt.postDelayed(nochmal, if (bewegt()) SCHNELL_MS else LANGSAM_MS)
+                if (sichtbar) haupt.postDelayed(nochmal, if (karten.any { Ansicht.bewegt(it.stand) }) SCHNELL_MS else LANGSAM_MS)
             }
         }
     }
-
-    private fun bewegt(): Boolean = karten.any { Ansicht.bewegt(it.stand) }
 
     private fun zeigeListe(liste: Antwort<List<Karte>>? = null) {
         val status = findViewById<TextView>(R.id.auftraege_liste_status)
@@ -159,11 +180,20 @@ class AuftraegeActivity : ComponentActivity() {
         status.visibility = if (status.text.isNullOrEmpty()) View.GONE else View.VISIBLE
         val box = findViewById<LinearLayout>(R.id.auftraege_liste)
         box.removeAllViews()
-        karten.forEach { k -> box.addView(Ansicht.zeile(this, k, k.id == offen) { oeffne(k.id) }) }
+        val o = Ansicht.ordnen(karten)
+        o.offen.forEach { box.addView(zeile(it, false)) }
+        if (o.erledigt.isEmpty()) return
+        box.addView(Ansicht.erledigtZeile(this, o.erledigt.size, erledigtAuf) { erledigtAuf = !erledigtAuf; zeigeListe() })
+        if (erledigtAuf) o.erledigt.forEach { box.addView(zeile(it, true)) }
     }
 
-    /** The field of the open card, for the dictation and the link. */
-    internal val feld: EditText get() = findViewById(R.id.auftraege_feld)
+    /** A row: a Freigabe opens the Inbox, a Box-Aufgabe Laib's page; every other card itself. */
+    private fun zeile(k: Karte, leise: Boolean): View {
+        val link = k.link?.takeIf { Ansicht.linkWort(k) != null }
+        return Ansicht.zeile(findViewById(R.id.auftraege_liste), k, k.id == offen, leise) {
+            if (link != null) Abschnitte.oeffnen(this, link.toUri()) else oeffne(k.id)
+        }
+    }
 
     companion object {
         private const val OFFEN = "offen"

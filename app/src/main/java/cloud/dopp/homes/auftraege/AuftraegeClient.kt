@@ -66,6 +66,14 @@ class AuftraegeClient(
         data class Nein(val code: Int, val satz: String?) : Antwort<Nothing>()
         object Zeit : Antwort<Nothing>()
         object Offline : Antwort<Nothing>()
+
+        /** [weiter] with the value, or this refusal as it is. */
+        fun <U> dann(weiter: (T) -> Antwort<U>): Antwort<U> = when (this) {
+            is Ok -> weiter(wert)
+            is Nein -> this
+            Zeit -> Zeit
+            Offline -> Offline
+        }
     }
 
     fun liste(): Antwort<List<Karte>> = rufe(http, Napi.AUFTRAEGE.request(base, token)) { o -> kartenAus(o) }

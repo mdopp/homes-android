@@ -1,10 +1,15 @@
 package cloud.dopp.homes.auftraege
 
 import android.content.Context
+import android.content.res.ColorStateList
+import android.text.SpannableStringBuilder
+import android.text.Spanned
+import android.text.TextUtils
 import android.text.format.Formatter
-import android.view.Gravity
+import android.text.style.ForegroundColorSpan
+import android.view.LayoutInflater
 import android.view.View
-import android.widget.LinearLayout
+import android.view.ViewGroup
 import android.widget.ProgressBar
 import android.widget.TextView
 import androidx.core.content.ContextCompat
@@ -17,103 +22,150 @@ import java.util.Locale
 import java.util.TimeZone
 
 /**
- * How the Aufträge look (laib ADR 0038 §4): the board's words in the family's, a row of the list, the context
- * gauge, a time. Only drawing: what a card is and does is the board's.
+ * How the Aufträge look (laib ADR 0038 §4; the owner's redesign 2026-12-04: „nur angezeigt, was benötigt wird“): the
+ * board's words in the family's, the list's order, a row, the context gauge, a time. Only drawing and its rules —
+ * what a card is and does is the board's. The rules are plain functions, so a test holds them.
  */
 object Ansicht {
+
+    /** The list in its order: what waits for him first (a question, a Freigabe), then what runs, then the rest, each
+     *  newest first; what is done or archived apart, under one row „Erledigt (n)“. */
+    data class Ordnung(val offen: List<Karte>, val erledigt: List<Karte>)
+
+    fun ordnen(karten: List<Karte>): Ordnung {
+        val neu = compareByDescending<Karte> { ms(it.aktualisiert) ?: 0L }
+        val (erledigt, offen) = karten.partition { erledigt(it.stand) }
+        return Ordnung(offen.sortedWith(compareBy<Karte> { rang(it) }.then(neu)), erledigt.sortedWith(neu))
+    }
+
+    private fun rang(k: Karte): Int = when {
+        wartetAufDich(k) -> 0
+        bewegt(k.stand) -> 1
+        else -> 2
+    }
+
+    /** A question to him, or a proposal waiting for his yes in the Inbox. */
+    private fun wartetAufDich(k: Karte): Boolean = k.stand == Brett.RUECKFRAGE || k.art == Brett.FREIGABE
+
+    fun erledigt(stand: String): Boolean = stand == Brett.FERTIG || stand == Brett.ARCHIVIERT
+
+    /** Does the screen look again soon (every few seconds) rather than now and then? */
+    fun bewegt(stand: String?): Boolean = stand == Brett.LAEUFT || stand == Brett.BEREIT || stand == Brett.PRUEFUNG
+
+    /** The list's thin line: only on a card that runs. */
+    fun gaugeInListe(k: Karte): Boolean = k.kontext != null && bewegt(k.stand)
+
+    /** The card's 2 dp line: while it is not done. */
+    fun gaugeInKarte(k: Karte): Boolean = k.kontext != null && !erledigt(k.stand)
+
+    /** The card's head shrinks to back and title while the keyboard is open or he reads further up. */
+    fun kopfKlein(tastatur: Boolean, amEnde: Boolean): Boolean = tastatur || !amEnde
+
+    /** Where a row (and the card's head) leads instead of the card: a Freigabe to the Inbox, a Box-Aufgabe to Laib. */
+    fun linkWort(k: Karte): Int? = when {
+        k.link == null -> null
+        k.art == Brett.FREIGABE -> R.string.auftraege_inbox
+        k.art == Brett.BOX_AUFGABE -> R.string.auftraege_laib
+        else -> null
+    }
+
+    /** The choices to tap: the last entry's, when it is the other side's question. */
+    fun wahl(v: Verlauf): List<String>? = v.eintraege.lastOrNull()?.takeIf { it.von != VON_DU }?.wahl
 
     /** The board's `stand` in words; an unknown one as the board wrote it. */
     fun stand(ctx: Context, stand: String): String = STAENDE[stand]?.let(ctx::getString) ?: stand
 
     /** The colour a state wears: asking is the accent, running green, blocked red, the rest quiet. */
-    private fun standFarbe(ctx: Context, stand: String): Int = ContextCompat.getColor(
+    private fun standFarbe(ctx: Context, k: Karte): Int = ContextCompat.getColor(
         ctx,
-        when (stand) {
-            Brett.RUECKFRAGE -> R.color.homes_accent
-            Brett.LAEUFT, Brett.BEREIT, Brett.PRUEFUNG -> R.color.terminal_green
-            Brett.BLOCKIERT -> R.color.homes_warn
-            else -> R.color.homes_text_muted
+        when {
+            wartetAufDich(k) -> R.color.homes_accent
+            bewegt(k.stand) -> R.color.terminal_green
+            k.stand == Brett.BLOCKIERT -> R.color.homes_warn
+            else -> R.color.homes_text_faint
         },
     )
 
-    /** Does the screen look again soon (every few seconds) rather than now and then? */
-    fun bewegt(stand: String?): Boolean = stand == Brett.LAEUFT || stand == Brett.BEREIT || stand == Brett.PRUEFUNG
-
+    /** The worker's short name: „Qwen 4“, „Claude“. */
     fun arbeiter(ctx: Context, arbeiter: String?): String = when (arbeiter) {
-        Brett.QWEN -> ctx.getString(R.string.auftraege_arbeiter_qwen)
-        Brett.CLAUDE -> ctx.getString(R.string.auftraege_arbeiter_claude)
+        Brett.QWEN -> ctx.getString(R.string.auftraege_arbeiter_qwen_kurz)
+        Brett.CLAUDE -> ctx.getString(R.string.auftraege_arbeiter_claude_kurz)
         null -> ctx.getString(R.string.auftraege_arbeiter_keiner)
         else -> arbeiter
     }
 
-    /** The card's kind when it is no board card: a Box-Aufgabe, or a proposal waiting in the Inbox. */
-    fun art(ctx: Context, art: String): String? = when (art) {
-        Brett.BOX_AUFGABE -> ctx.getString(R.string.auftraege_art_box_aufgabe)
-        Brett.FREIGABE -> ctx.getString(R.string.auftraege_art_freigabe)
-        else -> null
+    /** „48k/131k“. */
+    fun kontext(ctx: Context, k: Kontext): String = ctx.getString(R.string.auftraege_kontext, tausend(k.benutzt), tausend(k.fenster))
+
+    /** 12345 → „12k“; under a thousand as it is. */
+    fun tausend(n: Long): String = if (n < TAUSEND) n.toString() else "${(n + TAUSEND / 2) / TAUSEND}k"
+
+    /** The 2 dp gauge set to [k]: green, the accent from three quarters full. */
+    fun gauge(ctx: Context, bar: ProgressBar, k: Kontext) {
+        bar.max = PROMILLE
+        bar.progress = ((k.benutzt.coerceAtMost(k.fenster) * PROMILLE) / k.fenster).toInt()
+        val voll = k.benutzt * VIERTEL >= k.fenster * DREI
+        bar.progressTintList = ColorStateList.valueOf(ContextCompat.getColor(ctx, if (voll) R.color.homes_accent else R.color.terminal_green))
     }
 
-    /** „Kontext: 12 k von 32 k Tokens · verdichtet 10:04“. */
-    fun kontext(ctx: Context, k: Kontext): String {
-        val verdichtet = k.verdichtetUm?.let(::ms)?.let { zeit(it, System.currentTimeMillis()) }
-        return if (verdichtet == null) {
-            ctx.getString(R.string.auftraege_kontext, tausend(k.benutzt), tausend(k.fenster))
-        } else {
-            ctx.getString(R.string.auftraege_kontext_verdichtet, tausend(k.benutzt), tausend(k.fenster), verdichtet)
+    /** „● Läuft · 22:59“ — the dot and the word in the state's colour; with [mitZeit] false the word alone. */
+    fun standZeile(ctx: Context, k: Karte, mitZeit: Boolean = true): CharSequence {
+        val s = SpannableStringBuilder()
+        s.append(PUNKT + stand(ctx, k.stand))
+        s.setSpan(ForegroundColorSpan(standFarbe(ctx, k)), 0, s.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+        if (mitZeit) ms(k.aktualisiert)?.let { s.append(TRENNER + zeit(it, System.currentTimeMillis())) }
+        return s
+    }
+
+    /** A row's one small line: its state and time, or for a Freigabe the way to the Inbox. */
+    fun zeilenMeta(ctx: Context, k: Karte): CharSequence {
+        if (k.art == Brett.FREIGABE && k.link != null) {
+            val s = SpannableStringBuilder(PUNKT + ctx.getString(R.string.auftraege_inbox))
+            s.setSpan(ForegroundColorSpan(ContextCompat.getColor(ctx, R.color.homes_accent)), 0, s.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+            return s
         }
+        val wort = linkWort(k) ?: return standZeile(ctx, k)
+        return SpannableStringBuilder(standZeile(ctx, k, mitZeit = false)).append(TRENNER + ctx.getString(wort))
     }
 
-    /** 12345 → „12 k“; under a thousand as it is. */
-    fun tausend(n: Long): String = if (n < TAUSEND) n.toString() else "${(n + TAUSEND / 2) / TAUSEND} k"
+    /** A row of the list (`auftrag_zeile.xml`): the title on one line, one small line under it, a thin line while it runs. */
+    fun zeile(box: ViewGroup, k: Karte, offen: Boolean, leise: Boolean, tippen: () -> Unit): View =
+        LayoutInflater.from(box.context).inflate(R.layout.auftrag_zeile, box, false).apply {
+            val ctx = box.context
+            setBackgroundResource(if (offen) R.drawable.row_current else ripple(ctx))
+            findViewById<TextView>(R.id.zeile_titel).apply { text = k.titel; if (leise) setTextColor(ContextCompat.getColor(ctx, R.color.homes_text_muted)) }
+            findViewById<TextView>(R.id.zeile_meta).text = zeilenMeta(ctx, k)
+            k.kontext?.takeIf { gaugeInListe(k) }?.let { kx -> findViewById<ProgressBar>(R.id.zeile_gauge).also { it.visibility = View.VISIBLE; gauge(ctx, it, kx) } }
+            contentDescription = k.titel
+            setOnClickListener { tippen() }
+        }
 
-    /** The gauge: how full the worker's window is, as the board reports it. */
-    fun gauge(ctx: Context, k: Kontext): View = LinearLayout(ctx).apply {
-        orientation = LinearLayout.VERTICAL
-        addView(
-            ProgressBar(ctx, null, android.R.attr.progressBarStyleHorizontal).apply {
-                max = PROMILLE
-                progress = ((k.benutzt.coerceAtMost(k.fenster) * PROMILLE) / k.fenster).toInt()
-                progressTintList = android.content.res.ColorStateList.valueOf(
-                    ContextCompat.getColor(ctx, if (k.benutzt * VIERTEL >= k.fenster * DREI) R.color.homes_accent else R.color.terminal_green),
-                )
-            },
-        )
-        addView(klein(ctx, kontext(ctx, k)))
-    }
-
-    /** A row of the list: the title, its state, its worker or kind, its gauge. */
-    fun zeile(ctx: Context, k: Karte, offen: Boolean, tippen: () -> Unit): View = LinearLayout(ctx).apply {
-        orientation = LinearLayout.VERTICAL
-        setBackgroundResource(if (offen) R.drawable.row_current else R.drawable.card_homes)
-        val pad = ctx.resources.getDimensionPixelSize(R.dimen.space_sm)
-        setPadding(pad, pad, pad, pad)
-        layoutParams = LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT)
-            .apply { topMargin = ctx.resources.getDimensionPixelSize(R.dimen.space_xs) }
-        addView(TextView(ctx).apply { setTextAppearance(R.style.Text_Homes_Title); text = k.titel })
-        addView(meta(ctx, k))
-        k.kontext?.let { addView(gauge(ctx, it)) }
-        isClickable = true
-        isFocusable = true
-        contentDescription = k.titel
+    /** „Erledigt (3) ▸“: folds the done cards in and out. */
+    fun erledigtZeile(ctx: Context, n: Int, auf: Boolean, tippen: () -> Unit): View = einzeilig(ctx, ctx.getString(R.string.auftraege_erledigt, n) + if (auf) " ▾" else " ▸", R.style.Text_Homes_Label).apply {
+        val pad = ctx.resources.getDimensionPixelSize(R.dimen.space_xs)
+        setPadding(pad, pad * 2, pad, pad * 2)
+        setBackgroundResource(ripple(ctx))
         setOnClickListener { tippen() }
     }
 
-    /** „Fragt dich · Qwen 4 auf der Box · 10:04“. */
-    fun meta(ctx: Context, k: Karte): View = LinearLayout(ctx).apply {
-        orientation = LinearLayout.HORIZONTAL
-        gravity = Gravity.CENTER_VERTICAL
-        addView(TextView(ctx).apply {
-            setTextAppearance(R.style.Text_Homes_Label)
-            text = stand(ctx, k.stand)
-            setTextColor(standFarbe(ctx, k.stand))
-        })
-        val rest = listOfNotNull(art(ctx, k.art) ?: arbeiter(ctx, k.arbeiter), ms(k.aktualisiert)?.let { zeit(it, System.currentTimeMillis()) })
-        addView(klein(ctx, rest.joinToString(" · ", prefix = " · ")))
+    fun einzeilig(ctx: Context, s: CharSequence, stil: Int): TextView = TextView(ctx).apply {
+        setTextAppearance(stil)
+        text = s
+        maxLines = 1
+        ellipsize = TextUtils.TruncateAt.END
     }
 
     fun klein(ctx: Context, s: String): TextView = TextView(ctx).apply {
         setTextAppearance(R.style.Text_Homes_Label)
         text = s
+    }
+
+    /** The platform's pressed ripple, for a row without a box. */
+    fun ripple(ctx: Context): Int {
+        val a = ctx.obtainStyledAttributes(intArrayOf(android.R.attr.selectableItemBackground))
+        val id = a.getResourceId(0, 0)
+        a.recycle()
+        return id
     }
 
     /** A file's line: its name and size. */
@@ -141,6 +193,9 @@ object Ansicht {
         return SimpleDateFormat(if (heute) "HH:mm" else "d.M. HH:mm", Locale.GERMANY).apply { timeZone = zone }.format(Date(ms))
     }
 
+    const val VON_DU = "du"
+    private const val PUNKT = "● "
+    private const val TRENNER = " · "
     private val ISO = Regex("""(\d{4})-(\d{2})-(\d{2})[T ](\d{2}):(\d{2})(?::(\d{2})(?:\.\d+)?)?(Z|[+-]\d{2}:?\d{2})?""")
     private val STAENDE = mapOf(
         Brett.BEREIT to R.string.auftraege_stand_bereit,

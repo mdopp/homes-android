@@ -4,12 +4,13 @@
 # (step 13) on its paired emulator; also alone, with the same needs. A phone's size for the pictures (the AVD's
 # own screen is 320x640 mdpi), then an unfolded fold's (two panes); the screen's size is set back at the end.
 #
-#   auftraege-liste.png        the list: running, asking, a freigabe, a blocked Box-Aufgabe, done
-#   auftraege-karte.png        the game's card as it opens, its pictures loaded; -oben its start, -ende its end
-#   auftraege-tastatur.png     a message typed, the keyboard open
-#   auftraege-eingabe.png      the same with the keyboard closed: the field with „+“, „Diktieren“, „Senden“
-#   auftraege-arbeiter.png     „Wer soll daran arbeiten?“
-#   auftraege-rueckfrage.png   the shopping list's question with its three choices
+#   auftraege-liste.png        the list: what waits for him first, then what runs, the rest, „Erledigt (1)“, the
+#                              one input line „Was soll die Box tun?“ at the bottom
+#   auftraege-karte.png        the game's card as it opens, its pictures loaded, „Qwen 4 arbeitet“ at its end
+#   auftraege-diktat.png       the mic tapped: „Hört zu … 0:03“ with the stop square
+#   auftraege-tippen.png       the field tapped with the dictated words in it, the keyboard open: the head is one line
+#   auftraege-arbeiter.png     the worker's sheet (then a tap on Claude Code, and the board's answer said in it)
+#   auftraege-rueckfrage.png   the shopping list's question, its three choices as chips above the field
 #   auftraege-fold.png         1812x2176: the list and the game's card side by side
 set -uo pipefail
 OUT=${E2E_OUT:-e2e-out}
@@ -29,16 +30,17 @@ dumpe() {
   on uiautomator dump /sdcard/ui.xml >/dev/null 2>&1
   on cat /sdcard/ui.xml > "$OUT/auftraege-$1.xml"
 }
-# the centre "x y" of the first node whose text or content-desc starts with $2 (or whose resource-id ends in
-# /$2 when $1 is id), in the dump $3
+# the centre "x y" of the first node whose text or content-desc starts with $2 (contains it when $1 is hat; whose
+# resource-id ends in /$2 when $1 is id), in the dump $3
 mitte() {
   python3 -I - "$1" "$2" "$3" <<'PY'
 import re, sys, xml.etree.ElementTree as ET
 art, was, datei = sys.argv[1:]
 for n in ET.parse(datei).iter("node"):
     a = n.attrib
+    t, d = a.get("text", ""), a.get("content-desc", "")
     hit = a.get("resource-id", "").endswith("/" + was) if art == "id" else \
-        a.get("text", "").startswith(was) or a.get("content-desc", "").startswith(was)
+        (was in t or was in d) if art == "hat" else t.startswith(was) or d.startswith(was)
     if hit:
         x1, y1, x2, y2 = map(int, re.findall(r"\d+", a["bounds"]))
         print((x1 + x2) // 2, (y1 + y2) // 2)
@@ -60,8 +62,8 @@ sieht() {
 tippe() {
   local i xy
   for i in $(seq 1 "$3"); do
-    dumpe tippen
-    xy=$(mitte "$1" "$2" "$OUT/auftraege-tippen.xml")
+    dumpe suche
+    xy=$(mitte "$1" "$2" "$OUT/auftraege-suche.xml")
     if [ -n "$xy" ]; then on input tap $xy; return 0; fi
     sleep 1
   done
@@ -115,6 +117,9 @@ else
   on am start -W -n $PKG/.auftraege.AuftraegeActivity >/dev/null
 fi
 sieht "Space-Invader-Spiel" 20 liste && pass "the list shows the board's cards" || fail "the list does not show the cards"
+grep -q 'text="Erledigt (1)' "$OUT/auftraege-liste.xml" && pass "the done card folded under „Erledigt (1)“" || fail "no „Erledigt (1)“"
+grep -q 'Was soll die Box tun?' "$OUT/auftraege-liste.xml" && pass "the list's input line" || fail "no input line under the list"
+grep -q 'text="NEUER AUFTRAG\|text="+ Neuer Auftrag' "$OUT/auftraege-liste.xml" && fail "the old „+ Neuer Auftrag“ button is back"
 sleep 1
 bild liste
 
@@ -122,32 +127,41 @@ tippe text "Space-Invader-Spiel" 10 || fail "no row of the game"
 sieht "Mach ich. Plan|Das Wischen ist eingebaut" 20 karte && pass "the game's card shows its thread" || fail "the game's card shows no thread"
 bilder_da
 grep -q 'Bild lädt' "$OUT/auftraege-bilder.xml" && fail "the pictures did not load"
+grep -q 'text="Qwen 4 arbeitet' "$OUT/auftraege-bilder.xml" && pass "the running card's live line" || fail "no „Qwen 4 arbeitet“ line"
 bild karte
-for i in 1 2 3; do on input swipe 540 900 540 1500 300; done
-sleep 2
-bild karte-oben
-for i in 1 2 3 4 5; do on input swipe 540 1500 540 800 300; done
-sleep 2
-bild karte-ende
 
-tippe id auftraege_feld 10 || fail "no field"
+# the dictation: the mic with the permission granted, three seconds heard, then its words land in the field
+on pm grant $PKG android.permission.RECORD_AUDIO
+tippe text "Diktieren" 10 || fail "no mic on the empty field"
+sleep 3
+if sieht "Hört zu" 5 diktat; then pass "the field says it listens"; else fail "no „Hört zu …“ (see auftraege-diktat.png)"; fi
+bild diktat
+tippe text "Aufnahme beenden" 5 || fail "no stop square while recording"
+sieht "Mach die Invader am Anfang" 20 erkannt && pass "the dictated words in the field" || say "13 the dictated words did not arrive (see the log)"
+
+tippe id eingabe_feld 10 || fail "no field"
 sleep 1
-on input text "Mach%sdie%sInvader%sam%sAnfang%setwas%slangsamer."
+on input keyevent KEYCODE_MOVE_END
+on input text "%sUnd%sdas%sRaumschiff%sbitte%sgruen."
 sleep 3
 on dumpsys input_method | grep -qiE "mInputShown=true|mIsInputViewShown=true|isInputViewShown=true" \
   && say "13 the keyboard is open" || say "13 the keyboard may not be open (see the picture)"
-bild tastatur
+dumpe tastatur
+grep -q 'content-desc="Senden"' "$OUT/auftraege-tastatur.xml" && pass "with text the mic is the send arrow" || fail "no send arrow with text in the field"
+grep -q 'text="● Läuft' "$OUT/auftraege-tastatur.xml" && fail "the keyboard is open, the head still shows its second line"
+bild tippen
 on input keyevent KEYCODE_BACK
 sleep 2
-bild eingabe
 
-tippe text "Arbeiter: " 10 || fail "no worker button"
-sieht "Wer soll daran arbeiten?" 10 arbeiter && pass "the worker's question" || fail "no worker question"
+tippe hat "Qwen 4 ▾" 10 || fail "no worker in the head"
+sieht "Wer soll daran arbeiten?" 10 arbeiter && pass "the worker's sheet" || fail "no worker sheet"
 bild arbeiter
-tippe text "Abbrechen" 5 || on input keyevent KEYCODE_BACK
-sleep 1
+tippe text "Claude Code" 5 || fail "no row Claude Code"
+sieht "Ab der nächsten Nachricht arbeitet Claude Code" 10 gewechselt && pass "the switch said in the sheet" || fail "the switch was not said"
+grep -q "AUFTRAG POST /napi/auftraege/a-17/arbeiter" "${HOMES_LOG:-homes.log}" 2>/dev/null && pass "the switch reached Homes" || say "13 the switch's request not seen in the log"
+sleep 2
 
-tippe text "← Aufträge" 10 || on input keyevent KEYCODE_BACK
+tippe text "Zurück zu den Aufträgen" 10 || on input keyevent KEYCODE_BACK
 tippe text "Einkaufsliste nach Läden" 15 || fail "no row of the shopping list"
 sieht "Nach Gang" 20 rueckfrage && pass "the question shows its choices" || fail "no choices on the question"
 sleep 1
@@ -158,7 +172,7 @@ karte a-17
 groesse 1812x2176 690
 sleep 1
 dumpe fold
-if grep -q 'text="Einkaufsliste nach Läden' "$OUT/auftraege-fold.xml" && grep -q 'text="Arbeiter: ' "$OUT/auftraege-fold.xml"; then
+if grep -q 'text="Einkaufsliste nach Läden' "$OUT/auftraege-fold.xml" && grep -q 'Qwen 4 ▾' "$OUT/auftraege-fold.xml"; then
   pass "unfolded: the list and the card side by side"
 else
   fail "unfolded: not two panes"

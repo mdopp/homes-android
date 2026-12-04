@@ -30,8 +30,9 @@
 #     name „Björn Würfel (Siebrands)“, split by Android's own provider, is corrected as one whole name in its
 #     real row; against a name the phone no longer has nothing is written; a batch refused halfway leaves it
 #  13 the Aufträge in pictures (owner 2026-12-04, to look at before they are live): with /napi/kann naming them,
-#     the start screen's tile opens the list; the game's card, the field with the keyboard, the worker's question,
-#     the shopping list's choices and an unfolded fold's two panes kept as e2e-out/auftraege-*.png
+#     the start screen's tile opens the list; the game's card, a dictation, the field with the keyboard (the head
+#     one line), the worker's sheet and its switch, the shopping list's choices and an unfolded fold's two panes
+#     kept as e2e-out/auftraege-*.png
 #     (e2e/auftraege_bilder.sh, against the fake Homes' sample board)
 set -uo pipefail
 LOG=${HOMES_LOG:-homes.log}

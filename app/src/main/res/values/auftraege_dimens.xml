@@ -1,5 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- Aufträge: how tall a picture stands in a card's thread before a tap zooms it. -->
-    <dimen name="auftrag_bild_hoehe">220dp</dimen>
+    <!-- Aufträge: how tall a picture stands in a card's thread at most before a tap zooms it. -->
+    <dimen name="auftrag_bild_hoehe">360dp</dimen>
+    <!-- the input line's icons, and the back arrow: a thumb's target -->
+    <dimen name="auftrag_knopf">48dp</dimen>
 </resources>

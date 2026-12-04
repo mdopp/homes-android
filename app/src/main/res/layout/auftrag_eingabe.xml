@@ -1,0 +1,88 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Aufträge: the one input line (owner 2026-12-04: a chat's), under the list (a new card) and under a card (a
+     message). Above it the line that says how an action ended, and a question's choices; then 📎, the field
+     (up to four lines) or „Hört zu … 0:07“ while recording, and the mic — the send arrow once there is text,
+     the stop square while recording (auftraege/Eingabe.kt). -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical"
+    android:paddingTop="@dimen/space_xs"
+    android:paddingBottom="@dimen/space_xs">
+
+    <TextView
+        android:id="@+id/eingabe_status"
+        style="@style/Text.Homes.Label"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:paddingStart="@dimen/space_xs"
+        android:paddingEnd="@dimen/space_xs"
+        android:paddingBottom="@dimen/space_xs"
+        android:visibility="gone" />
+
+    <com.google.android.material.chip.ChipGroup
+        android:id="@+id/eingabe_wahl"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:paddingBottom="@dimen/space_xs"
+        android:theme="@style/ThemeOverlay.Homes.Material"
+        android:visibility="gone"
+        app:chipSpacingHorizontal="@dimen/space_xs"
+        app:chipSpacingVertical="@dimen/space_xs" />
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:background="@drawable/eingabe_auftrag"
+        android:gravity="bottom"
+        android:orientation="horizontal">
+
+        <ImageButton
+            android:id="@+id/eingabe_anhang"
+            android:layout_width="@dimen/auftrag_knopf"
+            android:layout_height="@dimen/auftrag_knopf"
+            android:background="?android:attr/selectableItemBackgroundBorderless"
+            android:contentDescription="@string/auftraege_anhang"
+            android:src="@drawable/ic_anhang" />
+
+        <FrameLayout
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1">
+
+            <EditText
+                android:id="@+id/eingabe_feld"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:background="@null"
+                android:hint="@string/auftraege_feld"
+                android:importantForAutofill="no"
+                android:inputType="textMultiLine|textCapSentences"
+                android:maxLines="4"
+                android:minHeight="@dimen/auftrag_knopf"
+                android:paddingTop="12dp"
+                android:paddingBottom="12dp"
+                android:textColor="@color/homes_text"
+                android:textColorHint="@color/homes_text_faint"
+                android:textSize="@dimen/text_body" />
+
+            <TextView
+                android:id="@+id/eingabe_hoert"
+                android:layout_width="match_parent"
+                android:layout_height="@dimen/auftrag_knopf"
+                android:gravity="center_vertical"
+                android:textColor="@color/homes_accent"
+                android:textSize="@dimen/text_body"
+                android:visibility="gone" />
+        </FrameLayout>
+
+        <ImageButton
+            android:id="@+id/eingabe_knopf"
+            android:layout_width="@dimen/auftrag_knopf"
+            android:layout_height="@dimen/auftrag_knopf"
+            android:background="?android:attr/selectableItemBackgroundBorderless"
+            android:contentDescription="@string/auftraege_mikro"
+            android:src="@drawable/ic_mikro" />
+    </LinearLayout>
+</LinearLayout>

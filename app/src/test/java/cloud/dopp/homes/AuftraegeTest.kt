@@ -211,7 +211,7 @@ class AuftraegeTest {
         val ctx = ApplicationProvider.getApplicationContext<android.content.Context>()
         assertEquals("Fragt dich", Ansicht.stand(ctx, "rueckfrage"))
         assertEquals("neu-erfunden", Ansicht.stand(ctx, "neu-erfunden"))
-        assertEquals("12 k", Ansicht.tausend(12_345))
+        assertEquals("12k", Ansicht.tausend(12_345))
         assertEquals("999", Ansicht.tausend(999))
         assertEquals(1_764_842_400_000L, Ansicht.ms("2025-12-04T10:00:00Z"))
         assertEquals(1_764_842_400_000L, Ansicht.ms("2025-12-04T11:00:00+01:00"))

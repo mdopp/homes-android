@@ -1325,25 +1325,28 @@ and „An einen Auftrag“ stays off.
   "anhaenge":[{"id","name","typ","groesse"}],"wahl":[…]|null}]`; `von` `du` on the right, the others on the left.
   A picture (`image/*`, by type or ending) is fetched after the thread, `GET /napi/auftraege/{id}/anhang/{aid}`
   (the bytes, their type in `Content-Type`), and drawn inline; an SVG by a WebView with script, files, content and
-  network off, from the bytes alone. A tap opens it full-screen, to zoom. The last entry's `wahl` are buttons.
-  A `freigabe` with its `link` has „In der Inbox entscheiden“, which opens Laib's Inbox: the app never approves.
-- **What he sends:** `POST /napi/auftraege {"titel","text"}` → `{"id"}` (the new card opens);
+  network off, from the bytes alone. A tap opens it full-screen, to zoom.
+  The last entry's `wahl` (the other side's question) are chips above the field; one tap sends one. A `freigabe` with
+  its `link` says „In der Inbox freigeben ›“ (its row and its head) and opens Laib's Inbox: the app never approves; a
+  `box-aufgabe` with its `link` „In Laib ansehen ›“.
+- **What he sends:** `POST /napi/auftraege {"titel","text"}` → `{"id"}` (the new card opens; filed from the list's
+  input line, its title the first line of his words or the file's name);
   `POST /napi/auftraege/{id}/nachricht {"text"}` or `{"wahl"}` (a link goes as text); `POST
   /napi/auftraege/{id}/anhang`, multipart, one part `datei` (a photo, a file, a sketch as `skizze.png`), at most
   25 MB, checked on the phone first; `POST /napi/auftraege/{id}/arbeiter {"auf":"qwen"|"claude"}` → the board's
-  answer, its `message` shown when it says one. The two choices say their effect before the tap (Qwen: the
-  graphics card, slower speech; Claude: the task leaves the house).
-- **Diktat:** „Diktieren“ asks for RECORD_AUDIO on its first tap, records 16 kHz mono 16-bit PCM into memory
-  (never a file, at most 4 min, `auftraege/Diktat.kt`), and on „Stopp“ sends it as a WAV, `POST
+  answer, its `message` shown in the worker's sheet when it says one. The sheet's two rows say their effect before the
+  tap (Qwen: slower speech; Claude: the task leaves the house).
+- **Diktat:** the field's mic (while it is empty) asks for RECORD_AUDIO on its first tap, records 16 kHz mono 16-bit PCM into memory
+  (never a file, at most 4 min, `auftraege/Diktat.kt`), says „Hört zu … 0:07“, and on the stop square sends it as a WAV, `POST
   /napi/auftraege/diktat` (`Content-Type: audio/wav`) → `{"text"}` from the box's Whisper; the words go into the
   field, to read before sending. Homes keeps no recording either.
 - **Failures:** every refusal is `{"fehler":"<Satz>"}` (403 not an admin, 422 the board's own, 503 no board yet,
   502 Laib away, 504 too slow, 400/413 bad input) and is said under the thread as it is; no answer in time and no
-  network have the app's own sentence. Every button says „Sendet …“, „Hängt an …“, „Erkennt …“, „Wechselt …“
-  while it runs and takes no second tap.
+  network have the app's own sentence, on the line above the field where it was started. Every action says
+  „Sendet …“, „Legt an …“, „Hängt an …“, „Erkennt …“, „Wechselt …“ while it runs and takes no second tap.
 - **Opened by** Mehr's tile „Aufträge“, `cloud.dopp.homes://auftrag/<id>`, and Homes' page
   `https://<homes>/auftraege/<id>` (an App Link, verified like the tag's; the Bote's nudge carries it). Folded one
-  pane (the list, or the card with „← Aufträge“); from 600 dp wide the list and the card side by side. A fold,
+  pane (the list, or the card with its back arrow); from 600 dp wide the list and the card side by side. A fold,
   an unfold or a turn keeps the open card, its field and a running recording (the screen handles them itself).
 - **Share → „An einen Auftrag“** (`auftraege/AuftragTeilenActivity.kt`, off in the manifest, switched on by
   `kann/Teilen.kt` only for `mehr` `auftraege`): text and files; which card (the open board cards, the asking one

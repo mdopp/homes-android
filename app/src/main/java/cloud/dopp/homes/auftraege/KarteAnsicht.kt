@@ -1,12 +1,15 @@
 package cloud.dopp.homes.auftraege
 
-import android.app.AlertDialog
+import android.animation.ObjectAnimator
+import android.animation.ValueAnimator
 import android.view.Gravity
+import android.view.LayoutInflater
 import android.view.View
-import android.widget.Button
 import android.widget.LinearLayout
+import android.widget.ProgressBar
 import android.widget.ScrollView
 import android.widget.TextView
+import androidx.core.content.ContextCompat
 import androidx.core.net.toUri
 import cloud.dopp.homes.R
 import cloud.dopp.homes.auftraege.AuftraegeClient.Antwort
@@ -15,99 +18,194 @@ import cloud.dopp.homes.einrichtung.Abschnitte
 import kotlin.concurrent.thread
 
 /**
- * The open card (laib ADR 0038 §4): its head (title, state, worker with the switch, the context gauge, the way to
- * the Inbox for a `freigabe`), its thread (the person's words right, the others' left, pictures inline (a diagram too)
- * drawn as one, a tap to zoom, the choice buttons of a question) and the [Eingabe] below. Drawn again only when
- * the board says something new, so a poll neither jumps the scroll nor fetches a picture twice.
+ * The open card (laib ADR 0038 §4; the owner's redesign 2026-12-04). Its head is one line — the back arrow and the
+ * title (a tap shows it whole) — and under it one small line: the state, the worker to switch ([ArbeiterWahl]) or the
+ * way to the Inbox or Laib, „48k/131k“, and the 2 dp gauge while it is not done; with the keyboard open or while he
+ * reads further up only the first line stays ([Ansicht.kopfKlein]). The thread is a chat: his words right, the others'
+ * left, who and when only where the speaker changes, pictures (a diagram too) inline at the bubble's width, a tap
+ * to zoom; while the worker runs one live line at its end. A question's choices are chips above the [Eingabe].
+ * Drawn again only when the board says something new, so a poll neither jumps the scroll nor fetches a picture twice.
  */
 class KarteAnsicht(private val a: AuftraegeActivity) {
 
-    private val kopf: LinearLayout = a.findViewById(R.id.auftraege_kopf)
+    private val titel: TextView = a.findViewById(R.id.auftraege_karte_titel)
+    private val meta: LinearLayout = a.findViewById(R.id.auftraege_meta)
+    private val gauge: ProgressBar = a.findViewById(R.id.auftraege_gauge)
     private val liste: LinearLayout = a.findViewById(R.id.auftraege_verlauf)
     private val scroll: ScrollView = a.findViewById(R.id.auftraege_scroll)
-    private val status: TextView = a.findViewById(R.id.auftraege_status)
-    private val eingabe = Eingabe(a, this)
+    private val wurzelEingabe: View = a.findViewById(R.id.auftraege_antwort)
+    private val eingabe = Eingabe(a, wurzelEingabe, this)
     private var gezeigt: Verlauf? = null
+    private var amEnde = true
+    private var leer = true
     private val bilder = LinkedHashMap<String, Datei>()
+    private var live: ObjectAnimator? = null
+
+    init {
+        titel.setOnClickListener { titel.maxLines = if (titel.maxLines == 1) TITEL_GANZ else 1 }
+        scroll.setOnScrollChangeListener { _, _, _, _, _ ->
+            val ende = liste.height - (scroll.scrollY + scroll.height) <= a.resources.getDimensionPixelSize(R.dimen.auftrag_knopf)
+            if (ende != amEnde) {
+                amEnde = ende
+                kopf()
+            }
+        }
+    }
 
     /** Another card: nothing of the last one stays on screen. */
     fun leeren() {
         gezeigt = null
-        kopf.removeAllViews()
+        amEnde = true
+        titel.text = null
+        titel.maxLines = 1
+        meta.removeAllViews()
         liste.removeAllViews()
-        sage(null)
+        stillLive()
         eingabe.leeren()
+        kopf()
     }
 
-    fun weg() = eingabe.weg()
+    fun weg() {
+        stillLive()
+        eingabe.weg()
+    }
+
+    /** No card open (unfolded, nothing chosen): „Wähle links einen Auftrag.“ alone. */
+    fun anordnen(nichts: Boolean) {
+        leer = nichts
+        a.findViewById<View>(R.id.auftraege_karte_leer).visibility = if (nichts) View.VISIBLE else View.GONE
+        listOf(R.id.auftraege_kopf, R.id.auftraege_scroll).forEach { a.findViewById<View>(it).visibility = if (nichts) View.GONE else View.VISIBLE }
+        eingabeZeigen()
+        kopf()
+    }
+
+    /** The input only where he can write: a card of the board's own, open. */
+    private fun eingabeZeigen() {
+        val art = gezeigt?.karte?.art
+        wurzelEingabe.visibility = if (!leer && (art == null || art == Brett.AUFTRAG)) View.VISIBLE else View.GONE
+    }
+
+    /** The head's second line and gauge, unless the keyboard is open or he reads further up. */
+    fun kopf() {
+        val k = gezeigt?.karte
+        val klein = leer || k == null || Ansicht.kopfKlein(a.tastatur, amEnde)
+        meta.visibility = if (klein) View.GONE else View.VISIBLE
+        gauge.visibility = if (!klein && k != null && Ansicht.gaugeInKarte(k)) View.VISIBLE else View.GONE
+        if (amEnde) scroll.post { nachUnten() }
+    }
+
+    private fun nachUnten() = scroll.scrollTo(0, liste.height)
 
     /** What the board said of the open card. */
     fun zeigen(v: Antwort<Verlauf>) {
         when (v) {
             is Antwort.Ok -> if (v.wert != gezeigt) zeichnen(v.wert)
-            else -> if (gezeigt == null) sage(AuftraegeActivity.satz(a, v))
+            else -> if (gezeigt == null) eingabe.sage(AuftraegeActivity.satz(a, v))
         }
-    }
-
-    /** A line under the thread: the end of what the person started (done, refused, too slow), or nothing. */
-    fun sage(satz: String?) {
-        status.text = satz.orEmpty()
-        status.visibility = if (satz.isNullOrEmpty()) View.GONE else View.VISIBLE
     }
 
     private fun zeichnen(v: Verlauf) {
-        val unten = gezeigt == null || !scroll.canScrollVertically(1)
         gezeigt = v
-        sage(null)
         kopfZeichnen(v.karte)
+        stillLive()
         liste.removeAllViews()
-        v.eintraege.forEachIndexed { i, e -> liste.addView(blase(v.karte, e, i == v.eintraege.lastIndex)) }
-        if (unten) scroll.post { scroll.fullScroll(View.FOCUS_DOWN) }
+        val breite = ((if (scroll.width > 0) scroll.width else a.resources.displayMetrics.widthPixels) * BLASE).toInt()
+        v.eintraege.forEachIndexed { i, e ->
+            val vorher = v.eintraege.getOrNull(i - 1)
+            val wechsel = vorher == null || vorher.von != e.von || vorher.name != e.name
+            liste.addView(blase(v.karte.id, e, wechsel, breite))
+        }
+        liveZeile(v.karte)
+        eingabe.wahl(Ansicht.wahl(v))
+        eingabeZeigen()
+        kopf()
     }
 
     private fun kopfZeichnen(k: Karte) {
-        kopf.removeAllViews()
-        kopf.addView(TextView(a).apply { setTextAppearance(R.style.Text_Homes_Title); text = k.titel })
-        kopf.addView(Ansicht.meta(a, k))
-        k.kontext?.let { kopf.addView(Ansicht.gauge(a, it)) }
-        val knoepfe = LinearLayout(a).apply { orientation = LinearLayout.HORIZONTAL }
-        if (k.art == Brett.AUFTRAG) knoepfe.addView(eingabe.arbeiterKnopf(k))
-        k.link?.let { link ->
-            val wort = if (k.art == Brett.FREIGABE) R.string.auftraege_inbox else R.string.auftraege_laib
-            knoepfe.addView(geist(a.getString(wort)) { Abschnitte.oeffnen(a, link.toUri()) })
+        titel.text = k.titel
+        titel.contentDescription = k.titel
+        meta.removeAllViews()
+        val link = k.link
+        val wort = Ansicht.linkWort(k)
+        if (k.art == Brett.FREIGABE && link != null) {
+            meta.addView(tippbar(Ansicht.zeilenMeta(a, k)) { Abschnitte.oeffnen(a, link.toUri()) })
+            return
         }
-        kopf.addView(knoepfe)
+        meta.addView(Ansicht.einzeilig(a, Ansicht.standZeile(a, k, mitZeit = false), R.style.Text_Homes_Label))
+        if (k.art == Brett.AUFTRAG) {
+            meta.addView(tippbar(TRENNER + a.getString(R.string.auftraege_arbeiter_waehlen, Ansicht.arbeiter(a, k.arbeiter))) { arbeiterWaehlen(k) })
+        }
+        if (wort != null && link != null) meta.addView(tippbar(TRENNER + a.getString(wort)) { Abschnitte.oeffnen(a, link.toUri()) })
+        k.kontext?.let { kx ->
+            meta.addView(Ansicht.einzeilig(a, TRENNER + Ansicht.kontext(a, kx), R.style.Text_Homes_Label).apply { setTextColor(farbe(R.color.homes_text_faint)) })
+            Ansicht.gauge(a, gauge, kx)
+        }
     }
 
-    /** One entry: who and when, the text, the files, and on the last one its choices. */
-    private fun blase(k: Karte, e: Eintrag, letzte: Boolean): View {
-        val du = e.von == VON_DU
-        val box = LinearLayout(a).apply {
-            orientation = LinearLayout.VERTICAL
-            setBackgroundResource(if (du) R.drawable.blase_du else R.drawable.blase_andere)
-            val pad = a.resources.getDimensionPixelSize(R.dimen.space_sm)
-            setPadding(pad, pad, pad, pad)
+    /** A small word in the head line that does something: the accent, a thumb's height, the pressed ripple. */
+    private fun tippbar(s: CharSequence, tun: () -> Unit): TextView = Ansicht.einzeilig(a, s, R.style.Text_Homes_Label).apply {
+        setTextColor(farbe(R.color.homes_accent))
+        minHeight = a.resources.getDimensionPixelSize(R.dimen.auftrag_knopf) * 3 / 4
+        gravity = Gravity.CENTER_VERTICAL
+        setBackgroundResource(Ansicht.ripple(a))
+        setOnClickListener { tun() }
+    }
+
+    private fun arbeiterWaehlen(k: Karte) {
+        val c = a.client ?: return
+        ArbeiterWahl(a, k.arbeiter) { auf, fertig ->
+            thread(name = "auftrag-arbeiter") {
+                val r = c.arbeiter(k.id, auf)
+                a.runOnUiThread {
+                    if (a.isDestroyed) return@runOnUiThread
+                    fertig(r)
+                    if (r is Antwort.Ok) a.laden()
+                }
+            }
+        }.show()
+    }
+
+    /** While the worker runs: „Qwen 4 arbeitet …“ at the thread's end, breathing. */
+    private fun liveZeile(k: Karte) {
+        if (k.art != Brett.AUFTRAG || !Ansicht.bewegt(k.stand) || k.arbeiter == null) return
+        val t = Ansicht.klein(a, a.getString(R.string.auftraege_arbeitet, Ansicht.arbeiter(a, k.arbeiter)))
+        t.setPadding(0, a.resources.getDimensionPixelSize(R.dimen.space_xs), 0, 0)
+        liste.addView(t)
+        live = ObjectAnimator.ofFloat(t, View.ALPHA, 1f, LEISE).apply {
+            duration = TAKT_MS
+            repeatMode = ValueAnimator.REVERSE
+            repeatCount = ValueAnimator.INFINITE
+            start()
         }
+    }
+
+    private fun stillLive() {
+        live?.cancel()
+        live = null
+    }
+
+    /** One entry (`auftrag_blase.xml`): who and when where the speaker changes, the bubble with its text and files. */
+    private fun blase(id: String, e: Eintrag, wechsel: Boolean, breite: Int): View {
+        val du = e.von == Ansicht.VON_DU
+        val v = LayoutInflater.from(a).inflate(R.layout.auftrag_blase, liste, false) as LinearLayout
+        v.gravity = if (du) Gravity.END else Gravity.START
+        v.setPadding(0, a.resources.getDimensionPixelSize(if (wechsel) R.dimen.space_sm else R.dimen.bereich_abstand), 0, 0)
         val wer = listOf(e.name.ifBlank { e.von }, Ansicht.ms(e.zeit)?.let { Ansicht.zeit(it, System.currentTimeMillis()) }.orEmpty())
-        box.addView(Ansicht.klein(a, wer.filter { it.isNotBlank() }.joinToString(" · ")))
-        if (e.text.isNotBlank()) box.addView(TextView(a).apply { setTextAppearance(R.style.Text_Homes_Body); text = e.text; setTextIsSelectable(true) })
-        e.anhaenge.forEach { box.addView(anhang(k.id, it)) }
-        if (letzte) e.wahl?.forEach { w -> box.addView(eingabe.wahlKnopf(k.id, w)) }
-        return LinearLayout(a).apply {
-            gravity = if (du) Gravity.END else Gravity.START
-            val rand = a.resources.getDimensionPixelSize(R.dimen.space_lg)
-            setPadding(if (du) rand else 0, a.resources.getDimensionPixelSize(R.dimen.space_xs), if (du) 0 else rand, 0)
-            addView(box)
-        }
+        v.findViewById<TextView>(R.id.blase_wer).apply { text = wer.filter { it.isNotBlank() }.joinToString(TRENNER); visibility = if (wechsel) View.VISIBLE else View.GONE }
+        val box = v.findViewById<LinearLayout>(R.id.blase_box)
+        box.setBackgroundResource(if (du) R.drawable.blase_du else R.drawable.blase_andere)
+        v.findViewById<TextView>(R.id.blase_text).apply { text = e.text; maxWidth = breite; visibility = if (e.text.isBlank()) View.GONE else View.VISIBLE }
+        e.anhaenge.forEach { box.addView(anhang(id, it, breite)) }
+        return v
     }
 
-    /** A picture fetched after the thread (cached by its id); another file as its name and size. */
-    private fun anhang(id: String, an: Anhang): View {
+    /** A picture fetched after the thread (cached by its id), at the bubble's width; another file as its name and size. */
+    private fun anhang(id: String, an: Anhang, breite: Int): View {
         if (!Bild.istBild(an.typ, an.name)) return Ansicht.klein(a, Ansicht.datei(a, an))
         val platz = LinearLayout(a).apply { orientation = LinearLayout.VERTICAL }
         val schon = bilder[an.id]
         if (schon != null) {
-            bildRein(platz, schon, an)
+            bildRein(platz, schon, an, breite)
             return platz
         }
         platz.addView(Ansicht.klein(a, a.getString(R.string.auftraege_anhang_laedt)))
@@ -119,17 +217,20 @@ class KarteAnsicht(private val a: AuftraegeActivity) {
                 platz.removeAllViews()
                 if (d is Antwort.Ok) {
                     merken(an.id, d.wert)
-                    bildRein(platz, d.wert, an)
+                    bildRein(platz, d.wert, an, breite)
+                    if (amEnde) scroll.post { nachUnten() }
                 } else {
-                    platz.addView(Ansicht.klein(a, Ansicht.datei(a, an) + " · " + AuftraegeActivity.satz(a, d)))
+                    platz.addView(Ansicht.klein(a, Ansicht.datei(a, an) + TRENNER + AuftraegeActivity.satz(a, d)))
                 }
             }
         }
         return platz
     }
 
-    private fun bildRein(platz: LinearLayout, d: Datei, an: Anhang) {
-        val v = Bild.ansicht(a, d, an.name, a.resources.getDimensionPixelSize(R.dimen.auftrag_bild_hoehe))
+    private fun bildRein(platz: LinearLayout, d: Datei, an: Anhang, breite: Int) {
+        val rand = a.resources.getDimensionPixelSize(R.dimen.bereich_abstand)
+        val v = Bild.ansicht(a, d, an.name, breite, a.resources.getDimensionPixelSize(R.dimen.auftrag_bild_hoehe))
+        platz.setPadding(0, rand, 0, rand)
         platz.addView(v)
         platz.isClickable = true
         platz.contentDescription = an.name
@@ -141,23 +242,14 @@ class KarteAnsicht(private val a: AuftraegeActivity) {
         while (bilder.size > MAX_BILDER) bilder.remove(bilder.keys.first())
     }
 
-    /** A quiet button with [text] that does [tun]. */
-    fun geist(text: String, tun: () -> Unit): Button =
-        Button(a, null, 0, R.style.Widget_Homes_Button_Ghost).apply {
-            this.text = text
-            setOnClickListener { tun() }
-        }
-
-    /** A plain question with its buttons. */
-    fun frage(titel: Int, view: View?, ja: Int, tun: () -> Unit): AlertDialog = AlertDialog.Builder(a)
-        .setTitle(titel)
-        .setView(view)
-        .setPositiveButton(ja) { _, _ -> tun() }
-        .setNegativeButton(R.string.auftraege_abbrechen, null)
-        .show()
+    private fun farbe(id: Int) = ContextCompat.getColor(a, id)
 
     private companion object {
-        const val VON_DU = "du"
         const val MAX_BILDER = 24
+        const val TITEL_GANZ = 6
+        const val BLASE = 0.8
+        const val TAKT_MS = 900L
+        const val LEISE = 0.35f
+        const val TRENNER = " · "
     }
 }
