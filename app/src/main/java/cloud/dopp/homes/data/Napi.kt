@@ -1194,7 +1194,7 @@ object Napi {
     /**
      * A card as the board says it (laib_auftrag, passed through by Homes' `internal/napi/auftraege.go`): the list's
      * `{karten: [{id, titel, stand, art, arbeiter, aktualisiert, kontext, link}]}`, one card with its `verlauf`;
-     * `neu`'s `{id}`, `arbeiter`'s effect `wirkung`; any refusal `{fehler}` with a German sentence (403 not an admin,
+     * `neu`'s `{id}`, `arbeiter`'s effect `message`; any refusal `{fehler}` with a German sentence (403 not an admin,
      * 422 the board's own, 503 no board yet, 502 Laib away, 504 too slow).
      */
     object AuftragJson {
@@ -1208,7 +1208,7 @@ object Napi {
         const val KONTEXT = "kontext"
         const val LINK = "link"
         const val VERLAUF = "verlauf"
-        const val WIRKUNG = "wirkung"
+        const val MESSAGE = "message"
         const val FEHLER = StandJson.FEHLER
     }
 

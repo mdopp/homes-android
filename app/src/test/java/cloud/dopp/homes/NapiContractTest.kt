@@ -67,10 +67,10 @@ class NapiContractTest {
         /**
          * What the board's laib_auftrag answers hold (laib ADR 0038 §4, the contract's „The door for Homes“), passed
          * through by Homes as they are: a card, its kontext, its verlauf with anhaenge and wahl, neu's id,
-         * arbeiter's wirkung, and any refusal's fehler.
+         * arbeiter's message, and any refusal's fehler.
          */
         val BRETT = setOf(
-            "karten", "id", "titel", "stand", "art", "arbeiter", "aktualisiert", "kontext", "link", "verlauf", "wirkung", "fehler",
+            "karten", "id", "titel", "stand", "art", "arbeiter", "aktualisiert", "kontext", "link", "verlauf", "message", "fehler",
             "benutzt", "fenster", "verdichtet_um", "von", "name", "zeit", "text", "anhaenge", "wahl", "typ", "groesse",
         )
 

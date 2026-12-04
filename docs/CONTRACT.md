@@ -1331,7 +1331,7 @@ and „An einen Auftrag“ stays off.
   `POST /napi/auftraege/{id}/nachricht {"text"}` or `{"wahl"}` (a link goes as text); `POST
   /napi/auftraege/{id}/anhang`, multipart, one part `datei` (a photo, a file, a sketch as `skizze.png`), at most
   25 MB, checked on the phone first; `POST /napi/auftraege/{id}/arbeiter {"auf":"qwen"|"claude"}` → the board's
-  answer, its `wirkung` shown when it says one. The two choices say their effect before the tap (Qwen: the
+  answer, its `message` shown when it says one. The two choices say their effect before the tap (Qwen: the
   graphics card, slower speech; Claude: the task leaves the house).
 - **Diktat:** „Diktieren“ asks for RECORD_AUDIO on its first tap, records 16 kHz mono 16-bit PCM into memory
   (never a file, at most 4 min, `auftraege/Diktat.kt`), and on „Stopp“ sends it as a WAV, `POST

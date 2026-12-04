@@ -87,7 +87,7 @@ class AuftraegeClient(
     /** Who works on it; the board's sentence of what that means, when it says one. */
     fun arbeiter(id: String, auf: String): Antwort<String?> {
         val e = Napi.AUFTRAG_ARBEITER.with(id)
-        return rufe(http, e.request(base, token, body = e.json(auf).asBody())) { o -> HomesHttp.text(o, AuftragJson.WIRKUNG) }
+        return rufe(http, e.request(base, token, body = e.json(auf).asBody())) { o -> HomesHttp.text(o, AuftragJson.MESSAGE) }
     }
 
     /** A file onto the card, multipart as Homes reads it. */

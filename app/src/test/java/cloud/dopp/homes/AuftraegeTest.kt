@@ -117,7 +117,7 @@ class AuftraegeTest {
     @Test
     fun neuGibtDieIdUndArbeiterDieWirkung() {
         json(200, """{"id":"t_9"}""")
-        json(200, """{"id":"t_9","arbeiter":"claude","wirkung":"Claude: die Aufgabe verlässt das Haus."}""")
+        json(200, """{"id":"t_9","arbeiter":"claude","message":"Claude: die Aufgabe verlässt das Haus."}""")
         assertEquals("t_9", (c.neu("Titel", "Text") as Antwort.Ok).wert)
         assertEquals("Claude: die Aufgabe verlässt das Haus.", (c.arbeiter("t_9", "claude") as Antwort.Ok).wert)
         assertEquals("""{"titel":"Titel","text":"Text"}""", server.takeRequest().body.readUtf8())
