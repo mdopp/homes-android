@@ -5,8 +5,9 @@
 # own screen is 320x640 mdpi), then an unfolded fold's (two panes); the screen's size is set back at the end.
 #
 #   auftraege-liste.png        the list: running, asking, a freigabe, a blocked Box-Aufgabe, done
-#   auftraege-karte.png        the game's card as it opens (the thread's end), auftraege-karte-oben.png its start
-#   auftraege-eingabe.png      the field with „+“, „Diktieren“, „Senden“, the keyboard open
+#   auftraege-karte.png        the game's card as it opens, its pictures loaded; -oben its start, -ende its end
+#   auftraege-tastatur.png     a message typed, the keyboard open
+#   auftraege-eingabe.png      the same with the keyboard closed: the field with „+“, „Diktieren“, „Senden“
 #   auftraege-arbeiter.png     „Wer soll daran arbeiten?“
 #   auftraege-rueckfrage.png   the shopping list's question with its three choices
 #   auftraege-fold.png         1812x2176: the list and the game's card side by side
@@ -44,12 +45,13 @@ for n in ET.parse(datei).iter("node"):
         break
 PY
 }
-# true when the screen shows text starting with $1 within $2 seconds; the dump as $3
+# true when the screen shows a text (or content-desc) starting with one of $1 (an ERE, „a|b“) within $2 seconds;
+# the dump as $3
 sieht() {
   local i
   for i in $(seq 1 "$2"); do
     dumpe "$3"
-    [ -n "$(mitte text "$1" "$OUT/auftraege-$3.xml")" ] && return 0
+    grep -qE "(text|content-desc)=\"($1)" "$OUT/auftraege-$3.xml" && return 0
     sleep 1
   done
   return 1
@@ -105,23 +107,27 @@ sleep 1
 bild liste
 
 tippe text "Space-Invader-Spiel" 10 || fail "no row of the game"
-sieht "Das Wischen ist eingebaut" 20 karte && pass "the game's card shows its thread" || fail "the game's card shows no thread"
+sieht "Mach ich. Plan|Das Wischen ist eingebaut" 20 karte && pass "the game's card shows its thread" || fail "the game's card shows no thread"
 bilder_da
 grep -q 'Bild lädt' "$OUT/auftraege-bilder.xml" && fail "the pictures did not load"
 bild karte
-on input swipe 540 900 540 2000 300
-on input swipe 540 900 540 2000 300
+for i in 1 2 3; do on input swipe 540 900 540 1500 300; done
 sleep 2
 bild karte-oben
+for i in 1 2 3 4 5; do on input swipe 540 1500 540 800 300; done
+sleep 2
+bild karte-ende
 
 tippe id auftraege_feld 10 || fail "no field"
 sleep 1
 on input text "Mach%sdie%sInvader%sam%sAnfang%setwas%slangsamer."
 sleep 3
-on dumpsys input_method | grep -q "mInputShown=true" && pass "the keyboard is open" || say "13 the keyboard did not open (picture without it)"
-bild eingabe
+on dumpsys input_method | grep -qiE "mInputShown=true|mIsInputViewShown=true|isInputViewShown=true" \
+  && say "13 the keyboard is open" || say "13 the keyboard may not be open (see the picture)"
+bild tastatur
 on input keyevent KEYCODE_BACK
-sleep 1
+sleep 2
+bild eingabe
 
 tippe text "Arbeiter: " 10 || fail "no worker button"
 sieht "Wer soll daran arbeiten?" 10 arbeiter && pass "the worker's question" || fail "no worker question"
