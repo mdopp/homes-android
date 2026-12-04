@@ -18,7 +18,7 @@ import android.widget.ImageView
 object Bild {
 
     /** Is [typ] (or the [name]'s ending) a picture the screen draws? */
-    fun istBild(typ: String, name: String): Boolean = istSvg(typ, name) || typ.startsWith(BILD) ||
+    fun istBild(typ: String, name: String): Boolean = istSvg(typ, name) || typ.startsWith(BILD_TYP) ||
         BILDENDUNGEN.any { name.endsWith(it, ignoreCase = true) }
 
     private fun istSvg(typ: String, name: String): Boolean = typ.startsWith(SVG) || name.endsWith(".svg", ignoreCase = true)
@@ -48,7 +48,7 @@ object Bild {
 
     /** [d] full-screen, zoomable; a tap on the back gesture closes it. */
     fun gross(a: Activity, d: Datei, name: String) {
-        val typ = if (istSvg(d.typ, name)) SVG else d.typ.ifBlank { BILD + "png" }
+        val typ = if (istSvg(d.typ, name)) SVG else d.typ.ifBlank { BILD_TYP + "png" }
         val web = offlineWeb(a).apply {
             settings.builtInZoomControls = true
             settings.displayZoomControls = false
@@ -84,7 +84,7 @@ object Bild {
         override fun onInterceptTouchEvent(ev: MotionEvent?): Boolean = true
     }
 
-    private const val BILD = "image/"
+    private const val BILD_TYP = "image/"
     private const val SVG = "image/svg+xml"
     private const val TEXT_HTML = "text/html"
     private const val UTF8 = "utf-8"

@@ -1200,8 +1200,8 @@ object Napi {
     object AuftragJson {
         const val KARTEN = "karten"
         const val ID = "id"
-        const val TITEL = "titel"
-        const val STAND = "stand"
+        const val TITEL = MerkenJson.TITLE
+        const val STAND = TeilenStandJson.STAND
         const val ART = "art"
         const val ARBEITER = "arbeiter"
         const val AKTUALISIERT = "aktualisiert"
@@ -1209,7 +1209,7 @@ object Napi {
         const val LINK = "link"
         const val VERLAUF = "verlauf"
         const val WIRKUNG = "wirkung"
-        const val FEHLER = "fehler"
+        const val FEHLER = StandJson.FEHLER
     }
 
     /** A card's `kontext`: tokens used against the worker's window, and when Hermes compressed it. */
@@ -1234,13 +1234,13 @@ object Napi {
         const val ID = "id"
         const val NAME = "name"
         const val TYP = "typ"
-        const val GROESSE = "groesse"
+        const val GROESSE = DateiJson.GROESSE
     }
 
     /** The dictation's answer: `{text}`, or `{fehler}`. */
     object DiktatJson {
         const val TEXT = "text"
-        const val FEHLER = "fehler"
+        const val FEHLER = StandJson.FEHLER
     }
 
     /** The values of a card's `stand`, `art` and `arbeiter`, as the board writes them. */
@@ -1249,7 +1249,7 @@ object Napi {
         const val LAEUFT = "laeuft"
         const val RUECKFRAGE = "rueckfrage"
         const val PRUEFUNG = "pruefung"
-        const val FERTIG = "fertig"
+        const val FERTIG = IMPORT_FERTIG
         const val BLOCKIERT = "blockiert"
         const val ARCHIVIERT = "archiviert"
         const val AUFTRAG = "auftrag"
@@ -1266,7 +1266,7 @@ object Napi {
     val AUFTRAG = Endpoint(Method.GET, "/napi/auftraege/{id}", reply = listOf(AuftragJson, KontextJson, VerlaufJson, AnhangJson))
 
     /** A new card from the admin: its title and his text; the board gives it its worker. */
-    val AUFTRAG_NEU = Endpoint(Method.POST, "/napi/auftraege", body = listOf("titel", "text"), reply = listOf(AuftragJson))
+    val AUFTRAG_NEU = Endpoint(Method.POST, "/napi/auftraege", body = listOf(AuftragJson.TITEL, "text"), reply = listOf(AuftragJson))
 
     /** His message, or the choice button he tapped, onto the card. */
     val AUFTRAG_NACHRICHT = Endpoint(Method.POST, "/napi/auftraege/{id}/nachricht", body = listOf("text", "wahl"), reply = listOf(AuftragJson))
@@ -1276,7 +1276,7 @@ object Napi {
 
     /** A refusal of the attachment's bytes: only `{fehler}` (the bytes themselves are no JSON). */
     object AnhangFehlerJson {
-        const val FEHLER = "fehler"
+        const val FEHLER = StandJson.FEHLER
     }
 
     /** One attachment's bytes, its type in `Content-Type`; a refusal `{fehler}`. */
