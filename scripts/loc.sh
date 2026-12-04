@@ -228,7 +228,7 @@ budget fragen     575  #   new package 2026-11-28 (owner's request 2026-11-28 (K
 budget messen     1269  #   new package 2026-12-03 (owner 2026-12-03 (Telefon misst für die Werkstatt), owner approved 2026-12-03 „Ja“): Das Telefon misst für die Werkstatt (homes ADR 0006) — the question
                        # and its notification (MessungFrage, MessungActivity), the kinds' check (Ziel), ping/tcp/dns/http/ipp (Messgeraet), a plain-socket
                        # HTTP/1.1 with the certificate read (Http1), IPP's request and reply (Ipp), netinfo and mDNS (Netz), the client, the phone's 10 minutes and its 30 (Freigabe)
-budget auftraege 1474  #   new package 2026-12-04 (owner approval PENDING (laib ADR 0038 stage 1, piece D, 2026-12-04)): Aufträge, the Auftragsbrett on an admin's phone — the
+budget auftraege 1492  #   new package 2026-12-04 (owner approval PENDING (laib ADR 0038 stage 1, piece D, 2026-12-04)): Aufträge, the Auftragsbrett on an admin's phone — the
                        # list and the card's chat side by side when unfolded (AuftraegeActivity, KarteAnsicht, Ansicht), the input with
                        # dictation into memory (Eingabe, Diktat), pictures and SVG inline (Bild), the S Pen sketch (Skizze), the new card and
                        # the sketch dialogs, the share target „An einen Auftrag“, the client

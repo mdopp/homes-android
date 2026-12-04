@@ -13,14 +13,14 @@ import kotlin.concurrent.thread
 /** The sketch (laib ADR 0038 §4): the whole screen to draw on, „Rückgängig“, „Abbrechen“, „Anhängen“. */
 object SkizzeDialog {
 
-    fun zeigen(a: Activity, fertig: (ByteArray) -> Unit) {
+    fun zeigen(a: Activity, fertig: (android.graphics.Bitmap) -> Unit) {
         val d = Dialog(a, android.R.style.Theme_Black_NoTitleBar_Fullscreen)
         val flaeche = SkizzeView(a)
         val leiste = LinearLayout(a).apply { orientation = LinearLayout.HORIZONTAL }
         val zurueck = knopf(a, R.string.auftrag_skizze_zurueck) { flaeche.zurueck() }
         val senden = knopf(a, R.string.auftrag_skizze_senden) {
             d.dismiss()
-            fertig(flaeche.png())
+            fertig(flaeche.bild())
         }
         fun stand() {
             zurueck.isEnabled = !flaeche.leer

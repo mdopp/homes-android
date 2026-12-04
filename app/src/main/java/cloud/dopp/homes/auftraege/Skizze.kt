@@ -8,6 +8,7 @@ import android.graphics.Paint
 import android.graphics.Path
 import android.view.MotionEvent
 import android.view.View
+import androidx.annotation.WorkerThread
 import androidx.core.graphics.createBitmap
 import java.io.ByteArrayOutputStream
 
@@ -87,22 +88,28 @@ class SkizzeView(ctx: Context) : View(ctx) {
         geaendert()
     }
 
-    /** The drawing as a PNG, the size it was drawn at. */
-    fun png(): ByteArray {
+    /** The drawing, the size it was drawn at; [png] turns it into the attachment off the main thread. */
+    fun bild(): Bitmap {
         val bmp = createBitmap(width.coerceAtLeast(1), height.coerceAtLeast(1))
         val c = Canvas(bmp)
         c.drawColor(Color.WHITE)
         striche.forEach { c.drawPath(it.path, it.paint) }
-        val out = ByteArrayOutputStream()
-        bmp.compress(Bitmap.CompressFormat.PNG, 100, out)
-        bmp.recycle()
-        return out.toByteArray()
+        return bmp
     }
 
-    private companion object {
-        const val FINGER_DP = 4f
-        const val STIFT_DP = 2.5f
-        const val HALB = 0.5f
-        const val PUNKT = 0.1f
+    companion object {
+        /** [bmp] as a PNG, and gone. */
+        @WorkerThread
+        fun png(bmp: Bitmap): ByteArray {
+            val out = ByteArrayOutputStream()
+            bmp.compress(Bitmap.CompressFormat.PNG, 100, out)
+            bmp.recycle()
+            return out.toByteArray()
+        }
+
+        private const val FINGER_DP = 4f
+        private const val STIFT_DP = 2.5f
+        private const val HALB = 0.5f
+        private const val PUNKT = 0.1f
     }
 }

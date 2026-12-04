@@ -157,7 +157,7 @@ class Eingabe(private val a: AuftraegeActivity, private val k: KarteAnsicht) {
                     0 -> holen.launch(BILDER)
                     1 -> holen.launch(ALLES)
                     2 -> linkFragen()
-                    else -> SkizzeDialog.zeigen(a) { png -> anhaengen(SKIZZE_NAME, SKIZZE_TYP, png) }
+                    else -> SkizzeDialog.zeigen(a) { bmp -> anhaengen(SKIZZE_NAME, SKIZZE_TYP) { SkizzeView.png(bmp) } }
                 }
             }
             .setNegativeButton(R.string.auftraege_abbrechen, null)
@@ -188,12 +188,13 @@ class Eingabe(private val a: AuftraegeActivity, private val k: KarteAnsicht) {
             k.sage(a.getString(R.string.auftraege_anhang_zu_gross))
             return
         }
-        anhaengen(gelesen.name, gelesen.typ, gelesen.bytes)
+        anhaengen(gelesen.name, gelesen.typ) { gelesen.bytes }
     }
 
-    private fun anhaengen(name: String, typ: String, bytes: ByteArray) {
+    /** [bytes] made off the main thread (a sketch's PNG), then sent. */
+    private fun anhaengen(name: String, typ: String, bytes: () -> ByteArray) {
         val id = a.offen ?: return
-        lauf(plus, R.string.auftraege_anhang_laeuft, { c -> c.anhaengen(id, name, typ, bytes) }) { k.sage(a.getString(R.string.auftraege_anhang_angehaengt)) }
+        lauf(plus, R.string.auftraege_anhang_laeuft, { c -> c.anhaengen(id, name, typ, bytes()) }) { k.sage(a.getString(R.string.auftraege_anhang_angehaengt)) }
     }
 
     /** A shared or picked file: its name, its type, its bytes (null when Android would not give them). */

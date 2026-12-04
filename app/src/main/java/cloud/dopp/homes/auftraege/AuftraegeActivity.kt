@@ -106,8 +106,18 @@ class AuftraegeActivity : ComponentActivity() {
     /** One pane or two, by the width the window has now. */
     private fun anordnen() {
         val zwei = breit(this)
-        findViewById<View>(R.id.auftraege_liste_pane).visibility = if (zwei || offen == null) View.VISIBLE else View.GONE
-        findViewById<View>(R.id.auftraege_karte_pane).visibility = if (zwei || offen != null) View.VISIBLE else View.GONE
+        val liste = findViewById<View>(R.id.auftraege_liste_pane)
+        val karte = findViewById<View>(R.id.auftraege_karte_pane)
+        liste.visibility = if (zwei || offen == null) View.VISIBLE else View.GONE
+        karte.visibility = if (zwei || offen != null) View.VISIBLE else View.GONE
+        // side by side: the list two fifths of the width, the card the rest; else each the whole width
+        val listeBreite = if (zwei) resources.displayMetrics.widthPixels * 2 / 5 else LinearLayout.LayoutParams.MATCH_PARENT
+        liste.layoutParams = LinearLayout.LayoutParams(listeBreite, LinearLayout.LayoutParams.MATCH_PARENT)
+        karte.layoutParams = if (zwei) {
+            LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.MATCH_PARENT, 1f)
+        } else {
+            LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.MATCH_PARENT)
+        }
         findViewById<View>(R.id.auftraege_zurueck).visibility = if (zwei) View.GONE else View.VISIBLE
         zurListe.isEnabled = offen != null && !zwei
         val leer = offen == null
