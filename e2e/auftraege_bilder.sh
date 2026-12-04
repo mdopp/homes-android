@@ -86,23 +86,35 @@ karte() { on am start -W -a android.intent.action.VIEW -d "$PKG://auftrag/$1" -n
 on input keyevent KEYCODE_WAKEUP
 on wm dismiss-keyguard >/dev/null 2>&1 || true
 curl -sk https://127.0.0.1:8443/ctl/kann?auftraege=1 | grep -q '"ok": true' || fail "the fake Homes does not name the Aufträge"
-# a phone: 1080x2400 at 420 dpi (411 dp wide, a Pixel's); the soft keyboard also beside the emulator's hardware one
-on wm size 1080x2400
-on wm density 420
+# a size for the pictures: Android may cap what `wm size` asks (API 35 took 1080x1920 of 1080x2400, API 31
+# 640x1280), so the density follows the width it took: $2 dp wide
+groesse() {
+  local w
+  on wm size "$1"
+  sleep 2
+  # the width the display took (cur=), not the one asked; wm's own word if dumpsys does not say it
+  w=$(on dumpsys window displays | grep -o 'cur=[0-9]*x' | head -1 | tr -dc 0-9)
+  [ -n "$w" ] || w=$(on wm size | sed -n 's/^Override size: \([0-9]*\)x.*/\1/p')
+  w=${w:-320}
+  on wm density $(( w * 160 / $2 ))
+  say "13 screen $w px wide ($(on wm size | tail -1)) at $(( w * 160 / $2 )) dpi, $2 dp wide"
+  sleep 3
+}
+# a phone: a Pixel's 1080x2400, 411 dp wide; the soft keyboard also beside the emulator's hardware one
+groesse 1080x2400 411
 on settings put secure show_ime_with_hard_keyboard 1
-sleep 3
 
 # Mehr's tile, shown because /napi/kann names it; the screen itself if the start screen does not show it
 on am force-stop $PKG
 on am start -W -n $PKG/.ui.HomeActivity >/dev/null
 sleep 4
-if tippe text "Aufträge" 15; then
+if tippe text "Aufträge" 8 || { on input swipe 300 1000 300 300 300; tippe text "Aufträge" 8; }; then
   pass "the start screen has the tile „Aufträge“"
 else
   fail "no tile „Aufträge“ on the start screen"
   on am start -W -n $PKG/.auftraege.AuftraegeActivity >/dev/null
 fi
-sieht "Drucker-Fehler prüfen" 20 liste && pass "the list shows the board's cards" || fail "the list does not show the cards"
+sieht "Space-Invader-Spiel" 20 liste && pass "the list shows the board's cards" || fail "the list does not show the cards"
 sleep 1
 bild liste
 
@@ -141,12 +153,12 @@ sieht "Nach Gang" 20 rueckfrage && pass "the question shows its choices" || fail
 sleep 1
 bild rueckfrage
 
-# an unfolded fold: 1812x2176 at 420 dpi (690 dp wide), the game's card open beside the list
+# an unfolded fold: 1812x2176, 690 dp wide (a Galaxy Fold's inner screen), the game's card open beside the list
 karte a-17
-on wm size 1812x2176
-sleep 4
+groesse 1812x2176 690
+sleep 1
 dumpe fold
-if [ -n "$(mitte text "Drucker-Fehler prüfen" "$OUT/auftraege-fold.xml")" ] && [ -n "$(mitte text "Das Wischen ist eingebaut" "$OUT/auftraege-fold.xml")" ]; then
+if grep -q 'text="Einkaufsliste nach Läden' "$OUT/auftraege-fold.xml" && grep -q 'text="Arbeiter: ' "$OUT/auftraege-fold.xml"; then
   pass "unfolded: the list and the card side by side"
 else
   fail "unfolded: not two panes"
