@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Aufträge: how tall a picture stands in a card's thread before a tap zooms it. -->
+    <dimen name="auftrag_bild_hoehe">220dp</dimen>
+</resources>

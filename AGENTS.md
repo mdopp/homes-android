@@ -367,6 +367,9 @@ app/src/main/java/cloud/dopp/homes/
                WhatsApp, SMS, e-mail or any app (docs/CONTRACT.md (l))
   messen/      Das Telefon misst für die Werkstatt (homes ADR 0006): the question, the kinds and their
                check, a plain-socket HTTP/1.1 and IPP, the network as Android says it, the client
+  auftraege/   Aufträge (laib ADR 0038 §4): the Auftragsbrett on an admin's phone — the list and the card's chat
+               (side by side from 600 dp), dictation into memory for the box's Whisper, pictures and SVG inline,
+               the S Pen sketch, Share → „An einen Auftrag“, the client (docs/CONTRACT.md (p))
   einrichtung/ the person's modules and tasks (/napi/einrichtung): „Öffnen“, „Deine Aufgaben“,
                the installed-apps report, the launcher's four shortcuts and their trampoline
 app/src/test/  JVM tests with Robolectric, including the preview renders

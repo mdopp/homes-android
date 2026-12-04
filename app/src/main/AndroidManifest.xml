@@ -50,6 +50,10 @@
          Auslöser screen writes Homes' address onto a new tag. A normal permission; a phone
          without NFC installs the app all the same. -->
     <uses-permission android:name="android.permission.NFC" />
+    <!-- Aufträge (laib ADR 0038 §4): the dictation's microphone, asked for on the first tap of
+         „Diktieren“, an admin's phone only. Recorded into memory, sent to the box's Whisper
+         through Homes, never kept. -->
+    <uses-permission android:name="android.permission.RECORD_AUDIO" />
     <uses-feature android:name="android.hardware.nfc" android:required="false" />
     <!-- „WLAN anbieten“: the phone answers as a tag; without host card emulation the screen says it cannot. -->
     <uses-feature android:name="android.hardware.nfc.hce" android:required="false" />
@@ -414,6 +418,55 @@
             android:exported="false"
             android:label="@string/ausloeser_title"
             android:theme="@style/Theme.Homes" />
+
+        <!-- Mehr → Aufträge (laib ADR 0038 §4): the Auftragsbrett, an admin's phone only. Opened by
+             cloud.dopp.homes://auftrag/<id> and by Homes' https://${homesHost}/auftraege/<id> (the
+             Bote's nudge; Homes' page leads a browser here). Fold, unfold and turn are handled by the
+             screen (configChanges), so the open card, its field and a recording stay. -->
+        <activity
+            android:name=".auftraege.AuftraegeActivity"
+            android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|density"
+            android:exported="true"
+            android:label="@string/auftraege_titel"
+            android:launchMode="singleTop"
+            android:theme="@style/Theme.Homes"
+            android:windowSoftInputMode="adjustResize">
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data
+                    android:scheme="cloud.dopp.homes"
+                    android:host="auftrag" />
+            </intent-filter>
+            <intent-filter android:autoVerify="true">
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data
+                    android:scheme="https"
+                    android:host="${homesHost}"
+                    android:pathPrefix="/auftraege/" />
+            </intent-filter>
+        </activity>
+
+        <!-- Share → „An einen Auftrag“ (laib ADR 0038 §4): a text, a link or files onto a card or a
+             new one. Off until Homes names the Aufträge for this phone, an admin's (kann/Teilen.kt). -->
+        <activity
+            android:name=".auftraege.AuftragTeilenActivity"
+            android:enabled="false"
+            android:exported="true"
+            android:excludeFromRecents="true"
+            android:label="@string/auftrag_teilen_label"
+            android:taskAffinity=""
+            android:theme="@android:style/Theme.Translucent.NoTitleBar">
+            <intent-filter>
+                <action android:name="android.intent.action.SEND" />
+                <action android:name="android.intent.action.SEND_MULTIPLE" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:mimeType="*/*" />
+            </intent-filter>
+        </activity>
 
         <!-- Mehr → Standortverlauf (owner 2026-11-02): the switch, the mode, Reitti. -->
         <activity

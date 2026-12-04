@@ -24,7 +24,11 @@ object Teilen {
         KannKey.MUSIK to "cloud.dopp.homes.hochladen.MusikTeilenActivity",
         KannKey.ARCHIV to "cloud.dopp.homes.archiv.ArchivTeilenActivity",
         KannKey.KONTAKT_FRAGEN to "cloud.dopp.homes.fragen.KontaktFragenActivity",
+        KannKey.AUFTRAEGE to "cloud.dopp.homes.auftraege.AuftragTeilenActivity",
     )
+
+    /** The targets off in the manifest (`enabled="false"`), on only once Homes named them: the admins' Aufträge. */
+    private val ERST_GENANNT = setOf(KannKey.AUFTRAEGE)
 
     /** Switch every target to what [kann] offers; true when one changed. */
     fun schalten(ctx: Context, kann: Kann?): Boolean {
@@ -33,7 +37,7 @@ object Teilen {
         ZIELE.forEach { (key, cls) ->
             val c = ComponentName(ctx.packageName, cls)
             val want = if (angeboten(kann, key)) {
-                PackageManager.COMPONENT_ENABLED_STATE_DEFAULT
+                if (key in ERST_GENANNT) PackageManager.COMPONENT_ENABLED_STATE_ENABLED else PackageManager.COMPONENT_ENABLED_STATE_DEFAULT
             } else {
                 PackageManager.COMPONENT_ENABLED_STATE_DISABLED
             }
@@ -45,14 +49,23 @@ object Teilen {
         return changed
     }
 
-    /** Offered? „Daten erfragen“ while the `kontakte` module is on (Homes names no key for it, mdopp/homes#396). */
-    private fun angeboten(kann: Kann?, key: String): Boolean =
-        if (kann != null && key == KannKey.KONTAKT_FRAGEN) kann.module.any { it.name == "kontakte" && it.an } else kann.hat(Liste.TEILEN, key)
+    /**
+     * Offered? „Daten erfragen“ while the `kontakte` module is on (Homes names no key for it, mdopp/homes#396);
+     * „An einen Auftrag“ only while Homes names the Aufträge in this phone's `mehr` (an admin's; unknown: no).
+     */
+    private fun angeboten(kann: Kann?, key: String): Boolean = when {
+        key == KannKey.AUFTRAEGE -> kann?.nennt(Liste.MEHR, key) == true
+        kann != null && key == KannKey.KONTAKT_FRAGEN -> kann.module.any { it.name == "kontakte" && it.an }
+        else -> kann.hat(Liste.TEILEN, key)
+    }
 
     /** Is the target of [key] enabled now? */
     fun an(ctx: Context, key: String): Boolean {
         val cls = ZIELE[key] ?: return false
-        return ctx.packageManager.getComponentEnabledSetting(ComponentName(ctx.packageName, cls)) !=
-            PackageManager.COMPONENT_ENABLED_STATE_DISABLED
+        return when (ctx.packageManager.getComponentEnabledSetting(ComponentName(ctx.packageName, cls))) {
+            PackageManager.COMPONENT_ENABLED_STATE_ENABLED -> true
+            PackageManager.COMPONENT_ENABLED_STATE_DEFAULT -> key !in ERST_GENANNT
+            else -> false
+        }
     }
 }

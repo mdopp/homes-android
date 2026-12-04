@@ -1304,3 +1304,48 @@ sends the stream's `messung` frame (c). Nothing is measured without the person's
   (409 when it expired), `daten` as homes ADR 0006 §2 names them per kind. The person sees „Gemessen: <zusammenfassung>“
   (or „Nicht gemessen: …“, „Abgelehnt.“, Homes away, too many) on the dialog until „Fertig“. What leaves the
   phone is this result and nothing else.
+
+## (p) Aufträge: the Auftragsbrett on an admin's phone
+
+The owner, 2026-12-04 (laib ADR 0038 §4, stage 1 piece D): the board's cards — his Aufträge, today's Box-Aufgaben
+and the proposals waiting in the Inbox — on the admin's phone, each card its chat. Homes passes the board's
+`laib_auftrag` answers through as they are (homes `internal/napi/auftraege.go`); the app keeps no state of a card
+and decides nothing. Only an admin's device sees them: `/napi/kann` names `auftraege` in that device's `mehr`
+(h), and every route answers anyone else 403 `{"fehler":"Aufträge gibt es nur für die Admins der Box."}`.
+Without `auftraege` in `mehr` (another person, the module off, an older Homes, nothing read yet) there is no tile,
+and „An einen Auftrag“ stays off.
+
+- **The list:** `GET /napi/auftraege` → `{"karten":[{"id","titel","stand","art","arbeiter","aktualisiert",
+  "kontext","link"}]}`; `stand` one of `bereit`, `laeuft`, `rueckfrage`, `pruefung`, `fertig`, `blockiert`,
+  `archiviert` (an unknown one shown as written), `art` `auftrag` | `box-aufgabe` | `freigabe`, `arbeiter` `qwen` |
+  `claude` | null, `kontext` `{"benutzt","fenster","verdichtet_um"}` or null (the gauge), `link` a page of Laib's or
+  null. Looked at every 4 s while a card is `bereit`, `laeuft` or `pruefung`, every 20 s otherwise, and only while
+  the screen is in front (`auftraege/AuftraegeActivity.kt`).
+- **A card:** `GET /napi/auftraege/{id}` → the card's fields and `"verlauf":[{"von","name","zeit","text",
+  "anhaenge":[{"id","name","typ","groesse"}],"wahl":[…]|null}]`; `von` `du` on the right, the others on the left.
+  A picture (`image/*`, by type or ending) is fetched after the thread, `GET /napi/auftraege/{id}/anhang/{aid}`
+  (the bytes, their type in `Content-Type`), and drawn inline; an SVG by a WebView with script, files, content and
+  network off, from the bytes alone. A tap opens it full-screen, to zoom. The last entry's `wahl` are buttons.
+  A `freigabe` with its `link` has „In der Inbox entscheiden“, which opens Laib's Inbox: the app never approves.
+- **What he sends:** `POST /napi/auftraege {"titel","text"}` → `{"id"}` (the new card opens);
+  `POST /napi/auftraege/{id}/nachricht {"text"}` or `{"wahl"}` (a link goes as text); `POST
+  /napi/auftraege/{id}/anhang`, multipart, one part `datei` (a photo, a file, a sketch as `skizze.png`), at most
+  25 MB, checked on the phone first; `POST /napi/auftraege/{id}/arbeiter {"auf":"qwen"|"claude"}` → the board's
+  answer, its `message` shown when it says one. The two choices say their effect before the tap (Qwen: the
+  graphics card, slower speech; Claude: the task leaves the house).
+- **Diktat:** „Diktieren“ asks for RECORD_AUDIO on its first tap, records 16 kHz mono 16-bit PCM into memory
+  (never a file, at most 4 min, `auftraege/Diktat.kt`), and on „Stopp“ sends it as a WAV, `POST
+  /napi/auftraege/diktat` (`Content-Type: audio/wav`) → `{"text"}` from the box's Whisper; the words go into the
+  field, to read before sending. Homes keeps no recording either.
+- **Failures:** every refusal is `{"fehler":"<Satz>"}` (403 not an admin, 422 the board's own, 503 no board yet,
+  502 Laib away, 504 too slow, 400/413 bad input) and is said under the thread as it is; no answer in time and no
+  network have the app's own sentence. Every button says „Sendet …“, „Hängt an …“, „Erkennt …“, „Wechselt …“
+  while it runs and takes no second tap.
+- **Opened by** Mehr's tile „Aufträge“, `cloud.dopp.homes://auftrag/<id>`, and Homes' page
+  `https://<homes>/auftraege/<id>` (an App Link, verified like the tag's; the Bote's nudge carries it). Folded one
+  pane (the list, or the card with „← Aufträge“); from 600 dp wide the list and the card side by side. A fold,
+  an unfold or a turn keeps the open card, its field and a running recording (the screen handles them itself).
+- **Share → „An einen Auftrag“** (`auftraege/AuftragTeilenActivity.kt`, off in the manifest, switched on by
+  `kann/Teilen.kt` only for `mehr` `auftraege`): text and files; which card (the open board cards, the asking one
+  first) or „+ Neuer Auftrag“; the text as a message, each file as an attachment; then „Ist beim Auftrag.“ with
+  „Auftrag öffnen“, or the first refusal's sentence.

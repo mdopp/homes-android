@@ -12,7 +12,10 @@ import java.io.File
  * type `specialUse` that holds the stream while the screen is on, restarts
  * after boot, and shows one quiet notification for it. It is not a poll: no
  * widget update period, no alarm, no wakelock of its own. Not `dataSync`
- * either — Android 15 caps that at 6 hours a day. No web shell, no voice.
+ * either — Android 15 caps that at 6 hours a day. No web shell, no voice
+ * assistant: the one microphone is the Aufträge' dictation (laib ADR 0038 §4,
+ * owner 2026-12-04), recorded into memory on a tap and written by the box's
+ * Whisper, never by Android's recognizer.
  *
  * Two jobs, and only these two. The backup (the owner's call in #194, laib
  * ADR 0029): the daily pick-up of the phone's WhatsApp and Signal backups, a
@@ -113,6 +116,7 @@ class ManifestTest {
         "WRITE_CONTACTS", "READ_CALENDAR", "WRITE_CALENDAR", "READ_SYNC_SETTINGS", "WRITE_SYNC_SETTINGS",
         "READ_SYNC_STATS", // whether a sync runs, for the line under „Jetzt abgleichen“
         "NFC", // Auslöser (homes ADR 0004): a touched tag reported, a new tag written; a normal permission
+        "RECORD_AUDIO", // Aufträge (laib ADR 0038 §4): the dictation, asked for on its first tap, an admin's phone only
     )
 
     /**
@@ -334,7 +338,7 @@ class ManifestTest {
             assertTrue("$it: $tag", tag.contains(it))
         }
         assertEquals("NDEF_DISCOVERED nowhere else", 2, Regex("android.nfc.action.NDEF_DISCOVERED").findAll(manifest).count())
-        assertEquals("autoVerify nowhere else", 1, Regex("android:autoVerify").findAll(manifest).count())
+        assertEquals("autoVerify nowhere else but the Aufträge' link", 2, Regex("android:autoVerify").findAll(manifest).count())
         // a blank tag touched anywhere (owner 2026-11-27): one TECH_DISCOVERED, on LeerTagActivity, for the
         // tags that can be formatted or are Ndef; never TAG_DISCOVERED (every tag at all)
         assertEquals("TECH_DISCOVERED once", 2, Regex("android.nfc.action.TECH_DISCOVERED").findAll(manifest).count())
@@ -395,6 +399,26 @@ class ManifestTest {
         assertEquals("WorkManager for the backup and the Hochladen job only (#194, owner 2026-11-04)", listOf("androidx.work:work-runtime"), work)
         assertFalse("the Bubblewrap TWA block", gradle.contains("twaManifest"))
         assertFalse("android-browser-helper", gradle.contains("androidbrowserhelper"))
+    }
+
+    /**
+     * The Aufträge (laib ADR 0038 §4): one screen opened by the app's scheme `cloud.dopp.homes://auftrag/<id>` and by
+     * Homes' `https://<homes>/auftraege/<id>`, verified like the tag's link and never another path; it handles a fold
+     * itself (the open card stays). Its share target takes text and files, behind its own switch (kann/Teilen.kt).
+     * The microphone is AudioRecord into memory: no file, no recognizer of Android's.
+     */
+    @Test
+    fun theAuftraegeOpenByTheirLinksAndKeepNoRecording() {
+        val screen = manifest.substringAfter("""android:name=".auftraege.AuftraegeActivity"""").substringBefore("</activity>")
+        assertTrue(screen, screen.contains("""android:scheme="cloud.dopp.homes"""") && screen.contains("""android:host="auftrag""""))
+        val link = screen.substringAfter("<intent-filter android:autoVerify=\"true\">").substringBefore("</intent-filter>")
+        assertTrue(link, link.contains("""android:host="${'$'}{homesHost}"""") && link.contains("""android:pathPrefix="/auftraege/""""))
+        assertTrue(screen, screen.contains("smallestScreenSize") && screen.contains("screenLayout"))
+        val teilen = manifest.substringAfter("""android:name=".auftraege.AuftragTeilenActivity"""").substringBefore("</activity>")
+        assertTrue(teilen, teilen.contains("android.intent.action.SEND") && teilen.contains("Translucent"))
+        val diktat = sources.filterKeys { it.endsWith("auftraege/Diktat.kt") }.values.single()
+        assertTrue(diktat.contains("AudioRecord"))
+        listOf("MediaRecorder(", "FileOutputStream", "openFileOutput", "cacheDir", "filesDir").forEach { assertFalse(it, diktat.contains(it)) }
     }
 
     /**
