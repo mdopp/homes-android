@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Aufträge: the one input line (a chat's), the field's ground, fully rounded, no edge. -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android"
+    android:shape="rectangle">
+    <solid android:color="@color/homes_field" />
+    <corners android:radius="24dp" />
+</shape>

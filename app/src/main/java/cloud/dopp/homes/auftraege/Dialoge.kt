@@ -2,13 +2,18 @@ package cloud.dopp.homes.auftraege
 
 import android.app.Activity
 import android.app.Dialog
+import android.content.Context
+import android.view.LayoutInflater
+import android.view.View
 import android.widget.Button
-import android.widget.EditText
+import android.widget.FrameLayout
 import android.widget.LinearLayout
 import android.widget.TextView
 import cloud.dopp.homes.R
 import cloud.dopp.homes.auftraege.AuftraegeClient.Antwort
-import kotlin.concurrent.thread
+import cloud.dopp.homes.data.Napi.Brett
+import com.google.android.material.bottomsheet.BottomSheetBehavior
+import com.google.android.material.bottomsheet.BottomSheetDialog
 
 /** The sketch (laib ADR 0038 §4): the whole screen to draw on, „Rückgängig“, „Abbrechen“, „Anhängen“. */
 object SkizzeDialog {
@@ -49,62 +54,58 @@ object SkizzeDialog {
 }
 
 /**
- * „+ Neuer Auftrag“: a title and what should happen, then „Legt an …“ on the button until the board gave it an
- * id — the card opens — or said why not, on the dialog, which stays with what was typed.
+ * Who works on a card (the owner's redesign 2026-12-04): a bottom sheet with two big rows, each with what it means,
+ * the current one marked (`sheet_arbeiter.xml`). One tap switches; „Wechselt …“ on the tapped row while the board
+ * answers, then the result in the sheet itself — the board's sentence (or „Gewechselt.“), the mark moved, the sheet
+ * gone a moment later — or Homes' sentence why not, the rows open again. [wechseln] answers on the main thread.
  */
-object NeuDialog {
+class ArbeiterWahl(ctx: Context, private var aktuell: String?, private val wechseln: (auf: String, fertig: (Antwort<String?>) -> Unit) -> Unit) {
+    val dialog = BottomSheetDialog(ctx, R.style.Theme_Homes_Sheet)
+    private val v = LayoutInflater.from(dialog.context).inflate(R.layout.sheet_arbeiter, FrameLayout(dialog.context), false)
+    internal val status: TextView = v.findViewById(R.id.arbeiter_status)
+    private val zeilen = mapOf(Brett.QWEN to R.id.arbeiter_qwen, Brett.CLAUDE to R.id.arbeiter_claude).mapValues { (_, id) -> v.findViewById<View>(id) }
 
-    /** [text] prefilled (what was shared); [fertig] with the new card's id; [abbrechen] when he lets it be. */
-    fun zeigen(a: Activity, c: AuftraegeClient, text: String, abbrechen: () -> Unit = {}, fertig: (String) -> Unit) {
-        val pad = a.resources.getDimensionPixelSize(R.dimen.space_md)
-        val titel = EditText(a).apply { setHint(R.string.auftraege_neu_titel_feld); isSingleLine = true }
-        val was = EditText(a).apply { setHint(R.string.auftraege_neu_text_feld); setText(text); minLines = 3 }
-        val warum = TextView(a).apply { setTextAppearance(R.style.Text_Homes_Label) }
-        val box = LinearLayout(a).apply {
-            orientation = LinearLayout.VERTICAL
-            setPadding(pad, pad, pad, 0)
-            addView(titel)
-            addView(was)
-            addView(warum)
-        }
-        val d = android.app.AlertDialog.Builder(a)
-            .setTitle(R.string.auftraege_neu_titel)
-            .setView(box)
-            .setPositiveButton(R.string.auftraege_neu_anlegen, null)
-            .setNegativeButton(R.string.auftraege_abbrechen) { _, _ -> abbrechen() }
-            .setOnCancelListener { abbrechen() }
-            .show()
-        val ja = d.getButton(android.app.AlertDialog.BUTTON_POSITIVE)
-        ja.setOnClickListener {
-            val t = titel.text.toString().trim()
-            val w = was.text.toString().trim()
-            if (t.isNotEmpty() || w.isNotEmpty()) anlegen(a, c, t.ifEmpty { w.lineSequence().first().take(TITEL_MAX) }, w, Knopf(ja, warum)) { id ->
-                d.dismiss()
-                fertig(id)
+    init {
+        zeilen.forEach { (auf, z) -> z.setOnClickListener { waehle(auf) } }
+        markieren()
+        dialog.setContentView(v)
+        dialog.behavior.state = BottomSheetBehavior.STATE_EXPANDED
+        dialog.behavior.skipCollapsed = true
+    }
+
+    private fun wirkung(auf: String): TextView = v.findViewById(if (auf == Brett.QWEN) R.id.arbeiter_qwen_wirkung else R.id.arbeiter_claude_wirkung)
+
+    private fun markieren() = zeilen.forEach { (auf, z) ->
+        z.isSelected = auf == aktuell
+        z.setBackgroundResource(if (z.isSelected) R.drawable.row_current else Ansicht.ripple(dialog.context))
+        v.findViewById<View>(if (auf == Brett.QWEN) R.id.arbeiter_qwen_haken else R.id.arbeiter_claude_haken).visibility = if (z.isSelected) View.VISIBLE else View.INVISIBLE
+    }
+
+    /** The row of [auf] (`qwen`, `claude`). */
+    fun zeileVon(auf: String): View = zeilen.getValue(auf)
+
+    private fun waehle(auf: String) {
+        if (auf == aktuell) return dialog.dismiss()
+        val satz = wirkung(auf).text
+        zeilen.values.forEach { it.isEnabled = false }
+        wirkung(auf).setText(R.string.auftraege_arbeiter_laeuft)
+        status.visibility = View.GONE
+        wechseln(auf) { r ->
+            zeilen.values.forEach { it.isEnabled = true }
+            wirkung(auf).text = satz
+            status.visibility = View.VISIBLE
+            if (r is Antwort.Ok) {
+                aktuell = auf
+                markieren()
+                status.text = r.wert ?: dialog.context.getString(R.string.auftraege_arbeiter_gewechselt)
+                status.postDelayed({ if (dialog.isShowing) dialog.dismiss() }, ZU_MS)
+            } else {
+                status.text = AuftraegeActivity.satz(dialog.context, r)
             }
         }
     }
 
-    /** „Legt an …“ on [ja] until the board answers: [fertig] with the id, or its sentence in [warum]. */
-    private fun anlegen(a: Activity, c: AuftraegeClient, titel: String, text: String, k: Knopf, fertig: (String) -> Unit) {
-        k.ja.isEnabled = false
-        k.ja.setText(R.string.auftraege_neu_laeuft)
-        k.warum.text = null
-        thread(name = "auftrag-neu") {
-            val r = c.neu(titel, text)
-            a.runOnUiThread { angelegt(a, r, k, fertig) }
-        }
+    private companion object {
+        const val ZU_MS = 1500L
     }
-
-    private fun angelegt(a: Activity, r: Antwort<String>, k: Knopf, fertig: (String) -> Unit) {
-        if (a.isDestroyed) return
-        k.ja.isEnabled = true
-        k.ja.setText(R.string.auftraege_neu_anlegen)
-        if (r is Antwort.Ok) fertig(r.wert) else k.warum.text = AuftraegeActivity.satz(a, r)
-    }
-
-    /** The dialog's button and the line under the fields where a refusal is said. */
-    private class Knopf(val ja: Button, val warum: TextView)
-
-    private const val TITEL_MAX = 60
 }

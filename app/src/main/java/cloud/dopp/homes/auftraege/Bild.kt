@@ -23,12 +23,13 @@ object Bild {
 
     private fun istSvg(typ: String, name: String): Boolean = typ.startsWith(SVG) || name.endsWith(".svg", ignoreCase = true)
 
-    /** The picture of [d], [hoehe] px at most, for the thread. */
-    fun ansicht(a: Activity, d: Datei, name: String, hoehe: Int): android.view.View {
+    /** The picture of [d] at [breite] px wide (its own shape kept), [hoehe] px tall at most, for the thread. */
+    fun ansicht(a: Activity, d: Datei, name: String, breite: Int, hoehe: Int): android.view.View {
         if (istSvg(d.typ, name)) {
+            val h = verhaeltnis(String(d.bytes))?.let { (breite * it).toInt() }?.coerceAtMost(hoehe) ?: (hoehe * 2 / 3)
             val web = offlineWeb(a).apply { loadDataWithBaseURL(null, seite(d, SVG, false), TEXT_HTML, UTF8, null) }
             return Deckel(a).apply {
-                layoutParams = ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, hoehe)
+                layoutParams = ViewGroup.LayoutParams(breite, h)
                 addView(web, ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
             }
         }
@@ -38,12 +39,25 @@ object Bild {
         while (opts.outHeight / probe > hoehe * 2 || opts.outWidth / probe > MAX_BREITE) probe *= 2
         val bmp = BitmapFactory.decodeByteArray(d.bytes, 0, d.bytes.size, BitmapFactory.Options().apply { inSampleSize = probe })
         return ImageView(a).apply {
+            layoutParams = ViewGroup.LayoutParams(breite, ViewGroup.LayoutParams.WRAP_CONTENT)
             adjustViewBounds = true
             maxHeight = hoehe
             scaleType = ImageView.ScaleType.FIT_START
             setImageBitmap(bmp)
             contentDescription = name
         }
+    }
+
+    /** An SVG's height by its width, from its `viewBox` (or its `width` and `height`); null when it says neither. */
+    fun verhaeltnis(svg: String): Float? {
+        val box = VIEWBOX.find(svg)?.groupValues?.get(1)?.trim()?.split(Regex("[\\s,]+"))?.mapNotNull { it.toFloatOrNull() }
+        val (w, h) = if (box != null && box.size == 4) {
+            box[2] to box[3]
+        } else {
+            val w = MASS_W.find(svg)?.groupValues?.get(1)?.toFloatOrNull() ?: return null
+            w to (MASS_H.find(svg)?.groupValues?.get(1)?.toFloatOrNull() ?: return null)
+        }
+        return if (w > 0f && h > 0f) h / w else null
     }
 
     /** [d] full-screen, zoomable; a tap on the back gesture closes it. */
@@ -89,5 +103,8 @@ object Bild {
     private const val TEXT_HTML = "text/html"
     private const val UTF8 = "utf-8"
     private const val MAX_BREITE = 2048
+    private val VIEWBOX = Regex("""<svg[^>]*?viewBox\s*=\s*["']([^"']+)["']""")
+    private val MASS_W = Regex("""<svg[^>]*?\swidth\s*=\s*["']([\d.]+)""")
+    private val MASS_H = Regex("""<svg[^>]*?\sheight\s*=\s*["']([\d.]+)""")
     private val BILDENDUNGEN = listOf(".png", ".jpg", ".jpeg", ".webp", ".gif")
 }

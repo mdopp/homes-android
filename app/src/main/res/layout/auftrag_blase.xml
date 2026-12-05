@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Aufträge: one entry of a card's thread (the owner's redesign 2026-12-04): who and when only where the speaker
+     changes, then the bubble — no edge, his on the right, the others' on the left (auftraege/KarteAnsicht.kt). -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical">
+
+    <TextView
+        android:id="@+id/blase_wer"
+        style="@style/Text.Homes.Label"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:paddingBottom="@dimen/bereich_abstand" />
+
+    <LinearLayout
+        android:id="@+id/blase_box"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:paddingStart="@dimen/space_sm"
+        android:paddingTop="@dimen/space_xs"
+        android:paddingEnd="@dimen/space_sm"
+        android:paddingBottom="@dimen/space_xs">
+
+        <TextView
+            android:id="@+id/blase_text"
+            style="@style/Text.Homes.Body"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:textColor="@color/homes_text"
+            android:textIsSelectable="true" />
+    </LinearLayout>
+</LinearLayout>

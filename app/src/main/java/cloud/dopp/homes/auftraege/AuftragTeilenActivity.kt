@@ -13,7 +13,7 @@ import kotlin.concurrent.thread
 
 /**
  * Share → „An einen Auftrag“ (laib ADR 0038 §4): a text, a link, a screenshot, a photo or any file, onto a card or a
- * new one. Asks which (the open cards first, „+ Neuer Auftrag“ on top), says „Sendet …“, then where it went with
+ * new one. Asks which (the open cards first, „+ Neuer Auftrag“ on top: titled by the text's first line), says „Sendet …“, then where it went with
  * „Auftrag öffnen“, or why not. Enabled only while Homes offers the Aufträge to this phone (an admin's,
  * kann/Teilen.kt). Translucent with its own task, like the other share targets.
  */
@@ -34,7 +34,7 @@ class AuftragTeilenActivity : ComponentActivity() {
 
     private fun waehlen(client: AuftraegeClient, text: String?, dateien: List<android.net.Uri>) {
         val warte = sagen(getString(R.string.auftraege_laedt))
-        thread(name = "auftrag-teilen") {
+        thread(name = FADEN) {
             val liste = client.liste()
             runOnUiThread {
                 warte.dismiss()
@@ -55,9 +55,18 @@ class AuftragTeilenActivity : ComponentActivity() {
             .show()
     }
 
+    /** A new card from the share: titled by the text's first line (or the first file's name), the text its words. */
     private fun neu(client: AuftraegeClient, text: String?, dateien: List<android.net.Uri>) {
-        NeuDialog.zeigen(this, client, text.orEmpty(), abbrechen = { finish() }) { id ->
-            senden(client, id, null, dateien)
+        val warte = sagen(getString(R.string.auftraege_neu_laeuft))
+        val app = applicationContext
+        thread(name = FADEN) {
+            val sonst = dateien.firstOrNull()?.let { Eingabe.lesen(app, it)?.name } ?: app.getString(R.string.auftrag_teilen_label)
+            val r = client.neu(Eingabe.titel(text.orEmpty(), sonst), text.orEmpty())
+            runOnUiThread {
+                warte.dismiss()
+                if (isDestroyed) return@runOnUiThread
+                if (r is Antwort.Ok) senden(client, r.wert, null, dateien) else ende(AuftraegeActivity.satz(this, r), null)
+            }
         }
     }
 
@@ -65,7 +74,7 @@ class AuftragTeilenActivity : ComponentActivity() {
     private fun senden(client: AuftraegeClient, id: String, text: String?, dateien: List<android.net.Uri>) {
         val warte = sagen(getString(R.string.auftraege_sendet))
         val app = applicationContext
-        thread(name = "auftrag-teilen") {
+        thread(name = FADEN) {
             var fehler: String? = null
             if (text != null) fehler = satzOder(client.nachricht(id, text, null))
             for (uri in dateien) {
@@ -104,6 +113,8 @@ class AuftragTeilenActivity : ComponentActivity() {
     }
 
     companion object {
+        private const val FADEN = "auftrag-teilen"
+
         /** The cards a share may go to: the board's own, not done or archived, the one asking first. */
         fun ziele(karten: List<Karte>): List<Karte> = karten
             .filter { it.art == Brett.AUFTRAG && it.stand != Brett.ARCHIVIERT && it.stand != Brett.FERTIG }
