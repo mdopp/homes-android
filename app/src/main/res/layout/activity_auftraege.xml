@@ -99,7 +99,7 @@
             style="?android:attr/progressBarStyleHorizontal"
             android:layout_width="match_parent"
             android:layout_height="2dp"
-            android:layout_marginTop="@dimen/bereich_abstand"
+            android:layout_marginTop="6dp"
             android:max="1000"
             android:maxHeight="2dp"
             android:minHeight="2dp"
@@ -113,7 +113,7 @@
             android:layout_marginTop="@dimen/space_lg"
             android:text="@string/auftraege_waehlen" />
 
-        <ScrollView
+        <cloud.dopp.homes.auftraege.ObenBlende
             android:id="@+id/auftraege_scroll"
             android:layout_width="match_parent"
             android:layout_height="0dp"
@@ -129,7 +129,7 @@
                 android:orientation="vertical"
                 android:paddingTop="@dimen/space_xs"
                 android:paddingBottom="@dimen/space_xs" />
-        </ScrollView>
+        </cloud.dopp.homes.auftraege.ObenBlende>
 
         <include
             android:id="@+id/auftraege_antwort"

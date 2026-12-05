@@ -42,7 +42,8 @@ class AuftraegeActivity : ComponentActivity() {
     private var erledigtAuf = false
     private val haupt = Handler(Looper.getMainLooper())
     private var sichtbar = false
-    private lateinit var karte: KarteAnsicht
+    internal lateinit var karte: KarteAnsicht
+        private set
     private lateinit var neu: Eingabe
     private val nochmal = Runnable { laden() }
 
@@ -147,6 +148,8 @@ class AuftraegeActivity : ComponentActivity() {
         }
         findViewById<View>(R.id.auftraege_zurueck).visibility = if (zwei) View.GONE else View.VISIBLE
         zurListe.isEnabled = offen != null && !zwei
+        // unfolded with a card open: only the card's field, not a second one for a new card beside it
+        findViewById<View>(R.id.auftraege_neu).visibility = if (Ansicht.neuesFeld(zwei, offen != null)) View.VISIBLE else View.GONE
         this.karte.anordnen(offen == null)
     }
 

@@ -2,15 +2,20 @@ package cloud.dopp.homes.auftraege
 
 import android.animation.ObjectAnimator
 import android.animation.ValueAnimator
+import android.graphics.Rect
+import android.text.SpannableStringBuilder
 import android.view.Gravity
 import android.view.LayoutInflater
+import android.view.TouchDelegate
 import android.view.View
+import android.view.ViewGroup
 import android.widget.LinearLayout
 import android.widget.ProgressBar
 import android.widget.ScrollView
 import android.widget.TextView
 import androidx.core.content.ContextCompat
 import androidx.core.net.toUri
+import androidx.core.view.doOnLayout
 import cloud.dopp.homes.R
 import cloud.dopp.homes.auftraege.AuftraegeClient.Antwort
 import cloud.dopp.homes.data.Napi.Brett
@@ -33,6 +38,7 @@ class KarteAnsicht(private val a: AuftraegeActivity) {
     private val gauge: ProgressBar = a.findViewById(R.id.auftraege_gauge)
     private val liste: LinearLayout = a.findViewById(R.id.auftraege_verlauf)
     private val scroll: ScrollView = a.findViewById(R.id.auftraege_scroll)
+    private val pane: ViewGroup = a.findViewById(R.id.auftraege_karte_pane)
     private val wurzelEingabe: View = a.findViewById(R.id.auftraege_antwort)
     private val eingabe = Eingabe(a, wurzelEingabe, this)
     private var gezeigt: Verlauf? = null
@@ -59,6 +65,7 @@ class KarteAnsicht(private val a: AuftraegeActivity) {
         titel.text = null
         titel.maxLines = 1
         meta.removeAllViews()
+        pane.touchDelegate = null
         liste.removeAllViews()
         stillLive()
         eingabe.leeren()
@@ -131,15 +138,32 @@ class KarteAnsicht(private val a: AuftraegeActivity) {
             meta.addView(tippbar(Ansicht.zeilenMeta(a, k)) { Abschnitte.oeffnen(a, link.toUri()) })
             return
         }
-        meta.addView(Ansicht.einzeilig(a, Ansicht.standZeile(a, k, mitZeit = false), R.style.Text_Homes_Label))
-        if (k.art == Brett.AUFTRAG) {
-            meta.addView(tippbar(TRENNER + a.getString(R.string.auftraege_arbeiter_waehlen, Ansicht.arbeiter(a, k.arbeiter))) { arbeiterWaehlen(k) })
+        val chip = k.art == Brett.AUFTRAG
+        meta.addView(Ansicht.einzeilig(a, SpannableStringBuilder(Ansicht.standZeile(a, k, mitZeit = false)).append(if (chip) TRENNER else ""), R.style.Text_Homes_Label))
+        if (chip) {
+            // the worker: neutral (the accent reads as a warning, owner 2026-12-04), small, but a thumb's 48 dp to hit
+            val w = tippbar(a.getString(R.string.auftraege_arbeiter_waehlen, Ansicht.arbeiter(a, k.arbeiter))) { arbeiterWaehlen(k) }
+            w.setTextColor(farbe(R.color.homes_text))
+            w.setPadding(0, a.resources.getDimensionPixelSize(R.dimen.space_xs), 0, a.resources.getDimensionPixelSize(R.dimen.space_xs))
+            meta.addView(w)
+            w.doOnLayout { daumen(w) }
         }
         if (wort != null && link != null) meta.addView(tippbar(TRENNER + a.getString(wort)) { Abschnitte.oeffnen(a, link.toUri()) })
         k.kontext?.let { kx ->
-            meta.addView(Ansicht.einzeilig(a, TRENNER + Ansicht.kontext(a, kx), R.style.Text_Homes_Label).apply { setTextColor(farbe(R.color.homes_text_faint)) })
+            val t = Ansicht.einzeilig(a, (if (chip) "" else TRENNER) + Ansicht.kontext(a, kx), R.style.Text_Homes_Label)
+            t.setTextColor(farbe(R.color.homes_text_faint))
+            if (chip) t.setPadding(a.resources.getDimensionPixelSize(R.dimen.space_sm), 0, 0, 0)
+            meta.addView(t)
             Ansicht.gauge(a, gauge, kx)
         }
+    }
+
+    /** [v]'s touch area grown to [R.dimen.auftrag_knopf] each way (its look stays small), held by the card's pane. */
+    private fun daumen(v: View) {
+        val r = Rect()
+        v.getDrawingRect(r)
+        pane.offsetDescendantRectToMyCoords(v, r)
+        pane.touchDelegate = TouchDelegate(Ansicht.mindestens(r, a.resources.getDimensionPixelSize(R.dimen.auftrag_knopf)), v)
     }
 
     /** A small word in the head line that does something: the accent, a little air for the thumb, the pressed ripple. */
@@ -252,4 +276,9 @@ class KarteAnsicht(private val a: AuftraegeActivity) {
         const val LEISE = 0.35f
         const val TRENNER = " · "
     }
+}
+
+/** The thread's scroller: it fades at its top only, so the last line (the live line, over the keyboard) stays whole. */
+class ObenBlende @JvmOverloads constructor(ctx: android.content.Context, attrs: android.util.AttributeSet? = null) : ScrollView(ctx, attrs) {
+    public override fun getBottomFadingEdgeStrength(): Float = 0f
 }

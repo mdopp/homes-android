@@ -228,7 +228,7 @@ budget fragen     575  #   new package 2026-11-28 (owner's request 2026-11-28 (K
 budget messen     1269  #   new package 2026-12-03 (owner 2026-12-03 (Telefon misst für die Werkstatt), owner approved 2026-12-03 „Ja“): Das Telefon misst für die Werkstatt (homes ADR 0006) — the question
                        # and its notification (MessungFrage, MessungActivity), the kinds' check (Ziel), ping/tcp/dns/http/ipp (Messgeraet), a plain-socket
                        # HTTP/1.1 with the certificate read (Http1), IPP's request and reply (Ipp), netinfo and mDNS (Netz), the client, the phone's 10 minutes and its 30 (Freigabe)
-budget auftraege 1780  #   new package 2026-12-04 (owner approved 2026-12-04 (all caps lifted for the ADR 0038 build, cleanup afterwards), laib ADR 0038 stage 1 piece D): Aufträge, the Auftragsbrett on an admin's phone — the
+budget auftraege 1820  #   new package 2026-12-04 (owner approved 2026-12-04 (all caps lifted for the ADR 0038 build, cleanup afterwards), laib ADR 0038 stage 1 piece D): Aufträge, the Auftragsbrett on an admin's phone — the
                        # list and the card's chat side by side when unfolded (AuftraegeActivity, KarteAnsicht, Ansicht), the input with
                        # dictation into memory (Eingabe, Diktat), pictures and SVG inline (Bild), the S Pen sketch (Skizze), the new card and
                        # the sketch dialogs, the share target „An einen Auftrag“, the client
@@ -236,7 +236,9 @@ budget auftraege 1780  #   new package 2026-12-04 (owner approved 2026-12-04 (al
                        # („nur angezeigt, was benötigt wird“): the list's order and „Erledigt (n)“, the one chat line that also
                        # files a new card (mic / send / stop, 📎 menu), the head that shrinks for the keyboard, the edge-to-edge
                        # insets with the keyboard, the worker's bottom sheet, the question's chips, the live line, an SVG in
-                       # its own shape; the new-card dialog and the link dialog went, the rows and bubbles moved into layouts
+                       # its own shape; the new-card dialog and the link dialog went, the rows and bubbles moved into layouts.
+                       # 1780 -> 1820 the same day, same yes, the owner's four after the pictures: the thread fades at its
+                       # top only, the worker chip neutral with a 48 dp target, one field when unfolded with a card open
 budget verbindung 236  #   235 on 2026-11-04: what the app says about its line to Homes, one answer for the
                        # notification, the start screen and the widgets (box not reachable, no network, paused)
 budget .           45  #    33: HomesConfig.kt

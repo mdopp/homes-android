@@ -176,6 +176,7 @@ if grep -q 'text="Einkaufsliste nach Läden' "$OUT/auftraege-fold.xml" && grep -
 else
   fail "unfolded: not two panes"
 fi
+grep -q 'Was soll die Box tun?' "$OUT/auftraege-fold.xml" && fail "unfolded: a second field for a new card beside the open card"
 bilder_da
 bild fold
 

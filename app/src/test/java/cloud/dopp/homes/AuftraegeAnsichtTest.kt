@@ -13,6 +13,7 @@ import cloud.dopp.homes.auftraege.Bild
 import cloud.dopp.homes.auftraege.Eingabe
 import cloud.dopp.homes.auftraege.Eintrag
 import cloud.dopp.homes.auftraege.Karte
+import cloud.dopp.homes.auftraege.ObenBlende
 import cloud.dopp.homes.auftraege.Kontext
 import cloud.dopp.homes.auftraege.Verlauf
 import org.junit.Assert.assertEquals
@@ -159,5 +160,60 @@ class AuftraegeAnsichtTest {
         assertEquals(220f / 640f, Bild.verhaeltnis("""<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 220">""")!!, 0.001f)
         assertEquals(0.5f, Bild.verhaeltnis("""<svg width="200" height="100">""")!!, 0.001f)
         assertNull(Bild.verhaeltnis("<svg>"))
+    }
+
+    /** Owner 2026-12-04: with the keyboard open the live line stays whole — the thread fades at its top only. */
+    @Test
+    fun derVerlaufBlendetNurObenAus() {
+        val a = Robolectric.buildActivity(AuftraegeActivity::class.java).setup().get()
+        val s = a.findViewById<ObenBlende>(R.id.auftraege_scroll)
+        assertEquals(0f, s.bottomFadingEdgeStrength, 0f)
+        assertTrue(s.isVerticalFadingEdgeEnabled)
+    }
+
+    /** Unfolded with a card open there is one field, the card's; the list's comes back with no card open. */
+    @Test
+    @Config(qualifiers = "w700dp-h900dp")
+    fun aufgeklapptNurEinFeld() {
+        assertTrue(Ansicht.neuesFeld(zweiSpalten = false, karteOffen = true))
+        assertFalse(Ansicht.neuesFeld(zweiSpalten = true, karteOffen = true))
+        val i = android.content.Intent(ctx, AuftraegeActivity::class.java).setData(android.net.Uri.parse("cloud.dopp.homes://auftrag/a-17"))
+        val a = Robolectric.buildActivity(AuftraegeActivity::class.java, i).setup().get()
+        assertEquals("both panes", View.VISIBLE, a.findViewById<View>(R.id.auftraege_liste_pane).visibility)
+        assertEquals(View.GONE, a.findViewById<View>(R.id.auftraege_neu).visibility)
+        assertEquals(View.VISIBLE, a.findViewById<View>(R.id.auftraege_antwort).visibility)
+        a.oeffne(null)
+        assertEquals(View.VISIBLE, a.findViewById<View>(R.id.auftraege_neu).visibility)
+    }
+
+    /** The worker chip: neutral, no second dot after it, and a 48 dp target though it looks small. */
+    @Test
+    fun derArbeiterIstNeutralUndGutZuTreffen() {
+        val g = Ansicht.mindestens(android.graphics.Rect(100, 200, 160, 225), 126)
+        assertEquals(126, g.height())
+        assertEquals(126, g.width())
+        assertEquals(213, g.centerY())
+        assertEquals(android.graphics.Rect(0, 0, 300, 200), Ansicht.mindestens(android.graphics.Rect(0, 0, 300, 200), 126))
+        val i = android.content.Intent(ctx, AuftraegeActivity::class.java).setData(android.net.Uri.parse("cloud.dopp.homes://auftrag/a-17"))
+        val a = Robolectric.buildActivity(AuftraegeActivity::class.java, i).setup().get()
+        val karte = Karte("a-17", "Spiel", "laeuft", "auftrag", "qwen", "2026-12-04T10:00:00Z", Kontext(48_000, 131_000, null), null)
+        a.karte.zeigen(Antwort.Ok(Verlauf(karte, emptyList())))
+        shadowOf(Looper.getMainLooper()).idleFor(java.time.Duration.ofSeconds(1))
+        val meta = a.findViewById<android.view.ViewGroup>(R.id.auftraege_meta)
+        val texte = (0 until meta.childCount).map { (meta.getChildAt(it) as android.widget.TextView) }
+        assertEquals(listOf("● Läuft · ", "Qwen 4 ▾", "48k/131k"), texte.map { it.text.toString() })
+        val chip = texte[1]
+        assertEquals("neutral, not the accent", ctx.getColor(R.color.homes_text), chip.currentTextColor)
+        val pane = a.findViewById<android.view.ViewGroup>(R.id.auftraege_karte_pane)
+        val r = android.graphics.Rect()
+        chip.getDrawingRect(r)
+        pane.offsetDescendantRectToMyCoords(chip, r)
+        val d = ctx.resources.displayMetrics.density
+        // a thumb 23 dp below its middle is inside a 48 dp target, whatever the word's own height
+        val nah = android.view.MotionEvent.obtain(0, 0, android.view.MotionEvent.ACTION_DOWN, r.centerX().toFloat(), r.centerY() + 23 * d, 0)
+        assertTrue("the chip takes the touch", pane.touchDelegate!!.onTouchEvent(nah))
+        val weit = maxOf(r.height() / 2f, 24 * d) + 10 * d
+        val fern = android.view.MotionEvent.obtain(0, 0, android.view.MotionEvent.ACTION_DOWN, r.centerX().toFloat(), r.centerY() + weit, 0)
+        assertFalse("but not one beyond it", pane.touchDelegate!!.onTouchEvent(fern))
     }
 }
