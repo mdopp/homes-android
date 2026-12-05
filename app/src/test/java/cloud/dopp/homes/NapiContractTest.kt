@@ -72,6 +72,7 @@ class NapiContractTest {
         val BRETT = setOf(
             "karten", "id", "titel", "stand", "art", "arbeiter", "aktualisiert", "kontext", "modell", "modell_name", "link", "verlauf", "message", "fehler",
             "benutzt", "fenster", "verdichtet_um", "von", "name", "zeit", "text", "anhaenge", "wahl", "typ", "groesse",
+            "brief", "antwortet", "was", "fertig_wenn", "grenzen", "geweckt",
         )
 
         /** One energy meter: internal/napi/energy.go:87-100, labelled at :145, :155, :183, :192. */
@@ -193,12 +194,19 @@ class NapiContractTest {
             // laib_auftrag answers passed through as they are (BRETT), any refusal {fehler}; admins only (403 auftraege.go:73-87)
             Route("GET", "/napi/auftraege", "internal/napi/auftraege.go:59, liste passed through :111-129", sends = BRETT),
             Route(
-                "POST", "/napi/auftraege", "internal/napi/auftraege.go:131-142, neu passed through :111-129",
-                body = setOf("titel", "text"), sends = BRETT,
+                "POST", "/napi/auftraege", "internal/napi/auftraege.go:255-300, {titel, text, sofort} :269 (mdopp/homes#447)",
+                body = setOf("titel", "text", "sofort"), sends = BRETT,
+            ),
+            // the Besprechung (owner 2026-12-05, mdopp/homes#447, registered auftraege.go:85-87)
+            Route("POST", "/napi/auftraege/{id}/los", "internal/napi/auftraege_besprechung.go:196-201, {id, stand} :227", sends = BRETT),
+            Route("POST", "/napi/auftraege/{id}/anhalten", "internal/napi/auftraege_besprechung.go:203-205, {id, stand} :227", sends = BRETT),
+            Route(
+                "POST", "/napi/auftraege/{id}/brief", "internal/napi/auftraege_besprechung.go:233-256, the fields :238, {id, brief} :255",
+                body = setOf("was", "fertig_wenn", "grenzen"), required = setOf("was"), sends = BRETT,
             ),
             Route("GET", "/napi/auftraege/{id}", "internal/napi/auftraege.go:62-64, zeige passed through :111-129", sends = BRETT),
             Route(
-                "POST", "/napi/auftraege/{id}/nachricht", "internal/napi/auftraege.go:146-162, wahl → antworte, text → schreibe",
+                "POST", "/napi/auftraege/{id}/nachricht", "internal/napi/auftraege.go:304-332, {id, geweckt, antwortet} :324, :331 (mdopp/homes#447)",
                 body = setOf("text", "wahl"), sends = BRETT,
             ),
             Route(
@@ -544,7 +552,7 @@ class NapiContractTest {
             "GET /napi/messen", "POST /napi/messen/{id}/antwort", "POST /napi/messen/{id}/ergebnis",
             "GET /napi/auftraege", "POST /napi/auftraege", "GET /napi/auftraege/{id}", "POST /napi/auftraege/{id}/nachricht",
             "POST /napi/auftraege/{id}/anhang", "GET /napi/auftraege/{id}/anhang/{aid}", "GET /napi/auftraege/modelle", "POST /napi/auftraege/{id}/modell",
-            "POST /napi/auftraege/diktat",
+            "POST /napi/auftraege/diktat", "POST /napi/auftraege/{id}/los", "POST /napi/auftraege/{id}/anhalten", "POST /napi/auftraege/{id}/brief",
         )
 
         const val NAPI = "cloud.dopp.homes.data.Napi"

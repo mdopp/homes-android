@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Aufträge: „Los“ beside the field, only in the Besprechung: the accent's pill, inset to look 32 dp high within its
+     48 dp to touch. -->
+<inset xmlns:android="http://schemas.android.com/apk/res/android"
+    android:insetTop="8dp"
+    android:insetBottom="8dp">
+    <shape android:shape="rectangle">
+        <solid android:color="@color/homes_accent" />
+        <corners android:radius="16dp" />
+    </shape>
+</inset>

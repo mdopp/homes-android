@@ -40,7 +40,7 @@ object Ansicht {
 
     private fun rang(k: Karte): Int = when {
         wartetAufDich(k) -> 0
-        bewegt(k.stand) -> 1
+        bewegt(k.stand) || k.stand == Brett.BESPRECHUNG -> 1
         else -> 2
     }
 
@@ -51,6 +51,21 @@ object Ansicht {
 
     /** Does the screen look again soon (every few seconds) rather than now and then? */
     fun bewegt(stand: String?): Boolean = stand == Brett.LAEUFT || stand == Brett.BEREIT || stand == Brett.PRUEFUNG
+
+    /** Look again soon: something runs, or the household model is writing its answer. */
+    fun schnell(k: Karte): Boolean = bewegt(k.stand) || k.antwortet
+
+    /** „Los“ beside the field: only on a card of the board's own in the Besprechung. */
+    fun losZeigen(k: Karte?): Boolean = k != null && k.art == Brett.AUFTRAG && k.stand == Brett.BESPRECHUNG
+
+    /** „Anhalten“ in the head: on a card of the board's own that waits for, works for or asks its worker. */
+    fun anhaltenZeigen(k: Karte): Boolean = k.art == Brett.AUFTRAG && k.stand in ANHALTBAR
+
+    /** The brief block under the head: while the card has one and the head shows its second line. */
+    fun briefZeigen(k: Karte?, kopfKlein: Boolean): Boolean = k?.brief != null && !kopfKlein
+
+    /** The brief can be changed only in the Besprechung: after „Los“ it is the worker's order. */
+    fun briefAenderbar(k: Karte): Boolean = k.stand == Brett.BESPRECHUNG
 
     /** The list's thin line: only on a card that runs. */
     fun gaugeInListe(k: Karte): Boolean = k.kontext != null && bewegt(k.stand)
@@ -78,16 +93,20 @@ object Ansicht {
     /** The choices to tap: the last entry's, when it is the other side's question. */
     fun wahl(v: Verlauf): List<String>? = v.eintraege.lastOrNull()?.takeIf { it.von != VON_DU }?.wahl
 
+    /** The household model's name as the thread has it (its last line in the Besprechung), null before it spoke. */
+    fun hausmodell(v: Verlauf): String? = v.eintraege.lastOrNull { it.von == Brett.HAUSMODELL }?.name?.takeIf { it.isNotBlank() }
+
     /** The board's `stand` in words; an unknown one as the board wrote it. */
     fun stand(ctx: Context, stand: String): String = STAENDE[stand]?.let(ctx::getString) ?: stand
 
-    /** The colour a state wears: asking is the accent, running green, blocked red, the rest quiet. */
+    /** The colour a state wears: asking is the accent, running green, blocked red, the Besprechung and the rest quiet. */
     private fun standFarbe(ctx: Context, k: Karte): Int = ContextCompat.getColor(
         ctx,
         when {
             wartetAufDich(k) -> R.color.homes_accent
             bewegt(k.stand) -> R.color.terminal_green
             k.stand == Brett.BLOCKIERT -> R.color.homes_warn
+            k.stand == Brett.BESPRECHUNG -> R.color.homes_text_muted
             else -> R.color.homes_text_faint
         },
     )
@@ -200,7 +219,9 @@ object Ansicht {
     private const val PUNKT = "● "
     private const val TRENNER = " · "
     private val ISO = Regex("""(\d{4})-(\d{2})-(\d{2})[T ](\d{2}):(\d{2})(?::(\d{2})(?:\.\d+)?)?(Z|[+-]\d{2}:?\d{2})?""")
+    private val ANHALTBAR = setOf(Brett.BEREIT, Brett.LAEUFT, Brett.RUECKFRAGE)
     private val STAENDE = mapOf(
+        Brett.BESPRECHUNG to R.string.auftraege_stand_besprechung,
         Brett.BEREIT to R.string.auftraege_stand_bereit,
         Brett.LAEUFT to R.string.auftraege_stand_laeuft,
         Brett.RUECKFRAGE to R.string.auftraege_stand_rueckfrage,

@@ -225,6 +225,12 @@ WEG_SVG = """<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 220" font-
 PDF = b"%PDF-1.4\n% Testseite E2E\n%%EOF\n"
 
 KARTEN = [
+    {"id": "a-20", "titel": "Seite mit unseren Urlaubsfotos", "stand": "besprechung", "art": "auftrag",
+     "arbeiter": "qwen", "aktualisiert": vor(1), "kontext": None, "link": None, "modell": None, "modell_name": None,
+     "antwortet": False, "brief": {"was": "Eine Seite unter apps.dopp.cloud/urlaub mit den Fotos aus dem Album „Urlaub 2026“, "
+                                          "nach Tagen geordnet.",
+                                   "fertig_wenn": "Die Seite öffnet auf dem Handy, jedes Foto lädt, und nur die Familie kommt hinein.",
+                                   "grenzen": "Nur dieses Album, nichts wird gelöscht oder verschoben."}},
     {"id": "a-17", "titel": "Space-Invader-Spiel unter apps.dopp.cloud/space", "stand": "laeuft", "art": "auftrag",
      "arbeiter": "qwen", "aktualisiert": vor(3), "kontext": {"benutzt": 48213, "fenster": 131072, "verdichtet_um": None},
      "link": None, "modell": "qwen4-35b-a3b", "modell_name": "Qwen 4"},
@@ -255,7 +261,7 @@ MODELLE = {"hinweis": None, "modelle": [
     {"id": "qwen4-35b-a3b", "name": "Qwen 4", "label": "Qwen 4 35B-A3B (Test)", "fenster": 32768, "box": True,
      "zeile": "33k Kontext · belegt die Grafikkarte allein — Sprache solange langsamer"},
     {"id": "claude", "name": "Claude", "label": "Claude Code", "fenster": None, "box": False,
-     "zeile": "Claude Code — die Aufgabe verlässt das Haus"},
+     "zeile": "Verlässt das Haus · über das Abo bei Anthropic"},
 ]}
 
 
@@ -276,6 +282,13 @@ def anhang(karte, aid, name):
 
 
 VERLAEUFE = {
+    "a-20": [
+        eintrag("du", "Du", 3, "Bau eine Seite mit unseren Urlaubsfotos"),
+        eintrag("hausmodell", "Homes", 2, "Gern. Welche Fotos sollen drauf: das ganze Album „Urlaub 2026“ oder nur deine "
+                "Favoriten? Und wer soll die Seite sehen dürfen?"),
+        eintrag("du", "Du", 1, "Das ganze Album, nur die Familie."),
+        eintrag("hausmodell", "Homes", 1, "Steht im Brief. Passt er so, tipp auf „Los“."),
+    ],
     "a-17": [
         eintrag("du", "Du", 55, "Bau den Kindern ein kleines Space-Invader-Spiel, erreichbar unter apps.dopp.cloud/space. "
                 "Am PC mit den Pfeiltasten, am Handy mit Wischen."),
@@ -375,6 +388,10 @@ class Homes(BaseHTTPRequestHandler):
         log("AUFTRAG POST " + path)
         if path == "/napi/auftraege":
             return self.reply(200, {"id": "a-19"})
+        if path.endswith("/los") or path.endswith("/anhalten"):
+            return self.reply(200, {"id": path.split("/")[3], "stand": "bereit" if path.endswith("/los") else "besprechung"})
+        if path.endswith("/brief"):
+            return self.reply(200, {"id": path.split("/")[3], "brief": json.loads(body or "{}")})
         if path == "/napi/auftraege/diktat":
             return self.reply(200, {"text": "Mach die Invader am Anfang etwas langsamer."})
         if path.endswith("/modell"):

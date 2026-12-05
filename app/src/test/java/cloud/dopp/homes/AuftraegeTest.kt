@@ -149,6 +149,52 @@ class AuftraegeTest {
         assertEquals("Die Modelle der Box sind gerade nicht zu sehen.", (c.modelle() as Antwort.Ok).wert.hinweis)
     }
 
+    /** The Besprechung (owner 2026-12-05): its state, its brief, the household model writing, its lines on the left. */
+    @Test
+    fun dieBesprechungMitBriefUndHausmodell() {
+        json(
+            200,
+            """{"id":"t_5","titel":"Urlaubsfotos-Seite","stand":"besprechung","art":"auftrag","arbeiter":"qwen","aktualisiert":"2026-12-05T10:00:00Z",
+            "kontext":null,"link":null,"modell":null,"modell_name":null,"antwortet":true,
+            "brief":{"was":"Eine Seite mit den Urlaubsfotos 2026","fertig_wenn":"","grenzen":"Nur das Album Urlaub"},"verlauf":[
+            {"von":"du","name":"Du","zeit":"2026-12-05T09:59:00Z","text":"Bau eine Seite mit unseren Urlaubsfotos","anhaenge":[],"wahl":null},
+            {"von":"hausmodell","name":"Homes","zeit":"2026-12-05T10:00:00Z","text":"Welches Album?","anhaenge":[],"wahl":null}]}""",
+        )
+        json(200, """{"karten":[{"id":"t_6","titel":"x","stand":"bereit","art":"auftrag","brief":{"was":"  ","fertig_wenn":"a"}}]}""")
+        val v = (c.zeige("t_5") as Antwort.Ok).wert
+        assertEquals("besprechung", v.karte.stand)
+        assertTrue(v.karte.antwortet)
+        assertEquals(cloud.dopp.homes.auftraege.Brief("Eine Seite mit den Urlaubsfotos 2026", "", "Nur das Album Urlaub"), v.karte.brief)
+        assertEquals("Homes", Ansicht.hausmodell(v))
+        val ohne = (c.liste() as Antwort.Ok).wert.single()
+        assertNull("a brief without its was is none", ohne.brief)
+        assertFalse("no antwortet: not writing", ohne.antwortet)
+    }
+
+    @Test
+    fun losAnhaltenUndBriefGehenAnIhreKarte() {
+        repeat(4) { json(200, """{"id":"t_5"}""") }
+        assertTrue(c.los("t_5") is Antwort.Ok)
+        assertTrue(c.anhalten("t_5") is Antwort.Ok)
+        assertTrue(c.brief("t_5", cloud.dopp.homes.auftraege.Brief("Seite", "läuft auf dem Telefon", "")) is Antwort.Ok)
+        assertTrue(c.neu("Spiel", "Bau ein Spiel", sofort = true) is Antwort.Ok)
+        val los = server.takeRequest()
+        assertEquals("POST", los.method)
+        assertEquals("/napi/auftraege/t_5/los", los.path)
+        assertEquals("{}", los.body.readUtf8())
+        assertEquals("/napi/auftraege/t_5/anhalten", server.takeRequest().path)
+        val b = server.takeRequest()
+        assertEquals("/napi/auftraege/t_5/brief", b.path)
+        val brief = JSONObject(b.body.readUtf8())
+        assertEquals("Seite", brief.getString("was"))
+        assertEquals("läuft auf dem Telefon", brief.getString("fertig_wenn"))
+        assertEquals("", brief.getString("grenzen"))
+        assertEquals("""{"titel":"Spiel","text":"Bau ein Spiel","sofort":true}""", server.takeRequest().body.readUtf8())
+        json(409, """{"fehler":"Dieser Auftrag ist nicht in der Besprechung."}""")
+        val ctx = ApplicationProvider.getApplicationContext<android.content.Context>()
+        assertEquals("Dieser Auftrag ist nicht in der Besprechung.", AuftraegeActivity.satz(ctx, c.los("t_5")))
+    }
+
     @Test
     fun einAnhangAlsMultipartUndSeineBytesZurueck() {
         json(200, """{"id":"a2"}""")
@@ -233,6 +279,7 @@ class AuftraegeTest {
     fun dieWorteUndDieZeit() {
         val ctx = ApplicationProvider.getApplicationContext<android.content.Context>()
         assertEquals("Fragt dich", Ansicht.stand(ctx, "rueckfrage"))
+        assertEquals("Besprechung", Ansicht.stand(ctx, "besprechung"))
         assertEquals("neu-erfunden", Ansicht.stand(ctx, "neu-erfunden"))
         assertEquals("12k", Ansicht.tausend(12_345))
         assertEquals("999", Ansicht.tausend(999))

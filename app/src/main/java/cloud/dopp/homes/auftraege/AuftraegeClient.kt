@@ -4,6 +4,7 @@ import cloud.dopp.homes.data.HomesHttp
 import cloud.dopp.homes.data.Napi
 import cloud.dopp.homes.data.Napi.AnhangJson
 import cloud.dopp.homes.data.Napi.AuftragJson
+import cloud.dopp.homes.data.Napi.BriefJson
 import cloud.dopp.homes.data.Napi.DiktatJson
 import cloud.dopp.homes.data.Napi.KontextJson
 import cloud.dopp.homes.data.Napi.ModellJson
@@ -25,6 +26,9 @@ import java.io.InterruptedIOException
 /** A card's `kontext`: tokens used of the worker's window, and when Hermes compressed it (null: never). */
 data class Kontext(val benutzt: Long, val fenster: Long, val verdichtetUm: String?)
 
+/** A card's brief: what its worker gets at „Los“ — what, done when, and what not (the Besprechung, owner 2026-12-05). */
+data class Brief(val was: String, val fertigWenn: String, val grenzen: String)
+
 /** One card of the board, a Box-Aufgabe or an open Inbox proposal, as the board says it (laib ADR 0038 §4). */
 data class Karte(
     val id: String,
@@ -39,6 +43,10 @@ data class Karte(
     val modell: String? = null,
     /** Its short name for the chip, as Homes read it from the box's list. */
     val modellName: String? = null,
+    /** Its brief while it has one (a card of the Besprechung); null for a card sent off at once. */
+    val brief: Brief? = null,
+    /** The box's household model is writing its answer in the Besprechung now. */
+    val antwortet: Boolean = false,
 )
 
 /** One row of the model sheet, as Homes says it: llama's model or Claude, with one line of what it means. */
@@ -50,7 +58,7 @@ data class Modelle(val wahl: List<ModellWahl>, val hinweis: String?)
 /** One file of a thread's entry; its bytes come by [AuftraegeClient.anhang]. */
 data class Anhang(val id: String, val name: String, val typ: String, val groesse: Long)
 
-/** One entry of a card's thread: who (`du`, `arbeiter`, `bote`, `laib`), when, the text, the files, the choices. */
+/** One entry of a card's thread: who (`du`, `arbeiter`, `hausmodell`, `bote`, `laib`), when, the text, the files, the choices. */
 data class Eintrag(val von: String, val name: String, val zeit: String, val text: String, val anhaenge: List<Anhang>, val wahl: List<String>?)
 
 /** A card with its thread. */
@@ -91,11 +99,25 @@ class AuftraegeClient(
 
     fun zeige(id: String): Antwort<Verlauf> = rufe(http, Napi.AUFTRAG.with(id).request(base, token)) { o -> verlaufAus(o) }
 
-    /** A new card: the board's id. */
-    fun neu(titel: String, text: String): Antwort<String> {
+    /** A new card: the board's id. It starts in the Besprechung; [sofort] sends it to its worker at once. */
+    fun neu(titel: String, text: String, sofort: Boolean = false): Antwort<String> {
         val e = Napi.AUFTRAG_NEU
-        return rufe(http, e.request(base, token, body = e.json(titel, text).asBody())) { o -> HomesHttp.text(o, AuftragJson.ID) }
+        return rufe(http, e.request(base, token, body = e.json(titel, text, sofort.takeIf { it }).asBody())) { o -> HomesHttp.text(o, AuftragJson.ID) }
     }
+
+    /** „Los“: the card leaves the Besprechung for its worker, with its brief. */
+    fun los(id: String): Antwort<Unit> = ohneKoerper(Napi.AUFTRAG_LOS.with(id))
+
+    /** „Anhalten“: the card back into the Besprechung, its worker stopped. */
+    fun anhalten(id: String): Antwort<Unit> = ohneKoerper(Napi.AUFTRAG_ANHALTEN.with(id))
+
+    /** His brief, as he changed it. */
+    fun brief(id: String, b: Brief): Antwort<Unit> {
+        val e = Napi.AUFTRAG_BRIEF.with(id)
+        return rufe(http, e.request(base, token, body = e.json(b.was, b.fertigWenn, b.grenzen).asBody())) { }
+    }
+
+    private fun ohneKoerper(e: Napi.Endpoint): Antwort<Unit> = rufe(http, e.request(base, token, body = e.json().asBody())) { }
 
     /** His message ([text]) or a choice he tapped ([wahl]), exactly one of them. */
     fun nachricht(id: String, text: String?, wahl: String?): Antwort<Unit> {
@@ -183,7 +205,15 @@ class AuftraegeClient(
                 link = HomesHttp.text(o, AuftragJson.LINK),
                 modell = HomesHttp.text(o, AuftragJson.MODELL),
                 modellName = HomesHttp.text(o, AuftragJson.MODELL_NAME),
+                brief = o.optJSONObject(AuftragJson.BRIEF)?.let(::briefAus),
+                antwortet = o.optBoolean(AuftragJson.ANTWORTET, false),
             )
+        }
+
+        /** A brief without its „was“ is none. */
+        private fun briefAus(o: JSONObject): Brief? {
+            val was = HomesHttp.text(o, BriefJson.WAS)?.takeIf { it.isNotBlank() } ?: return null
+            return Brief(was, HomesHttp.text(o, BriefJson.FERTIG_WENN).orEmpty(), HomesHttp.text(o, BriefJson.GRENZEN).orEmpty())
         }
 
         /** The sheet's rows; a row without an id or a name is left out. */

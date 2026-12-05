@@ -1316,12 +1316,13 @@ Without `auftraege` in `mehr` (another person, the module off, an older Homes, n
 and „An einen Auftrag“ stays off.
 
 - **The list:** `GET /napi/auftraege` → `{"karten":[{"id","titel","stand","art","arbeiter","aktualisiert",
-  "kontext","modell","modell_name","link"}]}`; `stand` one of `bereit`, `laeuft`, `rueckfrage`, `pruefung`, `fertig`, `blockiert`,
+  "kontext","modell","modell_name","link","brief","antwortet"}]}`; `stand` one of `besprechung`, `bereit`, `laeuft`, `rueckfrage`, `pruefung`, `fertig`, `blockiert`,
   `archiviert` (an unknown one shown as written), `art` `auftrag` | `box-aufgabe` | `freigabe`, `arbeiter` `qwen` |
   `claude` | null, `kontext` `{"benutzt","fenster","verdichtet_um"}` or null (the gauge), `modell` the card's model
   (an id of the list below, `claude` the other lane) or null before its first run, `modell_name` its short name, `link`
-  a page of Laib's or null. Looked at every 4 s while a card is `bereit`, `laeuft` or `pruefung`, every 20 s otherwise, and only while
-  the screen is in front (`auftraege/AuftraegeActivity.kt`).
+  a page of Laib's or null, `brief` `{"was","fertig_wenn","grenzen"}` or null (below), `antwortet` true while the
+  box's household model writes its answer in the Besprechung. Looked at every 4 s while a card is `bereit`, `laeuft` or
+  `pruefung` or `antwortet`, every 20 s otherwise, and only while the screen is in front (`auftraege/AuftraegeActivity.kt`).
 - **A card:** `GET /napi/auftraege/{id}` → the card's fields and `"verlauf":[{"von","name","zeit","text",
   "anhaenge":[{"id","name","typ","groesse"}],"wahl":[…]|null}]`; `von` `du` on the right, the others on the left.
   A picture (`image/*`, by type or ending) is fetched after the thread, `GET /napi/auftraege/{id}/anhang/{aid}`
@@ -1335,6 +1336,20 @@ and „An einen Auftrag“ stays off.
   `POST /napi/auftraege/{id}/nachricht {"text"}` or `{"wahl"}` (a link goes as text); `POST
   /napi/auftraege/{id}/anhang`, multipart, one part `datei` (a photo, a file, a sketch as `skizze.png`), at most
   25 MB, checked on the phone first.
+- **The Besprechung** (the owner 2026-12-05, „Besprechung als Normalfall“; laib ADR 0038 amendment): every new card
+  starts in `besprechung` — the box's household model talks with him about it at once (its lines `von` `hausmodell`,
+  on the left, its name the box assistant's; „Homes antwortet …“ breathing at the thread's end while `antwortet`) and
+  keeps the card's `brief`: what, done when, and what not. Nothing works on it yet. The state „● Besprechung“ wears the
+  quiet colour, in the list after what waits for him. Under the head the brief is one folded line „Brief ▸ <Was>“; a
+  tap unfolds „Brief ▾“ over Was / Fertig, wenn … / Grenzen, and in the Besprechung „Ändern“ beside it opens a sheet with the three fields,
+  `POST /napi/auftraege/{id}/brief {"was","fertig_wenn","grenzen"}` (409 outside the Besprechung); it goes with the
+  head's second line (keyboard open, reading further up). „Los“ sits beside the field only in the Besprechung: `POST
+  /napi/auftraege/{id}/los` → the card goes to its worker with the brief as its order („Startet …“ on the button,
+  then „Losgeschickt.“). A long press on the list's send arrow („Sofort losschicken“) sends `{"titel","text","sofort":true}`
+  and skips the Besprechung. „· Anhalten“ in the head's small line of a card that is `bereit`, `laeuft` or `rueckfrage`:
+  `POST /napi/auftraege/{id}/anhalten` → its worker stops and it is back in the Besprechung („Hält an …“ on the word).
+  `los` and `anhalten` send `{}`; their refusals are `{"fehler"}` sentences (409: not in that state) said above the field.
+  (`auftraege/BriefBlock.kt`, `Eingabe.kt`, `KarteAnsicht.kt`)
 - **The card's model** (laib ADR 0038, amendment 2026-12-05; the owner: „ich kann auch andere Modelle, die llama
   anbietet, auswählen, richtig?“): in the card's one title row, at its right, a chip with the model's short name as
   its only text (`modell_name`, else the lane's name); its ground fills from the left as far as `kontext` is used,
@@ -1343,7 +1358,7 @@ and „An einen Auftrag“ stays off.
   A tap opens the sheet: „Kontext: 48k von 131k“ exactly, then `GET /napi/auftraege/modelle` →
   `{"modelle":[{"id","name","label","zeile","fenster","box"}],"hinweis"}` — every model the box's llama lists, with
   Homes' line of what it does („82k Kontext · belegt die Grafikkarte allein — Sprache solange langsamer“), then
-  Claude („Claude Code — die Aufgabe verlässt das Haus“); the app lists no model of its own. The card's model is
+  Claude („Verlässt das Haus · über das Abo bei Anthropic“); the app lists no model of its own. The card's model is
   ticked; one tap sends `POST /napi/auftraege/{id}/modell {"modell"}` → `{"id","modell","modell_name","arbeiter",
   "message"}`, its `message` said in the sheet. A `hinweis` (llama not answering: Claude only) is shown under the rows.
 - **Diktat:** the field's mic (while it is empty) asks for RECORD_AUDIO on its first tap, records 16 kHz mono 16-bit PCM into memory
@@ -1353,7 +1368,7 @@ and „An einen Auftrag“ stays off.
 - **Failures:** every refusal is `{"fehler":"<Satz>"}` (403 not an admin, 422 the board's own, 503 no board yet,
   502 Laib away, 504 too slow, 400/413 bad input) and is said under the thread as it is; no answer in time and no
   network have the app's own sentence, on the line above the field where it was started. Every action says
-  „Sendet …“, „Legt an …“, „Hängt an …“, „Erkennt …“, „Wechselt …“ while it runs and takes no second tap.
+  „Sendet …“, „Legt an …“, „Hängt an …“, „Erkennt …“, „Wechselt …“, „Startet …“, „Hält an …“, „Speichert …“ while it runs and takes no second tap.
 - **Opened by** Mehr's tile „Aufträge“, `cloud.dopp.homes://auftrag/<id>`, and Homes' page
   `https://<homes>/auftraege/<id>` (an App Link, verified like the tag's; the Bote's nudge carries it). Folded one
   pane (the list, or the card with its back arrow); from 600 dp wide the list and the card side by side. A fold,
