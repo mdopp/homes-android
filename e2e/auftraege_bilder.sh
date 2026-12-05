@@ -141,11 +141,10 @@ sieht "Mach die Invader am Anfang" 20 erkannt && pass "the dictated words in the
 
 tippe id eingabe_feld 10 || fail "no field"
 sleep 1
-on input keyevent KEYCODE_MOVE_END
+# the cursor to the text's end: the last line, then its end
+on input keyevent KEYCODE_DPAD_DOWN KEYCODE_DPAD_DOWN KEYCODE_DPAD_DOWN KEYCODE_MOVE_END
 on input text "%sUnd%sdas%sRaumschiff%sbitte%sgruen."
 sleep 3
-on dumpsys input_method | grep -qiE "mInputShown=true|mIsInputViewShown=true|isInputViewShown=true" \
-  && say "13 the keyboard is open" || say "13 the keyboard may not be open (see the picture)"
 dumpe tastatur
 grep -q 'content-desc="Senden"' "$OUT/auftraege-tastatur.xml" && pass "with text the mic is the send arrow" || fail "no send arrow with text in the field"
 grep -q 'text="● Läuft' "$OUT/auftraege-tastatur.xml" && fail "the keyboard is open, the head still shows its second line"

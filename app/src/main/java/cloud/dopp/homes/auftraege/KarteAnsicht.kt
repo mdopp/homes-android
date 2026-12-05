@@ -142,11 +142,11 @@ class KarteAnsicht(private val a: AuftraegeActivity) {
         }
     }
 
-    /** A small word in the head line that does something: the accent, a thumb's height, the pressed ripple. */
+    /** A small word in the head line that does something: the accent, a little air for the thumb, the pressed ripple. */
     private fun tippbar(s: CharSequence, tun: () -> Unit): TextView = Ansicht.einzeilig(a, s, R.style.Text_Homes_Label).apply {
         setTextColor(farbe(R.color.homes_accent))
-        minHeight = a.resources.getDimensionPixelSize(R.dimen.auftrag_knopf) * 3 / 4
-        gravity = Gravity.CENTER_VERTICAL
+        val luft = a.resources.getDimensionPixelSize(R.dimen.bereich_abstand)
+        setPadding(0, luft, 0, luft)
         setBackgroundResource(Ansicht.ripple(a))
         setOnClickListener { tun() }
     }
