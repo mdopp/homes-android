@@ -135,7 +135,7 @@ class AuftraegeAnsichtTest {
             gerufen += auf
             antwort = fertig
         }
-        w.show()
+        w.dialog.show()
         assertTrue("the current one is marked", w.zeileVon("qwen").isSelected)
         assertFalse(w.zeileVon("claude").isSelected)
         w.zeileVon("claude").performClick()
@@ -169,6 +169,10 @@ class AuftraegeAnsichtTest {
         val s = a.findViewById<ObenBlende>(R.id.auftraege_scroll)
         assertEquals(0f, s.bottomFadingEdgeStrength, 0f)
         assertTrue(s.isVerticalFadingEdgeEnabled)
+        assertTrue("at its end", Ansicht.amEnde(hoehe = 2000, y = 1000, fenster = 1000, schwelle = 48))
+        assertTrue("within the threshold", Ansicht.amEnde(2000, 960, 1000, 48))
+        assertFalse("reading further up", Ansicht.amEnde(2000, 500, 1000, 48))
+        assertFalse("the keyboard shrank the window: no longer at the end until scrolled", Ansicht.amEnde(2000, 1000, 600, 48))
     }
 
     /** Unfolded with a card open there is one field, the card's; the list's comes back with no card open. */

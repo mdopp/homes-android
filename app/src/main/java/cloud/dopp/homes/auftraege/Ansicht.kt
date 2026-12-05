@@ -62,14 +62,16 @@ object Ansicht {
     /** The card's head shrinks to back and title while the keyboard is open or he reads further up. */
     fun kopfKlein(tastatur: Boolean, amEnde: Boolean): Boolean = tastatur || !amEnde
 
+    /** Does a thread of [hoehe] px, scrolled to [y] in a window [fenster] px tall, show its end (within [schwelle])? */
+    fun amEnde(hoehe: Int, y: Int, fenster: Int, schwelle: Int): Boolean = hoehe - (y + fenster) <= schwelle
+
     /** The list's field for a new card: not beside an open card (unfolded), only one field on the screen. */
     fun neuesFeld(zweiSpalten: Boolean, karteOffen: Boolean): Boolean = !(zweiSpalten && karteOffen)
 
     /** [r] grown about its centre to at least [min] wide and tall: a thumb's target around a small word. */
-    fun mindestens(r: Rect, min: Int): Rect {
-        val dx = maxOf(0, min - r.width())
+    fun mindestens(r: Rect, min: Int): Rect = maxOf(0, min - r.width()).let { dx ->
         val dy = maxOf(0, min - r.height())
-        return Rect(r.left - dx / 2, r.top - dy / 2, r.right + (dx - dx / 2), r.bottom + (dy - dy / 2))
+        Rect(r.left - dx / 2, r.top - dy / 2, r.right + (dx - dx / 2), r.bottom + (dy - dy / 2))
     }
 
     /** Where a row (and the card's head) leads instead of the card: a Freigabe to the Inbox, a Box-Aufgabe to Laib. */

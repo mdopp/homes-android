@@ -43,14 +43,19 @@ class KarteAnsicht(private val a: AuftraegeActivity) {
     private val eingabe = Eingabe(a, wurzelEingabe, this)
     private var gezeigt: Verlauf? = null
     private var amEnde = true
+    private val schwelle = a.resources.getDimensionPixelSize(R.dimen.auftrag_knopf)
     private var leer = true
     private val bilder = LinkedHashMap<String, Datei>()
     private var live: ObjectAnimator? = null
 
     init {
         titel.setOnClickListener { titel.maxLines = if (titel.maxLines == 1) TITEL_GANZ else 1 }
+        // the keyboard or a growing field makes the thread shorter: at its end it stays at its end (the live line whole)
+        scroll.addOnLayoutChangeListener { _, _, oben, _, unten, _, altOben, _, altUnten ->
+            if (altUnten - altOben != unten - oben && Ansicht.amEnde(liste.height, scroll.scrollY, altUnten - altOben, schwelle)) scroll.post { nachUnten() }
+        }
         scroll.setOnScrollChangeListener { _, _, _, _, _ ->
-            val ende = liste.height - (scroll.scrollY + scroll.height) <= a.resources.getDimensionPixelSize(R.dimen.auftrag_knopf)
+            val ende = Ansicht.amEnde(liste.height, scroll.scrollY, scroll.height, schwelle)
             if (ende != amEnde) {
                 amEnde = ende
                 kopf()
@@ -144,16 +149,16 @@ class KarteAnsicht(private val a: AuftraegeActivity) {
             // the worker: neutral (the accent reads as a warning, owner 2026-12-04), small, but a thumb's 48 dp to hit
             val w = tippbar(a.getString(R.string.auftraege_arbeiter_waehlen, Ansicht.arbeiter(a, k.arbeiter))) { arbeiterWaehlen(k) }
             w.setTextColor(farbe(R.color.homes_text))
-            w.setPadding(0, a.resources.getDimensionPixelSize(R.dimen.space_xs), 0, a.resources.getDimensionPixelSize(R.dimen.space_xs))
+            a.resources.getDimensionPixelSize(R.dimen.space_xs).let { p -> w.setPadding(0, p, 0, p) }
             meta.addView(w)
             w.doOnLayout { daumen(w) }
         }
         if (wort != null && link != null) meta.addView(tippbar(TRENNER + a.getString(wort)) { Abschnitte.oeffnen(a, link.toUri()) })
         k.kontext?.let { kx ->
-            val t = Ansicht.einzeilig(a, (if (chip) "" else TRENNER) + Ansicht.kontext(a, kx), R.style.Text_Homes_Label)
-            t.setTextColor(farbe(R.color.homes_text_faint))
-            if (chip) t.setPadding(a.resources.getDimensionPixelSize(R.dimen.space_sm), 0, 0, 0)
-            meta.addView(t)
+            meta.addView(Ansicht.einzeilig(a, (if (chip) "" else TRENNER) + Ansicht.kontext(a, kx), R.style.Text_Homes_Label).apply {
+                setTextColor(farbe(R.color.homes_text_faint))
+                if (chip) setPadding(a.resources.getDimensionPixelSize(R.dimen.space_sm), 0, 0, 0)
+            })
             Ansicht.gauge(a, gauge, kx)
         }
     }
@@ -186,7 +191,7 @@ class KarteAnsicht(private val a: AuftraegeActivity) {
                     if (r is Antwort.Ok) a.laden()
                 }
             }
-        }.show()
+        }.dialog.show()
     }
 
     /** While the worker runs: „Qwen 4 arbeitet …“ at the thread's end, breathing. */

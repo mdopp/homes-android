@@ -81,8 +81,6 @@ class ArbeiterWahl(ctx: Context, private var aktuell: String?, private val wechs
         v.findViewById<View>(if (auf == Brett.QWEN) R.id.arbeiter_qwen_haken else R.id.arbeiter_claude_haken).visibility = if (z.isSelected) View.VISIBLE else View.INVISIBLE
     }
 
-    fun show() = dialog.show()
-
     /** The row of [auf] (`qwen`, `claude`). */
     fun zeileVon(auf: String): View = zeilen.getValue(auf)
 
