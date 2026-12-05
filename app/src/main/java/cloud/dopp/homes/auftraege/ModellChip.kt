@@ -39,7 +39,7 @@ object ModellChip {
     fun beschreibung(ctx: Context, name: String, anteil: Float?): String = if (anteil == null) {
         ctx.getString(R.string.auftraege_modell_beschreibung_ohne, name)
     } else {
-        ctx.getString(R.string.auftraege_modell_beschreibung, name, (anteil * HUNDERT).roundToInt())
+        (anteil * HUNDERT).roundToInt().let { p -> ctx.resources.getQuantityString(R.plurals.auftraege_modell_beschreibung, p, name, p) }
     }
 
     /** [chip] showing [k]'s model and how full its context is. */

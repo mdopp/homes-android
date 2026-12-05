@@ -24,7 +24,10 @@
     <string name="auftraege_arbeiter_keiner">Noch niemand</string>
     <string name="auftraege_modell_kontext">Kontext: %1$s von %2$s</string>
     <string name="auftraege_modelle_laden">Lädt die Modelle der Box …</string>
-    <string name="auftraege_modell_beschreibung">%1$s, Kontext %2$d Prozent voll</string>
+    <plurals name="auftraege_modell_beschreibung">
+        <item quantity="one">%1$s, Kontext %2$d Prozent voll</item>
+        <item quantity="other">%1$s, Kontext %2$d Prozent voll</item>
+    </plurals>
     <string name="auftraege_modell_beschreibung_ohne">%1$s, Modell wählen</string>
     <string name="auftraege_arbeiter_frage">Wer soll daran arbeiten?</string>
     <string name="auftraege_arbeiter_laeuft">Wechselt …</string>
