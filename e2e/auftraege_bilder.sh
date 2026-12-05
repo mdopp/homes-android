@@ -160,7 +160,7 @@ sleep 2
 tippe text "Qwen 4, Kontext" 10 || fail "no model chip in the head"
 sieht "Qwen 3.8 27B" 10 arbeiter && pass "the model sheet lists the box's models" || fail "no model sheet"
 grep -q 'text="Kontext: 48k von 131k"' "$OUT/auftraege-arbeiter.xml" && pass "the sheet's exact context" || fail "no „Kontext: 48k von 131k“"
-n=$(grep -c 'resource-id="cloud.dopp.homes:id/modell_name"' "$OUT/auftraege-arbeiter.xml")
+n=$(grep -o 'resource-id="cloud.dopp.homes:id/modell_name"' "$OUT/auftraege-arbeiter.xml" | wc -l)
 [ "$n" -ge 4 ] && pass "$n models in the sheet" || fail "only $n models in the sheet"
 bild arbeiter
 tippe text "Claude Code" 5 || fail "no row Claude Code"

@@ -239,7 +239,7 @@ class AuftraegeAnsichtTest {
         assertEquals(View.VISIBLE, a.findViewById<View>(R.id.auftraege_neu).visibility)
     }
 
-    /** The model chip in the title row (owner 2026-12-05): the name its only text, filled to the context, 48 dp to hit, also with the keyboard open. */
+    /** The model chip in the title row (owner 2026-12-05): the name its only text, filled to the context, 48 dp to hit, also with the keyboard open (e2e: auftraege-tippen). */
     @Test
     fun derModellChipStehtInDerTitelzeile() {
         val i = android.content.Intent(ctx, AuftraegeActivity::class.java).setData(android.net.Uri.parse("cloud.dopp.homes://auftrag/a-17"))
@@ -257,9 +257,7 @@ class AuftraegeAnsichtTest {
         val meta = a.findViewById<android.view.ViewGroup>(R.id.auftraege_meta)
         val texte = (0 until meta.childCount).map { (meta.getChildAt(it) as android.widget.TextView).text.toString() }
         assertEquals("the meta line: the state alone, the model is in the chip", listOf("● Läuft"), texte)
-        a.tastatur = true
-        a.karte.kopf()
-        assertEquals("the second line goes with the keyboard", View.GONE, meta.visibility)
+        a.karte.kopf() // the head redrawn (as for the keyboard: e2e auftraege-tippen) leaves the chip where it is
         assertEquals("the chip stays", View.VISIBLE, chip.visibility)
         // a card before its first run has no model yet: its lane's name
         a.karte.zeigen(Antwort.Ok(Verlauf(karte.copy(modell = null, modellName = null, kontext = null, titel = "Neu"), emptyList())))
