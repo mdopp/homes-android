@@ -20,8 +20,8 @@ import kotlin.concurrent.thread
 
 /**
  * The card's brief under its head (the owner 2026-12-05, „Besprechung als Normalfall“): what the worker gets at „Los“,
- * kept by the household model while they talk. Folded it is one line, „Brief · <Was>“; a tap unfolds Was, Fertig,
- * wenn … and Grenzen, and in the Besprechung „Ändern“ ([BriefAendern]). It goes with the head's second line — the
+ * kept by the household model while they talk. Folded it is one line, „Brief ▸ <Was>“; a tap unfolds Was, Fertig,
+ * wenn … and Grenzen under „Brief ▾“, and in the Besprechung „Ändern“ beside it ([BriefAendern]). It goes with the head's second line — the
  * keyboard open, reading further up ([Ansicht.briefZeigen]) — so the thread keeps the room.
  */
 class BriefBlock(private val a: AuftraegeActivity) {
@@ -61,7 +61,7 @@ class BriefBlock(private val a: AuftraegeActivity) {
     private fun zeichnen() {
         val k = karte ?: return
         val b = k.brief ?: return
-        zeile.text = if (auf) a.getString(R.string.auftraege_brief) else a.getString(R.string.auftraege_brief_zeile, b.was.lineSequence().first())
+        zeile.text = if (auf) a.getString(R.string.auftraege_brief_offen_kopf) else a.getString(R.string.auftraege_brief_zeile, b.was.lineSequence().first())
         ganz.text = text(a, b)
         ganz.visibility = if (auf) View.VISIBLE else View.GONE
         aendern.visibility = if (auf && Ansicht.briefAenderbar(k)) View.VISIBLE else View.GONE

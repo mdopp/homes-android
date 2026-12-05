@@ -8,7 +8,7 @@
 #                              „Erledigt (1)“, the one input line „Was soll die Box tun?“ at the bottom
 #   auftraege-besprechung.png  a card in the Besprechung (owner 2026-12-05): „● Besprechung“, the brief folded to one
 #                              line under the head, the household model's lines, „Los“ beside the field
-#   auftraege-brief.png        the same with the brief unfolded: Was, Fertig, wenn …, Grenzen, „Ändern“
+#   auftraege-brief.png        the same with the brief unfolded: „Brief ▾“ and „Ändern“, then Was, Fertig, wenn …, Grenzen
 #   auftraege-besprechung-tastatur.png  the same with the keyboard open: the head one line, no brief, „Los“ still there
 #   auftraege-karte.png        the game's card as it opens, its pictures loaded, „Qwen 4 arbeitet“ at its end, the
 #                              model chip „Qwen 4“ in the title row, its ground filled to the context used
@@ -182,14 +182,18 @@ bild rueckfrage
 # the Besprechung (owner 2026-12-05): the brief folded, „Los“ beside the field; unfolded; then with the keyboard open
 karte a-20
 sieht "Steht im Brief" 20 besprechung && pass "the Besprechung's thread with the household model's lines" || fail "the Besprechung card shows no thread"
-grep -q 'text="Brief · Eine Seite' "$OUT/auftraege-besprechung.xml" && pass "the brief folded to one line" || fail "no folded brief „Brief · …“"
+grep -q 'text="Brief ▸ Eine Seite' "$OUT/auftraege-besprechung.xml" && pass "the brief folded to one line" || fail "no folded brief „Brief ▸ …“"
 grep -q 'text="Los"' "$OUT/auftraege-besprechung.xml" && pass "„Los“ beside the field" || fail "no „Los“ in the Besprechung"
 grep -q 'text="● Besprechung' "$OUT/auftraege-besprechung.xml" && pass "the head says „● Besprechung“" || fail "no „● Besprechung“ in the head"
 grep -q 'text="· Anhalten\| · Anhalten' "$OUT/auftraege-besprechung.xml" && fail "„Anhalten“ on a card that does not run"
 sleep 1
 bild besprechung
-tippe text "Brief · " 10 || fail "the brief cannot be tapped"
-sieht "Fertig, wenn" 5 brief && pass "the brief unfolds: Was, Fertig, wenn …, Grenzen" || fail "the brief does not unfold"
+tippe text "Brief ▸ " 10 || fail "the brief cannot be tapped"
+sleep 2
+dumpe brief
+# the three parts are one text, „Was“ first: look for each inside it
+grep -q 'Fertig, wenn' "$OUT/auftraege-brief.xml" && grep -q 'Grenzen' "$OUT/auftraege-brief.xml" && grep -q 'text="Brief ▾' "$OUT/auftraege-brief.xml" \
+  && pass "the brief unfolds: Was, Fertig, wenn …, Grenzen" || fail "the brief does not unfold"
 grep -q 'text="Ändern"' "$OUT/auftraege-brief.xml" && pass "„Ändern“ in the Besprechung" || fail "no „Ändern“ on the unfolded brief"
 bild brief
 tippe id eingabe_feld 10 || fail "no field under the Besprechung"
@@ -197,7 +201,7 @@ sleep 1
 on input text "Und%sbitte%sauch%sdie%sVideos."
 sleep 3
 dumpe besprechung-tastatur
-grep -q 'text="Brief' "$OUT/auftraege-besprechung-tastatur.xml" && fail "the keyboard is open, the brief still takes room"
+grep -q 'text="Brief ' "$OUT/auftraege-besprechung-tastatur.xml" && fail "the keyboard is open, the brief still takes room"
 grep -q 'text="● Besprechung' "$OUT/auftraege-besprechung-tastatur.xml" && fail "the keyboard is open, the head still shows its second line"
 grep -q 'text="Los"' "$OUT/auftraege-besprechung-tastatur.xml" && pass "„Los“ stays with the keyboard" || fail "„Los“ went with the keyboard"
 bild besprechung-tastatur

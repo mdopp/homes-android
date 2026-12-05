@@ -1340,8 +1340,8 @@ and „An einen Auftrag“ stays off.
   starts in `besprechung` — the box's household model talks with him about it at once (its lines `von` `hausmodell`,
   on the left, its name the box assistant's; „Homes antwortet …“ breathing at the thread's end while `antwortet`) and
   keeps the card's `brief`: what, done when, and what not. Nothing works on it yet. The state „● Besprechung“ wears the
-  quiet colour, in the list after what waits for him. Under the head the brief is one folded line „Brief · <Was>“; a
-  tap unfolds Was / Fertig, wenn … / Grenzen, and in the Besprechung „Ändern“ opens a sheet with the three fields,
+  quiet colour, in the list after what waits for him. Under the head the brief is one folded line „Brief ▸ <Was>“; a
+  tap unfolds „Brief ▾“ over Was / Fertig, wenn … / Grenzen, and in the Besprechung „Ändern“ beside it opens a sheet with the three fields,
   `POST /napi/auftraege/{id}/brief {"was","fertig_wenn","grenzen"}` (409 outside the Besprechung); it goes with the
   head's second line (keyboard open, reading further up). „Los“ sits beside the field only in the Besprechung: `POST
   /napi/auftraege/{id}/los` → the card goes to its worker with the brief as its order („Startet …“ on the button,

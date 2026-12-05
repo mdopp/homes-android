@@ -43,7 +43,8 @@
     <string name="auftraege_anhalten">Anhalten</string>
     <string name="auftraege_anhalten_laeuft">Hält an …</string>
     <string name="auftraege_brief">Brief</string>
-    <string name="auftraege_brief_zeile">Brief · %1$s</string>
+    <string name="auftraege_brief_zeile">Brief ▸ %1$s</string>
+    <string name="auftraege_brief_offen_kopf">Brief ▾</string>
     <string name="auftraege_brief_was">Was</string>
     <string name="auftraege_brief_fertig_wenn">Fertig, wenn …</string>
     <string name="auftraege_brief_grenzen">Grenzen</string>
