@@ -1193,9 +1193,11 @@ object Napi {
 
     /**
      * A card as the board says it (laib_auftrag, passed through by Homes' `internal/napi/auftraege.go`): the list's
-     * `{karten: [{id, titel, stand, art, arbeiter, aktualisiert, kontext, modell, modell_name, link}]}`, one card with
-     * its `verlauf`; `neu`'s `{id}`, `modell`'s effect `message`; any refusal `{fehler}` with a German sentence (403 not an admin,
-     * 422 the board's own, 503 no board yet, 502 Laib away, 504 too slow).
+     * `{karten: [{id, titel, stand, art, arbeiter, aktualisiert, kontext, modell, modell_name, link, brief, antwortet}]}`,
+     * one card with its `verlauf`; `neu`'s `{id}`, `modell`'s effect `message`; any refusal `{fehler}` with a German
+     * sentence (403 not an admin, 409 not in that state, 422 the board's own, 503 no board yet, 502 Laib away, 504 too slow).
+     * `brief` is the card's brief while it has one (Besprechung, laib ADR 0038 amendment 2026-12-05), `antwortet` that
+     * the box's household model is writing its answer in the Besprechung now.
      */
     object AuftragJson {
         const val KARTEN = "karten"
@@ -1211,7 +1213,19 @@ object Napi {
         const val MESSAGE = "message"
         const val MODELL = "modell"
         const val MODELL_NAME = "modell_name"
+        const val BRIEF = "brief"
+        const val ANTWORTET = "antwortet"
         const val FEHLER = StandJson.FEHLER
+    }
+
+    /**
+     * A card's brief (the owner 2026-12-05, „Besprechung als Normalfall“): what the worker gets when he says „Los“ —
+     * `{was, fertig_wenn, grenzen}`, kept by the household model in the Besprechung, changed by him.
+     */
+    object BriefJson {
+        const val WAS = "was"
+        const val FERTIG_WENN = "fertig_wenn"
+        const val GRENZEN = "grenzen"
     }
 
     /**
@@ -1237,7 +1251,7 @@ object Napi {
         const val VERDICHTET_UM = "verdichtet_um"
     }
 
-    /** One entry of a card's `verlauf`: who (`du`, `arbeiter`, `bote`, `laib`), when, the text, its files, its choices. */
+    /** One entry of a card's `verlauf`: who (`du`, `arbeiter`, `hausmodell`, `bote`, `laib`), when, the text, its files, its choices. */
     object VerlaufJson {
         const val VON = "von"
         const val NAME = "name"
@@ -1263,6 +1277,7 @@ object Napi {
 
     /** The values of a card's `stand`, `art` and `arbeiter`, as the board writes them. */
     object Brett {
+        const val BESPRECHUNG = "besprechung"
         const val BEREIT = "bereit"
         const val LAEUFT = "laeuft"
         const val RUECKFRAGE = "rueckfrage"
@@ -1275,6 +1290,7 @@ object Napi {
         const val FREIGABE = "freigabe"
         const val QWEN = "qwen"
         const val CLAUDE = "claude"
+        const val HAUSMODELL = "hausmodell"
     }
 
     /** The cards, the board's and today's Box-Aufgaben and open Inbox proposals; polled only while the screen is open. */
@@ -1283,8 +1299,19 @@ object Napi {
     /** One card with its thread. */
     val AUFTRAG = Endpoint(Method.GET, "/napi/auftraege/{id}", reply = listOf(AuftragJson, KontextJson, VerlaufJson, AnhangJson))
 
-    /** A new card from the admin: its title and his text; the board gives it its worker. */
-    val AUFTRAG_NEU = Endpoint(Method.POST, "/napi/auftraege", body = listOf(AuftragJson.TITEL, "text"), reply = listOf(AuftragJson))
+    /** A new card from the admin: its title and his text; it starts in the Besprechung, with `sofort` it goes to work at once. */
+    val AUFTRAG_NEU = Endpoint(Method.POST, "/napi/auftraege", body = listOf(AuftragJson.TITEL, "text", "sofort"), reply = listOf(AuftragJson))
+
+    /** „Los“: a card in the Besprechung goes to its worker, with its brief. */
+    val AUFTRAG_LOS = Endpoint(Method.POST, "/napi/auftraege/{id}/los", reply = listOf(AuftragJson))
+
+    /** „Anhalten“: a running, asking or waiting card back into the Besprechung, its worker stopped. */
+    val AUFTRAG_ANHALTEN = Endpoint(Method.POST, "/napi/auftraege/{id}/anhalten", reply = listOf(AuftragJson))
+
+    /** His brief, as he changed it; only in the Besprechung. */
+    val AUFTRAG_BRIEF = Endpoint(
+        Method.POST, "/napi/auftraege/{id}/brief", body = listOf(BriefJson.WAS, BriefJson.FERTIG_WENN, BriefJson.GRENZEN), reply = listOf(AuftragJson, BriefJson),
+    )
 
     /** His message, or the choice button he tapped, onto the card. */
     val AUFTRAG_NACHRICHT = Endpoint(Method.POST, "/napi/auftraege/{id}/nachricht", body = listOf("text", "wahl"), reply = listOf(AuftragJson))

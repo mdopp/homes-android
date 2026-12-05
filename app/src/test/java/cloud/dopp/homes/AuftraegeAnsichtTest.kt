@@ -9,6 +9,7 @@ import cloud.dopp.homes.auftraege.Ansicht
 import cloud.dopp.homes.auftraege.AuftraegeActivity
 import cloud.dopp.homes.auftraege.AuftraegeClient.Antwort
 import cloud.dopp.homes.auftraege.Bild
+import cloud.dopp.homes.auftraege.Brief
 import cloud.dopp.homes.auftraege.Eingabe
 import cloud.dopp.homes.auftraege.Eintrag
 import cloud.dopp.homes.auftraege.Karte
@@ -61,6 +62,64 @@ class AuftraegeAnsichtTest {
         )
         assertEquals(listOf("frage", "freigabe", "laeuft-neu", "bereit", "laeuft-alt", "blockiert"), o.offen.map { it.id })
         assertEquals("done ones newest first, apart", listOf("archiv", "fertig"), o.erledigt.map { it.id })
+    }
+
+    /** The Besprechung (owner 2026-12-05): quiet, after what waits for him, „Los“ only there, „Anhalten“ where a worker has it. */
+    @Test
+    fun dieBesprechungIstLeiseUndHatIhreKnoepfe() {
+        val o = Ansicht.ordnen(listOf(k("rest", "blockiert"), k("bespr", "besprechung"), k("frage", "rueckfrage")))
+        assertEquals(listOf("frage", "bespr", "rest"), o.offen.map { it.id })
+        val b = k("b", "besprechung")
+        val farbe = (Ansicht.standZeile(ctx, b, mitZeit = false) as android.text.Spanned).let { s ->
+            s.getSpans(0, s.length, android.text.style.ForegroundColorSpan::class.java).single().foregroundColor
+        }
+        assertEquals("neutral, not the accent nor green", ctx.getColor(R.color.homes_text_muted), farbe)
+        assertEquals("● Besprechung", Ansicht.standZeile(ctx, b, mitZeit = false).toString())
+        assertTrue(Ansicht.losZeigen(b))
+        assertFalse("not on a running card", Ansicht.losZeigen(k("l", "laeuft")))
+        assertFalse("not on a Freigabe", Ansicht.losZeigen(k("f", "besprechung", "freigabe")))
+        assertFalse(Ansicht.losZeigen(null))
+        listOf("laeuft", "rueckfrage", "bereit").forEach { assertTrue(it, Ansicht.anhaltenZeigen(k("x", it))) }
+        listOf("besprechung", "fertig", "blockiert", "archiviert", "pruefung").forEach { assertFalse(it, Ansicht.anhaltenZeigen(k("x", it))) }
+        assertFalse("a Box-Aufgabe is Laib's", Ansicht.anhaltenZeigen(k("x", "laeuft", "box-aufgabe")))
+        assertFalse("not polled fast while it rests", Ansicht.schnell(b))
+        assertTrue("fast while the household model writes", Ansicht.schnell(b.copy(antwortet = true)))
+        val mitBrief = b.copy(brief = Brief("Seite", "", ""))
+        assertTrue(Ansicht.briefZeigen(mitBrief, kopfKlein = false))
+        assertFalse("the keyboard open: gone with the head's second line", Ansicht.briefZeigen(mitBrief, kopfKlein = true))
+        assertFalse("no brief, no block", Ansicht.briefZeigen(b, kopfKlein = false))
+        assertTrue(Ansicht.briefAenderbar(b))
+        assertFalse("after „Los“ it is the worker's order", Ansicht.briefAenderbar(k("x", "laeuft")))
+    }
+
+    /** On the screen: a card in the Besprechung shows its brief folded, unfolds it, and has „Los“ beside the field. */
+    @Test
+    fun eineBesprechungAufDemSchirm() {
+        val i = android.content.Intent(ctx, AuftraegeActivity::class.java).setData(android.net.Uri.parse("cloud.dopp.homes://auftrag/t_5"))
+        val a = Robolectric.buildActivity(AuftraegeActivity::class.java, i).setup().get()
+        val karte = Karte("t_5", "Urlaubsfotos", "besprechung", "auftrag", "qwen", "2026-12-05T10:00:00Z", null, null, brief = Brief("Eine Seite mit den Urlaubsfotos", "", "Nur das Album Urlaub"), antwortet = true)
+        val v = Verlauf(karte, listOf(Eintrag("du", "Du", "", "Bau eine Seite", emptyList(), null), Eintrag("hausmodell", "Homes", "", "Welches Album?", emptyList(), null)))
+        a.karte.zeigen(Antwort.Ok(v))
+        shadowOf(Looper.getMainLooper()).idleFor(java.time.Duration.ofSeconds(1))
+        val los = a.findViewById<View>(R.id.auftraege_antwort).findViewById<android.widget.TextView>(R.id.eingabe_los)
+        assertEquals("„Los“ beside the field", View.VISIBLE, los.visibility)
+        assertEquals("Los", los.text.toString())
+        assertEquals(View.GONE, a.findViewById<View>(R.id.auftraege_neu).findViewById<View>(R.id.eingabe_los).visibility)
+        val box = a.findViewById<View>(R.id.auftraege_brief)
+        assertEquals(View.VISIBLE, box.visibility)
+        val zeile = a.findViewById<android.widget.TextView>(R.id.brief_zeile)
+        assertEquals("Brief · Eine Seite mit den Urlaubsfotos", zeile.text.toString())
+        assertEquals(View.GONE, a.findViewById<View>(R.id.brief_ganz).visibility)
+        box.performClick()
+        val ganz = a.findViewById<android.widget.TextView>(R.id.brief_ganz).text.toString()
+        assertTrue(ganz, ganz.contains("Fertig, wenn …\nnoch offen") && ganz.contains("Grenzen\nNur das Album Urlaub"))
+        assertEquals("„Ändern“ in the Besprechung", View.VISIBLE, a.findViewById<View>(R.id.brief_aendern).visibility)
+        val texte = a.findViewById<android.view.ViewGroup>(R.id.auftraege_verlauf).let { l -> (0 until l.childCount).map { l.getChildAt(it) } }
+        assertTrue("the household model's live line", texte.any { (it as? android.widget.TextView)?.text.toString() == "Homes antwortet …" })
+        // after „Los“ the card runs: no „Los“, „Anhalten“ in the head, the brief can no longer be changed
+        a.karte.zeigen(Antwort.Ok(v.copy(karte = karte.copy(stand = "laeuft", antwortet = false))))
+        assertEquals(View.GONE, los.visibility)
+        assertEquals(View.GONE, a.findViewById<View>(R.id.brief_aendern).visibility)
     }
 
     @Test
@@ -256,7 +315,7 @@ class AuftraegeAnsichtTest {
         assertTrue("a thumb's target", chip.minHeight >= (48 * ctx.resources.displayMetrics.density).toInt())
         val meta = a.findViewById<android.view.ViewGroup>(R.id.auftraege_meta)
         val texte = (0 until meta.childCount).map { (meta.getChildAt(it) as android.widget.TextView).text.toString() }
-        assertEquals("the meta line: the state alone, the model is in the chip", listOf("● Läuft"), texte)
+        assertEquals("the meta line: the state and „Anhalten“, the model is in the chip", listOf("● Läuft", " · Anhalten"), texte)
         a.karte.kopf() // the head redrawn (as for the keyboard: e2e auftraege-tippen) leaves the chip where it is
         assertEquals("the chip stays", View.VISIBLE, chip.visibility)
         // a card before its first run has no model yet: its lane's name

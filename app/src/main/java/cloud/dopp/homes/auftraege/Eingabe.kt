@@ -14,6 +14,8 @@ import android.widget.PopupMenu
 import android.widget.TextView
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.core.content.ContextCompat
+import androidx.core.view.ViewCompat
+import androidx.core.view.accessibility.AccessibilityNodeInfoCompat.AccessibilityActionCompat
 import androidx.core.view.isVisible
 import androidx.core.widget.doAfterTextChanged
 import cloud.dopp.homes.R
@@ -28,7 +30,9 @@ import kotlin.concurrent.thread
  * sends his words, a tapped choice (the chips above it) and files to that card; under the list ([k] null) the same
  * words or file file a new card, which then opens. Dictation goes through the box's Whisper — the voice stays in the
  * house — and lands in the field to read before sending. Every action says it runs on the line above the field
- * („Sendet …“), takes no second tap, and ends there: done, Homes' sentence why not, or too slow.
+ * („Sendet …“), takes no second tap, and ends there: done, Homes' sentence why not, or too slow. Under a card in the
+ * Besprechung „Los“ sits beside it and sends the card to its worker („Startet …“ on itself); under the list a long
+ * press on the send arrow files the new card „sofort“, past the Besprechung (TalkBack: „Sofort losschicken“).
  */
 class Eingabe(private val a: AuftraegeActivity, wurzel: View, private val k: KarteAnsicht?) {
 
@@ -45,6 +49,7 @@ class Eingabe(private val a: AuftraegeActivity, wurzel: View, private val k: Kar
     private val plus: ImageButton = wurzel.findViewById(R.id.eingabe_anhang)
     private val status: TextView = wurzel.findViewById(R.id.eingabe_status)
     private val wahlen: ChipGroup = wurzel.findViewById(R.id.eingabe_wahl)
+    internal val losKnopf: TextView = wurzel.findViewById(R.id.eingabe_los)
     private var gezeigteWahl: List<String>? = null
     private var laeuft = false
     private val diktat = Diktat()
@@ -78,7 +83,48 @@ class Eingabe(private val a: AuftraegeActivity, wurzel: View, private val k: Kar
             }
         }
         plus.setOnClickListener { anhangWaehlen() }
+        if (k == null) {
+            knopf.setOnLongClickListener {
+                val sofort = !laeuft && knopf(feld.text, diktat.aktiv) == Knopf.SENDEN
+                if (sofort) sendeText(sofort = true)
+                sofort
+            }
+            ViewCompat.replaceAccessibilityAction(knopf, AccessibilityActionCompat.ACTION_LONG_CLICK, a.getString(R.string.auftraege_sofort), null)
+        } else {
+            losKnopf.setOnClickListener { los() }
+        }
         zeigeKnopf()
+    }
+
+    /** „Los“ beside the field: only under a card in the Besprechung ([Ansicht.losZeigen]). */
+    fun los(karte: Karte?) {
+        losKnopf.visibility = if (k != null && Ansicht.losZeigen(karte)) View.VISIBLE else View.GONE
+        losKnopf.isEnabled = true
+        losKnopf.setText(R.string.auftraege_los)
+    }
+
+    /** The card goes to its worker with its brief: „Startet …“ on the button, then „Losgeschickt.“, or why not. */
+    private fun los() {
+        val id = a.offen ?: return
+        val c = a.client ?: return sage(a.getString(R.string.auftraege_nicht_gekoppelt))
+        losKnopf.isEnabled = false
+        losKnopf.setText(R.string.auftraege_los_laeuft)
+        sage(null)
+        thread(name = "auftrag-los") {
+            val r = c.los(id)
+            a.runOnUiThread {
+                if (a.isDestroyed) return@runOnUiThread
+                if (r is Antwort.Ok) {
+                    losKnopf.visibility = View.GONE
+                    sage(a.getString(R.string.auftraege_los_gesagt), kurz = true)
+                    a.laden()
+                } else {
+                    losKnopf.isEnabled = true
+                    losKnopf.setText(R.string.auftraege_los)
+                    sage(AuftraegeActivity.satz(a, r))
+                }
+            }
+        }
     }
 
     fun leeren() {
@@ -174,13 +220,14 @@ class Eingabe(private val a: AuftraegeActivity, wurzel: View, private val k: Kar
         return a.offen?.let { Antwort.Ok(it) } ?: Antwort.Nein(0, null)
     }
 
-    private fun sendeText() {
+    private fun sendeText(sofort: Boolean = false) {
         val text = feld.text.toString().trim()
         if (text.isEmpty()) return
         if (k == null) {
-            lauf(R.string.auftraege_neu_laeuft, { c -> ziel(c, text, text) }) { id ->
+            lauf(R.string.auftraege_neu_laeuft, { c -> if (sofort) c.neu(titel(text, text), text, sofort = true) else ziel(c, text, text) }) { id ->
                 feld.text.clear()
                 a.oeffne(id)
+                if (sofort) a.karte.sage(a.getString(R.string.auftraege_sofort_gesagt))
             }
             return
         }

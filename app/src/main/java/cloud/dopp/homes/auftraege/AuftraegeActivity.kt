@@ -165,7 +165,9 @@ class AuftraegeActivity : ComponentActivity() {
                 if (isDestroyed) return@runOnUiThread
                 zeigeListe(liste)
                 if (verlauf != null && id == offen) karte.zeigen(verlauf)
-                if (sichtbar) haupt.postDelayed(nochmal, if (karten.any { Ansicht.bewegt(it.stand) }) SCHNELL_MS else LANGSAM_MS)
+                // sooner while something runs or the household model writes its answer (the open card's own word too)
+                val schnell = karten.any(Ansicht::schnell) || (verlauf is Antwort.Ok && Ansicht.schnell(verlauf.wert.karte))
+                if (sichtbar) haupt.postDelayed(nochmal, if (schnell) SCHNELL_MS else LANGSAM_MS)
             }
         }
     }

@@ -13,6 +13,7 @@ import androidx.core.content.ContextCompat
 import androidx.core.net.toUri
 import cloud.dopp.homes.R
 import cloud.dopp.homes.auftraege.AuftraegeClient.Antwort
+import cloud.dopp.homes.data.Assistent
 import cloud.dopp.homes.data.Napi.Brett
 import cloud.dopp.homes.einrichtung.Abschnitte
 import kotlin.concurrent.thread
@@ -26,6 +27,9 @@ import kotlin.concurrent.thread
  * left, who and when only where the speaker changes, pictures (a diagram too) inline at the bubble's width, a tap
  * to zoom; while the worker runs one live line at its end. A question's choices are chips above the [Eingabe].
  * Drawn again only when the board says something new, so a poll neither jumps the scroll nor fetches a picture twice.
+ * The Besprechung (the owner 2026-12-05): the brief folded under the head ([BriefBlock]), „Los“ beside the field, the
+ * household model's „… antwortet …“ at the thread's end while it writes; on a card that waits for, works for or asks
+ * its worker „Anhalten“ in the head's small line, which brings it back into the Besprechung.
  */
 class KarteAnsicht(private val a: AuftraegeActivity) {
 
@@ -37,6 +41,7 @@ class KarteAnsicht(private val a: AuftraegeActivity) {
     private val scroll: ScrollView = a.findViewById(R.id.auftraege_scroll)
     private val wurzelEingabe: View = a.findViewById(R.id.auftraege_antwort)
     private val eingabe = Eingabe(a, wurzelEingabe, this)
+    private val brief = BriefBlock(a)
     private var gezeigt: Verlauf? = null
     private var amEnde = true
     private val schwelle = a.resources.getDimensionPixelSize(R.dimen.auftrag_knopf)
@@ -70,8 +75,12 @@ class KarteAnsicht(private val a: AuftraegeActivity) {
         liste.removeAllViews()
         stillLive()
         eingabe.leeren()
+        brief.leeren()
         kopf()
     }
+
+    /** A line above the field, from elsewhere (the list's „Sofort losgeschickt“ for the card it opened). */
+    fun sage(satz: String) = eingabe.sage(satz, kurz = true)
 
     fun weg() {
         stillLive()
@@ -98,6 +107,7 @@ class KarteAnsicht(private val a: AuftraegeActivity) {
         val k = gezeigt?.karte
         val klein = leer || k == null || Ansicht.kopfKlein(a.tastatur, amEnde)
         meta.visibility = if (klein) View.GONE else View.VISIBLE
+        brief.sichtbar(klein)
         gauge.visibility = if (!klein && k != null && Ansicht.gaugeInKarte(k)) View.VISIBLE else View.GONE
         if (amEnde) scroll.post { nachUnten() }
     }
@@ -123,8 +133,9 @@ class KarteAnsicht(private val a: AuftraegeActivity) {
             val wechsel = vorher == null || vorher.von != e.von || vorher.name != e.name
             liste.addView(blase(v.karte.id, e, wechsel, breite))
         }
-        liveZeile(v.karte)
+        liveZeile(v)
         eingabe.wahl(Ansicht.wahl(v))
+        eingabe.los(v.karte)
         eingabeZeigen()
         kopf()
     }
@@ -142,7 +153,31 @@ class KarteAnsicht(private val a: AuftraegeActivity) {
         }
         meta.addView(Ansicht.einzeilig(a, Ansicht.standZeile(a, k, mitZeit = false), R.style.Text_Homes_Label))
         if (wort != null && link != null) meta.addView(tippbar(TRENNER + a.getString(wort)) { Abschnitte.oeffnen(a, link.toUri()) })
+        if (Ansicht.anhaltenZeigen(k)) meta.addView(anhaltenWort(k))
+        brief.zeigen(k)
         k.kontext?.let { Ansicht.gauge(a, gauge, it) }
+    }
+
+    /** „· Anhalten“: „Hält an …“ while Homes answers, no second tap; then the card in the Besprechung, or why not. */
+    private fun anhaltenWort(k: Karte): TextView {
+        val wort = TRENNER + a.getString(R.string.auftraege_anhalten)
+        val haeltAn = TRENNER + a.getString(R.string.auftraege_anhalten_laeuft)
+        lateinit var t: TextView
+        t = tippbar(wort) {
+            val c = a.client ?: return@tippbar eingabe.sage(a.getString(R.string.auftraege_nicht_gekoppelt))
+            t.isEnabled = false
+            t.text = haeltAn
+            thread(name = "auftrag-anhalten") {
+                val r = c.anhalten(k.id)
+                a.runOnUiThread {
+                    if (a.isDestroyed) return@runOnUiThread
+                    t.isEnabled = true
+                    t.text = wort
+                    if (r is Antwort.Ok) a.laden() else eingabe.sage(AuftraegeActivity.satz(a, r))
+                }
+            }
+        }
+        return t
     }
 
     /** The model chip: only a card of the board's own has a model. */
@@ -185,10 +220,17 @@ class KarteAnsicht(private val a: AuftraegeActivity) {
         }.dialog.show()
     }
 
-    /** While the worker runs: „Qwen 4 arbeitet …“ at the thread's end, breathing. */
-    private fun liveZeile(k: Karte) {
-        if (k.art != Brett.AUFTRAG || !Ansicht.bewegt(k.stand) || k.arbeiter == null) return
-        val t = Ansicht.klein(a, a.getString(R.string.auftraege_arbeitet, ModellChip.name(a, k)))
+    /** While the worker runs: „Qwen 4 arbeitet …“ at the thread's end, breathing; while the household model writes
+     *  its answer in the Besprechung „Homes antwortet …“ (its name as the thread has it, else the box assistant's). */
+    private fun liveZeile(v: Verlauf) {
+        val k = v.karte
+        val satz = when {
+            k.art != Brett.AUFTRAG -> return
+            k.antwortet -> a.getString(R.string.auftraege_antwortet, Ansicht.hausmodell(v) ?: Assistent.name(a))
+            Ansicht.bewegt(k.stand) && k.arbeiter != null -> a.getString(R.string.auftraege_arbeitet, ModellChip.name(a, k))
+            else -> return
+        }
+        val t = Ansicht.klein(a, satz)
         t.setPadding(0, a.resources.getDimensionPixelSize(R.dimen.space_xs), 0, 0)
         liste.addView(t)
         live = ObjectAnimator.ofFloat(t, View.ALPHA, 1f, LEISE).apply {

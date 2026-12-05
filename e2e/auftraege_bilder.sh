@@ -4,8 +4,12 @@
 # (step 13) on its paired emulator; also alone, with the same needs. A phone's size for the pictures (the AVD's
 # own screen is 320x640 mdpi), then an unfolded fold's (two panes); the screen's size is set back at the end.
 #
-#   auftraege-liste.png        the list: what waits for him first, then what runs, the rest, „Erledigt (1)“, the
-#                              one input line „Was soll die Box tun?“ at the bottom
+#   auftraege-liste.png        the list: what waits for him first, then the Besprechung and what runs, the rest,
+#                              „Erledigt (1)“, the one input line „Was soll die Box tun?“ at the bottom
+#   auftraege-besprechung.png  a card in the Besprechung (owner 2026-12-05): „● Besprechung“, the brief folded to one
+#                              line under the head, the household model's lines, „Los“ beside the field
+#   auftraege-brief.png        the same with the brief unfolded: Was, Fertig, wenn …, Grenzen, „Ändern“
+#   auftraege-besprechung-tastatur.png  the same with the keyboard open: the head one line, no brief, „Los“ still there
 #   auftraege-karte.png        the game's card as it opens, its pictures loaded, „Qwen 4 arbeitet“ at its end, the
 #                              model chip „Qwen 4“ in the title row, its ground filled to the context used
 #   auftraege-diktat.png       the mic tapped: „Hört zu … 0:03“ with the stop square
@@ -123,6 +127,7 @@ sieht "Space-Invader-Spiel" 20 liste && pass "the list shows the board's cards" 
 grep -q 'text="Erledigt (1)' "$OUT/auftraege-liste.xml" && pass "the done card folded under „Erledigt (1)“" || fail "no „Erledigt (1)“"
 grep -q 'Was soll die Box tun?' "$OUT/auftraege-liste.xml" && pass "the list's input line" || fail "no input line under the list"
 grep -q 'text="NEUER AUFTRAG\|text="+ Neuer Auftrag' "$OUT/auftraege-liste.xml" && fail "the old „+ Neuer Auftrag“ button is back"
+grep -q 'text="● Besprechung' "$OUT/auftraege-liste.xml" && pass "the list shows a card in the Besprechung" || fail "no „● Besprechung“ row in the list"
 sleep 1
 bild liste
 
@@ -173,6 +178,34 @@ tippe text "Einkaufsliste nach Läden" 15 || fail "no row of the shopping list"
 sieht "Nach Gang" 20 rueckfrage && pass "the question shows its choices" || fail "no choices on the question"
 sleep 1
 bild rueckfrage
+
+# the Besprechung (owner 2026-12-05): the brief folded, „Los“ beside the field; unfolded; then with the keyboard open
+karte a-20
+sieht "Steht im Brief" 20 besprechung && pass "the Besprechung's thread with the household model's lines" || fail "the Besprechung card shows no thread"
+grep -q 'text="Brief · Eine Seite' "$OUT/auftraege-besprechung.xml" && pass "the brief folded to one line" || fail "no folded brief „Brief · …“"
+grep -q 'text="Los"' "$OUT/auftraege-besprechung.xml" && pass "„Los“ beside the field" || fail "no „Los“ in the Besprechung"
+grep -q 'text="● Besprechung' "$OUT/auftraege-besprechung.xml" && pass "the head says „● Besprechung“" || fail "no „● Besprechung“ in the head"
+grep -q 'text="· Anhalten\| · Anhalten' "$OUT/auftraege-besprechung.xml" && fail "„Anhalten“ on a card that does not run"
+sleep 1
+bild besprechung
+tippe text "Brief · " 10 || fail "the brief cannot be tapped"
+sieht "Fertig, wenn" 5 brief && pass "the brief unfolds: Was, Fertig, wenn …, Grenzen" || fail "the brief does not unfold"
+grep -q 'text="Ändern"' "$OUT/auftraege-brief.xml" && pass "„Ändern“ in the Besprechung" || fail "no „Ändern“ on the unfolded brief"
+bild brief
+tippe id eingabe_feld 10 || fail "no field under the Besprechung"
+sleep 1
+on input text "Und%sbitte%sauch%sdie%sVideos."
+sleep 3
+dumpe besprechung-tastatur
+grep -q 'text="Brief' "$OUT/auftraege-besprechung-tastatur.xml" && fail "the keyboard is open, the brief still takes room"
+grep -q 'text="● Besprechung' "$OUT/auftraege-besprechung-tastatur.xml" && fail "the keyboard is open, the head still shows its second line"
+grep -q 'text="Los"' "$OUT/auftraege-besprechung-tastatur.xml" && pass "„Los“ stays with the keyboard" || fail "„Los“ went with the keyboard"
+bild besprechung-tastatur
+on input keyevent KEYCODE_BACK
+sleep 1
+tippe text "Los" 5 || fail "„Los“ cannot be tapped"
+sieht "Losgeschickt" 10 los && pass "„Los“ said „Losgeschickt.“" || fail "„Los“ said nothing"
+grep -q "AUFTRAG POST /napi/auftraege/a-20/los" "${HOMES_LOG:-homes.log}" 2>/dev/null && pass "„Los“ reached Homes" || say "13 the Los request not seen in the log"
 
 # an unfolded fold: 1812x2176, 690 dp wide (a Galaxy Fold's inner screen), the game's card open beside the list
 karte a-17

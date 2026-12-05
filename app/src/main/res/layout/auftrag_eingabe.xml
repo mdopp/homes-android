@@ -2,7 +2,7 @@
 <!-- Aufträge: the one input line (owner 2026-12-04: a chat's), under the list (a new card) and under a card (a
      message). Above it the line that says how an action ended, and a question's choices; then 📎, the field
      (up to four lines) or „Hört zu … 0:07“ while recording, and the mic — the send arrow once there is text,
-     the stop square while recording (auftraege/Eingabe.kt). -->
+     the stop square while recording, and under a card in the Besprechung „Los“ (auftraege/Eingabe.kt). -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
@@ -84,5 +84,22 @@
             android:background="?android:attr/selectableItemBackgroundBorderless"
             android:contentDescription="@string/auftraege_mikro"
             android:src="@drawable/ic_mikro" />
+
+        <!-- „Los“: only under a card in the Besprechung (auftraege/Eingabe.kt) -->
+        <TextView
+            android:id="@+id/eingabe_los"
+            android:layout_width="wrap_content"
+            android:layout_height="@dimen/auftrag_knopf"
+            android:layout_marginEnd="@dimen/space_xs"
+            android:background="@drawable/los_auftrag"
+            android:gravity="center"
+            android:minWidth="64dp"
+            android:paddingStart="@dimen/space_sm"
+            android:paddingEnd="@dimen/space_sm"
+            android:text="@string/auftraege_los"
+            android:textColor="@color/homes_text"
+            android:textSize="@dimen/text_body"
+            android:textStyle="bold"
+            android:visibility="gone" />
     </LinearLayout>
 </LinearLayout>

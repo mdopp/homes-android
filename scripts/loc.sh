@@ -89,7 +89,8 @@ budget ui        4007  # 4002 -> 4007 (owner approved 2026-12-04 (all caps lifte
                        # 4246 -> 4375 (field bug 2026-11-30 (Namen halb übernommen), owner approved 2026-11-30 „Ja“): GanzerName, a whole name written into every name row in one batch or none, NFC-compared, what the phone has said back;
                        #   the export's name from the first writable raw contact's row, the one the correction writes; a refused batch reported as nothing written
                        # 4001 -> 4002 (owner 2026-12-03 (Telefon misst für die Werkstatt), owner approved 2026-12-03 „Ja“): HomeActivity's front fetches what the Werkstatt asked this phone to measure (MessungFrage.holen)
-budget data      3301  # 3279 -> 3301 (owner approved 2026-12-04: „Ja darfst du für die ganze Aktion“, laib ADR 0038 amendment 2026-12-05): the card's model — GET /napi/auftraege/modelle and POST …/{id}/modell (ModellJson), modell and modell_name on a card;
+budget data      3340  # 3301 -> 3340 (owner approved 2026-12-04: „Ja darfst du für die ganze Aktion“; owner decision 2026-12-05 „Besprechung als Normalfall“): POST …/{id}/los, …/anhalten, …/brief (BriefJson), sofort on a new card, brief and antwortet on a card;
+                       # 3279 -> 3301 (owner approved 2026-12-04: „Ja darfst du für die ganze Aktion“, laib ADR 0038 amendment 2026-12-05): the card's model — GET /napi/auftraege/modelle and POST …/{id}/modell (ModellJson), modell and modell_name on a card;
                        # 3176 -> 3279 (owner approved 2026-12-04 (all caps lifted for the ADR 0038 build, cleanup afterwards), laib ADR 0038 stage 1 piece D): /napi/auftraege — eight endpoints and the board's keys (AuftragJson …), pinned by NapiContractTest;
                        # 2,780: Homes' calls (Napi), clients, models, the token store;
                        # 2919 -> 2940 (owner-approved, homes ADR 0001 plan): /napi/kann and its client, homes-android#231;
@@ -229,7 +230,7 @@ budget fragen     575  #   new package 2026-11-28 (owner's request 2026-11-28 (K
 budget messen     1269  #   new package 2026-12-03 (owner 2026-12-03 (Telefon misst für die Werkstatt), owner approved 2026-12-03 „Ja“): Das Telefon misst für die Werkstatt (homes ADR 0006) — the question
                        # and its notification (MessungFrage, MessungActivity), the kinds' check (Ziel), ping/tcp/dns/http/ipp (Messgeraet), a plain-socket
                        # HTTP/1.1 with the certificate read (Http1), IPP's request and reply (Ipp), netinfo and mDNS (Netz), the client, the phone's 10 minutes and its 30 (Freigabe)
-budget auftraege 1960  #   new package 2026-12-04 (owner approved 2026-12-04 (all caps lifted for the ADR 0038 build, cleanup afterwards), laib ADR 0038 stage 1 piece D): Aufträge, the Auftragsbrett on an admin's phone — the
+budget auftraege 2300  #   new package 2026-12-04 (owner approved 2026-12-04 (all caps lifted for the ADR 0038 build, cleanup afterwards), laib ADR 0038 stage 1 piece D): Aufträge, the Auftragsbrett on an admin's phone — the
                        # list and the card's chat side by side when unfolded (AuftraegeActivity, KarteAnsicht, Ansicht), the input with
                        # dictation into memory (Eingabe, Diktat), pictures and SVG inline (Bild), the S Pen sketch (Skizze), the new card and
                        # the sketch dialogs, the share target „An einen Auftrag“, the client
@@ -241,6 +242,7 @@ budget auftraege 1960  #   new package 2026-12-04 (owner approved 2026-12-04 (al
                        # 1780 -> 1820 the same day, same yes, the owner's four after the pictures: the thread fades at its
                        # top only, the worker chip neutral with a 48 dp target, one field when unfolded with a card open
                        # 1820 -> 1960 on 2026-12-05 (owner approved 2026-12-04: „Ja darfst du für die ganze Aktion“, laib ADR 0038 amendment 2026-12-05): the model chip in the title row, filled to the context (ModellChip), and the model sheet built from Homes' list (ModellAuswahl) in place of the two-row worker sheet
+                       # 1960 -> 2300 on 2026-12-05 (owner approved 2026-12-04: „Ja darfst du für die ganze Aktion“; owner decision 2026-12-05 „Besprechung als Normalfall“): the brief folded under the head and its sheet to change it (BriefBlock, BriefAendern), „Los“ beside the field, „Anhalten“ in the head, the household model's „… antwortet …“ line, the long press for „sofort“, the client's los/anhalten/brief
 budget verbindung 236  #   235 on 2026-11-04: what the app says about its line to Homes, one answer for the
                        # notification, the start screen and the widgets (box not reachable, no network, paused)
 budget .           45  #    33: HomesConfig.kt
