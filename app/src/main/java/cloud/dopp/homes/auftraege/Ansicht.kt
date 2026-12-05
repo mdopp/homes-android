@@ -2,7 +2,6 @@ package cloud.dopp.homes.auftraege
 
 import android.content.Context
 import android.content.res.ColorStateList
-import android.graphics.Rect
 import android.text.SpannableStringBuilder
 import android.text.Spanned
 import android.text.TextUtils
@@ -68,12 +67,6 @@ object Ansicht {
     /** The list's field for a new card: not beside an open card (unfolded), only one field on the screen. */
     fun neuesFeld(zweiSpalten: Boolean, karteOffen: Boolean): Boolean = !(zweiSpalten && karteOffen)
 
-    /** [r] grown about its centre to at least [min] wide and tall: a thumb's target around a small word. */
-    fun mindestens(r: Rect, min: Int): Rect = maxOf(0, min - r.width()).let { dx ->
-        val dy = maxOf(0, min - r.height())
-        Rect(r.left - dx / 2, r.top - dy / 2, r.right + (dx - dx / 2), r.bottom + (dy - dy / 2))
-    }
-
     /** Where a row (and the card's head) leads instead of the card: a Freigabe to the Inbox, a Box-Aufgabe to Laib. */
     fun linkWort(k: Karte): Int? = when {
         k.link == null -> null
@@ -106,9 +99,6 @@ object Ansicht {
         null -> ctx.getString(R.string.auftraege_arbeiter_keiner)
         else -> arbeiter
     }
-
-    /** „48k/131k“. */
-    fun kontext(ctx: Context, k: Kontext): String = ctx.getString(R.string.auftraege_kontext, tausend(k.benutzt), tausend(k.fenster))
 
     /** 12345 → „12k“; under a thousand as it is. */
     fun tausend(n: Long): String = if (n < TAUSEND) n.toString() else "${(n + TAUSEND / 2) / TAUSEND}k"

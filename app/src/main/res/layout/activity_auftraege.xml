@@ -85,6 +85,19 @@
                 android:layout_weight="1"
                 android:ellipsize="end"
                 android:maxLines="1" />
+
+            <!-- the card's model and how full its context is (auftraege/ModellChip.kt): the title ellipsizes first -->
+            <TextView
+                android:id="@+id/auftraege_modell"
+                style="@style/Text.Homes.Label"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="@dimen/space_sm"
+                android:gravity="center"
+                android:maxLines="1"
+                android:minHeight="@dimen/auftrag_knopf"
+                android:textColor="@color/homes_text"
+                android:visibility="gone" />
         </LinearLayout>
 
         <LinearLayout

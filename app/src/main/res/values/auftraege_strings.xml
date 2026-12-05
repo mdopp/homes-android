@@ -19,16 +19,17 @@
     <string name="auftraege_stand_fertig">Fertig</string>
     <string name="auftraege_stand_blockiert">Blockiert</string>
     <string name="auftraege_stand_archiviert">Archiviert</string>
-    <string name="auftraege_kontext">%1$s/%2$s</string>
-    <string name="auftraege_arbeiter_qwen">Qwen 4 auf der Box</string>
-    <string name="auftraege_arbeiter_claude">Claude Code</string>
     <string name="auftraege_arbeiter_qwen_kurz">Qwen 4</string>
     <string name="auftraege_arbeiter_claude_kurz">Claude</string>
     <string name="auftraege_arbeiter_keiner">Noch niemand</string>
-    <string name="auftraege_arbeiter_waehlen">%1$s ▾</string>
+    <string name="auftraege_modell_kontext">Kontext: %1$s von %2$s</string>
+    <string name="auftraege_modelle_laden">Lädt die Modelle der Box …</string>
+    <plurals name="auftraege_modell_beschreibung">
+        <item quantity="one">%1$s, Kontext %2$d Prozent voll</item>
+        <item quantity="other">%1$s, Kontext %2$d Prozent voll</item>
+    </plurals>
+    <string name="auftraege_modell_beschreibung_ohne">%1$s, Modell wählen</string>
     <string name="auftraege_arbeiter_frage">Wer soll daran arbeiten?</string>
-    <string name="auftraege_arbeiter_qwen_wirkung">Die Sprache antwortet solange langsamer.</string>
-    <string name="auftraege_arbeiter_claude_wirkung">Die Aufgabe verlässt das Haus.</string>
     <string name="auftraege_arbeiter_laeuft">Wechselt …</string>
     <string name="auftraege_arbeiter_gewechselt">Gewechselt.</string>
     <string name="auftraege_arbeitet">%1$s arbeitet …</string>

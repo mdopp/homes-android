@@ -6,7 +6,6 @@ import android.widget.EditText
 import android.widget.ImageButton
 import androidx.test.core.app.ApplicationProvider
 import cloud.dopp.homes.auftraege.Ansicht
-import cloud.dopp.homes.auftraege.ArbeiterWahl
 import cloud.dopp.homes.auftraege.AuftraegeActivity
 import cloud.dopp.homes.auftraege.AuftraegeClient.Antwort
 import cloud.dopp.homes.auftraege.Bild
@@ -15,6 +14,10 @@ import cloud.dopp.homes.auftraege.Eintrag
 import cloud.dopp.homes.auftraege.Karte
 import cloud.dopp.homes.auftraege.ObenBlende
 import cloud.dopp.homes.auftraege.Kontext
+import cloud.dopp.homes.auftraege.ModellAuswahl
+import cloud.dopp.homes.auftraege.ModellChip
+import cloud.dopp.homes.auftraege.ModellWahl
+import cloud.dopp.homes.auftraege.Modelle
 import cloud.dopp.homes.auftraege.Verlauf
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -30,8 +33,8 @@ import org.robolectric.annotation.Config
 /**
  * The Aufträge' screen as the owner asked for it (2026-12-04: „nur angezeigt, was benötigt wird … grandios einfach
  * zu bedienen … verständlich“): the list's order and its fold, what a row and the head show, the gauge only where it
- * means something, the head that shrinks for the keyboard, the mic that becomes the send arrow, and the worker
- * sheet that actually switches.
+ * means something, the head that shrinks for the keyboard, the mic that becomes the send arrow, the model chip that
+ * stays, and the model sheet that actually switches (laib ADR 0038, amendment 2026-12-05).
  */
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [34])
@@ -69,7 +72,7 @@ class AuftraegeAnsichtTest {
         assertFalse("done: none in the card", Ansicht.gaugeInKarte(k("a", "fertig", kontext = kx)))
         assertFalse("archived: none", Ansicht.gaugeInKarte(k("a", "archiviert", kontext = kx)))
         assertFalse("no context: none", Ansicht.gaugeInKarte(k("a", "laeuft")))
-        assertEquals("48k/131k", Ansicht.kontext(ctx, kx))
+        assertEquals("48k", Ansicht.tausend(kx.benutzt))
     }
 
     @Test
@@ -126,33 +129,79 @@ class AuftraegeAnsichtTest {
         assertEquals("Diktieren", knopf.contentDescription)
     }
 
+    private val boxModelle = Modelle(
+        listOf(
+            ModellWahl("qwen3.6-35b-a3b", "Qwen 3.6", "Qwen 3.6 35B-A3B", "131k Kontext · das Hausmodell, teilt die Grafikkarte mit der Sprache", 131_072, true),
+            ModellWahl("qwen3.8-27b", "Qwen 3.8 27B", "Qwen 3.8 27B", "82k Kontext · belegt die Grafikkarte allein — Sprache solange langsamer", 81_920, true),
+            ModellWahl("qwen4-35b-a3b", "Qwen 4", "Qwen 4 35B-A3B (Test)", "33k Kontext · belegt die Grafikkarte allein — Sprache solange langsamer", 32_768, true),
+            ModellWahl("claude", "Claude", "Claude Code", "Claude Code — die Aufgabe verlässt das Haus", null, false),
+        ),
+        null,
+    )
+
     @Test
-    fun dieArbeiterWahlWechseltWirklich() {
+    fun dieModellWahlZeigtDieModelleDerBoxUndWechseltWirklich() {
         val a = Robolectric.buildActivity(AuftraegeActivity::class.java).setup().get()
         val gerufen = mutableListOf<String>()
+        var liste: ((Antwort<Modelle>) -> Unit)? = null
         var antwort: ((Antwort<String?>) -> Unit)? = null
-        val w = ArbeiterWahl(a, "qwen") { auf, fertig ->
-            gerufen += auf
+        val w = ModellAuswahl(a, "qwen4-35b-a3b", Kontext(48_000, 131_000, null), laden = { liste = it }) { m, fertig ->
+            gerufen += m
             antwort = fertig
         }
         w.dialog.show()
-        assertTrue("the current one is marked", w.zeileVon("qwen").isSelected)
-        assertFalse(w.zeileVon("claude").isSelected)
-        w.zeileVon("claude").performClick()
-        assertEquals(listOf("claude"), gerufen)
-        assertFalse("no second tap while it runs", w.zeileVon("qwen").isEnabled)
-        antwort!!(Antwort.Nein(422, "Claude ist heute nicht erreichbar."))
-        assertEquals("failed: said in the sheet", "Claude ist heute nicht erreichbar.", w.status.text.toString())
-        assertTrue("still Qwen", w.zeileVon("qwen").isSelected)
-        assertTrue(w.zeileVon("claude").isEnabled)
-        w.zeileVon("claude").performClick()
-        antwort!!(Antwort.Ok("Ab der nächsten Nachricht arbeitet Claude Code daran."))
-        assertTrue("the mark moved", w.zeileVon("claude").isSelected)
-        assertFalse(w.zeileVon("qwen").isSelected)
-        assertEquals("Ab der nächsten Nachricht arbeitet Claude Code daran.", w.status.text.toString())
+        assertEquals("loading said while Homes answers", "Lädt die Modelle der Box …", w.status.text.toString())
+        assertNull(w.zeileVon("qwen4-35b-a3b"))
+        val kontext = w.dialog.findViewById<android.widget.TextView>(R.id.modell_kontext)!!
+        assertEquals("the exact fill", "Kontext: 48k von 131k", kontext.text.toString())
+        liste!!(Antwort.Ok(boxModelle))
+        assertEquals("every model Homes lists, no list of the app's own", 4, w.dialog.findViewById<android.view.ViewGroup>(R.id.modell_zeilen)!!.childCount)
+        assertTrue("the current one is ticked", w.zeileVon("qwen4-35b-a3b")!!.isSelected)
+        assertFalse(w.zeileVon("claude")!!.isSelected)
+        val zeile = w.zeileVon("qwen3.8-27b")!!.findViewById<android.widget.TextView>(R.id.modell_zeile)
+        assertEquals("82k Kontext · belegt die Grafikkarte allein — Sprache solange langsamer", zeile.text.toString())
+        w.zeileVon("qwen3.8-27b")!!.performClick()
+        assertEquals(listOf("qwen3.8-27b"), gerufen)
+        assertEquals("„Wechselt …“ on the tapped row", "Wechselt …", zeile.text.toString())
+        assertFalse("no second tap while it runs", w.zeileVon("claude")!!.isEnabled)
+        antwort!!(Antwort.Nein(400, "Dieses Modell hat die Box nicht (mehr)."))
+        assertEquals("failed: said in the sheet", "Dieses Modell hat die Box nicht (mehr).", w.status.text.toString())
+        assertTrue("still Qwen 4", w.zeileVon("qwen4-35b-a3b")!!.isSelected)
+        assertEquals("its line back", "82k Kontext · belegt die Grafikkarte allein — Sprache solange langsamer", zeile.text.toString())
+        w.zeileVon("claude")!!.performClick()
+        antwort!!(Antwort.Ok("Claude arbeitet jetzt daran: die Aufgabe verlässt das Haus und geht über das Abo an Anthropic."))
+        assertTrue("the tick moved", w.zeileVon("claude")!!.isSelected)
+        assertFalse(w.zeileVon("qwen4-35b-a3b")!!.isSelected)
+        assertTrue(w.status.text.startsWith("Claude arbeitet jetzt daran"))
         shadowOf(Looper.getMainLooper()).idleFor(java.time.Duration.ofSeconds(2))
         assertFalse("then the sheet goes", w.dialog.isShowing)
-        assertEquals(listOf("claude", "claude"), gerufen)
+    }
+
+    @Test
+    fun ohneDieListeSagtDieWahlWarum() {
+        val a = Robolectric.buildActivity(AuftraegeActivity::class.java).setup().get()
+        val w = ModellAuswahl(a, null, null, laden = { it(Antwort.Offline) }) { _, _ -> }
+        w.dialog.show()
+        assertEquals(View.GONE, w.dialog.findViewById<View>(R.id.modell_kontext)!!.visibility)
+        assertFalse("not the loading line any more", w.status.text.toString().startsWith("Lädt"))
+        val nurClaude = ModellAuswahl(a, null, null, laden = { it(Antwort.Ok(Modelle(boxModelle.wahl.takeLast(1), "Die Modelle der Box sind gerade nicht zu sehen."))) }) { _, _ -> }
+        nurClaude.dialog.show()
+        val hinweis = nurClaude.dialog.findViewById<android.widget.TextView>(R.id.modell_hinweis)!!
+        assertEquals(View.VISIBLE, hinweis.visibility)
+        assertEquals("Die Modelle der Box sind gerade nicht zu sehen.", hinweis.text.toString())
+    }
+
+    @Test
+    fun derChipFaerbtSichMitDemKontext() {
+        assertEquals(R.color.homes_ok, ModellChip.farbe(0.37f))
+        assertEquals(R.color.homes_vorsicht, ModellChip.farbe(0.5f))
+        assertEquals(R.color.homes_accent, ModellChip.farbe(0.7f))
+        assertEquals(R.color.homes_warn, ModellChip.farbe(0.85f))
+        assertEquals(R.color.homes_warn, ModellChip.farbe(1f))
+        assertEquals(0.5f, ModellChip.anteil(Kontext(70_000, 140_000, null))!!, 0.0001f)
+        assertEquals("over the window is full, not more", 1f, ModellChip.anteil(Kontext(200, 100, null))!!, 0.0001f)
+        assertNull(ModellChip.anteil(null))
+        assertEquals("Qwen 4, Kontext 37 Prozent voll", ModellChip.beschreibung(ctx, "Qwen 4", ModellChip.anteil(Kontext(48_000, 131_000, null))))
     }
 
     @Test
@@ -190,34 +239,29 @@ class AuftraegeAnsichtTest {
         assertEquals(View.VISIBLE, a.findViewById<View>(R.id.auftraege_neu).visibility)
     }
 
-    /** The worker chip: neutral, no second dot after it, and a 48 dp target though it looks small. */
+    /** The model chip in the title row (owner 2026-12-05): the name its only text, filled to the context, 48 dp to hit, also with the keyboard open (e2e: auftraege-tippen). */
     @Test
-    fun derArbeiterIstNeutralUndGutZuTreffen() {
-        val g = Ansicht.mindestens(android.graphics.Rect(100, 200, 160, 225), 126)
-        assertEquals(126, g.height())
-        assertEquals(126, g.width())
-        assertEquals(213, g.centerY())
-        assertEquals(android.graphics.Rect(0, 0, 300, 200), Ansicht.mindestens(android.graphics.Rect(0, 0, 300, 200), 126))
+    fun derModellChipStehtInDerTitelzeile() {
         val i = android.content.Intent(ctx, AuftraegeActivity::class.java).setData(android.net.Uri.parse("cloud.dopp.homes://auftrag/a-17"))
         val a = Robolectric.buildActivity(AuftraegeActivity::class.java, i).setup().get()
-        val karte = Karte("a-17", "Spiel", "laeuft", "auftrag", "qwen", "2026-12-04T10:00:00Z", Kontext(48_000, 131_000, null), null)
+        val karte = Karte("a-17", "Spiel", "laeuft", "auftrag", "qwen", "2026-12-04T10:00:00Z", Kontext(48_000, 131_000, null), null, "qwen4-35b-a3b", "Qwen 4")
         a.karte.zeigen(Antwort.Ok(Verlauf(karte, emptyList())))
         shadowOf(Looper.getMainLooper()).idleFor(java.time.Duration.ofSeconds(1))
+        val chip = a.findViewById<android.widget.TextView>(R.id.auftraege_modell)
+        assertEquals(View.VISIBLE, chip.visibility)
+        assertEquals("the name is its only text", "Qwen 4", chip.text.toString())
+        assertEquals("Qwen 4, Kontext 37 Prozent voll", chip.contentDescription)
+        val fill = ((chip.background as android.graphics.drawable.InsetDrawable).drawable as android.graphics.drawable.LayerDrawable).getDrawable(1)
+        assertEquals("filled to 48k of 131k", 3664, fill.level)
+        assertTrue("a thumb's target", chip.minHeight >= (48 * ctx.resources.displayMetrics.density).toInt())
         val meta = a.findViewById<android.view.ViewGroup>(R.id.auftraege_meta)
-        val texte = (0 until meta.childCount).map { (meta.getChildAt(it) as android.widget.TextView) }
-        assertEquals(listOf("● Läuft · ", "Qwen 4 ▾", "48k/131k"), texte.map { it.text.toString() })
-        val chip = texte[1]
-        assertEquals("neutral, not the accent", ctx.getColor(R.color.homes_text), chip.currentTextColor)
-        val pane = a.findViewById<android.view.ViewGroup>(R.id.auftraege_karte_pane)
-        val r = android.graphics.Rect()
-        chip.getDrawingRect(r)
-        pane.offsetDescendantRectToMyCoords(chip, r)
-        val d = ctx.resources.displayMetrics.density
-        // a thumb 23 dp below its middle is inside a 48 dp target, whatever the word's own height
-        val nah = android.view.MotionEvent.obtain(0, 0, android.view.MotionEvent.ACTION_DOWN, r.centerX().toFloat(), r.centerY() + 23 * d, 0)
-        assertTrue("the chip takes the touch", pane.touchDelegate!!.onTouchEvent(nah))
-        val weit = maxOf(r.height() / 2f, 24 * d) + 10 * d
-        val fern = android.view.MotionEvent.obtain(0, 0, android.view.MotionEvent.ACTION_DOWN, r.centerX().toFloat(), r.centerY() + weit, 0)
-        assertFalse("but not one beyond it", pane.touchDelegate!!.onTouchEvent(fern))
+        val texte = (0 until meta.childCount).map { (meta.getChildAt(it) as android.widget.TextView).text.toString() }
+        assertEquals("the meta line: the state alone, the model is in the chip", listOf("● Läuft"), texte)
+        a.karte.kopf() // the head redrawn (as for the keyboard: e2e auftraege-tippen) leaves the chip where it is
+        assertEquals("the chip stays", View.VISIBLE, chip.visibility)
+        // a card before its first run has no model yet: its lane's name
+        a.karte.zeigen(Antwort.Ok(Verlauf(karte.copy(modell = null, modellName = null, kontext = null, titel = "Neu"), emptyList())))
+        assertEquals("Qwen 4", chip.text.toString())
+        assertEquals("Qwen 4, Modell wählen", chip.contentDescription)
     }
 }

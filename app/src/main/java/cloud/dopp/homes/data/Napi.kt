@@ -1193,8 +1193,8 @@ object Napi {
 
     /**
      * A card as the board says it (laib_auftrag, passed through by Homes' `internal/napi/auftraege.go`): the list's
-     * `{karten: [{id, titel, stand, art, arbeiter, aktualisiert, kontext, link}]}`, one card with its `verlauf`;
-     * `neu`'s `{id}`, `arbeiter`'s effect `message`; any refusal `{fehler}` with a German sentence (403 not an admin,
+     * `{karten: [{id, titel, stand, art, arbeiter, aktualisiert, kontext, modell, modell_name, link}]}`, one card with
+     * its `verlauf`; `neu`'s `{id}`, `modell`'s effect `message`; any refusal `{fehler}` with a German sentence (403 not an admin,
      * 422 the board's own, 503 no board yet, 502 Laib away, 504 too slow).
      */
     object AuftragJson {
@@ -1209,6 +1209,24 @@ object Napi {
         const val LINK = "link"
         const val VERLAUF = "verlauf"
         const val MESSAGE = "message"
+        const val MODELL = "modell"
+        const val MODELL_NAME = "modell_name"
+        const val FEHLER = StandJson.FEHLER
+    }
+
+    /**
+     * The models a card may work on (laib ADR 0038, amendment 2026-12-05): `{modelle: [{id, name, label, zeile, fenster,
+     * box}], hinweis}` — every model the box's llama lists, its own words, then Claude; the app lists none of its own.
+     */
+    object ModellJson {
+        const val MODELLE = "modelle"
+        const val ID = "id"
+        const val NAME = "name"
+        const val LABEL = "label"
+        const val ZEILE = "zeile"
+        const val FENSTER = KontextJson.FENSTER
+        const val BOX = "box"
+        const val HINWEIS = "hinweis"
         const val FEHLER = StandJson.FEHLER
     }
 
@@ -1282,8 +1300,11 @@ object Napi {
     /** One attachment's bytes, its type in `Content-Type`; a refusal `{fehler}`. */
     val AUFTRAG_ANHANG = Endpoint(Method.GET, "/napi/auftraege/{id}/anhang/{aid}", reply = listOf(AnhangFehlerJson))
 
-    /** Who works on it: qwen or claude; the board's answer says the effect. */
-    val AUFTRAG_ARBEITER = Endpoint(Method.POST, "/napi/auftraege/{id}/arbeiter", body = listOf("auf"), reply = listOf(AuftragJson))
+    /** The models a card may work on, llama's list and Claude. */
+    val AUFTRAG_MODELLE = Endpoint(Method.GET, "/napi/auftraege/modelle", reply = listOf(ModellJson))
+
+    /** The card's model: one id of [AUFTRAG_MODELLE]; the answer says the effect. */
+    val AUFTRAG_MODELL = Endpoint(Method.POST, "/napi/auftraege/{id}/modell", body = listOf(AuftragJson.MODELL), reply = listOf(AuftragJson))
 
     /** The dictation: a 16-bit mono PCM WAV to the box's Whisper, the words back; nothing kept. */
     val AUFTRAG_DIKTAT = Endpoint(Method.POST, "/napi/auftraege/diktat", reply = listOf(DiktatJson))

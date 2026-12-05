@@ -6,6 +6,7 @@ import cloud.dopp.homes.data.Napi.AnhangJson
 import cloud.dopp.homes.data.Napi.AuftragJson
 import cloud.dopp.homes.data.Napi.DiktatJson
 import cloud.dopp.homes.data.Napi.KontextJson
+import cloud.dopp.homes.data.Napi.ModellJson
 import cloud.dopp.homes.data.Napi.VerlaufJson
 import cloud.dopp.homes.data.asBody
 import cloud.dopp.homes.data.json
@@ -34,7 +35,17 @@ data class Karte(
     val aktualisiert: String,
     val kontext: Kontext?,
     val link: String?,
+    /** The card's model, an id of [AuftraegeClient.modelle] (`claude` the other lane); null before its first run. */
+    val modell: String? = null,
+    /** Its short name for the chip, as Homes read it from the box's list. */
+    val modellName: String? = null,
 )
+
+/** One row of the model sheet, as Homes says it: llama's model or Claude, with one line of what it means. */
+data class ModellWahl(val id: String, val name: String, val label: String, val zeile: String, val fenster: Long?, val box: Boolean)
+
+/** The sheet's rows and, when the box's list was not to be had, Homes' sentence why only Claude is there. */
+data class Modelle(val wahl: List<ModellWahl>, val hinweis: String?)
 
 /** One file of a thread's entry; its bytes come by [AuftraegeClient.anhang]. */
 data class Anhang(val id: String, val name: String, val typ: String, val groesse: Long)
@@ -92,10 +103,13 @@ class AuftraegeClient(
         return rufe(http, e.request(base, token, body = e.json(text, wahl).asBody())) { }
     }
 
-    /** Who works on it; the board's sentence of what that means, when it says one. */
-    fun arbeiter(id: String, auf: String): Antwort<String?> {
-        val e = Napi.AUFTRAG_ARBEITER.with(id)
-        return rufe(http, e.request(base, token, body = e.json(auf).asBody())) { o -> HomesHttp.text(o, AuftragJson.MESSAGE) }
+    /** The models a card may work on: the box's llama's and Claude, as Homes lists them. */
+    fun modelle(): Antwort<Modelle> = rufe(http, Napi.AUFTRAG_MODELLE.request(base, token)) { o -> modelleAus(o) }
+
+    /** The card to model [m]; Homes' sentence of what that means, when it says one. */
+    fun modell(id: String, m: String): Antwort<String?> {
+        val e = Napi.AUFTRAG_MODELL.with(id)
+        return rufe(http, e.request(base, token, body = e.json(m).asBody())) { o -> HomesHttp.text(o, AuftragJson.MESSAGE) }
     }
 
     /** A file onto the card, multipart as Homes reads it. */
@@ -167,7 +181,28 @@ class AuftraegeClient(
                 aktualisiert = HomesHttp.text(o, AuftragJson.AKTUALISIERT).orEmpty(),
                 kontext = o.optJSONObject(AuftragJson.KONTEXT)?.let(::kontextAus),
                 link = HomesHttp.text(o, AuftragJson.LINK),
+                modell = HomesHttp.text(o, AuftragJson.MODELL),
+                modellName = HomesHttp.text(o, AuftragJson.MODELL_NAME),
             )
+        }
+
+        /** The sheet's rows; a row without an id or a name is left out. */
+        fun modelleAus(o: JSONObject?): Modelle? {
+            val list = o?.optJSONArray(ModellJson.MODELLE) ?: return null
+            val wahl = (0 until list.length()).mapNotNull { i ->
+                val m = list.optJSONObject(i) ?: return@mapNotNull null
+                val id = HomesHttp.text(m, ModellJson.ID) ?: return@mapNotNull null
+                val name = HomesHttp.text(m, ModellJson.NAME) ?: id
+                ModellWahl(
+                    id = id,
+                    name = name,
+                    label = HomesHttp.text(m, ModellJson.LABEL) ?: name,
+                    zeile = HomesHttp.text(m, ModellJson.ZEILE).orEmpty(),
+                    fenster = m.optLong(ModellJson.FENSTER, 0L).takeIf { it > 0L },
+                    box = m.optBoolean(ModellJson.BOX, false),
+                )
+            }
+            return Modelle(wahl, HomesHttp.text(o, ModellJson.HINWEIS))
         }
 
         private fun kontextAus(o: JSONObject): Kontext? {

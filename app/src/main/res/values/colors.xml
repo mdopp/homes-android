@@ -45,6 +45,11 @@
          liegt, weil seine Karte selbst deckend ist. -->
     <color name="homes_scrim">#B3070709</color>
 
+    <!-- How full a card's context is (laib ADR 0038, the model chip): green, amber, then the accent's orange and the
+         warn red; the two new ones are mdopp/gestaltung's dark tokens ok and warn (tokens.css). -->
+    <color name="homes_ok">#10B981</color>
+    <color name="homes_vorsicht">#F59E0B</color>
+
     <color name="homes_field">#161620</color>        <!-- input field fill -->
     <color name="homes_divider">#1AFFFFFF</color>    <!-- list divider -->
 </resources>

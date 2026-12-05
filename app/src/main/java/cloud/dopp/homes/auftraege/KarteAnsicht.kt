@@ -2,20 +2,15 @@ package cloud.dopp.homes.auftraege
 
 import android.animation.ObjectAnimator
 import android.animation.ValueAnimator
-import android.graphics.Rect
-import android.text.SpannableStringBuilder
 import android.view.Gravity
 import android.view.LayoutInflater
-import android.view.TouchDelegate
 import android.view.View
-import android.view.ViewGroup
 import android.widget.LinearLayout
 import android.widget.ProgressBar
 import android.widget.ScrollView
 import android.widget.TextView
 import androidx.core.content.ContextCompat
 import androidx.core.net.toUri
-import androidx.core.view.doOnLayout
 import cloud.dopp.homes.R
 import cloud.dopp.homes.auftraege.AuftraegeClient.Antwort
 import cloud.dopp.homes.data.Napi.Brett
@@ -23,10 +18,11 @@ import cloud.dopp.homes.einrichtung.Abschnitte
 import kotlin.concurrent.thread
 
 /**
- * The open card (laib ADR 0038 §4; the owner's redesign 2026-12-04). Its head is one line — the back arrow and the
- * title (a tap shows it whole) — and under it one small line: the state, the worker to switch ([ArbeiterWahl]) or the
- * way to the Inbox or Laib, „48k/131k“, and the 2 dp gauge while it is not done; with the keyboard open or while he
- * reads further up only the first line stays ([Ansicht.kopfKlein]). The thread is a chat: his words right, the others'
+ * The open card (laib ADR 0038 §4; the owner's redesign 2026-12-04 and 2026-12-05). Its head is one line — the back
+ * arrow, the title (a tap shows it whole; it ellipsizes first) and the model chip ([ModellChip]: the card's model,
+ * its ground filled as far as the context is used; a tap opens [ModellAuswahl]), which stays also with the keyboard
+ * open — and under it one small line: the state or the way to the Inbox or Laib, and the 2 dp gauge while it is not
+ * done; with the keyboard open or while he reads further up only the first line stays ([Ansicht.kopfKlein]). The thread is a chat: his words right, the others'
  * left, who and when only where the speaker changes, pictures (a diagram too) inline at the bubble's width, a tap
  * to zoom; while the worker runs one live line at its end. A question's choices are chips above the [Eingabe].
  * Drawn again only when the board says something new, so a poll neither jumps the scroll nor fetches a picture twice.
@@ -34,11 +30,11 @@ import kotlin.concurrent.thread
 class KarteAnsicht(private val a: AuftraegeActivity) {
 
     private val titel: TextView = a.findViewById(R.id.auftraege_karte_titel)
+    private val chip: TextView = a.findViewById(R.id.auftraege_modell)
     private val meta: LinearLayout = a.findViewById(R.id.auftraege_meta)
     private val gauge: ProgressBar = a.findViewById(R.id.auftraege_gauge)
     private val liste: LinearLayout = a.findViewById(R.id.auftraege_verlauf)
     private val scroll: ScrollView = a.findViewById(R.id.auftraege_scroll)
-    private val pane: ViewGroup = a.findViewById(R.id.auftraege_karte_pane)
     private val wurzelEingabe: View = a.findViewById(R.id.auftraege_antwort)
     private val eingabe = Eingabe(a, wurzelEingabe, this)
     private var gezeigt: Verlauf? = null
@@ -69,8 +65,8 @@ class KarteAnsicht(private val a: AuftraegeActivity) {
         amEnde = true
         titel.text = null
         titel.maxLines = 1
+        chip.visibility = View.GONE
         meta.removeAllViews()
-        pane.touchDelegate = null
         liste.removeAllViews()
         stillLive()
         eingabe.leeren()
@@ -137,38 +133,27 @@ class KarteAnsicht(private val a: AuftraegeActivity) {
         titel.text = k.titel
         titel.contentDescription = k.titel
         meta.removeAllViews()
+        chipZeichnen(k)
         val link = k.link
         val wort = Ansicht.linkWort(k)
         if (k.art == Brett.FREIGABE && link != null) {
             meta.addView(tippbar(Ansicht.zeilenMeta(a, k)) { Abschnitte.oeffnen(a, link.toUri()) })
             return
         }
-        val chip = k.art == Brett.AUFTRAG
-        meta.addView(Ansicht.einzeilig(a, SpannableStringBuilder(Ansicht.standZeile(a, k, mitZeit = false)).append(if (chip) TRENNER else ""), R.style.Text_Homes_Label))
-        if (chip) {
-            // the worker: neutral (the accent reads as a warning, owner 2026-12-04), small, but a thumb's 48 dp to hit
-            val w = tippbar(a.getString(R.string.auftraege_arbeiter_waehlen, Ansicht.arbeiter(a, k.arbeiter))) { arbeiterWaehlen(k) }
-            w.setTextColor(farbe(R.color.homes_text))
-            a.resources.getDimensionPixelSize(R.dimen.space_xs).let { p -> w.setPadding(0, p, 0, p) }
-            meta.addView(w)
-            w.doOnLayout { daumen(w) }
-        }
+        meta.addView(Ansicht.einzeilig(a, Ansicht.standZeile(a, k, mitZeit = false), R.style.Text_Homes_Label))
         if (wort != null && link != null) meta.addView(tippbar(TRENNER + a.getString(wort)) { Abschnitte.oeffnen(a, link.toUri()) })
-        k.kontext?.let { kx ->
-            meta.addView(Ansicht.einzeilig(a, (if (chip) "" else TRENNER) + Ansicht.kontext(a, kx), R.style.Text_Homes_Label).apply {
-                setTextColor(farbe(R.color.homes_text_faint))
-                if (chip) setPadding(a.resources.getDimensionPixelSize(R.dimen.space_sm), 0, 0, 0)
-            })
-            Ansicht.gauge(a, gauge, kx)
-        }
+        k.kontext?.let { Ansicht.gauge(a, gauge, it) }
     }
 
-    /** [v]'s touch area grown to [R.dimen.auftrag_knopf] each way (its look stays small), held by the card's pane. */
-    private fun daumen(v: View) {
-        val r = Rect()
-        v.getDrawingRect(r)
-        pane.offsetDescendantRectToMyCoords(v, r)
-        pane.touchDelegate = TouchDelegate(Ansicht.mindestens(r, a.resources.getDimensionPixelSize(R.dimen.auftrag_knopf)), v)
+    /** The model chip: only a card of the board's own has a model. */
+    private fun chipZeichnen(k: Karte) {
+        if (k.art != Brett.AUFTRAG) {
+            chip.visibility = View.GONE
+            return
+        }
+        ModellChip.zeigen(chip, k)
+        chip.visibility = View.VISIBLE
+        chip.setOnClickListener { modellWaehlen(k) }
     }
 
     /** A small word in the head line that does something: the accent, a little air for the thumb, the pressed ripple. */
@@ -180,11 +165,17 @@ class KarteAnsicht(private val a: AuftraegeActivity) {
         setOnClickListener { tun() }
     }
 
-    private fun arbeiterWaehlen(k: Karte) {
+    private fun modellWaehlen(k: Karte) {
         val c = a.client ?: return
-        ArbeiterWahl(a, k.arbeiter) { auf, fertig ->
-            thread(name = "auftrag-arbeiter") {
-                val r = c.arbeiter(k.id, auf)
+        val aktuell = k.modell ?: k.arbeiter?.takeIf { it == Brett.CLAUDE }
+        ModellAuswahl(a, aktuell, k.kontext, laden = { fertig ->
+            thread(name = "auftrag-modelle") {
+                val r = c.modelle()
+                a.runOnUiThread { if (!a.isDestroyed) fertig(r) }
+            }
+        }) { m, fertig ->
+            thread(name = "auftrag-modell") {
+                val r = c.modell(k.id, m)
                 a.runOnUiThread {
                     if (a.isDestroyed) return@runOnUiThread
                     fertig(r)
@@ -197,7 +188,7 @@ class KarteAnsicht(private val a: AuftraegeActivity) {
     /** While the worker runs: „Qwen 4 arbeitet …“ at the thread's end, breathing. */
     private fun liveZeile(k: Karte) {
         if (k.art != Brett.AUFTRAG || !Ansicht.bewegt(k.stand) || k.arbeiter == null) return
-        val t = Ansicht.klein(a, a.getString(R.string.auftraege_arbeitet, Ansicht.arbeiter(a, k.arbeiter)))
+        val t = Ansicht.klein(a, a.getString(R.string.auftraege_arbeitet, ModellChip.name(a, k)))
         t.setPadding(0, a.resources.getDimensionPixelSize(R.dimen.space_xs), 0, 0)
         liste.addView(t)
         live = ObjectAnimator.ofFloat(t, View.ALPHA, 1f, LEISE).apply {

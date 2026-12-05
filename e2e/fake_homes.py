@@ -227,10 +227,10 @@ PDF = b"%PDF-1.4\n% Testseite E2E\n%%EOF\n"
 KARTEN = [
     {"id": "a-17", "titel": "Space-Invader-Spiel unter apps.dopp.cloud/space", "stand": "laeuft", "art": "auftrag",
      "arbeiter": "qwen", "aktualisiert": vor(3), "kontext": {"benutzt": 48213, "fenster": 131072, "verdichtet_um": None},
-     "link": None},
+     "link": None, "modell": "qwen4-35b-a3b", "modell_name": "Qwen 4"},
     {"id": "a-18", "titel": "Einkaufsliste nach Läden sortieren", "stand": "rueckfrage", "art": "auftrag",
      "arbeiter": "qwen", "aktualisiert": vor(12), "kontext": {"benutzt": 11904, "fenster": 131072, "verdichtet_um": None},
-     "link": None},
+     "link": None, "modell": "gemma-4-12b", "modell_name": "Gemma 4 12B"},
     {"id": "inbox-41", "titel": "Neuer Dienst „space“ unter apps.dopp.cloud/space", "stand": "rueckfrage", "art": "freigabe",
      "arbeiter": None, "aktualisiert": vor(20), "kontext": None, "link": "https://laib.e2e.example/inbox/41"},
     {"id": "box-update", "titel": "Nächtliches Update: Immich wartet auf Speicherplatz", "stand": "blockiert",
@@ -238,8 +238,25 @@ KARTEN = [
      "link": "https://laib.e2e.example/aufgaben/update"},
     {"id": "a-12", "titel": "Drucker-Fehler prüfen", "stand": "fertig", "art": "auftrag", "arbeiter": "claude",
      "aktualisiert": vor(26 * 60), "kontext": {"benutzt": 151000, "fenster": 200000, "verdichtet_um": vor(27 * 60)},
-     "link": None},
+     "link": None, "modell": "claude", "modell_name": "Claude"},
 ]
+
+# GET /napi/auftraege/modelle as Homes answers it from laib-lease's catalogue with laib's presets.json (homes
+# internal/napi/auftraege_modell.go; the app lists no model of its own)
+MODELLE = {"hinweis": None, "modelle": [
+    {"id": "qwen3.6-35b-a3b", "name": "Qwen 3.6", "label": "Qwen 3.6 35B-A3B", "fenster": 131072, "box": True,
+     "zeile": "131k Kontext · das Hausmodell, teilt die Grafikkarte mit der Sprache"},
+    {"id": "gemma-4-e4b", "name": "Gemma 4 E4B", "label": "Gemma 4 E4B", "fenster": 32768, "box": True,
+     "zeile": "33k Kontext · teilt die Grafikkarte mit der Sprache"},
+    {"id": "gemma-4-12b", "name": "Gemma 4 12B", "label": "Gemma 4 12B", "fenster": 131072, "box": True,
+     "zeile": "131k Kontext · teilt die Grafikkarte mit der Sprache"},
+    {"id": "qwen3.8-27b", "name": "Qwen 3.8 27B", "label": "Qwen 3.8 27B", "fenster": 81920, "box": True,
+     "zeile": "82k Kontext · belegt die Grafikkarte allein — Sprache solange langsamer"},
+    {"id": "qwen4-35b-a3b", "name": "Qwen 4", "label": "Qwen 4 35B-A3B (Test)", "fenster": 32768, "box": True,
+     "zeile": "33k Kontext · belegt die Grafikkarte allein — Sprache solange langsamer"},
+    {"id": "claude", "name": "Claude", "label": "Claude Code", "fenster": None, "box": False,
+     "zeile": "Claude Code — die Aufgabe verlässt das Haus"},
+]}
 
 
 def eintrag(von, name, minuten, text, anhaenge=(), wahl=None):
@@ -336,6 +353,8 @@ class Homes(BaseHTTPRequestHandler):
         teile = path.split("/")[3:]  # [] | [id] | [id, anhang, aid]
         if not teile:
             return self.reply(200, {"karten": KARTEN})
+        if teile == ["modelle"]:
+            return self.reply(200, MODELLE)
         karte = next((k for k in KARTEN if k["id"] == teile[0]), None)
         if karte is None:
             return self.reply(422, {"fehler": "Diesen Auftrag gibt es nicht."})
@@ -358,8 +377,9 @@ class Homes(BaseHTTPRequestHandler):
             return self.reply(200, {"id": "a-19"})
         if path == "/napi/auftraege/diktat":
             return self.reply(200, {"text": "Mach die Invader am Anfang etwas langsamer."})
-        if path.endswith("/arbeiter"):
-            return self.reply(200, {"message": "Ab der nächsten Nachricht arbeitet Claude Code daran."})
+        if path.endswith("/modell"):
+            return self.reply(200, {"id": path.split("/")[3], "modell": "claude", "modell_name": "Claude", "arbeiter": "claude",
+                                    "message": "Claude arbeitet jetzt daran: die Aufgabe verlässt das Haus und geht über das Abo an Anthropic."})
         return self.reply(200, {"ok": True})
 
     def gemeinsam(self, part):

@@ -60,7 +60,7 @@ class AuftraegeTest {
 
     private val liste = """{"karten":[
         {"id":"t_1","titel":"Drucker im Flur","stand":"rueckfrage","art":"auftrag","arbeiter":"qwen","aktualisiert":"2026-12-04T10:00:00Z",
-         "kontext":{"benutzt":12000,"fenster":32000,"verdichtet_um":null},"link":null},
+         "kontext":{"benutzt":12000,"fenster":32000,"verdichtet_um":null},"link":null,"modell":"qwen3.8-27b","modell_name":"Qwen 3.8 27B"},
         {"id":"bx_2","titel":"Update Immich","stand":"laeuft","art":"box-aufgabe","arbeiter":null,"aktualisiert":"2026-12-04T09:00:00+01:00","kontext":null,"link":null},
         {"id":"f_3","titel":"Neuer Dienst","stand":"pruefung","art":"freigabe","arbeiter":null,"aktualisiert":"x","kontext":null,"link":"https://laib.example/inbox/3"},
         {"titel":"ohne id"}]}"""
@@ -75,6 +75,9 @@ class AuftraegeTest {
         assertEquals(12000L, k.kontext?.benutzt)
         assertNull(k.kontext?.verdichtetUm)
         assertNull(r.wert[1].arbeiter)
+        assertEquals("qwen3.8-27b", k.modell)
+        assertEquals("Qwen 3.8 27B", k.modellName)
+        assertNull("a card before its first run names no model", r.wert[1].modell)
         assertEquals("https://laib.example/inbox/3", r.wert[2].link)
         val req = server.takeRequest()
         assertEquals("GET", req.method)
@@ -115,15 +118,35 @@ class AuftraegeTest {
     }
 
     @Test
-    fun neuGibtDieIdUndArbeiterDieWirkung() {
+    fun neuGibtDieIdUndModellDieWirkung() {
         json(200, """{"id":"t_9"}""")
-        json(200, """{"id":"t_9","arbeiter":"claude","message":"Claude: die Aufgabe verlässt das Haus."}""")
+        json(200, """{"id":"t_9","modell":"claude","modell_name":"Claude","arbeiter":"claude","message":"Claude: die Aufgabe verlässt das Haus."}""")
         assertEquals("t_9", (c.neu("Titel", "Text") as Antwort.Ok).wert)
-        assertEquals("Claude: die Aufgabe verlässt das Haus.", (c.arbeiter("t_9", "claude") as Antwort.Ok).wert)
+        assertEquals("Claude: die Aufgabe verlässt das Haus.", (c.modell("t_9", "claude") as Antwort.Ok).wert)
         assertEquals("""{"titel":"Titel","text":"Text"}""", server.takeRequest().body.readUtf8())
         val r = server.takeRequest()
-        assertEquals("/napi/auftraege/t_9/arbeiter", r.path)
-        assertEquals("""{"auf":"claude"}""", r.body.readUtf8())
+        assertEquals("/napi/auftraege/t_9/modell", r.path)
+        assertEquals("""{"modell":"claude"}""", r.body.readUtf8())
+    }
+
+    @Test
+    fun dieModelleSindDieDerBox() {
+        json(
+            200,
+            """{"modelle":[{"id":"qwen3.6-35b-a3b","name":"Qwen 3.6","label":"Qwen 3.6 35B-A3B","zeile":"131k Kontext · das Hausmodell, teilt die Grafikkarte mit der Sprache","fenster":131072,"box":true},
+            {"id":"qwen3.8-27b","name":"Qwen 3.8 27B","label":"Qwen 3.8 27B","zeile":"82k Kontext · belegt die Grafikkarte allein — Sprache solange langsamer","fenster":81920,"box":true},
+            {"name":"ohne id"},
+            {"id":"claude","name":"Claude","label":"Claude Code","zeile":"Claude Code — die Aufgabe verlässt das Haus","fenster":null,"box":false}],"hinweis":null}""",
+        )
+        json(200, """{"modelle":[{"id":"claude","name":"Claude","label":"Claude Code","zeile":"x","fenster":null,"box":false}],"hinweis":"Die Modelle der Box sind gerade nicht zu sehen."}""")
+        val m = (c.modelle() as Antwort.Ok).wert
+        assertEquals("/napi/auftraege/modelle", server.takeRequest().path)
+        assertEquals(listOf("qwen3.6-35b-a3b", "qwen3.8-27b", "claude"), m.wahl.map { it.id })
+        assertEquals(81920L, m.wahl[1].fenster)
+        assertNull(m.wahl[2].fenster)
+        assertFalse(m.wahl[2].box)
+        assertNull(m.hinweis)
+        assertEquals("Die Modelle der Box sind gerade nicht zu sehen.", (c.modelle() as Antwort.Ok).wert.hinweis)
     }
 
     @Test
