@@ -194,19 +194,19 @@ class NapiContractTest {
             // laib_auftrag answers passed through as they are (BRETT), any refusal {fehler}; admins only (403 auftraege.go:73-87)
             Route("GET", "/napi/auftraege", "internal/napi/auftraege.go:59, liste passed through :111-129", sends = BRETT),
             Route(
-                "POST", "/napi/auftraege", "internal/napi/auftraege.go:131-142, neu passed through :111-129",
+                "POST", "/napi/auftraege", "internal/napi/auftraege.go:255-300, {titel, text, sofort} :269 (mdopp/homes#447)",
                 body = setOf("titel", "text", "sofort"), sends = BRETT,
             ),
-            // the Besprechung (owner 2026-12-05, mdopp/homes feat/besprechung)
-            Route("POST", "/napi/auftraege/{id}/los", "internal/napi/auftraege_besprechung.go:LOS", sends = BRETT),
-            Route("POST", "/napi/auftraege/{id}/anhalten", "internal/napi/auftraege_besprechung.go:ANHALTEN", sends = BRETT),
+            // the Besprechung (owner 2026-12-05, mdopp/homes#447, registered auftraege.go:85-87)
+            Route("POST", "/napi/auftraege/{id}/los", "internal/napi/auftraege_besprechung.go:196-201, {id, stand} :227", sends = BRETT),
+            Route("POST", "/napi/auftraege/{id}/anhalten", "internal/napi/auftraege_besprechung.go:203-205, {id, stand} :227", sends = BRETT),
             Route(
-                "POST", "/napi/auftraege/{id}/brief", "internal/napi/auftraege_besprechung.go:BRIEF",
+                "POST", "/napi/auftraege/{id}/brief", "internal/napi/auftraege_besprechung.go:233-256, the fields :238, {id, brief} :255",
                 body = setOf("was", "fertig_wenn", "grenzen"), required = setOf("was"), sends = BRETT,
             ),
             Route("GET", "/napi/auftraege/{id}", "internal/napi/auftraege.go:62-64, zeige passed through :111-129", sends = BRETT),
             Route(
-                "POST", "/napi/auftraege/{id}/nachricht", "internal/napi/auftraege.go:146-162, wahl → antworte, text → schreibe",
+                "POST", "/napi/auftraege/{id}/nachricht", "internal/napi/auftraege.go:304-332, {id, geweckt, antwortet} :324, :331 (mdopp/homes#447)",
                 body = setOf("text", "wahl"), sends = BRETT,
             ),
             Route(
