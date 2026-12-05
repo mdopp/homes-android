@@ -11,7 +11,6 @@ import android.widget.LinearLayout
 import android.widget.TextView
 import cloud.dopp.homes.R
 import cloud.dopp.homes.auftraege.AuftraegeClient.Antwort
-import cloud.dopp.homes.data.Napi.Brett
 import com.google.android.material.bottomsheet.BottomSheetBehavior
 import com.google.android.material.bottomsheet.BottomSheetDialog
 
@@ -54,48 +53,89 @@ object SkizzeDialog {
 }
 
 /**
- * Who works on a card (the owner's redesign 2026-12-04): a bottom sheet with two big rows, each with what it means,
- * the current one marked (`sheet_arbeiter.xml`). One tap switches; „Wechselt …“ on the tapped row while the board
- * answers, then the result in the sheet itself — the board's sentence (or „Gewechselt.“), the mark moved, the sheet
- * gone a moment later — or Homes' sentence why not, the rows open again. [wechseln] answers on the main thread.
+ * Which model works on a card (laib ADR 0038, amendment 2026-12-05; the owner: „ich kann auch andere Modelle, die llama
+ * anbietet, auswählen, richtig?“): a bottom sheet (`sheet_modell.xml`) with the card's exact context fill („Kontext:
+ * 48k von 131k“) and one row per model Homes lists — every model of the box's llama with its line, then Claude — the
+ * current one ticked. The app lists no model of its own: [laden] brings Homes' list („Lädt …“ until then, Homes'
+ * sentence if it fails, its hint when only Claude is there). One tap switches; „Wechselt …“ on the tapped row while
+ * Homes answers, then the result in the sheet itself — Homes' sentence (or „Gewechselt.“), the tick moved, the sheet
+ * gone a moment later — or Homes' sentence why not, the rows open again. Both callbacks answer on the main thread.
  */
-class ArbeiterWahl(ctx: Context, private var aktuell: String?, private val wechseln: (auf: String, fertig: (Antwort<String?>) -> Unit) -> Unit) {
+class ModellAuswahl(
+    ctx: Context,
+    private var aktuell: String?,
+    kontext: Kontext?,
+    laden: ((Antwort<Modelle>) -> Unit) -> Unit,
+    private val wechseln: (modell: String, fertig: (Antwort<String?>) -> Unit) -> Unit,
+) {
     val dialog = BottomSheetDialog(ctx, R.style.Theme_Homes_Sheet)
-    private val v = LayoutInflater.from(dialog.context).inflate(R.layout.sheet_arbeiter, FrameLayout(dialog.context), false)
-    internal val status: TextView = v.findViewById(R.id.arbeiter_status)
-    private val zeilen = mapOf(Brett.QWEN to R.id.arbeiter_qwen, Brett.CLAUDE to R.id.arbeiter_claude).mapValues { (_, id) -> v.findViewById<View>(id) }
+    private val v = LayoutInflater.from(dialog.context).inflate(R.layout.sheet_modell, FrameLayout(dialog.context), false)
+    internal val status: TextView = v.findViewById(R.id.modell_status)
+    private val box: LinearLayout = v.findViewById(R.id.modell_zeilen)
+    private val zeilen = LinkedHashMap<String, View>()
 
     init {
-        zeilen.forEach { (auf, z) -> z.setOnClickListener { waehle(auf) } }
-        markieren()
+        v.findViewById<TextView>(R.id.modell_kontext).apply {
+            if (kontext == null) {
+                visibility = View.GONE
+            } else {
+                text = context.getString(R.string.auftraege_modell_kontext, Ansicht.tausend(kontext.benutzt), Ansicht.tausend(kontext.fenster))
+            }
+        }
+        status.setText(R.string.auftraege_modelle_laden)
+        status.visibility = View.VISIBLE
         dialog.setContentView(v)
         dialog.behavior.state = BottomSheetBehavior.STATE_EXPANDED
         dialog.behavior.skipCollapsed = true
+        laden(::zeigen)
     }
 
-    private fun wirkung(auf: String): TextView = v.findViewById(if (auf == Brett.QWEN) R.id.arbeiter_qwen_wirkung else R.id.arbeiter_claude_wirkung)
-
-    private fun markieren() = zeilen.forEach { (auf, z) ->
-        z.isSelected = auf == aktuell
-        z.setBackgroundResource(if (z.isSelected) R.drawable.row_current else Ansicht.ripple(dialog.context))
-        v.findViewById<View>(if (auf == Brett.QWEN) R.id.arbeiter_qwen_haken else R.id.arbeiter_claude_haken).visibility = if (z.isSelected) View.VISIBLE else View.INVISIBLE
-    }
-
-    /** The row of [auf] (`qwen`, `claude`). */
-    fun zeileVon(auf: String): View = zeilen.getValue(auf)
-
-    private fun waehle(auf: String) {
-        if (auf == aktuell) return dialog.dismiss()
-        val satz = wirkung(auf).text
-        zeilen.values.forEach { it.isEnabled = false }
-        wirkung(auf).setText(R.string.auftraege_arbeiter_laeuft)
+    /** Homes' list of models, or why there is none. */
+    fun zeigen(r: Antwort<Modelle>) {
+        if (r !is Antwort.Ok) {
+            status.text = AuftraegeActivity.satz(dialog.context, r)
+            return
+        }
         status.visibility = View.GONE
-        wechseln(auf) { r ->
+        box.removeAllViews()
+        zeilen.clear()
+        r.wert.wahl.forEach { m ->
+            val z = LayoutInflater.from(dialog.context).inflate(R.layout.zeile_modell, box, false)
+            z.findViewById<TextView>(R.id.modell_name).text = m.label
+            z.findViewById<TextView>(R.id.modell_zeile).text = m.zeile
+            z.tag = m.zeile
+            z.setOnClickListener { waehle(m.id) }
+            box.addView(z)
+            zeilen[m.id] = z
+        }
+        v.findViewById<TextView>(R.id.modell_hinweis).apply {
+            text = r.wert.hinweis
+            visibility = if (r.wert.hinweis == null) View.GONE else View.VISIBLE
+        }
+        markieren()
+    }
+
+    private fun markieren() = zeilen.forEach { (id, z) ->
+        z.isSelected = id == aktuell
+        z.setBackgroundResource(if (z.isSelected) R.drawable.row_current else Ansicht.ripple(dialog.context))
+        z.findViewById<View>(R.id.modell_haken).visibility = if (z.isSelected) View.VISIBLE else View.INVISIBLE
+    }
+
+    /** The row of the model [id]; null while the list has not come. */
+    fun zeileVon(id: String): View? = zeilen[id]
+
+    private fun waehle(id: String) {
+        if (id == aktuell) return dialog.dismiss()
+        val zeile = zeilen.getValue(id).findViewById<TextView>(R.id.modell_zeile)
+        zeilen.values.forEach { it.isEnabled = false }
+        zeile.setText(R.string.auftraege_arbeiter_laeuft)
+        status.visibility = View.GONE
+        wechseln(id) { r ->
             zeilen.values.forEach { it.isEnabled = true }
-            wirkung(auf).text = satz
+            zeile.text = zeilen.getValue(id).tag as String
             status.visibility = View.VISIBLE
             if (r is Antwort.Ok) {
-                aktuell = auf
+                aktuell = id
                 markieren()
                 status.text = r.wert ?: dialog.context.getString(R.string.auftraege_arbeiter_gewechselt)
                 status.postDelayed({ if (dialog.isShowing) dialog.dismiss() }, ZU_MS)

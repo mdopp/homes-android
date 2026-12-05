@@ -6,10 +6,13 @@
 #
 #   auftraege-liste.png        the list: what waits for him first, then what runs, the rest, „Erledigt (1)“, the
 #                              one input line „Was soll die Box tun?“ at the bottom
-#   auftraege-karte.png        the game's card as it opens, its pictures loaded, „Qwen 4 arbeitet“ at its end
+#   auftraege-karte.png        the game's card as it opens, its pictures loaded, „Qwen 4 arbeitet“ at its end, the
+#                              model chip „Qwen 4“ in the title row, its ground filled to the context used
 #   auftraege-diktat.png       the mic tapped: „Hört zu … 0:03“ with the stop square
-#   auftraege-tippen.png       the field tapped with the dictated words in it, the keyboard open: the head is one line
-#   auftraege-arbeiter.png     the worker's sheet (then a tap on Claude Code, and the board's answer said in it)
+#   auftraege-tippen.png       the field tapped with the dictated words in it, the keyboard open: the head is one line,
+#                              the model chip still in it
+#   auftraege-arbeiter.png     the model sheet: „Kontext: 48k von 131k“, every model of the box's llama with its line,
+#                              Qwen 4 ticked, Claude Code last (then a tap on Claude Code, and Homes' answer said in it)
 #   auftraege-rueckfrage.png   the shopping list's question, its three choices as chips above the field
 #   auftraege-fold.png         1812x2176: the list and the game's card side by side
 set -uo pipefail
@@ -128,6 +131,7 @@ sieht "Mach ich. Plan|Das Wischen ist eingebaut" 20 karte && pass "the game's ca
 bilder_da
 grep -q 'Bild lädt' "$OUT/auftraege-bilder.xml" && fail "the pictures did not load"
 grep -q 'text="Qwen 4 arbeitet' "$OUT/auftraege-bilder.xml" && pass "the running card's live line" || fail "no „Qwen 4 arbeitet“ line"
+grep -q 'content-desc="Qwen 4, Kontext 37 Prozent voll"' "$OUT/auftraege-bilder.xml" && pass "the model chip in the title row" || fail "no model chip „Qwen 4“"
 bild karte
 
 # the dictation: the mic with the permission granted, three seconds heard, then its words land in the field
@@ -148,16 +152,20 @@ sleep 3
 dumpe tastatur
 grep -q 'content-desc="Senden"' "$OUT/auftraege-tastatur.xml" && pass "with text the mic is the send arrow" || fail "no send arrow with text in the field"
 grep -q 'text="● Läuft' "$OUT/auftraege-tastatur.xml" && fail "the keyboard is open, the head still shows its second line"
+grep -q 'content-desc="Qwen 4, Kontext' "$OUT/auftraege-tastatur.xml" && pass "the model chip stays with the keyboard" || fail "the model chip went with the keyboard"
 bild tippen
 on input keyevent KEYCODE_BACK
 sleep 2
 
-tippe hat "Qwen 4 ▾" 10 || fail "no worker in the head"
-sieht "Wer soll daran arbeiten?" 10 arbeiter && pass "the worker's sheet" || fail "no worker sheet"
+tippe text "Qwen 4, Kontext" 10 || fail "no model chip in the head"
+sieht "Qwen 3.8 27B" 10 arbeiter && pass "the model sheet lists the box's models" || fail "no model sheet"
+grep -q 'text="Kontext: 48k von 131k"' "$OUT/auftraege-arbeiter.xml" && pass "the sheet's exact context" || fail "no „Kontext: 48k von 131k“"
+n=$(grep -c 'resource-id="cloud.dopp.homes:id/modell_name"' "$OUT/auftraege-arbeiter.xml")
+[ "$n" -ge 4 ] && pass "$n models in the sheet" || fail "only $n models in the sheet"
 bild arbeiter
 tippe text "Claude Code" 5 || fail "no row Claude Code"
-sieht "Ab der nächsten Nachricht arbeitet Claude Code" 10 gewechselt && pass "the switch said in the sheet" || fail "the switch was not said"
-grep -q "AUFTRAG POST /napi/auftraege/a-17/arbeiter" "${HOMES_LOG:-homes.log}" 2>/dev/null && pass "the switch reached Homes" || say "13 the switch's request not seen in the log"
+sieht "Claude arbeitet jetzt daran" 10 gewechselt && pass "the switch said in the sheet" || fail "the switch was not said"
+grep -q "AUFTRAG POST /napi/auftraege/a-17/modell" "${HOMES_LOG:-homes.log}" 2>/dev/null && pass "the switch reached Homes" || say "13 the switch's request not seen in the log"
 sleep 2
 
 tippe text "Zurück zu den Aufträgen" 10 || on input keyevent KEYCODE_BACK
@@ -171,7 +179,7 @@ karte a-17
 groesse 1812x2176 690
 sleep 1
 dumpe fold
-if grep -q 'text="Einkaufsliste nach Läden' "$OUT/auftraege-fold.xml" && grep -q 'Qwen 4 ▾' "$OUT/auftraege-fold.xml"; then
+if grep -q 'text="Einkaufsliste nach Läden' "$OUT/auftraege-fold.xml" && grep -q 'content-desc="Qwen 4, Kontext' "$OUT/auftraege-fold.xml"; then
   pass "unfolded: the list and the card side by side"
 else
   fail "unfolded: not two panes"

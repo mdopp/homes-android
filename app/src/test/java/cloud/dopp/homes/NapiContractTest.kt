@@ -70,7 +70,7 @@ class NapiContractTest {
          * arbeiter's message, and any refusal's fehler.
          */
         val BRETT = setOf(
-            "karten", "id", "titel", "stand", "art", "arbeiter", "aktualisiert", "kontext", "link", "verlauf", "message", "fehler",
+            "karten", "id", "titel", "stand", "art", "arbeiter", "aktualisiert", "kontext", "modell", "modell_name", "link", "verlauf", "message", "fehler",
             "benutzt", "fenster", "verdichtet_um", "von", "name", "zeit", "text", "anhaenge", "wahl", "typ", "groesse",
         )
 
@@ -206,9 +206,14 @@ class NapiContractTest {
                 body = setOf("datei"), required = setOf("datei"), sends = BRETT,
             ),
             Route("GET", "/napi/auftraege/{id}/anhang/{aid}", "internal/napi/auftraege.go:210-231, the bytes or {fehler}", sends = setOf("fehler")),
+            // a card's model (laib ADR 0038 amendment 2026-12-05; mdopp/homes#445, registered auftraege.go:85-86)
             Route(
-                "POST", "/napi/auftraege/{id}/arbeiter", "internal/napi/auftraege.go:164-174, auf qwen|claude :169",
-                body = setOf("auf"), required = setOf("auf"), sends = BRETT,
+                "GET", "/napi/auftraege/modelle", "internal/napi/auftraege_modell.go:86-98, the rows modellWahl :31-38",
+                sends = setOf("modelle", "id", "name", "label", "zeile", "fenster", "box", "hinweis", "fehler"),
+            ),
+            Route(
+                "POST", "/napi/auftraege/{id}/modell", "internal/napi/auftraege_modell.go:124-173, {modell} :125-130, the answer :172",
+                body = setOf("modell"), required = setOf("modell"), sends = BRETT,
             ),
             Route(
                 "POST", "/napi/auftraege/diktat", "internal/napi/auftraege.go:233-266, a WAV to HA's STT, {text} :265",
@@ -538,7 +543,7 @@ class NapiContractTest {
             "POST /napi/ausloeser/tag/{tag}/neu", "GET /napi/ausloeser/freigabe/{id}",
             "GET /napi/messen", "POST /napi/messen/{id}/antwort", "POST /napi/messen/{id}/ergebnis",
             "GET /napi/auftraege", "POST /napi/auftraege", "GET /napi/auftraege/{id}", "POST /napi/auftraege/{id}/nachricht",
-            "POST /napi/auftraege/{id}/anhang", "GET /napi/auftraege/{id}/anhang/{aid}", "POST /napi/auftraege/{id}/arbeiter",
+            "POST /napi/auftraege/{id}/anhang", "GET /napi/auftraege/{id}/anhang/{aid}", "GET /napi/auftraege/modelle", "POST /napi/auftraege/{id}/modell",
             "POST /napi/auftraege/diktat",
         )
 
