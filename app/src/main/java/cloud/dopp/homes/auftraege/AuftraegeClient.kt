@@ -6,6 +6,7 @@ import cloud.dopp.homes.data.Napi.AnhangJson
 import cloud.dopp.homes.data.Napi.AuftragJson
 import cloud.dopp.homes.data.Napi.BriefJson
 import cloud.dopp.homes.data.Napi.DiktatJson
+import cloud.dopp.homes.data.Napi.JetztJson
 import cloud.dopp.homes.data.Napi.KontextJson
 import cloud.dopp.homes.data.Napi.ModellJson
 import cloud.dopp.homes.data.Napi.VerlaufJson
@@ -25,6 +26,9 @@ import java.io.InterruptedIOException
 
 /** A card's `kontext`: tokens used of the worker's window, and when Hermes compressed it (null: never). */
 data class Kontext(val benutzt: Long, val fenster: Long, val verdichtetUm: String?)
+
+/** A running card's live line: the step its worker is on, when it began and when the run began (ISO 8601, null: unknown). */
+data class Jetzt(val text: String, val seit: String?, val schritte: Int, val laufSeit: String?)
 
 /** A card's brief: what its worker gets at „Los“ — what, done when, and what not (the Besprechung, owner 2026-12-05). */
 data class Brief(val was: String, val fertigWenn: String, val grenzen: String)
@@ -46,6 +50,8 @@ data class Karte(
     val brief: Brief? = null,
     /** The box's household model is writing its answer in the Besprechung now. */
     val antwortet: Boolean = false,
+    /** While it runs: what its worker is doing now; null before its first step and when it does not run. */
+    val jetzt: Jetzt? = null,
 )
 
 /** One row of the model sheet, as Homes says it: llama's model or Claude, with one line of what it means. */
@@ -208,7 +214,14 @@ class AuftraegeClient(
                 modellName = HomesHttp.text(o, AuftragJson.MODELL_NAME),
                 brief = o.optJSONObject(AuftragJson.BRIEF)?.let(::briefAus),
                 antwortet = o.optBoolean(AuftragJson.ANTWORTET, false),
+                jetzt = o.optJSONObject(AuftragJson.JETZT)?.let(::jetztAus),
             )
+        }
+
+        /** A line without its text is none. */
+        private fun jetztAus(o: JSONObject): Jetzt? {
+            val text = HomesHttp.text(o, JetztJson.TEXT)?.takeIf { it.isNotBlank() } ?: return null
+            return Jetzt(text, HomesHttp.text(o, JetztJson.SEIT), o.optInt(JetztJson.SCHRITTE, 0), HomesHttp.text(o, JetztJson.LAUF_SEIT))
         }
 
         /** A brief without its „was“ is none. */

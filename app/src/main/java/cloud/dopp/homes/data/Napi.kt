@@ -1243,7 +1243,19 @@ object Napi {
         const val MODELL_NAME = "modell_name"
         const val BRIEF = "brief"
         const val ANTWORTET = "antwortet"
+        const val JETZT = "jetzt"
         const val FEHLER = StandJson.FEHLER
+    }
+
+    /**
+     * A running card's one live line (laib Ablauf L-108, mdopp/homes#460): what its worker is doing now, as laib's
+     * laib-kontext writes it before every tool call — the step, when it began, the run's steps so far, when the run began.
+     */
+    object JetztJson {
+        const val TEXT = "text"
+        const val SEIT = "seit"
+        const val SCHRITTE = "schritte"
+        const val LAUF_SEIT = "lauf_seit"
     }
 
     /**
@@ -1321,10 +1333,10 @@ object Napi {
     }
 
     /** The board's cards (only those, owner 2026-12-06: „Es bleibt getrennt.“); polled only while the screen is open. */
-    val AUFTRAEGE = Endpoint(Method.GET, "/napi/auftraege", reply = listOf(AuftragJson, KontextJson))
+    val AUFTRAEGE = Endpoint(Method.GET, "/napi/auftraege", reply = listOf(AuftragJson, KontextJson, JetztJson))
 
     /** One card with its thread. */
-    val AUFTRAG = Endpoint(Method.GET, "/napi/auftraege/{id}", reply = listOf(AuftragJson, KontextJson, VerlaufJson, AnhangJson))
+    val AUFTRAG = Endpoint(Method.GET, "/napi/auftraege/{id}", reply = listOf(AuftragJson, KontextJson, JetztJson, VerlaufJson, AnhangJson))
 
     /** A new card from the admin: its title and his text; it starts in the Besprechung, with `sofort` it goes to work at once. */
     val AUFTRAG_NEU = Endpoint(Method.POST, "/napi/auftraege", body = listOf(AuftragJson.TITEL, "text", "sofort"), reply = listOf(AuftragJson))

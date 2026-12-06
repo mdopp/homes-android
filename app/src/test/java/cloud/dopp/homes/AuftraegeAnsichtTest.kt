@@ -133,6 +133,27 @@ class AuftraegeAnsichtTest {
         assertEquals("48k", Ansicht.tausend(kx.benutzt))
     }
 
+    /** laib Ablauf L-108: the working line says the worker's step and the run's minutes, one line, no bar. */
+    @Test
+    fun dieArbeitszeileSagtDenSchrittUndDieMinuten() {
+        val lauf = "2026-12-06T21:00:00Z"
+        val start = Ansicht.ms(lauf)!!
+        fun j(text: String = "liest die Logs", seit: String? = lauf) = cloud.dopp.homes.auftraege.Jetzt(text, seit, 6, seit)
+        val laeuft = k("a", "laeuft")
+        assertEquals("before the first step", "Qwen 4 arbeitet …", Ansicht.arbeitet(ctx, "Qwen 4", laeuft, start + 600_000))
+        assertEquals("a step, under a minute", "Qwen 4 arbeitet · liest die Logs", Ansicht.arbeitet(ctx, "Qwen 4", laeuft.copy(jetzt = j()), start + 59_000))
+        assertEquals("Qwen 4 arbeitet · liest die Logs · 6 min", Ansicht.arbeitet(ctx, "Qwen 4", laeuft.copy(jetzt = j()), start + 6 * 60_000 + 30_000))
+        assertEquals(
+            "running long",
+            "Qwen 4 arbeitet · lässt die Tests laufen · 75 min",
+            Ansicht.arbeitet(ctx, "Qwen 4", laeuft.copy(jetzt = j("lässt die Tests laufen")), start + 75 * 60_000),
+        )
+        assertEquals("no run start: no minutes", "Qwen 4 arbeitet · liest die Logs", Ansicht.arbeitet(ctx, "Qwen 4", laeuft.copy(jetzt = j(seit = null)), start + 600_000))
+        for (st in listOf("fertig", "blockiert", "rueckfrage", "bereit")) {
+            assertEquals("$st: no step", "Qwen 4 arbeitet …", Ansicht.arbeitet(ctx, "Qwen 4", k("a", st).copy(jetzt = j()), start + 600_000))
+        }
+    }
+
     @Test
     fun eineZeileSagtIhrenStandUndIhreZeit() {
         assertTrue(Ansicht.standZeile(ctx, k("a", "laeuft")).toString().startsWith("● Läuft · "))

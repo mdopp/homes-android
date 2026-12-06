@@ -2,6 +2,7 @@ package cloud.dopp.homes.auftraege
 
 import android.animation.ObjectAnimator
 import android.animation.ValueAnimator
+import android.text.TextUtils
 import android.text.method.LinkMovementMethod
 import android.view.Gravity
 import android.view.LayoutInflater
@@ -46,6 +47,8 @@ class KarteAnsicht(private val a: AuftraegeActivity) {
     private val liveZeile = Ansicht.klein(a, "").apply {
         setPadding(0, a.resources.getDimensionPixelSize(R.dimen.space_xs), 0, 0)
         visibility = View.GONE
+        maxLines = 1 // the step changes at each look: one line that never pushes the thread
+        ellipsize = TextUtils.TruncateAt.END
     }
     private var gezeigt: Verlauf? = null
     private var gezeichnet: List<Eintrag> = emptyList()
@@ -282,17 +285,22 @@ class KarteAnsicht(private val a: AuftraegeActivity) {
         }.dialog.show()
     }
 
-    /** While the worker runs: „Qwen 4 arbeitet …“ at the thread's end, breathing; while the household model writes
+    /** While the worker runs: „Qwen 4 arbeitet · liest die Logs · 6 min“ at the thread's end, breathing, its step and
+     *  minutes new at each look ([Ansicht.arbeitet]; „Qwen 4 arbeitet …“ before the first step); while the household model writes
      *  its answer in the Besprechung „Homes antwortet …“ (its name as the thread has it, else the box assistant's). */
     private fun liveZeigen(v: Verlauf) {
         val k = v.karte
         val satz = when {
             k.art != Brett.AUFTRAG -> null
             k.antwortet -> a.getString(R.string.auftraege_antwortet, Ansicht.hausmodell(v) ?: Assistent.name(a))
-            Ansicht.bewegt(k.stand) && k.arbeiter != null -> a.getString(R.string.auftraege_arbeitet, ModellChip.name(a, k))
+            Ansicht.bewegt(k.stand) && k.arbeiter != null -> Ansicht.arbeitet(a, ModellChip.name(a, k), k, System.currentTimeMillis())
             else -> null
         }
         if (satz == liveZeile.text.toString().takeIf { liveZeile.isVisible }) return
+        if (satz != null && live != null) {
+            liveZeile.text = satz // a new step: the same line, its breath goes on
+            return
+        }
         stillLive()
         liveZeile.text = satz
         liveZeile.isVisible = satz != null

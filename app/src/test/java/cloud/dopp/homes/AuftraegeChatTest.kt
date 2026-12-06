@@ -174,6 +174,41 @@ class AuftraegeChatTest {
         assertEquals(View.GONE, neue.visibility)
     }
 
+    /**
+     * The owner 2026-12-06 („nicht 20 Minuten auf einen Zwischenstand warten“, laib Ablauf L-108): the working line at
+     * the thread's end says the worker's step and minutes, one line, new at each look on the same view; it is gone
+     * when the card does not run (idle in the Besprechung, done, failed).
+     */
+    @Test
+    fun dieArbeitszeileZeigtDenSchrittLive() {
+        val a = offen()
+        val linie = verlauf(a).getChildAt(2) as TextView
+        val zeilen = listOf(e("k1", "du", "Die Werkstatt läuft nicht"))
+        fun iso(ms: Long) = java.text.SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss'Z'", java.util.Locale.ROOT)
+            .apply { timeZone = java.util.TimeZone.getTimeZone("UTC") }.format(java.util.Date(ms))
+        val lauf = iso(System.currentTimeMillis() - 6 * 60_000 - 30_000)
+        fun zeig(stand: String, jetzt: cloud.dopp.homes.auftraege.Jetzt?) =
+            a.karte.zeigen(Antwort.Ok(Verlauf(karte(stand).copy(jetzt = jetzt), zeilen)))
+
+        zeig("besprechung", null)
+        assertEquals("idle: no working line", View.GONE, linie.visibility)
+        zeig("laeuft", null)
+        assertEquals(View.VISIBLE, linie.visibility)
+        assertTrue(linie.text.toString(), linie.text.endsWith(" arbeitet …"))
+        zeig("laeuft", cloud.dopp.homes.auftraege.Jetzt("liest die Logs von werkstatt", lauf, 6, lauf))
+        assertTrue(linie.text.toString(), linie.text.endsWith(" arbeitet · liest die Logs von werkstatt · 6 min"))
+        assertEquals("one line, no bar", 1, linie.maxLines)
+        zeig("laeuft", cloud.dopp.homes.auftraege.Jetzt("lässt die Tests laufen", lauf, 7, lauf))
+        assertSame("the same line, the next step", linie, verlauf(a).getChildAt(2))
+        assertTrue(linie.text.toString(), linie.text.endsWith(" arbeitet · lässt die Tests laufen · 6 min"))
+        assertEquals("nothing else appeared", 3, verlauf(a).childCount)
+        for (st in listOf("fertig", "blockiert")) {
+            zeig("laeuft", cloud.dopp.homes.auftraege.Jetzt("schreibt den Vorschlag", lauf, 8, lauf))
+            zeig(st, cloud.dopp.homes.auftraege.Jetzt("schreibt den Vorschlag", lauf, 8, lauf))
+            assertEquals("$st: the line is gone", View.GONE, linie.visibility)
+        }
+    }
+
     /** Point 7: idle → sending (bubble at once, field empty) → sent → the board has it (the bubble is the board's). */
     @Test
     fun seineZeileStehtSofortDaUndBleibt() {
