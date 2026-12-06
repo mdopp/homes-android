@@ -209,10 +209,10 @@ class EinrichtungPreviewTest {
 
         /** Four favourites, the garage among them. */
         private const val FAVORITES = """{"ok":true,"favorites":[
-            {"entity_id":"light.buero","name":"Bürolicht","domain":"light","state":"off","supported_color_modes":["brightness"],"page":"/raeume/light.buero"},
-            {"entity_id":"light.kueche","name":"Küchenlicht","domain":"light","state":"on","brightness":179,"supported_color_modes":["brightness"],"page":"/raeume/light.kueche"},
-            {"entity_id":"cover.garage","name":"Garagentor Garage","domain":"cover","device_class":"garage","state":"closed","supported_features":3,"page":"/raeume/cover.garage"},
-            {"entity_id":"lock.haustuer","name":"Haustür","domain":"lock","state":"locked","supported_features":1,"page":"/raeume/lock.haustuer"}]}"""
+            {"entity_id":"light.buero","name":"Bürolicht","domain":"light","state":"off","supported_color_modes":["brightness"],"page":"/raeume/light.buero","text":"aus","wort":"aus"},
+            {"entity_id":"light.kueche","name":"Küchenlicht","domain":"light","state":"on","brightness":179,"supported_color_modes":["brightness"],"page":"/raeume/light.kueche","text":"an · 70 %","wort":"an"},
+            {"entity_id":"cover.garage","name":"Garagentor Garage","domain":"cover","device_class":"garage","state":"closed","supported_features":3,"page":"/raeume/cover.garage","text":"geschlossen","wort":"geschlossen"},
+            {"entity_id":"lock.haustuer","name":"Haustür","domain":"lock","state":"locked","supported_features":1,"page":"/raeume/lock.haustuer","text":"abgeschlossen","wort":"abgeschlossen"}]}"""
 
         /** A household's answer: Einkauf and the three Homes marks `oeffnen` on the web, two apps still to set up, one done. */
         private const val ANTWORT = """{"version":1,"offen":2,"module":[

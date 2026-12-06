@@ -23,7 +23,7 @@ class RealtimeProtocolTest {
         val data = """
             {"entity_id": "light.kitchen",
              "card": {"entity_id": "light.kitchen", "name": "Küche",
-                      "domain": "light", "state": "on", "brightness": 128}}
+                      "domain": "light", "state": "on", "brightness": 128, "text": "an · 50 %", "wort": "an"}}
         """.trimIndent()
         val ev = RealtimeProtocol.parseCardState(data)!!
         assertEquals("light.kitchen", ev.entityId)
@@ -35,7 +35,7 @@ class RealtimeProtocolTest {
 
     @Test
     fun fallsBackToCardEntityIdWhenTopLevelMissing() {
-        val data = """{"card": {"entity_id": "cover.garage", "domain": "cover", "state": "open"}}"""
+        val data = """{"card": {"entity_id": "cover.garage", "domain": "cover", "state": "open", "text": "offen", "wort": "offen"}}"""
         val ev = RealtimeProtocol.parseCardState(data)!!
         assertEquals("cover.garage", ev.entityId)
         assertTrue(ev.card.isOn)
@@ -117,7 +117,7 @@ class RealtimeProtocolTest {
     /** The stream carries card_state and nothing else (moved here from the gate's test). */
     @Test
     fun theStreamReadsCardStateAndNothingElse() {
-        val frame = """{"entity_id":"light.kueche","card":{"entity_id":"light.kueche","domain":"light","state":"on"}}"""
+        val frame = """{"entity_id":"light.kueche","card":{"entity_id":"light.kueche","domain":"light","state":"on","text":"an","wort":"an"}}"""
         val ev = RealtimeProtocol.frame("card_state", frame) as RealtimeProtocol.CardStateEvent?
         org.junit.Assert.assertNotNull(ev)
         assertEquals("light.kueche", ev!!.entityId)

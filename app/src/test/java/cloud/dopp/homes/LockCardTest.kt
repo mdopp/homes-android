@@ -1,5 +1,6 @@
 package cloud.dopp.homes
 
+import cloud.dopp.homes.data.Card
 import cloud.dopp.homes.ui.StartDevices
 import cloud.dopp.homes.widget.DeviceIcons
 import cloud.dopp.homes.widget.WidgetActionReceiver
@@ -15,43 +16,36 @@ import org.robolectric.annotation.Config
  * `callDomains`), and everything that decides how it reads or what it does is pure
  * logic — the gate itself stays on the server (403 → confirm dialog).
  *
- * Two properties matter more than the rest and both are asserted here: the row
- * talks about the **bolt**, never the door (there is no door sensor), and
- * `unknown` — no MQTT retain message yet after a broker or phone restart — is a
- * visibly distinct state that must never read as *abgeschlossen*.
+ * Two properties matter more than the rest: the row talks about the **bolt**,
+ * never the door (there is no door sensor), and `unknown` — no MQTT retain
+ * message yet after a broker or phone restart — must never read as
+ * *abgeschlossen*. Homes' words hold both (mdopp/homes internal/geraetewort,
+ * its test); here, that the row says them and guesses nothing without them.
  */
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [34])
 class LockCardTest {
 
-    @Test fun stateTextNamesTheBoltNotTheDoor() {
-        assertEquals("abgeschlossen", StartDevices.lockLabel("locked"))
-        assertEquals("aufgeschlossen", StartDevices.lockLabel("unlocked"))
-        assertEquals("entriegelt", StartDevices.lockLabel("open"))
-        // "zu" / "offen" would claim something about the door itself.
-        for (s in listOf("locked", "unlocked", "open", "unknown", null)) {
-            val label = StartDevices.lockLabel(s)
-            assertNotEquals("zu", label)
-            assertNotEquals("offen", label)
-        }
+    private fun lock(state: String?, text: String? = null) = Card("lock.t", "Haustür", "lock", null, state, null, text = text)
+
+    /** The row says Homes' words (mdopp/homes internal/geraetewort): the bolt, never the door. */
+    @Test fun stateTextIsHomesWords() {
+        assertEquals("abgeschlossen", StartDevices.stateText(lock("locked", "abgeschlossen")))
+        assertEquals("aufgeschlossen", StartDevices.stateText(lock("unlocked", "aufgeschlossen")))
+        assertEquals("schließt ab …", StartDevices.stateText(lock("locking", "schließt ab …")))
     }
 
-    @Test fun unknownIsItsOwnState() {
-        val locked = StartDevices.lockLabel("locked")
-        for (s in listOf(null, "", "unknown", "  UNKNOWN ")) {
-            assertEquals("unbekannt", StartDevices.lockLabel(s))
-            assertNotEquals("state $s", locked, StartDevices.lockLabel(s))
+    /**
+     * From a Homes before its words the app guesses nothing: HA's state as it is. So an `unknown`
+     * lock never reads as *abgeschlossen*, and a missing state is a dash.
+     */
+    @Test fun withoutHomesWordsNothingIsGuessed() {
+        assertEquals("unknown", StartDevices.stateText(lock("unknown")))
+        assertEquals("locked", StartDevices.stateText(lock("locked")))
+        assertEquals("—", StartDevices.stateText(lock(null)))
+        for (s in listOf("unknown", "unavailable", "jammed", null)) {
+            assertNotEquals("state $s", "abgeschlossen", StartDevices.stateText(lock(s)))
         }
-        // An unreachable lock is not an unknown one, and neither is a jammed bolt.
-        assertEquals("nicht erreichbar", StartDevices.lockLabel("unavailable"))
-        assertEquals("klemmt", StartDevices.lockLabel("jammed"))
-    }
-
-    @Test fun transitionsAreVisible() {
-        assertEquals("schließt ab …", StartDevices.lockLabel("locking"))
-        assertEquals("schließt auf …", StartDevices.lockLabel("unlocking"))
-        // An unmapped state is shown verbatim rather than guessed at.
-        assertEquals("kaputt", StartDevices.lockLabel("kaputt"))
     }
 
     /**

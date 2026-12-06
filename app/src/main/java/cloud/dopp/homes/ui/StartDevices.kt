@@ -43,92 +43,27 @@ object StartDevices {
         ctx.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().clear().apply()
     }
 
-    /** The state as the row says it, in plain German: Homes' own words where it sends them ([Card.text], a printer's), else the app's. */
-    fun stateText(card: Card): String {
-        card.text?.let { return it }
-        val state = card.state?.trim()?.lowercase(Locale.ROOT)
-        if (card.domain == "lock") return lockLabel(state)
-        if (state == null || state == "unknown") return "—"
-        if (state == "unavailable") return "nicht erreichbar"
-        return when (card.domain) {
-            "light" -> if (state == "on") listOfNotNull("an", card.brightnessPct?.let { "$it %" }).joinToString(" · ") else "aus"
-            "switch" -> if (state == "on") "an" else "aus"
-            "cover" -> when (state) {
-                "open" -> listOfNotNull("offen", card.position?.takeIf { it in 1..99 }?.let { "$it %" }).joinToString(" · ")
-                "closed" -> "zu"
-                "opening" -> "öffnet …"
-                "closing" -> "schließt …"
-                else -> state
-            }
-            "climate" -> listOfNotNull(
-                card.temperature?.let { String.format(Locale.GERMANY, "%.1f °C", it) } ?: words(state),
-                card.setpoint?.takeIf { state != "off" }?.let { "Soll " + String.format(Locale.GERMANY, "%.1f °C", it) },
-            ).joinToString(" · ")
-            "media_player" -> when (state) {
-                "playing" -> "spielt"
-                "paused" -> "pausiert"
-                "off" -> "aus"
-                "idle", "standby", "on" -> "bereit"
-                else -> state
-            }
-            "binary_sensor" -> if (state == "on") "an" else "aus"
-            else -> listOfNotNull(card.state?.trim()?.replace('.', ','), card.unit).joinToString(" ")
-        }
-    }
+    /**
+     * The state as the row says it: Homes' words ([Card.text], mdopp/homes internal/geraetewort, the
+     * same table its pages read, in the phone's language; the alignment of 2026-12-06). The app has
+     * no words of its own for a device: from a Homes before them, HA's state as it is, with its unit.
+     */
+    fun stateText(card: Card): String = card.text ?: listOfNotNull(card.state?.trim(), card.unit).joinToString(" ").ifBlank { "—" }
 
     /**
      * The row's line for a favorite with a level (owner, 2026-11-03,
      * homes#230): the words before it and the level, which the row shows as
-     * the button that opens [LevelSheet] — „an · 60 %“, „offen · 60 %“, and
-     * „geschlossen · 0 %“, so a closed cover has something to tap; a lamp
-     * that is off no words and „aus“ (owner, 2026-11-04). Null without a
-     * level: the row says [stateText].
+     * the button that opens [LevelSheet] — „an“ · „60 %“, „offen“ · „60 %“, and
+     * „geschlossen“ · „0 %“, so a closed cover has something to tap; a lamp
+     * that is off no words and „aus“ (owner, 2026-11-04). The words are Homes'
+     * [Card.wort]. Null without a level: the row says [stateText].
      */
     fun levelLine(card: Card): Pair<String, DeviceControls.Slider>? {
         val level = DeviceControls.of(card).slider ?: return null
-        val state = card.state?.trim()?.lowercase(Locale.ROOT)
-        val words = when (card.domain) {
-            "light" -> if (state == "on") "an" else ""
-            "cover" -> when (state) {
-                "open" -> "offen"
-                "closed" -> "geschlossen"
-                "opening" -> "öffnet …"
-                "closing" -> "schließt …"
-                else -> state.orEmpty()
-            }
-            else -> stateText(card)
-        }
-        return words to level
+        val off = card.domain == "light" && card.state?.trim()?.lowercase(Locale.ROOT) != "on"
+        return (if (off) "" else card.wort ?: card.state?.trim().orEmpty()) to level
     }
 
     /** A level as the row and the sheet say it. */
     fun percent(v: Int): String = "${v.coerceIn(0, 100)} %"
-
-    /**
-     * German state text for a lock (#84). It talks about the **bolt**, never the
-     * door: there is no door sensor, so a lock reporting `locked` says
-     * *abgeschlossen*, not *zu*. `unknown` (no MQTT retain message yet after a
-     * broker or phone restart) is its own word — it must never read as
-     * *abgeschlossen*.
-     */
-    fun lockLabel(state: String?): String = when (state?.trim()?.lowercase()) {
-        "locked" -> "abgeschlossen"
-        "unlocked" -> "aufgeschlossen"
-        "open" -> "entriegelt"
-        "locking" -> "schließt ab …"
-        "unlocking" -> "schließt auf …"
-        "opening" -> "entriegelt …"
-        "jammed" -> "klemmt"
-        "unavailable" -> "nicht erreichbar"
-        null, "", "unknown", "none" -> "unbekannt"
-        else -> state
-    }
-
-    private fun words(state: String): String = when (state) {
-        "heat" -> "heizt"
-        "cool" -> "kühlt"
-        "off" -> "aus"
-        "auto" -> "automatisch"
-        else -> state
-    }
 }

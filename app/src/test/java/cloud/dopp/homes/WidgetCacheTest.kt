@@ -23,17 +23,17 @@ class WidgetCacheTest {
     private val ctx: Context get() = ApplicationProvider.getApplicationContext()
 
     @Test fun aCardRoundTrips() {
-        val c = Card("lock.haustuer", "Haustür", "lock", null, "locked", null, supportedFeatures = 1, page = "/raeume/lock.haustuer")
+        val c = Card("lock.haustuer", "Haustür", "lock", null, "locked", null, supportedFeatures = 1, page = "/raeume/lock.haustuer", text = "abgeschlossen", wort = "abgeschlossen")
         WidgetCache.putCard(ctx, 3, c)
         assertEquals(c, WidgetCache.getCard(ctx, 3))
-        val lamp = Card("light.flur", "Flur", "light", null, "on", null, brightness = 128)
+        val lamp = Card("light.flur", "Flur", "light", null, "on", null, brightness = 128, text = "an · 50 %", wort = "an")
         WidgetCache.putCard(ctx, 4, lamp)
         assertEquals(lamp, WidgetCache.getCard(ctx, 4))
     }
 
     @Test fun neverLoadedReadsNullAndClearDrops() {
         assertNull(WidgetCache.getCard(ctx, 999))
-        WidgetCache.putCard(ctx, 11, Card("switch.x", "X", "switch", null, "on", null))
+        WidgetCache.putCard(ctx, 11, Card("switch.x", "X", "switch", null, "on", null, text = "an", wort = "an"))
         WidgetCache.clear(ctx, 11)
         assertNull(WidgetCache.getCard(ctx, 11))
     }

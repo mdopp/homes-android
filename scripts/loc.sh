@@ -25,7 +25,8 @@ budget() { # budget <package> <cap>  — "." is the files beside the packages
 }
 known=""
 # package    cap     size on 2026-11-03, and what it is
-budget widget    2419  # 4,703: the home-screen widgets, their rendering and pinning;
+budget widget    2422  # 4,703: the home-screen widgets, their rendering and pinning;
+                       # 2419 -> 2422 (owner approved 2026-12-06 „Ja darfst du für die ganze Aktion“, the device words from Homes): the widget's cache keeps Homes' text and wort (WidgetCache), so a widget says the start screen's words
                        # 4938 -> 3683 (owner approved 2026-11-28 (Energie nur als Link)): the energy widget's picture, flow and rendering gone
                        # 3683 -> 3680 (owner 2026-11-28): DokumenteAdresse.muster gone with the start screen's tile
                        # 3680 -> 3565 (owner 2026-11-28: „Alles alte kann weg. Keine Rückwärtskompatibilität notwendig.“): „Dokumente-Adresse kopieren“, the energy widget's stub,

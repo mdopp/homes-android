@@ -70,12 +70,12 @@ class StartPreviewTest {
     companion object {
         /** One favorite of each kind, as Homes' `/napi/portal/favorites` sends them. */
         val FAVORITES = """{"ok":true,"favorites":[
-            {"entity_id":"light.kueche","name":"Küche","domain":"light","state":"on","brightness":153,"supported_color_modes":["brightness"],"page":"/raeume/light.kueche"},
-            {"entity_id":"switch.kaffee","name":"Kaffeemaschine","domain":"switch","state":"off","page":"/raeume/switch.kaffee"},
-            {"entity_id":"cover.wohnzimmer","name":"Rollladen Wohnzimmer","domain":"cover","device_class":"shutter","state":"open","current_position":40,"supported_features":15,"page":"/raeume/cover.wohnzimmer"},
-            {"entity_id":"cover.garage","name":"Garage","domain":"cover","device_class":"garage","state":"closed","supported_features":3,"page":"/raeume/cover.garage"},
-            {"entity_id":"climate.bad","name":"Bad","domain":"climate","state":"heat","current_temperature":21.5,"temperature":22,"target_temp_step":0.5,"min_temp":7,"max_temp":30,"page":"/raeume/climate.bad"},
-            {"entity_id":"media_player.kueche","name":"Radio Küche","domain":"media_player","state":"playing","supported_features":21517,"volume_level":0.3,"media_title":"Nachrichten","page":"/raeume/media_player.kueche"},
-            {"entity_id":"lock.haustuer","name":"Haustür","domain":"lock","state":"locked","supported_features":1,"page":"/raeume/lock.haustuer"}]}"""
+            {"entity_id":"light.kueche","name":"Küche","domain":"light","state":"on","brightness":153,"supported_color_modes":["brightness"],"page":"/raeume/light.kueche","text":"an · 60 %","wort":"an"},
+            {"entity_id":"switch.kaffee","name":"Kaffeemaschine","domain":"switch","state":"off","page":"/raeume/switch.kaffee","text":"aus","wort":"aus"},
+            {"entity_id":"cover.wohnzimmer","name":"Rollladen Wohnzimmer","domain":"cover","device_class":"shutter","state":"open","current_position":40,"supported_features":15,"page":"/raeume/cover.wohnzimmer","text":"offen · 40 %","wort":"offen"},
+            {"entity_id":"cover.garage","name":"Garage","domain":"cover","device_class":"garage","state":"closed","supported_features":3,"page":"/raeume/cover.garage","text":"geschlossen","wort":"geschlossen"},
+            {"entity_id":"climate.bad","name":"Bad","domain":"climate","state":"heat","current_temperature":21.5,"temperature":22,"target_temp_step":0.5,"min_temp":7,"max_temp":30,"page":"/raeume/climate.bad","text":"21,5 °C · Soll 22 °C","wort":"heizt"},
+            {"entity_id":"media_player.kueche","name":"Radio Küche","domain":"media_player","state":"playing","supported_features":21517,"volume_level":0.3,"media_title":"Nachrichten","page":"/raeume/media_player.kueche","text":"spielt: Nachrichten","wort":"spielt"},
+            {"entity_id":"lock.haustuer","name":"Haustür","domain":"lock","state":"locked","supported_features":1,"page":"/raeume/lock.haustuer","text":"abgeschlossen","wort":"abgeschlossen"}]}"""
     }
 }

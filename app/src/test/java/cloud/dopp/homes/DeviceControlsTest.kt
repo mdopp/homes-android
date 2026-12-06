@@ -28,25 +28,25 @@ class DeviceControlsTest {
 
     @Test
     fun aDimmableLampHasItsBrightnessAndZeroTurnsItOff() {
-        val c = DeviceControls.of(card("""{"entity_id":"light.k","domain":"light","state":"on","brightness":153}"""))
+        val c = DeviceControls.of(card("""{"entity_id":"light.k","domain":"light","state":"on","brightness":153,"text":"an · 60 %","wort":"an"}"""))
         val s = c.slider!!
         assertEquals(60, s.value)
         assertEquals("light.turn_on" to mapOf<String, Any>("brightness_pct" to 40), s.call(40))
         assertEquals("light.turn_off" to null, s.call(0))
         assertEquals("60 %", s.says())
         // an on/off lamp: its tap only, on or off
-        assertTrue(DeviceControls.of(card("""{"entity_id":"light.k","domain":"light","state":"on","supported_color_modes":["onoff"]}""")).none)
-        assertTrue(DeviceControls.of(card("""{"entity_id":"light.k","domain":"light","state":"off","supported_color_modes":["onoff"]}""")).none)
+        assertTrue(DeviceControls.of(card("""{"entity_id":"light.k","domain":"light","state":"on","supported_color_modes":["onoff"],"text":"an","wort":"an"}""")).none)
+        assertTrue(DeviceControls.of(card("""{"entity_id":"light.k","domain":"light","state":"off","supported_color_modes":["onoff"],"text":"aus","wort":"aus"}""")).none)
     }
 
     @Test
     fun aShutterHasHochStoppRunterAndItsPosition() {
-        val c = DeviceControls.of(card("""{"entity_id":"cover.w","domain":"cover","device_class":"shutter","state":"open","current_position":40,"supported_features":15}"""))
+        val c = DeviceControls.of(card("""{"entity_id":"cover.w","domain":"cover","device_class":"shutter","state":"open","current_position":40,"supported_features":15,"text":"offen · 40 %","wort":"offen"}"""))
         assertEquals(listOf("Hoch", "Stopp", "Runter"), labels(c))
         assertEquals(listOf("cover.open_cover", "cover.stop_cover", "cover.close_cover"), c.buttons.map { it.service })
         assertEquals("cover.set_cover_position" to mapOf<String, Any>("position" to 70), c.slider!!.call(70))
         // what HA says it cannot, it does not offer: no stop, no position
-        val two = DeviceControls.of(card("""{"entity_id":"cover.w","domain":"cover","device_class":"blind","state":"open","current_position":40,"supported_features":3}"""))
+        val two = DeviceControls.of(card("""{"entity_id":"cover.w","domain":"cover","device_class":"blind","state":"open","current_position":40,"supported_features":3,"text":"offen · 40 %","wort":"offen"}"""))
         assertEquals(listOf("Hoch", "Runter"), labels(two))
         assertNull(two.slider)
     }
@@ -61,11 +61,11 @@ class DeviceControlsTest {
         fun b(json: String) = DeviceControls.coverButtons(card(json)).map { it.label to it.data }
         assertEquals(
             listOf("Hoch" to null, "Runter" to null),
-            b("""{"entity_id":"cover.g","domain":"cover","device_class":"garage","state":"closed","supported_features":3}"""),
+            b("""{"entity_id":"cover.g","domain":"cover","device_class":"garage","state":"closed","supported_features":3,"text":"geschlossen","wort":"geschlossen"}"""),
         )
-        assertEquals(listOf("Hoch", "Stopp", "Runter"), b("""{"entity_id":"cover.w","domain":"cover","state":"open"}""").map { it.first })
-        assertTrue(b("""{"entity_id":"cover.w","domain":"cover","state":"unavailable","supported_features":15}""").isEmpty())
-        assertTrue(b("""{"entity_id":"light.k","domain":"light","state":"on"}""").isEmpty())
+        assertEquals(listOf("Hoch", "Stopp", "Runter"), b("""{"entity_id":"cover.w","domain":"cover","state":"open","text":"offen","wort":"offen"}""").map { it.first })
+        assertTrue(b("""{"entity_id":"cover.w","domain":"cover","state":"unavailable","supported_features":15,"text":"nicht erreichbar","wort":"nicht erreichbar"}""").isEmpty())
+        assertTrue(b("""{"entity_id":"light.k","domain":"light","state":"on","text":"an","wort":"an"}""").isEmpty())
     }
 
     /** A garage, a door, a gate, a cover HA does not name: no buttons; its tap and the one dialog stay. */
@@ -79,31 +79,31 @@ class DeviceControlsTest {
 
     @Test
     fun aHeatingGoesKaelterAndWaermerByItsStepWithinItsBounds() {
-        val c = DeviceControls.of(card("""{"entity_id":"climate.b","domain":"climate","state":"heat","current_temperature":21.5,"temperature":22,"target_temp_step":0.5,"min_temp":7,"max_temp":30}"""))
+        val c = DeviceControls.of(card("""{"entity_id":"climate.b","domain":"climate","state":"heat","current_temperature":21.5,"temperature":22,"target_temp_step":0.5,"min_temp":7,"max_temp":30,"text":"21,5 °C · Soll 22 °C","wort":"heizt"}"""))
         assertEquals(listOf("Kälter", "Wärmer"), labels(c))
         assertEquals(listOf(21.5, 22.5), c.buttons.map { it.data!!["temperature"] })
         assertTrue(c.buttons.all { it.service == "climate.set_temperature" })
-        val top = DeviceControls.of(card("""{"entity_id":"climate.b","domain":"climate","state":"heat","temperature":30,"max_temp":30}"""))
+        val top = DeviceControls.of(card("""{"entity_id":"climate.b","domain":"climate","state":"heat","temperature":30,"max_temp":30,"text":"Soll 30 °C","wort":"heizt"}"""))
         assertEquals(listOf("Kälter"), labels(top))
-        assertTrue(DeviceControls.of(card("""{"entity_id":"climate.b","domain":"climate","state":"off","temperature":22}""")).none)
+        assertTrue(DeviceControls.of(card("""{"entity_id":"climate.b","domain":"climate","state":"off","temperature":22,"text":"aus","wort":"aus"}""")).none)
     }
 
     @Test
     fun aPlayerPausesOrGoesOnAndStepsItsVolume() {
-        val playing = DeviceControls.of(card("""{"entity_id":"media_player.r","domain":"media_player","state":"playing","supported_features":21517}"""))
+        val playing = DeviceControls.of(card("""{"entity_id":"media_player.r","domain":"media_player","state":"playing","supported_features":21517,"text":"spielt","wort":"spielt"}"""))
         assertEquals(listOf("Pause", "Leiser", "Lauter"), labels(playing))
         assertEquals(listOf("media_player.media_pause", "media_player.volume_down", "media_player.volume_up"), playing.buttons.map { it.service })
-        val paused = DeviceControls.of(card("""{"entity_id":"media_player.r","domain":"media_player","state":"paused","supported_features":16384}"""))
+        val paused = DeviceControls.of(card("""{"entity_id":"media_player.r","domain":"media_player","state":"paused","supported_features":16384,"text":"pausiert","wort":"pausiert"}"""))
         assertEquals(listOf("Weiter"), labels(paused))
-        assertTrue(DeviceControls.of(card("""{"entity_id":"media_player.r","domain":"media_player","state":"off","supported_features":21517}""")).none)
+        assertTrue(DeviceControls.of(card("""{"entity_id":"media_player.r","domain":"media_player","state":"off","supported_features":21517,"text":"aus","wort":"aus"}""")).none)
     }
 
     /** A lock and a switch have their tap only; a device HA does not reach has nothing. */
     @Test
     fun locksSwitchesAndTheUnreachableHaveNone() {
-        assertTrue(DeviceControls.of(card("""{"entity_id":"lock.h","domain":"lock","state":"locked","supported_features":1}""")).none)
-        assertTrue(DeviceControls.of(card("""{"entity_id":"switch.k","domain":"switch","state":"on"}""")).none)
-        assertTrue(DeviceControls.of(card("""{"entity_id":"light.k","domain":"light","state":"unavailable","brightness":10}""")).none)
+        assertTrue(DeviceControls.of(card("""{"entity_id":"lock.h","domain":"lock","state":"locked","supported_features":1,"text":"abgeschlossen","wort":"abgeschlossen"}""")).none)
+        assertTrue(DeviceControls.of(card("""{"entity_id":"switch.k","domain":"switch","state":"on","text":"an","wort":"an"}""")).none)
+        assertTrue(DeviceControls.of(card("""{"entity_id":"light.k","domain":"light","state":"unavailable","brightness":10,"text":"nicht erreichbar","wort":"nicht erreichbar"}""")).none)
     }
 
     /**
@@ -114,7 +114,7 @@ class DeviceControlsTest {
      */
     @Test
     fun anOffDimmerSaysAusAsItsLevel() {
-        val off = card("""{"entity_id":"light.k","domain":"light","state":"off","brightness":null,"supported_color_modes":["brightness"]}""")
+        val off = card("""{"entity_id":"light.k","domain":"light","state":"off","brightness":null,"supported_color_modes":["brightness"],"text":"aus","wort":"aus"}""")
         val (words, level) = StartDevices.levelLine(off)!!
         assertEquals("", words)
         assertEquals("aus", level.says())
@@ -124,16 +124,16 @@ class DeviceControlsTest {
         assertEquals("light.turn_on" to mapOf<String, Any>("brightness_pct" to 25), level.call(25))
         assertEquals("25 %", level.says(25))
         // a lamp that only switches: a plain „aus“
-        val plain = card("""{"entity_id":"light.k","domain":"light","state":"off","supported_color_modes":["onoff"]}""")
+        val plain = card("""{"entity_id":"light.k","domain":"light","state":"off","supported_color_modes":["onoff"],"text":"aus","wort":"aus"}""")
         assertNull(StartDevices.levelLine(plain))
         assertEquals("aus", StartDevices.stateText(plain))
         // out of reach, though HA can dim it: never a level
-        val gone = card("""{"entity_id":"light.k","domain":"light","state":"unavailable","supported_color_modes":["brightness"]}""")
+        val gone = card("""{"entity_id":"light.k","domain":"light","state":"unavailable","supported_color_modes":["brightness"],"text":"nicht erreichbar","wort":"nicht erreichbar"}""")
         assertNull(StartDevices.levelLine(gone))
         assertTrue(DeviceControls.of(gone).none)
         assertEquals("nicht erreichbar", StartDevices.stateText(gone))
         // on: its level after its words
-        val on = StartDevices.levelLine(card("""{"entity_id":"light.k","domain":"light","state":"on","brightness":153}"""))!!
+        val on = StartDevices.levelLine(card("""{"entity_id":"light.k","domain":"light","state":"on","brightness":153,"text":"an · 60 %","wort":"an"}"""))!!
         assertEquals("an", on.first)
         assertEquals("60 %", on.second.says())
     }
@@ -142,25 +142,25 @@ class DeviceControlsTest {
     @Test
     fun aClosedCoverShowsZeroPercent() {
         val (words, level) = StartDevices.levelLine(
-            card("""{"entity_id":"cover.w","domain":"cover","device_class":"shutter","state":"closed","current_position":0,"supported_features":15}"""),
+            card("""{"entity_id":"cover.w","domain":"cover","device_class":"shutter","state":"closed","current_position":0,"supported_features":15,"text":"geschlossen","wort":"geschlossen"}"""),
         )!!
         assertEquals("geschlossen", words)
         assertEquals("0 %", StartDevices.percent(level.value))
-        assertEquals("offen", StartDevices.levelLine(card("""{"entity_id":"cover.w","domain":"cover","device_class":"shutter","state":"open","current_position":60}"""))!!.first)
+        assertEquals("offen", StartDevices.levelLine(card("""{"entity_id":"cover.w","domain":"cover","device_class":"shutter","state":"open","current_position":60,"text":"offen · 60 %","wort":"offen"}"""))!!.first)
         // a garage has no level: its line stays the state
-        assertNull(StartDevices.levelLine(card("""{"entity_id":"cover.g","domain":"cover","device_class":"garage","state":"closed","current_position":0,"supported_features":15}""")))
+        assertNull(StartDevices.levelLine(card("""{"entity_id":"cover.g","domain":"cover","device_class":"garage","state":"closed","current_position":0,"supported_features":15,"text":"geschlossen","wort":"geschlossen"}""")))
     }
 
     /** The sheet's quick steps: 25/50/75/100 % for a lamp, Auf/½/Zu for a cover, each exactly one call. */
     @Test
     fun eachQuickStepIsOneCall() {
-        val lamp = DeviceControls.of(card("""{"entity_id":"light.k","domain":"light","state":"on","brightness":153}""")).slider!!
+        val lamp = DeviceControls.of(card("""{"entity_id":"light.k","domain":"light","state":"on","brightness":153,"text":"an · 60 %","wort":"an"}""")).slider!!
         assertEquals(listOf("25 %", "50 %", "75 %", "100 %"), lamp.steps.map { it.label })
         assertEquals(
             listOf(25, 50, 75, 100).map { "light.turn_on" to mapOf<String, Any>("brightness_pct" to it) },
             lamp.steps.map { lamp.call(it.value) },
         )
-        val cover = DeviceControls.of(card("""{"entity_id":"cover.w","domain":"cover","device_class":"shutter","state":"open","current_position":40,"supported_features":15}""")).slider!!
+        val cover = DeviceControls.of(card("""{"entity_id":"cover.w","domain":"cover","device_class":"shutter","state":"open","current_position":40,"supported_features":15,"text":"offen · 40 %","wort":"offen"}""")).slider!!
         assertEquals(listOf("Auf", "½", "Zu"), cover.steps.map { it.label })
         assertEquals(
             listOf(100, 50, 0).map { "cover.set_cover_position" to mapOf<String, Any>("position" to it) },

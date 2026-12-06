@@ -121,9 +121,9 @@ class HomeScreenTest {
 
     /** Homes' answer to `/napi/portal/favorites`, the person's ☆ things in their order. */
     private val favorites = """{"ok":true,"favorites":[
-        {"entity_id":"light.kueche","name":"Küche","domain":"light","state":"on","brightness":153,"page":"/raeume/light.kueche"},
-        {"entity_id":"lock.haustuer","name":"Haustür","domain":"lock","state":"locked","supported_features":1},
-        {"entity_id":"sensor.bad","name":"Bad","domain":"sensor","state":"21.5","unit":"°C","page":"/raeume/sensor.bad"}]}"""
+        {"entity_id":"light.kueche","name":"Küche","domain":"light","state":"on","brightness":153,"page":"/raeume/light.kueche","text":"an · 60 %","wort":"an"},
+        {"entity_id":"lock.haustuer","name":"Haustür","domain":"lock","state":"locked","supported_features":1,"text":"abgeschlossen","wort":"abgeschlossen"},
+        {"entity_id":"sensor.bad","name":"Bad","domain":"sensor","state":"21.5","unit":"°C","page":"/raeume/sensor.bad","text":"21,5 °C","wort":"21,5 °C"}]}"""
 
     private fun texts(v: View): List<String> =
         if (v is ViewGroup) (0 until v.childCount).flatMap { texts(v.getChildAt(it)) }
@@ -325,9 +325,9 @@ class HomeScreenTest {
     }
 
     private val shutter = """{"ok":true,"favorites":[
-        {"entity_id":"cover.wohnzimmer","name":"Rollladen","domain":"cover","device_class":"shutter","state":"open","current_position":40,"supported_features":15},
-        {"entity_id":"cover.garage","name":"Garage","domain":"cover","device_class":"garage","state":"closed","supported_features":3},
-        {"entity_id":"climate.bad","name":"Bad","domain":"climate","state":"heat","current_temperature":21.5,"temperature":22,"target_temp_step":0.5}]}"""
+        {"entity_id":"cover.wohnzimmer","name":"Rollladen","domain":"cover","device_class":"shutter","state":"open","current_position":40,"supported_features":15,"text":"offen · 40 %","wort":"offen"},
+        {"entity_id":"cover.garage","name":"Garage","domain":"cover","device_class":"garage","state":"closed","supported_features":3,"text":"geschlossen","wort":"geschlossen"},
+        {"entity_id":"climate.bad","name":"Bad","domain":"climate","state":"heat","current_temperature":21.5,"temperature":22,"target_temp_step":0.5,"text":"21,5 °C · Soll 22 °C","wort":"heizt"}]}"""
 
     private fun button(tile: View, label: String) = Kacheln.buttons(tile).single { it.contentDescription.endsWith(": $label") }
 
@@ -391,7 +391,7 @@ class HomeScreenTest {
         StartDevices.save(ctx(), shutter)
         val a = open()
         val row = tile(a, "Bad")
-        assertEquals(listOf("Bad", "21,5 °C · Soll 22,0 °C"), texts(row).take(2))
+        assertEquals(listOf("Bad", "21,5 °C · Soll 22 °C"), texts(row).take(2))
         shadowOf(a.application).clearBroadcastIntents()
         button(row, "Wärmer").performClick()
         val call = shadowOf(a.application).broadcastIntents.single { it.action == WidgetActionReceiver.ACTION_TAP }

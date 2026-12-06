@@ -165,11 +165,11 @@ class FavoritenPreviewTest {
 
         /** The owner's favourites (screenshot, 2026-11-04), plus a lamp that is on and a lock. */
         private const val FAVORITES = """{"ok":true,"favorites":[
-            {"entity_id":"light.buero","name":"Bürolicht","domain":"light","state":"off","supported_color_modes":["brightness"],"page":"/raeume/light.buero"},
-            {"entity_id":"cover.esszimmer","name":"Esszimmerjalousien","domain":"cover","device_class":"blind","state":"open","current_position":32,"supported_features":15,"page":"/raeume/cover.esszimmer"},
-            {"entity_id":"cover.wohnzimmer","name":"Wohnzimmerjalousien","domain":"cover","device_class":"blind","state":"open","current_position":15,"supported_features":15,"page":"/raeume/cover.wohnzimmer"},
-            {"entity_id":"cover.garage","name":"Garagentor Garage","domain":"cover","device_class":"garage","state":"closed","supported_features":3,"page":"/raeume/cover.garage"},
-            {"entity_id":"light.kueche","name":"Küchenlicht","domain":"light","state":"on","brightness":179,"supported_color_modes":["brightness"],"page":"/raeume/light.kueche"},
-            {"entity_id":"lock.haustuer","name":"Haustür","domain":"lock","state":"locked","supported_features":1,"page":"/raeume/lock.haustuer"}]}"""
+            {"entity_id":"light.buero","name":"Bürolicht","domain":"light","state":"off","supported_color_modes":["brightness"],"page":"/raeume/light.buero","text":"aus","wort":"aus"},
+            {"entity_id":"cover.esszimmer","name":"Esszimmerjalousien","domain":"cover","device_class":"blind","state":"open","current_position":32,"supported_features":15,"page":"/raeume/cover.esszimmer","text":"offen · 32 %","wort":"offen"},
+            {"entity_id":"cover.wohnzimmer","name":"Wohnzimmerjalousien","domain":"cover","device_class":"blind","state":"open","current_position":15,"supported_features":15,"page":"/raeume/cover.wohnzimmer","text":"offen · 15 %","wort":"offen"},
+            {"entity_id":"cover.garage","name":"Garagentor Garage","domain":"cover","device_class":"garage","state":"closed","supported_features":3,"page":"/raeume/cover.garage","text":"geschlossen","wort":"geschlossen"},
+            {"entity_id":"light.kueche","name":"Küchenlicht","domain":"light","state":"on","brightness":179,"supported_color_modes":["brightness"],"page":"/raeume/light.kueche","text":"an · 70 %","wort":"an"},
+            {"entity_id":"lock.haustuer","name":"Haustür","domain":"lock","state":"locked","supported_features":1,"page":"/raeume/lock.haustuer","text":"abgeschlossen","wort":"abgeschlossen"}]}"""
     }
 }

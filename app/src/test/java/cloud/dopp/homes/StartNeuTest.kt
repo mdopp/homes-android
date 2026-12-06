@@ -113,7 +113,7 @@ class StartNeuTest {
     }
 
     private val drucker = """{"ok":true,"favorites":[
-        {"entity_id":"light.kueche","name":"Küche","domain":"light","state":"on","brightness":153,"page":"/raeume/light.kueche"},
+        {"entity_id":"light.kueche","name":"Küche","domain":"light","state":"on","brightness":153,"page":"/raeume/light.kueche","text":"an · 60 %","wort":"an"},
         {"entity_id":"sensor.drucker","name":"Drucker","domain":"sensor","state":"idle","text":"bereit · Papier leer · Schwarz 40 %","achtung":"Papier leer","page":"/raeume/sensor.drucker"}]}"""
 
     @Test

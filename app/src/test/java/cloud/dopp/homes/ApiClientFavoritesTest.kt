@@ -48,8 +48,8 @@ class ApiClientFavoritesTest {
 
     /**
      * A printer (owner, 2026-11-14: „Bitte in der App und auf der Webseite gleich“): Homes sends its
-     * words in `text` (mdopp/homes#370), and the tile says them, not HA's raw `idle`; without `text`
-     * the app's own words stay, so a sensor still says its value.
+     * words in `text` (mdopp/homes#370), and the tile says them, not HA's raw `idle`. Every card has
+     * them since the alignment of 2026-12-06; without (a Homes before it), HA's state as it is.
      */
     @Test
     fun aPrinterSaysHomesWords() {
@@ -65,6 +65,6 @@ class ApiClientFavoritesTest {
         assertEquals("druckt · Schwarz 42\u00a0%", StartDevices.stateText(cards[0]))
         assertEquals("nicht erreichbar", StartDevices.stateText(cards[1]))
         assertNull("a blank text is none", cards[2].text)
-        assertEquals("21,5 °C", StartDevices.stateText(cards[2]))
+        assertEquals("21.5 °C", StartDevices.stateText(cards[2]))
     }
 }

@@ -109,7 +109,7 @@ class OfflinePreviewTest {
             val id = widget(DeviceWidgetProvider::class.java, R.layout.widget_device, w, h)
             WidgetStore.bind(ctx, id, "light.kueche", "Küche Licht", "light", null)
             val host = FrameLayout(ctx)
-            val v = DeviceWidgetProvider.build(ctx, id, Card("light.kueche", "Küche Licht", "light", null, "on", null, brightness = 153))
+            val v = DeviceWidgetProvider.build(ctx, id, Card("light.kueche", "Küche Licht", "light", null, "on", null, brightness = 153, text = "an · 60 %", wort = "an"))
                 .apply(ctx, host)
             assertEquals("the widget says the one answer", stand, v.findViewById<TextView>(R.id.d_state).text.toString())
             assertEquals(View.VISIBLE, v.findViewById<View>(R.id.d_state).visibility)

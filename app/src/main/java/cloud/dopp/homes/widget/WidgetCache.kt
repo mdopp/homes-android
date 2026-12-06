@@ -29,6 +29,7 @@ object WidgetCache {
             .putOpt("state", card.state)
             .putOpt("unit", card.unit)
             .putOpt("page", card.page)
+            .putOpt("text", card.text).putOpt("wort", card.wort) // Homes' words: the widget says what the start screen does
         card.brightness?.let { o.put("brightness", it) }
         card.position?.let { o.put("position", it) }
         card.temperature?.let { o.put("temperature", it) }
@@ -53,6 +54,7 @@ object WidgetCache {
                 temperature = if (o.has("temperature")) o.optDouble("temperature") else null,
                 supportedFeatures = if (o.has("supportedFeatures")) o.optInt("supportedFeatures") else null,
                 page = o.str("page"),
+                text = o.str("text"), wort = o.str("wort"),
             )
         }.getOrNull()
     }
