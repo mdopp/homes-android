@@ -2,6 +2,7 @@ package cloud.dopp.homes.sprechen
 
 import android.os.Handler
 import android.os.Looper
+import android.os.SystemClock
 import android.text.method.LinkMovementMethod
 import android.view.Gravity
 import android.view.ViewGroup
@@ -38,7 +39,7 @@ class SprechenBlatt(private val a: ComponentActivity, private val sprechen: Spre
     private val uhr = Handler(Looper.getMainLooper())
     private val tick = object : Runnable {
         override fun run() {
-            val s = ((System.currentTimeMillis() - start) / SEKUNDE_MS).toInt()
+            val s = ((SystemClock.elapsedRealtime() - start) / SEKUNDE_MS).toInt()
             val name = Assistent.name(a)
             zeile.text = if (s >= DREI) a.getString(R.string.sprechen_denkt_sek, name, s) else a.getString(R.string.sprechen_denkt, name)
             uhr.postDelayed(this, SEKUNDE_MS)
@@ -83,7 +84,7 @@ class SprechenBlatt(private val a: ComponentActivity, private val sprechen: Spre
         nochmal.isVisible = false
         zeile.isVisible = true
         zeile.setTextColor(ContextCompat.getColor(a, R.color.gestaltung_muted))
-        start = System.currentTimeMillis()
+        start = SystemClock.elapsedRealtime()
         uhr.removeCallbacks(tick)
         tick.run()
         if (!dialog.isShowing) dialog.show()
