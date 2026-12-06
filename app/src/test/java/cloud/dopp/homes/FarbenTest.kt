@@ -15,6 +15,7 @@ import cloud.dopp.homes.data.ServerStore
 import cloud.dopp.homes.data.TokenStore
 import cloud.dopp.homes.ui.HomeActivity
 import cloud.dopp.homes.ui.SicherungActivity
+import cloud.dopp.homes.ui.TelefonActivity
 import cloud.dopp.homes.widget.DeviceLook
 import cloud.dopp.homes.widget.DeviceLook.Ton
 import org.junit.Assert.assertEquals
@@ -79,7 +80,9 @@ class FarbenTest {
     fun theStartScreenStaysDarkOnALightPhone() {
         val a = Robolectric.buildActivity(HomeActivity::class.java).setup().get()
         assertEquals(a.getColor(R.color.gestaltung_dunkel_bg), a.getColor(R.color.gestaltung_bg))
-        assertNotEquals(ctx().getColor(R.color.gestaltung_bg), a.getColor(R.color.gestaltung_bg))
+        // the other screens still follow the phone
+        val andere = Robolectric.buildActivity(TelefonActivity::class.java).setup().get()
+        assertNotEquals(andere.getColor(R.color.gestaltung_dunkel_bg), andere.getColor(R.color.gestaltung_bg))
     }
 
     /**
