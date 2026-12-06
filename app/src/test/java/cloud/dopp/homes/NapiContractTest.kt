@@ -53,7 +53,7 @@ class NapiContractTest {
     companion object {
         /**
          * A card: internal/napi/home.go:113-136, its control attributes home.go:33-35. Its words (the
-         * alignment of 2026-12-06, mdopp/homes#450 at c138161): `worte` home.go:143-154 puts `text`, `wort`
+         * alignment of 2026-12-06, mdopp/homes#450, main at 001c223): `worte` home.go:143-154 puts `text`, `wort`
          * and `achtung` from internal/geraetewort in the request's language on every card (`state` :172-199,
          * `favorites` :206-244, `active` :248-283; the stream's `card_state` per listener language live.go:478-499,
          * the language live.go:169); a printer's own `withText` home.go:160-169.
