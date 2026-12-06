@@ -79,8 +79,9 @@ class AuftraegeAnsichtTest {
         assertFalse("not on a running card", Ansicht.losZeigen(k("l", "laeuft")))
         assertFalse("not on a card of another kind", Ansicht.losZeigen(k("f", "besprechung", "andere")))
         assertFalse(Ansicht.losZeigen(null))
-        listOf("laeuft", "rueckfrage", "bereit").forEach { assertTrue(it, Ansicht.anhaltenZeigen(k("x", it))) }
-        listOf("besprechung", "fertig", "blockiert", "archiviert", "pruefung").forEach { assertFalse(it, Ansicht.anhaltenZeigen(k("x", it))) }
+        listOf("laeuft", "bereit").forEach { assertTrue(it, Ansicht.anhaltenZeigen(k("x", it))) }
+        listOf("besprechung", "rueckfrage", "fertig", "blockiert", "archiviert", "pruefung").forEach { assertFalse(it, Ansicht.anhaltenZeigen(k("x", it))) }
+        assertFalse("no card", Ansicht.anhaltenZeigen(null))
         assertFalse("not on a card of another kind", Ansicht.anhaltenZeigen(k("x", "laeuft", "andere")))
         assertFalse("not polled fast while it rests", Ansicht.schnell(b))
         assertTrue("fast while the household model writes", Ansicht.schnell(b.copy(antwortet = true)))
@@ -117,9 +118,10 @@ class AuftraegeAnsichtTest {
         assertEquals("„Ändern“ in the Besprechung", View.VISIBLE, a.findViewById<View>(R.id.brief_aendern).visibility)
         val texte = a.findViewById<android.view.ViewGroup>(R.id.auftraege_verlauf).let { l -> (0 until l.childCount).map { l.getChildAt(it) } }
         assertTrue("the household model's live line", texte.any { (it as? android.widget.TextView)?.text.toString() == "Homes antwortet …" })
-        // after „Los“ the card runs: no „Los“, „Anhalten“ in the head, the brief can no longer be changed
+        // after „Los“ the card runs: no „Los“, the round button is the stop square, the brief can no longer be changed
         a.karte.zeigen(Antwort.Ok(v.copy(karte = karte.copy(stand = "laeuft", antwortet = false))))
         assertEquals(View.GONE, los.visibility)
+        assertEquals("Anhalten", a.findViewById<View>(R.id.auftraege_antwort).findViewById<ImageButton>(R.id.eingabe_knopf).contentDescription)
         assertEquals(View.GONE, a.findViewById<View>(R.id.brief_aendern).visibility)
     }
 
@@ -128,10 +130,6 @@ class AuftraegeAnsichtTest {
         val kx = Kontext(48_000, 131_000, null)
         assertTrue(Ansicht.gaugeInListe(k("a", "laeuft", kontext = kx)))
         assertFalse("asking: no line in the list", Ansicht.gaugeInListe(k("a", "rueckfrage", kontext = kx)))
-        assertTrue("asking: the card's head has it", Ansicht.gaugeInKarte(k("a", "rueckfrage", kontext = kx)))
-        assertFalse("done: none in the card", Ansicht.gaugeInKarte(k("a", "fertig", kontext = kx)))
-        assertFalse("archived: none", Ansicht.gaugeInKarte(k("a", "archiviert", kontext = kx)))
-        assertFalse("no context: none", Ansicht.gaugeInKarte(k("a", "laeuft")))
         assertEquals("48k", Ansicht.tausend(kx.benutzt))
     }
 
@@ -162,6 +160,9 @@ class AuftraegeAnsichtTest {
         assertEquals(Eingabe.Knopf.MIKRO, Eingabe.knopf("  ", false))
         assertEquals(Eingabe.Knopf.SENDEN, Eingabe.knopf("Hallo", false))
         assertEquals(Eingabe.Knopf.STOPP, Eingabe.knopf("Hallo", true))
+        assertEquals("a running card, nothing typed: the stop square halts it", Eingabe.Knopf.ANHALTEN, Eingabe.knopf("", false, anhaltbar = true))
+        assertEquals("typed under a running card: the arrow", Eingabe.Knopf.SENDEN, Eingabe.knopf("Und?", false, anhaltbar = true))
+        assertEquals("recording wins", Eingabe.Knopf.STOPP, Eingabe.knopf("", true, anhaltbar = true))
         assertEquals("Drucker prüfen", Eingabe.titel("\n  Drucker prüfen \nim Flur", "x"))
         assertEquals("foto.jpg", Eingabe.titel("", "foto.jpg"))
         assertEquals(60, Eingabe.titel("a".repeat(80), "x").length)
@@ -307,9 +308,10 @@ class AuftraegeAnsichtTest {
         val fill = ((chip.background as android.graphics.drawable.InsetDrawable).drawable as android.graphics.drawable.LayerDrawable).getDrawable(1)
         assertEquals("filled to 48k of 131k", 3664, fill.level)
         assertTrue("a thumb's target", chip.minHeight >= (48 * ctx.resources.displayMetrics.density).toInt())
-        val meta = a.findViewById<android.view.ViewGroup>(R.id.auftraege_meta)
-        val texte = (0 until meta.childCount).map { (meta.getChildAt(it) as android.widget.TextView).text.toString() }
-        assertEquals("the meta line: the state and „Anhalten“, the model is in the chip", listOf("● Läuft", " · Anhalten"), texte)
+        val kopf = a.findViewById<android.view.ViewGroup>(R.id.auftraege_kopf)
+        assertEquals("one head line: back, title, chip — no state line, no second gauge (field test 2026-12-06)", 3, kopf.childCount)
+        val knopf = a.findViewById<View>(R.id.auftraege_antwort).findViewById<ImageButton>(R.id.eingabe_knopf)
+        assertEquals("stopping is the field's round button", "Anhalten", knopf.contentDescription)
         a.karte.kopf() // the head redrawn (as for the keyboard: e2e auftraege-tippen) leaves the chip where it is
         assertEquals("the chip stays", View.VISIBLE, chip.visibility)
         // a card before its first run has no model yet: its lane's name

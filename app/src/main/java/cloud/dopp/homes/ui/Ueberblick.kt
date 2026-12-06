@@ -26,6 +26,7 @@ import cloud.dopp.homes.kann.KannBereich
 import cloud.dopp.homes.kann.KannStore
 import cloud.dopp.homes.kann.Liste
 import cloud.dopp.homes.kann.hat
+import cloud.dopp.homes.sprechen.Sprechen
 import cloud.dopp.homes.teilen.AustauschActivity
 import cloud.dopp.homes.verbindung.Verbindung
 import cloud.dopp.homes.widget.HomesPages
@@ -44,15 +45,18 @@ import cloud.dopp.homes.widget.HomesPages
 object Ueberblick {
 
     /** One tile: its [key] (for „opened“), picture, name, the line of where it stands, what a tap does. */
-    class Bereich(val key: String, @DrawableRes val bild: Int, val name: String, val stand: String?, val neu: String? = null, val tap: () -> Unit)
+    class Bereich(val key: String, @DrawableRes val bild: Int, val name: String, val stand: String?, val neu: String? = null, val tap: () -> Unit) {
+        /** The tile that listens in place (Sprechen): its line is the recording's while it runs. */
+        var sprechen: Sprechen? = null
+    }
 
     /** How many tiles a row holds. */
     private const val SPALTEN = 3
 
     /** The areas, in the order the grid shows them: Homes' list where it sends one (homes ADR 0001 §13), else the app's own. */
-    private fun bereiche(a: Activity): List<Bereich> {
+    private fun bereiche(a: Activity, sprechen: Sprechen?): List<Bereich> {
         val kann = KannStore.kann(a)
-        return kann?.bereiche?.let { katalog(a, kann, it) } ?: eigene(a, kann)
+        return kann?.bereiche?.let { katalog(a, kann, it, sprechen) } ?: eigene(a, kann)
     }
 
     /**
@@ -61,7 +65,7 @@ object Ueberblick {
      * left out. The lines come from `/napi/einrichtung` by id — Energie's too, the web tile's (owner 2026-12-06: „Die
      * Energie Kachel gerne zurück.“), under the key it had before.
      */
-    private fun katalog(a: Activity, kann: Kann, katalog: List<KannBereich>): List<Bereich> {
+    private fun katalog(a: Activity, kann: Kann, katalog: List<KannBereich>, sprechen: Sprechen?): List<Bereich> {
         val e = EinrichtungStore.einrichtung(a)
         val von = e?.bereiche.orEmpty()
         val zeilen = e?.module.orEmpty().associateBy { it.name }
@@ -75,6 +79,10 @@ object Ueberblick {
                 b.id == KannKey.ENERGIE -> b.id
                 zeile?.oeffnen == true -> MODUL + b.id
                 else -> b.id
+            }
+            // Sprechen listens in place (the owner's field test 2026-12-06): no page of its own
+            if (b.id == SPRECHEN && sprechen != null) {
+                return@mapNotNull Bereich(key, Bilder.fuer(b.icon), b.name, stand, neu, sprechen::tippen).also { it.sprechen = sprechen }
             }
             tippen(a, kann, b, zeile?.tippen)?.let { Bereich(key, Bilder.fuer(b.icon), b.name, stand, neu, it) }
         }
@@ -139,9 +147,9 @@ object Ueberblick {
     fun energie(kann: Kann?): Boolean = kann != null && kann.hat(Liste.WIDGETS, KannKey.ENERGIE)
 
     /** Draw the grid into [group], [section] gone without a tile; faint while what it shows is the last thing known. */
-    fun zeichnen(a: Activity, section: View?, group: ViewGroup?) {
+    fun zeichnen(a: Activity, section: View?, group: ViewGroup?, sprechen: Sprechen? = null) {
         group ?: return
-        val bereiche = bereiche(a)
+        val bereiche = bereiche(a, sprechen)
         val gesehen = gesehen(a, bereiche.map { it.key })
         val neuGesehen = neuGesehen(a)
         group.removeAllViews()
@@ -178,6 +186,7 @@ object Ueberblick {
             findViewById<TextView>(R.id.bereich_stand).apply {
                 text = stand
                 isVisible = stand != null
+                b.sprechen?.binden(this, stand)
             }
             findViewById<TextView>(R.id.bereich_neu).isVisible = neu
             setOnClickListener {
@@ -194,6 +203,7 @@ object Ueberblick {
     private const val HOMES = "homes"
     private const val TEILEN = "teilen"
     private const val TEILEN_ID = "austausch" // the contact exchange's id in Homes' list
+    private const val SPRECHEN = "sprechen" // the tile that listens in place
     private const val NEU = "neu:"
     private const val GRAU = 0.45f
 

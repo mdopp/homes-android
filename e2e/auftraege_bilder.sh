@@ -139,14 +139,9 @@ grep -q 'text="Qwen 4 arbeitet' "$OUT/auftraege-bilder.xml" && pass "the running
 grep -q 'content-desc="Qwen 4, Kontext 37 Prozent voll"' "$OUT/auftraege-bilder.xml" && pass "the model chip in the title row" || fail "no model chip „Qwen 4“"
 bild karte
 
-# the dictation: the mic with the permission granted, three seconds heard, then its words land in the field
-on pm grant $PKG android.permission.RECORD_AUDIO
-tippe text "Diktieren" 10 || fail "no mic on the empty field"
-sleep 3
-if sieht "Hört zu" 5 diktat; then pass "the field says it listens"; else fail "no „Hört zu …“ (see auftraege-diktat.png)"; fi
-bild diktat
-tippe text "Aufnahme beenden" 5 || fail "no stop square while recording"
-sieht "Mach die Invader am Anfang" 20 erkannt && pass "the dictated words in the field" || say "13 the dictated words did not arrive (see the log)"
+# one round button (the owner's field test 2026-12-06): under a running card with nothing typed it is the stop square
+grep -q 'content-desc="Anhalten"' "$OUT/auftraege-bilder.xml" && pass "under a running card the round button halts it" || fail "no „Anhalten“ button under the running card"
+grep -q 'text="● Läuft' "$OUT/auftraege-bilder.xml" && fail "the head still shows a state line"
 
 tippe id eingabe_feld 10 || fail "no field"
 sleep 1
@@ -179,12 +174,21 @@ sieht "Nach Gang" 20 rueckfrage && pass "the question shows its choices" || fail
 sleep 1
 bild rueckfrage
 
+# the dictation: the mic with the permission granted, three seconds heard, then its words land in the field
+on pm grant $PKG android.permission.RECORD_AUDIO
+tippe text "Diktieren" 10 || fail "no mic on the empty field"
+sleep 3
+if sieht "Hört zu" 5 diktat; then pass "the field says it listens"; else fail "no „Hört zu …“ (see auftraege-diktat.png)"; fi
+bild diktat
+tippe text "Aufnahme beenden" 5 || fail "no stop square while recording"
+sieht "Mach die Invader am Anfang" 20 erkannt && pass "the dictated words in the field" || say "13 the dictated words did not arrive (see the log)"
+
 # the Besprechung (owner 2026-12-05): the brief folded, „Los“ beside the field; unfolded; then with the keyboard open
 karte a-20
 sieht "Steht im Brief" 20 besprechung && pass "the Besprechung's thread with the household model's lines" || fail "the Besprechung card shows no thread"
 grep -q 'text="Brief ▸ Eine Seite' "$OUT/auftraege-besprechung.xml" && pass "the brief folded to one line" || fail "no folded brief „Brief ▸ …“"
 grep -q 'text="Los"' "$OUT/auftraege-besprechung.xml" && pass "„Los“ beside the field" || fail "no „Los“ in the Besprechung"
-grep -q 'text="● Besprechung' "$OUT/auftraege-besprechung.xml" && pass "the head says „● Besprechung“" || fail "no „● Besprechung“ in the head"
+grep -q 'text="● Besprechung' "$OUT/auftraege-besprechung.xml" && fail "the head still shows a state line (field test 2026-12-06: the chip and the live line only)"
 grep -q 'text="· Anhalten\| · Anhalten' "$OUT/auftraege-besprechung.xml" && fail "„Anhalten“ on a card that does not run"
 sleep 1
 bild besprechung

@@ -28,7 +28,10 @@ import kotlin.concurrent.thread
  * Auftragsbrett on the admin's phone. The list in the order of what waits for him ([Ansicht.ordnen]), the done ones
  * folded under „Erledigt (n)“, and below it one line like a chat's that files a new card; a card is its chat
  * ([KarteAnsicht]). Folded one pane: the list, or the card with its back arrow; from 600 dp wide (unfolded, a tablet)
- * the list and the card side by side. The open card survives a fold or unfold, a turn and a recreate. Opened from
+ * the list and the card side by side. The open card survives a fold or unfold, a turn and a recreate; switched away
+ * and back (the launcher's icon too, HomeActivity is no singleTask any more: the owner's field test 2026-12-06) the
+ * screen is exactly as he left it, and after Android dropped it in the background the card, the place he read and the
+ * folded „Erledigt“ come back from the saved state. A real close (swiped away) starts fresh. Opened from
  * Mehr, by `cloud.dopp.homes://auftrag/<id>` and by Homes' `https://www.<domain>/auftraege/<id>` (the Bote's nudge).
  * Looks again every few seconds while a card runs, now and then otherwise, and only while it is on screen. What a
  * card is and does is the board's; the app shows it.
@@ -62,6 +65,8 @@ class AuftraegeActivity : ComponentActivity() {
         client = clientFuer(this)
         offen = savedInstanceState?.getString(OFFEN) ?: idAus(intent?.data)
         karte = KarteAnsicht(this)
+        erledigtAuf = savedInstanceState?.getBoolean(ERLEDIGT_AUF) ?: false
+        savedInstanceState?.takeIf { it.containsKey(GELESEN) }?.let { karte.wieder(it.getInt(GELESEN)) }
         neu = Eingabe(this, findViewById(R.id.auftraege_neu), null)
         einruecken()
         findViewById<View>(R.id.auftraege_zurueck).setOnClickListener { oeffne(null) }
@@ -94,6 +99,8 @@ class AuftraegeActivity : ComponentActivity() {
     override fun onSaveInstanceState(outState: Bundle) {
         super.onSaveInstanceState(outState)
         outState.putString(OFFEN, offen)
+        outState.putBoolean(ERLEDIGT_AUF, erledigtAuf)
+        karte.merken()?.let { outState.putInt(GELESEN, it) }
     }
 
     /** Fold, unfold, turn: handled here (the manifest's configChanges), so the card, its field and a recording stay. */
@@ -197,6 +204,8 @@ class AuftraegeActivity : ComponentActivity() {
 
     companion object {
         private const val OFFEN = "offen"
+        private const val ERLEDIGT_AUF = "erledigt_auf"
+        private const val GELESEN = "gelesen"
         private const val SCHNELL_MS = 4_000L
         private const val LANGSAM_MS = 20_000L
         private const val BREIT_DP = 600

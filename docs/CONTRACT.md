@@ -1362,12 +1362,23 @@ and „An einen Auftrag“ stays off.
   (an id of the list below, `claude` the other lane) or null before its first run, `modell_name` its short name, `brief` `{"was","fertig_wenn","grenzen"}` or null (below), `antwortet` true while the
   box's household model writes its answer in the Besprechung. Looked at every 4 s while a card is `bereit`, `laeuft` or
   `pruefung` or `antwortet`, every 20 s otherwise, and only while the screen is in front (`auftraege/AuftraegeActivity.kt`).
-- **A card:** `GET /napi/auftraege/{id}` → the card's fields and `"verlauf":[{"von","name","zeit","text",
-  "anhaenge":[{"id","name","typ","groesse"}],"wahl":[…]|null}]`; `von` `du` on the right, the others on the left.
+- **A card:** `GET /napi/auftraege/{id}` → the card's fields and `"verlauf":[{"id","von","name","zeit","text",
+  "anhaenge":[{"id","name","typ","groesse"}],"wahl":[…]|null}]`; `von` `du` on the right, the others on the left,
+  their text drawn as Markdown (headings, bold, italic, lists, code, http(s) links; `auftraege/Markdown.kt`). `id`
+  is stable per entry (`k<n>` a comment, `l<n>` a run, `a<n>` a file, `w` the wish; the owner's field test
+  2026-12-06): the app draws each entry once, by `id` (without one: by who, when and what), and a poll only appends
+  what is new — a reader at the end follows it, one further up stays where he is and gets „Neue Nachricht ↓“. A
+  worker's question in a comment ends with one line `wahl: ["…","…"]`, which Homes strips and gives as that entry's
+  `wahl`.
   A picture (`image/*`, by type or ending) is fetched after the thread, `GET /napi/auftraege/{id}/anhang/{aid}`
   (the bytes, their type in `Content-Type`), and drawn inline; an SVG by a WebView with script, files, content and
   network off, from the bytes alone. A tap opens it full-screen, to zoom.
-  The last entry's `wahl` (the other side's question) are chips above the field; one tap sends one.
+  The last entry's `wahl` (the other side's question) are chips above the field; one tap sends one, like his words,
+  and the chips go.
+- **His line at once** (the owner's field test 2026-12-06): sent from under a card, his words stand in the thread at
+  once with „wird gesendet …“ and the field is empty; Homes took it: the mark goes, and the bubble stays until the
+  board's own line with his words replaces it. Refused or too slow: the bubble stays with „Nicht gesendet: <Satz>“
+  and „Nochmal senden“, and only then his words are back in the field.
 - **What he sends:** `POST /napi/auftraege {"titel","text"}` → `{"id"}` (the new card opens; filed from the list's
   input line, its title the first line of his words or the file's name);
   `POST /napi/auftraege/{id}/nachricht {"text"}` or `{"wahl"}` (a link goes as text); `POST
@@ -1383,8 +1394,11 @@ and „An einen Auftrag“ stays off.
   head's second line (keyboard open, reading further up). „Los“ sits beside the field only in the Besprechung: `POST
   /napi/auftraege/{id}/los` → the card goes to its worker with the brief as its order („Startet …“ on the button,
   then „Losgeschickt.“). A long press on the list's send arrow („Sofort losschicken“) sends `{"titel","text","sofort":true}`
-  and skips the Besprechung. „· Anhalten“ in the head's small line of a card that is `bereit`, `laeuft` or `rueckfrage`:
-  `POST /napi/auftraege/{id}/anhalten` → its worker stops and it is back in the Besprechung („Hält an …“ on the word).
+  and skips the Besprechung. The field's one round button is the send arrow with text, the mic while empty, and the
+  stop square under a card that is `bereit` or `laeuft` with nothing typed (the owner's field test 2026-12-06: no state
+  line and no second gauge in the head; the working indicator is the thread's live line, the context the model chip):
+  `POST /napi/auftraege/{id}/anhalten` → its worker stops and it is back in the Besprechung („Hält an …“ above the
+  field, no second tap, then „Angehalten. Der Auftrag ist wieder in der Besprechung.“ or Homes' sentence).
   `los` and `anhalten` send `{}`; their refusals are `{"fehler"}` sentences (409: not in that state) said above the field.
   (`auftraege/BriefBlock.kt`, `Eingabe.kt`, `KarteAnsicht.kt`)
 - **The card's model** (laib ADR 0038, amendment 2026-12-05; the owner: „ich kann auch andere Modelle, die llama
@@ -1410,7 +1424,24 @@ and „An einen Auftrag“ stays off.
   `https://<homes>/auftraege/<id>` (an App Link, verified like the tag's; the Bote's nudge carries it). Folded one
   pane (the list, or the card with its back arrow); from 600 dp wide the list and the card side by side. A fold,
   an unfold or a turn keeps the open card, its field and a running recording (the screen handles them itself).
+  Switched away and back — also by the launcher's or the taskbar's icon: the start screen is `singleTop`, no longer
+  `singleTask`, which cleared everything above it — the screen is as it was; after Android dropped it in the
+  background the open card, the place he read and „Erledigt“'s fold come back from the saved state. Swiped away, it
+  starts fresh.
 - **Share → „An einen Auftrag“** (`auftraege/AuftragTeilenActivity.kt`, off in the manifest, switched on by
   `kann/Teilen.kt` only for `mehr` `auftraege`): text and files; which card (the open board cards, the asking one
   first) or „+ Neuer Auftrag“; the text as a message, each file as an attachment; then „Ist beim Auftrag.“ with
   „Auftrag öffnen“, or the first refusal's sentence.
+
+## (q) Sprechen: the start screen's tile listens in place
+
+The owner's field test, 2026-12-06 („Sprechen ist zu komplex“): the tile `sprechen` of `/napi/kann`'s `bereiche`
+opens no page. A tap asks for RECORD_AUDIO the first time and listens at once — the tile's line says „Hört zu …
+0:03“, a second tap ends it (at most four minutes, in memory only, `auftraege/Diktat.kt`) — then `POST
+/napi/sprechen/hoeren` (`Content-Type: audio/wav`) → `{"text"}` („Erkennt …“ on the line), and the words go `POST
+/napi/sprechen {"text"}` → `{"antwort","wahl"?,"hinweis"?}`: the box's assistant's reply as this person, Markdown,
+the choices its last line offered, and Homes' line when it broke off. A sheet shows his words, „Homes denkt nach …
+12 s“ until the reply, then the reply with its choices as chips (a tap says that choice), or the refusal's
+`{"fehler"}` sentence (503 nobody answers, 504 too slow, 422 nothing understood, 400 empty or too long) with
+„Nochmal senden“; „Antworten“ listens again. The first time only, the tile's line says „Tippen, sprechen, noch einmal
+tippen.“ Leaving the screen ends a recording unsent (`sprechen/`).

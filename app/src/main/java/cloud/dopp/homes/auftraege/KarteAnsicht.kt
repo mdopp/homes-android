@@ -2,14 +2,15 @@ package cloud.dopp.homes.auftraege
 
 import android.animation.ObjectAnimator
 import android.animation.ValueAnimator
+import android.text.method.LinkMovementMethod
 import android.view.Gravity
 import android.view.LayoutInflater
 import android.view.View
 import android.widget.LinearLayout
-import android.widget.ProgressBar
 import android.widget.ScrollView
 import android.widget.TextView
 import androidx.core.content.ContextCompat
+import androidx.core.view.isVisible
 import cloud.dopp.homes.R
 import cloud.dopp.homes.auftraege.AuftraegeClient.Antwort
 import cloud.dopp.homes.data.Assistent
@@ -17,44 +18,59 @@ import cloud.dopp.homes.data.Napi.Brett
 import kotlin.concurrent.thread
 
 /**
- * The open card (laib ADR 0038 §4; the owner's redesign 2026-12-04 and 2026-12-05). Its head is one line — the back
- * arrow, the title (a tap shows it whole; it ellipsizes first) and the model chip ([ModellChip]: the card's model,
- * its ground filled as far as the context is used; a tap opens [ModellAuswahl]), which stays also with the keyboard
- * open — and under it one small line: the state or the way to the Inbox or Laib, and the 2 dp gauge while it is not
- * done; with the keyboard open or while he reads further up only the first line stays ([Ansicht.kopfKlein]). The thread is a chat: his words right, the others'
- * left, who and when only where the speaker changes, pictures (a diagram too) inline at the bubble's width, a tap
- * to zoom; while the worker runs one live line at its end. A question's choices are chips above the [Eingabe].
- * Drawn again only when the board says something new, so a poll neither jumps the scroll nor fetches a picture twice.
- * The Besprechung (the owner 2026-12-05): the brief folded under the head ([BriefBlock]), „Los“ beside the field, the
- * household model's „… antwortet …“ at the thread's end while it writes; on a card that waits for, works for or asks
- * its worker „Anhalten“ in the head's small line, which brings it back into the Besprechung.
+ * The open card (laib ADR 0038 §4; the owner's redesign 2026-12-04 and 2026-12-05, his field test 2026-12-06). Its
+ * head is one line — the back arrow, the title (a tap shows it whole; it ellipsizes first) and the model chip
+ * ([ModellChip]: the card's model, its ground filled as far as the context is used — the one context indicator; a
+ * tap opens [ModellAuswahl]) — and under it the brief folded ([BriefBlock]) while the keyboard is shut and he reads
+ * at the end. No state line and no second gauge: the working indicator is the thread's live line („Qwen 4
+ * arbeitet …“), and stopping is the field's round button ([Eingabe.Knopf.ANHALTEN]). The thread is a chat: his
+ * words right, the others' left (their Markdown drawn, [Markdown]), who and when only where the speaker changes,
+ * pictures inline at the bubble's width, a tap to zoom. Each line is drawn once, by its stable id
+ * ([Ansicht.schluessel]): a poll only appends what is new, so it neither repeats a line nor moves the scroll — at the
+ * end it follows the new line, further up it stays and „Neue Nachricht ↓“ offers the way down. His own line shows
+ * at once („wird gesendet …“), and stays: refused, it says why and offers „Nochmal senden“. A question's choices
+ * are chips above the [Eingabe].
  */
 class KarteAnsicht(private val a: AuftraegeActivity) {
 
     private val titel: TextView = a.findViewById(R.id.auftraege_karte_titel)
     private val chip: TextView = a.findViewById(R.id.auftraege_modell)
-    private val meta: LinearLayout = a.findViewById(R.id.auftraege_meta)
-    private val gauge: ProgressBar = a.findViewById(R.id.auftraege_gauge)
     private val liste: LinearLayout = a.findViewById(R.id.auftraege_verlauf)
     private val scroll: ScrollView = a.findViewById(R.id.auftraege_scroll)
+    private val neue: TextView = a.findViewById(R.id.auftraege_neue)
     private val wurzelEingabe: View = a.findViewById(R.id.auftraege_antwort)
     private val eingabe = Eingabe(a, wurzelEingabe, this)
     private val brief = BriefBlock(a)
+    private val brett = LinearLayout(a).apply { orientation = LinearLayout.VERTICAL }
+    private val wartend = LinearLayout(a).apply { orientation = LinearLayout.VERTICAL }
+    private val liveZeile = Ansicht.klein(a, "").apply {
+        setPadding(0, a.resources.getDimensionPixelSize(R.dimen.space_xs), 0, 0)
+        visibility = View.GONE
+    }
     private var gezeigt: Verlauf? = null
-    private var amEnde = true
+    private var gezeichnet: List<Eintrag> = emptyList()
+    private val ausstehend = mutableListOf<Ansicht.Ausstehend>()
+
+    /** Does the thread show its end now? Kept across a recreate ([merken], [wieder]). */
+    var amEnde = true
+        private set
+    private var zielY: Int? = null
     private val schwelle = a.resources.getDimensionPixelSize(R.dimen.auftrag_knopf)
     private var leer = true
     private val bilder = LinkedHashMap<String, Datei>()
     private var live: ObjectAnimator? = null
 
     init {
+        listOf(brett, wartend, liveZeile).forEach(liste::addView)
         titel.setOnClickListener { titel.maxLines = if (titel.maxLines == 1) TITEL_GANZ else 1 }
+        neue.setOnClickListener { nachUnten() }
         // the keyboard or a growing field makes the thread shorter: at its end it stays at its end (the live line whole)
         scroll.addOnLayoutChangeListener { _, _, oben, _, unten, _, altOben, _, altUnten ->
-            if (altUnten - altOben != unten - oben && Ansicht.amEnde(liste.height, scroll.scrollY, altUnten - altOben, schwelle)) scroll.post { nachUnten() }
+            if (altUnten - altOben != unten - oben && amEnde) scroll.post { nachUnten() }
         }
         scroll.setOnScrollChangeListener { _, _, _, _, _ ->
             val ende = Ansicht.amEnde(liste.height, scroll.scrollY, scroll.height, schwelle)
+            if (ende) neue.visibility = View.GONE
             if (ende != amEnde) {
                 amEnde = ende
                 kopf()
@@ -65,12 +81,15 @@ class KarteAnsicht(private val a: AuftraegeActivity) {
     /** Another card: nothing of the last one stays on screen. */
     fun leeren() {
         gezeigt = null
+        gezeichnet = emptyList()
+        ausstehend.clear()
         amEnde = true
+        neue.visibility = View.GONE
         titel.text = null
         titel.maxLines = 1
         chip.visibility = View.GONE
-        meta.removeAllViews()
-        liste.removeAllViews()
+        brett.removeAllViews()
+        wartend.removeAllViews()
         stillLive()
         eingabe.leeren()
         brief.leeren()
@@ -83,6 +102,15 @@ class KarteAnsicht(private val a: AuftraegeActivity) {
     fun weg() {
         stillLive()
         eingabe.weg()
+    }
+
+    /** Where he read, for a recreate: null at the end (the end again then), else the scroll position. */
+    fun merken(): Int? = if (amEnde) null else scroll.scrollY
+
+    /** Back where he read ([merken]) once the thread is drawn again. */
+    fun wieder(y: Int?) {
+        zielY = y
+        amEnde = y == null
     }
 
     /** No card open (unfolded, nothing chosen): „Wähle links einen Auftrag.“ alone. */
@@ -100,17 +128,17 @@ class KarteAnsicht(private val a: AuftraegeActivity) {
         wurzelEingabe.visibility = if (!leer && (art == null || art == Brett.AUFTRAG)) View.VISIBLE else View.GONE
     }
 
-    /** The head's second line and gauge, unless the keyboard is open or he reads further up. */
+    /** The brief under the head, unless the keyboard is open or he reads further up. */
     fun kopf() {
         val k = gezeigt?.karte
-        val klein = leer || k == null || Ansicht.kopfKlein(a.tastatur, amEnde)
-        meta.visibility = if (klein) View.GONE else View.VISIBLE
-        brief.sichtbar(klein)
-        gauge.visibility = if (!klein && k != null && Ansicht.gaugeInKarte(k)) View.VISIBLE else View.GONE
+        brief.sichtbar(leer || k == null || Ansicht.kopfKlein(a.tastatur, amEnde))
         if (amEnde) scroll.post { nachUnten() }
     }
 
-    private fun nachUnten() = scroll.scrollTo(0, liste.height)
+    private fun nachUnten() {
+        neue.visibility = View.GONE
+        scroll.scrollTo(0, liste.height)
+    }
 
     /** What the board said of the open card. */
     fun zeigen(v: Antwort<Verlauf>) {
@@ -121,54 +149,97 @@ class KarteAnsicht(private val a: AuftraegeActivity) {
     }
 
     private fun zeichnen(v: Verlauf) {
+        val andere = gezeigt?.karte?.id != v.karte.id
         gezeigt = v
         kopfZeichnen(v.karte)
-        stillLive()
-        liste.removeAllViews()
-        val breite = ((if (scroll.width > 0) scroll.width else a.resources.displayMetrics.widthPixels) * BLASE).toInt()
-        v.eintraege.forEachIndexed { i, e ->
-            val vorher = v.eintraege.getOrNull(i - 1)
-            val wechsel = vorher == null || vorher.von != e.von || vorher.name != e.name
-            liste.addView(blase(v.karte.id, e, wechsel, breite))
+        val eintraege = Ansicht.eindeutig(v.eintraege)
+        val ab = if (andere) null else Ansicht.anhangAb(gezeichnet.map(Ansicht::schluessel), eintraege.map(Ansicht::schluessel))
+        val neu = when (ab) {
+            null -> {
+                brett.removeAllViews()
+                for (i in eintraege.indices) brett.addView(blase(v.karte.id, eintraege, i))
+                if (andere) 0 else eintraege.size
+            }
+            else -> {
+                for (i in ab until eintraege.size) brett.addView(blase(v.karte.id, eintraege, i))
+                eintraege.size - ab
+            }
         }
-        liveZeile(v)
-        eingabe.wahl(Ansicht.wahl(v))
+        gezeichnet = eintraege
+        if (ausstehend.removeAll { !it.sendet && it.fehler == null && Ansicht.angekommen(it, eintraege) }) wartendZeichnen()
+        liveZeigen(v)
+        eingabe.wahl(Ansicht.wahl(Verlauf(v.karte, eintraege)))
         eingabe.los(v.karte)
+        eingabe.karte(v.karte)
         eingabeZeigen()
-        kopf()
+        folgen(neu > 0 && !andere)
+    }
+
+    /** After drawing: at the end (or a card just opened) to the end; further up he stays, „Neue Nachricht ↓“ for new lines. */
+    private fun folgen(neueZeilen: Boolean) {
+        val y = zielY
+        zielY = null
+        when {
+            y != null -> scroll.post { scroll.scrollTo(0, y) }
+            amEnde -> kopf()
+            neueZeilen -> neue.visibility = View.VISIBLE
+        }
     }
 
     private fun kopfZeichnen(k: Karte) {
         titel.text = k.titel
         titel.contentDescription = k.titel
-        meta.removeAllViews()
         chipZeichnen(k)
-        meta.addView(Ansicht.einzeilig(a, Ansicht.standZeile(a, k, mitZeit = false), R.style.Text_Homes_Label))
-        if (Ansicht.anhaltenZeigen(k)) meta.addView(anhaltenWort(k))
         brief.zeigen(k)
-        k.kontext?.let { Ansicht.gauge(a, gauge, it) }
     }
 
-    /** „· Anhalten“: „Hält an …“ while Homes answers, no second tap; then the card in the Besprechung, or why not. */
-    private fun anhaltenWort(k: Karte): TextView {
-        val wort = TRENNER + a.getString(R.string.auftraege_anhalten)
-        val haeltAn = TRENNER + a.getString(R.string.auftraege_anhalten_laeuft)
-        lateinit var t: TextView
-        t = tippbar(wort) {
-            val c = a.client ?: return@tippbar eingabe.sage(a.getString(R.string.auftraege_nicht_gekoppelt))
-            t.isEnabled = false
-            t.text = haeltAn
-            thread(name = "auftrag-anhalten") {
-                val r = c.anhalten(k.id)
-                a.runOnUiThread {
-                    if (a.isDestroyed) return@runOnUiThread
-                    t.isEnabled = true
-                    t.text = wort
-                    if (r is Antwort.Ok) a.laden() else eingabe.sage(AuftraegeActivity.satz(a, r))
+    /** His line, shown at once and sent: [wahl] a tapped choice. It stays; refused, it says why and offers again. */
+    fun senden(text: String, wahl: Boolean) {
+        val id = a.offen ?: return
+        val c = a.client ?: return eingabe.sage(a.getString(R.string.auftraege_nicht_gekoppelt))
+        val p = Ansicht.Ausstehend(text, wahl, Ansicht.wieOft(text, gezeichnet))
+        ausstehend += p
+        wartendZeichnen()
+        nachUnten()
+        amEnde = true
+        thread(name = "auftrag-nachricht") {
+            val r = if (wahl) c.nachricht(id, null, text) else c.nachricht(id, text, null)
+            a.runOnUiThread {
+                if (a.isDestroyed || a.offen != id || p !in ausstehend) return@runOnUiThread
+                p.sendet = false
+                if (r is Antwort.Ok) {
+                    a.laden()
+                } else {
+                    p.fehler = AuftraegeActivity.satz(a, r)
+                    if (!wahl) eingabe.zurueck(text)
                 }
+                wartendZeichnen()
             }
         }
-        return t
+    }
+
+    /** His lines on their way, under the board's: „wird gesendet …“, or why not with „Nochmal senden“. */
+    private fun wartendZeichnen() {
+        wartend.removeAllViews()
+        val breite = blasenBreite()
+        ausstehend.forEach { p ->
+            val v = blaseView(Eintrag(Ansicht.VON_DU, "", "", p.text, emptyList(), null), wechsel = false, breite = breite)
+            val f = p.fehler
+            when {
+                p.sendet -> v.addView(Ansicht.klein(a, a.getString(R.string.auftraege_wird_gesendet)))
+                f != null -> {
+                    v.addView(Ansicht.klein(a, a.getString(R.string.auftraege_nicht_gesendet, f)).apply { setTextColor(farbe(R.color.gestaltung_bad)) })
+                    v.addView(
+                        tippbar(a.getString(R.string.auftraege_nochmal)) {
+                            ausstehend.remove(p)
+                            eingabe.vergessen(p.text)
+                            senden(p.text, p.wahl)
+                        },
+                    )
+                }
+            }
+            wartend.addView(v)
+        }
     }
 
     /** The model chip: only a card of the board's own has a model. */
@@ -213,18 +284,20 @@ class KarteAnsicht(private val a: AuftraegeActivity) {
 
     /** While the worker runs: „Qwen 4 arbeitet …“ at the thread's end, breathing; while the household model writes
      *  its answer in the Besprechung „Homes antwortet …“ (its name as the thread has it, else the box assistant's). */
-    private fun liveZeile(v: Verlauf) {
+    private fun liveZeigen(v: Verlauf) {
         val k = v.karte
         val satz = when {
-            k.art != Brett.AUFTRAG -> return
+            k.art != Brett.AUFTRAG -> null
             k.antwortet -> a.getString(R.string.auftraege_antwortet, Ansicht.hausmodell(v) ?: Assistent.name(a))
             Ansicht.bewegt(k.stand) && k.arbeiter != null -> a.getString(R.string.auftraege_arbeitet, ModellChip.name(a, k))
-            else -> return
+            else -> null
         }
-        val t = Ansicht.klein(a, satz)
-        t.setPadding(0, a.resources.getDimensionPixelSize(R.dimen.space_xs), 0, 0)
-        liste.addView(t)
-        live = ObjectAnimator.ofFloat(t, View.ALPHA, 1f, LEISE).apply {
+        if (satz == liveZeile.text.toString().takeIf { liveZeile.isVisible }) return
+        stillLive()
+        liveZeile.text = satz
+        liveZeile.isVisible = satz != null
+        if (satz == null) return
+        live = ObjectAnimator.ofFloat(liveZeile, View.ALPHA, 1f, LEISE).apply {
             duration = TAKT_MS
             repeatMode = ValueAnimator.REVERSE
             repeatCount = ValueAnimator.INFINITE
@@ -235,20 +308,38 @@ class KarteAnsicht(private val a: AuftraegeActivity) {
     private fun stillLive() {
         live?.cancel()
         live = null
+        liveZeile.alpha = 1f
     }
 
-    /** One entry (`auftrag_blase.xml`): who and when where the speaker changes, the bubble with its text and files. */
-    private fun blase(id: String, e: Eintrag, wechsel: Boolean, breite: Int): View {
+    private fun blasenBreite(): Int = ((if (scroll.width > 0) scroll.width else a.resources.displayMetrics.widthPixels) * BLASE).toInt()
+
+    /** Entry [i] of [alle] with who and when where the speaker changes, and its files. */
+    private fun blase(id: String, alle: List<Eintrag>, i: Int): View {
+        val e = alle[i]
+        val vorher = alle.getOrNull(i - 1)
+        val breite = blasenBreite()
+        val v = blaseView(e, vorher == null || vorher.von != e.von || vorher.name != e.name, breite)
+        val box = v.findViewById<LinearLayout>(R.id.blase_box)
+        e.anhaenge.forEach { box.addView(anhang(id, it, breite)) }
+        return v
+    }
+
+    /** One entry (`auftrag_blase.xml`): who and when where the speaker changes ([wechsel]), the bubble with its text —
+     *  the others' Markdown drawn, his words as he typed them. */
+    private fun blaseView(e: Eintrag, wechsel: Boolean, breite: Int): LinearLayout {
         val du = e.von == Ansicht.VON_DU
         val v = LayoutInflater.from(a).inflate(R.layout.auftrag_blase, liste, false) as LinearLayout
         v.gravity = if (du) Gravity.END else Gravity.START
         v.setPadding(0, a.resources.getDimensionPixelSize(if (wechsel) R.dimen.space_sm else R.dimen.bereich_abstand), 0, 0)
         val wer = listOf(e.name.ifBlank { e.von }, Ansicht.ms(e.zeit)?.let { Ansicht.zeit(it, System.currentTimeMillis()) }.orEmpty())
         v.findViewById<TextView>(R.id.blase_wer).apply { text = wer.filter { it.isNotBlank() }.joinToString(TRENNER); visibility = if (wechsel) View.VISIBLE else View.GONE }
-        val box = v.findViewById<LinearLayout>(R.id.blase_box)
-        box.setBackgroundResource(if (du) R.drawable.blase_du else R.drawable.blase_andere)
-        v.findViewById<TextView>(R.id.blase_text).apply { text = e.text; maxWidth = breite; visibility = if (e.text.isBlank()) View.GONE else View.VISIBLE }
-        e.anhaenge.forEach { box.addView(anhang(id, it, breite)) }
+        v.findViewById<LinearLayout>(R.id.blase_box).setBackgroundResource(if (du) R.drawable.blase_du else R.drawable.blase_andere)
+        v.findViewById<TextView>(R.id.blase_text).apply {
+            text = if (du) e.text else Markdown.spans(e.text, farbe(R.color.gestaltung_edge), a.resources.getDimensionPixelSize(R.dimen.space_md))
+            if (!du) movementMethod = LinkMovementMethod.getInstance()
+            maxWidth = breite
+            visibility = if (e.text.isBlank()) View.GONE else View.VISIBLE
+        }
         return v
     }
 
@@ -269,7 +360,7 @@ class KarteAnsicht(private val a: AuftraegeActivity) {
                 if (a.isDestroyed) return@runOnUiThread
                 platz.removeAllViews()
                 if (d is Antwort.Ok) {
-                    merken(an.id, d.wert)
+                    bildMerken(an.id, d.wert)
                     bildRein(platz, d.wert, an, breite)
                     if (amEnde) scroll.post { nachUnten() }
                 } else {
@@ -290,7 +381,7 @@ class KarteAnsicht(private val a: AuftraegeActivity) {
         platz.setOnClickListener { Bild.gross(a, d, an.name) }
     }
 
-    private fun merken(aid: String, d: Datei) {
+    private fun bildMerken(aid: String, d: Datei) {
         bilder[aid] = d
         while (bilder.size > MAX_BILDER) bilder.remove(bilder.keys.first())
     }

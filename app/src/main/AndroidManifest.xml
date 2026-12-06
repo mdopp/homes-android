@@ -86,12 +86,16 @@
 
         <!-- The app's one screen: pairing, then the widgets. It also takes the
              redirect from Homes' /pair-device, cloud.dopp.homes://pair#token=….
+             singleTop, not singleTask (the owner's field test 2026-12-06): a launcher's or
+             taskbar's tap brings the task back as it was (an open card of the Aufträge
+             stays) instead of clearing everything above this screen; the app's own ways
+             back here say CLEAR_TOP themselves.
              The setup QR is scanned in-app and has NO intent filter: a link
              from any web page could otherwise point the app at a foreign server. -->
         <activity
             android:name=".ui.HomeActivity"
             android:exported="true"
-            android:launchMode="singleTask"
+            android:launchMode="singleTop"
             android:label="@string/appName">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />

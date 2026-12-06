@@ -58,8 +58,9 @@ object Ansicht {
     /** „Los“ beside the field: only on a card of the board's own in the Besprechung. */
     fun losZeigen(k: Karte?): Boolean = k != null && k.art == Brett.AUFTRAG && k.stand == Brett.BESPRECHUNG
 
-    /** „Anhalten“ in the head: on a card of the board's own that waits for, works for or asks its worker. */
-    fun anhaltenZeigen(k: Karte): Boolean = k.art == Brett.AUFTRAG && k.stand in ANHALTBAR
+    /** The field's round button is the stop square („Anhalten“) while a card of the board's own waits for or works
+     *  with its worker and nothing is typed (the owner's field test 2026-12-06: one send/stop button, no head line). */
+    fun anhaltenZeigen(k: Karte?): Boolean = k != null && k.art == Brett.AUFTRAG && k.stand in ANHALTBAR
 
     /** The brief block under the head: while the card has one and the head shows its second line. */
     fun briefZeigen(k: Karte?, kopfKlein: Boolean): Boolean = k?.brief != null && !kopfKlein
@@ -70,9 +71,6 @@ object Ansicht {
     /** The list's thin line: only on a card that runs. */
     fun gaugeInListe(k: Karte): Boolean = k.kontext != null && bewegt(k.stand)
 
-    /** The card's 2 dp line: while it is not done. */
-    fun gaugeInKarte(k: Karte): Boolean = k.kontext != null && !erledigt(k.stand)
-
     /** The card's head shrinks to back and title while the keyboard is open or he reads further up. */
     fun kopfKlein(tastatur: Boolean, amEnde: Boolean): Boolean = tastatur || !amEnde
 
@@ -81,6 +79,32 @@ object Ansicht {
 
     /** The list's field for a new card: not beside an open card (unfolded), only one field on the screen. */
     fun neuesFeld(zweiSpalten: Boolean, karteOffen: Boolean): Boolean = !(zweiSpalten && karteOffen)
+
+    /** An entry's key: Homes' stable id, else who, when and what (an older Homes) — the same line is drawn once. */
+    fun schluessel(e: Eintrag): String = e.id.ifBlank { "${e.von}|${e.zeit}|${e.text}" }
+
+    /** The thread without a line twice (the owner's field test 2026-12-06: „Texte wiederholen sich“). */
+    fun eindeutig(eintraege: List<Eintrag>): List<Eintrag> = eintraege.distinctBy(::schluessel)
+
+    /** What a poll adds: the index from which [neu] only appends to what is drawn ([alt]), or null when something
+     *  before changed and the thread is drawn anew. */
+    fun anhangAb(alt: List<String>, neu: List<String>): Int? = alt.size.takeIf { neu.size >= it && neu.subList(0, it) == alt }
+
+    /** A line of his still on its way: sent and not yet back from the board, or refused. Its bubble stays until the
+     *  board has the same words from him ([angekommen]). */
+    class Ausstehend(val text: String, val wahl: Boolean, val schonDa: Int) {
+        /** Still on its way („wird gesendet …“); false once Homes took it, or refused it ([fehler]). */
+        var sendet = true
+
+        /** Why it was not sent, in Homes' or the app's words; null while it goes or once it went. */
+        var fehler: String? = null
+    }
+
+    /** How often his words [text] stand in the thread already (so a second „Ja“ is not taken for the first). */
+    fun wieOft(text: String, eintraege: List<Eintrag>): Int = eintraege.count { it.von == VON_DU && it.text.trim() == text.trim() }
+
+    /** Has the board his line [a] now — a line of his with the same words, more often than when he sent it? */
+    fun angekommen(a: Ausstehend, eintraege: List<Eintrag>): Boolean = wieOft(a.text, eintraege) > a.schonDa
 
     /** The choices to tap: the last entry's, when it is the other side's question. */
     fun wahl(v: Verlauf): List<String>? = v.eintraege.lastOrNull()?.takeIf { it.von != VON_DU }?.wahl
@@ -200,7 +224,7 @@ object Ansicht {
     private const val PUNKT = "● "
     private const val TRENNER = " · "
     private val ISO = Regex("""(\d{4})-(\d{2})-(\d{2})[T ](\d{2}):(\d{2})(?::(\d{2})(?:\.\d+)?)?(Z|[+-]\d{2}:?\d{2})?""")
-    private val ANHALTBAR = setOf(Brett.BEREIT, Brett.LAEUFT, Brett.RUECKFRAGE)
+    private val ANHALTBAR = setOf(Brett.BEREIT, Brett.LAEUFT)
     private val STAENDE = mapOf(
         Brett.BESPRECHUNG to R.string.auftraege_stand_besprechung,
         Brett.BEREIT to R.string.auftraege_stand_bereit,

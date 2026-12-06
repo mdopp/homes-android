@@ -100,24 +100,6 @@
                 android:visibility="gone" />
         </LinearLayout>
 
-        <LinearLayout
-            android:id="@+id/auftraege_meta"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:gravity="center_vertical"
-            android:orientation="horizontal" />
-
-        <ProgressBar
-            android:id="@+id/auftraege_gauge"
-            style="?android:attr/progressBarStyleHorizontal"
-            android:layout_width="match_parent"
-            android:layout_height="2dp"
-            android:layout_marginTop="6dp"
-            android:max="1000"
-            android:maxHeight="2dp"
-            android:minHeight="2dp"
-            android:progressDrawable="@drawable/gauge_auftrag" />
-
         <!-- the card's brief (auftraege/BriefBlock.kt): one line folded („Brief ▸ …“), unfolded „Brief ▾“ with „Ändern“ beside it in
              the Besprechung and Was / Fertig, wenn … / Grenzen under it; gone with the head's second line (the keyboard open, reading further up) -->
         <LinearLayout
@@ -185,23 +167,44 @@
             android:layout_marginTop="@dimen/space_lg"
             android:text="@string/auftraege_waehlen" />
 
-        <cloud.dopp.homes.auftraege.ObenBlende
-            android:id="@+id/auftraege_scroll"
+        <!-- the thread; „Neue Nachricht ↓“ over its end while he reads further up and something new came -->
+        <FrameLayout
             android:layout_width="match_parent"
             android:layout_height="0dp"
-            android:layout_weight="1"
-            android:fadingEdgeLength="@dimen/space_lg"
-            android:requiresFadingEdge="vertical"
-            android:scrollbars="none">
+            android:layout_weight="1">
 
-            <LinearLayout
-                android:id="@+id/auftraege_verlauf"
+            <cloud.dopp.homes.auftraege.ObenBlende
+                android:id="@+id/auftraege_scroll"
                 android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:orientation="vertical"
-                android:paddingTop="@dimen/space_xs"
-                android:paddingBottom="@dimen/space_xs" />
-        </cloud.dopp.homes.auftraege.ObenBlende>
+                android:layout_height="match_parent"
+                android:fadingEdgeLength="@dimen/space_lg"
+                android:requiresFadingEdge="vertical"
+                android:scrollbars="none">
+
+                <LinearLayout
+                    android:id="@+id/auftraege_verlauf"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:paddingTop="@dimen/space_xs"
+                    android:paddingBottom="@dimen/space_xs" />
+            </cloud.dopp.homes.auftraege.ObenBlende>
+
+            <TextView
+                android:id="@+id/auftraege_neue"
+                style="@style/Text.Homes.Label"
+                android:layout_width="wrap_content"
+                android:layout_height="@dimen/auftrag_knopf"
+                android:layout_gravity="bottom|center_horizontal"
+                android:layout_marginBottom="@dimen/space_xs"
+                android:background="@drawable/neue_auftrag"
+                android:gravity="center"
+                android:paddingStart="@dimen/space_md"
+                android:paddingEnd="@dimen/space_md"
+                android:text="@string/auftraege_neue_nachricht"
+                android:textColor="@color/gestaltung_ink"
+                android:visibility="gone" />
+        </FrameLayout>
 
         <include
             android:id="@+id/auftraege_antwort"

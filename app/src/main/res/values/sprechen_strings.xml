@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Sprechen on the start screen (the owner's field test 2026-12-06): the tile listens at once, the reply in a sheet. -->
+<resources>
+    <string name="sprechen_hinweis">Tippen, sprechen, noch einmal tippen.</string>
+    <string name="sprechen_hoert">Hört zu … %1$d:%2$02d</string>
+    <string name="sprechen_erkennt">Erkennt …</string>
+    <string name="sprechen_denkt">%1$s denkt nach …</string>
+    <string name="sprechen_denkt_sek">%1$s denkt nach … %2$d s</string>
+    <string name="sprechen_nichts">Nichts gehört. Tippe, sprich, und tippe dann noch einmal.</string>
+    <string name="sprechen_erlaubnis">Zum Sprechen braucht Homes das Mikrofon. Erlaube es, dann tippe noch einmal.</string>
+    <string name="sprechen_mikro_kaputt">Das Mikrofon ließ sich nicht öffnen.</string>
+    <string name="sprechen_nochmal">Nochmal senden</string>
+    <string name="sprechen_antworten">Antworten</string>
+    <string name="sprechen_schliessen">Schließen</string>
+</resources>

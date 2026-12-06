@@ -125,7 +125,7 @@ class WidgetActionReceiver : BroadcastReceiver() {
 
     private fun openHome(app: Context) {
         app.startActivity(
-            Intent(app, HomeActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
+            Intent(app, HomeActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP),
         )
     }
 
