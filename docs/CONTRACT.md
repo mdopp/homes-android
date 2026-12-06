@@ -18,7 +18,7 @@ registered by any other app on the phone and catch the token in the redirect.
 
 ## (a) Pairing
 
-- The person enters Homes' address (or scans the QR on Box → Geräte). The app
+- The person enters Homes' address (or scans the QR on Box → Telefone). The app
   opens `<homes>/pair-device` in a Custom Tab, where their Authelia session is;
   they confirm; Homes mints a device and redirects to the pair deep link with
   the token in the **fragment** (never in a proxy log).
@@ -67,7 +67,7 @@ each row naming the Homes file and lines it came from.
 | the start screen's devices | `GET /napi/portal/favorites` (the person's ☆ things on Homes, as cards in their order; homes#213), `POST /napi/ha/call`, `GET /napi/portal/state` (a cover's or a lock's state before its toggle) |
 | one device (widget, restored 2026-11-03) | `GET /napi/portal/state`, `POST /napi/ha/call`; its picker `GET /napi/portal/start/addable` |
 | app-icon shortcuts | Garagentor, Einkaufsliste, Zeitleiste, Dokument scannen: see (i); the garage among the favourites, else `GET /napi/portal/start/addable` (without cameras: Homes draws no card for one), `POST /napi/ha/call` |
-| the start screen's „Energie“ tile (owner 2026-11-28: the energy widget went, „nur als Link zur Anzeige“) | `GET /napi/portal/energy`: the house's `draw` leg now and the sun's total `today` (else the grid's), as one line „Haus 260 W · heute 5,3 kWh erzeugt“; read when the start screen draws, at most every five minutes, with the screen on, only while `/napi/kann` lists `widgets` `energie`; the tap opens `/energie` in a Custom Tab |
+| the start screen's „Energie“ tile (owner 2026-11-28: the energy widget went, „nur als Link zur Anzeige“) | `GET /napi/portal/energy`: the house's `draw` leg now and the sun's total `today` (else the grid's), as one line „Haus 260 W · heute 5,3 kWh erzeugt“; read when the start screen draws, at most every five minutes, with the screen on, only while `/napi/kann` lists the area `energie` (from an older Homes: `widgets` `energie`); the tap opens `/energie` in a Custom Tab |
 | Daten sichern | `GET /napi/sicherung/stand`, `POST /napi/sicherung/fehlend`, `POST /napi/sicherung/uploads`, `HEAD`/`PATCH /napi/sicherung/uploads/{id}`, `GET /napi/sicherung/schluessel`, `POST /napi/kontakte`, `GET /napi/kontakte/korrekturen`, `POST /napi/kontakte/korrekturen/{id}`, `POST /napi/kontakte/korrekturen/{id}/frisch`, `POST /napi/kontakte/karte`, `GET /napi/sicherung/letzte`, `GET /napi/sicherung/letzte/{quelle}/{pfad...}`: see (e) |
 | Standortverlauf | `GET /napi/standort`, `POST /napi/standort`, `…/standort/import…`: see (f) |
 | Homes-Konto | `GET /napi/gemeinsam/kontakte`, `GET /napi/gemeinsam/kalender` (`?schreibbar=1`), `PUT\|DELETE /napi/gemeinsam/kalender/{kalender}/{uid}`, `PUT\|DELETE /napi/gemeinsam/kontakte/{uid}`: see (g) |
@@ -703,6 +703,20 @@ weg“), Homes' Dokumente page copies it.
   The backup job skips a part the box lacks. The device widget's provider
   is disabled only while its key is missing and none of its widgets is
   placed (`kann/Anbieter.kt`).
+- **The areas, one list** (homes ADR 0001 §13, owner 2026-12-06; Homes' side
+  mdopp/homes#451): `bereiche: [{id, name, icon, modul?, ort?, pfad?, app,
+  nur_telefon}]`, the areas the device's person can open, in the one order
+  Homes' web uses for its bar and Mehr. „Alles auf einen Blick“ is the ones
+  with `app`, in that order, with Homes' `name` (the phone's language) and
+  the picture for `icon` (`einrichtung.Bilder`; an unknown key the generic
+  one). A tap opens the module row's `ziel` or `web` from `/napi/einrichtung`
+  (joined by `id`), else `pfad` under Homes' address; `archiv` opens the
+  person's archive itself; a `nur_telefon` area opens the app's own screen
+  for its id (`ausloeser`, `austausch`, `auftraege`), and one the app does
+  not know is left out. The tile's line is `/napi/einrichtung`'s for the
+  `id` (the row's `stand`, else `bereiche`'s), Energie's the phone's own
+  reading. Only while Homes sends no `bereiche` (an older Homes) does the
+  app keep its own list (`Ueberblick.eigene`).
 - **„Hier anfordern“:** `POST /napi/kann/anfordern {"modul": …}` → 200, the
   module's entry with its new state, which replaces the kept one. Pressed,
   the button says „Wird angefordert …“; it ends with the new state, Homes'

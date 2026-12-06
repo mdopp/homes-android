@@ -22,6 +22,7 @@ import cloud.dopp.homes.einrichtung.Abschnitte
 import cloud.dopp.homes.einrichtung.Bilder
 import cloud.dopp.homes.einrichtung.EinrichtungStore
 import cloud.dopp.homes.kann.Kann
+import cloud.dopp.homes.kann.KannBereich
 import cloud.dopp.homes.kann.KannStore
 import cloud.dopp.homes.kann.Liste
 import cloud.dopp.homes.kann.hat
@@ -48,10 +49,52 @@ object Ueberblick {
     /** How many tiles a row holds. */
     private const val SPALTEN = 3
 
-    /** The areas, in the order the grid shows them. */
+    /** The areas, in the order the grid shows them: Homes' list where it sends one (homes ADR 0001 §13), else the app's own. */
     private fun bereiche(a: Activity): List<Bereich> {
-        val e = EinrichtungStore.einrichtung(a)
         val kann = KannStore.kann(a)
+        return kann?.bereiche?.let { katalog(a, kann, it) } ?: eigene(a, kann)
+    }
+
+    /**
+     * The areas Homes lists for the app (`app`), in Homes' order and words: each opens its row's `ziel` or its page in
+     * Homes; Dein Archiv the archive itself; a screen of the app's own its activity, and one this app does not know is
+     * left out. The lines come from `/napi/einrichtung` by id, Energie's from the phone's own reading.
+     */
+    private fun katalog(a: Activity, kann: Kann, katalog: List<KannBereich>): List<Bereich> {
+        val e = EinrichtungStore.einrichtung(a)
+        val base = ServerStore.baseUrl(a)
+        val von = e?.bereiche.orEmpty()
+        val zeilen = e?.module.orEmpty().associateBy { it.name }
+        return katalog.filter { it.app }.mapNotNull { b ->
+            val zeile = zeilen[b.id]
+            val stand = if (b.id == KannKey.ENERGIE) EnergieKachel.gemerkt(a) else zeile?.stand ?: von[b.id]?.stand
+            val neu = zeile?.neu ?: von[b.id]?.neu
+            val tap: (() -> Unit)? = when {
+                b.nurTelefon -> eigenerBildschirm(b.id)?.let { c -> { a.startActivity(Intent(a, c)) } }
+                b.id == KannKey.ARCHIV -> StartAngebot.archiv(kann, base)?.let { url -> { Abschnitte.oeffnen(a, url.toUri()) } }
+                else -> (zeile?.tippen ?: base?.let { b.pfad?.let { p -> HomesPages.url(it, p) } })?.let { url -> { Abschnitte.oeffnen(a, url.toUri()) } }
+            }
+            // the key the tile had in the app's own list, so no area opened before is „neu“ again
+            val key = when {
+                b.id == TEILEN_ID -> TEILEN
+                zeile?.oeffnen == true -> MODUL + b.id
+                else -> b.id
+            }
+            tap?.let { Bereich(key, Bilder.fuer(b.icon), b.name, stand, neu, it) }
+        }
+    }
+
+    /** The app's own screen for an area Homes marks `nur_telefon`; null for one this app does not have. */
+    private fun eigenerBildschirm(id: String): Class<out Activity>? = when (id) {
+        KannKey.AUSLOESER -> AusloeserActivity::class.java
+        KannKey.AUFTRAEGE -> AuftraegeActivity::class.java
+        TEILEN_ID -> AustauschActivity::class.java
+        else -> null
+    }
+
+    /** The areas as the app listed them before Homes sent its list: against an older Homes. */
+    private fun eigene(a: Activity, kann: Kann?): List<Bereich> {
+        val e = EinrichtungStore.einrichtung(a)
         val base = ServerStore.baseUrl(a)
         // each area's line and what is new, as Homes says them (`bereiche`, homes-android#290)
         val von = e?.bereiche.orEmpty()
@@ -85,8 +128,9 @@ object Ueberblick {
         return module + listOfNotNull(energie, ausloeser, auftraege, teilen, archiv, homes)
     }
 
-    /** The box has the energy (`widgets` `energie`, the energie module on); false while unknown. */
-    fun energie(kann: Kann?): Boolean = kann != null && kann.hat(Liste.WIDGETS, KannKey.ENERGIE)
+    /** The box has the energy (its area in Homes' list; from an older Homes `widgets` `energie`); false while unknown. */
+    fun energie(kann: Kann?): Boolean =
+        kann != null && (kann.bereiche?.any { it.id == KannKey.ENERGIE } ?: kann.hat(Liste.WIDGETS, KannKey.ENERGIE))
 
     /** Draw the grid into [group], [section] gone without a tile; faint while what it shows is the last thing known. */
     fun zeichnen(a: Activity, section: View?, group: ViewGroup?) {
@@ -143,6 +187,7 @@ object Ueberblick {
     private const val MODUL = "modul:"
     private const val HOMES = "homes"
     private const val TEILEN = "teilen"
+    private const val TEILEN_ID = "austausch" // the contact exchange's id in Homes' list
     private const val NEU = "neu:"
     private const val GRAU = 0.45f
 

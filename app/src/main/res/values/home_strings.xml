@@ -14,7 +14,7 @@
     <string name="home_enter_url">Bitte die Adresse eingeben.</string>
     <string name="home_reconnect">Bei %1$s anmelden, um die Kopplung abzuschließen.</string>
     <string name="qr_scan">QR-Code scannen</string>
-    <string name="qr_prompt">QR-Code von Box → Geräte scannen</string>
+    <string name="qr_prompt">QR-Code von Box → Telefone scannen</string>
     <string name="qr_invalid">Kein gültiger Kopplungs-Code.</string>
     <string name="pairing_success">Gekoppelt ✓</string>
     <string name="pairing_failed">Kopplung fehlgeschlagen – ungültiger Zugang</string>

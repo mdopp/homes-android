@@ -101,7 +101,7 @@ object Abschnitte {
     private const val GRAU = 0.45f
 }
 
-/** A module's picture by the app's key for it (`icon`, the module's name; drawables cannot come from Homes): an unknown key gets the generic one. */
+/** A module's or an area's picture by the key Homes sends (`icon`; drawables cannot come from Homes): an unknown key gets the generic one. */
 object Bilder {
     private val NACH_ICON = mapOf(
         "einkauf" to R.drawable.ic_modul_einkauf,
@@ -125,6 +125,13 @@ object Bilder {
         "konto" to R.drawable.ic_konto,
         "sicherung" to R.drawable.ic_backup,
         "standort" to R.drawable.ic_standort,
+        // the areas' keys beside the modules' (homes ADR 0001 §13): the same key as the web's picture
+        "ausloeser" to R.drawable.ic_ausloeser,
+        "auftraege" to R.drawable.ic_modul_werkstatt,
+        "austausch" to R.drawable.ic_modul_kontakte,
+        "archiv" to R.drawable.ic_archiv,
+        "daten" to R.drawable.ic_backup,
+        "homes" to R.drawable.ic_stat_homes,
     )
 
     @DrawableRes

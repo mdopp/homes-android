@@ -1,0 +1,126 @@
+package cloud.dopp.homes
+
+import android.content.Context
+import android.view.View
+import android.view.ViewGroup
+import android.widget.TextView
+import androidx.test.core.app.ApplicationProvider
+import cloud.dopp.homes.data.ServerStore
+import cloud.dopp.homes.data.TokenStore
+import cloud.dopp.homes.einrichtung.EinrichtungStore
+import cloud.dopp.homes.kann.Kann
+import cloud.dopp.homes.kann.KannBereich
+import cloud.dopp.homes.kann.KannStore
+import cloud.dopp.homes.ui.HomeActivity
+import cloud.dopp.homes.ui.StartDevices
+import org.junit.After
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
+import org.junit.Before
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.Robolectric
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.Shadows.shadowOf
+import org.robolectric.annotation.Config
+
+/**
+ * „Alles auf einen Blick“ from Homes' one list of areas (homes ADR 0001 §13, owner 2026-12-06): the tiles are the
+ * areas Homes marks `app`, in its order and words; a screen of the app's own it does not know is left out; against
+ * a Homes that sends no list the app keeps its own.
+ */
+@RunWith(RobolectricTestRunner::class)
+@Config(sdk = [34])
+class BereicheTest {
+
+    private fun ctx(): Context = ApplicationProvider.getApplicationContext()
+
+    @Before
+    fun gekoppelt() {
+        ServerStore.setBaseUrl(ctx(), "https://homes.example")
+        TokenStore.backend = ctx().getSharedPreferences("test_tokens", Context.MODE_PRIVATE)
+        TokenStore.save(ctx(), "homes_device_TESTTOKEN123")
+    }
+
+    @After
+    fun zu() {
+        ServerStore.clear(ctx())
+        TokenStore.clear(ctx())
+        StartDevices.clear(ctx())
+        EinrichtungStore.clear(ctx())
+        KannStore.clear(ctx())
+        ctx().getSharedPreferences("start_bereiche", Context.MODE_PRIVATE).edit().clear().commit()
+    }
+
+    private fun bereich(id: String, name: String, app: Boolean, pfad: String? = "/$id", nurTelefon: Boolean = false) =
+        """{"id":"$id","name":"$name","icon":"$id"${pfad?.let { ",\"pfad\":\"$it\"" } ?: ""},"app":$app,"nur_telefon":$nurTelefon}"""
+
+    private val katalog = listOf(
+        bereich("start", "Start", false, "/start"),
+        bereich("energie", "Energie", true),
+        bereich("kalender", "Kalender", false),
+        bereich("dokumente", "Dokumente", true),
+        bereich("meine-daten", "Meine Daten", false),
+        bereich("ausloeser", "Auslöser", true, null, nurTelefon = true),
+        bereich("zauberstab", "Zauberstab", true, null, nurTelefon = true), // a newer Homes' screen this app lacks
+        bereich("homes", "Homes", true, "/start"),
+    )
+
+    private fun kann(bereiche: List<String>?) =
+        """{"version":1,"module":[],"app":{"widgets":[],"teilen":[],"konto":[],"sicherung":[],"mehr":["ausloeser"]}""" +
+            (bereiche?.let { ",\"bereiche\":[${it.joinToString(",")}]" } ?: "") + "}"
+
+    private fun kacheln(a: HomeActivity): List<View> {
+        val g = a.findViewById<ViewGroup>(R.id.ueberblick_group)
+        return (0 until g.childCount).map { g.getChildAt(it) as ViewGroup }.flatMap { z -> (0 until z.childCount).map { z.getChildAt(it) } }
+            .filter { it.findViewById<TextView>(R.id.bereich_name) != null }
+    }
+
+    private fun View.name() = findViewById<TextView>(R.id.bereich_name).text.toString()
+
+    private fun start(): HomeActivity {
+        val a = Robolectric.buildActivity(HomeActivity::class.java).setup().get()
+        org.robolectric.shadows.ShadowLooper.idleMainLooper()
+        return a
+    }
+
+    @Test
+    fun theListIsReadAsHomesSendsIt() {
+        val k = Kann.lesen(kann(katalog))!!
+        assertEquals(8, k.bereiche!!.size)
+        assertEquals(
+            KannBereich("ausloeser", "Auslöser", "ausloeser", null, null, null, app = true, nurTelefon = true),
+            k.bereiche!!.first { it.id == "ausloeser" },
+        )
+        assertEquals("/dokumente", k.bereiche!!.first { it.id == "dokumente" }.pfad)
+        assertNull("an older Homes sends none: the app keeps its own", Kann.lesen(kann(null))!!.bereiche)
+        assertEquals("an entry without its id is left out", 0, Kann.lesen(kann(listOf("""{"name":"Ohne"}""")))!!.bereiche!!.size)
+    }
+
+    @Test
+    fun theTilesAreHomesAreasInItsOrderAndWords() {
+        KannStore.neu(ctx(), kann(katalog), "\"k\"")
+        EinrichtungStore.neu(
+            ctx(),
+            """{"version":1,"offen":0,"module":[{"name":"dokumente","titel":"Dokumente","icon":"dokumente","oeffnen":true,""" +
+                """"web":"https://homes.example/dokumente","stand":"3 neu","nur_web":true}],"bereiche":{}}""",
+        )
+        val a = start()
+        val k = kacheln(a)
+        assertEquals(listOf("Energie", "Dokumente", "Auslöser", "Homes"), k.map { it.name() })
+        assertEquals("3 neu", k[1].findViewById<TextView>(R.id.bereich_stand).text.toString())
+        k[1].performClick() // its page in Homes
+        val geoeffnet = shadowOf(a).nextStartedActivity
+        assertTrue("Dokumente opens its page: $geoeffnet", geoeffnet?.dataString.orEmpty().endsWith("/dokumente"))
+        k[2].performClick() // the app's own screen
+        assertEquals("cloud.dopp.homes.ausloeser.AusloeserActivity", shadowOf(a).nextStartedActivity?.component?.className)
+    }
+
+    @Test
+    fun withoutHomesListTheAppKeepsItsOwn() {
+        KannStore.neu(ctx(), kann(null), "\"k\"")
+        val namen = kacheln(start()).map { it.name() }
+        assertTrue("the app's own list, „Kontakt austauschen“ always: $namen", "Kontakt austauschen" in namen)
+    }
+}

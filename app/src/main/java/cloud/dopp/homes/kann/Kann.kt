@@ -2,6 +2,7 @@ package cloud.dopp.homes.kann
 
 import cloud.dopp.homes.data.HomesHttp
 import cloud.dopp.homes.data.Napi.AngebotJson
+import cloud.dopp.homes.data.Napi.BereichJson
 import cloud.dopp.homes.data.Napi.KannJson
 import cloud.dopp.homes.data.Napi.ModulJson
 import org.json.JSONArray
@@ -36,6 +37,23 @@ data class Modul(
 )
 
 /**
+ * One area as Homes lists it (`bereiche`, homes ADR 0001 §13, owner 2026-12-06): [id] its stable key, [icon] the
+ * picture's key as on the web, [modul] the module that brings it (null: Homes' own), [ort] where the web lists it,
+ * [pfad] its page in Homes (null: a screen of the app's own), [app] a tile of „Alles auf einen Blick“, [nurTelefon]
+ * a screen only the app has.
+ */
+data class KannBereich(
+    val id: String,
+    val name: String,
+    val icon: String,
+    val modul: String?,
+    val ort: String?,
+    val pfad: String?,
+    val app: Boolean,
+    val nurTelefon: Boolean,
+)
+
+/**
  * What the box can do, as `GET /napi/kann` said it last (homes ADR 0001 §3):
  * the app offers a feature while its key is in [app]'s list, and leaves a
  * quiet trace where a known key is missing (§10) — never hides it.
@@ -45,7 +63,12 @@ data class Modul(
  * A Homes without `/napi/kann`, or none read yet, is no [Kann] at all:
  * everything is offered as before ([hat] on null).
  */
-class Kann(val module: List<Modul>, private val app: Map<Liste, Set<String>>) {
+class Kann(
+    val module: List<Modul>,
+    private val app: Map<Liste, Set<String>>,
+    /** The areas in Homes' order; null from a Homes that sends none, whose areas the app still lists itself. */
+    val bereiche: List<KannBereich>? = null,
+) {
 
     /** Does the box offer [key] in [liste]? A list Homes did not send: yes. */
     fun hat(liste: Liste, key: String): Boolean = app[liste]?.contains(key) ?: true
@@ -74,6 +97,23 @@ class Kann(val module: List<Modul>, private val app: Map<Liste, Set<String>>) {
             return Kann(
                 (0 until module.length()).mapNotNull { modul(module.optJSONObject(it)) },
                 angebot(o.optJSONObject(KannJson.APP)),
+                o.optJSONArray(KannJson.BEREICHE)?.let { a -> (0 until a.length()).mapNotNull { bereich(a.optJSONObject(it)) } },
+            )
+        }
+
+        /** One area; null without its id or name. */
+        private fun bereich(o: JSONObject?): KannBereich? {
+            o ?: return null
+            val id = HomesHttp.text(o, BereichJson.ID) ?: return null
+            return KannBereich(
+                id = id,
+                name = HomesHttp.text(o, BereichJson.NAME) ?: return null,
+                icon = HomesHttp.text(o, BereichJson.ICON) ?: id,
+                modul = HomesHttp.text(o, BereichJson.MODUL),
+                ort = HomesHttp.text(o, BereichJson.ORT),
+                pfad = HomesHttp.text(o, BereichJson.PFAD),
+                app = o.optBoolean(BereichJson.APP, false),
+                nurTelefon = o.optBoolean(BereichJson.NUR_TELEFON, false),
             )
         }
 
