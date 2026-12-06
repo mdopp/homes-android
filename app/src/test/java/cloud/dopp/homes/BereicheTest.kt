@@ -123,4 +123,15 @@ class BereicheTest {
         val namen = kacheln(start()).map { it.name() }
         assertTrue("the app's own list, „Kontakt austauschen“ always: $namen", "Kontakt austauschen" in namen)
     }
+
+    /** Sprechen (owner 2026-12-06: „wie im Web“): Homes' catalog brings the tile, which opens Homes' page /sprechen. */
+    @Test
+    fun sprechenIsATileThatOpensHomesPage() {
+        KannStore.neu(ctx(), kann(listOf(bereich("standort", "Standortverlauf", true), bereich("sprechen", "Sprechen", true))), "\"k\"")
+        val a = start()
+        val k = kacheln(a).first { it.name() == "Sprechen" }
+        k.performClick()
+        val geoeffnet = shadowOf(a).nextStartedActivity
+        assertTrue("Sprechen opens its page: $geoeffnet", geoeffnet?.dataString.orEmpty().endsWith("/sprechen"))
+    }
 }

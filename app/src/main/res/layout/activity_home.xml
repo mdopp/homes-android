@@ -160,63 +160,71 @@
                     android:orientation="vertical" />
             </LinearLayout>
 
-            <!-- The section's head: the title and „Alle →“, Homes' devices page (owner, 2026-11-04).
-                 The link keeps its 48 dp; the hint below moves up into the head's spare room. -->
+            <!-- Deine Geräte, one section so Homes' order (GET /napi/start, kann/StartReihe) moves it whole. -->
             <LinearLayout
+                android:id="@+id/geraete_section"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:orientation="horizontal"
-                android:gravity="center_vertical">
+                android:orientation="vertical">
+
+                <!-- The section's head: the title and „Alle →“, Homes' devices page (owner, 2026-11-04).
+                     The link keeps its 48 dp; the hint below moves up into the head's spare room. -->
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="horizontal"
+                    android:gravity="center_vertical">
+
+                    <TextView
+                        style="@style/Text.Homes.Title"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:text="@string/home_devices_title" />
+
+                    <TextView
+                        android:id="@+id/devices_all"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:minHeight="48dp"
+                        android:minWidth="48dp"
+                        android:layout_marginEnd="-8dp"
+                        android:gravity="center"
+                        android:paddingStart="8dp"
+                        android:paddingEnd="8dp"
+                        android:background="?android:attr/selectableItemBackgroundBorderless"
+                        android:text="@string/home_devices_all_link"
+                        android:contentDescription="@string/home_devices_all"
+                        android:textColor="@color/gestaltung_accent"
+                        android:textSize="@dimen/text_body"
+                        android:textStyle="bold" />
+                </LinearLayout>
 
                 <TextView
-                    style="@style/Text.Homes.Title"
-                    android:layout_width="0dp"
+                    style="@style/Text.Homes.Label"
+                    android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_weight="1"
-                    android:text="@string/home_devices_title" />
+                    android:layout_marginTop="-10dp"
+                    android:layout_marginBottom="@dimen/space_xs"
+                    android:text="@string/home_devices_hint" />
 
-                <TextView
-                    android:id="@+id/devices_all"
-                    android:layout_width="wrap_content"
+                <!-- The device widget's entry (owner 2026-11-28: „oben in die Liste von Geräten“): one quiet row above
+                     the tiles, „+ Gerät als Widget auf den Startbildschirm“ (HomeActivity.showGeraetWidget). -->
+                <LinearLayout
+                    android:id="@+id/geraet_widget_group"
+                    android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:minHeight="48dp"
-                    android:minWidth="48dp"
-                    android:layout_marginEnd="-8dp"
-                    android:gravity="center"
-                    android:paddingStart="8dp"
-                    android:paddingEnd="8dp"
-                    android:background="?android:attr/selectableItemBackgroundBorderless"
-                    android:text="@string/home_devices_all_link"
-                    android:contentDescription="@string/home_devices_all"
-                    android:textColor="@color/gestaltung_accent"
-                    android:textSize="@dimen/text_body"
-                    android:textStyle="bold" />
+                    android:layout_marginBottom="@dimen/space_xs"
+                    android:orientation="vertical" />
+
+                <!-- The favorites from Homes (/napi/portal/favorites) as tiles (FavoritenAnsicht). -->
+                <LinearLayout
+                    android:id="@+id/devices_group"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginBottom="@dimen/space_lg"
+                    android:orientation="vertical" />
             </LinearLayout>
-
-            <TextView
-                style="@style/Text.Homes.Label"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="-10dp"
-                android:layout_marginBottom="@dimen/space_xs"
-                android:text="@string/home_devices_hint" />
-
-            <!-- The device widget's entry (owner 2026-11-28: „oben in die Liste von Geräten“): one quiet row above
-                 the tiles, „+ Gerät als Widget auf den Startbildschirm“ (HomeActivity.showGeraetWidget). -->
-            <LinearLayout
-                android:id="@+id/geraet_widget_group"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginBottom="@dimen/space_xs"
-                android:orientation="vertical" />
-
-            <!-- The favorites from Homes (/napi/portal/favorites) as tiles (FavoritenAnsicht). -->
-            <LinearLayout
-                android:id="@+id/devices_group"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginBottom="@dimen/space_lg"
-                android:orientation="vertical" />
 
             <!-- Deine Aufgaben (owner 2026-11-27): one row — the title, the number open (orange while one
                  is urgent, else grey), the next task as its line; a tap opens Homes' list of all. Gone

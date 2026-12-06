@@ -143,7 +143,7 @@ class HomeScreenTest {
         StartDevices.save(ctx(), favorites)
         val a = open()
         val section = a.findViewById<ViewGroup>(R.id.connected_section)
-        val group = a.findViewById<View>(R.id.devices_group)
+        val group = a.findViewById<View>(R.id.geraete_section)
         val order = (0 until section.childCount).map { section.getChildAt(it) }
         assertTrue("the devices come before the live row", order.indexOf(group) < order.indexOf(a.findViewById(R.id.widgets_card)))
         // the picture says on and locked; the level beside it, the name below; a sensor keeps its reading

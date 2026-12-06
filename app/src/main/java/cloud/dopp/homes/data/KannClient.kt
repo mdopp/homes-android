@@ -61,6 +61,25 @@ class KannClient(
         Antwort.Nichts
     }
 
+    /**
+     * Start's sections in Homes' order (`GET /napi/start`, owner 2026-12-06); empty from an older Homes (404), whose
+     * order the app keeps as its own; null without an answer: the kept order stays.
+     */
+    @Suppress("SwallowedException")
+    fun abschnitte(): List<String>? = try {
+        http.newCall(Napi.START.request(base, token)).execute().use { resp ->
+            when {
+                resp.code == 404 -> emptyList()
+                !resp.isSuccessful -> null
+                else -> HomesHttp.json(resp.body?.string())?.optJSONArray(Napi.StartJson.ABSCHNITTE)?.let { a ->
+                    (0 until a.length()).mapNotNull { a.optString(it).takeIf(String::isNotBlank) }
+                }
+            }
+        }
+    } catch (e: IOException) {
+        null
+    }
+
     /** A socket timeout is [Wunsch.Zeit]: Homes waits up to 20 s for Laib. */
     fun anfordern(modul: String): Wunsch {
         val req = Napi.KANN_ANFORDERN.request(base, token, body = Napi.KANN_ANFORDERN.json(modul).asBody())

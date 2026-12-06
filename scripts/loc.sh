@@ -91,7 +91,8 @@ budget ui        4058  # 4007 -> 4058 (owner 2026-12-06 („alle parallel“: th
                        # 4246 -> 4375 (field bug 2026-11-30 (Namen halb übernommen), owner approved 2026-11-30 „Ja“): GanzerName, a whole name written into every name row in one batch or none, NFC-compared, what the phone has said back;
                        #   the export's name from the first writable raw contact's row, the one the correction writes; a refused batch reported as nothing written
                        # 4001 -> 4002 (owner 2026-12-03 (Telefon misst für die Werkstatt), owner approved 2026-12-03 „Ja“): HomeActivity's front fetches what the Werkstatt asked this phone to measure (MessungFrage.holen)
-budget data      3346  # 3340 -> 3346 (owner approved 2026-12-06 „Ja darfst du für die ganze Aktion“, the device words from Homes): CardJson.WORT and Card.wort, read by the parser; 3345 used, the minimum
+budget data      3375  # 3346 -> 3375 (owner approved 2026-12-04: „Ja darfst du für die ganze Aktion“; owner decision 2026-12-06: one Start for the web and the app, the order defined once in Homes): GET /napi/start (Napi.START, StartJson) and KannClient.abschnitte;
+                       # 3340 -> 3346 (owner approved 2026-12-06 „Ja darfst du für die ganze Aktion“, the device words from Homes): CardJson.WORT and Card.wort, read by the parser; 3345 used, the minimum
                        # 3301 -> 3340 (owner approved 2026-12-04: „Ja darfst du für die ganze Aktion“; owner decision 2026-12-05 „Besprechung als Normalfall“): POST …/{id}/los, …/anhalten, …/brief (BriefJson), sofort on a new card, brief and antwortet on a card;
                        # 3279 -> 3301 (owner approved 2026-12-04: „Ja darfst du für die ganze Aktion“, laib ADR 0038 amendment 2026-12-05): the card's model — GET /napi/auftraege/modelle and POST …/{id}/modell (ModellJson), modell and modell_name on a card;
                        # 3176 -> 3279 (owner approved 2026-12-04 (all caps lifted for the ADR 0038 build, cleanup afterwards), laib ADR 0038 stage 1 piece D): /napi/auftraege — eight endpoints and the board's keys (AuftragJson …), pinned by NapiContractTest;
@@ -145,7 +146,8 @@ budget konto     1726  # 1,242: das Homes-Konto, the sync adapters for contacts 
                        #   PHOTO read, written as the contact's picture with its hash read back, the person's own sent, at most 256 px
 budget standort  1001  # 1,046: Standortverlauf — recording, batching, import;
                        # 1098 -> 1001 (clean-up 2026-11-28, owner: „schau auch mal, ob wir nicht mal wieder Code aufräumen können“): lowered to its size
-budget kann      509  # 468 -> 509 (owner 2026-12-06 („alle parallel“: the list of areas defined once, from Homes), owner approved the raises for this whole action 2026-12-04 („Ja darfst du für die ganze Aktion“)): /napi/kann's bereiche read (KannBereich);
+budget kann      554  # 509 -> 554 (owner approved 2026-12-04: „Ja darfst du für die ganze Aktion“; owner decision 2026-12-06: one Start for the web and the app, the order defined once in Homes): Start's order kept and read (StartReihe, KannLeser.abschnitte);
+                      # 468 -> 509 (owner 2026-12-06 („alle parallel“: the list of areas defined once, from Homes), owner approved the raises for this whole action 2026-12-04 („Ja darfst du für die ganze Aktion“)): /napi/kann's bereiche read (KannBereich);
                       #   452 -> 468 (owner approved 2026-12-04 (all caps lifted for the ADR 0038 build, cleanup afterwards), laib ADR 0038 stage 1 piece D): „An einen Auftrag“ switched by mehr, off until Homes names it (Kann.nennt);
                        #   340 on 2026-11-04: what the box can do, /napi/kann kept and read, „Hier anfordern“ (homes ADR 0001);
                        # 360 -> 420 (owner-approved, homes ADR 0001 plan): the share targets switched by teilen, homes-android#232;

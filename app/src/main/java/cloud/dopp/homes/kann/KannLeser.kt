@@ -39,7 +39,8 @@ object KannLeser {
         if (!laeuft.compareAndSet(false, true)) return
         thread {
             try {
-                if (einmal(app)) geaendert(app)
+                val kann = einmal(app)
+                if (abschnitte(app) || kann) geaendert(app)
             } finally {
                 laeuft.set(false)
             }
@@ -60,6 +61,12 @@ object KannLeser {
         HomesKonto.folgen(ctx, kann)
         val widgets = Anbieter.schalten(ctx, kann)
         return changed || teilen || widgets
+    }
+
+    /** Start's sections in Homes' order ([StartReihe]), blocking; true when the kept order changed. */
+    fun abschnitte(ctx: Context, client: KannClient? = null): Boolean {
+        val c = client ?: KannClient(ServerStore.baseUrl(ctx) ?: return false, TokenStore.get(ctx) ?: return false)
+        return StartReihe.neu(ctx, c.abschnitte())
     }
 
     /**
