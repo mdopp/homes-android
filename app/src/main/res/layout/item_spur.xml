@@ -19,7 +19,7 @@
         android:layout_width="26dp"
         android:layout_height="26dp"
         android:layout_marginEnd="18dp"
-        app:tint="@color/homes_text_faint"
+        app:tint="@color/gestaltung_faint"
         android:src="@drawable/ic_services"
         android:contentDescription="@null" />
 
@@ -35,7 +35,7 @@
             android:layout_height="wrap_content"
             android:maxLines="2"
             android:ellipsize="end"
-            android:textColor="@color/homes_text_muted"
+            android:textColor="@color/gestaltung_muted"
             android:textSize="16sp" />
 
         <TextView
@@ -43,7 +43,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="2dp"
-            android:textColor="@color/homes_text_faint"
+            android:textColor="@color/gestaltung_muted"
             android:textSize="13sp" />
 
         <!-- Inside a screen (an account or backup part): the module's reason. -->
@@ -52,7 +52,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="2dp"
-            android:textColor="@color/homes_text_faint"
+            android:textColor="@color/gestaltung_muted"
             android:textSize="13sp"
             android:visibility="gone" />
 
@@ -63,7 +63,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="2dp"
-            android:textColor="@color/homes_text_faint"
+            android:textColor="@color/gestaltung_muted"
             android:textSize="13sp"
             android:visibility="gone" />
 
@@ -73,7 +73,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="4dp"
-            android:textColor="@color/homes_text_muted"
+            android:textColor="@color/gestaltung_muted"
             android:textSize="13sp"
             android:visibility="gone" />
     </LinearLayout>

@@ -30,7 +30,7 @@
             android:id="@+id/austausch_stand"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:textColor="@color/homes_accent"
+            android:textColor="@color/gestaltung_accent"
             android:textSize="15sp" />
 
         <LinearLayout
@@ -63,7 +63,7 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="@dimen/space_md"
             android:text="@string/link_schicken"
-            android:textColor="@color/homes_text"
+            android:textColor="@color/gestaltung_ink"
             android:textStyle="bold" />
 
         <TextView
@@ -78,7 +78,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="@dimen/space_xs"
-            android:textColor="@color/homes_accent"
+            android:textColor="@color/gestaltung_accent"
             android:textSize="15sp"
             android:visibility="gone" />
 
@@ -91,7 +91,7 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="@dimen/space_md"
             android:text="@string/fragen_kontakt"
-            android:textColor="@color/homes_text"
+            android:textColor="@color/gestaltung_ink"
             android:textStyle="bold" />
 
         <TextView
@@ -107,7 +107,7 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="@dimen/space_xs"
             android:text="@string/link_aus"
-            android:textColor="@color/homes_accent"
+            android:textColor="@color/gestaltung_accent"
             android:textSize="15sp"
             android:visibility="gone" />
 
@@ -198,8 +198,8 @@
                 android:layout_marginTop="@dimen/space_xs"
                 android:indeterminate="true"
                 android:theme="@style/ThemeOverlay.Homes.Material"
-                app:indicatorColor="@color/homes_accent"
-                app:trackColor="@color/homes_track"
+                app:indicatorColor="@color/gestaltung_accent"
+                app:trackColor="@color/gestaltung_edge"
                 app:trackCornerRadius="2dp" />
 
             <include

@@ -1,0 +1,12 @@
+# Colour literals that are content, not the app's chrome (mdopp/gestaltung
+# ADR 0001, rule 4); scripts/farben.py allows them here and nowhere else.
+# One line per file: <path> <literal> …  # why. An entry that no longer
+# matches fails the check; a colour for the app itself becomes a gestaltung
+# token first, never a line here.
+app/src/main/res/values/colors.xml #3DDC84 #0C120E #3B82F6  # the icon's green and ground (art/icon.svg, owner 2026-11-02) and the launcher shortcuts' brand blue (#130): pictures among foreign icons, not the app's look
+app/src/main/res/drawable/widget_bg.xml #FF000000  # the widgets' ground is black in both themes (owner 2026-11-03: „Hintergrund schwarz, kein Rand“, as Android's own widgets)
+app/src/main/java/cloud/dopp/homes/konto/KalenderAbgleich.kt 0xFF3DDC84 0xFFF6B93B 0xFF4F8EF7 0xFFB57CF2 0xFFF2789F 0xFF2EC4B6 0xFF9AA5B1  # the shared calendars' colours in the phone's calendar app: their swatches, not the app's look
+app/src/main/java/cloud/dopp/homes/teilen/Visitenkarte.kt Color.BLACK Color.WHITE  # a QR code: black modules on white for the camera, in either theme
+app/src/main/java/cloud/dopp/homes/teilen/Anbieten.kt Color.WHITE  # the full-screen QR's white ground for the camera, in either theme
+app/src/main/java/cloud/dopp/homes/auftraege/Skizze.kt Color.BLACK Color.WHITE  # a sketch is black ink on white paper, the picture sent with a card
+app/src/main/java/cloud/dopp/homes/auftraege/Bild.kt android.graphics.Color.WHITE  # a picture's white ground under its transparency: the picture, not the page

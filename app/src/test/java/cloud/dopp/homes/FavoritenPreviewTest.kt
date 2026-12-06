@@ -108,7 +108,7 @@ class FavoritenPreviewTest {
         val r = android.graphics.Rect(0, 0, title.width, title.height)
         (content as ViewGroup).offsetDescendantRectToMyCoords(title, r)
         val bmp = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888)
-        bmp.eraseColor(ctx().getColor(R.color.homes_bg))
+        bmp.eraseColor(a.getColor(R.color.gestaltung_bg)) // the start screen is dark on any phone
         val canvas = Canvas(bmp)
         canvas.save()
         canvas.translate(0f, -(r.top - 20 * d))

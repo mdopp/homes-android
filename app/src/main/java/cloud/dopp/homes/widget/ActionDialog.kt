@@ -2,13 +2,15 @@ package cloud.dopp.homes.widget
 
 import android.app.Activity
 import android.app.AlertDialog
+import android.content.Context
 import android.content.Intent
-import android.graphics.drawable.ColorDrawable
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.widget.LinearLayout
 import android.widget.TextView
+import androidx.core.graphics.ColorUtils
+import androidx.core.graphics.drawable.toDrawable
 import cloud.dopp.homes.R
 
 /**
@@ -35,6 +37,7 @@ import cloud.dopp.homes.R
  * whether the app is closed, backgrounded or in front.
  */
 object ActionDialog {
+    private const val SCRIM_ALPHA = 0xB3
 
     /**
      * How a dialog activity must be launched (#114). `NEW_TASK` alone let the
@@ -108,14 +111,11 @@ object ActionDialog {
 
     /**
      * A defined backdrop for a translucent action activity (#114): its window is
-     * painted with the Homes scrim, so nothing of the app's task shows through
-     * and the dialog looks identical in every launch state.
+     * painted with the scrim, gestaltung's bg at 70 % (#119), so nothing of the
+     * app's task shows through and the dialog looks identical in every launch state.
      */
-    fun scrim(activity: Activity) {
-        activity.window?.setBackgroundDrawable(
-            ColorDrawable(activity.getColor(R.color.homes_scrim)),
-        )
-    }
+    fun scrim(activity: Activity) = activity.window?.setBackgroundDrawable(scrimFarbe(activity).toDrawable())
+    fun scrimFarbe(ctx: Context): Int = ColorUtils.setAlphaComponent(ctx.getColor(R.color.gestaltung_bg), SCRIM_ALPHA)
 
     /** One pickable row: ghost by default, filled for the yes, warned for the door. */
     private fun pick(parent: ViewGroup, item: ActionItem, onClick: () -> Unit): View {
@@ -126,15 +126,15 @@ object ActionDialog {
         when (item.tone) {
             ActionTone.PRIMARY -> {
                 v.setBackgroundResource(R.drawable.btn_homes)
-                label.setTextColor(ctx.getColor(R.color.homes_text))
+                label.setTextColor(ctx.getColor(R.color.gestaltung_accent_ink))
             }
             ActionTone.NORMAL -> {
                 v.setBackgroundResource(R.drawable.btn_homes_ghost)
-                label.setTextColor(ctx.getColor(R.color.homes_text))
+                label.setTextColor(ctx.getColor(R.color.gestaltung_ink))
             }
             ActionTone.DANGEROUS -> {
                 v.setBackgroundResource(R.drawable.btn_homes_warn)
-                label.setTextColor(ctx.getColor(R.color.homes_warn))
+                label.setTextColor(ctx.getColor(R.color.gestaltung_bad))
             }
         }
         v.setOnClickListener { onClick() }

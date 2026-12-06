@@ -272,7 +272,7 @@ class HomesKontoActivity : AppCompatActivity() {
             val v = stand(teil)
             v.text = satz.orEmpty()
             v.visibility = if (satz.isNullOrEmpty()) View.GONE else View.VISIBLE
-            v.setTextColor(getColor(if (hinweise[teil] != null || store.meldung(teil) != null) R.color.homes_accent else R.color.homes_text_muted))
+            v.setTextColor(getColor(if (hinweise[teil] != null || store.meldung(teil) != null) R.color.gestaltung_accent else R.color.gestaltung_muted))
         }
         findViewById<Button>(R.id.konto_jetzt).isEnabled = gekoppelt && laeuftSeit == 0L
         if (laeuftSeit == 0L) zustand(grundsatz())

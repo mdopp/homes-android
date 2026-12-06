@@ -88,9 +88,9 @@ class DeviceWidgetProvider : FedWidgetProvider(ACTION_REFRESH, 900_000) {
             val name = DeviceLook.shortName(WidgetStore.name(ctx, appWidgetId).ifBlank { card?.name.orEmpty() })
             // Homes cannot be reached: the card read last, greyed, and since when instead of its words
             val stand = card?.let { Verbindung.stand(ctx) }
-            val tint = if (stand != null) DeviceLook.OFF else DeviceLook.tint(domain, deviceClass, card)
+            val tint = if (stand != null) DeviceLook.Ton.MUTED else DeviceLook.tint(domain, deviceClass, card)
             v.setImageViewResource(R.id.d_icon, DeviceLook.icon(domain, deviceClass, card?.state))
-            v.setInt(R.id.d_icon, "setColorFilter", tint)
+            v.setInt(R.id.d_icon, "setColorFilter", ctx.getColor(tint.dunkel))
             v.setTextViewText(R.id.d_name, name)
             val words = card?.let { StartDevices.stateText(it) } ?: "…"
             val roomy = wide || minH >= TALL
@@ -151,7 +151,7 @@ class DeviceWidgetProvider : FedWidgetProvider(ACTION_REFRESH, 900_000) {
         /** Not bound yet (the picker was left): the tap opens the picker. */
         private fun unbound(ctx: Context, appWidgetId: Int): RemoteViews {
             val v = RemoteViews(ctx.packageName, R.layout.widget_device)
-            v.setInt(R.id.d_icon, "setColorFilter", DeviceLook.OFF)
+            v.setInt(R.id.d_icon, "setColorFilter", ctx.getColor(DeviceLook.Ton.MUTED.dunkel))
             v.setTextViewText(R.id.d_name, ctx.getString(R.string.widget_device_label))
             v.setTextViewText(R.id.d_state, ctx.getString(R.string.widget_device_setup))
             v.setViewVisibility(R.id.d_state, View.VISIBLE)

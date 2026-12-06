@@ -73,7 +73,7 @@ class AuftraegeAnsichtTest {
         val farbe = (Ansicht.standZeile(ctx, b, mitZeit = false) as android.text.Spanned).let { s ->
             s.getSpans(0, s.length, android.text.style.ForegroundColorSpan::class.java).single().foregroundColor
         }
-        assertEquals("neutral, not the accent nor green", ctx.getColor(R.color.homes_text_muted), farbe)
+        assertEquals("neutral, not the accent nor green", ctx.getColor(R.color.gestaltung_muted), farbe)
         assertEquals("● Besprechung", Ansicht.standZeile(ctx, b, mitZeit = false).toString())
         assertTrue(Ansicht.losZeigen(b))
         assertFalse("not on a running card", Ansicht.losZeigen(k("l", "laeuft")))
@@ -246,11 +246,11 @@ class AuftraegeAnsichtTest {
 
     @Test
     fun derChipFaerbtSichMitDemKontext() {
-        assertEquals(R.color.homes_ok, ModellChip.farbe(0.37f))
-        assertEquals(R.color.homes_vorsicht, ModellChip.farbe(0.5f))
-        assertEquals(R.color.homes_accent, ModellChip.farbe(0.7f))
-        assertEquals(R.color.homes_warn, ModellChip.farbe(0.85f))
-        assertEquals(R.color.homes_warn, ModellChip.farbe(1f))
+        assertEquals(R.color.gestaltung_ok, ModellChip.farbe(0.37f))
+        assertEquals(R.color.gestaltung_warn, ModellChip.farbe(0.5f))
+        assertEquals(R.color.gestaltung_accent, ModellChip.farbe(0.7f))
+        assertEquals(R.color.gestaltung_bad, ModellChip.farbe(0.85f))
+        assertEquals(R.color.gestaltung_bad, ModellChip.farbe(1f))
         assertEquals(0.5f, ModellChip.anteil(Kontext(70_000, 140_000, null))!!, 0.0001f)
         assertEquals("over the window is full, not more", 1f, ModellChip.anteil(Kontext(200, 100, null))!!, 0.0001f)
         assertNull(ModellChip.anteil(null))

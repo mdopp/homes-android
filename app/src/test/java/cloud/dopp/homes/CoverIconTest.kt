@@ -43,8 +43,8 @@ class CoverIconTest {
             }
         }
         val door = Card(entityId = "cover.tuer", name = "Tür", domain = "cover", deviceClass = "door", state = "open", unit = null)
-        assertEquals("an open door is coloured as an open shutter", DeviceLook.ON, DeviceLook.tint("cover", "door", door))
-        assertEquals(DeviceLook.OPEN, DeviceLook.tint("cover", "Garage", door.copy(deviceClass = "Garage")))
+        assertEquals("an open door is coloured as an open shutter", DeviceLook.Ton.WARN, DeviceLook.tint("cover", "door", door))
+        assertEquals(DeviceLook.Ton.WARN, DeviceLook.tint("cover", "Garage", door.copy(deviceClass = "Garage")))
     }
 
     @Test

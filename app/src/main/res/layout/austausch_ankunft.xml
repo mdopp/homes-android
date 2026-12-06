@@ -8,10 +8,10 @@
     android:layout_height="wrap_content"
     android:layout_marginTop="@dimen/space_md"
     android:theme="@style/ThemeOverlay.Homes.Material"
-    app:cardBackgroundColor="@color/homes_field"
+    app:cardBackgroundColor="@color/gestaltung_card"
     app:cardCornerRadius="@dimen/radius_lg"
     app:cardElevation="0dp"
-    app:strokeColor="@color/homes_accent"
+    app:strokeColor="@color/gestaltung_accent"
     app:strokeWidth="1dp">
 
     <LinearLayout
@@ -31,7 +31,7 @@
                 android:layout_height="match_parent"
                 android:background="@drawable/avatar_homes"
                 android:gravity="center"
-                android:textColor="@color/homes_accent"
+                android:textColor="@color/gestaltung_accent"
                 android:textSize="26sp"
                 android:textStyle="bold" />
 
@@ -43,6 +43,7 @@
                 android:contentDescription="@string/ankunft_fertig_kurz"
                 android:padding="16dp"
                 android:src="@drawable/ic_check"
+                app:tint="@color/gestaltung_accent_ink"
                 android:visibility="gone" />
         </FrameLayout>
 

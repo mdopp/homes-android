@@ -296,6 +296,14 @@ before the gate, so the old findings pass while nothing new joins them.
   under its cap, set at its size on 2026-11-03 plus 5 %; tests are counted,
   not capped. Raising a cap is the owner's call, in the same PR, with its
   reason next to the number; a new package needs its own line.
+- **Colours** (`python3 scripts/farben.py`): the app's colours are
+  mdopp/gestaltung's tokens (its ADR 0001) at the tag in
+  `scripts/gestaltung-ref`, the one Homes pins. `--write` generates
+  `res/values/gestaltung.xml` (dark) and `res/values-notnight-v29/` (light);
+  the check fails when they differ from that tag's `tokens.css`, when Homes
+  pins another tag, or on a colour literal in `app/src/main` outside them and
+  `scripts/farben-erlaubt.txt` (content, with its reason). A colour the app
+  lacks becomes a gestaltung token first. `docs/DESIGN.md` has the mapping.
 
 **The ratchet.** A baseline only shrinks. A fixed finding fails the gate
 too, until its entry leaves the baseline in the same PR: lint reports it as
@@ -376,7 +384,7 @@ app/src/test/  JVM tests with Robolectric, including the preview renders
 e2e/           emulator runs (.github/workflows/live-e2e.yml)
 art/icon.svg   the one icon master; scripts/icons renders every PNG
 config/        detekt.yml
-scripts/       loc.sh, deadcode.py, detekt-ratchet.sh, readme_langs.py, icons/
+scripts/       loc.sh, deadcode.py, detekt-ratchet.sh, farben.py, readme_langs.py, icons/
 docs/          CONTRACT (the seam with Homes), DESIGN (the look), img/ (README pictures)
 ```
 
@@ -385,7 +393,7 @@ docs/          CONTRACT (the seam with Homes), DESIGN (the look), img/ (README p
 - Plain Gradle: `./gradlew :app:assembleDebug`, `./gradlew
   :app:testDebugUnitTest`, `./gradlew :app:lintDebug`, `sh
   scripts/detekt-ratchet.sh`, `sh scripts/loc.sh`, `python3
-  scripts/deadcode.py`.
+  scripts/deadcode.py`, `python3 scripts/farben.py`.
 - CI (`.github/workflows/android-build.yml`) builds and tests every pull
   request and runs the code gates. There is no local Android SDK in the
   Werkstatt: CI is the proof for build, tests and gates.

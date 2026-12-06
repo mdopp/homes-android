@@ -212,7 +212,7 @@ class StandortActivity : AppCompatActivity() {
             StandortClient.Verbindung.Unerreichbar -> getString(R.string.standort_reitti_unerreichbar)
         }
         findViewById<TextView>(R.id.standort_reitti).setTextColor(
-            getColor(if (verbindung is StandortClient.Verbindung.Verbunden) R.color.homes_text_muted else R.color.homes_accent),
+            getColor(if (verbindung is StandortClient.Verbindung.Verbunden) R.color.gestaltung_muted else R.color.gestaltung_accent),
         )
         renderStand()
     }

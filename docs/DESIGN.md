@@ -4,37 +4,46 @@ Der visuelle Standard für App-Screens **und** Widgets, damit alles wie *ein*
 Produkt wirkt. Neue UI/Widgets richten sich hiernach; Abweichungen sind bewusst
 zu begründen. Spiegelt das Web-Frontend von Homes.
 
-> **Akzente (#130).** In der App ist der Akzent **orange**. Der Kopf des
-> Startbildschirms trägt den festen Look des Assistenten (Besitzer,
-> 2026-11-02): **Phosphorgrün `#3DDC84` auf `#0C120E`**, die Farben des
-> App-Icons; die Box liefert dafür nur den Namen (`/napi/assistent`, sonst
-> „Homes“), keine Farben, kein Symbol. App-Icon-Shortcuts und Widgets werden
-> *neben fremden* Icons gesehen; sie behalten das **Markenblau**.
+> **Farben: mdopp/gestaltung** (dessen ADR 0001), dasselbe Tag, das Homes
+> einbettet (`scripts/gestaltung-ref`). `scripts/farben.py --write` erzeugt
+> daraus `res/values/gestaltung.xml` (dunkel, Vorgabe) und
+> `res/values-notnight-v29/gestaltung.xml` (hell, wenn das Telefon hell ist;
+> ab Android 10 — davor bleibt die App dunkel, „dark first“ wie gestaltung).
+> Nie von Hand ändern: eine fehlende Farbe wird zuerst ein gestaltung-Token.
+> CI (`python3 scripts/farben.py`) scheitert, wenn die Dateien vom Tag
+> abweichen, Homes ein anderes Tag pinnt oder irgendwo in `app/src/main` ein
+> Farbwert steht, der nicht in `scripts/farben-erlaubt.txt` begründet ist.
+>
+> **Immer dunkel** (`gestaltung_dunkel_…`, in beiden Themes): die Widgets auf
+> ihrem schwarzen Grund (Besitzer, 2026-11-03) und der Startbildschirm, der
+> den festen Look des Assistenten trägt (Besitzer, 2026-11-02:
+> **Phosphorgrün `#3DDC84` auf `#0C120E`**, die Farben des App-Icons;
+> `HomeActivity` erzwingt dafür das dunkle Theme). App-Icon-Shortcuts werden
+> *neben fremden* Icons gesehen und behalten das **Markenblau**
+> (`homes_brand_blue`). Diese drei sind Bild, nicht Look, und in
+> `scripts/farben-erlaubt.txt` begründet.
 
-## Palette (`res/values/colors.xml`)
-| Rolle | Token | Hex |
-|---|---|---|
-| Hintergrund | `homes_bg` | `#070709` |
-| Erhöht (Statusbar/Nav) | `homes_bg_elevated` | `#0C0C0E` |
-| **Akzent (Primär, In-App)** | `homes_accent` | `#F97316` (Orange) |
-| Assistent: Akzent / Grund (Startbildschirm, App-Icon) | `terminal_green` / `terminal_ground` | `#3DDC84` / `#0C120E` |
-| Akzent gedrückt | `homes_accent_dark` | `#EA580C` |
-| Akzent-Tint (12 %) | `homes_accent_faint` | `#1FF97316` |
-| **Markenblau** (Icon/Shortcuts/Widgets/Glow) | `homes_brand_blue` | `#3B82F6` |
-| Markenblau gedrückt | `homes_brand_blue_dark` | `#2563EB` |
-| Text | `homes_text` | `#F2F2F5` |
-| Text gedämpft | `homes_text_muted` | `#9AA0AE` |
-| Text schwach | `homes_text_faint` | `#6B7280` |
-| Energie „liefert"/„verbunden" | `energy_supply` | `#66BB6A` |
-| Energie „bezieht" | `energy_draw` | `#EF5350` |
-| Batterie | `energy_battery` | `#7E9CFF` |
+## Palette (gestaltung-Token → `@color/gestaltung_…`)
+| Rolle | Token |
+|---|---|
+| Fenster, Statusleiste unten | `bg` |
+| Erhöht (Statusleiste, Blatt, Dialog) | `panel` |
+| Karte, Kachel, Feld, Sprechblase | `card` (Karten-Verlauf `card` → `panel`) |
+| Haarlinie von Feld und Ghost-Knopf, Schieber-Spur, Druck-Schleier | `edge` |
+| Trennlinie | `line` |
+| Text | `ink` |
+| Text gedämpft, Hinweise, Platzhalter | `muted` (`faint` nur für Icons und Linien, nie Text) |
+| **Akzent** (Knöpfe, Felder im Fokus, Hinweise) | `accent`, Schrift darauf `accent-ink` |
+| Akzent-Tönung (Stufen, eigene Sprechblase, Initialen) | `accent-soft` |
+| Läuft, gut, abgeschlossen | `ok` |
+| An, spielt, offen; Kontext ab der Hälfte | `warn` |
+| Folgenschwer, klemmt, blockiert | `bad`, Tönung `bad-soft` |
 
-**Domänen-Akzente** (Geräte-Widgets, aktiver Zustand): Licht `#FFC107`,
-Cover/Jalousie `#7E9CFF`, Schalter `#66BB6A`, Klima `#FF8A65`.
-
-> Regel: **In-App-Akzent ist immer `homes_accent`, Akzent auf dem
-> Android-Startbildschirm immer `homes_brand_blue`.** `#7E9CFF` ist die
-> *Batterie/Cover*-Farbe — nicht als generischer Akzent verwenden.
+**Gerätezustände** (`widget/DeviceLook.Ton`), wie Homes' Kacheln
+(`internal/pages/kacheln.go`, `farben`): an/spielt/offen `warn`, zu und
+abgeschlossen `ok`, Riegel gezogen `accent`, klemmt `bad`, aus und unterwegs
+`muted`, nichts bekannt `faint`. Die App zeigt sie in ihrem Theme
+(`Ton.farbe`), die Widgets immer dunkel (`Ton.dunkel`).
 
 ## Tokens (`res/values/dimens.xml`)
 - Radien: `radius_sm 12` (Felder/Chips/Kacheln) · `radius_md 16` (Buttons) · `radius_lg 20` (Cards).
@@ -63,7 +72,7 @@ Kacheln, die nur eine Aktion auslösen, folgen **einem** Muster:
    Glyph-Padding 12dp), **zentriert**. Kein flaches getöntes Glyph, keine
    abweichende Farbe (`#7E9CFF` etc.).
 3. **Label:** **einzeilig**, `Text.Homes.Tile`-Größe (12–13sp) **bold**,
-   `homes_text`, `maxLines=1`. **Keine zweite/abgeschnittene Zeile** (kein
+   `ink`, `maxLines=1`. **Keine zweite/abgeschnittene Zeile** (kein
    „Kamera öffnen"-Untertitel, der zu „Kamer…" trunkiert).
 4. **Konsistenz:** gleiche Icon-Größe, gleiche Position, gleiche Label-Zeilenzahl,
    gleiche Abstände über *alle* Auslöser-Kacheln.
@@ -132,13 +141,13 @@ Die Favoriten auf dem Startbildschirm sind Kacheln (Besitzer, 2026-11-04,
   ihre eine Zeile — ein Raster gleich breiter Zellen, jede Kachel einzeilig in
   einer Zelle, in der Reihenfolge der Favoriten. Darunter (Handy, auch 600 dp)
   bleibt es wie oben.
-- **Keine Ränder**, Kachelgrund `#141419`, Ecken 20 dp. „Alle →“ steht im Kopf
+- **Keine Ränder**, Kachelgrund `card`, Ecken 20 dp. „Alle →“ steht im Kopf
   der Sektion. Ist die Box nicht erreichbar, sind alle Kacheln grau unter der
   „Stand …“-Zeile.
 
 ## Spuren — was die Box nicht hat
 Was die Box nicht kann (homes ADR 0001 §10), bleibt als leise Spur stehen,
-nie versteckt und nie wie ein Fehler: Titel in `homes_text_muted`, darunter
-der Stand in `homes_text_faint`, Icon in `homes_text_faint`, „Hier
+nie versteckt und nie wie ein Fehler: Titel in `muted`, darunter
+der Stand in `muted`, Icon in `faint`, „Hier
 anfordern“ als Geister-Knopf (`Widget.Homes.Button.Control`). Kein Rot,
 kein Warnzeichen, keine Fehlerwörter (`layout/item_spur.xml`, `ui/Spuren.kt`).

@@ -1,5 +1,6 @@
 package cloud.dopp.homes.widget
 
+import androidx.annotation.ColorRes
 import androidx.annotation.DrawableRes
 import cloud.dopp.homes.R
 import cloud.dopp.homes.data.Card
@@ -13,20 +14,19 @@ import cloud.dopp.homes.data.Card
  * stand alone (#91). Words only where a picture cannot say it: a reading, a
  * position in between, a device that does not answer.
  *
- * The colours are Homes' (internal/pages/family.go): amber for what is on,
- * green for shut and locked, orange for open where open is worth noticing,
- * blue while moving, red for a jammed lock, grey for off, a dimmer grey for
- * nothing known. Pure → JVM-testable.
+ * The colours are gestaltung's tokens as Homes' tiles use them (kacheln.go `farben`): warn on, playing or open,
+ * ok shut and locked, the accent a latch pulled, bad jammed, muted off and on its way, faint nothing known.
+ * Pure → JVM-testable: [Ton.farbe] in the app's theme, [Ton.dunkel] on the widgets' black ground.
  */
 object DeviceLook {
-    const val ON = 0xFFFFC107.toInt()       // Homes --state: what is on
-    const val SECURE = 0xFF10B981.toInt()   // Homes --ok: shut, locked
-    const val OPEN = 0xFFF59E0B.toInt()     // Homes --warn: a garage or a lock open
-    private const val LATCH = 0xFFFF7043.toInt()    // a lock's latch pulled
-    const val MOVING = 0xFF7E9CFF.toInt()   // opening, closing, locking
-    private const val JAMMED = 0xFFEF5350.toInt()   // Homes --danger
-    const val OFF = 0xFF9AA0AE.toInt()      // Homes --muted: off, shut shutter
-    const val UNKNOWN = 0xFF6B7280.toInt()  // Homes --faint: nothing known, or not reachable
+    enum class Ton(@ColorRes val farbe: Int, @ColorRes val dunkel: Int) {
+        WARN(R.color.gestaltung_warn, R.color.gestaltung_dunkel_warn),
+        OK(R.color.gestaltung_ok, R.color.gestaltung_dunkel_ok),
+        ACCENT(R.color.gestaltung_accent, R.color.gestaltung_dunkel_accent),
+        BAD(R.color.gestaltung_bad, R.color.gestaltung_dunkel_bad),
+        MUTED(R.color.gestaltung_muted, R.color.gestaltung_dunkel_muted),
+        FAINT(R.color.gestaltung_faint, R.color.gestaltung_dunkel_faint),
+    }
 
     /** A garage or a gate ([DeviceIcons.isGarage]): a cover whose open is worth noticing. */
     private fun isGarage(domain: String?, deviceClass: String?): Boolean = domain == "cover" && DeviceIcons.isGarage(deviceClass)
@@ -46,27 +46,26 @@ object DeviceLook {
     }
 
     /** The picture's colour: [card] null is nothing known yet. */
-    fun tint(domain: String?, deviceClass: String?, card: Card?): Int {
-        if (card == null) return UNKNOWN
+    fun tint(domain: String?, deviceClass: String?, card: Card?): Ton {
+        if (card == null) return Ton.FAINT
         val s = norm(card.state)
-        if (s == null || s == "unavailable" || s == "unknown") return UNKNOWN
+        if (s == null || s == "unavailable" || s == "unknown") return Ton.FAINT
         return when {
             domain == "lock" -> when (s) {
-                "locked" -> SECURE
-                "unlocked" -> OPEN
-                "open" -> LATCH
-                "locking", "unlocking", "opening" -> MOVING
-                "jammed" -> JAMMED
-                else -> OFF
+                "locked" -> Ton.OK
+                "unlocked" -> Ton.WARN
+                "open" -> Ton.ACCENT
+                "jammed" -> Ton.BAD
+                else -> Ton.MUTED
             }
             domain == "cover" -> when (s) {
-                "opening", "closing" -> MOVING
-                "open" -> if (isGarage(domain, deviceClass)) OPEN else ON
-                "closed" -> if (isGarage(domain, deviceClass)) SECURE else OFF
-                else -> OFF
+                "open" -> Ton.WARN
+                "closed" -> if (isGarage(domain, deviceClass)) Ton.OK else Ton.MUTED
+                else -> Ton.MUTED
             }
-            card.isOn -> ON
-            else -> OFF
+            card.isOn || s == "playing" -> Ton.WARN
+            domain == "climate" && s != "off" -> Ton.WARN
+            else -> Ton.MUTED
         }
     }
 

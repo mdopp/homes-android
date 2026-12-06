@@ -63,8 +63,8 @@
                 android:minHeight="@dimen/auftrag_knopf"
                 android:paddingTop="12dp"
                 android:paddingBottom="12dp"
-                android:textColor="@color/homes_text"
-                android:textColorHint="@color/homes_text_faint"
+                android:textColor="@color/gestaltung_ink"
+                android:textColorHint="@color/gestaltung_muted"
                 android:textSize="@dimen/text_body" />
 
             <TextView
@@ -72,7 +72,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="@dimen/auftrag_knopf"
                 android:gravity="center_vertical"
-                android:textColor="@color/homes_accent"
+                android:textColor="@color/gestaltung_accent"
                 android:textSize="@dimen/text_body"
                 android:visibility="gone" />
         </FrameLayout>
@@ -97,7 +97,7 @@
             android:paddingStart="@dimen/space_sm"
             android:paddingEnd="@dimen/space_sm"
             android:text="@string/auftraege_los"
-            android:textColor="@color/homes_text"
+            android:textColor="@color/gestaltung_accent_ink"
             android:textSize="@dimen/text_body"
             android:textStyle="bold"
             android:visibility="gone" />

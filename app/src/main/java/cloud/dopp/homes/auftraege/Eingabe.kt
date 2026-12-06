@@ -38,9 +38,9 @@ class Eingabe(private val a: AuftraegeActivity, wurzel: View, private val k: Kar
 
     /** The right icon: the mic on an empty field, the send arrow with text, the stop square while recording. */
     enum class Knopf(val bild: Int, val wort: Int, val farbe: Int) {
-        MIKRO(R.drawable.ic_mikro, R.string.auftraege_mikro, R.color.homes_text_muted),
-        SENDEN(R.drawable.ic_senden, R.string.auftraege_senden, R.color.homes_accent),
-        STOPP(R.drawable.ic_stopp, R.string.auftraege_mikro_stopp, R.color.homes_accent),
+        MIKRO(R.drawable.ic_mikro, R.string.auftraege_mikro, R.color.gestaltung_muted),
+        SENDEN(R.drawable.ic_senden, R.string.auftraege_senden, R.color.gestaltung_accent),
+        STOPP(R.drawable.ic_stopp, R.string.auftraege_mikro_stopp, R.color.gestaltung_accent),
     }
 
     internal val feld: EditText = wurzel.findViewById(R.id.eingabe_feld)
@@ -73,7 +73,7 @@ class Eingabe(private val a: AuftraegeActivity, wurzel: View, private val k: Kar
 
     init {
         if (k == null) feld.setHint(R.string.auftraege_feld_neu)
-        plus.imageTintList = ColorStateList.valueOf(ContextCompat.getColor(a, R.color.homes_text_muted))
+        plus.imageTintList = ColorStateList.valueOf(ContextCompat.getColor(a, R.color.gestaltung_muted))
         feld.doAfterTextChanged { zeigeKnopf() }
         knopf.setOnClickListener {
             when (knopf(feld.text, diktat.aktiv)) {
@@ -170,8 +170,8 @@ class Eingabe(private val a: AuftraegeActivity, wurzel: View, private val k: Kar
             wahlen.addView(
                 Chip(wahlen.context).apply {
                     text = w
-                    setChipBackgroundColorResource(R.color.homes_accent_step)
-                    setTextColor(ContextCompat.getColor(a, R.color.homes_text))
+                    setChipBackgroundColorResource(R.color.gestaltung_accent_soft)
+                    setTextColor(ContextCompat.getColor(a, R.color.gestaltung_ink))
                     chipStrokeWidth = 0f
                     setOnClickListener { waehle(this, w) }
                 },

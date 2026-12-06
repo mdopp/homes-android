@@ -65,7 +65,7 @@ class LevelSheetPreviewTest {
         content.measure(View.MeasureSpec.makeMeasureSpec(w, View.MeasureSpec.EXACTLY), View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED))
         content.layout(0, 0, content.measuredWidth, content.measuredHeight)
         val bmp = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888)
-        bmp.eraseColor(ctx().getColor(R.color.homes_bg))
+        bmp.eraseColor(a.getColor(R.color.gestaltung_bg)) // the start screen is dark on any phone
         val canvas = Canvas(bmp)
         canvas.save()
         canvas.translate(0f, 24 * d)

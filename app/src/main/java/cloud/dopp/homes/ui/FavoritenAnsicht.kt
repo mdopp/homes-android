@@ -72,7 +72,7 @@ class FavoritenAnsicht(
         val v = inflater.inflate(layout, parent, false)
         v.tag = card.entityId
         val name = DeviceLook.shortName(card.name)
-        val colour = if (grey) DeviceLook.OFF else DeviceLook.tint(card.domain, card.deviceClass, card)
+        val colour = ctx.getColor((if (grey) DeviceLook.Ton.MUTED else DeviceLook.tint(card.domain, card.deviceClass, card)).farbe)
         val icon = v.findViewById<ImageView>(R.id.row_icon)
         icon.setImageDrawable(bild(card))
         icon.imageTintList = ColorStateList.valueOf(colour)
@@ -112,7 +112,7 @@ class FavoritenAnsicht(
             longPress(card)
             true
         }
-        v.backgroundTintList = ColorStateList.valueOf(if (active(colour)) ColorUtils.blendARGB(TILE, colour, WASH) else TILE)
+        v.backgroundTintList = ColorStateList.valueOf(ctx.getColor(R.color.gestaltung_card).let { tile -> if (active(card)) ColorUtils.blendARGB(tile, colour, WASH) else tile })
         val buttons = DeviceControls.coverButtons(card).ifEmpty { DeviceControls.of(card).buttons }
         if (buttons.isNotEmpty()) segment(v.findViewById(R.id.row_controls), card, buttons, switching)
         if (grey) v.alpha = STALE_ALPHA
@@ -161,7 +161,7 @@ class FavoritenAnsicht(
         buttons.forEach { b ->
             val btn = ImageButton(ctx)
             btn.setImageResource(ICONS[b.label] ?: R.drawable.ic_device)
-            btn.imageTintList = ColorStateList.valueOf(ctx.getColor(R.color.homes_text))
+            btn.imageTintList = ColorStateList.valueOf(ctx.getColor(R.color.gestaltung_ink))
             btn.setBackgroundResource(R.drawable.btn_seg_homes)
             btn.scaleType = ImageView.ScaleType.CENTER
             btn.contentDescription = DeviceLook.shortName(card.name) + ": " + b.label
@@ -183,7 +183,7 @@ class FavoritenAnsicht(
     }
 
     /** On, open or moving: the tile takes a wash of its colour; shut, locked and off stay quiet. */
-    private fun active(colour: Int) = !grey && colour != DeviceLook.OFF && colour != DeviceLook.UNKNOWN && colour != DeviceLook.SECURE
+    private fun active(card: Card) = !grey && DeviceLook.tint(card.domain, card.deviceClass, card) !in setOf(DeviceLook.Ton.MUTED, DeviceLook.Ton.FAINT, DeviceLook.Ton.OK)
 
     companion object {
         private const val GAP_DP = 8
@@ -200,7 +200,6 @@ class FavoritenAnsicht(
         private const val CLIP_PER_PERCENT = 100
         private val UNTERWEGS = setOf("opening", "closing", "locking", "unlocking")
         private val BILDLICH = setOf("light", "switch", "cover", "lock")
-        private const val TILE = 0xFF141419.toInt()
         private const val WASH = 0.13f
         private const val DOT_ALPHA = 0x2E
         private const val STALE_ALPHA = 0.55f

@@ -96,7 +96,7 @@
                 android:gravity="center"
                 android:maxLines="1"
                 android:minHeight="@dimen/auftrag_knopf"
-                android:textColor="@color/homes_text"
+                android:textColor="@color/gestaltung_ink"
                 android:visibility="gone" />
         </LinearLayout>
 
@@ -164,7 +164,7 @@
                     android:paddingStart="@dimen/space_sm"
                     android:paddingEnd="@dimen/space_sm"
                     android:text="@string/auftraege_brief_aendern"
-                    android:textColor="@color/homes_accent"
+                    android:textColor="@color/gestaltung_accent"
                     android:visibility="gone" />
             </LinearLayout>
 

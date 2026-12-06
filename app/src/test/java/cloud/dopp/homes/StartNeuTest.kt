@@ -150,7 +150,7 @@ class StartNeuTest {
         assertEquals(SicherungActivity::class.java.name, shadowOf(a).nextStartedActivity?.component?.className)
         val stand = a.findViewById<TextView>(R.id.telefon_zeile_stand)
         assertTrue(stand.text.toString(), stand.text.startsWith("gesichert "))
-        assertEquals(a.getColor(R.color.homes_accent), stand.currentTextColor)
+        assertEquals(a.getColor(R.color.gestaltung_accent), stand.currentTextColor)
     }
 
     // --- „Alles auf einen Blick“ -----------------------------------------------------------------
@@ -221,10 +221,10 @@ class StartNeuTest {
         fun farbe(a: HomeActivity) = (a.findViewById<View>(R.id.aufgaben_zahl).background as GradientDrawable).color?.defaultColor
         EinrichtungStore.neu(ctx(), aufgabe(false))
         val ruhig = start()
-        assertEquals(ruhig.getColor(R.color.homes_text_muted), farbe(ruhig))
+        assertEquals(ruhig.getColor(R.color.gestaltung_muted), farbe(ruhig))
         EinrichtungStore.neu(ctx(), aufgabe(true))
         val dringend = start()
-        assertEquals(dringend.getColor(R.color.homes_accent), farbe(dringend))
+        assertEquals(dringend.getColor(R.color.gestaltung_accent), farbe(dringend))
     }
 
     @Test

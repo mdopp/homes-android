@@ -2,5 +2,5 @@
 <!-- The check's circle once the guest is in the person's contacts (owner feedback 2026-11-28). -->
 <shape xmlns:android="http://schemas.android.com/apk/res/android"
     android:shape="oval">
-    <solid android:color="@color/homes_accent" />
+    <solid android:color="@color/gestaltung_accent" />
 </shape>

@@ -5,7 +5,7 @@
     android:id="@+id/konto_root"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@color/homes_bg"
+    android:background="@color/gestaltung_bg"
     android:fillViewport="true"
     android:scrollbars="none">
 
@@ -36,7 +36,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="@dimen/space_xs"
-            android:textColor="@color/homes_text_muted"
+            android:textColor="@color/gestaltung_muted"
             android:text="@string/konto_zurueck" />
 
         <LinearLayout
@@ -82,7 +82,7 @@
                 android:layout_height="wrap_content"
                 android:layout_marginTop="@dimen/space_xs"
                 android:background="?android:attr/selectableItemBackground"
-                android:textColor="@color/homes_text_muted"
+                android:textColor="@color/gestaltung_muted"
                 android:visibility="gone" />
             <!-- What the box lacks here (homes ADR 0001 §10): the part's trace, below its disabled switch. -->
             <LinearLayout
@@ -137,7 +137,7 @@
                 android:layout_height="wrap_content"
                 android:layout_marginTop="@dimen/space_xs"
                 android:background="?android:attr/selectableItemBackground"
-                android:textColor="@color/homes_text_muted"
+                android:textColor="@color/gestaltung_muted"
                 android:visibility="gone" />
             <!-- What the box lacks here (homes ADR 0001 §10): the part's trace, below its disabled switch. -->
             <LinearLayout
@@ -168,7 +168,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="@dimen/space_lg"
-            android:textColor="@color/homes_text_muted"
+            android:textColor="@color/gestaltung_muted"
             android:text="@string/konto_andere_richtung" />
     </LinearLayout>
 </ScrollView>

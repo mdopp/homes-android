@@ -264,7 +264,7 @@
     <issue
         id="UseAppTint"
         message="Must use `app:tint` instead of `android:tint`"
-        errorLine1="                        android:tint=&quot;@color/homes_accent&quot; />"
+        errorLine1="                        android:tint=&quot;@color/gestaltung_accent&quot; />"
         errorLine2="                        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
             file="src/main/res/layout/activity_home.xml"
@@ -275,7 +275,7 @@
     <issue
         id="UseAppTint"
         message="Must use `app:tint` instead of `android:tint`"
-        errorLine1="        android:tint=&quot;@color/homes_accent&quot;"
+        errorLine1="        android:tint=&quot;@color/gestaltung_accent&quot;"
         errorLine2="        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
             file="src/main/res/layout/item_device_pick.xml"
@@ -286,7 +286,7 @@
     <issue
         id="UseAppTint"
         message="Must use `app:tint` instead of `android:tint`"
-        errorLine1="        android:tint=&quot;@color/homes_accent&quot;"
+        errorLine1="        android:tint=&quot;@color/gestaltung_accent&quot;"
         errorLine2="        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
             file="src/main/res/layout/item_device_pick.xml"
@@ -421,8 +421,8 @@
 
     <issue
         id="Overdraw"
-        message="Possible overdraw: Root element paints background `@color/homes_bg` with a theme that also paints a background (inferred theme is `@style/Theme_Homes`)"
-        errorLine1="    android:background=&quot;@color/homes_bg&quot;"
+        message="Possible overdraw: Root element paints background `@color/gestaltung_bg` with a theme that also paints a background (inferred theme is `@style/Theme_Homes`)"
+        errorLine1="    android:background=&quot;@color/gestaltung_bg&quot;"
         errorLine2="    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
             file="src/main/res/layout/activity_homes_konto.xml"
@@ -432,8 +432,8 @@
 
     <issue
         id="Overdraw"
-        message="Possible overdraw: Root element paints background `@color/homes_bg` with a theme that also paints a background (inferred theme is `@style/Theme_Homes`)"
-        errorLine1="    android:background=&quot;@color/homes_bg&quot;"
+        message="Possible overdraw: Root element paints background `@color/gestaltung_bg` with a theme that also paints a background (inferred theme is `@style/Theme_Homes`)"
+        errorLine1="    android:background=&quot;@color/gestaltung_bg&quot;"
         errorLine2="    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
             file="src/main/res/layout/activity_sicherung.xml"
@@ -443,8 +443,8 @@
 
     <issue
         id="Overdraw"
-        message="Possible overdraw: Root element paints background `@color/homes_bg` with a theme that also paints a background (inferred theme is `@style/Theme_Homes`)"
-        errorLine1="    android:background=&quot;@color/homes_bg&quot;"
+        message="Possible overdraw: Root element paints background `@color/gestaltung_bg` with a theme that also paints a background (inferred theme is `@style/Theme_Homes`)"
+        errorLine1="    android:background=&quot;@color/gestaltung_bg&quot;"
         errorLine2="    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
             file="src/main/res/layout/activity_standort.xml"
@@ -454,8 +454,8 @@
 
     <issue
         id="Overdraw"
-        message="Possible overdraw: Root element paints background `@color/homes_bg` with a theme that also paints a background (inferred theme is `@style/Theme.Homes`)"
-        errorLine1="    android:background=&quot;@color/homes_bg&quot;"
+        message="Possible overdraw: Root element paints background `@color/gestaltung_bg` with a theme that also paints a background (inferred theme is `@style/Theme.Homes`)"
+        errorLine1="    android:background=&quot;@color/gestaltung_bg&quot;"
         errorLine2="    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
             file="src/main/res/layout/activity_widget_config.xml"
@@ -465,8 +465,8 @@
 
     <issue
         id="Overdraw"
-        message="Possible overdraw: Root element paints background `@color/homes_bg` with a theme that also paints a background (inferred theme is `@style/Theme_Homes`)"
-        errorLine1="    android:background=&quot;@color/homes_bg&quot;"
+        message="Possible overdraw: Root element paints background `@color/gestaltung_bg` with a theme that also paints a background (inferred theme is `@style/Theme_Homes`)"
+        errorLine1="    android:background=&quot;@color/gestaltung_bg&quot;"
         errorLine2="    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
             file="src/main/res/layout/activity_zurueckholen.xml"
@@ -483,17 +483,6 @@
             file="src/main/java/cloud/dopp/homes/widget/AppShortcuts.kt"
             line="69"
             column="23"/>
-    </issue>
-
-    <issue
-        id="UseKtx"
-        message="Use the KTX extension function `Int.toDrawable` instead?"
-        errorLine1="            ColorDrawable(activity.getColor(R.color.homes_scrim)),"
-        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
-        <location
-            file="src/main/java/cloud/dopp/homes/widget/ActionDialog.kt"
-            line="116"
-            column="13"/>
     </issue>
 
     <issue

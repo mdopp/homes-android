@@ -79,12 +79,12 @@ class DeviceWidgetTest {
         assertEquals("Garagentor, zu", shut.findViewById<View>(R.id.d_body).contentDescription)
         assertEquals(R.drawable.ic_garage_closed, DeviceLook.icon("cover", "garage", "closed"))
         assertEquals(R.drawable.ic_garage_open, DeviceLook.icon("cover", "garage", "open"))
-        assertEquals(DeviceLook.SECURE, DeviceLook.tint("cover", "garage", card("closed")))
-        assertEquals(DeviceLook.OPEN, DeviceLook.tint("cover", "garage", card("open")))
-        assertEquals(DeviceLook.MOVING, DeviceLook.tint("cover", "garage", card("opening")))
+        assertEquals(DeviceLook.Ton.OK, DeviceLook.tint("cover", "garage", card("closed")))
+        assertEquals(DeviceLook.Ton.WARN, DeviceLook.tint("cover", "garage", card("open")))
+        assertEquals(DeviceLook.Ton.MUTED, DeviceLook.tint("cover", "garage", card("opening")))
         // a device that does not answer says so in words, in the grey of nothing known
         assertEquals(View.VISIBLE, tile(id, card("unavailable")).findViewById<View>(R.id.d_state).visibility)
-        assertEquals(DeviceLook.UNKNOWN, DeviceLook.tint("cover", "garage", card("unavailable")))
+        assertEquals(DeviceLook.Ton.FAINT, DeviceLook.tint("cover", "garage", card("unavailable")))
     }
 
     /** Pictures that differ by silhouette, not only by colour (#91). */
@@ -95,10 +95,10 @@ class DeviceWidgetTest {
         assertEquals(R.drawable.ic_light_on, DeviceLook.icon("light", null, "on"))
         assertEquals(R.drawable.ic_light_off, DeviceLook.icon("light", null, "off"))
         assertEquals(R.drawable.ic_lock_locked, DeviceLook.icon("lock", null, "locked"))
-        assertEquals(DeviceLook.SECURE, DeviceLook.tint("lock", null, Card("lock.t", "T", "lock", null, "locked", null, text = "abgeschlossen", wort = "abgeschlossen")))
-        assertEquals(DeviceLook.ON, DeviceLook.tint("light", null, Card("light.k", "K", "light", null, "on", null, text = "an", wort = "an")))
-        assertEquals(DeviceLook.OFF, DeviceLook.tint("light", null, Card("light.k", "K", "light", null, "off", null, text = "aus", wort = "aus")))
-        assertEquals("nothing read yet", DeviceLook.UNKNOWN, DeviceLook.tint("light", null, null))
+        assertEquals(DeviceLook.Ton.OK, DeviceLook.tint("lock", null, Card("lock.t", "T", "lock", null, "locked", null, text = "abgeschlossen", wort = "abgeschlossen")))
+        assertEquals(DeviceLook.Ton.WARN, DeviceLook.tint("light", null, Card("light.k", "K", "light", null, "on", null, text = "an", wort = "an")))
+        assertEquals(DeviceLook.Ton.MUTED, DeviceLook.tint("light", null, Card("light.k", "K", "light", null, "off", null, text = "aus", wort = "aus")))
+        assertEquals("nothing read yet", DeviceLook.Ton.FAINT, DeviceLook.tint("light", null, null))
     }
 
     /** The name, one short line: the room HA repeats goes, the rest stays. */

@@ -42,7 +42,7 @@
             app:autoSizeTextType="uniform"
             app:autoSizeMinTextSize="11sp"
             app:autoSizeMaxTextSize="15sp"
-            android:textColor="@color/homes_text"
+            android:textColor="@color/gestaltung_ink"
             android:textStyle="bold"
             android:textSize="15sp" />
 
@@ -59,7 +59,7 @@
                 android:layout_marginEnd="6dp"
                 android:maxLines="1"
                 android:ellipsize="end"
-                android:textColor="@color/homes_text_muted"
+                android:textColor="@color/gestaltung_muted"
                 android:textSize="13sp"
                 android:visibility="gone" />
 
@@ -71,7 +71,7 @@
                 android:paddingEnd="4dp"
                 android:paddingBottom="3dp"
                 android:maxLines="1"
-                android:textColor="@color/homes_accent"
+                android:textColor="@color/gestaltung_accent"
                 android:textSize="13sp"
                 android:textStyle="bold"
                 android:fontFeatureSettings="tnum"
