@@ -71,13 +71,17 @@ class KannClient(
             when {
                 resp.code == 404 -> emptyList()
                 !resp.isSuccessful -> null
-                else -> HomesHttp.json(resp.body?.string())?.optJSONArray(Napi.StartJson.ABSCHNITTE)?.let { a ->
-                    (0 until a.length()).mapNotNull { a.optString(it).takeIf(String::isNotBlank) }
-                }
+                else -> ids(resp.body?.string())
             }
         }
     } catch (e: IOException) {
         null
+    }
+
+    /** The ids of `/napi/start`'s answer [body]; null when it is no answer. */
+    private fun ids(body: String?): List<String>? {
+        val a = HomesHttp.json(body)?.optJSONArray(Napi.StartJson.ABSCHNITTE) ?: return null
+        return (0 until a.length()).mapNotNull { a.optString(it).takeIf(String::isNotBlank) }
     }
 
     /** A socket timeout is [Wunsch.Zeit]: Homes waits up to 20 s for Laib. */
