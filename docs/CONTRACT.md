@@ -71,7 +71,7 @@ each row naming the Homes file and lines it came from.
 | Daten sichern | `GET /napi/sicherung/stand`, `POST /napi/sicherung/fehlend`, `POST /napi/sicherung/uploads`, `HEAD`/`PATCH /napi/sicherung/uploads/{id}`, `GET /napi/sicherung/schluessel`, `POST /napi/kontakte`, `GET /napi/kontakte/korrekturen`, `POST /napi/kontakte/korrekturen/{id}`, `POST /napi/kontakte/korrekturen/{id}/frisch`, `POST /napi/kontakte/karte`, `GET /napi/sicherung/letzte`, `GET /napi/sicherung/letzte/{quelle}/{pfad...}`: see (e) |
 | Standortverlauf | `GET /napi/standort`, `POST /napi/standort`, `…/standort/import…`: see (f) |
 | Homes-Konto | `GET /napi/gemeinsam/kontakte`, `GET /napi/gemeinsam/kalender` (`?schreibbar=1`), `PUT\|DELETE /napi/gemeinsam/kalender/{kalender}/{uid}`, `PUT\|DELETE /napi/gemeinsam/kontakte/{uid}`: see (g) |
-| what the box can do | `GET /napi/kann`, `POST /napi/kann/anfordern`: see (h) |
+| what the box can do | `GET /napi/kann`, `POST /napi/kann/anfordern`, Start's order `GET /napi/start`: see (h) |
 | Öffnen, Deine Aufgaben | `GET /napi/einrichtung`, `POST /napi/einrichtung/apps`: see (i) |
 | Share → Musik, Hochladen | `POST /napi/musik`, multipart, one `file` part a request, streamed from the app's copy: see (j) |
 | Share → Homes, photos | `POST /napi/upload`, multipart `filename` then `file`, one photo a request → `{ok, id}`: the camera app's photos (one or several, `image/*`) into the folder Paperless consumes (owner, 2026-11-02). JPEG, PNG, WebP and GIF of at most 25 MB go as they are; HEIC/HEIF or anything larger is made a JPEG on the phone (long edge ≤ 4096). At most 20 a share. Homes' refusals are codes; the app says them in German by status (404 no folder, 413, 415, 429 busy, 503, 507 full) |
@@ -735,6 +735,17 @@ weg“), Homes' Dokumente page copies it.
   the button says „Wird angefordert …“; it ends with the new state, Homes'
   sentence (`{"error"}`; 404, 502, 503, 504), „pair again“ on a 401, or the
   app's own words when Homes did not answer in time or cannot be reached.
+- **Start's order** (owner 2026-12-06: one Start for the web and the app, the
+  order defined once in Homes, `modul.Start`): `GET /napi/start` →
+  `{"abschnitte": ["jetzt", "geraete", "aufgaben", "bereiche", "spuren"]}`,
+  read with `/napi/kann` (`KannLeser.abschnitte`), kept (`kann/StartReihe`)
+  and drawn by: the start screen's sections Jetzt, Deine Geräte, Deine
+  Aufgaben, Alles auf einen Blick and Gibt es hier noch nicht take Homes'
+  order in the places they hold. An id the app does not know is left out, a
+  section the list lacks keeps its place after; the rows above (Hochladen,
+  the connection) and the app's own below (Dieses Telefon, the widgets, the
+  version) stay where they are. A 404 from an older Homes, or no answer yet,
+  is the app's own order, which is Homes' today.
 
 ## (i) Öffnen, Deine Aufgaben, the launcher's shortcuts
 

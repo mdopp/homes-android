@@ -34,6 +34,7 @@ import cloud.dopp.homes.einrichtung.EinrichtungStore
 import cloud.dopp.homes.kann.Anbieter
 import cloud.dopp.homes.kann.Anfordern
 import cloud.dopp.homes.kann.KannLeser
+import cloud.dopp.homes.kann.StartReihe
 import cloud.dopp.homes.kann.KannStore
 import cloud.dopp.homes.kann.Liste
 import cloud.dopp.homes.kann.Teilen
@@ -121,10 +122,12 @@ class HomeActivity : AppCompatActivity() {
         }
     }
 
-    /** What the box can do changed (homes ADR 0001): the widget list and Mehr draw again. */
+    /** What the box can do changed (homes ADR 0001): Start's order, the widget list and Mehr draw again. */
     private val kannNeu = object : BroadcastReceiver() {
         override fun onReceive(context: Context, intent: Intent) {
-            if (paired()) renderWidgetTypes()
+            if (!paired()) return
+            ordnen()
+            renderWidgetTypes()
         }
     }
 
@@ -225,10 +228,25 @@ class HomeActivity : AppCompatActivity() {
         if (!connected) return
         // „Widgets aktuell halten“: the row and its card are there only while the battery exemption is missing.
         listOf(R.id.live_row, R.id.widgets_card).forEach { findViewById<View>(it).isVisible = !Live.exempt(this) }
+        ordnen()
         renderDevices()
         renderTelefon()
         renderWidgetTypes()
         refreshAssistent()
+    }
+
+    /** Start's sections in Homes' order (GET /napi/start, [StartReihe]), in the places they hold between the rows above and below. */
+    private fun ordnen() {
+        val ids = mapOf(
+            "jetzt" to R.id.jetzt_section, "geraete" to R.id.geraete_section, "aufgaben" to R.id.aufgaben_section,
+            "bereiche" to R.id.ueberblick_section, "spuren" to R.id.spuren_section,
+        )
+        val group = findViewById<ViewGroup>(R.id.connected_section)
+        val views = StartReihe.reihe(this).mapNotNull { ids[it]?.let { id -> findViewById<View>(id) } }
+        val plaetze = views.map { group.indexOfChild(it) }.sorted()
+        if (views.map { group.indexOfChild(it) } == plaetze) return
+        views.forEach { group.removeView(it) }
+        plaetze.zip(views).forEach { (i, v) -> group.addView(v, i) }
     }
 
     // --- the assistant's name -----------------------------------------------
@@ -613,6 +631,7 @@ class HomeActivity : AppCompatActivity() {
         Pairing.cancel(this)
         HomesKonto.entfernen(applicationContext) // the household's contacts and calendars leave with the pairing (#206)
         KannStore.clear(this) // the next Homes says afresh what it can do
+        StartReihe.clear(this)
         EinrichtungStore.clear(this) // and its modules and tasks
         Teilen.schalten(this, null) // every share target and widget provider as before
         Anbieter.schalten(this, null)

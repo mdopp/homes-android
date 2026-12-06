@@ -782,6 +782,14 @@ object Napi {
         const val ERROR = MerkenJson.ERROR
     }
 
+    /**
+     * `GET /napi/start` (owner 2026-12-06: one Start for the web and the app): `{abschnitte}`, Start's sections in
+     * Homes' one order (`jetzt`, `geraete`, `aufgaben`, `bereiche`, `spuren`); a Homes without the path answers 404.
+     */
+    object StartJson {
+        const val ABSCHNITTE = "abschnitte"
+    }
+
     /** A refused `POST /napi/kann/anfordern`: `{error}`, a German sentence (401 says `unauthorized`). */
     object AnfordernJson {
         const val ERROR = MerkenJson.ERROR
@@ -1134,6 +1142,9 @@ object Napi {
         Method.GET, "/napi/kann", reply = listOf(KannJson, ModulJson, AngebotJson, BereichJson),
         headers = listOf(IF_NONE_MATCH), replyHeaders = listOf(ETAG),
     )
+
+    /** Start's sections in Homes' order, the web's and the app's (homes `modul.Start`). */
+    val START = Endpoint(Method.GET, "/napi/start", reply = listOf(StartJson))
 
     /** A wish for an off module, for the device's person: the module's entry with its new state. */
     val KANN_ANFORDERN = Endpoint(

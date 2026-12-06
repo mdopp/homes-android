@@ -435,6 +435,9 @@ class NapiContractTest {
                 sends = setOf("version", "module", "app", "dokumente_adresse", "bereiche") + KANN_MODUL + KANN_BEREICH + setOf("ok", "reason"),
                 headers = setOf("If-None-Match", "ETag"),
             ),
+            // Start's order (owner 2026-12-06: one Start for the web and the app): the homes PR feat/start-wie-app;
+            // registered napi.go:184, the list modul.Start (internal/modul/bereich.go); an older Homes: 404.
+            Route("GET", "/napi/start", "internal/napi/start.go:14-16", sends = setOf("abschnitte")),
             Route(
                 "POST", "/napi/kann/anfordern", "internal/napi/kann.go:85-127, the reply the module's entry :122-126",
                 body = setOf("modul"), required = setOf("modul"),
@@ -551,7 +554,7 @@ class NapiContractTest {
             "GET /napi/gemeinsam/kontakte", "GET /napi/gemeinsam/kalender",
             "PUT /napi/gemeinsam/kalender/{kalender}/{uid}", "PUT /napi/gemeinsam/kontakte/{uid}",
             "DELETE /napi/gemeinsam/kalender/{kalender}/{uid}", "DELETE /napi/gemeinsam/kontakte/{uid}",
-            "GET /napi/kann", "POST /napi/kann/anfordern",
+            "GET /napi/kann", "GET /napi/start", "POST /napi/kann/anfordern",
             "GET /napi/einrichtung", "POST /napi/einrichtung/apps", "POST /napi/musik",
             "POST /napi/ausloeser", "POST /napi/ausloeser/tag", "GET /napi/ausloeser/tags",
             "DELETE /napi/ausloeser/tag/{tag}",
