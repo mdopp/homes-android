@@ -20,7 +20,6 @@
     <ID>CyclomaticComplexMethod:SmsXml.kt$SmsXml.Companion$fun attribut(s: String): String</ID>
     <ID>CyclomaticComplexMethod:StandortActivity.kt$StandortActivity$private fun render()</ID>
     <ID>CyclomaticComplexMethod:StandortImportActivity.kt$StandortImportActivity$override fun onCreate(savedInstanceState: Bundle?)</ID>
-    <ID>CyclomaticComplexMethod:StartDevices.kt$StartDevices$fun stateText(card: Card): String</ID>
     <ID>CyclomaticComplexMethod:VcardLeser.kt$VcardLeser$private fun karte(zeilen: List&lt;String&gt;): Karte?</ID>
     <ID>CyclomaticComplexMethod:WidgetActionReceiver.kt$WidgetActionReceiver$override fun onReceive(context: Context, intent: Intent)</ID>
     <ID>CyclomaticComplexMethod:ZurueckholenActivity.kt$ZurueckholenActivity$private fun renderQuelle(q: Quelle)</ID>
@@ -57,9 +56,6 @@
     <ID>StringLiteralDuplication:Napi.kt$Napi.StandJson$"fehler"</ID>
     <ID>StringLiteralDuplication:Napi.kt$Napi.StandortStandJson$"grund"</ID>
     <ID>StringLiteralDuplication:Napi.kt$Napi.UploadJson$"offset"</ID>
-    <ID>StringLiteralDuplication:StartDevices.kt$StartDevices$"cover"</ID>
-    <ID>StringLiteralDuplication:StartDevices.kt$StartDevices$"light"</ID>
-    <ID>StringLiteralDuplication:StartDevices.kt$StartDevices$"opening"</ID>
     <ID>StringLiteralDuplication:WidgetCache.kt$WidgetCache$"brightness"</ID>
     <ID>StringLiteralDuplication:WidgetCache.kt$WidgetCache$"card_$id"</ID>
     <ID>StringLiteralDuplication:WidgetCache.kt$WidgetCache$"position"</ID>
