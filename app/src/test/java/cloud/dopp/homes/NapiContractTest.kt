@@ -85,6 +85,12 @@ class NapiContractTest {
         )
 
         /**
+         * One area of `/napi/kann`'s `bereiche` (homes ADR 0001 §13, owner 2026-12-06): `modul.BereichJSON`,
+         * internal/modul/bereich.go:91-100, sent at internal/napi/kann.go:44, the field modul.go:303 (mdopp/homes#451, #453; main at a285351).
+         */
+        val KANN_BEREICH = setOf("id", "name", "icon", "modul", "ort", "pfad", "app", "nur_telefon")
+
+        /**
          * `/napi/einrichtung`'s answer: `einrichten.Antwort`, `NapiModul`, `NapiApp`, `NapiAufgabe` and the ziele's keys;
          * for the start screen (homes-android#290, mdopp/homes#391, main at 0ead43d) `bereiche` {key: `Bereich` {stand, neu}},
          * an entry's `neu` and a task's `dringend`.
@@ -424,7 +430,8 @@ class NapiContractTest {
             Route(
                 "GET", "/napi/kann", "internal/napi/kann.go:30-62 (ETag :43-49), not_found without modules :31-34 and napi.go:275-277",
                 // dokumente_adresse, the device's person's own (owner 2026-11-10): mdopp/homes#338, kann.go:36-38 and modul.go's Kann
-                sends = setOf("version", "module", "app", "dokumente_adresse") + KANN_MODUL + setOf("ok", "reason"),
+                // bereiche, the areas in Homes' one order (homes ADR 0001 §13): mdopp/homes#451
+                sends = setOf("version", "module", "app", "dokumente_adresse", "bereiche") + KANN_MODUL + KANN_BEREICH + setOf("ok", "reason"),
                 headers = setOf("If-None-Match", "ETag"),
             ),
             Route(

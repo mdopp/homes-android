@@ -18,7 +18,7 @@ registered by any other app on the phone and catch the token in the redirect.
 
 ## (a) Pairing
 
-- The person enters Homes' address (or scans the QR on Box → Geräte). The app
+- The person enters Homes' address (or scans the QR on Box → Telefone). The app
   opens `<homes>/pair-device` in a Custom Tab, where their Authelia session is;
   they confirm; Homes mints a device and redirects to the pair deep link with
   the token in the **fragment** (never in a proxy log).
@@ -703,6 +703,22 @@ weg“), Homes' Dokumente page copies it.
   The backup job skips a part the box lacks. The device widget's provider
   is disabled only while its key is missing and none of its widgets is
   placed (`kann/Anbieter.kt`).
+- **The areas, one list** (homes ADR 0001 §13, owner 2026-12-06; Homes' side
+  mdopp/homes#451): `bereiche: [{id, name, icon, modul?, ort?, pfad?, app,
+  nur_telefon}]`, the areas the device's person can open, in the one order
+  Homes' web uses for its bar and Mehr. „Alles auf einen Blick“ is the ones
+  with `app`, in that order, with Homes' `name` (the phone's language) and
+  the picture for `icon` (`einrichtung.Bilder`; an unknown key the generic
+  one). A tap opens the module row's `ziel` or `web` from `/napi/einrichtung`
+  (joined by `id`), else `pfad` under Homes' address; `archiv` opens the
+  person's archive itself; a `nur_telefon` area opens the app's own screen
+  for its id (`ausloeser`, `austausch`, `auftraege`), and one the app does
+  not know is left out. The tile's line is `/napi/einrichtung`'s for the
+  `id` (the row's `stand`, else `bereiche`'s), Energie's the phone's own
+  reading. Only while Homes sends no `bereiche` (an older Homes) does the
+  app keep its own list (`Ueberblick.eigene`). Homes' `app` areas are
+  exactly the tiles that list showed, in its order (owner 2026-12-06: the
+  app's overview is the reference; mdopp/homes#453).
 - **„Hier anfordern“:** `POST /napi/kann/anfordern {"modul": …}` → 200, the
   module's entry with its new state, which replaces the kept one. Pressed,
   the button says „Wird angefordert …“; it ends with the new state, Homes'
