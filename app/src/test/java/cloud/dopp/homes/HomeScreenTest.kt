@@ -326,7 +326,7 @@ class HomeScreenTest {
 
     private val shutter = """{"ok":true,"favorites":[
         {"entity_id":"cover.wohnzimmer","name":"Rollladen","domain":"cover","device_class":"shutter","state":"open","current_position":40,"supported_features":15,"text":"offen · 40 %","wort":"offen"},
-        {"entity_id":"cover.garage","name":"Garage","domain":"cover","device_class":"garage","state":"closed","supported_features":3,"text":"geschlossen","wort":"geschlossen"},
+        {"entity_id":"cover.garage","name":"Garage","domain":"cover","device_class":"garage","state":"closed","supported_features":3,"text":"zu","wort":"zu"},
         {"entity_id":"climate.bad","name":"Bad","domain":"climate","state":"heat","current_temperature":21.5,"temperature":22,"target_temp_step":0.5,"text":"21,5 °C · Soll 22 °C","wort":"heizt"}]}"""
 
     private fun button(tile: View, label: String) = Kacheln.buttons(tile).single { it.contentDescription.endsWith(": $label") }

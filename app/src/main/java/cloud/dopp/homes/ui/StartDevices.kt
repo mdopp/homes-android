@@ -54,7 +54,7 @@ object StartDevices {
      * The row's line for a favorite with a level (owner, 2026-11-03,
      * homes#230): the words before it and the level, which the row shows as
      * the button that opens [LevelSheet] — „an“ · „60 %“, „offen“ · „60 %“, and
-     * „geschlossen“ · „0 %“, so a closed cover has something to tap; a lamp
+     * „zu“ · „0 %“, so a closed cover has something to tap; a lamp
      * that is off no words and „aus“ (owner, 2026-11-04). The words are Homes'
      * [Card.wort]. Null without a level: the row says [stateText].
      */

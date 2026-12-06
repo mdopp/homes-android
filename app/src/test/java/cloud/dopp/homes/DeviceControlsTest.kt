@@ -61,7 +61,7 @@ class DeviceControlsTest {
         fun b(json: String) = DeviceControls.coverButtons(card(json)).map { it.label to it.data }
         assertEquals(
             listOf("Hoch" to null, "Runter" to null),
-            b("""{"entity_id":"cover.g","domain":"cover","device_class":"garage","state":"closed","supported_features":3,"text":"geschlossen","wort":"geschlossen"}"""),
+            b("""{"entity_id":"cover.g","domain":"cover","device_class":"garage","state":"closed","supported_features":3,"text":"zu","wort":"zu"}"""),
         )
         assertEquals(listOf("Hoch", "Stopp", "Runter"), b("""{"entity_id":"cover.w","domain":"cover","state":"open","text":"offen","wort":"offen"}""").map { it.first })
         assertTrue(b("""{"entity_id":"cover.w","domain":"cover","state":"unavailable","supported_features":15,"text":"nicht erreichbar","wort":"nicht erreichbar"}""").isEmpty())
@@ -138,17 +138,17 @@ class DeviceControlsTest {
         assertEquals("60 %", on.second.says())
     }
 
-    /** A shutter all the way down says „geschlossen · 0 %“, so its level is there to tap. */
+    /** A shutter all the way down says „zu · 0 %“, so its level is there to tap. */
     @Test
     fun aClosedCoverShowsZeroPercent() {
         val (words, level) = StartDevices.levelLine(
-            card("""{"entity_id":"cover.w","domain":"cover","device_class":"shutter","state":"closed","current_position":0,"supported_features":15,"text":"geschlossen","wort":"geschlossen"}"""),
+            card("""{"entity_id":"cover.w","domain":"cover","device_class":"shutter","state":"closed","current_position":0,"supported_features":15,"text":"zu","wort":"zu"}"""),
         )!!
-        assertEquals("geschlossen", words)
+        assertEquals("zu", words)
         assertEquals("0 %", StartDevices.percent(level.value))
         assertEquals("offen", StartDevices.levelLine(card("""{"entity_id":"cover.w","domain":"cover","device_class":"shutter","state":"open","current_position":60,"text":"offen · 60 %","wort":"offen"}"""))!!.first)
         // a garage has no level: its line stays the state
-        assertNull(StartDevices.levelLine(card("""{"entity_id":"cover.g","domain":"cover","device_class":"garage","state":"closed","current_position":0,"supported_features":15,"text":"geschlossen","wort":"geschlossen"}""")))
+        assertNull(StartDevices.levelLine(card("""{"entity_id":"cover.g","domain":"cover","device_class":"garage","state":"closed","current_position":0,"supported_features":15,"text":"zu","wort":"zu"}""")))
     }
 
     /** The sheet's quick steps: 25/50/75/100 % for a lamp, Auf/½/Zu for a cover, each exactly one call. */

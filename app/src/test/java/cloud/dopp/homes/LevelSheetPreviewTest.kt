@@ -97,6 +97,6 @@ class LevelSheetPreviewTest {
             {"entity_id":"light.kueche","name":"Küchenlicht","domain":"light","state":"on","brightness":153,"supported_color_modes":["brightness"],"text":"an · 60 %","wort":"an"},
             {"entity_id":"light.flur","name":"Flurlicht","domain":"light","state":"off","supported_color_modes":["brightness"],"text":"aus","wort":"aus"},
             {"entity_id":"cover.wohnzimmer","name":"Rollo","domain":"cover","device_class":"shutter","state":"open","current_position":60,"supported_features":15,"text":"offen · 60 %","wort":"offen"},
-            {"entity_id":"cover.bad","name":"Rollo Bad","domain":"cover","device_class":"shutter","state":"closed","current_position":0,"supported_features":15,"text":"geschlossen","wort":"geschlossen"}]}"""
+            {"entity_id":"cover.bad","name":"Rollo Bad","domain":"cover","device_class":"shutter","state":"closed","current_position":0,"supported_features":15,"text":"zu","wort":"zu"}]}"""
     }
 }

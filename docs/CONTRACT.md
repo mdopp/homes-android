@@ -94,12 +94,13 @@ Fields the widgets read beyond a value to show:
   pages read (mdopp/homes `internal/geraetewort`; owner, 2026-11-14: „Bitte
   in der App und auf der Webseite gleich“), in the phone's language
   (`Accept-Language`, `data/Sprache.kt`). `text` is the line — „an · 60 %“,
-  „offen · 40 %“, „abgeschlossen“, „21,5 °C · Soll 22 °C“, „spielt: Titel“,
+  „offen · 40 %“, „abgeschlossen“, „21,5 °C · Soll 22 °C“, „spielt“,
   an IPP printer's „druckt · Schwarz 42 %“ — and every row, tile and widget
   says it instead of `state` (`StartDevices.stateText`). `wort` is the state
-  alone („an“, „offen“, „geschlossen“): the words before a lamp's or a
+  alone („an“, „offen“, „zu“): the words before a lamp's or a
   cover's level button (`StartDevices.levelLine`; a lamp that is off has
-  none, owner 2026-11-04). The app has no words of its own for a device:
+  none, owner 2026-11-04). The words are the app's own as they were, short and
+  calm (owner 2026-12-06: „es muss genau so clean bleiben“; mdopp/homes#454). The app has no words of its own for a device:
   from a Homes before them it shows HA's `state` as it is, never a guess.
   The widget's cache keeps both (`widget/WidgetCache.kt`).
 - `achtung` on a card only while the thing needs a look (homes-android#290,

@@ -37,7 +37,7 @@ class DeviceWidgetPreviewTest {
     private class Tile(val entityId: String, val name: String, val deviceClass: String?, val card: Card)
 
     private val tiles = listOf(
-        Tile("cover.garagentor", "Garagentor Garage", "garage", Card("cover.garagentor", "Garagentor Garage", "cover", "garage", "closed", null, text = "geschlossen", wort = "geschlossen")),
+        Tile("cover.garagentor", "Garagentor Garage", "garage", Card("cover.garagentor", "Garagentor Garage", "cover", "garage", "closed", null, text = "zu", wort = "zu")),
         Tile("cover.garagentor", "Garagentor Garage", "garage", Card("cover.garagentor", "Garagentor Garage", "cover", "garage", "open", null, position = 100, text = "offen", wort = "offen")),
         Tile("lock.haustuer", "Haustür", null, Card("lock.haustuer", "Haustür", "lock", null, "locked", null, text = "abgeschlossen", wort = "abgeschlossen")),
         Tile("light.kueche", "Küche Licht", null, Card("light.kueche", "Küche Licht", "light", null, "on", null, brightness = 153, text = "an · 60 %", wort = "an")),
