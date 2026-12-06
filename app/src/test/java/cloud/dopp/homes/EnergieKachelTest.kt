@@ -8,6 +8,7 @@ import android.view.ViewGroup
 import android.widget.TextView
 import androidx.test.core.app.ApplicationProvider
 import cloud.dopp.homes.data.TokenStore
+import cloud.dopp.homes.einrichtung.EinrichtungStore
 import cloud.dopp.homes.kann.KannStore
 import cloud.dopp.homes.ui.HomeActivity
 import cloud.dopp.homes.widget.WidgetTypes
@@ -52,11 +53,14 @@ class EnergieKachelTest {
                 return when (request.path) {
                     "/napi/portal/energy" -> MockResponse().setBody(ENERGY)
                     "/napi/kann" -> kannAntwort?.let { MockResponse().setBody(it) } ?: MockResponse().setResponseCode(404)
+                    "/napi/einrichtung" -> einrichtungAntwort?.let { MockResponse().setBody(it) } ?: MockResponse().setResponseCode(404)
                     else -> MockResponse().setResponseCode(404)
                 }
             }
         }
     }
+    @Volatile
+    private var einrichtungAntwort: String? = null
     private val base get() = server.url("/").toString().trimEnd('/')
 
     @Before
@@ -74,6 +78,7 @@ class EnergieKachelTest {
         listOf("start_energie", "start_bereiche").forEach { ctx.getSharedPreferences(it, Context.MODE_PRIVATE).edit().clear().commit() }
         TokenStore.clear(ctx)
         KannStore.clear(ctx)
+        EinrichtungStore.clear(ctx)
         runCatching { server.shutdown() }
     }
 
@@ -133,6 +138,29 @@ class EnergieKachelTest {
         assertNull("what the box can do unknown: no link to a page that may not be there", kachel(start(), "Energie"))
         Thread.sleep(300)
         assertTrue(anfragen.none { it == "/napi/portal/energy" })
+    }
+
+    /**
+     * The tile back (owner 2026-12-06: „Die Energie Kachel gerne zurück.“): Homes lists the area `energie` for the
+     * app whenever its energie module is on, with the web tile's line in `/napi/einrichtung` `bereiche`; a tap opens
+     * Homes' Energie page, and the phone reads no energy of its own.
+     */
+    @Test
+    fun homesListBringsTheTileWithTheWebsLine() {
+        val body = """{"version":1,"module":[],"app":{"widgets":["geraet"],"mehr":[]},"bereiche":[""" +
+            """{"id":"dokumente","name":"Dokumente","icon":"dokumente","pfad":"/dokumente","app":true,"nur_telefon":false},""" +
+            """{"id":"energie","name":"Energie","icon":"energie","modul":"energie","ort":"kachel","pfad":"/energie","app":true,"nur_telefon":false}]}"""
+        kannAntwort = body
+        KannStore.neu(ctx, body, null)
+        einrichtungAntwort = """{"version":1,"offen":0,"module":[],"bereiche":{"energie":{"stand":"Dach 3,4 kW · Haus 1,2 kW"}}}"""
+        EinrichtungStore.neu(ctx, einrichtungAntwort!!)
+        val a = start()
+        val k = kachel(a, "Energie")!!
+        assertEquals("Dach 3,4 kW · Haus 1,2 kW", k.findViewById<TextView>(R.id.bereich_stand).text.toString())
+        k.performClick()
+        assertEquals("$base/energie", shadowOf(a).nextStartedActivity?.dataString)
+        Thread.sleep(300)
+        assertTrue("Homes says the line: no reading of its own", anfragen.none { it == "/napi/portal/energy" })
     }
 
     private companion object {
