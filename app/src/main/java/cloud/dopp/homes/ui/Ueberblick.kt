@@ -62,26 +62,31 @@ object Ueberblick {
      */
     private fun katalog(a: Activity, kann: Kann, katalog: List<KannBereich>): List<Bereich> {
         val e = EinrichtungStore.einrichtung(a)
-        val base = ServerStore.baseUrl(a)
         val von = e?.bereiche.orEmpty()
         val zeilen = e?.module.orEmpty().associateBy { it.name }
         return katalog.filter { it.app }.mapNotNull { b ->
             val zeile = zeilen[b.id]
             val stand = if (b.id == KannKey.ENERGIE) EnergieKachel.gemerkt(a) else zeile?.stand ?: von[b.id]?.stand
             val neu = zeile?.neu ?: von[b.id]?.neu
-            val tap: (() -> Unit)? = when {
-                b.nurTelefon -> eigenerBildschirm(b.id)?.let { c -> { a.startActivity(Intent(a, c)) } }
-                b.id == KannKey.ARCHIV -> StartAngebot.archiv(kann, base)?.let { url -> { Abschnitte.oeffnen(a, url.toUri()) } }
-                else -> (zeile?.tippen ?: base?.let { b.pfad?.let { p -> HomesPages.url(it, p) } })?.let { url -> { Abschnitte.oeffnen(a, url.toUri()) } }
-            }
             // the key the tile had in the app's own list, so no area opened before is „neu“ again
             val key = when {
                 b.id == TEILEN_ID -> TEILEN
                 zeile?.oeffnen == true -> MODUL + b.id
                 else -> b.id
             }
-            tap?.let { Bereich(key, Bilder.fuer(b.icon), b.name, stand, neu, it) }
+            tippen(a, kann, b, zeile?.tippen)?.let { Bereich(key, Bilder.fuer(b.icon), b.name, stand, neu, it) }
         }
+    }
+
+    /** What a tap on [b] does: the app's own screen, the archive, the row's target [ziel] or its page in Homes; null: nothing to open. */
+    private fun tippen(a: Activity, kann: Kann, b: KannBereich, ziel: String?): (() -> Unit)? {
+        val base = ServerStore.baseUrl(a)
+        val url = when {
+            b.nurTelefon -> return eigenerBildschirm(b.id)?.let { c -> { a.startActivity(Intent(a, c)) } }
+            b.id == KannKey.ARCHIV -> StartAngebot.archiv(kann, base)
+            else -> ziel ?: base?.let { b.pfad?.let { p -> HomesPages.url(it, p) } }
+        }
+        return url?.let { { Abschnitte.oeffnen(a, it.toUri()) } }
     }
 
     /** The app's own screen for an area Homes marks `nur_telefon`; null for one this app does not have. */
