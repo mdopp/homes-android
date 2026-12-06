@@ -42,6 +42,7 @@ import cloud.dopp.homes.konto.HomesKonto
 import cloud.dopp.homes.realtime.Live
 import cloud.dopp.homes.sicherung.Erlaubnis
 import cloud.dopp.homes.sicherung.KorrekturJetzt
+import cloud.dopp.homes.sprechen.Sprechen
 import cloud.dopp.homes.widget.ActionDialog
 import cloud.dopp.homes.widget.ActionItem
 import cloud.dopp.homes.widget.ActionSheet
@@ -105,6 +106,9 @@ class HomeActivity : AppCompatActivity() {
 
     /** Android 13+: the live widgets' notification shows only with this permission. */
     private val notifyLauncher = registerForActivityResult(ActivityResultContracts.RequestPermission()) { }
+
+    /** The Sprechen tile, which listens in place (the owner's field test 2026-12-06). */
+    private val sprechen = Sprechen(this)
 
     @Volatile
     private var devicesLoading = false
@@ -182,6 +186,12 @@ class HomeActivity : AppCompatActivity() {
         KorrekturJetzt.danach = { if (!isFinishing && paired()) renderJetzt() }
         if (paired()) KorrekturJetzt.anstossen(this, KorrekturJetzt.Anlass.VORNE)
         if (paired()) cloud.dopp.homes.messen.MessungFrage.holen(this) // a measurement for the Werkstatt waits (homes ADR 0006)
+    }
+
+    /** Away from the screen, the tile stops listening: nothing records behind his back. */
+    override fun onStop() {
+        sprechen.weg()
+        super.onStop()
     }
 
     override fun onPause() {
@@ -375,7 +385,7 @@ class HomeActivity : AppCompatActivity() {
      * are on „Dieses Telefon“.
      */
     private fun renderBereiche() {
-        Ueberblick.zeichnen(this, findViewById(R.id.ueberblick_section), findViewById(R.id.ueberblick_group))
+        Ueberblick.zeichnen(this, findViewById(R.id.ueberblick_section), findViewById(R.id.ueberblick_group), sprechen)
         if (Ueberblick.energie(KannStore.kann(this))) EnergieKachel.lesen(this, ::renderBereiche) // the Energie tile's line
         val spuren = StartAngebot(this, KannStore.kann(this), ::renderWidgetTypes).spuren(findViewById(R.id.spuren_group))
         findViewById<View>(R.id.spuren_section).visibility = if (spuren) View.VISIBLE else View.GONE

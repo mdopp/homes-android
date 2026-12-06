@@ -234,6 +234,13 @@ class NapiContractTest {
                 "POST", "/napi/auftraege/diktat", "internal/napi/auftraege.go:233-266, a WAV to HA's STT, {text} :265",
                 sends = setOf("text", "fehler"),
             ),
+            // Sprechen on the start screen (the owner's field test 2026-12-06: the tile listens in place; mdopp/homes#458 at
+            // a24733f, registered sprechen.go:43-46, the module sprechen)
+            Route("POST", "/napi/sprechen/hoeren", "internal/napi/sprechen.go:45, hoeren shared with the dictation, {text} or {fehler}", sends = setOf("text", "fehler")),
+            Route(
+                "POST", "/napi/sprechen", "internal/napi/sprechen.go:48-88, {text} :54, {antwort, wahl?, hinweis?} :79-85, refusals {fehler}",
+                body = setOf("text"), required = setOf("text"), sends = setOf("antwort", "wahl", "hinweis", "fehler"),
+            ),
             // the tool widget's calls (/napi/defs/tool, /napi/action-callback, /napi/portal/{tool}): it went (owner 2026-11-28)
             Route(
                 "POST", "/napi/upload", "internal/napi/upload.go:144-145, the parts upload.go:214-232",
@@ -564,6 +571,7 @@ class NapiContractTest {
             "GET /napi/auftraege", "POST /napi/auftraege", "GET /napi/auftraege/{id}", "POST /napi/auftraege/{id}/nachricht",
             "POST /napi/auftraege/{id}/anhang", "GET /napi/auftraege/{id}/anhang/{aid}", "GET /napi/auftraege/modelle", "POST /napi/auftraege/{id}/modell",
             "POST /napi/auftraege/diktat", "POST /napi/auftraege/{id}/los", "POST /napi/auftraege/{id}/anhalten", "POST /napi/auftraege/{id}/brief",
+            "POST /napi/sprechen/hoeren", "POST /napi/sprechen",
         )
 
         const val NAPI = "cloud.dopp.homes.data.Napi"
@@ -598,6 +606,7 @@ class NapiContractTest {
             "app/src/main/java/cloud/dopp/homes/teilen/Austausch.kt",
             "app/src/main/java/cloud/dopp/homes/messen/MessenClient.kt",
             "app/src/main/java/cloud/dopp/homes/auftraege/AuftraegeClient.kt",
+            "app/src/main/java/cloud/dopp/homes/sprechen/SprechenClient.kt",
         )
 
         private val literal = Regex(""""((?:[^"\\]|\\.)*)"""")

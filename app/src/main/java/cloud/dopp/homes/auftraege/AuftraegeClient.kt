@@ -57,8 +57,11 @@ data class Modelle(val wahl: List<ModellWahl>, val hinweis: String?)
 /** One file of a thread's entry; its bytes come by [AuftraegeClient.anhang]. */
 data class Anhang(val id: String, val name: String, val typ: String, val groesse: Long)
 
-/** One entry of a card's thread: who (`du`, `arbeiter`, `hausmodell`, `bote`, `laib`), when, the text, the files, the choices. */
-data class Eintrag(val von: String, val name: String, val zeit: String, val text: String, val anhaenge: List<Anhang>, val wahl: List<String>?)
+/**
+ * One entry of a card's thread: who (`du`, `arbeiter`, `hausmodell`, `bote`, `laib`), when, the text, the files, the
+ * choices, and its stable [id] from Homes (`k12` a comment, `l3` a run, `a7` a file; empty from an older Homes).
+ */
+data class Eintrag(val von: String, val name: String, val zeit: String, val text: String, val anhaenge: List<Anhang>, val wahl: List<String>?, val id: String = "")
 
 /** A card with its thread. */
 data class Verlauf(val karte: Karte, val eintraege: List<Eintrag>)
@@ -256,6 +259,7 @@ class AuftraegeClient(
                 text = o.optString(VerlaufJson.TEXT).takeUnless { o.isNull(VerlaufJson.TEXT) }.orEmpty(),
                 anhaenge = (0 until anh.length()).mapNotNull { i -> anh.optJSONObject(i)?.let(::anhangAus) },
                 wahl = wahl?.takeIf { it.isNotEmpty() },
+                id = HomesHttp.text(o, VerlaufJson.ID).orEmpty(),
             )
         }
 

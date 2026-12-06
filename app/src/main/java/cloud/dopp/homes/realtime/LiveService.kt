@@ -414,7 +414,7 @@ class LiveService : Service() {
             )
         }
         val tap = PendingIntent.getActivity(
-            this, 0, Intent(this, HomeActivity::class.java),
+            this, 0, Intent(this, HomeActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP),
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
         )
         return NotificationCompat.Builder(this, CHANNEL)

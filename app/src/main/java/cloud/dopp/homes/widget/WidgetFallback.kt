@@ -53,7 +53,7 @@ object WidgetFallback {
             v.setViewVisibility(R.id.we_icon, View.GONE)
             v.setTextViewText(R.id.we_text, grund)
             val open = PendingIntent.getActivity(
-                context, WEG_CODE + appWidgetId, Intent(context, HomeActivity::class.java),
+                context, WEG_CODE + appWidgetId, Intent(context, HomeActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP),
                 PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
             )
             v.setOnClickPendingIntent(R.id.we_root, open)

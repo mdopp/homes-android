@@ -42,6 +42,11 @@
     <string name="auftraege_sofort_gesagt">Sofort losgeschickt, ohne Besprechung.</string>
     <string name="auftraege_anhalten">Anhalten</string>
     <string name="auftraege_anhalten_laeuft">Hält an …</string>
+    <string name="auftraege_anhalten_gesagt">Angehalten. Der Auftrag ist wieder in der Besprechung.</string>
+    <string name="auftraege_wird_gesendet">wird gesendet …</string>
+    <string name="auftraege_nicht_gesendet">Nicht gesendet: %1$s</string>
+    <string name="auftraege_nochmal">Nochmal senden</string>
+    <string name="auftraege_neue_nachricht">Neue Nachricht ↓</string>
     <string name="auftraege_brief">Brief</string>
     <string name="auftraege_brief_zeile">Brief ▸ %1$s</string>
     <string name="auftraege_brief_offen_kopf">Brief ▾</string>
@@ -59,7 +64,6 @@
     <string name="auftraege_feld_neu">Was soll die Box tun?</string>
     <string name="auftraege_senden">Senden</string>
     <string name="auftraege_sendet">Sendet …</string>
-    <string name="auftraege_gesendet">Gesendet.</string>
     <string name="auftraege_anhang">Anhängen</string>
     <string name="auftraege_anhang_laeuft">Hängt an …</string>
     <string name="auftraege_anhang_foto">Foto oder Bild</string>

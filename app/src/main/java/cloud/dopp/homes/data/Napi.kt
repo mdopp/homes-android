@@ -1281,6 +1281,7 @@ object Napi {
 
     /** One entry of a card's `verlauf`: who (`du`, `arbeiter`, `hausmodell`, `bote`, `laib`), when, the text, its files, its choices. */
     object VerlaufJson {
+        const val ID = "id" // stable per entry (a comment's, a run's, a file's): the app draws and dedupes by it
         const val VON = "von"
         const val NAME = "name"
         const val ZEIT = "zeit"
@@ -1364,4 +1365,22 @@ object Napi {
 
     /** The dictation's body type. */
     const val WAV = "audio/wav"
+
+    /**
+     * Sprechen on the start screen (the owner's field test 2026-12-06: the tile listens at once, no page of its own):
+     * `{antwort, wahl?, hinweis?}` — the assistant's reply as Markdown, the choices its last line offered, and
+     * Homes' line when the reply broke off; a refusal `{fehler}`, a German sentence.
+     */
+    object SprechenJson {
+        const val ANTWORT = "antwort"
+        const val WAHL = VerlaufJson.WAHL
+        const val HINWEIS = "hinweis"
+        const val FEHLER = StandJson.FEHLER
+    }
+
+    /** The tile's recording (16 kHz mono WAV, held in memory only) to the box's speech-to-text: `{text}` or `{fehler}`. */
+    val SPRECHEN_HOEREN = Endpoint(Method.POST, "/napi/sprechen/hoeren", reply = listOf(DiktatJson))
+
+    /** One sentence to the box's assistant as this person: its reply. */
+    val SPRECHEN = Endpoint(Method.POST, "/napi/sprechen", body = listOf("text"), reply = listOf(SprechenJson))
 }
