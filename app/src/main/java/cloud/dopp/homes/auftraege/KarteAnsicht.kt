@@ -10,6 +10,7 @@ import android.widget.LinearLayout
 import android.widget.ScrollView
 import android.widget.TextView
 import androidx.core.content.ContextCompat
+import androidx.core.view.isVisible
 import cloud.dopp.homes.R
 import cloud.dopp.homes.auftraege.AuftraegeClient.Antwort
 import cloud.dopp.homes.data.Assistent
@@ -291,10 +292,10 @@ class KarteAnsicht(private val a: AuftraegeActivity) {
             Ansicht.bewegt(k.stand) && k.arbeiter != null -> a.getString(R.string.auftraege_arbeitet, ModellChip.name(a, k))
             else -> null
         }
-        if (satz == liveZeile.text.toString().takeIf { liveZeile.visibility == View.VISIBLE }) return
+        if (satz == liveZeile.text.toString().takeIf { liveZeile.isVisible }) return
         stillLive()
         liveZeile.text = satz
-        liveZeile.visibility = if (satz == null) View.GONE else View.VISIBLE
+        liveZeile.isVisible = satz != null
         if (satz == null) return
         live = ObjectAnimator.ofFloat(liveZeile, View.ALPHA, 1f, LEISE).apply {
             duration = TAKT_MS
