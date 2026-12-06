@@ -1,20 +1,32 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- The primary button (gestaltung's .button): the accent; pressed, the edge's veil over it;
+     disabled, the quiet line's ground (its words then muted, color/knopf_text). -->
 <selector xmlns:android="http://schemas.android.com/apk/res/android">
     <item android:state_pressed="true">
-        <shape android:shape="rectangle">
-            <solid android:color="@color/homes_accent_dark" />
-            <corners android:radius="@dimen/radius_md" />
-        </shape>
+        <layer-list>
+            <item>
+                <shape android:shape="rectangle">
+                    <solid android:color="@color/gestaltung_accent" />
+                    <corners android:radius="@dimen/radius_md" />
+                </shape>
+            </item>
+            <item>
+                <shape android:shape="rectangle">
+                    <solid android:color="@color/gestaltung_edge" />
+                    <corners android:radius="@dimen/radius_md" />
+                </shape>
+            </item>
+        </layer-list>
     </item>
     <item android:state_enabled="false">
         <shape android:shape="rectangle">
-            <solid android:color="#33FFFFFF" />
+            <solid android:color="@color/gestaltung_line" />
             <corners android:radius="@dimen/radius_md" />
         </shape>
     </item>
     <item>
         <shape android:shape="rectangle">
-            <solid android:color="@color/homes_accent" />
+            <solid android:color="@color/gestaltung_accent" />
             <corners android:radius="@dimen/radius_md" />
         </shape>
     </item>

@@ -21,7 +21,7 @@
             android:layout_width="28dp"
             android:layout_height="28dp"
             android:contentDescription="@null"
-            app:tint="@color/homes_accent" />
+            app:tint="@color/gestaltung_accent" />
 
         <TextView
             android:id="@+id/bereich_name"
@@ -31,7 +31,7 @@
             android:ellipsize="end"
             android:gravity="center_horizontal"
             android:maxLines="1"
-            android:textColor="@color/homes_text"
+            android:textColor="@color/gestaltung_ink"
             android:textSize="13sp"
             android:textStyle="bold" />
 
@@ -43,7 +43,7 @@
             android:ellipsize="end"
             android:gravity="center_horizontal"
             android:maxLines="2"
-            android:textColor="@color/homes_text_muted"
+            android:textColor="@color/gestaltung_muted"
             android:textSize="12sp"
             android:visibility="gone" />
     </LinearLayout>

@@ -6,7 +6,7 @@
     android:id="@+id/zurueck_root"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@color/homes_bg"
+    android:background="@color/gestaltung_bg"
     android:fillViewport="true"
     android:scrollbars="none">
 
@@ -39,7 +39,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="@dimen/space_sm"
-            android:textColor="@color/homes_accent"
+            android:textColor="@color/gestaltung_accent"
             android:visibility="gone" />
 
         <!-- Signal -->
@@ -98,7 +98,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="@dimen/space_xs"
-                android:textColor="@color/homes_accent"
+                android:textColor="@color/gestaltung_accent"
                 android:visibility="gone" />
 
             <TextView
@@ -179,7 +179,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="@dimen/space_xs"
-                android:textColor="@color/homes_accent"
+                android:textColor="@color/gestaltung_accent"
                 android:visibility="gone" />
 
             <!-- the media wait for the open archive: this opens it -->
@@ -207,7 +207,7 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="@dimen/space_lg"
             android:max="1000"
-            android:progressTint="@color/homes_accent"
+            android:progressTint="@color/gestaltung_accent"
             android:visibility="gone" />
 
         <TextView

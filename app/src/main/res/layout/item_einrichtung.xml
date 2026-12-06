@@ -20,7 +20,7 @@
         android:layout_height="26dp"
         android:layout_marginEnd="18dp"
         android:contentDescription="@null"
-        app:tint="@color/homes_accent" />
+        app:tint="@color/gestaltung_accent" />
 
     <LinearLayout
         android:layout_width="0dp"
@@ -34,7 +34,7 @@
             android:layout_height="wrap_content"
             android:ellipsize="end"
             android:maxLines="2"
-            android:textColor="@color/homes_text"
+            android:textColor="@color/gestaltung_ink"
             android:textSize="16sp" />
 
         <TextView
@@ -42,7 +42,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="2dp"
-            android:textColor="@color/homes_text_muted"
+            android:textColor="@color/gestaltung_muted"
             android:textSize="13sp"
             android:visibility="gone" />
     </LinearLayout>

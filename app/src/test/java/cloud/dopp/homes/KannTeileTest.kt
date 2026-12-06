@@ -234,7 +234,7 @@ class KannTeileTest {
         root.measure(View.MeasureSpec.makeMeasureSpec(w, View.MeasureSpec.EXACTLY), View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED))
         root.layout(0, 0, root.measuredWidth, root.measuredHeight)
         val bmp = Bitmap.createBitmap(root.measuredWidth, root.measuredHeight, Bitmap.Config.ARGB_8888)
-        bmp.eraseColor(app.getColor(R.color.homes_bg))
+        bmp.eraseColor(app.getColor(R.color.gestaltung_bg))
         root.draw(Canvas(bmp))
         listOfNotNull(File(RepoFiles.root, "app/build/widget-preview"), System.getenv("WIDGET_PREVIEW_DIR")?.let(::File)).forEach { dir ->
             dir.mkdirs()

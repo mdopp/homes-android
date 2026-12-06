@@ -41,7 +41,7 @@
                 android:maxLines="1"
                 android:ellipsize="end"
                 android:text="@string/widget_device_label"
-                android:textColor="#FFF2F2F5"
+                android:textColor="@color/gestaltung_dunkel_ink"
                 android:textStyle="bold"
                 android:textSize="14sp" />
 
@@ -55,7 +55,7 @@
                 android:autoSizeMinTextSize="10sp"
                 android:autoSizeMaxTextSize="13sp"
                 android:text="—"
-                android:textColor="#FF9AA0AE"
+                android:textColor="@color/gestaltung_dunkel_muted"
                 android:textSize="13sp" />
 
             <ProgressBar
@@ -66,8 +66,8 @@
                 android:layout_marginTop="4dp"
                 android:max="100"
                 android:progress="60"
-                android:progressTint="#FFFFC107"
-                android:progressBackgroundTint="#26FFFFFF"
+                android:progressTint="@color/gestaltung_dunkel_warn"
+                android:progressBackgroundTint="@color/gestaltung_dunkel_edge"
                 android:visibility="gone" />
         </LinearLayout>
     </LinearLayout>

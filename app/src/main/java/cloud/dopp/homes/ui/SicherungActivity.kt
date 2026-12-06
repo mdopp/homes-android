@@ -227,7 +227,7 @@ class SicherungActivity : AppCompatActivity() {
         val (zeile, gut) = zeile(q, offen)
         k.findViewById<TextView>(R.id.quelle_zuletzt).apply {
             text = zeile
-            setTextColor(getColor(if (gut) R.color.homes_text else R.color.homes_accent))
+            setTextColor(getColor(if (gut) R.color.gestaltung_ink else R.color.gestaltung_accent))
             visibility = if (fehlt) View.GONE else View.VISIBLE
         }
         k.findViewById<Button>(R.id.quelle_waehlen).apply {

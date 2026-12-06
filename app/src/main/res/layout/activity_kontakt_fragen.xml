@@ -41,7 +41,7 @@
                 android:layout_marginEnd="@dimen/space_md"
                 android:background="@drawable/kreis_initialen"
                 android:gravity="center"
-                android:textColor="@color/homes_accent"
+                android:textColor="@color/gestaltung_accent"
                 android:textSize="@dimen/text_headline"
                 android:textStyle="bold"
                 android:visibility="gone" />
@@ -76,7 +76,7 @@
                     android:layout_height="22dp"
                     android:layout_marginEnd="@dimen/space_sm"
                     android:indeterminate="true"
-                    android:indeterminateTint="@color/homes_accent" />
+                    android:indeterminateTint="@color/gestaltung_accent" />
 
                 <TextView
                     android:id="@+id/fragen_stand"

@@ -179,7 +179,7 @@ class EinrichtungPreviewTest {
         val bottom = top(content, aufgaben) + aufgaben.height
         val margin = (20 * d).toInt()
         val bmp = Bitmap.createBitmap(w, bottom - top + 2 * margin, Bitmap.Config.ARGB_8888)
-        bmp.eraseColor(ctx().getColor(R.color.homes_bg))
+        bmp.eraseColor(a.getColor(R.color.gestaltung_bg)) // the start screen is dark on any phone
         val canvas = Canvas(bmp)
         canvas.translate(0f, (margin - top).toFloat())
         content.draw(canvas)

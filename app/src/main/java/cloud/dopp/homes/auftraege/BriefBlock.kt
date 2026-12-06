@@ -78,10 +78,10 @@ class BriefBlock(private val a: AuftraegeActivity) {
                     if (s.isNotEmpty()) s.append("\n\n")
                     val von = s.length
                     s.append(ctx.getString(wort)).append("\n")
-                    s.setSpan(ForegroundColorSpan(ContextCompat.getColor(ctx, R.color.homes_text_faint)), von, s.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+                    s.setSpan(ForegroundColorSpan(ContextCompat.getColor(ctx, R.color.gestaltung_muted)), von, s.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
                     val wo = s.length
                     s.append(inhalt.ifBlank { ctx.getString(R.string.auftraege_brief_offen) })
-                    if (inhalt.isNotBlank()) s.setSpan(ForegroundColorSpan(ContextCompat.getColor(ctx, R.color.homes_text)), wo, s.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+                    if (inhalt.isNotBlank()) s.setSpan(ForegroundColorSpan(ContextCompat.getColor(ctx, R.color.gestaltung_ink)), wo, s.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
                 }
             return s
         }
@@ -131,7 +131,7 @@ private class BriefAendern(private val a: AuftraegeActivity, private val id: Str
         setText(text)
         inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_MULTI_LINE or InputType.TYPE_TEXT_FLAG_CAP_SENTENCES
         maxLines = FELD_ZEILEN
-        setTextColor(ContextCompat.getColor(a, R.color.homes_text))
+        setTextColor(ContextCompat.getColor(a, R.color.gestaltung_ink))
     }
 
     private fun gleich() = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)

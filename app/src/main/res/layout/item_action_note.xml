@@ -9,4 +9,4 @@
     android:paddingStart="4dp"
     android:paddingEnd="4dp"
     android:textSize="@dimen/text_label"
-    android:textColor="@color/homes_warn" />
+    android:textColor="@color/gestaltung_bad" />

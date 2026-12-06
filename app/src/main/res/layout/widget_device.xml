@@ -44,7 +44,7 @@
             android:autoSizeMinTextSize="9sp"
             android:autoSizeMaxTextSize="12sp"
             android:text="@string/widget_device_label"
-            android:textColor="#FFF2F2F5"
+            android:textColor="@color/gestaltung_dunkel_ink"
             android:textStyle="bold"
             android:textSize="12sp" />
 
@@ -56,7 +56,7 @@
             android:maxLines="1"
             android:ellipsize="end"
             android:text="—"
-            android:textColor="#FF9AA0AE"
+            android:textColor="@color/gestaltung_dunkel_muted"
             android:textSize="11sp"
             android:visibility="gone" />
 
@@ -70,8 +70,8 @@
             android:layout_marginEnd="6dp"
             android:max="100"
             android:progress="60"
-            android:progressTint="#FFFFC107"
-            android:progressBackgroundTint="#26FFFFFF"
+            android:progressTint="@color/gestaltung_dunkel_warn"
+            android:progressBackgroundTint="@color/gestaltung_dunkel_edge"
             android:visibility="gone" />
     </LinearLayout>
 </FrameLayout>

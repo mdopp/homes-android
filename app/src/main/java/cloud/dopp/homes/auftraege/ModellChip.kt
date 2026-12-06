@@ -23,10 +23,10 @@ object ModellChip {
 
     /** The colour of a context [anteil] (0…1) used. */
     fun farbe(anteil: Float): Int = when {
-        anteil < HALB -> R.color.homes_ok
-        anteil < SIEBZIG -> R.color.homes_vorsicht
-        anteil < ACHTZIG_FUENF -> R.color.homes_accent
-        else -> R.color.homes_warn
+        anteil < HALB -> R.color.gestaltung_ok
+        anteil < SIEBZIG -> R.color.gestaltung_warn
+        anteil < ACHTZIG_FUENF -> R.color.gestaltung_accent
+        else -> R.color.gestaltung_bad
     }
 
     /** How much of [k]'s window is used, 0…1; null without a gauge. */
@@ -61,8 +61,8 @@ object ModellChip {
             cornerRadius = HOEHE_DP * dichte / 2
             setColor(farbe)
         }
-        val grund = pille(ContextCompat.getColor(ctx, R.color.homes_field)).apply {
-            setStroke(dichte.roundToInt().coerceAtLeast(1), ContextCompat.getColor(ctx, R.color.homes_card_edge))
+        val grund = pille(ContextCompat.getColor(ctx, R.color.gestaltung_card)).apply {
+            setStroke(dichte.roundToInt().coerceAtLeast(1), ContextCompat.getColor(ctx, R.color.gestaltung_edge))
         }
         val fuell = ClipDrawable(
             pille(ColorUtils.setAlphaComponent(ContextCompat.getColor(ctx, farbe(anteil ?: 0f)), DECKKRAFT)),

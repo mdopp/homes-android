@@ -5,7 +5,7 @@
     android:id="@+id/standort_root"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@color/homes_bg"
+    android:background="@color/gestaltung_bg"
     android:fillViewport="true"
     android:scrollbars="none">
 
@@ -74,7 +74,7 @@
                 android:layout_height="wrap_content"
                 android:layout_marginTop="@dimen/space_xs"
                 android:background="?android:attr/selectableItemBackground"
-                android:textColor="@color/homes_accent"
+                android:textColor="@color/gestaltung_accent"
                 android:visibility="gone" />
         </LinearLayout>
 
@@ -111,7 +111,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:paddingStart="@dimen/space_lg"
-                    android:textColor="@color/homes_text_muted"
+                    android:textColor="@color/gestaltung_muted"
                     android:text="@string/standort_detailliert_was" />
 
                 <RadioButton
@@ -126,7 +126,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:paddingStart="@dimen/space_lg"
-                    android:textColor="@color/homes_text_muted"
+                    android:textColor="@color/gestaltung_muted"
                     android:text="@string/standort_sparsam_was" />
             </RadioGroup>
         </LinearLayout>

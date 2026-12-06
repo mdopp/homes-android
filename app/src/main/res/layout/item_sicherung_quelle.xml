@@ -42,7 +42,7 @@
         android:paddingTop="@dimen/space_xs"
         android:paddingBottom="@dimen/space_xs"
         android:text="@string/sicherung_wie"
-        android:textColor="@color/homes_accent" />
+        android:textColor="@color/gestaltung_accent" />
 
     <LinearLayout
         android:id="@+id/quelle_anleitung"

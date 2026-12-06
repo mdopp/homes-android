@@ -19,7 +19,7 @@
         android:layout_height="26dp"
         android:layout_marginBottom="6dp"
         android:src="@drawable/ic_refresh"
-        android:tint="#FFB0BEC5"
+        android:tint="@color/gestaltung_dunkel_muted"
         android:contentDescription="@null" />
 
     <TextView
@@ -30,6 +30,6 @@
         android:maxLines="3"
         android:ellipsize="end"
         android:text="@string/widget_load_error"
-        android:textColor="#FFB0BEC5"
+        android:textColor="@color/gestaltung_dunkel_muted"
         android:textSize="13sp" />
 </LinearLayout>

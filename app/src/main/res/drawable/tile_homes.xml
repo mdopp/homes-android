@@ -1,11 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- A favourite's tile (owner, 2026-11-04): a filled ground without an outline, as the widgets
-     dropped theirs, and the press ripple. FavoritenAnsicht tints the ground: #141419, or a wash
+     dropped theirs, and the press ripple. FavoritenAnsicht tints the ground: gestaltung_card, or a wash
      of the state's colour while the thing is on or open. -->
-<ripple xmlns:android="http://schemas.android.com/apk/res/android" android:color="#33FFFFFF">
+<ripple xmlns:android="http://schemas.android.com/apk/res/android" android:color="@color/gestaltung_edge">
     <item>
         <shape android:shape="rectangle">
-            <solid android:color="#FFFFFFFF" />
+            <solid android:color="@color/gestaltung_card" />
             <corners android:radius="20dp" />
         </shape>
     </item>

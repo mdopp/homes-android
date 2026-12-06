@@ -63,7 +63,7 @@
                 android:paddingTop="@dimen/space_xs"
                 android:paddingBottom="@dimen/space_xs"
                 android:text="@string/ausloeser_neu_zeile"
-                android:textColor="@color/homes_accent" />
+                android:textColor="@color/gestaltung_accent" />
 
             <!-- A WLAN tag (owner 2026-11-27: „Ja WLAN schreiben“): its own form, closed until asked for. -->
             <TextView
@@ -75,7 +75,7 @@
                 android:paddingTop="@dimen/space_xs"
                 android:paddingBottom="@dimen/space_xs"
                 android:text="@string/wlan_zeile"
-                android:textColor="@color/homes_accent" />
+                android:textColor="@color/gestaltung_accent" />
 
             <!-- The network's name, its password (masked, „Passwort zeigen“; never saved with the screen's
                  state), open or not, the two plain warnings, the button that answers at once, „Abbrechen“. -->
@@ -356,7 +356,7 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:fontFamily="monospace"
-                    android:textColor="@color/homes_text"
+                    android:textColor="@color/gestaltung_ink"
                     android:textSize="12sp" />
             </HorizontalScrollView>
 

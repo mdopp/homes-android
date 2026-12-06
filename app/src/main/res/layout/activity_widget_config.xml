@@ -4,7 +4,7 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:orientation="vertical"
-    android:background="@color/homes_bg"
+    android:background="@color/gestaltung_bg"
     android:paddingStart="20dp"
     android:paddingEnd="20dp"
     android:paddingTop="20dp"
@@ -15,7 +15,7 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginBottom="14dp"
-        android:textColor="@color/homes_text"
+        android:textColor="@color/gestaltung_ink"
         android:textStyle="bold"
         android:textSize="17sp" />
 
@@ -38,8 +38,8 @@
         android:inputType="text"
         android:imeOptions="actionSearch"
         android:maxLines="1"
-        android:textColor="@color/homes_text"
-        android:textColorHint="@color/homes_text_muted"
+        android:textColor="@color/gestaltung_ink"
+        android:textColorHint="@color/gestaltung_muted"
         android:drawablePadding="8dp"
         android:visibility="gone"
         android:importantForAutofill="no" />
@@ -49,7 +49,7 @@
         android:layout_width="match_parent"
         android:layout_height="0dp"
         android:layout_weight="1"
-        android:divider="@color/homes_divider"
+        android:divider="@color/gestaltung_line"
         android:dividerHeight="1dp"
         android:scrollbarStyle="outsideOverlay" />
 </LinearLayout>

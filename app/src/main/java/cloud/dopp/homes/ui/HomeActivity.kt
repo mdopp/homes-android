@@ -85,6 +85,7 @@ import kotlin.concurrent.thread
  */
 class HomeActivity : AppCompatActivity() {
 
+    init { delegate.localNightMode = androidx.appcompat.app.AppCompatDelegate.MODE_NIGHT_YES } // the assistant's fixed look (owner 2026-11-02): dark also on a light phone
     private val scanLauncher = registerForActivityResult(ScanContract()) { result ->
         result.contents?.let { handleScanned(it) }
     }
@@ -397,7 +398,7 @@ class HomeActivity : AppCompatActivity() {
         val stand = findViewById<TextView>(R.id.telefon_zeile_stand)
         stand.text = zeile
         stand.visibility = if (zeile.isEmpty()) View.GONE else View.VISIBLE
-        stand.setTextColor(getColor(if (Telefon.ueberfaellig(this).isEmpty()) R.color.homes_text_muted else R.color.homes_accent))
+        stand.setTextColor(getColor(if (Telefon.ueberfaellig(this).isEmpty()) R.color.gestaltung_muted else R.color.gestaltung_accent))
     }
 
     /**

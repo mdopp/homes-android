@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The light theme (Android 10 and later, when the phone is light): the platform's light parents under
+     Theme.Homes and its dialogs; the colours themselves are gestaltung.xml beside this file. -->
+<resources>
+    <style name="Base.Theme.Homes" parent="Theme.AppCompat.Light.NoActionBar" />
+    <style name="Base.Homes.ActionDialog" parent="android:Theme.Material.Light.Dialog.Alert" />
+    <style name="Base.Homes.Material" parent="Theme.MaterialComponents.Light.NoActionBar.Bridge" />
+    <style name="Base.Homes.Sheet" parent="Theme.MaterialComponents.Light.BottomSheetDialog" />
+</resources>

@@ -249,7 +249,7 @@ class ActionSheetTest {
         // #114: the activity paints its own backdrop instead of showing the app.
         val bg = activity.window.decorView.background
         assertTrue("the dialog gets a defined scrim", bg is ColorDrawable)
-        assertEquals(activity.getColor(R.color.homes_scrim), (bg as ColorDrawable).color)
+        assertEquals(ActionDialog.scrimFarbe(activity), (bg as ColorDrawable).color)
     }
 
     /**
@@ -260,12 +260,12 @@ class ActionSheetTest {
      */
     @Test fun theScrimIsLighterButStillAScrim() {
         val ctx: Context = ApplicationProvider.getApplicationContext()
-        val scrim = ctx.getColor(R.color.homes_scrim)
+        val scrim = ActionDialog.scrimFarbe(ctx)
         val alpha = (scrim ushr 24) and 0xFF
         assertTrue("the scrim got lighter than v2.34.0's 0xD9: $alpha", alpha < 0xD9)
         assertTrue("…but it is still a scrim, not a see-through window: $alpha", alpha >= 0x99)
-        // Same near-black ground as before — only the opacity moved.
-        assertEquals(0x070709, scrim and 0xFFFFFF)
+        // The ground's own colour (gestaltung's bg, dark or light as the phone) — only the opacity is the scrim's.
+        assertEquals(ctx.getColor(R.color.gestaltung_bg) and 0xFFFFFF, scrim and 0xFFFFFF)
     }
 
     /** Unit tests run from the module dir, but don't depend on it. */

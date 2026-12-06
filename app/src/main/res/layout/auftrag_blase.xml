@@ -28,7 +28,7 @@
             style="@style/Text.Homes.Body"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:textColor="@color/homes_text"
+            android:textColor="@color/gestaltung_ink"
             android:textIsSelectable="true" />
     </LinearLayout>
 </LinearLayout>

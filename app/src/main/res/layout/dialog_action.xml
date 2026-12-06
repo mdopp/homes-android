@@ -47,7 +47,7 @@
         android:layout_height="1dp"
         android:layout_marginTop="@dimen/space_xs"
         android:layout_marginBottom="@dimen/space_sm"
-        android:background="@color/homes_divider" />
+        android:background="@color/gestaltung_line" />
 
     <Button
         android:id="@+id/ad_cancel"

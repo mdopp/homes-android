@@ -2,5 +2,5 @@
 <!-- The initials' circle on „Was teilen?“'s arrival card (owner feedback 2026-11-28). -->
 <shape xmlns:android="http://schemas.android.com/apk/res/android"
     android:shape="oval">
-    <solid android:color="@color/homes_accent_faint" />
+    <solid android:color="@color/gestaltung_accent_soft" />
 </shape>

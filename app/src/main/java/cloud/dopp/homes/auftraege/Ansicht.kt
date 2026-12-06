@@ -95,11 +95,11 @@ object Ansicht {
     private fun standFarbe(ctx: Context, k: Karte): Int = ContextCompat.getColor(
         ctx,
         when {
-            wartetAufDich(k) -> R.color.homes_accent
-            bewegt(k.stand) -> R.color.terminal_green
-            k.stand == Brett.BLOCKIERT -> R.color.homes_warn
-            k.stand == Brett.BESPRECHUNG -> R.color.homes_text_muted
-            else -> R.color.homes_text_faint
+            wartetAufDich(k) -> R.color.gestaltung_accent
+            bewegt(k.stand) -> R.color.gestaltung_ok
+            k.stand == Brett.BLOCKIERT -> R.color.gestaltung_bad
+            k.stand == Brett.BESPRECHUNG -> R.color.gestaltung_muted
+            else -> R.color.gestaltung_muted
         },
     )
 
@@ -119,7 +119,7 @@ object Ansicht {
         bar.max = PROMILLE
         bar.progress = ((k.benutzt.coerceAtMost(k.fenster) * PROMILLE) / k.fenster).toInt()
         val voll = k.benutzt * VIERTEL >= k.fenster * DREI
-        bar.progressTintList = ColorStateList.valueOf(ContextCompat.getColor(ctx, if (voll) R.color.homes_accent else R.color.terminal_green))
+        bar.progressTintList = ColorStateList.valueOf(ContextCompat.getColor(ctx, if (voll) R.color.gestaltung_accent else R.color.gestaltung_ok))
     }
 
     /** „● Läuft · 22:59“ — the dot and the word in the state's colour; with [mitZeit] false the word alone. */
@@ -136,7 +136,7 @@ object Ansicht {
         LayoutInflater.from(box.context).inflate(R.layout.auftrag_zeile, box, false).apply {
             val ctx = box.context
             setBackgroundResource(if (offen) R.drawable.row_current else ripple(ctx))
-            findViewById<TextView>(R.id.zeile_titel).apply { text = k.titel; if (leise) setTextColor(ContextCompat.getColor(ctx, R.color.homes_text_muted)) }
+            findViewById<TextView>(R.id.zeile_titel).apply { text = k.titel; if (leise) setTextColor(ContextCompat.getColor(ctx, R.color.gestaltung_muted)) }
             findViewById<TextView>(R.id.zeile_meta).text = standZeile(ctx, k)
             k.kontext?.takeIf { gaugeInListe(k) }?.let { kx -> findViewById<ProgressBar>(R.id.zeile_gauge).also { it.visibility = View.VISIBLE; gauge(ctx, it, kx) } }
             contentDescription = k.titel
