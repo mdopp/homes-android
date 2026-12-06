@@ -86,7 +86,7 @@ class NapiContractTest {
 
         /**
          * One area of `/napi/kann`'s `bereiche` (homes ADR 0001 §13, owner 2026-12-06): `modul.BereichJSON`,
-         * internal/modul/bereich.go:91-100, sent at internal/napi/kann.go:44, the field modul.go:303 (mdopp/homes#451, main at 6cd5c50).
+         * internal/modul/bereich.go:91-100, sent at internal/napi/kann.go:44, the field modul.go:303 (mdopp/homes#451, #453; main at a285351).
          */
         val KANN_BEREICH = setOf("id", "name", "icon", "modul", "ort", "pfad", "app", "nur_telefon")
 
