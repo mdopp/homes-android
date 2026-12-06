@@ -258,7 +258,7 @@ class LiveServiceTest {
         app.clearBroadcastIntents()
         listeners.last().onEvent(
             opened.last(), null, "card_state",
-            """{"entity_id":"light.flur","card":{"entity_id":"light.flur","domain":"light","state":"on"}}""",
+            """{"entity_id":"light.flur","card":{"entity_id":"light.flur","domain":"light","state":"on","text":"an","wort":"an"}}""",
         )
         listeners.last().onEvent(opened.last(), null, "active_set", """{"entity_ids":["light.flur"]}""")
         shadowOf(Looper.getMainLooper()).idleFor(java.time.Duration.ofSeconds(15))

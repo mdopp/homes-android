@@ -25,7 +25,8 @@ budget() { # budget <package> <cap>  — "." is the files beside the packages
 }
 known=""
 # package    cap     size on 2026-11-03, and what it is
-budget widget    2419  # 4,703: the home-screen widgets, their rendering and pinning;
+budget widget    2422  # 4,703: the home-screen widgets, their rendering and pinning;
+                       # 2419 -> 2422 (owner approved 2026-12-06 „Ja darfst du für die ganze Aktion“, the device words from Homes): the widget's cache keeps Homes' text and wort (WidgetCache), so a widget says the start screen's words
                        # 4938 -> 3683 (owner approved 2026-11-28 (Energie nur als Link)): the energy widget's picture, flow and rendering gone
                        # 3683 -> 3680 (owner 2026-11-28): DokumenteAdresse.muster gone with the start screen's tile
                        # 3680 -> 3565 (owner 2026-11-28: „Alles alte kann weg. Keine Rückwärtskompatibilität notwendig.“): „Dokumente-Adresse kopieren“, the energy widget's stub,
@@ -90,7 +91,8 @@ budget ui        4058  # 4007 -> 4058 (owner 2026-12-06 („alle parallel“: th
                        # 4246 -> 4375 (field bug 2026-11-30 (Namen halb übernommen), owner approved 2026-11-30 „Ja“): GanzerName, a whole name written into every name row in one batch or none, NFC-compared, what the phone has said back;
                        #   the export's name from the first writable raw contact's row, the one the correction writes; a refused batch reported as nothing written
                        # 4001 -> 4002 (owner 2026-12-03 (Telefon misst für die Werkstatt), owner approved 2026-12-03 „Ja“): HomeActivity's front fetches what the Werkstatt asked this phone to measure (MessungFrage.holen)
-budget data      3340  # 3301 -> 3340 (owner approved 2026-12-04: „Ja darfst du für die ganze Aktion“; owner decision 2026-12-05 „Besprechung als Normalfall“): POST …/{id}/los, …/anhalten, …/brief (BriefJson), sofort on a new card, brief and antwortet on a card;
+budget data      3346  # 3340 -> 3346 (owner approved 2026-12-06 „Ja darfst du für die ganze Aktion“, the device words from Homes): CardJson.WORT and Card.wort, read by the parser; 3345 used, the minimum
+                       # 3301 -> 3340 (owner approved 2026-12-04: „Ja darfst du für die ganze Aktion“; owner decision 2026-12-05 „Besprechung als Normalfall“): POST …/{id}/los, …/anhalten, …/brief (BriefJson), sofort on a new card, brief and antwortet on a card;
                        # 3279 -> 3301 (owner approved 2026-12-04: „Ja darfst du für die ganze Aktion“, laib ADR 0038 amendment 2026-12-05): the card's model — GET /napi/auftraege/modelle and POST …/{id}/modell (ModellJson), modell and modell_name on a card;
                        # 3176 -> 3279 (owner approved 2026-12-04 (all caps lifted for the ADR 0038 build, cleanup afterwards), laib ADR 0038 stage 1 piece D): /napi/auftraege — eight endpoints and the board's keys (AuftragJson …), pinned by NapiContractTest;
                        # 2,780: Homes' calls (Napi), clients, models, the token store;

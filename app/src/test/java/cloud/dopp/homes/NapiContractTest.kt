@@ -52,13 +52,14 @@ class NapiContractTest {
 
     companion object {
         /**
-         * A card: internal/napi/home.go:164-193, its control attributes home.go:43-45, its page :177; its
-         * `text`, a printer's words, `withText` at home.go:145-150 (mdopp/homes#370 at 53532d1). Its `achtung`
-         * (homes-android#290): `card` home.go:116-142 sets it from `achtung` :147-160, a printer's `withText` :167
-         * (mdopp/homes#391, main at 0ead43d).
+         * A card: internal/napi/home.go:113-136, its control attributes home.go:33-35. Its words (the
+         * alignment of 2026-12-06, mdopp/homes#450, main at 001c223): `worte` home.go:143-154 puts `text`, `wort`
+         * and `achtung` from internal/geraetewort in the request's language on every card (`state` :172-199,
+         * `favorites` :206-244, `active` :248-283; the stream's `card_state` per listener language live.go:478-499,
+         * the language live.go:169); a printer's own `withText` home.go:160-169.
          */
         val CARD = setOf(
-            "entity_id", "name", "domain", "state", "page", "text", "achtung", "device_class", "unit", "updated_at_ms",
+            "entity_id", "name", "domain", "state", "page", "text", "wort", "achtung", "device_class", "unit", "updated_at_ms",
             "supported_features", "brightness", "color_temp", "rgb_color", "color_mode", "supported_color_modes",
             "current_position", "temperature", "current_temperature", "hvac_action", "target_temp_step", "min_temp",
             "max_temp", "hvac_modes", "volume_level", "media_title", "media_artist",
@@ -138,7 +139,7 @@ class NapiContractTest {
                 required = setOf("entity_id", "service"), sends = setOf("ok", "error"),
             ),
             Route(
-                "GET", "/napi/portal/state", "internal/napi/home.go:195-217",
+                "GET", "/napi/portal/state", "internal/napi/home.go:172-199",
                 query = mapOf("entity_id" to null), required = setOf("entity_id"),
                 sends = setOf("ok", "error", "card") + CARD,
             ),
@@ -153,11 +154,11 @@ class NapiContractTest {
                 required = setOf("entity_id"), sends = setOf("ok", "error", "history", "t", "state"),
             ),
             Route(
-                "GET", "/napi/portal/active", "internal/napi/home.go:254-291, the same set as active_set: live.go:324-350",
+                "GET", "/napi/portal/active", "internal/napi/home.go:248-283, the same set as active_set: live.go:324-350",
                 sends = setOf("ok", "error", "active", "room") + CARD,
             ),
             Route(
-                "GET", "/napi/portal/favorites", "internal/napi/home.go:199-244, registered :62 (homes#213)",
+                "GET", "/napi/portal/favorites", "internal/napi/home.go:206-244, registered :62 (homes#213)",
                 sends = setOf("ok", "error", "favorites") + CARD,
             ),
             Route("GET", "/napi/portal/camera/{entity_id}/snapshot", "internal/napi/camera.go:27-53"),

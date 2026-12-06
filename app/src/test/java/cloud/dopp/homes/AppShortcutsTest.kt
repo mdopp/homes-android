@@ -134,7 +134,7 @@ class AppShortcutsTest {
 
     @Test fun publishedFromHomesAnswerAndTheFavourites() {
         koppeln(EinrichtungTest.ANTWORT)
-        StartDevices.save(ctx, """{"ok":true,"favorites":[{"entity_id":"cover.garage","name":"Garagentor Garage","domain":"cover","device_class":"garage","state":"closed"}]}""")
+        StartDevices.save(ctx, """{"ok":true,"favorites":[{"entity_id":"cover.garage","name":"Garagentor Garage","domain":"cover","device_class":"garage","state":"closed","text":"zu","wort":"zu"}]}""")
         AppShortcuts.refresh(ctx)
         assertEquals(listOf("kurz:garage", "kurz:einkauf", "kurz:zeitleiste", "kurz:scannen"), published())
     }
@@ -159,7 +159,7 @@ class AppShortcutsTest {
      */
     @Test fun kontaktdatenErfragenIsTheLastAndScanningStaysInTheFirstFour() {
         koppeln(EinrichtungTest.ANTWORT)
-        StartDevices.save(ctx, """{"ok":true,"favorites":[{"entity_id":"cover.garage","name":"Garagentor Garage","domain":"cover","device_class":"garage","state":"closed"}]}""")
+        StartDevices.save(ctx, """{"ok":true,"favorites":[{"entity_id":"cover.garage","name":"Garagentor Garage","domain":"cover","device_class":"garage","state":"closed","text":"zu","wort":"zu"}]}""")
         AppShortcuts.refresh(ctx)
         val alle = ShortcutManagerCompat.getDynamicShortcuts(ctx).sortedBy { it.rank }
         assertEquals(LinkSchicken.VERKNUEPFUNG, alle.last().id)

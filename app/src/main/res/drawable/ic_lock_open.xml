@@ -1,6 +1,6 @@
 <!-- Lock state `open` (#91): the latch itself is pulled, so the door is free to
      swing — drawn as a doorway with the panel standing open. Deliberately NOT a
-     padlock: `entriegelt` is the state that gets confused with `aufgeschlossen`
+     padlock: `geöffnet` is the state that gets confused with `aufgeschlossen`
      in words, so its picture leaves the padlock family altogether. -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="24dp" android:height="24dp"

@@ -175,11 +175,15 @@ object Napi {
         const val PAGE = "page"
 
         /**
-         * The thing in the family's words where Homes has its own, as its web page says them
-         * (owner, 2026-11-14: „Bitte in der App und auf der Webseite gleich“): today a printer's,
-         * „druckt · Schwarz 42 %“. Absent for everything else; shown instead of [STATE].
+         * The state in the family's words, one line, as Homes' own pages say it and in the phone's
+         * language (owner, 2026-11-14: „Bitte in der App und auf der Webseite gleich“; mdopp/homes
+         * internal/geraetewort, the alignment of 2026-12-06): „an · 60 %“, „abgeschlossen“, a
+         * printer's „druckt · Schwarz 42 %“. Shown instead of [STATE].
          */
         const val TEXT = "text"
+
+        /** The state alone, in the same words („an“, „offen“): the line whose level is its own button. */
+        const val WORT = "wort"
 
         /** Why it needs a look, a few German words („nicht erreichbar“, „Papier leer“; homes-android#290); absent while it needs none. */
         const val ACHTUNG = "achtung"

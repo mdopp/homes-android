@@ -31,9 +31,11 @@ data class Card(
     val maxTemp: Double? = null,
     val tempStep: Double? = null,
     val colorModes: List<String> = emptyList(),
-    // The thing in Homes' own words, as its web page says them (a printer's „druckt · Schwarz 42 %“,
-    // owner 2026-11-14); null where Homes has none and the app says the state itself.
+    // The state in Homes' words, as its pages say them, in the phone's language („an · 60 %“,
+    // „abgeschlossen“; owner 2026-11-14, the alignment of 2026-12-06); null from a Homes before them.
     val text: String? = null,
+    // The state alone in the same words („an“, „offen“), for a line whose level is its own button.
+    val wort: String? = null,
     // Why it needs a look, Homes' few words (homes-android#290): the start screen's „Jetzt“ and its order; null: it needs none.
     val achtung: String? = null,
 ) {

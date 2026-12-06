@@ -54,7 +54,7 @@ class DeviceWidgetTest {
     @Test
     fun theTileShowsTheDeviceAndItsState() {
         val id = placed("light.kueche", "Küche")
-        val v = tile(id, Card("light.kueche", "Küche", "light", null, "on", null, brightness = 153))
+        val v = tile(id, Card("light.kueche", "Küche", "light", null, "on", null, brightness = 153, text = "an · 60 %", wort = "an"))
         assertEquals("Küche", v.text(R.id.d_name))
         assertEquals("an · 60 %", v.text(R.id.d_state))
         assertEquals("before the first read: the bound name, „…“", "…", tile(id, null).text(R.id.d_state))
@@ -69,7 +69,9 @@ class DeviceWidgetTest {
     fun aGarageIsAPicture() {
         val id = placed("cover.garagentor", "Garagentor Garage")
         WidgetStore.bind(ctx, id, "cover.garagentor", "Garagentor Garage", "cover", "garage")
-        fun card(state: String) = Card("cover.garagentor", "Garagentor Garage", "cover", "garage", state, null)
+        // with the words Homes sends (internal/geraetewort)
+        val words = mapOf("closed" to "zu", "open" to "offen", "opening" to "öffnet …", "unavailable" to "nicht erreichbar")
+        fun card(state: String) = Card("cover.garagentor", "Garagentor Garage", "cover", "garage", state, null, text = words[state], wort = words[state])
         val shut = tile(id, card("closed"))
         assertEquals("Garagentor", shut.text(R.id.d_name))
         assertEquals(1, shut.findViewById<TextView>(R.id.d_name).maxLines)
@@ -93,9 +95,9 @@ class DeviceWidgetTest {
         assertEquals(R.drawable.ic_light_on, DeviceLook.icon("light", null, "on"))
         assertEquals(R.drawable.ic_light_off, DeviceLook.icon("light", null, "off"))
         assertEquals(R.drawable.ic_lock_locked, DeviceLook.icon("lock", null, "locked"))
-        assertEquals(DeviceLook.SECURE, DeviceLook.tint("lock", null, Card("lock.t", "T", "lock", null, "locked", null)))
-        assertEquals(DeviceLook.ON, DeviceLook.tint("light", null, Card("light.k", "K", "light", null, "on", null)))
-        assertEquals(DeviceLook.OFF, DeviceLook.tint("light", null, Card("light.k", "K", "light", null, "off", null)))
+        assertEquals(DeviceLook.SECURE, DeviceLook.tint("lock", null, Card("lock.t", "T", "lock", null, "locked", null, text = "abgeschlossen", wort = "abgeschlossen")))
+        assertEquals(DeviceLook.ON, DeviceLook.tint("light", null, Card("light.k", "K", "light", null, "on", null, text = "an", wort = "an")))
+        assertEquals(DeviceLook.OFF, DeviceLook.tint("light", null, Card("light.k", "K", "light", null, "off", null, text = "aus", wort = "aus")))
         assertEquals("nothing read yet", DeviceLook.UNKNOWN, DeviceLook.tint("light", null, null))
     }
 
@@ -113,10 +115,10 @@ class DeviceWidgetTest {
     @Test
     fun wordsOnlyWhereThePictureCannotSayIt() {
         val bad = placed("climate.bad", "Bad")
-        val heating = tile(bad, Card("climate.bad", "Bad", "climate", null, "heat", null, temperature = 21.5))
+        val heating = tile(bad, Card("climate.bad", "Bad", "climate", null, "heat", null, temperature = 21.5, text = "21,5 °C", wort = "heizt"))
         assertEquals(View.VISIBLE, heating.findViewById<View>(R.id.d_state).visibility)
         assertEquals("21,5 °C", heating.text(R.id.d_state))
-        val lamp = tile(placed("light.kueche", "Küche"), Card("light.kueche", "Küche", "light", null, "on", null, brightness = 153))
+        val lamp = tile(placed("light.kueche", "Küche"), Card("light.kueche", "Küche", "light", null, "on", null, brightness = 153, text = "an · 60 %", wort = "an"))
         assertEquals(View.GONE, lamp.findViewById<View>(R.id.d_state).visibility)
         assertEquals(View.VISIBLE, lamp.findViewById<View>(R.id.d_bar).visibility)
     }
@@ -143,7 +145,7 @@ class DeviceWidgetTest {
     fun aLockOpensItsChooserWithItsLatch() {
         val id = placed("lock.haustuer", "Haustür")
         app.clearBroadcastIntents()
-        tile(id, Card("lock.haustuer", "Haustür", "lock", null, "locked", null, supportedFeatures = 1))
+        tile(id, Card("lock.haustuer", "Haustür", "lock", null, "locked", null, supportedFeatures = 1, text = "abgeschlossen", wort = "abgeschlossen"))
             .findViewById<View>(R.id.d_root).performClick()
         val tap = app.broadcastIntents.single { it.action == WidgetActionReceiver.ACTION_TAP }
         assertEquals(WidgetActionReceiver.OP_LOCK_CHOOSE, tap.getStringExtra(WidgetActionReceiver.EXTRA_OP))
@@ -154,7 +156,7 @@ class DeviceWidgetTest {
     fun aSensorOpensItsPage() {
         ServerStore.setBaseUrl(ctx, "https://homes.example")
         val id = placed("sensor.bad", "Bad")
-        tile(id, Card("sensor.bad", "Bad", "sensor", null, "21.5", "°C", page = "/raeume/sensor.bad"))
+        tile(id, Card("sensor.bad", "Bad", "sensor", null, "21.5", "°C", page = "/raeume/sensor.bad", text = "21,5 °C", wort = "21,5 °C"))
             .findViewById<View>(R.id.d_root).performClick()
         val opened = app.nextStartedActivity
         assertEquals(Intent.ACTION_VIEW, opened?.action)
@@ -176,7 +178,7 @@ class DeviceWidgetTest {
     fun aFrameDrawsTheTile() {
         val id = placed("switch.kaffee", "Kaffee")
         val other = placed("switch.licht", "Licht")
-        val n = DeviceWidgetProvider.wakeEntity(ctx, "switch.kaffee", Card("switch.kaffee", "Kaffee", "switch", null, "on", null))
+        val n = DeviceWidgetProvider.wakeEntity(ctx, "switch.kaffee", Card("switch.kaffee", "Kaffee", "switch", null, "on", null, text = "an", wort = "an"))
         assertEquals(1, n)
         assertEquals("an", WidgetCache.getCard(ctx, id)?.let { cloud.dopp.homes.ui.StartDevices.stateText(it) })
         assertEquals(null, WidgetCache.getCard(ctx, other))

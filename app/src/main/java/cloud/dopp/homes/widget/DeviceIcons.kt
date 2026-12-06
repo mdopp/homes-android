@@ -22,7 +22,7 @@ object DeviceIcons {
 
     /**
      * Type icon for a **live** card (#91). A lock is drawn by its *state*,
-     * because a row is read in passing and `aufgeschlossen` vs `entriegelt` is
+     * because a row is read in passing and `aufgeschlossen` vs `geöffnet` is
      * exactly the distinction that gets lost when only the words differ. A
      * cover by its [deviceClass] and state: a garage or a gate as a garage, any
      * other (shutter, blind, curtain, none named) as a shutter up or down —

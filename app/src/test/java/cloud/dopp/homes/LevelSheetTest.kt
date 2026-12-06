@@ -44,11 +44,11 @@ class LevelSheetTest {
     private fun ctx(): Context = ApplicationProvider.getApplicationContext()
 
     private val favorites = """{"ok":true,"favorites":[
-        {"entity_id":"light.kueche","name":"Küchenlicht","domain":"light","state":"on","brightness":153,"supported_color_modes":["brightness"]},
-        {"entity_id":"light.flur","name":"Flurlicht","domain":"light","state":"off","supported_color_modes":["brightness"]},
-        {"entity_id":"cover.wohnzimmer","name":"Rollo","domain":"cover","device_class":"shutter","state":"closed","current_position":0,"supported_features":15},
-        {"entity_id":"light.stehlampe","name":"Stehlampe","domain":"light","state":"off","supported_color_modes":["onoff"]},
-        {"entity_id":"light.keller","name":"Kellerlicht","domain":"light","state":"unavailable","supported_color_modes":["brightness"]}]}"""
+        {"entity_id":"light.kueche","name":"Küchenlicht","domain":"light","state":"on","brightness":153,"supported_color_modes":["brightness"],"text":"an · 60 %","wort":"an"},
+        {"entity_id":"light.flur","name":"Flurlicht","domain":"light","state":"off","supported_color_modes":["brightness"],"text":"aus","wort":"aus"},
+        {"entity_id":"cover.wohnzimmer","name":"Rollo","domain":"cover","device_class":"shutter","state":"closed","current_position":0,"supported_features":15,"text":"zu","wort":"zu"},
+        {"entity_id":"light.stehlampe","name":"Stehlampe","domain":"light","state":"off","supported_color_modes":["onoff"],"text":"aus","wort":"aus"},
+        {"entity_id":"light.keller","name":"Kellerlicht","domain":"light","state":"unavailable","supported_color_modes":["brightness"],"text":"nicht erreichbar","wort":"nicht erreichbar"}]}"""
 
     @Before
     fun paired() {

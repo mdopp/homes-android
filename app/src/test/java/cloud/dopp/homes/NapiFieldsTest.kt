@@ -92,7 +92,7 @@ class NapiFieldsTest {
     // --- the card's page ---------------------------------------------------------
 
     private fun card(page: String?) = ApiClient.parseCardJson(
-        JSONObject("""{"entity_id":"light.k","name":"Küche","domain":"light","state":"on"}""")
+        JSONObject("""{"entity_id":"light.k","name":"Küche","domain":"light","state":"on","text":"an","wort":"an"}""")
             .apply { page?.let { put("page", it) } },
     )
 
