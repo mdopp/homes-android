@@ -58,7 +58,7 @@ class BereicheTest {
 
     private val katalog = listOf(
         bereich("start", "Start", false, "/start"),
-        bereich("energie", "Energie", true),
+        bereich("energie", "Energie", false), // the web's, no tile (owner 2026-12-06: the app's overview is the reference)
         bereich("kalender", "Kalender", false),
         bereich("dokumente", "Dokumente", true),
         bereich("meine-daten", "Meine Daten", false),
@@ -108,12 +108,12 @@ class BereicheTest {
         )
         val a = start()
         val k = kacheln(a)
-        assertEquals(listOf("Energie", "Dokumente", "Auslöser", "Homes"), k.map { it.name() })
-        assertEquals("3 neu", k[1].findViewById<TextView>(R.id.bereich_stand).text.toString())
-        k[1].performClick() // its page in Homes
+        assertEquals(listOf("Dokumente", "Auslöser", "Homes"), k.map { it.name() })
+        assertEquals("3 neu", k[0].findViewById<TextView>(R.id.bereich_stand).text.toString())
+        k[0].performClick() // its page in Homes
         val geoeffnet = shadowOf(a).nextStartedActivity
         assertTrue("Dokumente opens its page: $geoeffnet", geoeffnet?.dataString.orEmpty().endsWith("/dokumente"))
-        k[2].performClick() // the app's own screen
+        k[1].performClick() // the app's own screen
         assertEquals("cloud.dopp.homes.ausloeser.AusloeserActivity", shadowOf(a).nextStartedActivity?.component?.className)
     }
 

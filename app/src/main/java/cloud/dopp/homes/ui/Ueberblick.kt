@@ -133,9 +133,8 @@ object Ueberblick {
         return module + listOfNotNull(energie, ausloeser, auftraege, teilen, archiv, homes)
     }
 
-    /** The box has the energy (its area in Homes' list; from an older Homes `widgets` `energie`); false while unknown. */
-    fun energie(kann: Kann?): Boolean =
-        kann != null && (kann.bereiche?.any { it.id == KannKey.ENERGIE } ?: kann.hat(Liste.WIDGETS, KannKey.ENERGIE))
+    /** The box has the energy (`widgets` `energie`, the energie module on); false while unknown. */
+    fun energie(kann: Kann?): Boolean = kann != null && kann.hat(Liste.WIDGETS, KannKey.ENERGIE)
 
     /** Draw the grid into [group], [section] gone without a tile; faint while what it shows is the last thing known. */
     fun zeichnen(a: Activity, section: View?, group: ViewGroup?) {
