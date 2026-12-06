@@ -156,11 +156,11 @@ class KarteAnsicht(private val a: AuftraegeActivity) {
         val neu = when (ab) {
             null -> {
                 brett.removeAllViews()
-                eintraege.indices.forEach { brett.addView(blase(v.karte.id, eintraege, it)) }
+                for (i in eintraege.indices) brett.addView(blase(v.karte.id, eintraege, i))
                 if (andere) 0 else eintraege.size
             }
             else -> {
-                (ab until eintraege.size).forEach { brett.addView(blase(v.karte.id, eintraege, it)) }
+                for (i in ab until eintraege.size) brett.addView(blase(v.karte.id, eintraege, i))
                 eintraege.size - ab
             }
         }

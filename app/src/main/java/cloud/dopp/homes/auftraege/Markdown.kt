@@ -20,29 +20,27 @@ object Markdown {
 
     fun spans(text: String, code: Int, einzug: Int): CharSequence {
         val s = SpannableStringBuilder()
-        var imCode = false
-        var codeStart = 0
-        text.replace("\r\n", "\n").split('\n').forEach { zeile ->
-            if (ZAUN.matches(zeile)) {
-                if (imCode) {
-                    if (s.endsWith("\n")) s.delete(s.length - 1, s.length)
-                    block(s, codeStart, code)
-                    s.append('\n')
-                } else {
-                    codeStart = s.length
-                }
-                imCode = !imCode
-                return@forEach
+        var codeStart: Int? = null
+        for (zeile in text.replace("\r\n", "\n").split('\n')) {
+            val start = codeStart
+            when {
+                ZAUN.matches(zeile) -> codeStart = zaun(s, start, code)
+                start != null -> s.append(zeile).append('\n')
+                else -> zeile(s, zeile, code, einzug)
             }
-            if (imCode) {
-                s.append(zeile).append('\n')
-                return@forEach
-            }
-            zeile(s, zeile, code, einzug)
         }
-        if (imCode) block(s, codeStart, code)
+        codeStart?.let { block(s, it, code) }
         while (s.endsWith("\n")) s.delete(s.length - 1, s.length)
         return s
+    }
+
+    /** A fence: it opens a code block (its start), or closes the one open since [start] (null then). */
+    private fun zaun(s: SpannableStringBuilder, start: Int?, code: Int): Int? {
+        if (start == null) return s.length
+        if (s.endsWith("\n")) s.delete(s.length - 1, s.length)
+        block(s, start, code)
+        s.append('\n')
+        return null
     }
 
     private fun zeile(s: SpannableStringBuilder, zeile: String, code: Int, einzug: Int) {
