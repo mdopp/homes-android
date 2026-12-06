@@ -43,24 +43,24 @@ class AuftraegeAnsichtTest {
 
     private val ctx get() = ApplicationProvider.getApplicationContext<android.content.Context>()
 
-    private fun k(id: String, stand: String, art: String = "auftrag", zeit: String = "2026-12-04T10:00:00Z", link: String? = null, kontext: Kontext? = null) =
-        Karte(id, id, stand, art, "qwen", zeit, kontext, link)
+    private fun k(id: String, stand: String, art: String = "auftrag", zeit: String = "2026-12-04T10:00:00Z", kontext: Kontext? = null) =
+        Karte(id, id, stand, art, "qwen", zeit, kontext)
 
     @Test
     fun wasAufDichWartetZuerstDannWasLaeuftDannDerRestErledigtApart() {
         val o = Ansicht.ordnen(
             listOf(
                 k("fertig", "fertig"),
-                k("blockiert", "blockiert", "box-aufgabe"),
+                k("blockiert", "blockiert"),
                 k("laeuft-alt", "laeuft", zeit = "2026-12-04T08:00:00Z"),
                 k("laeuft-neu", "laeuft", zeit = "2026-12-04T11:00:00Z"),
                 k("frage", "rueckfrage"),
-                k("freigabe", "pruefung", "freigabe", link = "https://laib.example/inbox/1"),
+                k("pruefung", "pruefung", zeit = "2026-12-04T10:30:00Z"),
                 k("archiv", "archiviert", zeit = "2026-12-04T12:00:00Z"),
                 k("bereit", "bereit", zeit = "2026-12-04T09:00:00Z"),
             ),
         )
-        assertEquals(listOf("frage", "freigabe", "laeuft-neu", "bereit", "laeuft-alt", "blockiert"), o.offen.map { it.id })
+        assertEquals(listOf("frage", "laeuft-neu", "pruefung", "bereit", "laeuft-alt", "blockiert"), o.offen.map { it.id })
         assertEquals("done ones newest first, apart", listOf("archiv", "fertig"), o.erledigt.map { it.id })
     }
 
@@ -77,11 +77,11 @@ class AuftraegeAnsichtTest {
         assertEquals("● Besprechung", Ansicht.standZeile(ctx, b, mitZeit = false).toString())
         assertTrue(Ansicht.losZeigen(b))
         assertFalse("not on a running card", Ansicht.losZeigen(k("l", "laeuft")))
-        assertFalse("not on a Freigabe", Ansicht.losZeigen(k("f", "besprechung", "freigabe")))
+        assertFalse("not on a card of another kind", Ansicht.losZeigen(k("f", "besprechung", "andere")))
         assertFalse(Ansicht.losZeigen(null))
         listOf("laeuft", "rueckfrage", "bereit").forEach { assertTrue(it, Ansicht.anhaltenZeigen(k("x", it))) }
         listOf("besprechung", "fertig", "blockiert", "archiviert", "pruefung").forEach { assertFalse(it, Ansicht.anhaltenZeigen(k("x", it))) }
-        assertFalse("a Box-Aufgabe is Laib's", Ansicht.anhaltenZeigen(k("x", "laeuft", "box-aufgabe")))
+        assertFalse("not on a card of another kind", Ansicht.anhaltenZeigen(k("x", "laeuft", "andere")))
         assertFalse("not polled fast while it rests", Ansicht.schnell(b))
         assertTrue("fast while the household model writes", Ansicht.schnell(b.copy(antwortet = true)))
         val mitBrief = b.copy(brief = Brief("Seite", "", ""))
@@ -97,7 +97,7 @@ class AuftraegeAnsichtTest {
     fun eineBesprechungAufDemSchirm() {
         val i = android.content.Intent(ctx, AuftraegeActivity::class.java).setData(android.net.Uri.parse("cloud.dopp.homes://auftrag/t_5"))
         val a = Robolectric.buildActivity(AuftraegeActivity::class.java, i).setup().get()
-        val karte = Karte("t_5", "Urlaubsfotos", "besprechung", "auftrag", "qwen", "2026-12-05T10:00:00Z", null, null, brief = Brief("Eine Seite mit den Urlaubsfotos", "", "Nur das Album Urlaub"), antwortet = true)
+        val karte = Karte("t_5", "Urlaubsfotos", "besprechung", "auftrag", "qwen", "2026-12-05T10:00:00Z", null, brief = Brief("Eine Seite mit den Urlaubsfotos", "", "Nur das Album Urlaub"), antwortet = true)
         val v = Verlauf(karte, listOf(Eintrag("du", "Du", "", "Bau eine Seite", emptyList(), null), Eintrag("hausmodell", "Homes", "", "Welches Album?", emptyList(), null)))
         a.karte.zeigen(Antwort.Ok(v))
         shadowOf(Looper.getMainLooper()).idleFor(java.time.Duration.ofSeconds(1))
@@ -136,15 +136,8 @@ class AuftraegeAnsichtTest {
     }
 
     @Test
-    fun eineFreigabeZeigtAufDieInboxNichtFragtDich() {
-        val f = k("f", "rueckfrage", "freigabe", link = "https://laib.example/inbox/41")
-        assertEquals("● In der Inbox freigeben ›", Ansicht.zeilenMeta(ctx, f).toString())
-        assertEquals(R.string.auftraege_inbox, Ansicht.linkWort(f))
-        val b = k("b", "blockiert", "box-aufgabe", link = "https://laib.example/aufgaben/u")
-        assertEquals("● Blockiert · In Laib ansehen ›", Ansicht.zeilenMeta(ctx, b).toString())
-        assertNull("a card of the board's own opens itself", Ansicht.linkWort(k("a", "laeuft", link = "https://x")))
-        assertNull("no link, no way", Ansicht.linkWort(k("f", "rueckfrage", "freigabe")))
-        assertTrue(Ansicht.zeilenMeta(ctx, k("a", "laeuft")).toString().startsWith("● Läuft · "))
+    fun eineZeileSagtIhrenStandUndIhreZeit() {
+        assertTrue(Ansicht.standZeile(ctx, k("a", "laeuft")).toString().startsWith("● Läuft · "))
     }
 
     @Test
@@ -304,7 +297,7 @@ class AuftraegeAnsichtTest {
     fun derModellChipStehtInDerTitelzeile() {
         val i = android.content.Intent(ctx, AuftraegeActivity::class.java).setData(android.net.Uri.parse("cloud.dopp.homes://auftrag/a-17"))
         val a = Robolectric.buildActivity(AuftraegeActivity::class.java, i).setup().get()
-        val karte = Karte("a-17", "Spiel", "laeuft", "auftrag", "qwen", "2026-12-04T10:00:00Z", Kontext(48_000, 131_000, null), null, "qwen4-35b-a3b", "Qwen 4")
+        val karte = Karte("a-17", "Spiel", "laeuft", "auftrag", "qwen", "2026-12-04T10:00:00Z", Kontext(48_000, 131_000, null), "qwen4-35b-a3b", "Qwen 4")
         a.karte.zeigen(Antwort.Ok(Verlauf(karte, emptyList())))
         shadowOf(Looper.getMainLooper()).idleFor(java.time.Duration.ofSeconds(1))
         val chip = a.findViewById<android.widget.TextView>(R.id.auftraege_modell)

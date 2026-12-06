@@ -55,8 +55,6 @@
     <string name="auftraege_brief_speichern">Speichern</string>
     <string name="auftraege_brief_speichert">Speichert …</string>
     <string name="auftraege_brief_was_fehlt">Schreib hinein, was die Werkstatt tun soll.</string>
-    <string name="auftraege_inbox">In der Inbox freigeben ›</string>
-    <string name="auftraege_laib">In Laib ansehen ›</string>
     <string name="auftraege_feld">Nachricht</string>
     <string name="auftraege_feld_neu">Was soll die Box tun?</string>
     <string name="auftraege_senden">Senden</string>

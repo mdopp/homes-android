@@ -60,16 +60,16 @@ class AuftraegeTest {
 
     private val liste = """{"karten":[
         {"id":"t_1","titel":"Drucker im Flur","stand":"rueckfrage","art":"auftrag","arbeiter":"qwen","aktualisiert":"2026-12-04T10:00:00Z",
-         "kontext":{"benutzt":12000,"fenster":32000,"verdichtet_um":null},"link":null,"modell":"qwen3.8-27b","modell_name":"Qwen 3.8 27B"},
-        {"id":"bx_2","titel":"Update Immich","stand":"laeuft","art":"box-aufgabe","arbeiter":null,"aktualisiert":"2026-12-04T09:00:00+01:00","kontext":null,"link":null},
-        {"id":"f_3","titel":"Neuer Dienst","stand":"pruefung","art":"freigabe","arbeiter":null,"aktualisiert":"x","kontext":null,"link":"https://laib.example/inbox/3"},
+         "kontext":{"benutzt":12000,"fenster":32000,"verdichtet_um":null},"modell":"qwen3.8-27b","modell_name":"Qwen 3.8 27B"},
+        {"id":"t_2","titel":"Update Immich","stand":"laeuft","art":"auftrag","arbeiter":null,"aktualisiert":"2026-12-04T09:00:00+01:00","kontext":null},
+        {"id":"t_3","titel":"Neuer Dienst","stand":"pruefung","aktualisiert":"x","kontext":null},
         {"titel":"ohne id"}]}"""
 
     @Test
     fun dieListeWieDasBrettSieSagt() {
         json(200, liste)
         val r = c.liste() as Antwort.Ok
-        assertEquals(listOf("t_1", "bx_2", "f_3"), r.wert.map { it.id })
+        assertEquals(listOf("t_1", "t_2", "t_3"), r.wert.map { it.id })
         val k = r.wert[0]
         assertEquals("qwen", k.arbeiter)
         assertEquals(12000L, k.kontext?.benutzt)
@@ -78,7 +78,7 @@ class AuftraegeTest {
         assertEquals("qwen3.8-27b", k.modell)
         assertEquals("Qwen 3.8 27B", k.modellName)
         assertNull("a card before its first run names no model", r.wert[1].modell)
-        assertEquals("https://laib.example/inbox/3", r.wert[2].link)
+        assertEquals("no art: a card of the board's", "auftrag", r.wert[2].art)
         val req = server.takeRequest()
         assertEquals("GET", req.method)
         assertEquals("/napi/auftraege", req.path)
@@ -90,7 +90,7 @@ class AuftraegeTest {
         json(
             200,
             """{"id":"t_1","titel":"Drucker","stand":"rueckfrage","art":"auftrag","arbeiter":"claude","aktualisiert":"2026-12-04T10:00:00Z",
-            "kontext":{"benutzt":5,"fenster":10,"verdichtet_um":"2026-12-04T09:00:00Z"},"link":null,"verlauf":[
+            "kontext":{"benutzt":5,"fenster":10,"verdichtet_um":"2026-12-04T09:00:00Z"},"verlauf":[
             {"von":"du","name":"Michael","zeit":"2026-12-04T09:00:00Z","text":"Der Drucker druckt nicht.","anhaenge":[{"id":"a1","name":"foto.jpg","typ":"image/jpeg","groesse":2048}],"wahl":null},
             {"von":"arbeiter","name":"Claude","zeit":"2026-12-04T09:05:00Z","text":"Welcher?","anhaenge":[],"wahl":["Flur","Büro"]}]}""",
         )
@@ -155,7 +155,7 @@ class AuftraegeTest {
         json(
             200,
             """{"id":"t_5","titel":"Urlaubsfotos-Seite","stand":"besprechung","art":"auftrag","arbeiter":"qwen","aktualisiert":"2026-12-05T10:00:00Z",
-            "kontext":null,"link":null,"modell":null,"modell_name":null,"antwortet":true,
+            "kontext":null,"modell":null,"modell_name":null,"antwortet":true,
             "brief":{"was":"Eine Seite mit den Urlaubsfotos 2026","fertig_wenn":"","grenzen":"Nur das Album Urlaub"},"verlauf":[
             {"von":"du","name":"Du","zeit":"2026-12-05T09:59:00Z","text":"Bau eine Seite mit unseren Urlaubsfotos","anhaenge":[],"wahl":null},
             {"von":"hausmodell","name":"Homes","zeit":"2026-12-05T10:00:00Z","text":"Welches Album?","anhaenge":[],"wahl":null}]}""",
@@ -253,8 +253,8 @@ class AuftraegeTest {
 
     @Test
     fun geteiltWirdNurAnOffeneAuftraege() {
-        fun k(id: String, stand: String, art: String = "auftrag") = Karte(id, id, stand, art, null, "", null, null)
-        val z = AuftragTeilenActivity.ziele(listOf(k("a", "laeuft"), k("b", "rueckfrage"), k("c", "fertig"), k("d", "archiviert"), k("e", "bereit", "box-aufgabe")))
+        fun k(id: String, stand: String, art: String = "auftrag") = Karte(id, id, stand, art, null, "", null)
+        val z = AuftragTeilenActivity.ziele(listOf(k("a", "laeuft"), k("b", "rueckfrage"), k("c", "fertig"), k("d", "archiviert"), k("e", "bereit", "andere")))
         assertEquals(listOf("b", "a"), z.map { it.id })
     }
 

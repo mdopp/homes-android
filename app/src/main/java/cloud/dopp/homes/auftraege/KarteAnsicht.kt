@@ -10,12 +10,10 @@ import android.widget.ProgressBar
 import android.widget.ScrollView
 import android.widget.TextView
 import androidx.core.content.ContextCompat
-import androidx.core.net.toUri
 import cloud.dopp.homes.R
 import cloud.dopp.homes.auftraege.AuftraegeClient.Antwort
 import cloud.dopp.homes.data.Assistent
 import cloud.dopp.homes.data.Napi.Brett
-import cloud.dopp.homes.einrichtung.Abschnitte
 import kotlin.concurrent.thread
 
 /**
@@ -145,14 +143,7 @@ class KarteAnsicht(private val a: AuftraegeActivity) {
         titel.contentDescription = k.titel
         meta.removeAllViews()
         chipZeichnen(k)
-        val link = k.link
-        val wort = Ansicht.linkWort(k)
-        if (k.art == Brett.FREIGABE && link != null) {
-            meta.addView(tippbar(Ansicht.zeilenMeta(a, k)) { Abschnitte.oeffnen(a, link.toUri()) })
-            return
-        }
         meta.addView(Ansicht.einzeilig(a, Ansicht.standZeile(a, k, mitZeit = false), R.style.Text_Homes_Label))
-        if (wort != null && link != null) meta.addView(tippbar(TRENNER + a.getString(wort)) { Abschnitte.oeffnen(a, link.toUri()) })
         if (Ansicht.anhaltenZeigen(k)) meta.addView(anhaltenWort(k))
         brief.zeigen(k)
         k.kontext?.let { Ansicht.gauge(a, gauge, it) }

@@ -21,7 +21,6 @@ import cloud.dopp.homes.R
 import cloud.dopp.homes.auftraege.AuftraegeClient.Antwort
 import cloud.dopp.homes.data.ServerStore
 import cloud.dopp.homes.data.TokenStore
-import cloud.dopp.homes.einrichtung.Abschnitte
 import kotlin.concurrent.thread
 
 /**
@@ -192,13 +191,9 @@ class AuftraegeActivity : ComponentActivity() {
         if (erledigtAuf) o.erledigt.forEach { box.addView(zeile(it, true)) }
     }
 
-    /** A row: a Freigabe opens the Inbox, a Box-Aufgabe Laib's page; every other card itself. */
-    private fun zeile(k: Karte, leise: Boolean): View {
-        val link = k.link?.takeIf { Ansicht.linkWort(k) != null }
-        return Ansicht.zeile(findViewById(R.id.auftraege_liste), k, k.id == offen, leise) {
-            if (link != null) Abschnitte.oeffnen(this, link.toUri()) else oeffne(k.id)
-        }
-    }
+    /** A row: tapped, its card opens. */
+    private fun zeile(k: Karte, leise: Boolean): View =
+        Ansicht.zeile(findViewById(R.id.auftraege_liste), k, k.id == offen, leise) { oeffne(k.id) }
 
     companion object {
         private const val OFFEN = "offen"

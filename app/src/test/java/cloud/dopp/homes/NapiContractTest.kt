@@ -70,7 +70,7 @@ class NapiContractTest {
          * arbeiter's message, and any refusal's fehler.
          */
         val BRETT = setOf(
-            "karten", "id", "titel", "stand", "art", "arbeiter", "aktualisiert", "kontext", "modell", "modell_name", "link", "verlauf", "message", "fehler",
+            "karten", "id", "titel", "stand", "art", "arbeiter", "aktualisiert", "kontext", "modell", "modell_name", "verlauf", "message", "fehler",
             "benutzt", "fenster", "verdichtet_um", "von", "name", "zeit", "text", "anhaenge", "wahl", "typ", "groesse",
             "brief", "antwortet", "was", "fertig_wenn", "grenzen", "geweckt",
         )
@@ -192,7 +192,7 @@ class NapiContractTest {
             ),
             // Aufträge (laib ADR 0038 §4, owner 2026-12-04; mdopp/homes feat/auftraege, registered auftraege.go:58-69): the board's
             // laib_auftrag answers passed through as they are (BRETT), any refusal {fehler}; admins only (403 auftraege.go:73-87)
-            Route("GET", "/napi/auftraege", "internal/napi/auftraege.go:59, liste passed through :111-129", sends = BRETT),
+            Route("GET", "/napi/auftraege", "internal/napi/auftraege.go:59, liste passed through :111-129, the board's cards only (mdopp/homes#449)", sends = BRETT),
             Route(
                 "POST", "/napi/auftraege", "internal/napi/auftraege.go:255-300, {titel, text, sofort} :269 (mdopp/homes#447)",
                 body = setOf("titel", "text", "sofort"), sends = BRETT,
