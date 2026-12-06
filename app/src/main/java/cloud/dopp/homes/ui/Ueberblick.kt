@@ -58,7 +58,8 @@ object Ueberblick {
     /**
      * The areas Homes lists for the app (`app`), in Homes' order and words: each opens its row's `ziel` or its page in
      * Homes; Dein Archiv the archive itself; a screen of the app's own its activity, and one this app does not know is
-     * left out. The lines come from `/napi/einrichtung` by id, Energie's from the phone's own reading.
+     * left out. The lines come from `/napi/einrichtung` by id — Energie's too, the web tile's (owner 2026-12-06: „Die
+     * Energie Kachel gerne zurück.“), under the key it had before.
      */
     private fun katalog(a: Activity, kann: Kann, katalog: List<KannBereich>): List<Bereich> {
         val e = EinrichtungStore.einrichtung(a)
@@ -66,11 +67,12 @@ object Ueberblick {
         val zeilen = e?.module.orEmpty().associateBy { it.name }
         return katalog.filter { it.app }.mapNotNull { b ->
             val zeile = zeilen[b.id]
-            val stand = if (b.id == KannKey.ENERGIE) EnergieKachel.gemerkt(a) else zeile?.stand ?: von[b.id]?.stand
+            val stand = zeile?.stand ?: von[b.id]?.stand
             val neu = zeile?.neu ?: von[b.id]?.neu
             // the key the tile had in the app's own list, so no area opened before is „neu“ again
             val key = when {
                 b.id == TEILEN_ID -> TEILEN
+                b.id == KannKey.ENERGIE -> b.id
                 zeile?.oeffnen == true -> MODUL + b.id
                 else -> b.id
             }

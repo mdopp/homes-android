@@ -58,7 +58,7 @@ class BereicheTest {
 
     private val katalog = listOf(
         bereich("start", "Start", false, "/start"),
-        bereich("energie", "Energie", false), // the web's, no tile (owner 2026-12-06: the app's overview is the reference)
+        bereich("zusammen", "So hängt alles zusammen", false), // the web's, no tile (owner 2026-12-06: the app's overview is the reference)
         bereich("kalender", "Kalender", false),
         bereich("dokumente", "Dokumente", true),
         bereich("meine-daten", "Meine Daten", false),
