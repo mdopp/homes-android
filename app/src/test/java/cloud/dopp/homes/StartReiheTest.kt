@@ -40,7 +40,7 @@ class StartReiheTest {
 
     @Before
     fun gekoppelt() {
-        ServerStore.setBaseUrl(ctx(), "http://127.0.0.1:9")
+        ServerStore.setBaseUrl(ctx(), "https://127.0.0.1:1")
         TokenStore.backend = ctx().getSharedPreferences("test_tokens", Context.MODE_PRIVATE)
         TokenStore.save(ctx(), "homes_device_TESTTOKEN123")
     }
@@ -88,6 +88,7 @@ class StartReiheTest {
 
     private fun reihe(a: HomeActivity): List<Int> {
         val g = a.findViewById<ViewGroup>(R.id.connected_section)
+        assertEquals("paired: the start screen shows its sections", android.view.View.VISIBLE, g.visibility)
         val ids = listOf(R.id.jetzt_section, R.id.geraete_section, R.id.aufgaben_section, R.id.ueberblick_section, R.id.spuren_section)
         return (0 until g.childCount).map { g.getChildAt(it).id }.filter { it in ids }
     }

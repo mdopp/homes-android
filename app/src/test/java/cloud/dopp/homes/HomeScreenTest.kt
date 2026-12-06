@@ -280,7 +280,8 @@ class HomeScreenTest {
         paired()
         StartDevices.save(ctx(), favorites)
         val a = open()
-        val order = children(a)
+        val section = a.findViewById<ViewGroup>(R.id.geraete_section) // Deine Geräte, one section (GET /napi/start's order)
+        val order = (0 until section.childCount).map { section.getChildAt(it) }
         val geraet = a.findViewById<ViewGroup>(R.id.geraet_widget_group)
         val head = order.indexOfFirst { texts(it).firstOrNull() == ctx().getString(R.string.home_devices_title) }
         assertTrue("under the devices' head", head in 0 until order.indexOf(geraet))
