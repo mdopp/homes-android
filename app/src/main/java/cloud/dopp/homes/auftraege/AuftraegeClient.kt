@@ -29,7 +29,7 @@ data class Kontext(val benutzt: Long, val fenster: Long, val verdichtetUm: Strin
 /** A card's brief: what its worker gets at „Los“ — what, done when, and what not (the Besprechung, owner 2026-12-05). */
 data class Brief(val was: String, val fertigWenn: String, val grenzen: String)
 
-/** One card of the board, a Box-Aufgabe or an open Inbox proposal, as the board says it (laib ADR 0038 §4). */
+/** One card of the board, as the board says it (laib ADR 0038 §4; Laib's Box-Aufgaben and proposals are not cards, owner 2026-12-06). */
 data class Karte(
     val id: String,
     val titel: String,
@@ -38,7 +38,6 @@ data class Karte(
     val arbeiter: String?,
     val aktualisiert: String,
     val kontext: Kontext?,
-    val link: String?,
     /** The card's model, an id of [AuftraegeClient.modelle] (`claude` the other lane); null before its first run. */
     val modell: String? = null,
     /** Its short name for the chip, as Homes read it from the box's list. */
@@ -202,7 +201,6 @@ class AuftraegeClient(
                 arbeiter = HomesHttp.text(o, AuftragJson.ARBEITER),
                 aktualisiert = HomesHttp.text(o, AuftragJson.AKTUALISIERT).orEmpty(),
                 kontext = o.optJSONObject(AuftragJson.KONTEXT)?.let(::kontextAus),
-                link = HomesHttp.text(o, AuftragJson.LINK),
                 modell = HomesHttp.text(o, AuftragJson.MODELL),
                 modellName = HomesHttp.text(o, AuftragJson.MODELL_NAME),
                 brief = o.optJSONObject(AuftragJson.BRIEF)?.let(::briefAus),

@@ -1307,8 +1307,9 @@ sends the stream's `messung` frame (c). Nothing is measured without the person's
 
 ## (p) Aufträge: the Auftragsbrett on an admin's phone
 
-The owner, 2026-12-04 (laib ADR 0038 §4, stage 1 piece D): the board's cards — his Aufträge, today's Box-Aufgaben
-and the proposals waiting in the Inbox — on the admin's phone, each card its chat. Homes passes the board's
+The owner, 2026-12-04 (laib ADR 0038 §4, stage 1 piece D): the board's cards, his Aufträge, on the admin's phone,
+each card its chat; only those (owner 2026-12-06: „Es bleibt getrennt.“: Laib's Box-Aufgaben and proposals are on
+Homes' Box page and in Laib's Inbox, mdopp/homes#449). Homes passes the board's
 `laib_auftrag` answers through as they are (homes `internal/napi/auftraege.go`); the app keeps no state of a card
 and decides nothing. Only an admin's device sees them: `/napi/kann` names `auftraege` in that device's `mehr`
 (h), and every route answers anyone else 403 `{"fehler":"Aufträge gibt es nur für die Admins der Box."}`.
@@ -1316,11 +1317,10 @@ Without `auftraege` in `mehr` (another person, the module off, an older Homes, n
 and „An einen Auftrag“ stays off.
 
 - **The list:** `GET /napi/auftraege` → `{"karten":[{"id","titel","stand","art","arbeiter","aktualisiert",
-  "kontext","modell","modell_name","link","brief","antwortet"}]}`; `stand` one of `besprechung`, `bereit`, `laeuft`, `rueckfrage`, `pruefung`, `fertig`, `blockiert`,
-  `archiviert` (an unknown one shown as written), `art` `auftrag` | `box-aufgabe` | `freigabe`, `arbeiter` `qwen` |
+  "kontext","modell","modell_name","brief","antwortet"}]}`; `stand` one of `besprechung`, `bereit`, `laeuft`, `rueckfrage`, `pruefung`, `fertig`, `blockiert`,
+  `archiviert` (an unknown one shown as written), `art` `auftrag` (the one kind), `arbeiter` `qwen` |
   `claude` | null, `kontext` `{"benutzt","fenster","verdichtet_um"}` or null (the gauge), `modell` the card's model
-  (an id of the list below, `claude` the other lane) or null before its first run, `modell_name` its short name, `link`
-  a page of Laib's or null, `brief` `{"was","fertig_wenn","grenzen"}` or null (below), `antwortet` true while the
+  (an id of the list below, `claude` the other lane) or null before its first run, `modell_name` its short name, `brief` `{"was","fertig_wenn","grenzen"}` or null (below), `antwortet` true while the
   box's household model writes its answer in the Besprechung. Looked at every 4 s while a card is `bereit`, `laeuft` or
   `pruefung` or `antwortet`, every 20 s otherwise, and only while the screen is in front (`auftraege/AuftraegeActivity.kt`).
 - **A card:** `GET /napi/auftraege/{id}` → the card's fields and `"verlauf":[{"von","name","zeit","text",
@@ -1328,9 +1328,7 @@ and „An einen Auftrag“ stays off.
   A picture (`image/*`, by type or ending) is fetched after the thread, `GET /napi/auftraege/{id}/anhang/{aid}`
   (the bytes, their type in `Content-Type`), and drawn inline; an SVG by a WebView with script, files, content and
   network off, from the bytes alone. A tap opens it full-screen, to zoom.
-  The last entry's `wahl` (the other side's question) are chips above the field; one tap sends one. A `freigabe` with
-  its `link` says „In der Inbox freigeben ›“ (its row and its head) and opens Laib's Inbox: the app never approves; a
-  `box-aufgabe` with its `link` „In Laib ansehen ›“.
+  The last entry's `wahl` (the other side's question) are chips above the field; one tap sends one.
 - **What he sends:** `POST /napi/auftraege {"titel","text"}` → `{"id"}` (the new card opens; filed from the list's
   input line, its title the first line of his words or the file's name);
   `POST /napi/auftraege/{id}/nachricht {"text"}` or `{"wahl"}` (a link goes as text); `POST

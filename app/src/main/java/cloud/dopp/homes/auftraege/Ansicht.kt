@@ -28,7 +28,7 @@ import java.util.TimeZone
  */
 object Ansicht {
 
-    /** The list in its order: what waits for him first (a question, a Freigabe), then what runs, then the rest, each
+    /** The list in its order: what waits for him first (a question), then what runs, then the rest, each
      *  newest first; what is done or archived apart, under one row „Erledigt (n)“. */
     data class Ordnung(val offen: List<Karte>, val erledigt: List<Karte>)
 
@@ -44,8 +44,8 @@ object Ansicht {
         else -> 2
     }
 
-    /** A question to him, or a proposal waiting for his yes in the Inbox. */
-    private fun wartetAufDich(k: Karte): Boolean = k.stand == Brett.RUECKFRAGE || k.art == Brett.FREIGABE
+    /** A question to him. */
+    private fun wartetAufDich(k: Karte): Boolean = k.stand == Brett.RUECKFRAGE
 
     fun erledigt(stand: String): Boolean = stand == Brett.FERTIG || stand == Brett.ARCHIVIERT
 
@@ -81,14 +81,6 @@ object Ansicht {
 
     /** The list's field for a new card: not beside an open card (unfolded), only one field on the screen. */
     fun neuesFeld(zweiSpalten: Boolean, karteOffen: Boolean): Boolean = !(zweiSpalten && karteOffen)
-
-    /** Where a row (and the card's head) leads instead of the card: a Freigabe to the Inbox, a Box-Aufgabe to Laib. */
-    fun linkWort(k: Karte): Int? = when {
-        k.link == null -> null
-        k.art == Brett.FREIGABE -> R.string.auftraege_inbox
-        k.art == Brett.BOX_AUFGABE -> R.string.auftraege_laib
-        else -> null
-    }
 
     /** The choices to tap: the last entry's, when it is the other side's question. */
     fun wahl(v: Verlauf): List<String>? = v.eintraege.lastOrNull()?.takeIf { it.von != VON_DU }?.wahl
@@ -139,24 +131,13 @@ object Ansicht {
         return s
     }
 
-    /** A row's one small line: its state and time, or for a Freigabe the way to the Inbox. */
-    fun zeilenMeta(ctx: Context, k: Karte): CharSequence {
-        if (k.art == Brett.FREIGABE && k.link != null) {
-            val s = SpannableStringBuilder(PUNKT + ctx.getString(R.string.auftraege_inbox))
-            s.setSpan(ForegroundColorSpan(ContextCompat.getColor(ctx, R.color.homes_accent)), 0, s.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
-            return s
-        }
-        val wort = linkWort(k) ?: return standZeile(ctx, k)
-        return SpannableStringBuilder(standZeile(ctx, k, mitZeit = false)).append(TRENNER + ctx.getString(wort))
-    }
-
     /** A row of the list (`auftrag_zeile.xml`): the title on one line, one small line under it, a thin line while it runs. */
     fun zeile(box: ViewGroup, k: Karte, offen: Boolean, leise: Boolean, tippen: () -> Unit): View =
         LayoutInflater.from(box.context).inflate(R.layout.auftrag_zeile, box, false).apply {
             val ctx = box.context
             setBackgroundResource(if (offen) R.drawable.row_current else ripple(ctx))
             findViewById<TextView>(R.id.zeile_titel).apply { text = k.titel; if (leise) setTextColor(ContextCompat.getColor(ctx, R.color.homes_text_muted)) }
-            findViewById<TextView>(R.id.zeile_meta).text = zeilenMeta(ctx, k)
+            findViewById<TextView>(R.id.zeile_meta).text = standZeile(ctx, k)
             k.kontext?.takeIf { gaugeInListe(k) }?.let { kx -> findViewById<ProgressBar>(R.id.zeile_gauge).also { it.visibility = View.VISIBLE; gauge(ctx, it, kx) } }
             contentDescription = k.titel
             setOnClickListener { tippen() }

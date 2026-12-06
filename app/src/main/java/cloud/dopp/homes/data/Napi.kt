@@ -1193,7 +1193,7 @@ object Napi {
 
     /**
      * A card as the board says it (laib_auftrag, passed through by Homes' `internal/napi/auftraege.go`): the list's
-     * `{karten: [{id, titel, stand, art, arbeiter, aktualisiert, kontext, modell, modell_name, link, brief, antwortet}]}`,
+     * `{karten: [{id, titel, stand, art, arbeiter, aktualisiert, kontext, modell, modell_name, brief, antwortet}]}`,
      * one card with its `verlauf`; `neu`'s `{id}`, `modell`'s effect `message`; any refusal `{fehler}` with a German
      * sentence (403 not an admin, 409 not in that state, 422 the board's own, 503 no board yet, 502 Laib away, 504 too slow).
      * `brief` is the card's brief while it has one (Besprechung, laib ADR 0038 amendment 2026-12-05), `antwortet` that
@@ -1208,7 +1208,6 @@ object Napi {
         const val ARBEITER = "arbeiter"
         const val AKTUALISIERT = "aktualisiert"
         const val KONTEXT = "kontext"
-        const val LINK = "link"
         const val VERLAUF = "verlauf"
         const val MESSAGE = "message"
         const val MODELL = "modell"
@@ -1286,14 +1285,12 @@ object Napi {
         const val BLOCKIERT = "blockiert"
         const val ARCHIVIERT = "archiviert"
         const val AUFTRAG = "auftrag"
-        const val BOX_AUFGABE = "box-aufgabe"
-        const val FREIGABE = "freigabe"
         const val QWEN = "qwen"
         const val CLAUDE = "claude"
         const val HAUSMODELL = "hausmodell"
     }
 
-    /** The cards, the board's and today's Box-Aufgaben and open Inbox proposals; polled only while the screen is open. */
+    /** The board's cards (only those, owner 2026-12-06: „Es bleibt getrennt.“); polled only while the screen is open. */
     val AUFTRAEGE = Endpoint(Method.GET, "/napi/auftraege", reply = listOf(AuftragJson, KontextJson))
 
     /** One card with its thread. */
