@@ -80,8 +80,8 @@ class FarbenTest {
         val a = Robolectric.buildActivity(HomeActivity::class.java).setup().get()
         assertEquals(a.getColor(R.color.gestaltung_dunkel_bg), a.getColor(R.color.gestaltung_bg))
         // That the other screens still follow the phone after it is not measured here: Robolectric shares one
-        // Resources between the activities, so the start screen's night leaks into them in the test (not on a
-        // phone, where each activity has its own). To be looked at on a light phone: start, then Daten sichern.
+        // Resources between the activities, so the start screen's night reaches them in the test. On a phone each
+        // activity should have its own (AppCompat's setLocalNightMode); unverified: on a light phone, start, then Daten sichern.
     }
 
     /**
