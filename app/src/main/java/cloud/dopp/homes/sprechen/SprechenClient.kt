@@ -116,7 +116,7 @@ class SprechenClient(
             )
             return when (stand) {
                 ZugStand.FERTIG -> erwiderungAus(o)?.let { z.copy(ende = it) }
-                ZugStand.FEHLER -> HomesHttp.text(o, SprechenJson.FEHLER)?.let { z.copy(fehler = it) }
+                ZugStand.FEHLER -> HomesHttp.text(o, SprechenZugJson.FEHLER)?.let { z.copy(fehler = it) }
                 else -> z
             }
         }

@@ -1477,6 +1477,12 @@ object Napi {
         const val JETZT = "jetzt"
         const val ZULETZT = "zuletzt"
         const val LANG = "lang"
+
+        /** The end's fields, as [SprechenJson] (never `erledigt`: Home Assistant's answers are not followed). */
+        const val ANTWORT = SprechenJson.ANTWORT
+        const val WAHL = SprechenJson.WAHL
+        const val HINWEIS = SprechenJson.HINWEIS
+        const val FEHLER = SprechenJson.FEHLER
     }
 
     /** The values of a followed turn's `stand`. */
@@ -1490,5 +1496,5 @@ object Napi {
     val SPRECHEN = Endpoint(Method.POST, "/napi/sprechen", body = listOf("text", "verfolgen"), reply = listOf(SprechenJson, SprechenZugJson))
 
     /** Where a followed turn is: its steps, then its answer; kept an hour on Homes, the asker's only. */
-    val SPRECHEN_ZUG = Endpoint(Method.GET, "/napi/sprechen/zug/{id}", reply = listOf(SprechenJson, SprechenZugJson))
+    val SPRECHEN_ZUG = Endpoint(Method.GET, "/napi/sprechen/zug/{id}", reply = listOf(SprechenZugJson))
 }
