@@ -11,6 +11,8 @@ import android.widget.TextView
 import cloud.dopp.homes.R
 import cloud.dopp.homes.auftraege.AuftraegeClient.Antwort
 import cloud.dopp.homes.data.Napi.Brett
+import java.util.Collections
+import java.util.WeakHashMap
 import kotlin.concurrent.thread
 import kotlin.math.abs
 
@@ -33,6 +35,11 @@ class Wegraeumen(private val a: AuftraegeActivity) {
 
     /** The cards the list does not show now: waiting out „Rückgängig“, or sent and not yet back as archived. */
     val versteckt = mutableSetOf<String>()
+
+    /** The rows that swipe themselves now: a sideways swipe that starts on one is its own, not the tabs' ([TabWisch]). */
+    private val wischbar: MutableSet<View> = Collections.newSetFromMap(WeakHashMap())
+
+    fun wischt(v: View): Boolean = v in wischbar
 
     /** The card waiting out „Rückgängig“, and what sends it. */
     private var wartet: Pair<String, Runnable>? = null
@@ -121,6 +128,7 @@ class Wegraeumen(private val a: AuftraegeActivity) {
             true
         }
         row.setOnTouchListener(Wisch(row) { raeumen(k) })
+        wischbar += row
     }
 
     /**
