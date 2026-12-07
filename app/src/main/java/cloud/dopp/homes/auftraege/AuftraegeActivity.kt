@@ -55,8 +55,10 @@ class AuftraegeActivity : ComponentActivity() {
     private var sichtbar = false
     /** Has Homes answered the list since the screen opened (the kept one no longer draws over it)? */
     private var geladen = false
-    /** The open card whose chat Homes has answered since it opened (the kept one no longer draws over it). */
+    /** The open card whose chat Homes has answered since it opened (the kept one no longer draws over it), and the
+     *  one drawn from what is kept or its row until then (a failed answer is said over it). */
     private var frisch: String? = null
+    private var platzhalter: String? = null
     internal lateinit var karte: KarteAnsicht
         private set
     internal lateinit var skills: SkillsAnsicht
@@ -212,6 +214,7 @@ class AuftraegeActivity : ComponentActivity() {
     fun oeffne(id: String?) {
         offen = id
         frisch = null
+        platzhalter = null
         if (hinweis != null) findViewById<TextView>(R.id.auftraege_liste_status).text = null // the talk's line ends with it
         hinweis = null
         karte.leeren()
@@ -224,10 +227,10 @@ class AuftraegeActivity : ComponentActivity() {
     /** The card's chat as kept from the last time, else its row's title and state: never an empty pane while Homes
      *  is asked; its answer draws over it in place. */
     private fun karteAusVorrat(id: String) {
-        karten.firstOrNull { it.id == id }?.let { karte.zeigen(Antwort.Ok(Verlauf(it, emptyList()))) }
+        karten.firstOrNull { it.id == id }?.let { platzhalter = id; karte.zeigen(Antwort.Ok(Verlauf(it, emptyList()))) }
         thread(name = "auftrag-vorrat") {
             val v = Vorrat.lies(this, AuftraegeClient.vorratKarte(id))?.let { AuftraegeClient.verlaufAus(HomesHttp.json(it)) }
-            runOnUiThread { if (v != null && !isDestroyed && offen == id && frisch != id) karte.zeigen(Antwort.Ok(v)) }
+            runOnUiThread { if (v != null && !isDestroyed && offen == id && frisch != id) platzhalter = id.also { karte.zeigen(Antwort.Ok(v)) } }
         }
     }
 
@@ -319,7 +322,7 @@ class AuftraegeActivity : ComponentActivity() {
                 if (verlauf != null && id == offen) {
                     when {
                         verlauf is Antwort.Ok -> frisch = id
-                        frisch != id -> karte.sage(satz(this, verlauf)) // over what is kept or the row: still said
+                        platzhalter == id && frisch != id -> karte.sage(satz(this, verlauf)) // over what is kept or the row: still said
                     }
                     karte.zeigen(verlauf)
                 }

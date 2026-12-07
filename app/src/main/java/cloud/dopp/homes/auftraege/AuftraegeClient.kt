@@ -213,8 +213,8 @@ class AuftraegeClient(
     }
 
     companion object {
-        const val VORRAT_LISTE = "auftraege"
-        const val VORRAT_SKILLS = "skills"
+        const val VORRAT_LISTE = "kartenliste"
+        const val VORRAT_SKILLS = "skillliste"
 
         /** A card's chat as kept, by its id (the board's ids are file-safe: [AuftraegeActivity.idAus]). */
         fun vorratKarte(id: String) = "karte-$id"
