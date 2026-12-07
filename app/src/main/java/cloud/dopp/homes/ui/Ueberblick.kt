@@ -36,8 +36,10 @@ import cloud.dopp.homes.widget.HomesPages
  * under „Öffnen“ (Dokumente, Zeitleiste, Musik, Rezepte, …, each with the
  * line Homes says where it stands), Energie (Homes' page, the house's power
  * and today's yield as its line, [EnergieKachel]), Auslöser and Dein Archiv as the box
- * offers them, the Aufträge on an admin's phone, „Teilen“ (the phone's own, always), and Homes itself (no „Dokumente-Adresse“ tile: Homes' Dokumente
- * page copies it, owner 2026-11-28). Each only while it is there, as the rows were. A small green dot
+ * offers them, the Aufträge on an admin's phone, „Kontakt teilen“ (the phone's own, always); Homes itself is the head's „Homes →“
+ * (owner 2026-12-07, a tile before; no „Dokumente-Adresse“ tile: Homes' Dokumente page copies it, owner 2026-11-28). Each only while
+ * it is there, as the rows were. Every tile is the same height and says a line: Homes' where it sends one, else a hint of
+ * what is there ([hinweis], owner 2026-12-07). A small green dot
  * marks an area the person has never opened on this phone; the areas there
  * when the grid first drew count as opened.
  */
@@ -60,13 +62,13 @@ object Ueberblick {
      * Homes; Dein Archiv the archive itself; a screen of the app's own its activity, and one this app does not know is
      * left out. The lines come from `/napi/einrichtung` by id — Energie's too, the web tile's (owner 2026-12-06: „Die
      * Energie Kachel gerne zurück.“), under the key it had before. Sprechen is no tile (owner 2026-12-07: „so wenig
-     * dahinter“): it is the head's mic.
+     * dahinter“): it is the head's mic; Homes itself the head's link (owner 2026-12-07).
      */
     private fun katalog(a: Activity, kann: Kann, katalog: List<KannBereich>): List<Bereich> {
         val e = EinrichtungStore.einrichtung(a)
         val von = e?.bereiche.orEmpty()
         val zeilen = e?.module.orEmpty().associateBy { it.name }
-        return katalog.filter { it.app && it.id != SPRECHEN }.mapNotNull { b ->
+        return katalog.filter { it.app && it.id != SPRECHEN && it.id != HOMES }.mapNotNull { b ->
             val zeile = zeilen[b.id]
             val stand = zeile?.stand ?: von[b.id]?.stand
             val neu = zeile?.neu ?: von[b.id]?.neu
@@ -116,7 +118,7 @@ object Ueberblick {
             a.startActivity(Intent(a, AusloeserActivity::class.java))
         }.takeIf { kann.hat(Liste.MEHR, KannKey.AUSLOESER) }
         // the Aufträge (laib ADR 0038 §4): only on a phone Homes names them for, an admin's
-        val auftraege = Bereich(KannKey.AUFTRAEGE, R.drawable.ic_modul_werkstatt, a.getString(R.string.auftraege_titel), null) {
+        val auftraege = Bereich(KannKey.AUFTRAEGE, R.drawable.ic_modul_werkstatt, a.getString(R.string.auftraege_titel), von[KannKey.AUFTRAEGE]?.stand) {
             a.startActivity(Intent(a, AuftraegeActivity::class.java))
         }.takeIf { kann?.nennt(Liste.MEHR, KannKey.AUFTRAEGE) == true }
         val ar = von[KannKey.ARCHIV]
@@ -128,12 +130,9 @@ object Ueberblick {
         val energie = base?.takeIf { energie(kann) }?.let { HomesPages.url(it, HomesPages.ENERGIE) }?.let { url ->
             Bereich(KannKey.ENERGIE, R.drawable.ic_bolt, a.getString(R.string.bereich_energie), EnergieKachel.gemerkt(a)) { Abschnitte.oeffnen(a, url.toUri()) }
         }
-        val homes = base?.takeIf { e != null }?.let { HomesPages.url(it, HomesPages.START) }?.let { url ->
-            Bereich(HOMES, R.drawable.ic_stat_homes, a.getString(R.string.oeffnen_homes), null, null) { Abschnitte.oeffnen(a, url.toUri()) }
-        }
-        // „Kontakt austauschen“ (owner feedback 2026-11-28: the one entry, the list „Teilen“ gone): „Was teilen?“ at once
-        val teilen = Bereich(TEILEN, R.drawable.ic_modul_kontakte, a.getString(R.string.austausch_titel), null) { a.startActivity(Intent(a, AustauschActivity::class.java)) }
-        return module + listOfNotNull(energie, ausloeser, auftraege, teilen, archiv, homes)
+        // „Kontakt teilen“ (owner feedback 2026-11-28: the one entry, the list „Teilen“ gone; 2026-12-07 its short name): „Was teilen?“ at once
+        val teilen = Bereich(TEILEN, R.drawable.ic_modul_kontakte, a.getString(R.string.bereich_austausch), null) { a.startActivity(Intent(a, AustauschActivity::class.java)) }
+        return module + listOfNotNull(energie, ausloeser, auftraege, teilen, archiv)
     }
 
     /** The box has the energy (`widgets` `energie`, the energie module on); false while unknown. */
@@ -158,7 +157,29 @@ object Ueberblick {
         }
         group.alpha = if (Verbindung.stand(a) != null) GRAU else 1f
         section?.isVisible = bereiche.isNotEmpty()
+        // „Homes →“: Homes' own start page in the browser, while the app knows Homes' address
+        val homes = ServerStore.baseUrl(a)?.let { HomesPages.url(it, HomesPages.START) }
+        section?.findViewById<View>(R.id.ueberblick_homes)?.apply {
+            isVisible = homes != null
+            setOnClickListener { homes?.let { Abschnitte.oeffnen(a, it.toUri()) } }
+        }
     }
+
+    /** A tile's line while Homes says none (an older Homes, its backend silent): what is there, never an empty tile. */
+    private fun hinweis(ctx: Context, key: String): String = ctx.getString(
+        when (key.removePrefix(MODUL)) {
+            KannKey.AUFTRAEGE -> R.string.hinweis_auftraege
+            TEILEN, TEILEN_ID -> R.string.hinweis_austausch
+            KannKey.ARCHIV -> R.string.hinweis_archiv
+            KannKey.AUSLOESER -> R.string.hinweis_ausloeser
+            KannKey.ENERGIE -> R.string.hinweis_energie
+            "dokumente" -> R.string.hinweis_dokumente
+            KannKey.MUSIK -> R.string.hinweis_musik
+            "standort", KannKey.STANDORTVERLAUF -> R.string.hinweis_standort
+            "rezepte" -> R.string.hinweis_rezepte
+            else -> R.string.hinweis_seite
+        },
+    )
 
     private fun zelle(ctx: Context) = LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f).apply {
         val m = ctx.resources.getDimensionPixelSize(R.dimen.bereich_abstand)
@@ -176,10 +197,7 @@ object Ueberblick {
             } else {
                 b.stand
             }
-            findViewById<TextView>(R.id.bereich_stand).apply {
-                text = stand
-                isVisible = stand != null
-            }
+            findViewById<TextView>(R.id.bereich_stand).text = stand ?: hinweis(a, b.key)
             findViewById<TextView>(R.id.bereich_neu).isVisible = neu
             setOnClickListener {
                 geoeffnet(a, b.key, b.neu)
@@ -192,7 +210,7 @@ object Ueberblick {
     private const val PREFS = "start_bereiche"
     private const val ANGEFANGEN = "angefangen"
     private const val MODUL = "modul:"
-    private const val HOMES = "homes"
+    private const val HOMES = "homes" // Homes itself: the head's „Homes →“, no tile (owner 2026-12-07)
     private const val TEILEN = "teilen"
     private const val TEILEN_ID = "austausch" // the contact exchange's id in Homes' list
     private const val SPRECHEN = "sprechen" // no tile: the head's mic (owner 2026-12-07)

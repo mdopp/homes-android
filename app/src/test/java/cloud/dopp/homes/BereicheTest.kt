@@ -108,7 +108,7 @@ class BereicheTest {
         )
         val a = start()
         val k = kacheln(a)
-        assertEquals(listOf("Dokumente", "Auslöser", "Homes"), k.map { it.name() })
+        assertEquals("Homes itself is the head's link, no tile (owner 2026-12-07)", listOf("Dokumente", "Auslöser"), k.map { it.name() })
         assertEquals("3 neu", k[0].findViewById<TextView>(R.id.bereich_stand).text.toString())
         k[0].performClick() // its page in Homes
         val geoeffnet = shadowOf(a).nextStartedActivity
@@ -121,7 +121,77 @@ class BereicheTest {
     fun withoutHomesListTheAppKeepsItsOwn() {
         KannStore.neu(ctx(), kann(null), "\"k\"")
         val namen = kacheln(start()).map { it.name() }
-        assertTrue("the app's own list, „Kontakt austauschen“ always: $namen", "Kontakt austauschen" in namen)
+        assertTrue("the app's own list, „Kontakt teilen“ always: $namen", "Kontakt teilen" in namen)
+        assertTrue("no tile „Homes“ (owner 2026-12-07): $namen", "Homes" !in namen)
+    }
+
+    private fun stand(k: View) = k.findViewById<TextView>(R.id.bereich_stand)
+
+    private fun einrichtung(bereiche: String) =
+        EinrichtungStore.neu(ctx(), """{"version":1,"offen":0,"module":[],"bereiche":{$bereiche}}""")
+
+    /** Owner field feedback 2026-12-07: „Homes →“ beside the title, as „Alle →“ beside „Deine Geräte“, opens Homes' start page. */
+    @Test
+    fun homesIsTheHeadsLink() {
+        KannStore.neu(ctx(), kann(katalog), "\"k\"")
+        val a = start()
+        val link = a.findViewById<TextView>(R.id.ueberblick_homes)
+        val alle = a.findViewById<TextView>(R.id.devices_all)
+        assertEquals(View.VISIBLE, link.visibility)
+        assertEquals("Homes →", link.text.toString())
+        assertEquals("the same link as „Alle →“", alle.currentTextColor, link.currentTextColor)
+        assertEquals(alle.textSize, link.textSize, 0f)
+        assertEquals(alle.minHeight, link.minHeight)
+        link.performClick()
+        assertEquals("https://homes.example/start", shadowOf(a).nextStartedActivity?.dataString)
+    }
+
+    /** Every tile says a line (owner 2026-12-07): Aufträge Homes' count, Kontakt teilen its hint, never an empty tile. */
+    @Test
+    fun everyTileSaysALine() {
+        val ids = listOf(
+            bereich("dokumente", "Dokumente", true),
+            bereich("auftraege", "Aufträge", true, null, nurTelefon = true),
+            bereich("austausch", "Kontakt teilen", true, null, nurTelefon = true),
+            bereich("archiv", "Dein Archiv", true, "/meine-daten/archiv"),
+        )
+        KannStore.neu(ctx(), kann(ids), "\"k\"")
+        einrichtung(""""auftraege":{"stand":"2 laufen · 1 wartet auf dich"},"dokumente":{"stand":"3 diese Woche"}""")
+        var k = kacheln(start())
+        assertEquals(listOf("Dokumente", "Aufträge", "Kontakt teilen"), k.map { it.name() }) // no archive offered: no tile
+        assertEquals(listOf("3 diese Woche", "2 laufen · 1 wartet auf dich", "QR-Code oder Berührung"), k.map { stand(it).text.toString() })
+        assertTrue(k.all { stand(it).visibility == View.VISIBLE })
+        // an older Homes says no line for the Aufträge, or the board is silent: the hint, never empty
+        einrichtung("")
+        k = kacheln(start())
+        assertEquals(listOf("Briefe und Belege", "Wünsche an die Werkstatt", "QR-Code oder Berührung"), k.map { stand(it).text.toString() })
+        // and without Homes' list the app's own tiles too
+        KannStore.neu(ctx(), kann(null).replace("\"mehr\":[\"ausloeser\"]", "\"mehr\":[\"ausloeser\",\"auftraege\"]"), "\"k\"")
+        einrichtung(""""auftraege":{"stand":"nichts offen"}""")
+        val eigene = kacheln(start()).associate { it.name() to stand(it).text.toString() }
+        assertEquals("nichts offen", eigene["Aufträge"])
+        assertEquals("QR-Code oder Berührung", eigene["Kontakt teilen"])
+    }
+
+    /** One height for every tile (owner 2026-12-07): a two-line line, a short one and the hint alike; a longer line is cut at two. */
+    @Test
+    fun everyTileIsTheSameHeight() {
+        KannStore.neu(ctx(), kann(listOf(bereich("dokumente", "Dokumente", true), bereich("musik", "Musik", true), bereich("standort", "Standortverlauf", true))), "\"k\"")
+        einrichtung(
+            """"dokumente":{"stand":"12 diese Woche, darunter drei Rechnungen und ein Brief vom Finanzamt, der eine Antwort will"},""" +
+                """"standort":{"stand":"heute"}""",
+        )
+        val k = kacheln(start())
+        val breite = View.MeasureSpec.makeMeasureSpec(300, View.MeasureSpec.EXACTLY)
+        val frei = View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED)
+        val hoehen = k.map { it.measure(breite, frei); it.measuredHeight }
+        assertEquals("one height: $hoehen", 1, hoehen.distinct().size)
+        assertTrue(hoehen[0] > 0)
+        k.forEach {
+            assertEquals(2, stand(it).maxLines)
+            assertEquals(2, stand(it).minLines)
+            assertEquals(1, it.findViewById<TextView>(R.id.bereich_name).maxLines)
+        }
     }
 
     private fun mikro(a: HomeActivity) = a.findViewById<View>(R.id.sprechen_mikro)

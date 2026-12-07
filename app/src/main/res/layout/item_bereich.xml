@@ -1,13 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- A tile of „Alles auf einen Blick“ (owner 2026-11-27, ui/Ueberblick): the area's picture,
-     its name, one line of where it stands; a small green dot while the person has never opened it. -->
+     its name, where it stands; a small green dot while the person has never opened it. Every tile
+     is the same height (owner 2026-12-07): the name one line, the line always two lines tall. -->
 <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:background="@drawable/card_homes"
-    android:foreground="?android:attr/selectableItemBackground"
-    android:minHeight="96dp">
+    android:foreground="?android:attr/selectableItemBackground">
 
     <LinearLayout
         android:layout_width="match_parent"
@@ -42,10 +42,10 @@
             android:layout_marginTop="2dp"
             android:ellipsize="end"
             android:gravity="center_horizontal"
+            android:minLines="2"
             android:maxLines="2"
             android:textColor="@color/gestaltung_muted"
-            android:textSize="12sp"
-            android:visibility="gone" />
+            android:textSize="12sp" />
     </LinearLayout>
 
     <TextView

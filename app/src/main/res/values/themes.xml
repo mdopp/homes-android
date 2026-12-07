@@ -196,6 +196,23 @@
         <item name="android:textSize">@dimen/text_label</item>
     </style>
 
+    <!-- A section head's link, right of its title: „Alle →“ beside „Deine Geräte“ (owner 2026-11-04),
+         „Homes →“ beside „Alles auf einen Blick“ (owner 2026-12-07). It keeps its 48 dp. -->
+    <style name="Text.Homes.KopfLink">
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:minHeight">48dp</item>
+        <item name="android:minWidth">48dp</item>
+        <item name="android:layout_marginEnd">-8dp</item>
+        <item name="android:gravity">center</item>
+        <item name="android:paddingStart">8dp</item>
+        <item name="android:paddingEnd">8dp</item>
+        <item name="android:background">?android:attr/selectableItemBackgroundBorderless</item>
+        <item name="android:textColor">@color/gestaltung_accent</item>
+        <item name="android:textSize">@dimen/text_body</item>
+        <item name="android:textStyle">bold</item>
+    </style>
+
     <!-- Dark, rounded input field. -->
     <style name="Widget.Homes.EditText" parent="Widget.AppCompat.EditText">
         <item name="android:background">@drawable/field_homes</item>
