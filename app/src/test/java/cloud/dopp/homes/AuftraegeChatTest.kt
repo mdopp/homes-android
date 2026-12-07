@@ -209,6 +209,35 @@ class AuftraegeChatTest {
         }
     }
 
+    /**
+     * Field report 2026-12-07: a card waiting in Qwen's queue said „arbeitet“, and the line stayed. Now: waiting says so
+     * with the cards ahead, running says the step, a silent worker is said without breathing, and the end clears it.
+     */
+    @Test
+    fun dieLiveZeileWartetArbeitetSchweigtUndEndet() {
+        val a = offen()
+        val linie = verlauf(a).getChildAt(2) as TextView
+        val zeilen = listOf(e("k1", "du", "Bau eine Automation"))
+        fun iso(ms: Long) = java.text.SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss'Z'", java.util.Locale.ROOT)
+            .apply { timeZone = java.util.TimeZone.getTimeZone("UTC") }.format(java.util.Date(ms))
+        fun zeig(k: Karte) = a.karte.zeigen(Antwort.Ok(Verlauf(k, zeilen)))
+
+        zeig(karte("bereit").copy(vor = 2))
+        assertEquals(View.VISIBLE, linie.visibility)
+        assertEquals("Wartet auf Qwen 4 · 2 Aufträge davor", linie.text.toString())
+        zeig(karte("fertig"))
+        assertEquals("waiting → done: the line is gone", View.GONE, linie.visibility)
+        val alt = iso(System.currentTimeMillis() - 20 * 60_000 - 30_000)
+        zeig(karte("laeuft").copy(jetzt = cloud.dopp.homes.auftraege.Jetzt("liest die Logs", iso(System.currentTimeMillis()), 8, alt)))
+        assertTrue("running: the step", linie.text.endsWith(" arbeitet · liest die Logs · 20 min"))
+        zeig(karte("laeuft").copy(jetzt = cloud.dopp.homes.auftraege.Jetzt("lässt die Tests laufen", alt, 9, alt)))
+        assertEquals("Qwen 4 meldet sich seit 20 min nicht – du kannst ihn anhalten.", linie.text.toString())
+        shadowOf(Looper.getMainLooper()).idleFor(java.time.Duration.ofMillis(500))
+        assertEquals("said, not breathing", 1f, linie.alpha)
+        zeig(karte("blockiert"))
+        assertEquals("the run ended: gone", View.GONE, linie.visibility)
+    }
+
     /** Point 7: idle → sending (bubble at once, field empty) → sent → the board has it (the bubble is the board's). */
     @Test
     fun seineZeileStehtSofortDaUndBleibt() {

@@ -158,7 +158,7 @@ class KarteAnsicht(private val a: AuftraegeActivity) {
     /** What the board said of the open card. */
     fun zeigen(v: Antwort<Verlauf>) {
         when (v) {
-            is Antwort.Ok -> if (v.wert != gezeigt) zeichnen(v.wert)
+            is Antwort.Ok -> if (v.wert != gezeigt) zeichnen(v.wert) else liveZeigen(v.wert) // the same: its minutes, or silence
             else -> if (gezeigt == null) eingabe.sage(AuftraegeActivity.satz(a, v))
         }
     }
@@ -328,8 +328,8 @@ class KarteAnsicht(private val a: AuftraegeActivity) {
         }.dialog.show()
     }
 
-    /** While the worker runs: „Qwen 4 arbeitet · liest die Logs · 6 min“ at the thread's end, breathing, its step and
-     *  minutes new at each look ([Ansicht.arbeitet]; „Qwen 4 arbeitet …“ before the first step); while the household model writes
+    /** At its worker: „Qwen 4 arbeitet · liest die Logs · 6 min“ at the thread's end, breathing, its step and minutes
+     *  new at each look ([Ansicht.arbeitet]: „Wartet auf Qwen 4 …“ while it waits, still when silent); while the household model writes
      *  its answer in the Besprechung „Homes antwortet …“ (its name as the thread has it, else the box assistant's). */
     private fun liveZeigen(v: Verlauf) {
         val k = v.karte
@@ -340,14 +340,15 @@ class KarteAnsicht(private val a: AuftraegeActivity) {
             else -> null
         }
         if (satz == liveZeile.text.toString().takeIf { liveZeile.isVisible }) return
-        if (satz != null && live != null) {
+        val still = Ansicht.still(k, System.currentTimeMillis()) != null // silent: said, not breathing
+        if (satz != null && live != null && !still) {
             liveZeile.text = satz // a new step: the same line, its breath goes on
             return
         }
         stillLive()
         liveZeile.text = satz
         liveZeile.isVisible = satz != null
-        if (satz == null) return
+        if (satz == null || still) return
         live = ObjectAnimator.ofFloat(liveZeile, View.ALPHA, 1f, LEISE).apply {
             duration = TAKT_MS
             repeatMode = ValueAnimator.REVERSE

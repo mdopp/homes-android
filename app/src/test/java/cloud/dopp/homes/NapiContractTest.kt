@@ -69,12 +69,13 @@ class NapiContractTest {
          * What the board's laib_auftrag answers hold (laib ADR 0038 §4, the contract's „The door for Homes“), passed
          * through by Homes as they are: a card, its kontext, its verlauf with anhaenge and wahl, neu's id,
          * arbeiter's message, and any refusal's fehler; a running card's `jetzt` {text, seit, schritte, lauf_seit}
-         * (internal/brett/karte.go `Jetzt`, mdopp/homes#460, main at 93ccd1e).
+         * (internal/brett/karte.go `Jetzt`, mdopp/homes#460, main at 93ccd1e); a waiting card's `vor`, the cards ahead
+         * of it in its lane (internal/brett/karte.go `Karte.Vor`, sent by internal/napi/auftraege.go liste and zeige; mdopp/homes#470, main at f528542).
          */
         val BRETT = setOf(
             "karten", "id", "titel", "stand", "art", "arbeiter", "aktualisiert", "kontext", "modell", "modell_name", "verlauf", "message", "fehler",
             "benutzt", "fenster", "verdichtet_um", "von", "name", "zeit", "text", "anhaenge", "wahl", "typ", "groesse",
-            "brief", "antwortet", "was", "fertig_wenn", "grenzen", "geweckt", "jetzt", "seit", "schritte", "lauf_seit", "skill", "probe",
+            "brief", "antwortet", "was", "fertig_wenn", "grenzen", "geweckt", "jetzt", "seit", "schritte", "lauf_seit", "skill", "probe", "vor",
         )
 
         /** What GET /napi/skills sends per skill (laib ADR 0039 §6), and any refusal's fehler. */

@@ -41,6 +41,13 @@
     <string name="auftraege_arbeitet">%1$s arbeitet …</string>
     <string name="auftraege_arbeitet_jetzt">%1$s arbeitet · %2$s</string>
     <string name="auftraege_arbeitet_minuten">%1$s · %2$d min</string>
+    <string name="auftraege_wartet">Wartet auf %1$s …</string>
+    <plurals name="auftraege_wartet_vor">
+        <item quantity="one">Wartet auf %1$s · %2$d Auftrag davor</item>
+        <item quantity="other">Wartet auf %1$s · %2$d Aufträge davor</item>
+    </plurals>
+    <string name="auftraege_prueft">Wird geprüft …</string>
+    <string name="auftraege_still">%1$s meldet sich seit %2$d min nicht – du kannst ihn anhalten.</string>
     <string name="auftraege_antwortet">%1$s antwortet …</string>
     <string name="auftraege_los">Los</string>
     <string name="auftraege_los_laeuft">Startet …</string>
