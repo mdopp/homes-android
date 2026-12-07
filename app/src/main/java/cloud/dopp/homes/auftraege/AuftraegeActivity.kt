@@ -22,8 +22,9 @@ import cloud.dopp.homes.R
 import cloud.dopp.homes.auftraege.AuftraegeClient.Antwort
 import cloud.dopp.homes.data.HomesHttp
 import cloud.dopp.homes.data.ServerStore
-import cloud.dopp.homes.data.Vorrat
 import cloud.dopp.homes.data.TokenStore
+import cloud.dopp.homes.data.Vorrat
+import java.util.concurrent.Callable
 import java.util.concurrent.FutureTask
 import kotlin.concurrent.thread
 
@@ -308,7 +309,7 @@ class AuftraegeActivity : ComponentActivity() {
         val id = offen
         thread(name = "auftraege") {
             // the open card beside the list, not after it
-            val karteHolen = id?.let { i -> FutureTask { c.zeige(i) }.also { thread(name = "auftraege-karte", block = it::run) } }
+            val karteHolen = id?.let { i -> FutureTask(Callable { c.zeige(i) }).also { thread(name = "auftraege-karte", block = it::run) } }
             val liste = c.liste()
             val verlauf = karteHolen?.get()
             runOnUiThread {
