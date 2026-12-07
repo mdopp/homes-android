@@ -229,9 +229,9 @@ class StartNeuTest {
 
     @Test
     fun threeTilesARowAndTheLastKeepsTheColumns() {
-        EinrichtungStore.neu(ctx(), antwort("dokumente", "musik", "rezepte", "fotos"))
+        EinrichtungStore.neu(ctx(), antwort("dokumente", "musik", "rezepte", "fotos", "notizen"))
         val g = start().findViewById<ViewGroup>(R.id.ueberblick_group)
-        // four modules, Auslöser (what the box can do unknown: as before), Teilen and Homes: three rows of three
+        // five modules, Auslöser (what the box can do unknown: as before) and Teilen (Homes is the head's link): three rows of three
         assertEquals(3, g.childCount)
         assertEquals("one tile, two spaces", 3, (g.getChildAt(2) as ViewGroup).childCount)
     }

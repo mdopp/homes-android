@@ -790,9 +790,15 @@ dringend?}}], ziele: {einkauf, zeitleiste, scannen}, bereiche?: {<key>:
 - **„Alles auf einen Blick“** (the start screen's tiles, homes-android#290):
   a tile's line is its entry's `stand`, else `bereiche[<key>].stand` (keys:
   a module's `name`, `ausloeser`, `archiv`, `energie` — the web tile's
-  „Dach 3,4 kW · Haus 1,2 kW · Akku 74 %“, mdopp/homes#456); `neu` (on the entry or in
+  „Dach 3,4 kW · Haus 1,2 kW · Akku 74 %“, mdopp/homes#456; `auftraege` on an
+  admin's phone, „2 laufen · 1 wartet auf dich“, „nichts offen“, mdopp/homes#465); `neu` (on the entry or in
   `bereiche`) shows the green dot and „neu: <neu>“ once, until the tile is
-  opened; a changed `neu` shows it again. Absent, the tile is as before.
+  opened; a changed `neu` shows it again. Absent, the tile says the area's
+  own hint (owner 2026-12-07: never an empty tile; „Kontakt teilen“ „QR-Code
+  oder Berührung“, Aufträge „Wünsche an die Werkstatt“, `Ueberblick.hinweis`).
+  Every tile is one height: the name one line, the line two. The area
+  `homes` is no tile: it is the head's „Homes →“, beside the title as
+  „Alle →“ beside „Deine Geräte“ (owner 2026-12-07).
 - **The apps the phone has:** after a read, when the app of an open task
   is installed, `POST /napi/einrichtung/apps {"pakete": [...]}` with every
   module app installed; Homes ticks those tasks and answers as the GET.

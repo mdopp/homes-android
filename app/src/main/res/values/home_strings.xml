@@ -72,8 +72,21 @@
     <string name="jetzt_weg">Ausblenden</string>
     <string name="jetzt_x">×</string>
     <string name="ueberblick_titel">Alles auf einen Blick</string>
-    <!-- the tile of Homes' own start page in the browser (owner, 2026-11-04) -->
-    <string name="oeffnen_homes">Homes</string>
+    <!-- Homes' own start page in the browser, the head's link (owner 2026-12-07; a tile before, 2026-11-04) -->
+    <string name="ueberblick_homes_link">Homes →</string>
+    <string name="ueberblick_homes">Homes im Browser öffnen</string>
+    <!-- a tile's line while Homes says none (an older Homes, its backend silent): never an empty tile (owner 2026-12-07) -->
+    <string name="hinweis_auftraege">Wünsche an die Werkstatt</string>
+    <string name="hinweis_austausch">QR-Code oder Berührung</string>
+    <string name="hinweis_archiv">Deine gesicherten Daten</string>
+    <string name="hinweis_ausloeser">Tags fürs Zuhause</string>
+    <string name="hinweis_energie">Strom im Haus</string>
+    <string name="hinweis_dokumente">Briefe und Belege</string>
+    <string name="hinweis_musik">Deine Musik</string>
+    <string name="hinweis_standort">Wo du warst</string>
+    <string name="hinweis_rezepte">Rezepte an einem Ort</string>
+    <string name="hinweis_seite">Antippen zum Öffnen</string>
+    <string name="bereich_austausch">Kontakt teilen</string>
     <string name="bereich_neu">neu</string>
     <!-- once on a tile Homes marks new (`neu`), until it is opened -->
     <string name="bereich_neu_was">neu: %1$s</string>
