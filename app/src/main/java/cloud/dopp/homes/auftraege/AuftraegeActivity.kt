@@ -20,8 +20,11 @@ import androidx.core.view.WindowInsetsCompat
 import cloud.dopp.homes.HomesConfig
 import cloud.dopp.homes.R
 import cloud.dopp.homes.auftraege.AuftraegeClient.Antwort
+import cloud.dopp.homes.data.HomesHttp
 import cloud.dopp.homes.data.ServerStore
+import cloud.dopp.homes.data.Vorrat
 import cloud.dopp.homes.data.TokenStore
+import java.util.concurrent.FutureTask
 import kotlin.concurrent.thread
 
 /**
@@ -49,6 +52,10 @@ class AuftraegeActivity : ComponentActivity() {
     private var hinweis: String? = null
     private val haupt = Handler(Looper.getMainLooper())
     private var sichtbar = false
+    /** Has Homes answered the list since the screen opened (the kept one no longer draws over it)? */
+    private var geladen = false
+    /** The open card whose chat Homes has answered since it opened (the kept one no longer draws over it). */
+    private var frisch: String? = null
     internal lateinit var karte: KarteAnsicht
         private set
     internal lateinit var skills: SkillsAnsicht
@@ -85,7 +92,7 @@ class AuftraegeActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         WindowCompat.setDecorFitsSystemWindows(window, false)
         setContentView(R.layout.activity_auftraege)
-        client = clientFuer(this)
+        client = clientFuer(this)?.also { c -> c.merke = { name, body -> Vorrat.merke(applicationContext, name, body) } }
         offen = savedInstanceState?.getString(OFFEN) ?: idAus(intent?.data)
         tab = savedInstanceState?.getString(TAB) ?: TAB_AUFTRAEGE
         skillWahl = savedInstanceState?.getString(SKILL)
@@ -102,7 +109,24 @@ class AuftraegeActivity : ComponentActivity() {
         if (client == null) findViewById<TextView>(R.id.auftraege_liste_status).setText(R.string.auftraege_nicht_gekoppelt)
         onBackPressedDispatcher.addCallback(this, zurListe)
         anordnen()
+        if (client != null) ausVorrat()
         if (savedInstanceState == null) inboxAus(intent?.data)?.let(::besprechen)
+    }
+
+    /** The list and the skills as Homes said them last time, drawn at once (read off the main thread); Homes' answer,
+     *  when it comes, draws over them in place. Nothing kept: „Lädt …“ until it answers. */
+    private fun ausVorrat() {
+        if (!geladen) findViewById<TextView>(R.id.auftraege_liste_status).setText(R.string.auftraege_laedt)
+        offen?.let(::karteAusVorrat) // opened by a link: its card too
+        thread(name = "auftraege-vorrat") {
+            val liste = Vorrat.lies(this, AuftraegeClient.VORRAT_LISTE)?.let { AuftraegeClient.kartenAus(HomesHttp.json(it)) }
+            val sk = Vorrat.lies(this, AuftraegeClient.VORRAT_SKILLS)?.let { Skills.skillsAus(HomesHttp.json(it)) }
+            runOnUiThread {
+                if (isDestroyed) return@runOnUiThread
+                if (liste != null && !geladen) zeigeListe(Antwort.Ok(liste))
+                sk?.let(skills::ausVorrat)
+            }
+        }
     }
 
     /** Edge to edge (the same on every Android): the root padded by the system bars, and by the keyboard while it is
@@ -167,7 +191,7 @@ class AuftraegeActivity : ComponentActivity() {
         super.onResume()
         sichtbar = true
         laden()
-        if (tab == TAB_SKILLS) skills.laden()
+        skills.laden() // the Skills tab beside it ready before it is tapped
     }
 
     override fun onPause() {
@@ -183,15 +207,27 @@ class AuftraegeActivity : ComponentActivity() {
         super.onDestroy()
     }
 
-    /** Opens [id] (null: back to the list), and fetches it at once. */
+    /** Opens [id] (null: back to the list), drawn at once from what is kept, and fetches it beside the list. */
     fun oeffne(id: String?) {
         offen = id
+        frisch = null
         if (hinweis != null) findViewById<TextView>(R.id.auftraege_liste_status).text = null // the talk's line ends with it
         hinweis = null
         karte.leeren()
         anordnen()
         zeigeListe()
+        if (id != null) karteAusVorrat(id)
         laden()
+    }
+
+    /** The card's chat as kept from the last time, else its row's title and state: never an empty pane while Homes
+     *  is asked; its answer draws over it in place. */
+    private fun karteAusVorrat(id: String) {
+        karten.firstOrNull { it.id == id }?.let { karte.zeigen(Antwort.Ok(Verlauf(it, emptyList()))) }
+        thread(name = "auftrag-vorrat") {
+            val v = Vorrat.lies(this, AuftraegeClient.vorratKarte(id))?.let { AuftraegeClient.verlaufAus(HomesHttp.json(it)) }
+            runOnUiThread { if (v != null && !isDestroyed && offen == id && frisch != id) karte.zeigen(Antwort.Ok(v)) }
+        }
     }
 
     /** Back while one pane shows: a card closes (to the list or the skill it came from), a skill's detail closes. */
@@ -271,12 +307,21 @@ class AuftraegeActivity : ComponentActivity() {
         val c = client ?: return
         val id = offen
         thread(name = "auftraege") {
+            // the open card beside the list, not after it
+            val karteHolen = id?.let { i -> FutureTask { c.zeige(i) }.also { thread(name = "auftraege-karte", block = it::run) } }
             val liste = c.liste()
-            val verlauf = id?.let(c::zeige)
+            val verlauf = karteHolen?.get()
             runOnUiThread {
                 if (isDestroyed) return@runOnUiThread
+                geladen = true
                 zeigeListe(liste)
-                if (verlauf != null && id == offen) karte.zeigen(verlauf)
+                if (verlauf != null && id == offen) {
+                    when {
+                        verlauf is Antwort.Ok -> frisch = id
+                        frisch != id -> karte.sage(satz(this, verlauf)) // over what is kept or the row: still said
+                    }
+                    karte.zeigen(verlauf)
+                }
                 // sooner while something runs or the household model writes its answer (the open card's own word too)
                 val schnell = karten.any(Ansicht::schnell) || (verlauf is Antwort.Ok && Ansicht.schnell(verlauf.wert.karte))
                 if (sichtbar) haupt.postDelayed(nochmal, if (schnell) SCHNELL_MS else LANGSAM_MS)
