@@ -124,6 +124,8 @@
     <string name="skills_leer">Die Box hat noch keine Skills.</string>
     <string name="skills_nichts_gefunden">Nichts gefunden für „%1$s“.</string>
     <string name="skills_nochmal">Antippen, um es noch einmal zu versuchen.</string>
+    <!-- the kept list stands, and asking Homes for the new one failed -->
+    <string name="vorrat_alt">Das ist der Stand von vorhin. %1$s</string>
     <string name="skills_gruppe_pflicht">Pflichten (%1$d)</string>
     <string name="skills_gruppe_grundsatz">Grundsätze (%1$d)</string>
     <string name="skills_gruppe_wissen">Wissen (%1$d)</string>

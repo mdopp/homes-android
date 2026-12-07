@@ -90,6 +90,13 @@ class SkillsAnsicht(private val a: AuftraegeActivity) {
         }
     }
 
+    /** The list kept from the last time ([cloud.dopp.homes.data.Vorrat]), drawn at once while Homes is asked. */
+    fun ausVorrat(list: List<Skill>) {
+        if (skills != null) return
+        skills = list
+        a.skillsGezeigt()
+    }
+
     private fun zeigeFehler(satz: String) {
         fehler = satz
         listeZeichnen()
@@ -103,6 +110,7 @@ class SkillsAnsicht(private val a: AuftraegeActivity) {
         val gruppen = alle?.let { Skills.gruppen(it, q) }.orEmpty()
         status.text = when {
             alle == null && fehler != null -> fehler + "\n" + a.getString(R.string.skills_nochmal)
+            fehler != null -> a.getString(R.string.vorrat_alt, fehler) + "\n" + a.getString(R.string.skills_nochmal)
             alle == null -> a.getString(R.string.auftraege_laedt)
             alle.isEmpty() -> a.getString(R.string.skills_leer)
             gruppen.isEmpty() -> a.getString(R.string.skills_nichts_gefunden, q)

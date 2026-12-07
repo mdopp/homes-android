@@ -106,9 +106,18 @@ class AuftraegeClient(
         }
     }
 
-    fun liste(): Antwort<List<Karte>> = rufe(http, Napi.AUFTRAEGE.request(base, token)) { o -> kartenAus(o) }
+    /** Hears the body of a good answer of [liste] ([VORRAT_LISTE]), [skills] ([VORRAT_SKILLS]) and [zeige], to keep it
+     *  ([cloud.dopp.homes.data.Vorrat]): the screen draws it at once the next time it opens. */
+    var merke: ((String, String) -> Unit)? = null
 
-    fun zeige(id: String): Antwort<Verlauf> = rufe(http, Napi.AUFTRAG.with(id).request(base, token)) { o -> verlaufAus(o) }
+    fun liste(): Antwort<List<Karte>> = rufeMerken(VORRAT_LISTE, Napi.AUFTRAEGE.request(base, token)) { o -> kartenAus(o) }
+
+    private fun <T> rufeMerken(name: String, r: Request, aus: (JSONObject?) -> T?): Antwort<T> =
+        HomesHttp.rufe(http, r, Antwort.Zeit, Antwort.Offline) { code, body ->
+            antwortAus(code, body, aus).also { if (it is Antwort.Ok && body != null) merke?.invoke(name, body) }
+        }
+
+    fun zeige(id: String): Antwort<Verlauf> = rufeMerken(vorratKarte(id), Napi.AUFTRAG.with(id).request(base, token)) { o -> verlaufAus(o) }
 
     /** A new card: the board's id. It starts in the Besprechung; [sofort] sends it to its worker at once. */
     fun neu(titel: String, text: String, sofort: Boolean = false): Antwort<String> {
@@ -146,7 +155,7 @@ class AuftraegeClient(
     }
 
     /** Every skill of the box, as Homes says them (laib ADR 0039 §6). */
-    fun skills(): Antwort<List<Skill>> = rufe(http, Napi.SKILLS.request(base, token)) { o -> Skills.skillsAus(o) }
+    fun skills(): Antwort<List<Skill>> = rufeMerken(VORRAT_SKILLS, Napi.SKILLS.request(base, token)) { o -> Skills.skillsAus(o) }
 
     /** „Bearbeiten“: the new card's id; [probe] the trial's card it comes from. */
     fun skillBearbeiten(name: String, probe: String?): Antwort<String> = skillKarte(Napi.SKILL_BEARBEITEN.with(name), probe)
@@ -204,6 +213,11 @@ class AuftraegeClient(
     }
 
     companion object {
+        const val VORRAT_LISTE = "kartenliste"
+        const val VORRAT_SKILLS = "skillliste"
+
+        /** A card's chat as kept, by its id (the board's ids are file-safe: [AuftraegeActivity.idAus]). */
+        fun vorratKarte(id: String) = "karte-$id"
         private val HTTP: OkHttpClient by lazy { HomesHttp.client(connect = 8, read = 35, write = 15) }
 
         /** Attachments up to 25 MB and the dictation: Homes waits 30 s for Laib, 90 s for Whisper. */
