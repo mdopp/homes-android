@@ -9,6 +9,7 @@ import android.content.Intent
 import android.net.Uri
 import android.os.Build
 import androidx.core.app.NotificationCompat
+import androidx.core.net.toUri
 import cloud.dopp.homes.HomesConfig
 import cloud.dopp.homes.R
 import cloud.dopp.homes.auftraege.AuftraegeActivity
@@ -140,12 +141,12 @@ object Zeile {
     internal fun intent(ctx: Context, ziel: Was.Ziel): Intent = when (ziel) {
         is Was.Ziel.Seite -> HomesPages.page(ziel.seite)?.let { HomesPages.intent(ctx, it) } ?: app(ctx)
         is Was.Ziel.Inbox -> if (ziel.url.startsWith("https://")) {
-            Intent(Intent.ACTION_VIEW, Uri.parse(ziel.url)).addCategory(Intent.CATEGORY_BROWSABLE).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+            Intent(Intent.ACTION_VIEW, ziel.url.toUri()).addCategory(Intent.CATEGORY_BROWSABLE).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
         } else {
             app(ctx)
         }
         is Was.Ziel.Auftraege -> Intent(ctx, AuftraegeActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK).also { i ->
-            ziel.id?.let { i.data = Uri.parse(HomesConfig.SCHEME + "://auftrag/" + Uri.encode(it)) }
+            ziel.id?.let { i.data = (HomesConfig.SCHEME + "://auftrag/" + Uri.encode(it)).toUri() }
         }
         Was.Ziel.App -> app(ctx)
     }
