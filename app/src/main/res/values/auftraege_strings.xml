@@ -65,7 +65,7 @@
     <string name="auftraege_wird_gesendet">wird gesendet …</string>
     <string name="auftraege_nicht_gesendet">Nicht gesendet: %1$s</string>
     <string name="auftraege_nochmal">Nochmal senden</string>
-    <string name="auftraege_neue_nachricht">Neue Nachricht ↓</string>
+    <string name="auftraege_neue_nachricht">↓ Neu</string>
     <string name="auftraege_brief">Brief</string>
     <string name="auftraege_brief_zeile">Brief ▸ %1$s</string>
     <string name="auftraege_brief_offen_kopf">Brief ▾</string>

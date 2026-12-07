@@ -101,9 +101,15 @@ object Ansicht {
     /** The thread without a line twice (the owner's field test 2026-12-06: „Texte wiederholen sich“). */
     fun eindeutig(eintraege: List<Eintrag>): List<Eintrag> = eintraege.distinctBy(::schluessel)
 
-    /** What a poll adds: the index from which [neu] only appends to what is drawn ([alt]), or null when something
-     *  before changed and the thread is drawn anew. */
-    fun anhangAb(alt: List<String>, neu: List<String>): Int? = alt.size.takeIf { neu.size >= it && neu.subList(0, it) == alt }
+    /** What a refresh keeps: for each line of [neu], the index of the drawn line of [alt] that stays as it is (the same
+     *  key, the same content, the same speaker before it, so the same bubble), or null where it is drawn anew. */
+    fun behalten(alt: List<Eintrag>, neu: List<Eintrag>): List<Int?> {
+        val wo = alt.withIndex().associate { (i, e) -> schluessel(e) to i }
+        return neu.mapIndexed { i, e -> wo[schluessel(e)]?.takeIf { j -> alt[j] == e && wechsel(alt, j) == wechsel(neu, i) } }
+    }
+
+    /** Does line [i] of [l] begin a new speaker (who and when shown above it)? */
+    fun wechsel(l: List<Eintrag>, i: Int): Boolean = l.getOrNull(i - 1).let { v -> v == null || v.von != l[i].von || v.name != l[i].name }
 
     /** A line of his still on its way: sent and not yet back from the board, or refused. Its bubble stays until the
      *  board has the same words from him ([angekommen]). */

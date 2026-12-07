@@ -1376,8 +1376,9 @@ and „An einen Auftrag“ stays off.
   "anhaenge":[{"id","name","typ","groesse"}],"wahl":[…]|null}]`; `von` `du` on the right, the others on the left,
   their text drawn as Markdown (headings, bold, italic, lists, code, http(s) links; `auftraege/Markdown.kt`). `id`
   is stable per entry (`k<n>` a comment, `l<n>` a run, `a<n>` a file, `w` the wish; the owner's field test
-  2026-12-06): the app draws each entry once, by `id` (without one: by who, when and what), and a poll only appends
-  what is new — a reader at the end follows it, one further up stays where he is and gets „Neue Nachricht ↓“. A
+  2026-12-06): the app draws each entry once, by `id` (without one: by who, when and what), and a poll touches only
+  an entry that is new or changed — a reader within a line of the end follows it, one further up stays where he is
+  (the live line and the head folding never move him; field report 2026-12-07) and gets „↓ Neu“. A
   worker's question in a comment ends with one line `wahl: ["…","…"]`, which Homes strips and gives as that entry's
   `wahl`.
   A picture (`image/*`, by type or ending) is fetched after the thread, `GET /napi/auftraege/{id}/anhang/{aid}`
