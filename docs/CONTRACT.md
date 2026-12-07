@@ -1476,8 +1476,12 @@ asks for RECORD_AUDIO the first time and listens at once — the mic wears the a
 the head says „Hört zu … 0:03 · zum Senden aufs Mikrofon tippen“, a second tap ends it (at most four minutes, in
 memory only, `auftraege/Diktat.kt`) — then `POST /napi/sprechen/hoeren` (`Content-Type: audio/wav`) → `{"text"}`
 („Erkennt …“ on the line, the mic not tappable), and the words go `POST /napi/sprechen {"text"}` →
-`{"antwort","wahl"?,"hinweis"?}`: the box's assistant's reply as this person, Markdown, the choices its last line
-offered, and Homes' line when it broke off. A sheet shows his words, „Homes denkt nach … 12 s“ until the reply, then
+`{"antwort","erledigt"?,"wahl"?,"hinweis"?}`: the box's assistant's reply as this person, Markdown, the choices its last line
+offered, and Homes' line when it broke off. Homes asks Home Assistant's own intents first (mdopp/homes#466, field
+report 2026-12-07): what HA switched comes back at once with `erledigt: true`, and the sheet says „✓ Erledigt: Licht
+ausgeschaltet“, nothing thinking on, and closes by itself after four seconds. Hermes' notice that a plugin rewrote a
+streamed reply („[Response transformed after streaming]“, with the streamed text before it) is never shown: only the
+rewrite after it (`SprechenClient.ohneUmschreibung`). A sheet shows his words, „Homes denkt nach … 12 s“ until the reply, then
 the reply with its choices as chips (a tap says that choice), or the refusal's `{"fehler"}` sentence (503 nobody
 answers, 504 too slow, 422 nothing understood, 400 empty or too long) with „Nochmal senden“; „Antworten“ listens
 again. What ends before the sheet (no permission, the microphone does not open, nothing heard, the words not made, an

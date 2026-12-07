@@ -18,8 +18,11 @@ import okhttp3.Request
 import okhttp3.RequestBody.Companion.toRequestBody
 import org.json.JSONObject
 
-/** What the assistant said: its reply (Markdown), the choices its last line offered, Homes' line when it broke off. */
-data class Erwiderung(val antwort: String, val wahl: List<String>, val hinweis: String?)
+/**
+ * What the assistant said: its reply (Markdown), the choices its last line offered, Homes' line when it broke off, and
+ * [erledigt] when Home Assistant switched something at once (field report 2026-12-07: „Bürolicht ist aus.“ with a check).
+ */
+data class Erwiderung(val antwort: String, val wahl: List<String>, val hinweis: String?, val erledigt: Boolean = false)
 
 /**
  * Homes' `/napi/sprechen` (the start screen's mic listens at once, owner 2026-12-07): the recording
@@ -54,10 +57,24 @@ class SprechenClient(private val base: String, private val token: String, privat
 
         /** The reply; none without its `antwort`. */
         fun erwiderungAus(o: JSONObject): Erwiderung? {
-            val antwort = HomesHttp.text(o, SprechenJson.ANTWORT)?.takeIf { it.isNotBlank() } ?: return null
+            val antwort = HomesHttp.text(o, SprechenJson.ANTWORT)?.let(::ohneUmschreibung)?.takeIf { it.isNotBlank() } ?: return null
             val w = o.optJSONArray(SprechenJson.WAHL)
             val wahl = if (w == null) emptyList() else (0 until w.length()).map { w.optString(it) }.filter { it.isNotBlank() }
-            return Erwiderung(antwort, wahl, HomesHttp.text(o, SprechenJson.HINWEIS)?.takeIf { it.isNotBlank() })
+            val hinweis = HomesHttp.text(o, SprechenJson.HINWEIS)?.takeIf { it.isNotBlank() }
+            return Erwiderung(antwort, wahl, hinweis, o.optBoolean(SprechenJson.ERLEDIGT, false))
+        }
+
+        /**
+         * Hermes' notice that a plugin rewrote a streamed reply („[Response transformed after streaming]“, in the box's
+         * language), with the streamed text before it, as an older Homes passed it on (field report 2026-12-07: „OK
+         * [Response transformed after streaming] Licht ausgeschaltet“): only the rewrite after it is the reply.
+         */
+        private val UMSCHREIBUNG = Regex("""\n\s*\[[^\]\n]*(?i:transform)[^\]\n]*]\s*\n""")
+
+        /** [antwort] without Hermes' rewrite notice and what came before it; as it is without one. */
+        fun ohneUmschreibung(antwort: String): String {
+            val m = UMSCHREIBUNG.findAll(antwort).lastOrNull() ?: return antwort
+            return antwort.substring(m.range.last + 1).trim().ifBlank { antwort.substring(0, m.range.first).trim() }
         }
     }
 }

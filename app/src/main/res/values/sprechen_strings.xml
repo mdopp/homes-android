@@ -10,6 +10,7 @@
     <string name="sprechen_nichts">Nichts gehört. Tippe aufs Mikrofon, sprich, und tippe dann noch einmal.</string>
     <string name="sprechen_erlaubnis">Zum Sprechen braucht Homes das Mikrofon. Erlaube es, dann tippe noch einmal.</string>
     <string name="sprechen_mikro_kaputt">Das Mikrofon ließ sich nicht öffnen.</string>
+    <string name="sprechen_erledigt">✓ Erledigt: %1$s</string>
     <string name="sprechen_nochmal">Nochmal senden</string>
     <string name="sprechen_antworten">Antworten</string>
     <string name="sprechen_schliessen">Schließen</string>
