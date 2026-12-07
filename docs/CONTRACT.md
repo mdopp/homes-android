@@ -1427,7 +1427,11 @@ and „An einen Auftrag“ stays off.
   field, to read before sending. Homes keeps no recording either.
 - **Failures:** every refusal is `{"fehler":"<Satz>"}` (403 not an admin, 422 the board's own, 503 no board yet,
   502 Laib away, 504 too slow, 400/413 bad input) and is said under the thread as it is; no answer in time and no
-  network have the app's own sentence, on the line above the field where it was started. Every action says
+  network have the app's own sentence, on the line above the field where it was started. A 404 without a sentence
+  is Homes' own for a path it does not serve (`{"ok":false,"reason":"not_found"}`, an older Homes on the box): the
+  app says the call comes with the next Homes update, never the bare code — „Diese Funktion kommt mit dem nächsten
+  Homes-Update.“, for the Skills „Homes auf der Box kennt die Skills noch nicht – …“,
+  for „Mit der Box besprechen“ „Homes auf der Box kann Vorschläge noch nicht besprechen – …“; the same for (q). Every action says
   „Sendet …“, „Legt an …“, „Hängt an …“, „Erkennt …“, „Wechselt …“, „Startet …“, „Hält an …“, „Speichert …“ while it runs and takes no second tap.
 - **Opened by** Mehr's tile „Aufträge“, `cloud.dopp.homes://auftrag/<id>`, and Homes' page
   `https://<homes>/auftraege/<id>` (an App Link, verified like the tag's; the Bote's nudge carries it). Folded one

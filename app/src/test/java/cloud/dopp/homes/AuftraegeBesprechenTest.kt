@@ -136,6 +136,17 @@ class AuftraegeBesprechenTest {
     }
 
     @Test
+    fun einAeltererHomesKannNochNichtBesprechen() {
+        antwort = MockResponse().setResponseCode(404).setBody("""{"ok":false,"reason":"not_found"}""")
+        val c = bildschirm()
+        tippe(c, "https://www.example.org/auftraege/besprechen/12")
+        val a = c.get()
+        warte { status(a)?.startsWith("Homes auf der Box") == true }
+        assertEquals("Homes auf der Box kann Vorschläge noch nicht besprechen – das kommt mit dem nächsten Homes-Update.", status(a))
+        assertNull(a.offen)
+    }
+
+    @Test
     fun zuLangsamIstEinSatz() {
         antwort = MockResponse().setBody("""{"id":"t_9"}""").setHeadersDelay(3, TimeUnit.SECONDS)
         val c = bildschirm()

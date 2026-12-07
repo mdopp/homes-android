@@ -292,6 +292,22 @@ class SkillsTest {
     }
 
     @Test
+    fun einAeltererHomesKenntDieSkillsNochNicht() {
+        skillsAntwort = MockResponse().setResponseCode(404).setBody("""{"ok":false,"reason":"not_found"}""")
+        val a = offen()
+        a.zeigeTab(AuftraegeActivity.TAB_SKILLS)
+        val status = a.findViewById<TextView>(R.id.skills_status)
+        warte { status.text.startsWith("Homes auf der Box") }
+        assertEquals("the update brings them: no bare 404", "Homes auf der Box kennt die Skills noch nicht – das kommt mit dem nächsten Homes-Update.\n" +
+            "Antippen, um es noch einmal zu versuchen.", status.text.toString())
+        assertFalse(texte(liste(a)).contains("+ Neuer Skill"))
+        skillsAntwort = MockResponse().setBody(LISTE)
+        status.performClick()
+        warte { a.skills.skills != null }
+        assertTrue("after the update a tap loads them", texte(liste(a)).contains("+ Neuer Skill"))
+    }
+
+    @Test
     fun neuerSkillLegtDieKarteAn() {
         val a = offen()
         a.zeigeTab(AuftraegeActivity.TAB_SKILLS)
