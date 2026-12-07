@@ -255,13 +255,23 @@ class NapiContractTest {
             Route("POST", "/napi/skills/{name}/ausprobieren", "internal/napi/skills.go:68, skillProbe :169-182 (mdopp/homes#461)", sends = setOf("id", "fehler")),
             Route("POST", "/napi/skills/neu", "internal/napi/skills.go:66, skillNeu :187-198 (mdopp/homes#461)", sends = setOf("id", "fehler")),
             // Sprechen on the start screen (the owner's field test 2026-12-06: the tile listens in place; mdopp/homes#458 at
-            // a24733f, registered sprechen.go:43-46, the module sprechen)
-            Route("POST", "/napi/sprechen/hoeren", "internal/napi/sprechen.go:45, hoeren shared with the dictation, {text} or {fehler}", sends = setOf("text", "fehler")),
+            // a24733f, main at 0835ffd registered sprechen.go:50-52, the module sprechen)
+            Route("POST", "/napi/sprechen/hoeren", "internal/napi/sprechen.go:52, hoeren shared with the dictation, {text} or {fehler}", sends = setOf("text", "fehler")),
+            // a followed turn (owner 2026-12-07, 23:40: „… gewisse Transparenz zum User“; mdopp/homes#474, main at 0835ffd,
+            // registered sprechen.go:50-51)
             Route(
                 "POST", "/napi/sprechen",
-                "internal/napi/sprechen.go:61-104, {text} :63, HA's own intents first {antwort, erledigt?} :77-84 (mdopp/homes#466), " +
-                    "{antwort, wahl?, hinweis?} :94-101, refusals {fehler}",
-                body = setOf("text"), required = setOf("text"), sends = setOf("antwort", "erledigt", "wahl", "hinweis", "fehler"),
+                "internal/napi/sprechen.go:68-111, {text, verfolgen} :69-72, HA's own intents first {antwort, erledigt?} :87-93, " +
+                    "verfolgen :96-99 → sprechen_zug.go:92-101 202 {zug, stand} :100, 429 {fehler} :95; {antwort, wahl?, hinweis?} " +
+                    "sprechen_zug.go:125-143, refusals {fehler}",
+                body = setOf("text", "verfolgen"), required = setOf("text"),
+                sends = setOf("antwort", "erledigt", "wahl", "hinweis", "fehler", "zug", "stand"),
+            ),
+            Route(
+                "GET", "/napi/sprechen/zug/{id}",
+                "internal/napi/sprechen_zug.go:150-184, {zug, stand, sekunden, schritt} :157, jetzt :166, zuletzt :169, " +
+                    "the end's fields :172-179 (zugAntwort :125-143), lang :181, 404 {fehler} :153",
+                sends = setOf("zug", "stand", "sekunden", "schritt", "jetzt", "zuletzt", "lang", "antwort", "wahl", "hinweis", "fehler"),
             ),
             // the tool widget's calls (/napi/defs/tool, /napi/action-callback, /napi/portal/{tool}): it went (owner 2026-11-28)
             Route(
@@ -594,7 +604,7 @@ class NapiContractTest {
             "POST /napi/auftraege/{id}/anhang", "GET /napi/auftraege/{id}/anhang/{aid}", "GET /napi/auftraege/modelle", "POST /napi/auftraege/{id}/modell",
             "POST /napi/auftraege/diktat", "POST /napi/auftraege/{id}/los", "POST /napi/auftraege/{id}/anhalten", "POST /napi/auftraege/{id}/brief",
             "DELETE /napi/auftraege/{id}",
-            "POST /napi/sprechen/hoeren", "POST /napi/sprechen",
+            "POST /napi/sprechen/hoeren", "POST /napi/sprechen", "GET /napi/sprechen/zug/{id}",
             "GET /napi/skills", "POST /napi/skills/{name}/bearbeiten", "POST /napi/skills/{name}/ausprobieren", "POST /napi/skills/neu",
         )
 

@@ -7,6 +7,8 @@ import cloud.dopp.homes.data.HomesHttp
 import cloud.dopp.homes.data.Napi
 import cloud.dopp.homes.data.Napi.DiktatJson
 import cloud.dopp.homes.data.Napi.SprechenJson
+import cloud.dopp.homes.data.Napi.SprechenZugJson
+import cloud.dopp.homes.data.Napi.ZugStand
 import cloud.dopp.homes.data.ServerStore
 import cloud.dopp.homes.data.TokenStore
 import cloud.dopp.homes.data.asBody
@@ -25,21 +27,50 @@ import org.json.JSONObject
 data class Erwiderung(val antwort: String, val wahl: List<String>, val hinweis: String?, val erledigt: Boolean = false)
 
 /**
+ * Where a followed turn is (owner 2026-12-07, 23:40: a research question ran minutes, „Aber auch eine gewisse
+ * Transparenz zum User hilft.“): its [id] (null: Home Assistant answered at once), [stand] ([ZugStand]), how long it
+ * ran, the step now and the count, the up to three before it (oldest first), Homes' sentence past half a minute, and at
+ * the end the reply ([ende]) or why not ([fehler]).
+ */
+data class Zug(
+    val id: String?,
+    val stand: String,
+    val sekunden: Int = 0,
+    val schritt: Int = 0,
+    val jetzt: String? = null,
+    val zuletzt: List<String> = emptyList(),
+    val lang: String? = null,
+    val ende: Erwiderung? = null,
+    val fehler: String? = null,
+)
+
+/**
  * Homes' `/napi/sprechen` (the start screen's mic listens at once, owner 2026-12-07): the recording
  * to words through the box's speech-to-text — the voice stays in the house, nothing is kept — and the words to the
  * box's assistant as this person. Blocking; call it off the main thread.
  */
-class SprechenClient(private val base: String, private val token: String, private val http: OkHttpClient = LANGSAM) {
+class SprechenClient(
+    private val base: String,
+    private val token: String,
+    private val http: OkHttpClient = LANGSAM,
+    private val kurz: OkHttpClient = KURZ,
+) {
 
     /** A 16-bit mono WAV, in memory only, to its words. */
     fun hoeren(wav: ByteArray): Antwort<String> =
         rufe(Napi.SPRECHEN_HOEREN.request(base, token, body = wav.toRequestBody(Napi.WAV.toMediaType()))) { o -> HomesHttp.text(o, DiktatJson.TEXT) }
 
-    /** [text] to the assistant: its reply. */
-    fun sagen(text: String): Antwort<Erwiderung> {
+    /** [text] to the assistant, followed: Home Assistant's reply at once (a [Zug] without id), or the turn's id. */
+    fun sagen(text: String): Antwort<Zug> {
         val e = Napi.SPRECHEN
-        return rufe(e.request(base, token, body = e.json(text).asBody())) { o -> o?.let(::erwiderungAus) }
+        return rufe(e.request(base, token, body = e.json(text, true).asBody())) { o -> o?.let(::zugAus) }
     }
+
+    /** Where turn [id] is now; its end once it ended. */
+    fun zug(id: String): Antwort<Zug> =
+        HomesHttp.rufe(kurz, Napi.SPRECHEN_ZUG.with(id).request(base, token), Antwort.Zeit, Antwort.Offline) { code, body ->
+            AuftraegeClient.antwortAus(code, body) { o -> o?.let(::zugAus) }
+        }
 
     private fun <T> rufe(r: Request, aus: (JSONObject?) -> T?): Antwort<T> =
         HomesHttp.rufe(http, r, Antwort.Zeit, Antwort.Offline) { code, body -> AuftraegeClient.antwortAus(code, body, aus) }
@@ -47,6 +78,9 @@ class SprechenClient(private val base: String, private val token: String, privat
     companion object {
         /** The assistant may take two and a half minutes for its first word (Homes' boteWait), the whole turn five. */
         private val LANGSAM: OkHttpClient by lazy { HomesHttp.client(connect = 8, read = 320, write = 60) }
+
+        /** A poll asks about once a second: an answer within ten. */
+        private val KURZ: OkHttpClient by lazy { HomesHttp.client(connect = 8, read = 10, write = 10) }
 
         /** The client of the paired Homes; null when the phone is not paired. */
         fun fuer(ctx: Context): SprechenClient? {
@@ -62,6 +96,29 @@ class SprechenClient(private val base: String, private val token: String, privat
             val wahl = if (w == null) emptyList() else (0 until w.length()).map { w.optString(it) }.filter { it.isNotBlank() }
             val hinweis = HomesHttp.text(o, SprechenJson.HINWEIS)?.takeIf { it.isNotBlank() }
             return Erwiderung(antwort, wahl, hinweis, o.optBoolean(SprechenJson.ERLEDIGT, false))
+        }
+
+        /**
+         * A turn as POST or GET `/napi/sprechen` says it: without `zug` Home Assistant's reply, ended; with it, its
+         * state, and at its end the reply or Homes' sentence why not. None when an end says neither.
+         */
+        fun zugAus(o: JSONObject): Zug? {
+            val id = HomesHttp.text(o, SprechenZugJson.ZUG)
+            val stand = if (id == null) ZugStand.FERTIG else HomesHttp.text(o, SprechenZugJson.STAND) ?: ZugStand.LAEUFT
+            val z = Zug(
+                id = id,
+                stand = stand,
+                sekunden = o.optInt(SprechenZugJson.SEKUNDEN, 0).coerceAtLeast(0),
+                schritt = o.optInt(SprechenZugJson.SCHRITT, 0).coerceAtLeast(0),
+                jetzt = HomesHttp.text(o, SprechenZugJson.JETZT),
+                zuletzt = o.optJSONArray(SprechenZugJson.ZULETZT)?.let { a -> (0 until a.length()).map { a.optString(it).trim() }.filter { it.isNotEmpty() } }.orEmpty(),
+                lang = HomesHttp.text(o, SprechenZugJson.LANG),
+            )
+            return when (stand) {
+                ZugStand.FERTIG -> erwiderungAus(o)?.let { z.copy(ende = it) }
+                ZugStand.FEHLER -> HomesHttp.text(o, SprechenJson.FEHLER)?.let { z.copy(fehler = it) }
+                else -> z
+            }
         }
 
         /**

@@ -12,6 +12,12 @@
     <string name="sprechen_mikro_kaputt">Das Mikrofon ließ sich nicht öffnen.</string>
     <string name="sprechen_erledigt">✓ Erledigt: %1$s</string>
     <string name="sprechen_nochmal">Nochmal senden</string>
+    <string name="sprechen_schritt">%1$s · Schritt %2$d</string>
+    <string name="sprechen_schritt_nur">Schritt %1$d</string>
+    <string name="sprechen_letzte_zu">Letzte Schritte ▸</string>
+    <string name="sprechen_letzte_auf">Letzte Schritte ▾</string>
+    <string name="sprechen_stockt">Die Box antwortet gerade nicht. Deine Frage läuft dort weiter – tippe auf „Nachsehen“ oder öffne die App später noch einmal.</string>
+    <string name="sprechen_nachsehen">Nachsehen</string>
     <string name="sprechen_antworten">Antworten</string>
     <string name="sprechen_schliessen">Schließen</string>
 </resources>

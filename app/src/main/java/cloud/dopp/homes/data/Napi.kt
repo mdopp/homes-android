@@ -1464,6 +1464,31 @@ object Napi {
     /** The tile's recording (16 kHz mono WAV, held in memory only) to the box's speech-to-text: `{text}` or `{fehler}`. */
     val SPRECHEN_HOEREN = Endpoint(Method.POST, "/napi/sprechen/hoeren", reply = listOf(DiktatJson))
 
-    /** One sentence to the box's assistant as this person: its reply. */
-    val SPRECHEN = Endpoint(Method.POST, "/napi/sprechen", body = listOf("text"), reply = listOf(SprechenJson))
+    /**
+     * A followed turn (owner 2026-12-07, 23:40: „Aber auch eine gewisse Transparenz zum User hilft.“): `{zug, stand}`
+     * at the start (202), then `{zug, stand, sekunden, schritt, jetzt?, zuletzt?, lang?}` and at the end
+     * [SprechenJson]'s fields or `{fehler}`; [ZugStand] its values.
+     */
+    object SprechenZugJson {
+        const val ZUG = "zug"
+        const val STAND = "stand"
+        const val SEKUNDEN = "sekunden"
+        const val SCHRITT = "schritt"
+        const val JETZT = "jetzt"
+        const val ZULETZT = "zuletzt"
+        const val LANG = "lang"
+    }
+
+    /** The values of a followed turn's `stand`. */
+    object ZugStand {
+        const val LAEUFT = Brett.LAEUFT
+        const val FERTIG = IMPORT_FERTIG
+        const val FEHLER = StandJson.FEHLER
+    }
+
+    /** One sentence to the box's assistant as this person: HA's reply at once, or a followed turn's id ([SPRECHEN_ZUG]). */
+    val SPRECHEN = Endpoint(Method.POST, "/napi/sprechen", body = listOf("text", "verfolgen"), reply = listOf(SprechenJson, SprechenZugJson))
+
+    /** Where a followed turn is: its steps, then its answer; kept an hour on Homes, the asker's only. */
+    val SPRECHEN_ZUG = Endpoint(Method.GET, "/napi/sprechen/zug/{id}", reply = listOf(SprechenJson, SprechenZugJson))
 }
