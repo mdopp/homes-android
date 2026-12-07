@@ -480,7 +480,7 @@ class NapiContractTest {
                 "GET", "/napi/einrichtung",
                 "internal/napi/einrichtung.go:18-41, the answer internal/einrichten/einrichten.go:345-389 (Antwort, NapiModul, " +
                     "NapiAufgabe with dringend :388), built :393-443, bereiche :446-457 from Bereich :137-140 and Neu :145-148, " +
-                    "their lines cmd/homes/module.go:396-425",
+                    "their lines cmd/homes/module.go:395-428 (auftraege: mdopp/homes#465)",
                 sends = EINRICHTUNG + setOf("ok", "reason"),
             ),
             Route(
