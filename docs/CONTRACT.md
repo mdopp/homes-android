@@ -1361,7 +1361,7 @@ and „An einen Auftrag“ stays off.
   `claude` | null, `kontext` `{"benutzt","fenster","verdichtet_um"}` or null (the gauge), `modell` the card's model
   (an id of the list below, `claude` the other lane) or null before its first run, `modell_name` its short name, `brief` `{"was","fertig_wenn","grenzen"}` or null (below), `antwortet` true while the
   box's household model writes its answer in the Besprechung, `jetzt` `{"text","seit","schritte","lauf_seit"}` or null:
-  a running card's step (laib Ablauf L-108, mdopp/homes#460), shown as the card's working line „Qwen 4 arbeitet ·
+  a running card's step (laib Ablauf L-109, mdopp/homes#460), shown as the card's working line „Qwen 4 arbeitet ·
   liest die Logs · 6 min“ (the minutes since `lauf_seit`; „Qwen 4 arbeitet …“ while it is null). Looked at every 4 s while a card is `bereit`, `laeuft` or
   `pruefung` or `antwortet`, every 20 s otherwise, and only while the screen is in front (`auftraege/AuftraegeActivity.kt`).
 - **A card:** `GET /napi/auftraege/{id}` → the card's fields and `"verlauf":[{"id","von","name","zeit","text",

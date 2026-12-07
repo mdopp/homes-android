@@ -175,7 +175,7 @@ class AuftraegeChatTest {
     }
 
     /**
-     * The owner 2026-12-06 („nicht 20 Minuten auf einen Zwischenstand warten“, laib Ablauf L-108): the working line at
+     * The owner 2026-12-06 („nicht 20 Minuten auf einen Zwischenstand warten“, laib Ablauf L-109): the working line at
      * the thread's end says the worker's step and minutes, one line, new at each look on the same view; it is gone
      * when the card does not run (idle in the Besprechung, done, failed).
      */
