@@ -246,11 +246,11 @@ class NapiContractTest {
                 "POST", "/napi/auftraege/diktat", "internal/napi/auftraege.go:233-266, a WAV to HA's STT, {text} :265",
                 sends = setOf("text", "fehler"),
             ),
-            // the Skills tab (laib ADR 0039 §6, owner 2026-12-06; mdopp/homes feat/skills, admins only like the Aufträge)
-            Route("GET", "/napi/skills", "internal/napi/skills.go, liste", sends = SKILL),
-            Route("POST", "/napi/skills/{name}/bearbeiten", "internal/napi/skills.go, bearbeiten {probe}", body = setOf("probe"), sends = setOf("id", "fehler")),
-            Route("POST", "/napi/skills/{name}/ausprobieren", "internal/napi/skills.go, ausprobieren", sends = setOf("id", "fehler")),
-            Route("POST", "/napi/skills/neu", "internal/napi/skills.go, neu", sends = setOf("id", "fehler")),
+            // the Skills tab (laib ADR 0039 §6, owner 2026-12-06; mdopp/homes#461, registered skills.go:64-69, admins only like the Aufträge)
+            Route("GET", "/napi/skills", "internal/napi/skills.go:65, skillListe :95-111, skillAntwort :31-45 (mdopp/homes#461)", sends = SKILL),
+            Route("POST", "/napi/skills/{name}/bearbeiten", "internal/napi/skills.go:67, skillBearbeiten :135-165, {probe} :136 (mdopp/homes#461)", body = setOf("probe"), sends = setOf("id", "fehler")),
+            Route("POST", "/napi/skills/{name}/ausprobieren", "internal/napi/skills.go:68, skillProbe :169-182 (mdopp/homes#461)", sends = setOf("id", "fehler")),
+            Route("POST", "/napi/skills/neu", "internal/napi/skills.go:66, skillNeu :187-198 (mdopp/homes#461)", sends = setOf("id", "fehler")),
             // Sprechen on the start screen (the owner's field test 2026-12-06: the tile listens in place; mdopp/homes#458 at
             // a24733f, registered sprechen.go:43-46, the module sprechen)
             Route("POST", "/napi/sprechen/hoeren", "internal/napi/sprechen.go:45, hoeren shared with the dictation, {text} or {fehler}", sends = setOf("text", "fehler")),
