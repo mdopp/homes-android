@@ -1507,3 +1507,23 @@ answers, 504 too slow, 422 nothing understood, 400 empty or too long) with „No
 again. What ends before the sheet (no permission, the microphone does not open, nothing heard, the words not made, an
 older Homes' 404 „Diese Funktion kommt mit dem nächsten Homes-Update.“, too slow) is said on the line in red until the
 next tap. Leaving the screen ends a recording unsent (`sprechen/`).
+
+**A followed turn** (owner 2026-12-07, 23:40: a research question ran minutes and he saw only waiting, „Warum dauert
+das so lange … Aber auch eine gewisse Transparenz zum User hilft.“; mdopp/homes#474). The sheet sends
+`POST /napi/sprechen {"text","verfolgen":true}`: what Home Assistant took is 200 `{"antwort","erledigt"?}` at once, as
+above; anything else is 202 `{"zug","stand":"laeuft"}` (429 `{"fehler"}` with three of the person's running, said with
+„Nochmal senden“). While the sheet shows and the start screen is in front, the app asks `GET /napi/sprechen/zug/{id}`
+about once a second → `{"zug","stand":"laeuft"|"fertig"|"fehler","sekunden","schritt","jetzt"?,"zuletzt"?,"lang"?}`,
+at the end with the reply's fields (`antwort`, `wahl`?, `hinweis`?) or `fehler`. The sheet draws: „Homes denkt nach
+… 41 s“ (Homes' `sekunden`, ticking on between looks), under it `jetzt` with „· Schritt 3“ when `schritt` > 0, the up
+to three steps before behind a tappable „Letzte Schritte ▸“ (open: „▾“ and one line each, oldest first), and `lang`
+as Homes wrote it once the turn ran half a minute. Its end is the reply as above, or `fehler` with „Nochmal senden“;
+a 404 (forgotten after an hour, or someone else's) is Homes' sentence the same way. Homes not reached for 30 s (no
+answer, 5xx) is „Die Box antwortet gerade nicht. Deine Frage läuft dort weiter – tippe auf „Nachsehen“ oder öffne die
+App später noch einmal.“ with „Nachsehen“, which looks again: never an endless spinner. The turn's id and question are
+kept on this phone for up to an hour (`sprechen/ZugMerker.kt`, SharedPreferences, nothing of the answer); back on the
+start screen (`onResume`) with Sprechen offered, the sheet opens with the question and follows it, or shows its
+answer once, then forgets it. Leaving the screen or closing the sheet stops the looking; the app adds no
+notification, job, service or background poll for it. When a turn of over half a minute ends and nobody asked for
+15 s, Homes itself sends the answer to the person's chat (laib ADR 0022 §3), cut at 1000 characters with a pointer to
+Sprechen in the app — which is why the start screen shows a kept answer once.
