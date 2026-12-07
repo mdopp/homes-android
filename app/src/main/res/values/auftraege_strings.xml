@@ -34,6 +34,8 @@
     <string name="auftraege_arbeiter_laeuft">Wechselt …</string>
     <string name="auftraege_arbeiter_gewechselt">Gewechselt.</string>
     <string name="auftraege_arbeitet">%1$s arbeitet …</string>
+    <string name="auftraege_arbeitet_jetzt">%1$s arbeitet · %2$s</string>
+    <string name="auftraege_arbeitet_minuten">%1$s · %2$d min</string>
     <string name="auftraege_antwortet">%1$s antwortet …</string>
     <string name="auftraege_los">Los</string>
     <string name="auftraege_los_laeuft">Startet …</string>

@@ -61,8 +61,9 @@ class AuftraegeTest {
     private val liste = """{"karten":[
         {"id":"t_1","titel":"Drucker im Flur","stand":"rueckfrage","art":"auftrag","arbeiter":"qwen","aktualisiert":"2026-12-04T10:00:00Z",
          "kontext":{"benutzt":12000,"fenster":32000,"verdichtet_um":null},"modell":"qwen3.8-27b","modell_name":"Qwen 3.8 27B"},
-        {"id":"t_2","titel":"Update Immich","stand":"laeuft","art":"auftrag","arbeiter":null,"aktualisiert":"2026-12-04T09:00:00+01:00","kontext":null},
-        {"id":"t_3","titel":"Neuer Dienst","stand":"pruefung","aktualisiert":"x","kontext":null},
+        {"id":"t_2","titel":"Update Immich","stand":"laeuft","art":"auftrag","arbeiter":null,"aktualisiert":"2026-12-04T09:00:00+01:00","kontext":null,
+         "jetzt":{"text":"liest die Logs von immich","seit":"2026-12-04T09:06:00Z","schritte":6,"lauf_seit":"2026-12-04T09:00:00Z"}},
+        {"id":"t_3","titel":"Neuer Dienst","stand":"pruefung","aktualisiert":"x","kontext":null,"jetzt":{"text":"  ","schritte":1}},
         {"titel":"ohne id"}]}"""
 
     @Test
@@ -79,6 +80,9 @@ class AuftraegeTest {
         assertEquals("Qwen 3.8 27B", k.modellName)
         assertNull("a card before its first run names no model", r.wert[1].modell)
         assertEquals("no art: a card of the board's", "auftrag", r.wert[2].art)
+        assertEquals(cloud.dopp.homes.auftraege.Jetzt("liest die Logs von immich", "2026-12-04T09:06:00Z", 6, "2026-12-04T09:00:00Z"), r.wert[1].jetzt)
+        assertNull("no line: a card that does not run", k.jetzt)
+        assertNull("a line without its text is none", r.wert[2].jetzt)
         val req = server.takeRequest()
         assertEquals("GET", req.method)
         assertEquals("/napi/auftraege", req.path)

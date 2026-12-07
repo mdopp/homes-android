@@ -198,6 +198,18 @@ object Ansicht {
     /** A file's line: its name and size. */
     fun datei(ctx: Context, a: Anhang): String = ctx.getString(R.string.auftraege_anhang_datei_zeile, a.name, Formatter.formatShortFileSize(ctx, a.groesse))
 
+    /**
+     * The working line of a running card (laib Ablauf L-108): „Qwen 4 arbeitet · liest die Logs · 6 min“ — the step
+     * its worker is on and the minutes since the run began, counted at [jetzt]; „Qwen 4 arbeitet …“ before the first
+     * step or from a Homes that sends none. One line, no bar.
+     */
+    fun arbeitet(ctx: Context, name: String, k: Karte, jetzt: Long): String {
+        val j = k.jetzt?.takeIf { k.stand == Brett.LAEUFT } ?: return ctx.getString(R.string.auftraege_arbeitet, name)
+        val satz = ctx.getString(R.string.auftraege_arbeitet_jetzt, name, j.text)
+        val minuten = j.laufSeit?.let(::ms)?.let { (jetzt - it) / MINUTE_MS } ?: 0L
+        return if (minuten >= 1) ctx.getString(R.string.auftraege_arbeitet_minuten, satz, minuten) else satz
+    }
+
     /** An ISO 8601 time as the board writes it (`2026-12-04T10:00:00Z`, an offset, a fraction), in ms; null if none. */
     fun ms(iso: String): Long? {
         val m = ISO.matchEntire(iso.trim()) ?: return null
