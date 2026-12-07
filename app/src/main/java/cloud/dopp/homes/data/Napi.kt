@@ -798,7 +798,7 @@ object Napi {
     object LageJson {
         const val GUT = "gut"
         const val KAPUTT = "kaputt"
-        const val WARTET = "wartet"
+        const val WARTET = TeilenEingangStand.WARTET // the same word
         const val FAKTEN = "fakten"
         const val SCHALTER = "schalter"
         const val ART = "art"
