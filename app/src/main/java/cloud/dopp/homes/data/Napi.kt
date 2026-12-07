@@ -1341,6 +1341,12 @@ object Napi {
     /** A new card from the admin: its title and his text; it starts in the Besprechung, with `sofort` it goes to work at once. */
     val AUFTRAG_NEU = Endpoint(Method.POST, "/napi/auftraege", body = listOf(AuftragJson.TITEL, "text", "sofort"), reply = listOf(AuftragJson))
 
+    /**
+     * „Mit der Box besprechen“ from Laib's Inbox (laib#1429): the card that talks entry `inbox` through, filed by Homes
+     * or the one filed before for it; its id.
+     */
+    val AUFTRAG_BESPRECHEN = Endpoint(Method.POST, "/napi/auftraege/besprechen", body = listOf("inbox"), reply = listOf(AuftragJson))
+
     /** „Los“: a card in the Besprechung goes to its worker, with its brief. */
     val AUFTRAG_LOS = Endpoint(Method.POST, "/napi/auftraege/{id}/los", reply = listOf(AuftragJson))
 

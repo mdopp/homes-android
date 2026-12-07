@@ -1414,6 +1414,13 @@ and „An einen Auftrag“ stays off.
   Claude („Verlässt das Haus · über das Abo bei Anthropic“); the app lists no model of its own. The card's model is
   ticked; one tap sends `POST /napi/auftraege/{id}/modell {"modell"}` → `{"id","modell","modell_name","arbeiter",
   "message"}`, its `message` said in the sheet. A `hinweis` (llama not answering: Claude only) is shown under the rows.
+- **Mit der Box besprechen** (laib#1429): Laib's Inbox card links `https://<homes>/auftraege/besprechen/<n>` (an
+  App Link, as a card's), and Homes' page for a browser links `cloud.dopp.homes://auftrag/besprechen/<n>`; both name
+  Inbox entry `n`, not a card. The screen shows the list with „Öffnet das Gespräch über Vorschlag #12 …“ in place and
+  sends `POST /napi/auftraege/besprechen {"inbox":12}` → `{"id"}`: Homes files the card for that entry, or answers
+  the one it filed before; the card opens. A refusal or no answer in time is said in the same place
+  (`AuftraegeActivity.besprechen`). The card's worker explains; the decision stays in Laib's Inbox, which its answers
+  link („Zur Entscheidung“).
 - **Diktat:** the field's mic (while it is empty) asks for RECORD_AUDIO on its first tap, records 16 kHz mono 16-bit PCM into memory
   (never a file, at most 4 min, `auftraege/Diktat.kt`), says „Hört zu … 0:07“, and on the stop square sends it as a WAV, `POST
   /napi/auftraege/diktat` (`Content-Type: audio/wav`) → `{"text"}` from the box's Whisper; the words go into the
