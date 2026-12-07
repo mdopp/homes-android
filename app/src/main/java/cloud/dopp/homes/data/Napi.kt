@@ -1248,7 +1248,7 @@ object Napi {
     }
 
     /**
-     * A running card's one live line (laib Ablauf L-108, mdopp/homes#460): what its worker is doing now, as laib's
+     * A running card's one live line (laib Ablauf L-109, mdopp/homes#460): what its worker is doing now, as laib's
      * laib-kontext writes it before every tool call — the step, when it began, the run's steps so far, when the run began.
      */
     object JetztJson {

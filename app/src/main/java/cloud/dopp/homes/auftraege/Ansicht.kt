@@ -199,7 +199,7 @@ object Ansicht {
     fun datei(ctx: Context, a: Anhang): String = ctx.getString(R.string.auftraege_anhang_datei_zeile, a.name, Formatter.formatShortFileSize(ctx, a.groesse))
 
     /**
-     * The working line of a running card (laib Ablauf L-108): „Qwen 4 arbeitet · liest die Logs · 6 min“ — the step
+     * The working line of a running card (laib Ablauf L-109): „Qwen 4 arbeitet · liest die Logs · 6 min“ — the step
      * its worker is on and the minutes since the run began, counted at [jetzt]; „Qwen 4 arbeitet …“ before the first
      * step or from a Homes that sends none. One line, no bar.
      */
