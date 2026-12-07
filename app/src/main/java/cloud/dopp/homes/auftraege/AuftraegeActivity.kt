@@ -32,7 +32,9 @@ import kotlin.concurrent.thread
  * and back (the launcher's icon too, HomeActivity is no singleTask any more: the owner's field test 2026-12-06) the
  * screen is exactly as he left it, and after Android dropped it in the background the card, the place he read and the
  * folded „Erledigt“ come back from the saved state. A real close (swiped away) starts fresh. Opened from
- * Mehr, by `cloud.dopp.homes://auftrag/<id>` and by Homes' `https://www.<domain>/auftraege/<id>` (the Bote's nudge).
+ * Mehr, by `cloud.dopp.homes://auftrag/<id>` and by Homes' `https://www.<domain>/auftraege/<id>` (the Bote's nudge);
+ * by `…/auftraege/besprechen/<n>` from Laib's Inbox („Mit der Box besprechen“, laib#1429) it asks Homes for the card
+ * that talks entry n through and opens it, saying so in place while it asks and why when it could not.
  * Looks again every few seconds while a card runs, now and then otherwise, and only while it is on screen. What a
  * card is and does is the board's; the app shows it.
  */
@@ -42,6 +44,8 @@ class AuftraegeActivity : ComponentActivity() {
     internal var offen: String? = null
     private var karten: List<Karte> = emptyList()
     private var erledigtAuf = false
+    /** What „Mit der Box besprechen“ says above the list while Homes files the card, or why it could not. */
+    private var hinweis: String? = null
     private val haupt = Handler(Looper.getMainLooper())
     private var sichtbar = false
     internal lateinit var karte: KarteAnsicht
@@ -73,6 +77,7 @@ class AuftraegeActivity : ComponentActivity() {
         if (client == null) findViewById<TextView>(R.id.auftraege_liste_status).setText(R.string.auftraege_nicht_gekoppelt)
         onBackPressedDispatcher.addCallback(this, zurListe)
         anordnen()
+        if (savedInstanceState == null) inboxAus(intent?.data)?.let(::besprechen)
     }
 
     /** Edge to edge (the same on every Android): the root padded by the system bars, and by the keyboard while it is
@@ -93,7 +98,27 @@ class AuftraegeActivity : ComponentActivity() {
 
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
-        idAus(intent.data)?.let(::oeffne)
+        inboxAus(intent.data)?.let(::besprechen) ?: idAus(intent.data)?.let(::oeffne)
+    }
+
+    /** „Mit der Box besprechen“ (laib#1429): Homes files or finds the card for Inbox entry [n]; then it opens. */
+    private fun besprechen(n: Int) {
+        val c = client ?: return
+        oeffne(null)
+        hinweis = getString(R.string.auftraege_besprechen_laeuft, n)
+        zeigeListe()
+        thread(name = "auftraege-besprechen") {
+            val a = c.besprechen(n)
+            runOnUiThread {
+                if (isDestroyed) return@runOnUiThread
+                if (a is Antwort.Ok) {
+                    oeffne(a.wert)
+                } else {
+                    hinweis = satz(this, a)
+                    zeigeListe()
+                }
+            }
+        }
     }
 
     override fun onSaveInstanceState(outState: Bundle) {
@@ -131,6 +156,8 @@ class AuftraegeActivity : ComponentActivity() {
     /** Opens [id] (null: back to the list), and fetches it at once. */
     fun oeffne(id: String?) {
         offen = id
+        if (hinweis != null) findViewById<TextView>(R.id.auftraege_liste_status).text = null // the talk's line ends with it
+        hinweis = null
         karte.leeren()
         anordnen()
         zeigeListe()
@@ -188,6 +215,7 @@ class AuftraegeActivity : ComponentActivity() {
             }
             else -> status.text = satz(this, liste)
         }
+        hinweis?.let { status.text = it }
         status.visibility = if (status.text.isNullOrEmpty()) View.GONE else View.VISIBLE
         val box = findViewById<LinearLayout>(R.id.auftraege_liste)
         box.removeAllViews()
@@ -226,11 +254,27 @@ class AuftraegeActivity : ComponentActivity() {
             uri ?: return null
             val teile = uri.pathSegments.orEmpty()
             val id = when {
-                HomesConfig.SCHEME.equals(uri.scheme, ignoreCase = true) && AUFTRAG_HOST.equals(uri.host, ignoreCase = true) -> teile.firstOrNull()
+                HomesConfig.SCHEME.equals(uri.scheme, ignoreCase = true) && AUFTRAG_HOST.equals(uri.host, ignoreCase = true) && teile.size == 1 -> teile[0]
                 teile.size == 2 && teile[0] == AUFTRAEGE_PFAD -> teile[1]
                 else -> null
             }
             return id?.takeIf { ID.matches(it) }
+        }
+
+        /**
+         * The Inbox entry a „Mit der Box besprechen“ link names (laib#1429): `cloud.dopp.homes://auftrag/besprechen/<n>`
+         * or `https://<homes>/auftraege/besprechen/<n>`; null for any other link.
+         */
+        fun inboxAus(uri: Uri?): Int? {
+            uri ?: return null
+            val teile = uri.pathSegments.orEmpty()
+            val n = when {
+                HomesConfig.SCHEME.equals(uri.scheme, ignoreCase = true) && AUFTRAG_HOST.equals(uri.host, ignoreCase = true) &&
+                    teile.size == 2 && teile[0] == BESPRECHEN -> teile[1]
+                teile.size == 3 && teile[0] == AUFTRAEGE_PFAD && teile[1] == BESPRECHEN -> teile[2]
+                else -> null
+            }
+            return n?.takeIf { INBOX.matches(it) }?.toInt()
         }
 
         fun start(ctx: Context, id: String?) {
@@ -249,5 +293,7 @@ class AuftraegeActivity : ComponentActivity() {
         }
 
         private val ID = Regex("[A-Za-z0-9_.-]{1,64}")
+        private const val BESPRECHEN = "besprechen"
+        private val INBOX = Regex("[1-9][0-9]{0,8}")
     }
 }

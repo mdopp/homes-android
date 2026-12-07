@@ -8,6 +8,7 @@
     <string name="auftraege_zurueck">Zurück zu den Aufträgen</string>
     <string name="auftraege_waehlen">Wähle links einen Auftrag.</string>
     <string name="auftraege_erledigt">Erledigt (%1$d)</string>
+    <string name="auftraege_besprechen_laeuft">Öffnet das Gespräch über Vorschlag #%1$d …</string>
     <string name="auftraege_nicht_gekoppelt">Dieses Telefon ist nicht mit Homes gekoppelt.</string>
     <string name="auftraege_zeit">Homes hat nicht rechtzeitig geantwortet. Versuch es gleich noch einmal.</string>
     <string name="auftraege_offline">Homes ist gerade nicht erreichbar. Prüfe das Netz und versuch es noch einmal.</string>

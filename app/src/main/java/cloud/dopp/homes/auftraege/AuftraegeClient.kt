@@ -113,6 +113,12 @@ class AuftraegeClient(
         return rufe(http, e.request(base, token, body = e.json(titel, text, sofort.takeIf { it }).asBody())) { o -> HomesHttp.text(o, AuftragJson.ID) }
     }
 
+    /** „Mit der Box besprechen“ (laib#1429): the card for Laib's Inbox entry [inbox], new or the one it has; its id. */
+    fun besprechen(inbox: Int): Antwort<String> {
+        val e = Napi.AUFTRAG_BESPRECHEN
+        return rufe(http, e.request(base, token, body = e.json(inbox).asBody())) { o -> HomesHttp.text(o, AuftragJson.ID) }
+    }
+
     /** „Los“: the card leaves the Besprechung for its worker, with its brief. */
     fun los(id: String): Antwort<Unit> = ohneKoerper(Napi.AUFTRAG_LOS.with(id))
 

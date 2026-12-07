@@ -1361,7 +1361,7 @@ and „An einen Auftrag“ stays off.
   `claude` | null, `kontext` `{"benutzt","fenster","verdichtet_um"}` or null (the gauge), `modell` the card's model
   (an id of the list below, `claude` the other lane) or null before its first run, `modell_name` its short name, `brief` `{"was","fertig_wenn","grenzen"}` or null (below), `antwortet` true while the
   box's household model writes its answer in the Besprechung, `jetzt` `{"text","seit","schritte","lauf_seit"}` or null:
-  a running card's step (laib Ablauf L-109, mdopp/homes#460), shown as the card's working line „Qwen 4 arbeitet ·
+  a running card's step (laib Ablauf L-111, mdopp/homes#460), shown as the card's working line „Qwen 4 arbeitet ·
   liest die Logs · 6 min“ (the minutes since `lauf_seit`; „Qwen 4 arbeitet …“ while it is null). Looked at every 4 s while a card is `bereit`, `laeuft` or
   `pruefung` or `antwortet`, every 20 s otherwise, and only while the screen is in front (`auftraege/AuftraegeActivity.kt`).
 - **A card:** `GET /napi/auftraege/{id}` → the card's fields and `"verlauf":[{"id","von","name","zeit","text",
@@ -1414,6 +1414,13 @@ and „An einen Auftrag“ stays off.
   Claude („Verlässt das Haus · über das Abo bei Anthropic“); the app lists no model of its own. The card's model is
   ticked; one tap sends `POST /napi/auftraege/{id}/modell {"modell"}` → `{"id","modell","modell_name","arbeiter",
   "message"}`, its `message` said in the sheet. A `hinweis` (llama not answering: Claude only) is shown under the rows.
+- **Mit der Box besprechen** (laib#1429): Laib's Inbox card links `https://<homes>/auftraege/besprechen/<n>` (an
+  App Link, as a card's), and Homes' page for a browser links `cloud.dopp.homes://auftrag/besprechen/<n>`; both name
+  Inbox entry `n`, not a card. The screen shows the list with „Öffnet das Gespräch über Vorschlag #12 …“ in place and
+  sends `POST /napi/auftraege/besprechen {"inbox":12}` → `{"id"}`: Homes files the card for that entry, or answers
+  the one it filed before; the card opens. A refusal or no answer in time is said in the same place
+  (`AuftraegeActivity.besprechen`). The card's worker explains; the decision stays in Laib's Inbox, which its answers
+  link („Zur Entscheidung“).
 - **Diktat:** the field's mic (while it is empty) asks for RECORD_AUDIO on its first tap, records 16 kHz mono 16-bit PCM into memory
   (never a file, at most 4 min, `auftraege/Diktat.kt`), says „Hört zu … 0:07“, and on the stop square sends it as a WAV, `POST
   /napi/auftraege/diktat` (`Content-Type: audio/wav`) → `{"text"}` from the box's Whisper; the words go into the
