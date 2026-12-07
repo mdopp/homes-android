@@ -230,9 +230,12 @@ class AuftraegeActivity : ComponentActivity() {
         karten.firstOrNull { it.id == id }?.let { platzhalter = id; karte.zeigen(Antwort.Ok(Verlauf(it, emptyList()))) }
         thread(name = "auftrag-vorrat") {
             val v = Vorrat.lies(this, AuftraegeClient.vorratKarte(id))?.let { AuftraegeClient.verlaufAus(HomesHttp.json(it)) }
-            runOnUiThread { if (v != null && !isDestroyed && offen == id && frisch != id) platzhalter = id.also { karte.zeigen(Antwort.Ok(v)) } }
+            runOnUiThread { if (v != null && wartetAuf(id)) platzhalter = id.also { karte.zeigen(Antwort.Ok(v)) } }
         }
     }
+
+    /** Is [id] open, and Homes' answer for it not yet drawn? */
+    private fun wartetAuf(id: String) = !isDestroyed && offen == id && frisch != id
 
     /** Back while one pane shows: a card closes (to the list or the skill it came from), a skill's detail closes. */
     fun zurueck() = if (offen != null) oeffne(null) else waehleSkill(null)
