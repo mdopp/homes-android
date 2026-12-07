@@ -70,7 +70,7 @@ class NapiContractTest {
          * through by Homes as they are: a card, its kontext, its verlauf with anhaenge and wahl, neu's id,
          * arbeiter's message, and any refusal's fehler; a running card's `jetzt` {text, seit, schritte, lauf_seit}
          * (internal/brett/karte.go `Jetzt`, mdopp/homes#460, main at 93ccd1e); a waiting card's `vor`, the cards ahead
-         * of it in its lane (internal/brett/karte.go `Karte.Vor`, field report 2026-12-07).
+         * of it in its lane (internal/brett/karte.go `Karte.Vor`, sent by internal/napi/auftraege.go liste and zeige; mdopp/homes#470, main at f528542).
          */
         val BRETT = setOf(
             "karten", "id", "titel", "stand", "art", "arbeiter", "aktualisiert", "kontext", "modell", "modell_name", "verlauf", "message", "fehler",
