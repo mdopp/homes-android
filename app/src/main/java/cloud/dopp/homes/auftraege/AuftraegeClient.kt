@@ -56,6 +56,8 @@ data class Karte(
     val vor: Int = 0, // waiting: the cards ahead of it in its lane; 0 when none, or from an older Homes
     /** The skill it was made from (Bearbeiten, Ausprobieren); null for any other card. */
     val skill: SkillMarke? = null,
+    /** A failed card (`blockiert`): its run's one sentence, what happened and what now (laib Ablauf L-158), shown as it is. */
+    val grund: String? = null,
 )
 
 /** One row of the model sheet, as Homes says it: llama's model or Claude, with one line of what it means. */
@@ -262,6 +264,7 @@ class AuftraegeClient(
                 jetzt = o.optJSONObject(AuftragJson.JETZT)?.let(::jetztAus),
                 vor = o.optInt(AuftragJson.VOR, 0).coerceAtLeast(0),
                 skill = Skills.markeAus(o.optJSONObject(AuftragJson.SKILL)),
+                grund = HomesHttp.text(o, AuftragJson.GRUND)?.takeIf { it.isNotBlank() },
             )
         }
 

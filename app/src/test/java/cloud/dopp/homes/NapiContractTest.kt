@@ -71,12 +71,14 @@ class NapiContractTest {
          * through by Homes as they are: a card, its kontext, its verlauf with anhaenge and wahl, neu's id,
          * arbeiter's message, and any refusal's fehler; a running card's `jetzt` {text, seit, schritte, lauf_seit}
          * (internal/brett/karte.go `Jetzt`, mdopp/homes#460, main at 93ccd1e); a waiting card's `vor`, the cards ahead
-         * of it in its lane (internal/brett/karte.go `Karte.Vor`, sent by internal/napi/auftraege.go liste and zeige; mdopp/homes#470, main at f528542).
+         * of it in its lane (internal/brett/karte.go `Karte.Vor`, sent by internal/napi/auftraege.go liste and zeige; mdopp/homes#470, main at f528542);
+         * a failed card's `grund` (internal/brett/karte.go `Karte.Grund`, laib Ablauf L-158).
          */
         val BRETT = setOf(
             "karten", "id", "titel", "stand", "art", "arbeiter", "aktualisiert", "kontext", "modell", "modell_name", "verlauf", "message", "fehler",
             "benutzt", "fenster", "verdichtet_um", "von", "name", "zeit", "text", "anhaenge", "wahl", "typ", "groesse",
             "brief", "antwortet", "was", "fertig_wenn", "grenzen", "geweckt", "jetzt", "seit", "schritte", "lauf_seit", "skill", "probe", "vor",
+            "grund",
         )
 
         /** What GET /napi/skills sends per skill (laib ADR 0039 §6), and any refusal's fehler. */

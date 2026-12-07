@@ -166,14 +166,21 @@ object Ansicht {
         bar.progressTintList = ColorStateList.valueOf(ContextCompat.getColor(ctx, if (voll) R.color.gestaltung_accent else R.color.gestaltung_ok))
     }
 
-    /** „● Läuft · 22:59“ — the dot and the word in the state's colour; with [mitZeit] false the word alone. */
+    /**
+     * „● Läuft · 22:59“ — the dot and the word in the state's colour; with [mitZeit] false the word alone. A failed card
+     * adds its sentence as Homes sends it: „● Fehler · 00:06 · Gemma 4 E4B kann keine Aufträge bearbeiten …“.
+     */
     fun standZeile(ctx: Context, k: Karte, mitZeit: Boolean = true): CharSequence {
         val s = SpannableStringBuilder()
         s.append(PUNKT + stand(ctx, k.stand))
         s.setSpan(ForegroundColorSpan(standFarbe(ctx, k)), 0, s.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
         if (mitZeit) ms(k.aktualisiert)?.let { s.append(TRENNER + zeit(it, System.currentTimeMillis())) }
+        grund(k)?.let { s.append(TRENNER + it) }
         return s
     }
+
+    /** A failed card's sentence, null on any other. */
+    fun grund(k: Karte): String? = k.grund?.takeIf { k.stand == Brett.BLOCKIERT }
 
     /** A row of the list (`auftrag_zeile.xml`): the title on one line, one small line under it, a thin line while it runs. */
     fun zeile(box: ViewGroup, k: Karte, offen: Boolean, leise: Boolean, tippen: () -> Unit): View =
@@ -181,7 +188,7 @@ object Ansicht {
             val ctx = box.context
             setBackgroundResource(if (offen) R.drawable.row_current else ripple(ctx))
             findViewById<TextView>(R.id.zeile_titel).apply { text = k.titel; if (leise) setTextColor(ContextCompat.getColor(ctx, R.color.gestaltung_muted)) }
-            findViewById<TextView>(R.id.zeile_meta).text = standZeile(ctx, k)
+            findViewById<TextView>(R.id.zeile_meta).apply { text = standZeile(ctx, k); if (grund(k) != null) maxLines = GRUND_ZEILEN }
             k.kontext?.takeIf { gaugeInListe(k) }?.let { kx -> findViewById<ProgressBar>(R.id.zeile_gauge).also { it.visibility = View.VISIBLE; gauge(ctx, it, kx) } }
             contentDescription = k.titel
             setOnClickListener { tippen() }
@@ -259,6 +266,7 @@ object Ansicht {
     const val VON_DU = "du"
     private const val PUNKT = "● "
     private const val TRENNER = " · "
+    private const val GRUND_ZEILEN = 3
     private val ISO = Regex("""(\d{4})-(\d{2})-(\d{2})[T ](\d{2}):(\d{2})(?::(\d{2})(?:\.\d+)?)?(Z|[+-]\d{2}:?\d{2})?""")
     private val ANHALTBAR = setOf(Brett.BEREIT, Brett.LAEUFT)
     private val STAENDE = mapOf(

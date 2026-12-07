@@ -1222,11 +1222,12 @@ object Napi {
 
     /**
      * A card as the board says it (laib_auftrag, passed through by Homes' `internal/napi/auftraege.go`): the list's
-     * `{karten: [{id, titel, stand, art, arbeiter, aktualisiert, kontext, modell, modell_name, brief, antwortet, jetzt, vor}]}`,
+     * `{karten: [{id, titel, stand, art, arbeiter, aktualisiert, kontext, modell, modell_name, brief, antwortet, jetzt, vor, grund}]}`,
      * one card with its `verlauf`; `neu`'s `{id}`, `modell`'s effect `message`; any refusal `{fehler}` with a German
      * sentence (403 not an admin, 409 not in that state, 422 the board's own, 503 no board yet, 502 Laib away, 504 too slow).
      * `brief` is the card's brief while it has one (Besprechung, laib ADR 0038 amendment 2026-12-05), `antwortet` that
-     * the box's household model is writing its answer in the Besprechung now, `vor` the cards ahead of a waiting one in its lane.
+     * the box's household model is writing its answer in the Besprechung now, `vor` the cards ahead of a waiting one in its lane,
+     * `grund` a failed card's (`blockiert`, the state „Fehler“) one sentence, said as it is (laib Ablauf L-158).
      */
     object AuftragJson {
         const val KARTEN = "karten"
@@ -1246,6 +1247,7 @@ object Napi {
         const val JETZT = "jetzt"
         const val VOR = "vor"
         const val SKILL = "skill"
+        const val GRUND = "grund"
         const val FEHLER = StandJson.FEHLER
     }
 
