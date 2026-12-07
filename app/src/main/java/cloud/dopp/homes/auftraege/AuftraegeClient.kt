@@ -128,6 +128,9 @@ class AuftraegeClient(
     /** „Anhalten“: the card back into the Besprechung, its worker stopped. */
     fun anhalten(id: String): Antwort<Unit> = ohneKoerper(Napi.AUFTRAG_ANHALTEN.with(id))
 
+    /** „Wegräumen“: the card archived (a running one is Homes' 409 in words). */
+    fun wegraeumen(id: String): Antwort<Unit> = rufe(http, Napi.AUFTRAG_WEGRAEUMEN.with(id).request(base, token)) { }
+
     /** His brief, as he changed it. */
     fun brief(id: String, b: Brief): Antwort<Unit> {
         val e = Napi.AUFTRAG_BRIEF.with(id)

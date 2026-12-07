@@ -1411,6 +1411,15 @@ and „An einen Auftrag“ stays off.
   field, no second tap, then „Angehalten. Der Auftrag ist wieder in der Besprechung.“ or Homes' sentence).
   `los` and `anhalten` send `{}`; their refusals are `{"fehler"}` sentences (409: not in that state) said above the field.
   (`auftraege/BriefBlock.kt`, `Eingabe.kt`, `KarteAnsicht.kt`)
+- **Wegräumen** (the owner's field report 2026-12-07: „Wie werde ich alte wieder los?“; laib Ablauf L-154): a row
+  swiped aside past a third of its width, a row's long press („Wegräumen“ in a small menu), or the open card's archive
+  button in its title row, on every card but an archived one. The card leaves the list at once and „Weggeräumt: … ·
+  Rückgängig“ stands under the list for five seconds; „Rückgängig“ puts it back and asks nothing. Then (or at once when
+  the screen is left or the next card is cleared) `DELETE /napi/auftraege/{id}` → `{"id","stand":"archiviert"}`: Homes
+  archives it on the board, never a delete, and it comes back under „Erledigt“ („Räumt weg …“ while it asks). Refused
+  (a running card: Homes' 409 „… Halte ihn erst an …“), timed out or offline, the card comes back and the line says
+  „Nicht weggeräumt: …“ with the reason. Homes itself clears a „Besprechen: #n“ card once Inbox entry n is decided.
+  (`auftraege/Wegraeumen.kt`)
 - **The card's model** (laib ADR 0038, amendment 2026-12-05; the owner: „ich kann auch andere Modelle, die llama
   anbietet, auswählen, richtig?“): in the card's one title row, at its right, a chip with the model's short name as
   its only text (`modell_name`, else the lane's name); its ground fills from the left as far as `kontext` is used,

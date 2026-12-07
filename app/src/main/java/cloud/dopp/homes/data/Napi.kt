@@ -1354,6 +1354,9 @@ object Napi {
     /** „Anhalten“: a running, asking or waiting card back into the Besprechung, its worker stopped. */
     val AUFTRAG_ANHALTEN = Endpoint(Method.POST, "/napi/auftraege/{id}/anhalten", reply = listOf(AuftragJson))
 
+    /** „Wegräumen“ (owner 2026-12-07): the card archived on the board, never deleted; it stays under „Erledigt“. */
+    val AUFTRAG_WEGRAEUMEN = Endpoint(Method.DELETE, "/napi/auftraege/{id}", reply = listOf(AuftragJson))
+
     /** His brief, as he changed it; only in the Besprechung. */
     val AUFTRAG_BRIEF = Endpoint(
         Method.POST, "/napi/auftraege/{id}/brief", body = listOf(BriefJson.WAS, BriefJson.FERTIG_WENN, BriefJson.GRENZEN), reply = listOf(AuftragJson, BriefJson),
