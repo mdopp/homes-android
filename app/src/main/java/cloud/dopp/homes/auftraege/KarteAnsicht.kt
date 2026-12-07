@@ -394,9 +394,9 @@ class KarteAnsicht(private val a: AuftraegeActivity) {
         return v
     }
 
-    /** A picture fetched after the thread (cached by its id), at the bubble's width; another file as its name and size. */
+    /** A picture fetched after the thread (cached by its id), at the bubble's width; another file a line a tap opens ([Oeffnen]). */
     private fun anhang(id: String, an: Anhang, breite: Int): View {
-        if (!Bild.istBild(an.typ, an.name)) return Ansicht.klein(a, Ansicht.datei(a, an))
+        if (!Bild.istBild(an.typ, an.name)) return Oeffnen.knopf(a, id, an)
         val platz = LinearLayout(a).apply { orientation = LinearLayout.VERTICAL }
         val schon = bilder[an.id]
         if (schon != null) {

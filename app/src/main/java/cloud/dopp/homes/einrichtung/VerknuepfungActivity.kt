@@ -25,7 +25,7 @@ import java.io.File
  * document inbox, `POST /napi/upload`), with the same dialog saying how it went.
  *
  * The camera app writes into the app's cache through the one file provider
- * (`res/xml/scan_pfade.xml`); the app has no camera of its own. Android
+ * (`res/xml/datei_pfade.xml`); the app has no camera of its own. Android
  * lets an app that declares the camera — the pairing's QR scanner does —
  * start the camera app only once the person allowed it, so it asks first.
  * Not exported: only the app's own shortcuts start it.
@@ -94,8 +94,8 @@ class VerknuepfungActivity : ComponentActivity() {
         /** The shortcut „Dokument scannen“. */
         const val SCANNEN = "cloud.dopp.homes.einrichtung.SCANNEN"
 
-        /** After the package name: the scan's file provider (AndroidManifest.xml). */
-        private const val AUTHORITY = ".scan"
+        /** After the package name: the app's one file provider (AndroidManifest.xml). */
+        private const val AUTHORITY = ".dateien"
         private const val ORDNER = "scan"
         private const val FOTO = "foto"
     }

@@ -193,16 +193,17 @@
             android:excludeFromRecents="true"
             android:theme="@android:style/Theme.Translucent.NoTitleBar" />
 
-        <!-- Dokument scannen: the camera app writes the photo into cache/scan/ (res/xml/scan_pfade.xml),
-             the one place this provider shares, each time by a grant for that one photo. -->
+        <!-- The one file provider (res/xml/datei_pfade.xml), each time by a grant for one file: Dokument
+             scannen's camera app writes the photo into cache/scan/, and a card's attachment of the
+             Aufträge is opened or shared from cache/anhang/ (field report 2026-12-07). -->
         <provider
             android:name="androidx.core.content.FileProvider"
-            android:authorities="${applicationId}.scan"
+            android:authorities="${applicationId}.dateien"
             android:exported="false"
             android:grantUriPermissions="true">
             <meta-data
                 android:name="android.support.FILE_PROVIDER_PATHS"
-                android:resource="@xml/scan_pfade" />
+                android:resource="@xml/datei_pfade" />
         </provider>
 
         <!-- Share → Homes (homes#120): a link or a text from the share sheet, kept

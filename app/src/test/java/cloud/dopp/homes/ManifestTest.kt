@@ -519,15 +519,18 @@ class ManifestTest {
      * moves or deletes a document in WhatsApp's or Signal's folder — except a
      * restore on a new phone (#197): [SafZiel] alone makes folders and files
      * and writes them, in a folder granted for that through the same picker,
-     * and never deletes, renames, moves or copies one.
+     * and never deletes, renames, moves or copies one. The one other writer is
+     * no picked folder: a card's file of the Aufträge, kept as the app's own new
+     * entry in Downloads (MediaStore, field report 2026-12-07, `auftraege/Oeffnen.kt`).
      */
     @Test
     fun theFoldersAreReadThroughThePickerOnly() {
         val writer = "app/src/main/java/cloud/dopp/homes/sicherung/SafZiel.kt"
         val hits = noneSay(
             "MANAGE_EXTERNAL_STORAGE", "READ_EXTERNAL_STORAGE", "WRITE_EXTERNAL_STORAGE", "getExternalStorageDirectory",
-            "deleteDocument", "renameDocument", "moveDocument", "copyDocument", "removeDocument", "openOutputStream",
-        ) + noneSay("createDocument", "FLAG_GRANT_WRITE_URI_PERMISSION", except = setOf(writer))
+            "deleteDocument", "renameDocument", "moveDocument", "copyDocument", "removeDocument",
+        ) + noneSay("createDocument", "FLAG_GRANT_WRITE_URI_PERMISSION", except = setOf(writer)) +
+            noneSay("openOutputStream", except = setOf("app/src/main/java/cloud/dopp/homes/auftraege/Oeffnen.kt"))
         assertTrue("left in the sources:\n" + hits.joinToString("\n"), hits.isEmpty())
         val saf = sources.getValue("app/src/main/java/cloud/dopp/homes/sicherung/SafOrdner.kt")
         assertTrue(saf.contains("takePersistableUriPermission(baum, Intent.FLAG_GRANT_READ_URI_PERMISSION)"))
@@ -586,14 +589,15 @@ class ManifestTest {
             assertFalse("$name is still in the merged manifest", merged.contains(".$name\""))
             assertTrue("$name.kt is still there", RepoFiles.mainKotlin().none { it.name == "$name.kt" })
         }
-        // the capture's file provider went with it; the one left is Dokument scannen's (owner, 2026-11-04)
+        // the capture's file provider went with it; the one left is Dokument scannen's (owner, 2026-11-04), which
+        // also shares a card's attachment opened from the Aufträge (field report 2026-12-07)
         assertEquals(1, Regex("""<provider\b""").findAll(manifest).count())
         val provider = manifest.substringAfter("<provider").substringBefore("</provider>")
         assertTrue(provider, provider.contains("androidx.core.content.FileProvider") && provider.contains("""android:exported="false""""))
-        assertTrue(provider, provider.contains("""android:authorities="${'$'}{applicationId}.scan""""))
-        val pfade = File(RepoFiles.main, "res/xml/scan_pfade.xml").readText()
-        assertEquals("only cache/scan/ is shared", listOf("cache-path"), Regex("""<([a-z-]+-path)\b""").findAll(pfade).map { it.groupValues[1] }.toList())
-        assertTrue(pfade, pfade.contains("""path="scan/""""))
+        assertTrue(provider, provider.contains("""android:authorities="${'$'}{applicationId}.dateien""""))
+        val pfade = File(RepoFiles.main, "res/xml/datei_pfade.xml").readText()
+        val geteilt = Regex("""<([a-z-]+-path)\b[^>]*path="([^"]*)"""").findAll(pfade).map { it.groupValues[1] + ":" + it.groupValues[2] }.toList()
+        assertEquals("only cache/scan/ and cache/anhang/ are shared", listOf("cache-path:scan/", "cache-path:anhang/"), geteilt)
         assertFalse("the camera", manifest.contains("android.hardware.camera"))
         val providers = Regex("""<receiver\s+android:name="\.widget\.(\w+WidgetProvider)"""").findAll(manifest).map { it.groupValues[1] }.toSet()
         assertEquals(
