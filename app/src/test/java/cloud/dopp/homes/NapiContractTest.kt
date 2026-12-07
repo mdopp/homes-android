@@ -205,7 +205,7 @@ class NapiContractTest {
                 "POST", "/napi/auftraege", "internal/napi/auftraege.go:255-300, {titel, text, sofort} :269 (mdopp/homes#447)",
                 body = setOf("titel", "text", "sofort"), sends = BRETT,
             ),
-            // „Mit der Box besprechen“ (laib#1429, mdopp/homes#462, registered napi.go:292 and auftraege_inbox.go:43)
+            // „Mit der Box besprechen“ (laib#1429, mdopp/homes#462, registered napi.go:293 and auftraege_inbox.go:43)
             Route(
                 "POST", "/napi/auftraege/besprechen", "internal/napi/auftraege_inbox.go:48-78, {inbox} :49-51, {id} :77",
                 body = setOf("inbox"), required = setOf("inbox"), sends = BRETT, // {"id"} or {"fehler"}, read as a new card's answer (AuftragJson)
