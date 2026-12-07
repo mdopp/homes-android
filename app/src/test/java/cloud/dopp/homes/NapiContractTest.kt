@@ -74,7 +74,13 @@ class NapiContractTest {
         val BRETT = setOf(
             "karten", "id", "titel", "stand", "art", "arbeiter", "aktualisiert", "kontext", "modell", "modell_name", "verlauf", "message", "fehler",
             "benutzt", "fenster", "verdichtet_um", "von", "name", "zeit", "text", "anhaenge", "wahl", "typ", "groesse",
-            "brief", "antwortet", "was", "fertig_wenn", "grenzen", "geweckt", "jetzt", "seit", "schritte", "lauf_seit",
+            "brief", "antwortet", "was", "fertig_wenn", "grenzen", "geweckt", "jetzt", "seit", "schritte", "lauf_seit", "skill", "probe",
+        )
+
+        /** What GET /napi/skills sends per skill (laib ADR 0039 §6), and any refusal's fehler. */
+        val SKILL = setOf(
+            "skills", "name", "titel", "beschreibung", "art", "quelle", "hand", "ausloeser", "kopf", "werkzeuge", "text", "status",
+            "zuletzt", "naechstes", "fehler",
         )
 
         /** One energy meter: internal/napi/energy.go:87-100, labelled at :145, :155, :183, :192. */
@@ -240,6 +246,11 @@ class NapiContractTest {
                 "POST", "/napi/auftraege/diktat", "internal/napi/auftraege.go:233-266, a WAV to HA's STT, {text} :265",
                 sends = setOf("text", "fehler"),
             ),
+            // the Skills tab (laib ADR 0039 §6, owner 2026-12-06; mdopp/homes feat/skills, admins only like the Aufträge)
+            Route("GET", "/napi/skills", "internal/napi/skills.go, liste", sends = SKILL),
+            Route("POST", "/napi/skills/{name}/bearbeiten", "internal/napi/skills.go, bearbeiten {probe}", body = setOf("probe"), sends = setOf("id", "fehler")),
+            Route("POST", "/napi/skills/{name}/ausprobieren", "internal/napi/skills.go, ausprobieren", sends = setOf("id", "fehler")),
+            Route("POST", "/napi/skills/neu", "internal/napi/skills.go, neu", sends = setOf("id", "fehler")),
             // Sprechen on the start screen (the owner's field test 2026-12-06: the tile listens in place; mdopp/homes#458 at
             // a24733f, registered sprechen.go:43-46, the module sprechen)
             Route("POST", "/napi/sprechen/hoeren", "internal/napi/sprechen.go:45, hoeren shared with the dictation, {text} or {fehler}", sends = setOf("text", "fehler")),
@@ -578,6 +589,7 @@ class NapiContractTest {
             "POST /napi/auftraege/{id}/anhang", "GET /napi/auftraege/{id}/anhang/{aid}", "GET /napi/auftraege/modelle", "POST /napi/auftraege/{id}/modell",
             "POST /napi/auftraege/diktat", "POST /napi/auftraege/{id}/los", "POST /napi/auftraege/{id}/anhalten", "POST /napi/auftraege/{id}/brief",
             "POST /napi/sprechen/hoeren", "POST /napi/sprechen",
+            "GET /napi/skills", "POST /napi/skills/{name}/bearbeiten", "POST /napi/skills/{name}/ausprobieren", "POST /napi/skills/neu",
         )
 
         const val NAPI = "cloud.dopp.homes.data.Napi"
@@ -612,6 +624,7 @@ class NapiContractTest {
             "app/src/main/java/cloud/dopp/homes/teilen/Austausch.kt",
             "app/src/main/java/cloud/dopp/homes/messen/MessenClient.kt",
             "app/src/main/java/cloud/dopp/homes/auftraege/AuftraegeClient.kt",
+            "app/src/main/java/cloud/dopp/homes/auftraege/Skill.kt",
             "app/src/main/java/cloud/dopp/homes/sprechen/SprechenClient.kt",
         )
 

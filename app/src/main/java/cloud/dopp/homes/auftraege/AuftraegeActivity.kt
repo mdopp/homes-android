@@ -50,6 +50,16 @@ class AuftraegeActivity : ComponentActivity() {
     private var sichtbar = false
     internal lateinit var karte: KarteAnsicht
         private set
+    internal lateinit var skills: SkillsAnsicht
+        private set
+
+    /** Which tab the list pane shows: the board's cards, or the skills (the owner's sketch 2026-12-06). */
+    internal var tab = TAB_AUFTRAEGE
+        private set
+
+    /** The skill whose detail is open (where a card opens); null: none. */
+    internal var skillWahl: String? = null
+        private set
     private lateinit var neu: Eingabe
     private val nochmal = Runnable { laden() }
 
@@ -57,9 +67,10 @@ class AuftraegeActivity : ComponentActivity() {
     internal var tastatur = false
         private set
 
-    /** The system back: from a card to the list while only one pane shows. */
+    /** The system back while only one pane shows: from a card to where it was opened (the list, or a skill's detail),
+     *  from a skill's detail to the skills. */
     private val zurListe = object : OnBackPressedCallback(false) {
-        override fun handleOnBackPressed() = oeffne(null)
+        override fun handleOnBackPressed() = zurueck()
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -68,12 +79,17 @@ class AuftraegeActivity : ComponentActivity() {
         setContentView(R.layout.activity_auftraege)
         client = clientFuer(this)
         offen = savedInstanceState?.getString(OFFEN) ?: idAus(intent?.data)
+        tab = savedInstanceState?.getString(TAB) ?: TAB_AUFTRAEGE
+        skillWahl = savedInstanceState?.getString(SKILL)
         karte = KarteAnsicht(this)
+        skills = SkillsAnsicht(this)
         erledigtAuf = savedInstanceState?.getBoolean(ERLEDIGT_AUF) ?: false
         savedInstanceState?.takeIf { it.containsKey(GELESEN) }?.let { karte.wieder(it.getInt(GELESEN)) }
         neu = Eingabe(this, findViewById(R.id.auftraege_neu), null)
         einruecken()
         findViewById<View>(R.id.auftraege_zurueck).setOnClickListener { oeffne(null) }
+        findViewById<View>(R.id.auftraege_tab_auftraege).setOnClickListener { zeigeTab(TAB_AUFTRAEGE) }
+        findViewById<View>(R.id.auftraege_tab_skills).setOnClickListener { zeigeTab(TAB_SKILLS) }
         if (client == null) findViewById<TextView>(R.id.auftraege_liste_status).setText(R.string.auftraege_nicht_gekoppelt)
         onBackPressedDispatcher.addCallback(this, zurListe)
         anordnen()
@@ -98,6 +114,7 @@ class AuftraegeActivity : ComponentActivity() {
 
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
+        if (inboxAus(intent.data) != null || idAus(intent.data) != null) tab = TAB_AUFTRAEGE // a link opens a card: the Aufträge in front
         inboxAus(intent.data)?.let(::besprechen) ?: idAus(intent.data)?.let(::oeffne)
     }
 
@@ -125,6 +142,8 @@ class AuftraegeActivity : ComponentActivity() {
         super.onSaveInstanceState(outState)
         outState.putString(OFFEN, offen)
         outState.putBoolean(ERLEDIGT_AUF, erledigtAuf)
+        outState.putString(TAB, tab)
+        outState.putString(SKILL, skillWahl)
         karte.merken()?.let { outState.putInt(GELESEN, it) }
     }
 
@@ -139,6 +158,7 @@ class AuftraegeActivity : ComponentActivity() {
         super.onResume()
         sichtbar = true
         laden()
+        if (tab == TAB_SKILLS) skills.laden()
     }
 
     override fun onPause() {
@@ -164,13 +184,62 @@ class AuftraegeActivity : ComponentActivity() {
         laden()
     }
 
+    /** Back while one pane shows: a card closes (to the list or the skill it came from), a skill's detail closes. */
+    fun zurueck() = if (offen != null) oeffne(null) else waehleSkill(null)
+
+    /** The list pane's tab: the board's cards or the skills; the skills are asked for when their tab first shows. */
+    fun zeigeTab(t: String) {
+        tab = t
+        if (t == TAB_SKILLS) skills.laden()
+        zeigeListe()
+        skillsGezeigt()
+    }
+
+    /** A skill's detail opens where a card opens (beside the list unfolded, the whole screen folded); null closes it. */
+    fun waehleSkill(name: String?) {
+        if (name != skillWahl) skills.vergessen()
+        skillWahl = name
+        if (name != null && offen != null) {
+            offen = null
+            karte.leeren()
+        }
+        anordnen()
+        skillsGezeigt()
+    }
+
+    /** The skills drawn again: the list (the chosen row marked) and the open detail. */
+    fun skillsGezeigt() {
+        skills.listeZeichnen()
+        skills.detailZeichnen()
+        anordnen()
+    }
+
+    private fun zeige(id: Int, ja: Boolean) {
+        findViewById<View>(id).visibility = if (ja) View.VISIBLE else View.GONE
+    }
+
+    /** The list pane's tab: its heads (the one in front ink), its list, and the empty right pane's hint. */
+    private fun tabZeigen(skillsTab: Boolean) {
+        zeige(R.id.auftraege_liste_scroll, !skillsTab)
+        zeige(R.id.skills_pane, skillsTab)
+        findViewById<TextView>(R.id.auftraege_tab_auftraege).setTextColor(getColor(if (skillsTab) R.color.gestaltung_faint else R.color.gestaltung_ink))
+        findViewById<TextView>(R.id.auftraege_tab_skills).setTextColor(getColor(if (skillsTab) R.color.gestaltung_ink else R.color.gestaltung_faint))
+        findViewById<TextView>(R.id.auftraege_karte_leer).setText(if (skillsTab) R.string.skills_waehlen else R.string.auftraege_waehlen)
+    }
+
     /** One pane or two, by the width the window has now. */
     private fun anordnen() {
         val zwei = breit(this)
         val liste = findViewById<View>(R.id.auftraege_liste_pane)
         val karte = findViewById<View>(R.id.auftraege_karte_pane)
-        liste.visibility = if (zwei || offen == null) View.VISIBLE else View.GONE
-        karte.visibility = if (zwei || offen != null) View.VISIBLE else View.GONE
+        val p = Ansicht.panes(zwei, tab == TAB_SKILLS, offen != null, Skills.gewaehlt(skills.skills, skillWahl) != null)
+        zeige(R.id.auftraege_liste_pane, p.liste)
+        zeige(R.id.auftraege_karte_pane, p.rechts)
+        zeige(R.id.skill_detail, p.detail)
+        zeige(R.id.auftraege_karte_inhalt, !p.detail)
+        zeige(R.id.skill_zurueck, !zwei)
+        val skillsTab = tab == TAB_SKILLS
+        tabZeigen(skillsTab)
         // side by side: the list two fifths of the width, the card the rest; else each the whole width
         val listeBreite = if (zwei) resources.displayMetrics.widthPixels * 2 / 5 else LinearLayout.LayoutParams.MATCH_PARENT
         liste.layoutParams = LinearLayout.LayoutParams(listeBreite, LinearLayout.LayoutParams.MATCH_PARENT)
@@ -179,10 +248,10 @@ class AuftraegeActivity : ComponentActivity() {
         } else {
             LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.MATCH_PARENT)
         }
-        findViewById<View>(R.id.auftraege_zurueck).visibility = if (zwei) View.GONE else View.VISIBLE
-        zurListe.isEnabled = offen != null && !zwei
-        // unfolded with a card open: only the card's field, not a second one for a new card beside it
-        findViewById<View>(R.id.auftraege_neu).visibility = if (Ansicht.neuesFeld(zwei, offen != null)) View.VISIBLE else View.GONE
+        zeige(R.id.auftraege_zurueck, !zwei)
+        zurListe.isEnabled = p.zurueck
+        // unfolded with a card open: only the card's field, not a second one for a new card beside it; none on the Skills tab
+        zeige(R.id.auftraege_neu, !skillsTab && Ansicht.neuesFeld(zwei, offen != null))
         this.karte.anordnen(offen == null)
     }
 
@@ -216,7 +285,7 @@ class AuftraegeActivity : ComponentActivity() {
             else -> status.text = satz(this, liste)
         }
         hinweis?.let { status.text = it }
-        status.visibility = if (status.text.isNullOrEmpty()) View.GONE else View.VISIBLE
+        status.visibility = if (status.text.isNullOrEmpty() || tab == TAB_SKILLS) View.GONE else View.VISIBLE
         val box = findViewById<LinearLayout>(R.id.auftraege_liste)
         box.removeAllViews()
         val o = Ansicht.ordnen(karten)
@@ -234,6 +303,10 @@ class AuftraegeActivity : ComponentActivity() {
         private const val OFFEN = "offen"
         private const val ERLEDIGT_AUF = "erledigt_auf"
         private const val GELESEN = "gelesen"
+        private const val TAB = "tab"
+        private const val SKILL = "skill"
+        const val TAB_AUFTRAEGE = "karten"
+        const val TAB_SKILLS = "skills"
         private const val SCHNELL_MS = 4_000L
         private const val LANGSAM_MS = 20_000L
         private const val BREIT_DP = 600

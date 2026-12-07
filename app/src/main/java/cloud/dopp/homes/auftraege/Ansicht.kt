@@ -77,6 +77,17 @@ object Ansicht {
     /** Does a thread of [hoehe] px, scrolled to [y] in a window [fenster] px tall, show its end (within [schwelle])? */
     fun amEnde(hoehe: Int, y: Int, fenster: Int, schwelle: Int): Boolean = hoehe - (y + fenster) <= schwelle
 
+    /** What shows: the list pane, the right one, the skill's detail in it (else the card), and whether back closes it. */
+    data class Panes(val liste: Boolean, val rechts: Boolean, val detail: Boolean, val zurueck: Boolean)
+
+    /** The panes (the owner's sketch 2026-12-06): a skill's detail opens where a card opens — beside the list unfolded
+     *  ([zwei]), the whole screen folded, with back to the list; a card opened from it goes back to it. */
+    fun panes(zwei: Boolean, skillsTab: Boolean, karteOffen: Boolean, skillOffen: Boolean): Panes {
+        val detail = skillsTab && !karteOffen && skillOffen
+        val rechtsEtwas = karteOffen || detail
+        return Panes(liste = zwei || !rechtsEtwas, rechts = zwei || rechtsEtwas, detail = detail, zurueck = !zwei && rechtsEtwas)
+    }
+
     /** The list's field for a new card: not beside an open card (unfolded), only one field on the screen. */
     fun neuesFeld(zweiSpalten: Boolean, karteOffen: Boolean): Boolean = !(zweiSpalten && karteOffen)
 

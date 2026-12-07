@@ -962,7 +962,7 @@ object Napi {
     /** Which of these WhatsApp media Homes does not have yet: at most [FEHLEND_MAX] per call. */
     val SICHERUNG_FEHLEND = Endpoint(
         Method.POST, "/napi/sicherung/fehlend",
-        body = listOf("quelle", "dateien"), reply = listOf(FehlendJson),
+        body = listOf(QUELLE_FELD, "dateien"), reply = listOf(FehlendJson),
     )
 
     /** The most files one `fehlend` call asks about. */
@@ -974,7 +974,7 @@ object Napi {
      */
     val SICHERUNG_UPLOADS = Endpoint(
         Method.POST, "/napi/sicherung/uploads",
-        body = listOf("quelle", "pfad", "groesse", "geaendert"), reply = listOf(UploadJson),
+        body = listOf(QUELLE_FELD, "pfad", "groesse", "geaendert"), reply = listOf(UploadJson),
     )
 
     /** How far an upload got: 204 with [UPLOAD_OFFSET], 404 when Homes does not know it. */
@@ -1244,6 +1244,7 @@ object Napi {
         const val BRIEF = "brief"
         const val ANTWORTET = "antwortet"
         const val JETZT = "jetzt"
+        const val SKILL = "skill"
         const val FEHLER = StandJson.FEHLER
     }
 
@@ -1333,10 +1334,10 @@ object Napi {
     }
 
     /** The board's cards (only those, owner 2026-12-06: „Es bleibt getrennt.“); polled only while the screen is open. */
-    val AUFTRAEGE = Endpoint(Method.GET, "/napi/auftraege", reply = listOf(AuftragJson, KontextJson, JetztJson))
+    val AUFTRAEGE = Endpoint(Method.GET, "/napi/auftraege", reply = listOf(AuftragJson, KontextJson, JetztJson, SkillMarkeJson))
 
     /** One card with its thread. */
-    val AUFTRAG = Endpoint(Method.GET, "/napi/auftraege/{id}", reply = listOf(AuftragJson, KontextJson, JetztJson, VerlaufJson, AnhangJson))
+    val AUFTRAG = Endpoint(Method.GET, "/napi/auftraege/{id}", reply = listOf(AuftragJson, KontextJson, JetztJson, VerlaufJson, AnhangJson, SkillMarkeJson))
 
     /** A new card from the admin: its title and his text; it starts in the Besprechung, with `sofort` it goes to work at once. */
     val AUFTRAG_NEU = Endpoint(Method.POST, "/napi/auftraege", body = listOf(AuftragJson.TITEL, "text", "sofort"), reply = listOf(AuftragJson))
@@ -1383,6 +1384,65 @@ object Napi {
 
     /** The dictation's body type. */
     const val WAV = "audio/wav"
+
+    /**
+     * The skills on the Aufträge screen (laib ADR 0039 §6, owner 2026-12-06): `{skills: [{name, titel, beschreibung, art,
+     * quelle, hand, ausloeser, kopf, werkzeuge, text, status, zuletzt, naechstes}]}`, Homes' words from Laib's list,
+     * sorted; a card made from one carries `skill: {name, titel, probe}`. An edit, a trial or a new skill is a new card
+     * (`{id}`); Homes decides nothing, the Inbox does. Any refusal `{fehler}`, a German sentence.
+     */
+    object SkillJson {
+        const val SKILLS = "skills"
+        const val NAME = "name"
+        const val TITEL = AuftragJson.TITEL
+        const val BESCHREIBUNG = "beschreibung"
+        const val ART = AuftragJson.ART
+        const val QUELLE = QUELLE_FELD
+        const val HAND = "hand"
+        const val AUSLOESER = "ausloeser"
+        const val KOPF = "kopf"
+        const val WERKZEUGE = "werkzeuge"
+        const val TEXT = "text"
+        const val STATUS = "status"
+        const val ZULETZT = StandJson.ZULETZT
+        const val NAECHSTES = "naechstes"
+        const val FEHLER = StandJson.FEHLER
+    }
+
+    /** A card's `skill` (the card made from one): `{name, titel, probe}`; and the trial an edit links (`probe`, its id). */
+    object SkillMarkeJson {
+        const val NAME = SkillJson.NAME
+        const val TITEL = AuftragJson.TITEL
+        const val PROBE = "probe"
+    }
+
+    /** What Bearbeiten, Ausprobieren and Neuer Skill answer: the new card's `{id}`, or `{fehler}`. */
+    object SkillKarteJson {
+        const val ID = AuftragJson.ID
+        const val FEHLER = StandJson.FEHLER
+    }
+
+    /** `quelle`: where a backup comes from in its body, where a skill comes from (laib | box) in its reply. */
+    private const val QUELLE_FELD = "quelle"
+
+    /** A skill's `art`, in the order the list groups them. */
+    object SkillArt {
+        const val PFLICHT = "pflicht"
+        const val GRUNDSATZ = "grundsatz"
+        const val WISSEN = "wissen"
+    }
+
+    /** Every skill the box knows, Laib's, the box's and the Werkstatt's guide skills; asked when the Skills tab shows. */
+    val SKILLS = Endpoint(Method.GET, "/napi/skills", reply = listOf(SkillJson))
+
+    /** „Bearbeiten“: a card „Skill bearbeiten: …“ with the skill's text; `probe` links the trial it comes from. */
+    val SKILL_BEARBEITEN = Endpoint(Method.POST, "/napi/skills/{name}/bearbeiten", body = listOf(SkillMarkeJson.PROBE), reply = listOf(SkillKarteJson))
+
+    /** „Ausprobieren“: a card „Probe: …“ with the skill loaded, marked as a trial. */
+    val SKILL_AUSPROBIEREN = Endpoint(Method.POST, "/napi/skills/{name}/ausprobieren", reply = listOf(SkillKarteJson))
+
+    /** „Neuer Skill“: a card for the guided interview, ending in one proposal. */
+    val SKILL_NEU = Endpoint(Method.POST, "/napi/skills/neu", reply = listOf(SkillKarteJson))
 
     /**
      * Sprechen on the start screen (the owner's field test 2026-12-06: the tile listens at once, no page of its own):

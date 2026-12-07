@@ -330,7 +330,10 @@ class AuftraegeAnsichtTest {
         assertEquals("filled to 48k of 131k", 3664, fill.level)
         assertTrue("a thumb's target", chip.minHeight >= (48 * ctx.resources.displayMetrics.density).toInt())
         val kopf = a.findViewById<android.view.ViewGroup>(R.id.auftraege_kopf)
-        assertEquals("one head line: back, title, chip — no state line, no second gauge (field test 2026-12-06)", 3, kopf.childCount)
+        val zu = (0 until kopf.childCount).map { kopf.getChildAt(it) }.filter { it.visibility == View.VISIBLE }
+        assertEquals("one head line: back, title, chip — no state line, no second gauge (field test 2026-12-06)", 3, zu.size)
+        assertEquals("beside them only a trial's „Probe“ (laib ADR 0039 §6), gone here", 4, kopf.childCount)
+        assertEquals(View.GONE, a.findViewById<View>(R.id.auftraege_probe).visibility)
         val knopf = a.findViewById<View>(R.id.auftraege_antwort).findViewById<ImageButton>(R.id.eingabe_knopf)
         assertEquals("stopping is the field's round button", "Anhalten", knopf.contentDescription)
         a.karte.kopf() // the head redrawn (as for the keyboard: e2e auftraege-tippen) leaves the chip where it is

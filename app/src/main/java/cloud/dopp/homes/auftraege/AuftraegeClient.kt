@@ -9,6 +9,7 @@ import cloud.dopp.homes.data.Napi.DiktatJson
 import cloud.dopp.homes.data.Napi.JetztJson
 import cloud.dopp.homes.data.Napi.KontextJson
 import cloud.dopp.homes.data.Napi.ModellJson
+import cloud.dopp.homes.data.Napi.SkillKarteJson
 import cloud.dopp.homes.data.Napi.VerlaufJson
 import cloud.dopp.homes.data.asBody
 import cloud.dopp.homes.data.json
@@ -52,6 +53,8 @@ data class Karte(
     val antwortet: Boolean = false,
     /** While it runs: what its worker is doing now; null before its first step and when it does not run. */
     val jetzt: Jetzt? = null,
+    /** The skill it was made from (Bearbeiten, Ausprobieren); null for any other card. */
+    val skill: SkillMarke? = null,
 )
 
 /** One row of the model sheet, as Homes says it: llama's model or Claude, with one line of what it means. */
@@ -139,6 +142,21 @@ class AuftraegeClient(
         return rufe(http, e.request(base, token, body = e.json(text, wahl).asBody())) { }
     }
 
+    /** Every skill of the box, as Homes says them (laib ADR 0039 §6). */
+    fun skills(): Antwort<List<Skill>> = rufe(http, Napi.SKILLS.request(base, token)) { o -> Skills.skillsAus(o) }
+
+    /** „Bearbeiten“: the new card's id; [probe] the trial's card it comes from. */
+    fun skillBearbeiten(name: String, probe: String?): Antwort<String> = skillKarte(Napi.SKILL_BEARBEITEN.with(name), probe)
+
+    /** „Ausprobieren“: the trial's new card. */
+    fun skillAusprobieren(name: String): Antwort<String> = skillKarte(Napi.SKILL_AUSPROBIEREN.with(name))
+
+    /** „Neuer Skill“: the interview's new card. */
+    fun skillNeu(): Antwort<String> = skillKarte(Napi.SKILL_NEU)
+
+    private fun skillKarte(e: Napi.Endpoint, vararg felder: Any?): Antwort<String> =
+        rufe(http, e.request(base, token, body = e.json(*felder).asBody())) { o -> HomesHttp.text(o, SkillKarteJson.ID) }
+
     /** The models a card may work on: the box's llama's and Claude, as Homes lists them. */
     fun modelle(): Antwort<Modelle> = rufe(http, Napi.AUFTRAG_MODELLE.request(base, token)) { o -> modelleAus(o) }
 
@@ -221,6 +239,7 @@ class AuftraegeClient(
                 brief = o.optJSONObject(AuftragJson.BRIEF)?.let(::briefAus),
                 antwortet = o.optBoolean(AuftragJson.ANTWORTET, false),
                 jetzt = o.optJSONObject(AuftragJson.JETZT)?.let(::jetztAus),
+                skill = Skills.markeAus(o.optJSONObject(AuftragJson.SKILL)),
             )
         }
 

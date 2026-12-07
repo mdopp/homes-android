@@ -18,12 +18,92 @@
         android:paddingStart="@dimen/space_md"
         android:paddingEnd="@dimen/space_md">
 
-        <TextView
-            style="@style/Text.Homes.Title"
+        <!-- two heads, „Aufträge“ and „Skills“ (the owner's sketch 2026-12-06): the one in front ink, the other faint -->
+        <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="@dimen/auftrag_knopf"
             android:gravity="center_vertical"
-            android:text="@string/auftraege_titel" />
+            android:orientation="horizontal">
+
+            <TextView
+                android:id="@+id/auftraege_tab_auftraege"
+                style="@style/Text.Homes.Title"
+                android:layout_width="wrap_content"
+                android:layout_height="match_parent"
+                android:layout_marginStart="-8dp"
+                android:background="?android:attr/selectableItemBackground"
+                android:gravity="center_vertical"
+                android:paddingStart="8dp"
+                android:paddingEnd="8dp"
+                android:text="@string/auftraege_titel" />
+
+            <TextView
+                android:id="@+id/auftraege_tab_skills"
+                style="@style/Text.Homes.Title"
+                android:layout_width="wrap_content"
+                android:layout_height="match_parent"
+                android:layout_marginStart="@dimen/space_sm"
+                android:background="?android:attr/selectableItemBackground"
+                android:gravity="center_vertical"
+                android:paddingStart="8dp"
+                android:paddingEnd="8dp"
+                android:text="@string/skills_titel" />
+        </LinearLayout>
+
+        <!-- the Skills tab (auftraege/SkillsAnsicht.kt): the search, the groups, „Neuer Skill“ at the end -->
+        <LinearLayout
+            android:id="@+id/skills_pane"
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_weight="1"
+            android:orientation="vertical"
+            android:visibility="gone">
+
+            <EditText
+                android:id="@+id/skills_suche"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="@dimen/space_xs"
+                android:autofillHints=""
+                android:background="@drawable/eingabe_auftrag"
+                android:drawableStart="@drawable/ic_suche"
+                android:drawablePadding="@dimen/space_sm"
+                android:hint="@string/skills_suchen"
+                android:imeOptions="actionSearch"
+                android:inputType="text"
+                android:maxLines="1"
+                android:minHeight="@dimen/auftrag_knopf"
+                android:paddingStart="@dimen/space_md"
+                android:paddingEnd="@dimen/space_md"
+                android:textColor="@color/gestaltung_ink"
+                android:textColorHint="@color/gestaltung_muted"
+                android:textSize="15sp" />
+
+            <TextView
+                android:id="@+id/skills_status"
+                style="@style/Text.Homes.Body"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:paddingTop="@dimen/space_sm"
+                android:paddingBottom="@dimen/space_sm"
+                android:text="@string/auftraege_laedt" />
+
+            <!-- the rest of the pane: the last child gets what the field and the line left (no nested weight) -->
+            <ScrollView
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:fadingEdgeLength="@dimen/space_md"
+                android:requiresFadingEdge="vertical"
+                android:scrollbars="none">
+
+                <LinearLayout
+                    android:id="@+id/skills_liste"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:paddingBottom="@dimen/space_md" />
+            </ScrollView>
+        </LinearLayout>
 
         <TextView
             android:id="@+id/auftraege_liste_status"
@@ -33,6 +113,7 @@
             android:text="@string/auftraege_laedt" />
 
         <ScrollView
+            android:id="@+id/auftraege_liste_scroll"
             android:layout_width="match_parent"
             android:layout_height="0dp"
             android:layout_weight="1"
@@ -52,162 +133,189 @@
             layout="@layout/auftrag_eingabe" />
     </LinearLayout>
 
-    <LinearLayout
+    <FrameLayout
         android:id="@+id/auftraege_karte_pane"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
-        android:orientation="vertical"
         android:paddingStart="@dimen/space_md"
         android:paddingEnd="@dimen/space_md">
 
+        <include
+            android:id="@+id/skill_detail"
+            layout="@layout/skill_detail"
+            android:visibility="gone" />
+
         <LinearLayout
-            android:id="@+id/auftraege_kopf"
+            android:id="@+id/auftraege_karte_inhalt"
             android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:gravity="center_vertical"
-            android:minHeight="@dimen/auftrag_knopf"
-            android:orientation="horizontal">
-
-            <ImageButton
-                android:id="@+id/auftraege_zurueck"
-                android:layout_width="@dimen/auftrag_knopf"
-                android:layout_height="@dimen/auftrag_knopf"
-                android:layout_marginStart="-12dp"
-                android:background="?android:attr/selectableItemBackgroundBorderless"
-                android:contentDescription="@string/auftraege_zurueck"
-                android:src="@drawable/ic_zurueck" />
-
-            <TextView
-                android:id="@+id/auftraege_karte_titel"
-                style="@style/Text.Homes.Title"
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_weight="1"
-                android:ellipsize="end"
-                android:maxLines="1" />
-
-            <!-- the card's model and how full its context is (auftraege/ModellChip.kt): the title ellipsizes first -->
-            <TextView
-                android:id="@+id/auftraege_modell"
-                style="@style/Text.Homes.Label"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginStart="@dimen/space_sm"
-                android:gravity="center"
-                android:maxLines="1"
-                android:minHeight="@dimen/auftrag_knopf"
-                android:textColor="@color/gestaltung_ink"
-                android:visibility="gone" />
-        </LinearLayout>
-
-        <!-- the card's brief (auftraege/BriefBlock.kt): one line folded („Brief ▸ …“), unfolded „Brief ▾“ with „Ändern“ beside it in
-             the Besprechung and Was / Fertig, wenn … / Grenzen under it; gone with the head's second line (the keyboard open, reading further up) -->
-        <LinearLayout
-            android:id="@+id/auftraege_brief"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="@dimen/space_xs"
-            android:background="@drawable/brief_auftrag"
-            android:clickable="true"
-            android:focusable="true"
-            android:minHeight="@dimen/auftrag_knopf"
-            android:orientation="vertical"
-            android:paddingStart="@dimen/space_sm"
-            android:paddingTop="@dimen/space_xs"
-            android:paddingEnd="@dimen/space_sm"
-            android:paddingBottom="@dimen/space_xs"
-            android:visibility="gone">
+            android:layout_height="match_parent"
+            android:orientation="vertical">
 
             <LinearLayout
+                android:id="@+id/auftraege_kopf"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:gravity="center_vertical"
+                android:minHeight="@dimen/auftrag_knopf"
                 android:orientation="horizontal">
 
+                <ImageButton
+                    android:id="@+id/auftraege_zurueck"
+                    android:layout_width="@dimen/auftrag_knopf"
+                    android:layout_height="@dimen/auftrag_knopf"
+                    android:layout_marginStart="-12dp"
+                    android:background="?android:attr/selectableItemBackgroundBorderless"
+                    android:contentDescription="@string/auftraege_zurueck"
+                    android:src="@drawable/ic_zurueck" />
+
                 <TextView
-                    android:id="@+id/brief_zeile"
-                    style="@style/Text.Homes.Label"
+                    android:id="@+id/auftraege_karte_titel"
+                    style="@style/Text.Homes.Title"
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
                     android:ellipsize="end"
-                    android:gravity="center_vertical"
-                    android:maxLines="1"
-                    android:minHeight="32dp" />
+                    android:maxLines="1" />
 
+                <!-- „Probe“ on a trial's card (a skill's Ausprobieren): what it proposes changes nothing -->
                 <TextView
-                    android:id="@+id/brief_aendern"
+                    android:id="@+id/auftraege_probe"
                     style="@style/Text.Homes.Label"
                     android:layout_width="wrap_content"
-                    android:layout_height="@dimen/auftrag_knopf"
-                    android:layout_marginEnd="-12dp"
-                    android:background="?android:attr/selectableItemBackground"
-                    android:gravity="center"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="@dimen/space_sm"
+                    android:background="@drawable/probe_marke"
                     android:paddingStart="@dimen/space_sm"
+                    android:paddingTop="2dp"
                     android:paddingEnd="@dimen/space_sm"
-                    android:text="@string/auftraege_brief_aendern"
+                    android:paddingBottom="2dp"
+                    android:text="@string/skills_probe"
                     android:textColor="@color/gestaltung_accent"
+                    android:visibility="gone" />
+
+                <!-- the card's model and how full its context is (auftraege/ModellChip.kt): the title ellipsizes first -->
+                <TextView
+                    android:id="@+id/auftraege_modell"
+                    style="@style/Text.Homes.Label"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="@dimen/space_sm"
+                    android:gravity="center"
+                    android:maxLines="1"
+                    android:minHeight="@dimen/auftrag_knopf"
+                    android:textColor="@color/gestaltung_ink"
+                    android:visibility="gone" />
+            </LinearLayout>
+
+            <!-- the card's brief (auftraege/BriefBlock.kt): one line folded („Brief ▸ …“), unfolded „Brief ▾“ with „Ändern“ beside it in
+                 the Besprechung and Was / Fertig, wenn … / Grenzen under it; gone with the head's second line (the keyboard open, reading further up) -->
+            <LinearLayout
+                android:id="@+id/auftraege_brief"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/space_xs"
+                android:background="@drawable/brief_auftrag"
+                android:clickable="true"
+                android:focusable="true"
+                android:minHeight="@dimen/auftrag_knopf"
+                android:orientation="vertical"
+                android:paddingStart="@dimen/space_sm"
+                android:paddingTop="@dimen/space_xs"
+                android:paddingEnd="@dimen/space_sm"
+                android:paddingBottom="@dimen/space_xs"
+                android:visibility="gone">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal">
+
+                    <TextView
+                        android:id="@+id/brief_zeile"
+                        style="@style/Text.Homes.Label"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:ellipsize="end"
+                        android:gravity="center_vertical"
+                        android:maxLines="1"
+                        android:minHeight="32dp" />
+
+                    <TextView
+                        android:id="@+id/brief_aendern"
+                        style="@style/Text.Homes.Label"
+                        android:layout_width="wrap_content"
+                        android:layout_height="@dimen/auftrag_knopf"
+                        android:layout_marginEnd="-12dp"
+                        android:background="?android:attr/selectableItemBackground"
+                        android:gravity="center"
+                        android:paddingStart="@dimen/space_sm"
+                        android:paddingEnd="@dimen/space_sm"
+                        android:text="@string/auftraege_brief_aendern"
+                        android:textColor="@color/gestaltung_accent"
+                        android:visibility="gone" />
+                </LinearLayout>
+
+                <TextView
+                    android:id="@+id/brief_ganz"
+                    style="@style/Text.Homes.Body"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:paddingBottom="@dimen/space_xs"
                     android:visibility="gone" />
             </LinearLayout>
 
             <TextView
-                android:id="@+id/brief_ganz"
+                android:id="@+id/auftraege_karte_leer"
                 style="@style/Text.Homes.Body"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:paddingBottom="@dimen/space_xs"
-                android:visibility="gone" />
-        </LinearLayout>
+                android:layout_marginTop="@dimen/space_lg"
+                android:text="@string/auftraege_waehlen" />
 
-        <TextView
-            android:id="@+id/auftraege_karte_leer"
-            style="@style/Text.Homes.Body"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="@dimen/space_lg"
-            android:text="@string/auftraege_waehlen" />
-
-        <!-- the thread; „Neue Nachricht ↓“ over its end while he reads further up and something new came -->
-        <FrameLayout
-            android:layout_width="match_parent"
-            android:layout_height="0dp"
-            android:layout_weight="1">
-
-            <cloud.dopp.homes.auftraege.ObenBlende
-                android:id="@+id/auftraege_scroll"
+            <!-- the thread; „Neue Nachricht ↓“ over its end while he reads further up and something new came -->
+            <FrameLayout
                 android:layout_width="match_parent"
-                android:layout_height="match_parent"
-                android:fadingEdgeLength="@dimen/space_lg"
-                android:requiresFadingEdge="vertical"
-                android:scrollbars="none">
+                android:layout_height="0dp"
+                android:layout_weight="1">
 
-                <LinearLayout
-                    android:id="@+id/auftraege_verlauf"
+                <cloud.dopp.homes.auftraege.ObenBlende
+                    android:id="@+id/auftraege_scroll"
                     android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:orientation="vertical"
-                    android:paddingTop="@dimen/space_xs"
-                    android:paddingBottom="@dimen/space_xs" />
-            </cloud.dopp.homes.auftraege.ObenBlende>
+                    android:layout_height="match_parent"
+                    android:fadingEdgeLength="@dimen/space_lg"
+                    android:requiresFadingEdge="vertical"
+                    android:scrollbars="none">
 
-            <TextView
-                android:id="@+id/auftraege_neue"
-                style="@style/Text.Homes.Label"
-                android:layout_width="wrap_content"
-                android:layout_height="@dimen/auftrag_knopf"
-                android:layout_gravity="bottom|center_horizontal"
-                android:layout_marginBottom="@dimen/space_xs"
-                android:background="@drawable/neue_auftrag"
-                android:gravity="center"
-                android:paddingStart="@dimen/space_md"
-                android:paddingEnd="@dimen/space_md"
-                android:text="@string/auftraege_neue_nachricht"
-                android:textColor="@color/gestaltung_ink"
-                android:visibility="gone" />
-        </FrameLayout>
+                    <LinearLayout
+                        android:id="@+id/auftraege_verlauf"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="vertical"
+                        android:paddingTop="@dimen/space_xs"
+                        android:paddingBottom="@dimen/space_xs" />
+                </cloud.dopp.homes.auftraege.ObenBlende>
 
-        <include
-            android:id="@+id/auftraege_antwort"
-            layout="@layout/auftrag_eingabe" />
-    </LinearLayout>
+                <TextView
+                    android:id="@+id/auftraege_neue"
+                    style="@style/Text.Homes.Label"
+                    android:layout_width="wrap_content"
+                    android:layout_height="@dimen/auftrag_knopf"
+                    android:layout_gravity="bottom|center_horizontal"
+                    android:layout_marginBottom="@dimen/space_xs"
+                    android:background="@drawable/neue_auftrag"
+                    android:gravity="center"
+                    android:paddingStart="@dimen/space_md"
+                    android:paddingEnd="@dimen/space_md"
+                    android:text="@string/auftraege_neue_nachricht"
+                    android:textColor="@color/gestaltung_ink"
+                    android:visibility="gone" />
+            </FrameLayout>
+
+            <include
+                android:id="@+id/auftraege_antwort"
+                layout="@layout/auftrag_eingabe" />
+        </LinearLayout>
+    </FrameLayout>
 </LinearLayout>
