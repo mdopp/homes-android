@@ -334,7 +334,7 @@ class SkillsTest {
         return R.string::class.java.fields.filter { it.name.startsWith("skills_") }.map { c.getString(it.getInt(null)) }
     }
 
-    private companion object {
+    internal companion object {
         const val LISTE = """{"skills":[
             {"name":"versionen","titel":"Versionen","beschreibung":"Jede Nacht — neue Stände aller Images geprüft.","art":"pflicht","quelle":"laib",
              "hand":"ops","ausloeser":"täglich 05:30","kopf":"Pflicht · täglich 05:30 · Hand: ops","werkzeuge":["updates","propose"],

@@ -68,7 +68,7 @@ class KarteAnsicht(private val a: AuftraegeActivity) {
     private var live: ObjectAnimator? = null
 
     init {
-        listOf(brett, wartend, liveZeile, uebernehmen).forEach(liste::addView)
+        listOf(brett, wartend, liveZeile).forEach(liste::addView)
         titel.setOnClickListener { titel.maxLines = if (titel.maxLines == 1) TITEL_GANZ else 1 }
         neue.setOnClickListener { nachUnten() }
         // the keyboard or a growing field makes the thread shorter: at its end it stays at its end (the live line whole)
@@ -97,6 +97,7 @@ class KarteAnsicht(private val a: AuftraegeActivity) {
         chip.visibility = View.GONE
         probe.visibility = View.GONE
         uebernehmen.removeAllViews()
+        liste.removeView(uebernehmen)
         uebernehmenFehler = null
         brett.removeAllViews()
         wartend.removeAllViews()
@@ -208,7 +209,9 @@ class KarteAnsicht(private val a: AuftraegeActivity) {
     /** On a trial's card, once its worker spoke: the chip that opens a „Bearbeiten“ card with this trial linked. */
     private fun uebernehmenZeichnen(k: Karte, eintraege: List<Eintrag>) {
         uebernehmen.removeAllViews()
+        liste.removeView(uebernehmen) // in the thread only while it shows: a card's thread is its three parts otherwise
         if (!Skills.uebernehmenZeigen(k, eintraege)) return
+        liste.addView(uebernehmen)
         val luft = a.resources.getDimensionPixelSize(R.dimen.space_xs)
         val wort = if (a.skills.uebernimmt) R.string.skills_laeuft else R.string.skills_uebernehmen
         val knopf = Ansicht.einzeilig(a, a.getString(wort), R.style.Text_Homes_Body).apply {
