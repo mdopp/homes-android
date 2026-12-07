@@ -376,7 +376,7 @@ app/src/main/java/cloud/dopp/homes/
   messen/      Das Telefon misst für die Werkstatt (homes ADR 0006): the question, the kinds and their
                check, a plain-socket HTTP/1.1 and IPP, the network as Android says it, the client
   auftraege/   Aufträge (laib ADR 0038 §4): the Auftragsbrett on an admin's phone — the list and the card's chat
-               (side by side from 600 dp), dictation into memory for the box's Whisper, pictures and SVG inline,
+               (side by side from 600 dp), dictation into memory for the box's Whisper, pictures and SVG inline, any other file opened or shared on a tap,
                the S Pen sketch, Share → „An einen Auftrag“, the client; the Skills tab beside it (laib ADR
                0039 §6): Homes' list, the detail where a card opens, Bearbeiten and Ausprobieren as cards
                (docs/CONTRACT.md (p))

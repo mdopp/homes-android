@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The only folders the app's file provider shares, both in its cache, each time by a grant
+     for one file: Dokument scannen's photo (einrichtung/VerknuepfungActivity) and a card's
+     attachment opened or shared from the Aufträge (auftraege/Oeffnen.kt). -->
+<paths>
+    <cache-path name="scan" path="scan/" />
+    <cache-path name="anhang" path="anhang/" />
+</paths>

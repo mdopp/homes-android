@@ -1382,7 +1382,12 @@ and „An einen Auftrag“ stays off.
   `wahl`.
   A picture (`image/*`, by type or ending) is fetched after the thread, `GET /napi/auftraege/{id}/anhang/{aid}`
   (the bytes, their type in `Content-Type`), and drawn inline; an SVG by a WebView with script, files, content and
-  network off, from the bytes alone. A tap opens it full-screen, to zoom.
+  network off, from the bytes alone. A tap opens it full-screen, to zoom. Any other file is a line „name · size ·
+  Antippen zum Öffnen“ (the owner's field report 2026-12-07): a tap fetches it from the same route with the device
+  token (`auftraege/Oeffnen.kt`) — text (`text/*`, YAML, JSON, or `.yaml`, `.yml`, `.txt`, `.json`, `.md`, …) opens in
+  a viewer under its own type, else as `text/plain`; another file is kept in Downloads (Android 10 and later) and
+  opened; where no app opens it, „Teilen“ offers the share sheet. The line says „Lädt …“ meanwhile and then what came
+  of it, or why not: a 404 „Den Anhang gibt es nicht mehr.“, too slow, Homes not reached, nothing written.
   The last entry's `wahl` (the other side's question) are chips above the field; one tap sends one, like his words,
   and the chips go.
 - **His line at once** (the owner's field test 2026-12-06): sent from under a card, his words stand in the thread at
