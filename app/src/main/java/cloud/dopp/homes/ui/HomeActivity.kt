@@ -76,6 +76,7 @@ import kotlin.concurrent.thread
  *
  * **Paired** (owner 2026-11-27: „nothing hidden; every area speaks only as
  * loud as it matters now“). The head — the app's icon, the assistant's name,
+ * at its top end the mic while Homes offers Sprechen ([Sprechen], owner 2026-12-07),
  * the claim. „Jetzt“: at most two hints while something wants attention
  * ([Jetzt]), gone without one. „Deine Geräte“: the favourites as tiles
  * ([FavoritenAnsicht]), what wants attention first, then what is on, „Alle →“
@@ -107,7 +108,7 @@ class HomeActivity : AppCompatActivity() {
     /** Android 13+: the live widgets' notification shows only with this permission. */
     private val notifyLauncher = registerForActivityResult(ActivityResultContracts.RequestPermission()) { }
 
-    /** The Sprechen tile, which listens in place (the owner's field test 2026-12-06). */
+    /** The head's mic, which listens in place (owner 2026-12-07: the „Sprechen“ tile gone). */
     private val sprechen = Sprechen(this)
 
     @Volatile
@@ -146,6 +147,7 @@ class HomeActivity : AppCompatActivity() {
         findViewById<View>(R.id.live_row).setOnClickListener(onLiveRow)
         findViewById<TextView>(R.id.live_battery).setOnClickListener(onLiveRow)
         cloud.dopp.homes.verbindung.Verbindung.zeigen(this, findViewById(R.id.verbindung)) { unpair() }
+        sprechen.binden(findViewById(R.id.sprechen_mikro), findViewById(R.id.sprechen_zeile))
         Abschnitte.zeigen(this) // Öffnen and Deine Aufgaben, from /napi/einrichtung (owner, 2026-11-04)
         cloud.dopp.homes.hochladen.Stand.zeigen(this, findViewById(R.id.hochladen_zeile)) // uploads, as their notification says
         padForSystemBars(findViewById(R.id.home_root))
@@ -188,7 +190,7 @@ class HomeActivity : AppCompatActivity() {
         if (paired()) cloud.dopp.homes.messen.MessungFrage.holen(this) // a measurement for the Werkstatt waits (homes ADR 0006)
     }
 
-    /** Away from the screen, the tile stops listening: nothing records behind his back. */
+    /** Away from the screen, the mic stops listening: nothing records behind his back. */
     override fun onStop() {
         sprechen.weg()
         super.onStop()
@@ -235,6 +237,7 @@ class HomeActivity : AppCompatActivity() {
             }
         renderAssistent()
         renderVersion(connected)
+        mikro()
         if (!connected) return
         // „Widgets aktuell halten“: the row and its card are there only while the battery exemption is missing.
         listOf(R.id.live_row, R.id.widgets_card).forEach { findViewById<View>(it).isVisible = !Live.exempt(this) }
@@ -385,11 +388,15 @@ class HomeActivity : AppCompatActivity() {
      * are on „Dieses Telefon“.
      */
     private fun renderBereiche() {
-        Ueberblick.zeichnen(this, findViewById(R.id.ueberblick_section), findViewById(R.id.ueberblick_group), sprechen)
+        Ueberblick.zeichnen(this, findViewById(R.id.ueberblick_section), findViewById(R.id.ueberblick_group))
+        mikro() // what the box can do changed
         if (Ueberblick.energie(KannStore.kann(this))) EnergieKachel.lesen(this, ::renderBereiche) // the Energie tile's line
         val spuren = StartAngebot(this, KannStore.kann(this), ::renderWidgetTypes).spuren(findViewById(R.id.spuren_group))
         findViewById<View>(R.id.spuren_section).visibility = if (spuren) View.VISIBLE else View.GONE
     }
+
+    /** The head's mic: only while paired with a Homes that offers Sprechen, never a dead button. */
+    private fun mikro() = sprechen.anbieten(paired() && Sprechen.angeboten(KannStore.kann(this)))
 
     /** „Jetzt“: at most two hints while something wants attention ([Jetzt]); gone without one. */
     private fun renderJetzt() {

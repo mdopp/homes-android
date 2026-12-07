@@ -22,7 +22,7 @@ import org.json.JSONObject
 data class Erwiderung(val antwort: String, val wahl: List<String>, val hinweis: String?)
 
 /**
- * Homes' `/napi/sprechen` (the owner's field test 2026-12-06: the start screen's tile listens at once): the recording
+ * Homes' `/napi/sprechen` (the start screen's mic listens at once, owner 2026-12-07): the recording
  * to words through the box's speech-to-text — the voice stays in the house, nothing is kept — and the words to the
  * box's assistant as this person. Blocking; call it off the main thread.
  */

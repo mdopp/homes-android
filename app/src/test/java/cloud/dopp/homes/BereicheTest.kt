@@ -124,14 +124,35 @@ class BereicheTest {
         assertTrue("the app's own list, „Kontakt austauschen“ always: $namen", "Kontakt austauschen" in namen)
     }
 
-    /** Sprechen (owner 2026-12-06: „wie im Web“): Homes' catalog brings the tile, which opens Homes' page /sprechen. */
+    private fun mikro(a: HomeActivity) = a.findViewById<View>(R.id.sprechen_mikro)
+
+    /** Sprechen (owner 2026-12-07: the tile goes, „so wenig dahinter“): no tile, the head's mic while Homes offers it. */
     @Test
-    fun sprechenIsATileThatOpensHomesPage() {
+    fun sprechenIsTheHeadsMicNotATile() {
         KannStore.neu(ctx(), kann(listOf(bereich("standort", "Standortverlauf", true), bereich("sprechen", "Sprechen", true))), "\"k\"")
         val a = start()
-        val k = kacheln(a).first { it.name() == "Sprechen" }
-        k.performClick()
-        val geoeffnet = shadowOf(a).nextStartedActivity
-        assertTrue("Sprechen opens its page: $geoeffnet", geoeffnet?.dataString.orEmpty().endsWith("/sprechen"))
+        assertEquals("no Sprechen tile", listOf("Standortverlauf"), kacheln(a).map { it.name() })
+        assertEquals(View.VISIBLE, mikro(a).visibility)
+        assertEquals("Sprechen", mikro(a).contentDescription)
+        assertEquals("idle: no line under the head", View.GONE, a.findViewById<View>(R.id.sprechen_zeile).visibility)
+    }
+
+    /** Never a dead button: no mic while Homes does not list Sprechen, against an older Homes, or unpaired. */
+    @Test
+    fun noMicWhereHomesOffersNoSprechen() {
+        KannStore.neu(ctx(), kann(listOf(bereich("standort", "Standortverlauf", true))), "\"k\"")
+        assertEquals("the sprechen module off", View.GONE, mikro(start()).visibility)
+        KannStore.neu(ctx(), kann(null), "\"k\"")
+        EinrichtungStore.neu(
+            ctx(),
+            """{"version":1,"offen":0,"module":[{"name":"sprechen","titel":"Sprechen","icon":"sprechen","oeffnen":true,""" +
+                """"web":"https://homes.example/sprechen","nur_web":true}],"bereiche":{}}""",
+        )
+        val alt = start()
+        assertEquals("an older Homes, no list: no mic", View.GONE, mikro(alt).visibility)
+        assertTrue("and no tile either", kacheln(alt).none { it.name() == "Sprechen" })
+        KannStore.neu(ctx(), kann(listOf(bereich("sprechen", "Sprechen", true))), "\"k\"")
+        TokenStore.clear(ctx())
+        assertEquals("unpaired: no mic", View.GONE, mikro(start()).visibility)
     }
 }

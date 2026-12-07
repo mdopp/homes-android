@@ -730,6 +730,8 @@ weg“), Homes' Dokumente page copies it.
   app's overview is the reference; mdopp/homes#453), and Sprechen and
   Energie (owner 2026-12-06: „Die Energie Kachel gerne zurück.“; the area
   `energie`, there whenever the energie module is on; mdopp/homes#456).
+  The app draws no tile for `sprechen` (owner 2026-12-07: „so wenig
+  dahinter“): the area is the start screen's mic instead, (q).
 - **„Hier anfordern“:** `POST /napi/kann/anfordern {"modul": …}` → 200, the
   module's entry with its new state, which replaces the kept one. Pressed,
   the button says „Wird angefordert …“; it ends with the new state, Homes'
@@ -1464,15 +1466,20 @@ and „An einen Auftrag“ stays off.
   (403, 404 no such skill, 503, 502, 504) or no answer in time is said under it, and it is free again. Nothing here
   approves: a change of a skill is a proposal in Laib's Inbox (`auftraege/Skill.kt`, `SkillsAnsicht.kt`).
 
-## (q) Sprechen: the start screen's tile listens in place
+## (q) Sprechen: the start screen's mic listens in place
 
-The owner's field test, 2026-12-06 („Sprechen ist zu komplex“): the tile `sprechen` of `/napi/kann`'s `bereiche`
-opens no page. A tap asks for RECORD_AUDIO the first time and listens at once — the tile's line says „Hört zu …
-0:03“, a second tap ends it (at most four minutes, in memory only, `auftraege/Diktat.kt`) — then `POST
-/napi/sprechen/hoeren` (`Content-Type: audio/wav`) → `{"text"}` („Erkennt …“ on the line), and the words go `POST
-/napi/sprechen {"text"}` → `{"antwort","wahl"?,"hinweis"?}`: the box's assistant's reply as this person, Markdown,
-the choices its last line offered, and Homes' line when it broke off. A sheet shows his words, „Homes denkt nach …
-12 s“ until the reply, then the reply with its choices as chips (a tap says that choice), or the refusal's
-`{"fehler"}` sentence (503 nobody answers, 504 too slow, 422 nothing understood, 400 empty or too long) with
-„Nochmal senden“; „Antworten“ listens again. The first time only, the tile's line says „Tippen, sprechen, noch einmal
-tippen.“ Leaving the screen ends a recording unsent (`sprechen/`).
+The owner, 2026-12-07: the „Sprechen“ tile goes („so wenig dahinter“); a small mic at the top end of the start
+screen's head listens on a tap, like Google search's. It is there only while `/napi/kann`'s `bereiche` lists the area
+`sprechen` — Homes lists it while its sprechen module is on, the same switch that serves `/napi/sprechen` — and gone
+against a Homes that sends no `bereiche`, before the first read, and unpaired: never a button that cannot answer. A tap
+asks for RECORD_AUDIO the first time and listens at once — the mic wears the accent on a soft circle and the line under
+the head says „Hört zu … 0:03 · zum Senden aufs Mikrofon tippen“, a second tap ends it (at most four minutes, in
+memory only, `auftraege/Diktat.kt`) — then `POST /napi/sprechen/hoeren` (`Content-Type: audio/wav`) → `{"text"}`
+(„Erkennt …“ on the line, the mic not tappable), and the words go `POST /napi/sprechen {"text"}` →
+`{"antwort","wahl"?,"hinweis"?}`: the box's assistant's reply as this person, Markdown, the choices its last line
+offered, and Homes' line when it broke off. A sheet shows his words, „Homes denkt nach … 12 s“ until the reply, then
+the reply with its choices as chips (a tap says that choice), or the refusal's `{"fehler"}` sentence (503 nobody
+answers, 504 too slow, 422 nothing understood, 400 empty or too long) with „Nochmal senden“; „Antworten“ listens
+again. What ends before the sheet (no permission, the microphone does not open, nothing heard, the words not made, an
+older Homes' 404 „Diese Funktion kommt mit dem nächsten Homes-Update.“, too slow) is said on the line in red until the
+next tap. Leaving the screen ends a recording unsent (`sprechen/`).
