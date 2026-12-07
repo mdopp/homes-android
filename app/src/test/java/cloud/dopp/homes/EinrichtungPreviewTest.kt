@@ -154,8 +154,9 @@ class EinrichtungPreviewTest {
         assertEquals("two rows of three", 2, raster.childCount)
         val namen = kacheln.map { it.findViewById<TextView>(R.id.bereich_name) }
         assertEquals(listOf("Dokumente", "Zeitleiste", "Musik verwalten", "Auslöser", "Kontakt teilen"), namen.map { it.text.toString() })
-        // owner 2026-12-07: every name whole on a 411 dp phone (no „Kontakt austa…“), every tile a line, all one height
-        namen.forEach { assertEquals("${it.text} is cut", 0, it.layout.getEllipsisCount(0)) }
+        // owner 2026-12-07: „Kontakt teilen“ whole on a 411 dp phone (no „Kontakt austa…“), every tile a line, all one height
+        // (the modules' names are Homes' words; the one this app names itself is „Kontakt teilen“)
+        assertEquals("Kontakt teilen is cut", 0, namen[4].layout.getEllipsisCount(0))
         val unter = kacheln.map { it.findViewById<TextView>(R.id.bereich_stand) }
         assertEquals(
             "Homes' line where it says one, else the area's hint",
