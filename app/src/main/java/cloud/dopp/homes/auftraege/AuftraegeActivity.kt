@@ -7,6 +7,7 @@ import android.net.Uri
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
+import android.view.MotionEvent
 import android.view.View
 import android.widget.LinearLayout
 import android.widget.TextView
@@ -64,6 +65,11 @@ class AuftraegeActivity : ComponentActivity() {
         private set
     private lateinit var neu: Eingabe
     private val nochmal = Runnable { laden() }
+
+    /** The tabs' sideways swipe, before the views get a touch. */
+    private val tabWisch by lazy { TabWisch(this) { super@AuftraegeActivity.dispatchTouchEvent(it) } }
+
+    override fun dispatchTouchEvent(ev: MotionEvent): Boolean = tabWisch.nimmt(ev) || super.dispatchTouchEvent(ev)
 
     /** Is the keyboard open now (the window's insets say so)? */
     internal var tastatur = false
