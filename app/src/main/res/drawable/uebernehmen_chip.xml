@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- A trial's „Was davon in den Skill übernehmen?“: the question's chip (the accent's soft wash); pressed, the accent's edge. -->
+<selector xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:state_pressed="true">
+        <shape android:shape="rectangle">
+            <solid android:color="@color/gestaltung_accent_soft" />
+            <corners android:radius="999dp" />
+            <stroke android:width="1dp" android:color="@color/gestaltung_accent" />
+        </shape>
+    </item>
+    <item>
+        <shape android:shape="rectangle">
+            <solid android:color="@color/gestaltung_accent_soft" />
+            <corners android:radius="999dp" />
+        </shape>
+    </item>
+</selector>

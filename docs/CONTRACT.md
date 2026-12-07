@@ -1441,6 +1441,24 @@ and „An einen Auftrag“ stays off.
   `kann/Teilen.kt` only for `mehr` `auftraege`): text and files; which card (the open board cards, the asking one
   first) or „+ Neuer Auftrag“; the text as a message, each file as an attachment; then „Ist beim Auftrag.“ with
   „Auftrag öffnen“, or the first refusal's sentence.
+- **Skills** (laib ADR 0039 §6; the owner's sketch of 2026-12-06, inline unfolding rejected): the list pane has two
+  heads, „Aufträge“ and „Skills“. The Skills tab asks `GET /napi/skills` when it first shows (again after five
+  minutes, or on a tap after a refusal) → `{"skills":[{"name","titel","beschreibung","art","quelle","hand",
+  "ausloeser","kopf","werkzeuge","text","status","zuletzt","naechstes"}]}`, Homes' words, sorted; `art` `pflicht` |
+  `grundsatz` | `wissen` groups them („Pflichten (n)“, „Grundsätze (n)“, „Wissen (n)“, an unknown one after them),
+  every field but `name` may be missing (its name then the title). A search field filters over title, name and
+  description; a row is the title (a Pflicht's `ausloeser` quiet beside it) and one line of the description; „+ Neuer
+  Skill“ ends the list. A tap opens the detail where a card opens (beside the list from 600 dp, else the whole screen
+  with the back arrow): the title, `kopf` („Pflicht · samstags 10:00 · Hand: ops“), the description, „Auslöser“,
+  „Erlaubte Werkzeuge“ as pills (none: „die des Arbeiters, keine eigene Grenze“), `zuletzt` and `naechstes` when
+  Homes says them, „Anweisung“ (`text`, Markdown), and fixed at the bottom „Bearbeiten“ and „Ausprobieren“:
+  `POST /napi/skills/{name}/bearbeiten {}` and `POST /napi/skills/{name}/ausprobieren {}`, „+ Neuer Skill“ `POST
+  /napi/skills/neu {}` → `{"id"}`, the new card's chat opens (back returns to the skill). A card made from a skill
+  carries `"skill":{"name","titel","probe"}`; a trial's (`probe` true) says „Probe“ in its head and, once its worker
+  spoke, offers „Was davon in den Skill übernehmen?“ at the thread's end → `POST /napi/skills/{name}/bearbeiten
+  {"probe":"<its id>"}`, whose card opens. Each of these says „läuft …“ on itself and takes no second tap; a refusal
+  (403, 404 no such skill, 503, 502, 504) or no answer in time is said under it, and it is free again. Nothing here
+  approves: a change of a skill is a proposal in Laib's Inbox (`auftraege/Skill.kt`, `SkillsAnsicht.kt`).
 
 ## (q) Sprechen: the start screen's tile listens in place
 

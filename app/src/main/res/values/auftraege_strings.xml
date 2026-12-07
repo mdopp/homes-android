@@ -95,4 +95,28 @@
     <string name="auftrag_teilen_fertig">Ist beim Auftrag.</string>
     <string name="auftrag_teilen_oeffnen">Auftrag öffnen</string>
     <string name="auftrag_teilen_schliessen">Fertig</string>
+    <!-- Skills (laib ADR 0039 §6; the owner's sketch 2026-12-06): a tab beside the Aufträge, an edit or a trial is a card -->
+    <string name="skills_titel">Skills</string>
+    <string name="skills_suchen">Skills durchsuchen</string>
+    <string name="skills_waehlen">Wähle links einen Skill.</string>
+    <string name="skills_zurueck">Zurück zu den Skills</string>
+    <string name="skills_leer">Die Box hat noch keine Skills.</string>
+    <string name="skills_nichts_gefunden">Nichts gefunden für „%1$s“.</string>
+    <string name="skills_nochmal">Antippen, um es noch einmal zu versuchen.</string>
+    <string name="skills_gruppe_pflicht">Pflichten (%1$d)</string>
+    <string name="skills_gruppe_grundsatz">Grundsätze (%1$d)</string>
+    <string name="skills_gruppe_wissen">Wissen (%1$d)</string>
+    <string name="skills_gruppe_andere">%1$s (%2$d)</string>
+    <string name="skills_neu">+ Neuer Skill</string>
+    <string name="skills_ausloeser">Auslöser</string>
+    <string name="skills_werkzeuge">Erlaubte Werkzeuge</string>
+    <string name="skills_werkzeuge_keine">die des Arbeiters, keine eigene Grenze</string>
+    <string name="skills_anweisung">Anweisung</string>
+    <string name="skills_bearbeiten">Bearbeiten</string>
+    <string name="skills_ausprobieren">Ausprobieren</string>
+    <string name="skills_laeuft">läuft …</string>
+    <string name="skills_probe">Probe</string>
+    <string name="skills_uebernehmen">Was davon in den Skill übernehmen?</string>
+    <string name="skills_ruht">Ruht gerade: Laib lässt ihn nicht laufen.</string>
+    <string name="skills_verweigert">Verweigert: Laib lässt ihn nicht laufen.</string>
 </resources>

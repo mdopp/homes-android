@@ -36,6 +36,7 @@ class KarteAnsicht(private val a: AuftraegeActivity) {
 
     private val titel: TextView = a.findViewById(R.id.auftraege_karte_titel)
     private val chip: TextView = a.findViewById(R.id.auftraege_modell)
+    private val probe: TextView = a.findViewById(R.id.auftraege_probe)
     private val liste: LinearLayout = a.findViewById(R.id.auftraege_verlauf)
     private val scroll: ScrollView = a.findViewById(R.id.auftraege_scroll)
     private val neue: TextView = a.findViewById(R.id.auftraege_neue)
@@ -50,6 +51,9 @@ class KarteAnsicht(private val a: AuftraegeActivity) {
         maxLines = 1 // the step changes at each look: one line that never pushes the thread
         ellipsize = TextUtils.TruncateAt.END
     }
+    /** A trial's „Was davon in den Skill übernehmen?“ at the thread's end, and why it did not work. */
+    private val uebernehmen = LinearLayout(a).apply { orientation = LinearLayout.VERTICAL }
+    private var uebernehmenFehler: String? = null
     private var gezeigt: Verlauf? = null
     private var gezeichnet: List<Eintrag> = emptyList()
     private val ausstehend = mutableListOf<Ansicht.Ausstehend>()
@@ -91,6 +95,10 @@ class KarteAnsicht(private val a: AuftraegeActivity) {
         titel.text = null
         titel.maxLines = 1
         chip.visibility = View.GONE
+        probe.visibility = View.GONE
+        uebernehmen.removeAllViews()
+        liste.removeView(uebernehmen)
+        uebernehmenFehler = null
         brett.removeAllViews()
         wartend.removeAllViews()
         stillLive()
@@ -171,6 +179,7 @@ class KarteAnsicht(private val a: AuftraegeActivity) {
         gezeichnet = eintraege
         if (ausstehend.removeAll { !it.sendet && it.fehler == null && Ansicht.angekommen(it, eintraege) }) wartendZeichnen()
         liveZeigen(v)
+        uebernehmenZeichnen(v.karte, eintraege)
         eingabe.wahl(Ansicht.wahl(Verlauf(v.karte, eintraege)))
         eingabe.los(v.karte)
         eingabe.karte(v.karte)
@@ -193,7 +202,35 @@ class KarteAnsicht(private val a: AuftraegeActivity) {
         titel.text = k.titel
         titel.contentDescription = k.titel
         chipZeichnen(k)
+        probe.visibility = if (k.skill?.probe == true) View.VISIBLE else View.GONE
         brief.zeigen(k)
+    }
+
+    /** On a trial's card, once its worker spoke: the chip that opens a „Bearbeiten“ card with this trial linked. */
+    private fun uebernehmenZeichnen(k: Karte, eintraege: List<Eintrag>) {
+        uebernehmen.removeAllViews()
+        liste.removeView(uebernehmen) // in the thread only while it shows: a card's thread is its three parts otherwise
+        if (!Skills.uebernehmenZeigen(k, eintraege)) return
+        liste.addView(uebernehmen)
+        val luft = a.resources.getDimensionPixelSize(R.dimen.space_xs)
+        val wort = if (a.skills.uebernimmt) R.string.skills_laeuft else R.string.skills_uebernehmen
+        val knopf = Ansicht.einzeilig(a, a.getString(wort), R.style.Text_Homes_Body).apply {
+            isEnabled = !a.skills.uebernimmt
+            setTextColor(farbe(R.color.gestaltung_ink))
+            setBackgroundResource(R.drawable.uebernehmen_chip)
+            setPadding(luft * 2, luft, luft * 2, luft)
+            minHeight = a.resources.getDimensionPixelSize(R.dimen.auftrag_knopf)
+            gravity = Gravity.CENTER_VERTICAL
+        }
+        knopf.setOnClickListener {
+            a.skills.uebernehmen(k, knopf) { satz ->
+                uebernehmenFehler = satz
+                gezeigt?.let { v -> uebernehmenZeichnen(v.karte, gezeichnet) }
+            }
+        }
+        uebernehmen.setPadding(0, luft, 0, luft)
+        uebernehmen.addView(knopf, LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT))
+        uebernehmenFehler?.let { uebernehmen.addView(Ansicht.klein(a, it).apply { setTextColor(farbe(R.color.gestaltung_bad)) }) }
     }
 
     /** His line, shown at once and sent: [wahl] a tapped choice. It stays; refused, it says why and offers again. */

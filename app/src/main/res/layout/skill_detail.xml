@@ -1,0 +1,94 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- A skill's detail (the owner's sketch 2026-12-06; inline unfolding was rejected): where a card opens — beside the list
+     when unfolded, the whole screen with the back arrow when folded. The title, Homes' line „Pflicht · samstags 10:00 ·
+     Hand: ops“, then what it is (auftraege/SkillsAnsicht.kt fills skill_inhalt), and fixed at the bottom „Bearbeiten“ and
+     „Ausprobieren“, each a card on the Auftragsbrett. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:gravity="center_vertical"
+        android:minHeight="@dimen/auftrag_knopf"
+        android:orientation="horizontal">
+
+        <ImageButton
+            android:id="@+id/skill_zurueck"
+            android:layout_width="@dimen/auftrag_knopf"
+            android:layout_height="@dimen/auftrag_knopf"
+            android:layout_marginStart="-12dp"
+            android:background="?android:attr/selectableItemBackgroundBorderless"
+            android:contentDescription="@string/skills_zurueck"
+            android:src="@drawable/ic_zurueck" />
+
+        <TextView
+            android:id="@+id/skill_titel"
+            style="@style/Text.Homes.Title"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:ellipsize="end"
+            android:maxLines="2" />
+    </LinearLayout>
+
+    <TextView
+        android:id="@+id/skill_kopf"
+        style="@style/Text.Homes.Label"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginBottom="@dimen/space_sm" />
+
+    <ScrollView
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:fadingEdgeLength="@dimen/space_md"
+        android:requiresFadingEdge="vertical"
+        android:scrollbars="none">
+
+        <LinearLayout
+            android:id="@+id/skill_inhalt"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:paddingBottom="@dimen/space_md" />
+    </ScrollView>
+
+    <TextView
+        android:id="@+id/skill_fehler"
+        style="@style/Text.Homes.Body"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:paddingTop="@dimen/space_xs"
+        android:textColor="@color/gestaltung_bad"
+        android:visibility="gone" />
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:paddingTop="@dimen/space_sm"
+        android:paddingBottom="@dimen/space_sm"
+        android:orientation="horizontal">
+
+        <Button
+            android:id="@+id/skill_bearbeiten"
+            style="@style/Widget.Homes.Button.Ghost"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginEnd="@dimen/space_sm"
+            android:layout_weight="1"
+            android:text="@string/skills_bearbeiten"
+            android:textColor="@color/gestaltung_ink" />
+
+        <Button
+            android:id="@+id/skill_ausprobieren"
+            style="@style/Widget.Homes.Button"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:text="@string/skills_ausprobieren" />
+    </LinearLayout>
+</LinearLayout>
