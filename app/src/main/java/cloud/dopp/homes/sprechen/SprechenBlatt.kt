@@ -25,7 +25,9 @@ import com.google.android.material.chip.ChipGroup
  * Where the mic's question and the assistant's reply show (the owner's field test 2026-12-06; the mic 2026-12-07): a sheet over the start
  * screen with his words, then „Homes denkt nach … 12 s“ until the reply comes — drawn as Markdown, its choices as chips
  * (a tap says that choice), Homes' line when it broke off — or the reason in plain German with „Nochmal senden“.
- * „Antworten“ closes it and listens again; „Schließen“ closes it.
+ * What Home Assistant switched at once (field report 2026-12-07: „noch etwas viel Zeit die weiter gedacht wird, nachdem es
+ * schon passiert ist“) is „✓ Erledigt: Licht ausgeschaltet“, nothing thinks on, and the sheet closes by itself after
+ * [ZU_MS]. „Antworten“ closes it and listens again; „Schließen“ closes it.
  */
 class SprechenBlatt(private val a: ComponentActivity, private val sprechen: Sprechen) {
 
@@ -37,6 +39,7 @@ class SprechenBlatt(private val a: ComponentActivity, private val sprechen: Spre
     private val nochmal = knopf(R.string.sprechen_nochmal)
     private var start = 0L
     private val uhr = Handler(Looper.getMainLooper())
+    private val zu = Runnable { if (dialog.isShowing) dialog.dismiss() }
     private val tick = object : Runnable {
         override fun run() {
             val s = ((SystemClock.elapsedRealtime() - start) / SEKUNDE_MS).toInt()
@@ -71,7 +74,10 @@ class SprechenBlatt(private val a: ComponentActivity, private val sprechen: Spre
         )
         spalte.addView(knoepfe)
         dialog.setContentView(ScrollView(a).apply { addView(spalte) })
-        dialog.setOnDismissListener { uhr.removeCallbacks(tick) }
+        dialog.setOnDismissListener {
+            uhr.removeCallbacks(tick)
+            uhr.removeCallbacks(zu)
+        }
         dialog.behavior.state = BottomSheetBehavior.STATE_EXPANDED
         dialog.behavior.skipCollapsed = true
     }
@@ -86,18 +92,21 @@ class SprechenBlatt(private val a: ComponentActivity, private val sprechen: Spre
         zeile.setTextColor(ContextCompat.getColor(a, R.color.gestaltung_muted))
         start = SystemClock.elapsedRealtime()
         uhr.removeCallbacks(tick)
+        uhr.removeCallbacks(zu)
         tick.run()
         if (!dialog.isShowing) dialog.show()
     }
 
-    /** The reply: Markdown, its choices, and Homes' line when it broke off. */
+    /** The reply: Markdown, its choices, and Homes' line when it broke off; switched at once: „✓ Erledigt: …“, then it closes. */
     fun antwort(e: Erwiderung) {
         uhr.removeCallbacks(tick)
-        antwort.text = Markdown.spans(e.antwort, ContextCompat.getColor(a, R.color.gestaltung_edge), a.resources.getDimensionPixelSize(R.dimen.space_md))
+        val text = if (e.erledigt) a.getString(R.string.sprechen_erledigt, e.antwort) else e.antwort
+        antwort.text = Markdown.spans(text, ContextCompat.getColor(a, R.color.gestaltung_edge), a.resources.getDimensionPixelSize(R.dimen.space_md))
         antwort.isVisible = true
         zeile.text = e.hinweis
         zeile.isVisible = e.hinweis != null
         wahlZeigen(e.wahl)
+        if (e.erledigt && e.wahl.isEmpty()) uhr.postDelayed(zu, ZU_MS)
     }
 
     /** Not sent or not answered: why, in plain German, and „Nochmal senden“. */
@@ -140,5 +149,8 @@ class SprechenBlatt(private val a: ComponentActivity, private val sprechen: Spre
     private companion object {
         const val SEKUNDE_MS = 1000L
         const val DREI = 3
+
+        /** How long „✓ Erledigt: …“ stays before the sheet closes by itself. */
+        const val ZU_MS = 4000L
     }
 }

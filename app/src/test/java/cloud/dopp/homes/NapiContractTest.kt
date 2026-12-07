@@ -255,8 +255,10 @@ class NapiContractTest {
             // a24733f, registered sprechen.go:43-46, the module sprechen)
             Route("POST", "/napi/sprechen/hoeren", "internal/napi/sprechen.go:45, hoeren shared with the dictation, {text} or {fehler}", sends = setOf("text", "fehler")),
             Route(
-                "POST", "/napi/sprechen", "internal/napi/sprechen.go:48-88, {text} :54, {antwort, wahl?, hinweis?} :79-85, refusals {fehler}",
-                body = setOf("text"), required = setOf("text"), sends = setOf("antwort", "wahl", "hinweis", "fehler"),
+                "POST", "/napi/sprechen",
+                "internal/napi/sprechen.go:61-104, {text} :63, HA's own intents first {antwort, erledigt?} :77-84 (mdopp/homes#466), " +
+                    "{antwort, wahl?, hinweis?} :94-101, refusals {fehler}",
+                body = setOf("text"), required = setOf("text"), sends = setOf("antwort", "erledigt", "wahl", "hinweis", "fehler"),
             ),
             // the tool widget's calls (/napi/defs/tool, /napi/action-callback, /napi/portal/{tool}): it went (owner 2026-11-28)
             Route(

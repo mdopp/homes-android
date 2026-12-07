@@ -1453,6 +1453,7 @@ object Napi {
         const val ANTWORT = "antwort"
         const val WAHL = VerlaufJson.WAHL
         const val HINWEIS = "hinweis"
+        const val ERLEDIGT = "erledigt"
         const val FEHLER = StandJson.FEHLER
     }
 

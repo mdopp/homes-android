@@ -213,6 +213,37 @@ class SprechenTest {
         assertNull("no client: nothing to the network", SprechenClient.fuer(ctx))
     }
 
+    /**
+     * Field report 2026-12-07: „Schalte das Bürolicht aus.“ switched at once and the sheet thought on. Homes' HA answer
+     * (erledigt) is „✓ Erledigt: …“ at once, nothing thinks on, and the sheet closes by itself; an
+     * older Homes' „OK [Response transformed after streaming] Licht ausgeschaltet“ is the rewrite alone.
+     */
+    @Test
+    fun erledigtSofortUndOhneHermesHinweis() {
+        server.enqueue(MockResponse().setBody("""{"antwort":"Licht ausgeschaltet","erledigt":true}"""))
+        assertEquals(Antwort.Ok(Erwiderung("Licht ausgeschaltet", emptyList(), null, erledigt = true)), c.sagen("Schalte das Bürolicht aus."))
+        server.enqueue(MockResponse().setBody("""{"antwort":"OK\n\n[Response transformed after streaming]\nLicht ausgeschaltet"}"""))
+        assertEquals(Erwiderung("Licht ausgeschaltet", emptyList(), null), (c.sagen("x") as Antwort.Ok).wert)
+        assertEquals("Bürolicht ist aus.", SprechenClient.ohneUmschreibung("OK\n\n[Antwort nach dem Streaming transformiert]\nBürolicht ist aus."))
+        assertEquals("a bracket of the reply's own stays", "Siehe\n\n[1]\nmehr", SprechenClient.ohneUmschreibung("Siehe\n\n[1]\nmehr"))
+
+        val a = Robolectric.buildActivity(AuftraegeActivity::class.java).create().get()
+        val blatt = SprechenBlatt(a, Sprechen(a) { null })
+        blatt.fragt("Schalte das Bürolicht aus.")
+        val sicht = blatt.dialog.window!!.decorView
+        blatt.antwort(Erwiderung("Licht ausgeschaltet", emptyList(), null, erledigt = true))
+        val t = texte(sicht)
+        assertTrue(t.toString(), t.contains("✓ Erledigt: Licht ausgeschaltet"))
+        assertFalse("nothing thinks on", t.any { it.contains("denkt nach") })
+        shadowOf(Looper.getMainLooper()).idleFor(java.time.Duration.ofSeconds(5))
+        assertFalse("it closed by itself", blatt.dialog.isShowing)
+
+        blatt.fragt("Wie warm ist es?")
+        blatt.antwort(Erwiderung("21 Grad.", emptyList(), null))
+        shadowOf(Looper.getMainLooper()).idleFor(java.time.Duration.ofSeconds(5))
+        assertTrue("a reply that is no switch stays", blatt.dialog.isShowing)
+    }
+
     private companion object {
         const val WARTEN = 100
         const val SCHRITT_MS = 50L
