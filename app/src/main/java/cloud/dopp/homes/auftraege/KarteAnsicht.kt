@@ -37,7 +37,9 @@ class KarteAnsicht(private val a: AuftraegeActivity) {
     private val titel: TextView = a.findViewById(R.id.auftraege_karte_titel)
     private val chip: TextView = a.findViewById(R.id.auftraege_modell)
     private val probe: TextView = a.findViewById(R.id.auftraege_probe)
-    private val wegKnopf: View = a.findViewById(R.id.auftraege_wegraeumen)
+    private val wegKnopf: android.widget.ImageButton = a.findViewById<android.widget.ImageButton>(R.id.auftraege_wegraeumen).apply {
+        imageTintList = ContextCompat.getColorStateList(a, R.color.gestaltung_ink) // the archive box is drawn white (Mehr's tile)
+    }
     private val liste: LinearLayout = a.findViewById(R.id.auftraege_verlauf)
     private val scroll: ScrollView = a.findViewById(R.id.auftraege_scroll)
     private val neue: TextView = a.findViewById(R.id.auftraege_neue)
