@@ -790,6 +790,29 @@ object Napi {
         const val ABSCHNITTE = "abschnitte"
     }
 
+    /**
+     * `GET /napi/jetzt` (owner 2026-12-07, the live notification and the badge): `{gut, kaputt: [zeile], wartet?:
+     * {entscheidungen, fragen, inbox}, fakten: [zeile], schalter?: {entity_id, name, an}}`, a zeile `{art, text, seite?,
+     * id?}`; `wartet` only for an admin. A Homes without the path answers 404.
+     */
+    object LageJson {
+        const val GUT = "gut"
+        const val KAPUTT = "kaputt"
+        const val WARTET = "wartet"
+        const val FAKTEN = "fakten"
+        const val SCHALTER = "schalter"
+        const val ART = "art"
+        const val TEXT = CardJson.TEXT
+        const val SEITE = "seite"
+        const val ID = "id"
+        const val ENTSCHEIDUNGEN = "entscheidungen"
+        const val FRAGEN = "fragen"
+        const val INBOX = "inbox"
+        const val ENTITY_ID = CardJson.ENTITY_ID
+        const val NAME = CardJson.NAME
+        const val AN = "an"
+    }
+
     /** A refused `POST /napi/kann/anfordern`: `{error}`, a German sentence (401 says `unauthorized`). */
     object AnfordernJson {
         const val ERROR = MerkenJson.ERROR
@@ -1145,6 +1168,9 @@ object Napi {
 
     /** Start's sections in Homes' order, the web's and the app's (homes `modul.Start`). */
     val START = Endpoint(Method.GET, "/napi/start", reply = listOf(StartJson))
+
+    /** What matters now for the device's person: the live notification's lines and the badge's number (owner 2026-12-07). */
+    val JETZT = Endpoint(Method.GET, "/napi/jetzt", reply = listOf(LageJson))
 
     /** A wish for an off module, for the device's person: the module's entry with its new state. */
     val KANN_ANFORDERN = Endpoint(

@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- The live notification and the badge (owner 2026-12-07: „Das kann mehr oder? Und auch badges am Icon könnten nutzbar sein.“). -->
+    <plurals name="zeile_entscheidungen">
+        <item quantity="one">%d Entscheidung</item>
+        <item quantity="other">%d Entscheidungen</item>
+    </plurals>
+    <plurals name="zeile_fragen">
+        <item quantity="one">%d Auftrag fragt dich</item>
+        <item quantity="other">%d Aufträge fragen dich</item>
+    </plurals>
+    <!-- The locked phone's line and the badge's: nothing private. -->
+    <plurals name="zeile_warten">
+        <item quantity="one">%d wartet auf dich</item>
+        <item quantity="other">%d warten auf dich</item>
+    </plurals>
+    <string name="zeile_blick">Etwas braucht deinen Blick</string>
+    <string name="zeile_sprechen">Sprechen</string>
+    <string name="zeile_inbox">Inbox</string>
+    <string name="zeile_auftraege">Aufträge</string>
+    <!-- A favourite lamp's button: „Küche aus“, „Küche an“. -->
+    <string name="zeile_schalter_aus">%1$s aus</string>
+    <string name="zeile_schalter_an">%1$s an</string>
+    <string name="zeile_zahl_kanal">Wartet auf dich</string>
+    <string name="zeile_zahl_kanal_desc">Die Zahl am App-Symbol: Entscheidungen und Aufträge, die auf dich warten. Leise, ohne Ton.</string>
+</resources>

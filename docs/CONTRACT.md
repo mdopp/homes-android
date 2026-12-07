@@ -117,7 +117,7 @@ Fields the widgets read beyond a value to show:
 ## (c) The live stream
 
 One foreground service (`realtime/LiveService.kt`, type `specialUse`, a quiet
-"Live-Widgets" notification) runs while the app is paired and a widget the
+notification that says what matters now, (r)) runs while the app is paired and a widget the
 stream keeps current is placed (one device; the Box widgets are
 gone, owner 2026-11-03, the energy and tool widgets 2026-11-28). There is no switch (owner, 2026-11-08: „es ist jetzt
 der einzige Weg“); an older install's stored switch value is ignored. The
@@ -1528,3 +1528,35 @@ answer once, then forgets it. Leaving the screen or closing the sheet stops the 
 notification, job, service or background poll for it. When a turn of over half a minute ends and nobody asked for
 15 s, Homes itself sends the answer to the person's chat (laib ADR 0022 §3), cut at 1000 characters with a pointer to
 Sprechen in the app — which is why the start screen shows a kept answer once.
+
+## (r) The live notification and the badge: what matters now
+
+The owner, 2026-12-07, on his lock screen's „Homes · Widgets live“: „Die App kann jetzt so viel mehr als noch vor zwei
+Monaten. Die Zeile sieht aber noch immer so einfach aus. Das kann mehr oder? Und auch badges am Icon könnten nutzbar
+sein.“ The live service's notification (`zeile/Zeile.kt`) says what `GET /napi/jetzt` (mdopp/homes#473) answers:
+`{"gut", "kaputt": [{art, text, seite}], "wartet": {"entscheidungen", "fragen", "inbox"}, "fakten": [{art, text, seite,
+id}], "schalter": {"entity_id", "name", "an"}}`, `wartet` for an admin only (`zeile/Lage.kt`).
+
+- **Title**, the most important thing now: the line to Homes broken („Box nicht erreichbar“), else the first broken
+  thing („Drucker: nicht erreichbar“, „Jellyfin geht gerade nicht“), else what waits for him („2 Entscheidungen · 1
+  Auftrag fragt dich“), else „Deinem Zuhause geht es gut.“ while Homes says `gut`, „Dein Zuhause, klar im Blick.“
+  otherwise. Never „Widgets live“.
+- **Text**, the first two of the lines; **expanded** (InboxStyle) up to four: what else is broken, what waits (when
+  it is not the title), then the facts in Homes' order — the next waste pickup, the next entry, a running card's live
+  line, the energy. The time shown is when Homes answered.
+- **Tap**: the broken thing's page, Laib's Inbox, the Aufträge, else the start screen. **Buttons**, at most three:
+  „Sprechen“ while Homes offers it (the start screen, its mic listening at once, (q)), „Inbox“ and „Aufträge“ while
+  they wait, else his first favourite lamp or switch („Küche aus“) through the app-icon shortcut's own activity,
+  behind the device lock.
+- **Quiet**: channel `live_widgets_v2`, low importance, no sound, no vibration, no heads-up, alerts once, no badge.
+- **Badge**: a second notification on channel `wartet` (low importance, silent, a badge), only while something waits
+  for him, `setNumber` = Inbox decisions + cards that ask; gone at 0, and never for a family member. Samsung's One UI
+  shows the number on the icon (with „App-Symbol-Badges: Zahl“), Pixel and most others a dot.
+- **Lock screen**: both are `VISIBILITY_PRIVATE`; their public version is „Homes · 3 warten auf dich“, „Etwas braucht
+  deinen Blick“ or the claim — never a device, an entry, a card. (A phone set to show all content on the lock screen
+  shows the private one; that is the phone's setting.)
+- **When it is asked** (`zeile/LageLeser.kt`): only on the live widgets' own occasions — the stream opening with the
+  screen on, its 20-minute re-post of the watch set, a device frame that changes whether a thing needs a look, the
+  app's screen in front — at most once a minute, never with the screen off; no timer, job or alarm of its own. A frame
+  of his lamp turns its button in place, without a request. The answer is kept: after a restart the line says the last
+  one known, and unpairing forgets it and the badge.

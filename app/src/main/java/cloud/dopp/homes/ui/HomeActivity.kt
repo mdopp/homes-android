@@ -154,6 +154,7 @@ class HomeActivity : AppCompatActivity() {
         handleDeepLink(intent)
         entkoppeln(intent)
         render()
+        hoeren(intent)
     }
 
     override fun onNewIntent(intent: Intent) {
@@ -162,6 +163,15 @@ class HomeActivity : AppCompatActivity() {
         handleDeepLink(intent)
         entkoppeln(intent)
         render()
+        hoeren(intent)
+    }
+
+    /** The notification's „Sprechen“: the mic listens as if tapped, once the screen is drawn; never a second recording. */
+    private fun hoeren(intent: Intent?) {
+        if (intent?.getBooleanExtra(EXTRA_SPRECHEN, false) != true) return
+        intent.removeExtra(EXTRA_SPRECHEN)
+        if (!paired() || !Sprechen.angeboten(KannStore.kann(this))) return
+        window.decorView.post { if (!isFinishing && sprechen.stand == Sprechen.Stand.BEREIT) sprechen.tippen() }
     }
 
     /** „Kopplung aufheben“ on „Dieses Telefon“ (owner 2026-11-27): the unpairing stays here, as it was. */
@@ -189,6 +199,7 @@ class HomeActivity : AppCompatActivity() {
         if (paired()) KorrekturJetzt.anstossen(this, KorrekturJetzt.Anlass.VORNE)
         if (paired()) cloud.dopp.homes.messen.MessungFrage.holen(this) // a measurement for the Werkstatt waits (homes ADR 0006)
         if (paired() && Sprechen.angeboten(KannStore.kann(this))) sprechen.fortsetzen() // a question still running, or its answer once
+        cloud.dopp.homes.zeile.LageLeser.holen(this) // what matters now, for the live line and the badge (owner 2026-12-07)
     }
 
     /** Away from the screen, the mic stops listening: nothing records behind his back. */
@@ -649,6 +660,7 @@ class HomeActivity : AppCompatActivity() {
         Pairing.cancel(this)
         HomesKonto.entfernen(applicationContext) // the household's contacts and calendars leave with the pairing (#206)
         KannStore.clear(this) // the next Homes says afresh what it can do
+        cloud.dopp.homes.zeile.LageLeser.vergessen(this) // the live line and the badge forget the box
         StartReihe.clear(this)
         EinrichtungStore.clear(this) // and its modules and tasks
         Teilen.schalten(this, null) // every share target and widget provider as before
@@ -672,5 +684,13 @@ class HomeActivity : AppCompatActivity() {
 
         /** From „Dieses Telefon“'s „Kopplung aufheben“: unpair, here. */
         const val EXTRA_ENTKOPPELN = "cloud.dopp.homes.ENTKOPPELN"
+
+        /** The live notification's „Sprechen“ (owner 2026-12-07): the start screen, its mic listening at once. */
+        private const val EXTRA_SPRECHEN = "cloud.dopp.homes.SPRECHEN"
+
+        /** The start screen that listens at once, as a tap on its mic. */
+        fun sprechen(ctx: Context): Intent = Intent(ctx, HomeActivity::class.java)
+            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP)
+            .putExtra(EXTRA_SPRECHEN, true)
     }
 }

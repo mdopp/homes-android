@@ -22,7 +22,7 @@
 #     once, and the new entry is in the phone's calendar
 #  10 the box gone (the owner, 2026-11-04: it read „Pausiert, Bildschirm aus“): the fake
 #     Homes stopped, the notification says „Box nicht erreichbar“ and not „Pausiert“;
-#     the screen off and Homes back: no request; the screen on: the stream opens, „Widgets live“
+#     the screen off and Homes back: no request; the screen on: the stream opens, the line says what waits
 #  12 the phone measures for the Werkstatt (owner 2026-12-03, homes ADR 0006): a messung frame asks the person on
 #     the app's screen; „Erlauben“ measures HTTP and IPP against the host's target (10.0.2.2:8631) and Homes gets
 #     the result, the screen says „Gemessen“; „Ablehnen“ measures nothing
@@ -301,7 +301,11 @@ sleep 20
   && pass "10 the screen off, Homes back: no request" || fail "10 a request with the screen off"
 wake
 wait_for "$m" OPEN 1 30 && pass "10 the screen on: the stream opens again" || fail "10 no OPEN after the box came back"
-says b "Widgets live" 20 && pass "10 the notification says „Widgets live“ again" || fail "10 not live again ($(grep -m1 -o 'android.text=[^)]*' "$OUT/notification-10b.txt"))"
+# live again (owner 2026-12-07): the line says what matters now, never „Widgets live“, and the badge's notification counts 3
+says b "2 Entscheidungen · 1 Auftrag fragt dich" 20 && pass "10 live again: the title says what waits" || fail "10 not live again ($(grep -m1 -o 'android.title=[^)]*' "$OUT/notification-10b.txt"))"
+grep -q "Zahnarzt" "$OUT/notification-10b.txt" && pass "10 the text says today's appointment" || fail "10 no appointment in the line"
+grep -q "Widgets live" "$OUT/notification-10b.txt" && fail "10 it still says „Widgets live“" || pass "10 no „Widgets live“"
+grep -q "3 warten auf dich" "$OUT/notification-10b.txt" && pass "10 the badge's notification counts 3" || fail "10 no badge notification"
 
 # 11 -------------------------------------------------------------------------
 on am instrument -w -r -e class cloud.dopp.homes.e2e.LiveE2EName $PKG.test/androidx.test.runner.AndroidJUnitRunner > "$OUT/name.txt"

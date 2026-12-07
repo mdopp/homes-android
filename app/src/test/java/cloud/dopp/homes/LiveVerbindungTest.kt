@@ -15,6 +15,7 @@ import cloud.dopp.homes.realtime.LiveService
 import cloud.dopp.homes.verbindung.Verbindung
 import cloud.dopp.homes.verbindung.Zustand
 import cloud.dopp.homes.widget.DeviceWidgetProvider
+import cloud.dopp.homes.zeile.LageLeser
 import okhttp3.Protocol
 import okhttp3.Request
 import okhttp3.Response
@@ -22,6 +23,7 @@ import okhttp3.sse.EventSource
 import okhttp3.sse.EventSourceListener
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -56,6 +58,7 @@ class LiveVerbindungTest {
     private val listeners = mutableListOf<EventSourceListener>()
     private val openBefore = Live.open
     private val watchBefore = Live.postWatch
+    private val lageBefore = LageLeser.lesen
 
     @Before
     fun pairedWithAWidgetAndTheScreenOn() {
@@ -65,6 +68,7 @@ class LiveVerbindungTest {
         screen(true)
         Live.open = { req, l -> listeners += l; FakeSource(req).also { opened += it } }
         Live.postWatch = { }
+        LageLeser.lesen = { null } // Homes says nothing of what matters now: the line says only the line
         // a device widget not yet bound: the stream is wanted, and no widget's read reaches the network —
         // Robolectric hands a widget update to every provider, so the box offers no energy widget here
         KannStore.neu(ctx, """{"version":1,"module":[],"app":{"widgets":["geraet"],"mehr":[]}}""", null)
@@ -75,6 +79,7 @@ class LiveVerbindungTest {
     fun seamsBack() {
         Live.open = openBefore
         Live.postWatch = watchBefore
+        LageLeser.lesen = lageBefore
     }
 
     private fun screen(on: Boolean) = shadowOf(ctx.getSystemService(PowerManager::class.java)).setIsInteractive(on)
@@ -91,10 +96,17 @@ class LiveVerbindungTest {
         idle()
     }
 
+    /**
+     * What the live notification says, its title and its text (owner 2026-12-07: it says what matters now): a broken
+     * line is its title („Box nicht erreichbar“), connecting or paused its text under the claim, live nothing more.
+     */
     private fun text(): String {
-        val n: Notification = shadowOf(ctx.getSystemService(NotificationManager::class.java)).allNotifications.last()
-        return n.extras.getCharSequence(Notification.EXTRA_TEXT).toString()
+        val n: Notification = shadowOf(ctx.getSystemService(NotificationManager::class.java)).allNotifications.single { it.channelId == "live_widgets_v2" }
+        return listOfNotNull(n.extras.getCharSequence(Notification.EXTRA_TITLE), n.extras.getCharSequence(Notification.EXTRA_TEXT)).joinToString(" | ")
     }
+
+    /** Live and nothing known yet from Homes: the neutral claim alone, never „Widgets live“. */
+    private val live: String get() = ctx.getString(R.string.home_claim)
 
     private fun say(z: Zustand) = ctx.getString(z.text)
 
@@ -108,14 +120,14 @@ class LiveVerbindungTest {
         start()
         screen(false)
         broadcast(Intent.ACTION_SCREEN_OFF)
-        assertEquals(say(Zustand.PAUSE_BILDSCHIRM), text())
+        assertTrue(text().contains(say(Zustand.PAUSE_BILDSCHIRM)))
 
         screen(true)
         broadcast(Intent.ACTION_SCREEN_ON)
-        assertEquals("connecting, not paused, while the screen is on", say(Zustand.VERBINDET), text())
+        assertTrue("connecting, not paused, while the screen is on", text().contains(say(Zustand.VERBINDET)))
         listeners.last().onFailure(opened.last(), ConnectException("Connection refused"), null)
         idle()
-        assertEquals(say(Zustand.BOX_WEG), text())
+        assertTrue(text().contains(say(Zustand.BOX_WEG)))
         assertEquals(Zustand.BOX_WEG, Verbindung.zustand(ctx))
     }
 
@@ -138,14 +150,14 @@ class LiveVerbindungTest {
         broadcast(Intent.ACTION_SCREEN_OFF)
         shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMinutes(10))
         assertEquals("no request while the screen is off", 3, opened.size)
-        assertEquals("the values stay old while the screen is off", say(Zustand.BOX_WEG), text())
+        assertTrue("the values stay old while the screen is off", text().contains(say(Zustand.BOX_WEG)))
 
         screen(true)
         broadcast(Intent.ACTION_SCREEN_ON)
         assertEquals("the screen on tries at once", 4, opened.size)
         listeners.last().onOpen(opened.last(), response(200))
         idle()
-        assertEquals(say(Zustand.LIVE), text())
+        assertEquals(live, text())
         assertEquals(null, Verbindung.stand(ctx))
     }
 
@@ -154,10 +166,10 @@ class LiveVerbindungTest {
         start()
         listeners.last().onOpen(opened.last(), response(200))
         idle()
-        assertEquals(say(Zustand.LIVE), text())
+        assertEquals(live, text())
         listeners.last().onFailure(opened.last(), SocketException("Connection reset"), null)
         idle()
-        assertEquals(say(Zustand.VERBINDET), text())
+        assertTrue(text().contains(say(Zustand.VERBINDET)))
     }
 
     @Test
@@ -165,7 +177,7 @@ class LiveVerbindungTest {
         start()
         listeners.last().onFailure(opened.last(), null, response(502))
         idle()
-        assertEquals(say(Zustand.BOX_WEG), text())
+        assertTrue(text().contains(say(Zustand.BOX_WEG)))
     }
 
     @Test

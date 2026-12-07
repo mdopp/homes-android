@@ -67,6 +67,9 @@ class ManifestTest {
     /** The one file that may hold a foreground service and post its notification. */
     private val serviceFile = "app/src/main/java/cloud/dopp/homes/realtime/LiveService.kt"
 
+    /** The live service's notification as it reads (owner 2026-12-07) and the badge's, beside it: what matters now. */
+    private val zeileFile = "app/src/main/java/cloud/dopp/homes/zeile/Zeile.kt"
+
     /** The one file that may name WorkManager: the backup job (#194). */
     private val workerFile = "app/src/main/java/cloud/dopp/homes/sicherung/SicherungWorker.kt"
 
@@ -422,17 +425,20 @@ class ManifestTest {
     }
 
     /**
-     * Four notifications: the live service's, the Hochladen job's (owner,
-     * 2026-11-04), „Teilen per Berührung“'s question when a phone reads
-     * this one (owner approved 2026-11-28), and the Werkstatt's measurement —
-     * its question and what came of it (owner 2026-12-03, homes ADR 0006);
-     * each in its one file, and only the first two go foreground.
+     * Five notifications: the live service's — what matters now, its words and
+     * buttons in zeile/Zeile.kt (owner 2026-12-07) —, the badge's beside it,
+     * only while something waits for him (owner 2026-12-07: „auch badges am
+     * Icon“), the Hochladen job's (owner, 2026-11-04), „Teilen per Berührung“'s
+     * question when a phone reads this one (owner approved 2026-11-28), and the
+     * Werkstatt's measurement — its question and what came of it (owner
+     * 2026-12-03, homes ADR 0006); each in its one file, and only the live
+     * service's and the Hochladen job's go foreground.
      */
     @Test
     fun noOtherNotificationNoWebShellNoVoiceInTheSources() {
         val hits = noneSay(
             "NotificationCompat", "NotificationManager", "NotificationChannel",
-            except = setOf(serviceFile, hochladenFile, teilenFile, messungFile),
+            except = setOf(serviceFile, zeileFile, hochladenFile, teilenFile, messungFile),
         ) + noneSay("startForeground", except = setOf(serviceFile)) + noneSay(
             "TrustedWebActivity", "androidx.browser.trusted", "RecognizerIntent", "SpeechRecognizer",
         ) + noneSay("DATA_SYNC", "dataSync", except = setOf(hochladenFile))

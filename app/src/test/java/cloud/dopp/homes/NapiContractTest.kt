@@ -477,6 +477,14 @@ class NapiContractTest {
             // Start's order (owner 2026-12-06: one Start for the web and the app): the homes PR feat/start-wie-app;
             // registered napi.go:184, the list modul.Start (internal/modul/bereich.go); an older Homes: 404.
             Route("GET", "/napi/start", "internal/napi/start.go:14-16", sends = setOf("abschnitte")),
+            // what matters now (owner 2026-12-07, the live notification and the badge; mdopp/homes#473, registered napi.go:199)
+            Route(
+                "GET", "/napi/jetzt", "internal/napi/jetzt.go:47-73 (the shapes), get :83-139 (wartet for an admin only)",
+                sends = setOf(
+                    "gut", "kaputt", "wartet", "fakten", "schalter", "art", "text", "seite", "id",
+                    "entscheidungen", "fragen", "inbox", "entity_id", "name", "an",
+                ),
+            ),
             Route(
                 "POST", "/napi/kann/anfordern", "internal/napi/kann.go:85-127, the reply the module's entry :122-126",
                 body = setOf("modul"), required = setOf("modul"),

@@ -129,6 +129,9 @@ REPLIES = {
     "/napi/defs/tool": {"ok": True, "kind": "tool", "defs": []},
     "/napi/box/home": {"servicesUp": 1, "servicesFailed": 0, "servicesDown": 0, "pendingApprovals": 0, "pendingUpdates": 0},
     "/napi/box/services": {"services": []},
+    # what matters now (owner 2026-12-07, homes#473): the live notification's lines and the badge's number
+    "/napi/jetzt": {"gut": True, "kaputt": [], "wartet": {"entscheidungen": 2, "fragen": 1, "inbox": "https://laib.homes.example/inbox"},
+                    "fakten": [{"art": "kalender", "text": "Heute 14:00: Zahnarzt", "seite": "/kalender"}]},
 }
 
 
