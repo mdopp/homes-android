@@ -519,15 +519,18 @@ class ManifestTest {
      * moves or deletes a document in WhatsApp's or Signal's folder — except a
      * restore on a new phone (#197): [SafZiel] alone makes folders and files
      * and writes them, in a folder granted for that through the same picker,
-     * and never deletes, renames, moves or copies one.
+     * and never deletes, renames, moves or copies one. The one other writer is
+     * no picked folder: a card's file of the Aufträge, kept as the app's own new
+     * entry in Downloads (MediaStore, field report 2026-12-07, `auftraege/Oeffnen.kt`).
      */
     @Test
     fun theFoldersAreReadThroughThePickerOnly() {
         val writer = "app/src/main/java/cloud/dopp/homes/sicherung/SafZiel.kt"
         val hits = noneSay(
             "MANAGE_EXTERNAL_STORAGE", "READ_EXTERNAL_STORAGE", "WRITE_EXTERNAL_STORAGE", "getExternalStorageDirectory",
-            "deleteDocument", "renameDocument", "moveDocument", "copyDocument", "removeDocument", "openOutputStream",
-        ) + noneSay("createDocument", "FLAG_GRANT_WRITE_URI_PERMISSION", except = setOf(writer))
+            "deleteDocument", "renameDocument", "moveDocument", "copyDocument", "removeDocument",
+        ) + noneSay("createDocument", "FLAG_GRANT_WRITE_URI_PERMISSION", except = setOf(writer)) +
+            noneSay("openOutputStream", except = setOf("app/src/main/java/cloud/dopp/homes/auftraege/Oeffnen.kt"))
         assertTrue("left in the sources:\n" + hits.joinToString("\n"), hits.isEmpty())
         val saf = sources.getValue("app/src/main/java/cloud/dopp/homes/sicherung/SafOrdner.kt")
         assertTrue(saf.contains("takePersistableUriPermission(baum, Intent.FLAG_GRANT_READ_URI_PERMISSION)"))

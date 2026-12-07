@@ -188,7 +188,7 @@ class OeffnenTest {
     /** The phone's own side: the file lands in `cache/anhang/`, the viewer gets a content:// URI it may read. */
     @Test
     fun dasTelefonOeffnetUeberDenFileProvider() {
-        val a = ApplicationProvider.getApplicationContext<android.app.Application>()
+        val a = org.robolectric.Robolectric.buildActivity(android.app.Activity::class.java).setup().get()
         val t = Oeffnen.Telefon(a)
         val f = t.ablegen("box.yml", "a: 1".toByteArray())!!
         assertEquals(File(a.cacheDir, "anhang"), f.parentFile)
