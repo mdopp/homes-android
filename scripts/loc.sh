@@ -166,7 +166,7 @@ budget hochladen  740  #   555 on 2026-11-04, a new package (owner): the Hochlad
                        # 583 -> 741 (owner, 2026-11-04: what shows as a notification shows in the open app): hochladen/Stand.kt, the row; 741 -> 740 (clean-up 2026-11-28, owner: „schau auch mal, ob wir nicht mal wieder Code aufräumen können“): lowered to its size
 budget archiv     247  #   new package 2026-11-11 (owner's call in its PR): Share → „Ins Archiv“, a Facebook or
                        # LinkedIn export told by its structure, encrypted on the phone to the archive, uploaded as `sozial`
-budget realtime   633  #   664 -> 633 (lowered, 2026-12-07): the notification's words and channel moved to zeile/;   635: the live stream and its foreground service; 667 -> 617 (owner approved 2026-11-28 (Energie nur als Link)): no energy watch
+budget realtime   636  #   664 -> 636 (lowered, 2026-12-07): the notification's words and channel moved to zeile/;   635: the live stream and its foreground service; 667 -> 617 (owner approved 2026-11-28 (Energie nur als Link)): no energy watch
                        # 617 -> 614 (owner 2026-11-28: „Ein leeres Widget kann weg.“): the tool widget no longer fed
                        # 614 -> 632 (field bug 2026-11-29 (übernommene Korrektur kam nicht aufs Telefon), owner approved 2026-11-29 „Mach das“): the korrektur frame parsed and handled, the stream's opening asks what waits
                        # 632 -> 647 (owner 2026-12-01 (frisch vor dem Schreiben, Sperre aufheben), owner approved 2026-12-01 „Ja“): the karte frame read (KarteEvent) and handed to KorrekturJetzt
