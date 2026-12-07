@@ -156,6 +156,7 @@ class AuftraegeActivity : ComponentActivity() {
     /** Opens [id] (null: back to the list), and fetches it at once. */
     fun oeffne(id: String?) {
         offen = id
+        if (hinweis != null) findViewById<TextView>(R.id.auftraege_liste_status).text = null // the talk's line ends with it
         hinweis = null
         karte.leeren()
         anordnen()
