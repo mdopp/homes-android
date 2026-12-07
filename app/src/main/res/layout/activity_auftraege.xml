@@ -316,7 +316,7 @@
                 android:layout_marginTop="@dimen/space_lg"
                 android:text="@string/auftraege_waehlen" />
 
-            <!-- the thread; „Neue Nachricht ↓“ over its end while he reads further up and something new came -->
+            <!-- the thread; „↓ Neu“ over its end while he reads further up and something new came -->
             <FrameLayout
                 android:layout_width="match_parent"
                 android:layout_height="0dp"

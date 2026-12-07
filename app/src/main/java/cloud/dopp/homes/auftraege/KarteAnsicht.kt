@@ -27,8 +27,9 @@ import kotlin.concurrent.thread
  * arbeitet …“), and stopping is the field's round button ([Eingabe.Knopf.ANHALTEN]). The thread is a chat: his
  * words right, the others' left (their Markdown drawn, [Markdown]), who and when only where the speaker changes,
  * pictures inline at the bubble's width, a tap to zoom. Each line is drawn once, by its stable id
- * ([Ansicht.schluessel]): a poll only appends what is new, so it neither repeats a line nor moves the scroll — at the
- * end it follows the new line, further up it stays and „Neue Nachricht ↓“ offers the way down. His own line shows
+ * ([Ansicht.schluessel]): a poll touches only the lines that are new or changed ([Ansicht.behalten]), so it neither
+ * repeats a line nor moves the scroll — within a line of the end it follows, further up it stays and „↓ Neu“ offers
+ * the way down; the live line and the head folding above never move what he reads (field report 2026-12-07). His own line shows
  * at once („wird gesendet …“), and stays: refused, it says why and offers „Nochmal senden“. A question's choices
  * are chips above the [Eingabe].
  */
@@ -41,7 +42,7 @@ class KarteAnsicht(private val a: AuftraegeActivity) {
         imageTintList = ContextCompat.getColorStateList(a, R.color.gestaltung_ink) // the archive box is drawn white (Mehr's tile)
     }
     private val liste: LinearLayout = a.findViewById(R.id.auftraege_verlauf)
-    private val scroll: ScrollView = a.findViewById(R.id.auftraege_scroll)
+    private val scroll: ObenBlende = a.findViewById(R.id.auftraege_scroll)
     private val neue: TextView = a.findViewById(R.id.auftraege_neue)
     private val wurzelEingabe: View = a.findViewById(R.id.auftraege_antwort)
     private val eingabe = Eingabe(a, wurzelEingabe, this)
@@ -65,7 +66,13 @@ class KarteAnsicht(private val a: AuftraegeActivity) {
     var amEnde = true
         private set
     private var zielY: Int? = null
-    private val schwelle = a.resources.getDimensionPixelSize(R.dimen.auftrag_knopf)
+
+    /** „At the end“ is within one line of it (field report 2026-12-07). */
+    private val schwelle = Ansicht.klein(a, "").apply { setTextAppearance(R.style.Text_Homes_Body) }.lineHeight
+
+    /** Where he read last ([ObenBlende]'s scroll, his hand's or ours, not a layout's clamp) and where the thread's top was. */
+    private var gelesenY = 0
+    private var obenWar: Pair<Int, Int>? = null
     private var leer = true
     private val bilder = LinkedHashMap<String, Datei>()
     private var live: ObjectAnimator? = null
@@ -74,17 +81,38 @@ class KarteAnsicht(private val a: AuftraegeActivity) {
         listOf(brett, wartend, liveZeile).forEach(liste::addView)
         titel.setOnClickListener { titel.maxLines = if (titel.maxLines == 1) TITEL_GANZ else 1 }
         neue.setOnClickListener { nachUnten() }
-        // the keyboard or a growing field makes the thread shorter: at its end it stays at its end (the live line whole)
-        scroll.addOnLayoutChangeListener { _, _, oben, _, unten, _, altOben, _, altUnten ->
-            if (altUnten - altOben != unten - oben && amEnde) scroll.post { nachUnten() }
+        scroll.addOnLayoutChangeListener { _, _, oben, _, unten, _, altOben, _, altUnten -> umgelegt(unten - oben != altUnten - altOben) }
+        // the thread grew or shrank (a line, the live line, a picture, his line on its way): at its end it stays at its end
+        liste.addOnLayoutChangeListener { _, _, oben, _, unten, _, altOben, _, altUnten ->
+            if (unten - oben != altUnten - altOben && amEnde && !scroll.beruehrt) scroll.post { nachUnten() }
         }
-        scroll.setOnScrollChangeListener { _, _, _, _, _ ->
-            val ende = Ansicht.amEnde(liste.height, scroll.scrollY, scroll.height, schwelle)
+        scroll.setOnScrollChangeListener { _, _, y, _, _ ->
+            if (scroll.imLayout) return@setOnScrollChangeListener // a layout's clamp, not where he read (umgelegt puts it back)
+            gelesenY = y
+            val ende = Ansicht.amEnde(liste.height, y, scroll.height, schwelle)
             if (ende) neue.visibility = View.GONE
             if (ende != amEnde) {
                 amEnde = ende
+                liveHalten()
                 kopf()
             }
+        }
+    }
+
+    /**
+     * The thread was laid out again. At its end it stays at its end (the keyboard, a growing field, the live line).
+     * Further up, what he reads stays where it is: the head folding above ([kopf]) moves the thread's top, so the text
+     * moves back by as much — else the window's own clamp took him to the end and the brief unfolding again pushed
+     * him there for good (the field report 2026-12-07: „springt … ganz nach unten“).
+     */
+    private fun umgelegt(hoeher: Boolean) {
+        val oben = IntArray(2).also(scroll::getLocationInWindow)[1]
+        val war = obenWar
+        val verschoben = if (war != null && war.second == oben + scroll.height) oben - war.first else 0 // the top moved, the bottom stayed
+        obenWar = oben to oben + scroll.height
+        when {
+            amEnde -> if (hoeher) scroll.post { nachUnten() }
+            verschoben != 0 || scroll.scrollY != gelesenY -> scroll.scrollTo(0, gelesenY + verschoben)
         }
     }
 
@@ -94,6 +122,7 @@ class KarteAnsicht(private val a: AuftraegeActivity) {
         gezeichnet = emptyList()
         ausstehend.clear()
         amEnde = true
+        obenWar = null
         neue.visibility = View.GONE
         titel.text = null
         titel.maxLines = 1
@@ -143,11 +172,15 @@ class KarteAnsicht(private val a: AuftraegeActivity) {
         wurzelEingabe.visibility = if (!leer && (art == null || art == Brett.AUFTRAG)) View.VISIBLE else View.GONE
     }
 
-    /** The brief under the head, unless the keyboard is open or he reads further up. */
+    /** The brief under the head, unless the keyboard is open or he reads further up; at the end to the end. */
     fun kopf() {
+        briefSichtbar()
+        if (amEnde && !scroll.beruehrt) scroll.post { nachUnten() }
+    }
+
+    private fun briefSichtbar() {
         val k = gezeigt?.karte
         brief.sichtbar(leer || k == null || Ansicht.kopfKlein(a.tastatur, amEnde))
-        if (amEnde) scroll.post { nachUnten() }
     }
 
     private fun nachUnten() {
@@ -168,36 +201,46 @@ class KarteAnsicht(private val a: AuftraegeActivity) {
         gezeigt = v
         kopfZeichnen(v.karte)
         val eintraege = Ansicht.eindeutig(v.eintraege)
-        val ab = if (andere) null else Ansicht.anhangAb(gezeichnet.map(Ansicht::schluessel), eintraege.map(Ansicht::schluessel))
-        val neu = when (ab) {
-            null -> {
-                brett.removeAllViews()
-                for (i in eintraege.indices) brett.addView(blase(v.karte.id, eintraege, i))
-                if (andere) 0 else eintraege.size
-            }
-            else -> {
-                for (i in ab until eintraege.size) brett.addView(blase(v.karte.id, eintraege, i))
-                eintraege.size - ab
-            }
-        }
+        val vorher = if (andere) emptyList() else gezeichnet
+        val geaendert = eintraege != vorher
+        if (geaendert) verlaufZeichnen(v.karte.id, vorher, eintraege)
+        val neu = eintraege.map(Ansicht::schluessel).minus(vorher.map(Ansicht::schluessel).toSet()).size
         gezeichnet = eintraege
         if (ausstehend.removeAll { !it.sendet && it.fehler == null && Ansicht.angekommen(it, eintraege) }) wartendZeichnen()
         liveZeigen(v)
+        liveHalten()
         uebernehmenZeichnen(v.karte, eintraege)
         eingabe.wahl(Ansicht.wahl(Verlauf(v.karte, eintraege)))
         eingabe.los(v.karte)
         eingabe.karte(v.karte)
         eingabeZeigen()
-        folgen(neu > 0 && !andere)
+        briefSichtbar()
+        folgen(andere, geaendert, neu > 0 && !andere)
     }
 
-    /** After drawing: at the end (or a card just opened) to the end; further up he stays, „Neue Nachricht ↓“ for new lines. */
-    private fun folgen(neueZeilen: Boolean) {
+    /** The thread's bubbles as [neu] says: a line as it was stays the same view, untouched; only a new or changed one
+     *  is drawn, in its place, and one gone is taken out. Nothing changed: nothing is touched. */
+    private fun verlaufZeichnen(id: String, alt: List<Eintrag>, neu: List<Eintrag>) {
+        val views = (0 until brett.childCount).map(brett::getChildAt)
+        val soll = Ansicht.behalten(alt, neu).mapIndexed { i, j -> j?.let(views::getOrNull) ?: blase(id, neu, i) }
+        soll.forEachIndexed { i, v ->
+            if (brett.getChildAt(i) === v) return@forEachIndexed
+            brett.removeView(v)
+            brett.addView(v, i)
+        }
+        while (brett.childCount > soll.size) brett.removeViewAt(soll.size)
+    }
+
+    /** After drawing: a card just opened, or the thread changed while he is at its end (or his hand is not on it): to the
+     *  end. Further up — or while he scrolls — he stays, „↓ Neu“ for new lines. The live line alone moves nothing. */
+    private fun folgen(andere: Boolean, geaendert: Boolean, neueZeilen: Boolean) {
         val y = zielY
         zielY = null
         when {
             y != null -> scroll.post { scroll.scrollTo(0, y) }
-            amEnde -> kopf()
+            andere -> kopf()
+            !geaendert -> Unit
+            amEnde && !scroll.beruehrt -> scroll.post { nachUnten() }
             neueZeilen -> neue.visibility = View.VISIBLE
         }
     }
@@ -357,6 +400,11 @@ class KarteAnsicht(private val a: AuftraegeActivity) {
         }
     }
 
+    /** The live line gone while he reads further up: its room stays until he is at the end, so nothing under him moves. */
+    private fun liveHalten() {
+        if (!liveZeile.isVisible) liveZeile.visibility = if (amEnde) View.GONE else View.INVISIBLE
+    }
+
     private fun stillLive() {
         live?.cancel()
         live = null
@@ -368,9 +416,8 @@ class KarteAnsicht(private val a: AuftraegeActivity) {
     /** Entry [i] of [alle] with who and when where the speaker changes, and its files. */
     private fun blase(id: String, alle: List<Eintrag>, i: Int): View {
         val e = alle[i]
-        val vorher = alle.getOrNull(i - 1)
         val breite = blasenBreite()
-        val v = blaseView(e, vorher == null || vorher.von != e.von || vorher.name != e.name, breite)
+        val v = blaseView(e, Ansicht.wechsel(alle, i), breite)
         val box = v.findViewById<LinearLayout>(R.id.blase_box)
         e.anhaenge.forEach { box.addView(anhang(id, it, breite)) }
         return v
@@ -414,7 +461,6 @@ class KarteAnsicht(private val a: AuftraegeActivity) {
                 if (d is Antwort.Ok) {
                     bildMerken(an.id, d.wert)
                     bildRein(platz, d.wert, an, breite)
-                    if (amEnde) scroll.post { nachUnten() }
                 } else {
                     platz.addView(Ansicht.klein(a, Ansicht.datei(a, an) + TRENNER + AuftraegeActivity.satz(a, d)))
                 }
@@ -450,7 +496,33 @@ class KarteAnsicht(private val a: AuftraegeActivity) {
     }
 }
 
-/** The thread's scroller: it fades at its top only, so the last line (the live line, over the keyboard) stays whole. */
+/** The thread's scroller: it fades at its top only, so the last line (the live line, over the keyboard) stays whole.
+ *  It says whether his hand is on it ([beruehrt]) and whether a scroll comes from its own layout ([imLayout]: the clamp
+ *  when the window grows), which is not where he reads. */
 class ObenBlende @JvmOverloads constructor(ctx: android.content.Context, attrs: android.util.AttributeSet? = null) : ScrollView(ctx, attrs) {
+    var imLayout = false
+        private set
+    var beruehrt = false
+        private set
+
     public override fun getBottomFadingEdgeStrength(): Float = 0f
+
+    override fun onLayout(changed: Boolean, l: Int, t: Int, r: Int, b: Int) = alsLayout { super.onLayout(changed, l, t, r, b) }
+
+    override fun onSizeChanged(w: Int, h: Int, oldw: Int, oldh: Int) = alsLayout { super.onSizeChanged(w, h, oldw, oldh) }
+
+    override fun dispatchTouchEvent(ev: android.view.MotionEvent): Boolean {
+        val m = ev.actionMasked
+        beruehrt = m != android.view.MotionEvent.ACTION_UP && m != android.view.MotionEvent.ACTION_CANCEL
+        return super.dispatchTouchEvent(ev)
+    }
+
+    private fun alsLayout(tun: () -> Unit) {
+        imLayout = true
+        try {
+            tun()
+        } finally {
+            imLayout = false
+        }
+    }
 }

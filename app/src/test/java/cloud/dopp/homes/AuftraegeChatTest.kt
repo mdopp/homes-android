@@ -32,7 +32,6 @@ import okhttp3.mockwebserver.RecordedRequest
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
-import org.junit.Assert.assertNull
 import org.junit.Assert.assertSame
 import org.junit.Assert.assertTrue
 import org.junit.Before
@@ -140,9 +139,12 @@ class AuftraegeChatTest {
         assertEquals("the same id twice: once", listOf("k1", "k2"), Ansicht.eindeutig(a).map(Ansicht::schluessel))
         val ohneId = Eintrag("arbeiter", "Qwen 4", "2026-12-06T21:51:00Z", "Status", emptyList(), null)
         assertEquals("an older Homes: who, when, what", 1, Ansicht.eindeutig(listOf(ohneId, ohneId)).size)
-        assertEquals(2, Ansicht.anhangAb(listOf("k1", "k2"), listOf("k1", "k2", "k3")))
-        assertEquals(2, Ansicht.anhangAb(listOf("k1", "k2"), listOf("k1", "k2")))
-        assertNull("something before changed: drawn anew", Ansicht.anhangAb(listOf("k1", "l3"), listOf("k1", "k2", "k4")))
+        val k = listOf(e("k1", "du", "Hallo"), e("k2", "arbeiter", "Status"))
+        assertEquals("appended: the drawn ones stay", listOf(0, 1, null), Ansicht.behalten(k, k + e("k3", "arbeiter", "Neu")))
+        assertEquals("nothing changed: all stay", listOf(0, 1), Ansicht.behalten(k, k))
+        assertEquals("a changed line alone is drawn anew", listOf(0, null), Ansicht.behalten(k, listOf(k[0], k[1].copy(text = "Status: grün"))))
+        assertEquals("one gone: the rest stays", listOf(1), Ansicht.behalten(k, listOf(k[1])))
+        assertEquals("the speaker before changed: drawn anew (who and when)", listOf(null), Ansicht.behalten(listOf(k[1], e("k3", "arbeiter", "Mehr")), listOf(e("k3", "arbeiter", "Mehr"))))
         val p = Ansicht.Ausstehend("Ja", wahl = true, schonDa = 1)
         assertFalse("his earlier „Ja“ is not this one", Ansicht.angekommen(p, listOf(e("k1", "du", "Ja"))))
         assertTrue(Ansicht.angekommen(p, listOf(e("k1", "du", "Ja"), e("k3", "du", " Ja "))))
@@ -169,7 +171,7 @@ class AuftraegeChatTest {
         assertSame(erste, brett(a).getChildAt(0))
         assertFalse(a.karte.amEnde)
         val neue = a.findViewById<TextView>(R.id.auftraege_neue)
-        assertEquals("„Neue Nachricht ↓“", View.VISIBLE, neue.visibility)
+        assertEquals("„↓ Neu“", View.VISIBLE, neue.visibility)
         neue.performClick()
         assertEquals(View.GONE, neue.visibility)
     }
