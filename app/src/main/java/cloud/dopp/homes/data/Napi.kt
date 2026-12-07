@@ -1282,7 +1282,6 @@ object Napi {
         const val FENSTER = KontextJson.FENSTER
         const val BOX = "box"
         const val HINWEIS = "hinweis"
-        const val ERLEDIGT = "erledigt"
         const val FEHLER = StandJson.FEHLER
     }
 
