@@ -130,11 +130,14 @@ class Eingabe(private val a: AuftraegeActivity, wurzel: View, private val k: Kar
         if (feld.text.toString().trim() == text.trim()) feld.text.clear()
     }
 
-    /** „Los“ beside the field: only under a card in the Besprechung ([Ansicht.losZeigen]). */
+    /** „Los“ beside the field: only under a card in the Besprechung and while the field is empty ([Ansicht.losZeigen]). */
     fun los(karte: Karte?) {
-        losKnopf.visibility = if (k != null && Ansicht.losZeigen(karte)) View.VISIBLE else View.GONE
         losKnopf.isEnabled = true
         losKnopf.setText(R.string.auftraege_los)
+        losSichtbar(karte)
+    }
+    private fun losSichtbar(karte: Karte?) {
+        losKnopf.visibility = if (k != null && Ansicht.losZeigen(karte, feld.text.isBlank())) View.VISIBLE else View.GONE
     }
 
     /** The card goes to its worker with its brief: „Startet …“ on the button, then „Losgeschickt.“, or why not. */
@@ -193,6 +196,7 @@ class Eingabe(private val a: AuftraegeActivity, wurzel: View, private val k: Kar
         plus.isEnabled = !aufnahme && !laeuft
         knopf.isEnabled = !laeuft
         knopf.alpha = if (laeuft) GEDAEMPFT else 1f
+        if (losKnopf.isEnabled) losSichtbar(karte) // not while „Startet …“ runs
     }
 
     /** The question's choices as chips right above the field; one tap sends it. Drawn again only when they change. */

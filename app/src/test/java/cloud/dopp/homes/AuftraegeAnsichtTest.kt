@@ -79,6 +79,7 @@ class AuftraegeAnsichtTest {
         assertFalse("not on a running card", Ansicht.losZeigen(k("l", "laeuft")))
         assertFalse("not on a card of another kind", Ansicht.losZeigen(k("f", "besprechung", "andere")))
         assertFalse(Ansicht.losZeigen(null))
+        assertFalse("his words typed: the send arrow is the one action (field report 2026-12-07)", Ansicht.losZeigen(b, feldLeer = false))
         listOf("laeuft", "bereit").forEach { assertTrue(it, Ansicht.anhaltenZeigen(k("x", it))) }
         listOf("besprechung", "rueckfrage", "fertig", "blockiert", "archiviert", "pruefung").forEach { assertFalse(it, Ansicht.anhaltenZeigen(k("x", it))) }
         assertFalse("no card", Ansicht.anhaltenZeigen(null))
@@ -106,6 +107,12 @@ class AuftraegeAnsichtTest {
         assertEquals("„Los“ beside the field", View.VISIBLE, los.visibility)
         assertEquals("Los", los.text.toString())
         assertEquals(View.GONE, a.findViewById<View>(R.id.auftraege_neu).findViewById<View>(R.id.eingabe_los).visibility)
+        // field report 2026-12-07: with his words typed „Los“ goes, so they cannot be left behind; cleared, it is back
+        val feld = a.findViewById<View>(R.id.auftraege_antwort).findViewById<android.widget.EditText>(R.id.eingabe_feld)
+        feld.setText("Schau nach, welche Lampen es gibt")
+        assertEquals("typed: no „Los“", View.GONE, los.visibility)
+        feld.text.clear()
+        assertEquals("empty again: „Los“ back", View.VISIBLE, los.visibility)
         val box = a.findViewById<View>(R.id.auftraege_brief)
         assertEquals(View.VISIBLE, box.visibility)
         val zeile = a.findViewById<android.widget.TextView>(R.id.brief_zeile)
@@ -143,15 +150,35 @@ class AuftraegeAnsichtTest {
         assertEquals("before the first step", "Qwen 4 arbeitet …", Ansicht.arbeitet(ctx, "Qwen 4", laeuft, start + 600_000))
         assertEquals("a step, under a minute", "Qwen 4 arbeitet · liest die Logs", Ansicht.arbeitet(ctx, "Qwen 4", laeuft.copy(jetzt = j()), start + 59_000))
         assertEquals("Qwen 4 arbeitet · liest die Logs · 6 min", Ansicht.arbeitet(ctx, "Qwen 4", laeuft.copy(jetzt = j()), start + 6 * 60_000 + 30_000))
-        assertEquals(
-            "running long",
-            "Qwen 4 arbeitet · lässt die Tests laufen · 75 min",
-            Ansicht.arbeitet(ctx, "Qwen 4", laeuft.copy(jetzt = j("lässt die Tests laufen")), start + 75 * 60_000),
-        )
+        val frisch = cloud.dopp.homes.auftraege.Jetzt("lässt die Tests laufen", "2026-12-06T22:10:00Z", 40, lauf)
+        assertEquals("running long, its step fresh", "Qwen 4 arbeitet · lässt die Tests laufen · 75 min", Ansicht.arbeitet(ctx, "Qwen 4", laeuft.copy(jetzt = frisch), start + 75 * 60_000))
         assertEquals("no run start: no minutes", "Qwen 4 arbeitet · liest die Logs", Ansicht.arbeitet(ctx, "Qwen 4", laeuft.copy(jetzt = j(seit = null)), start + 600_000))
-        for (st in listOf("fertig", "blockiert", "rueckfrage", "bereit")) {
+        for (st in listOf("fertig", "blockiert", "rueckfrage")) {
             assertEquals("$st: no step", "Qwen 4 arbeitet …", Ansicht.arbeitet(ctx, "Qwen 4", k("a", st).copy(jetzt = j()), start + 600_000))
         }
+    }
+
+    /** Field report 2026-12-07: a card in its lane's queue said „Qwen 4 arbeitet …“ while a model test held the lane. */
+    @Test
+    fun dieLiveZeileSagtWartenUndSchweigenEhrlich() {
+        val lauf = "2026-12-07T18:00:00Z"
+        val start = Ansicht.ms(lauf)!!
+        val bereit = k("a", "bereit")
+        assertEquals("waiting, Homes says nothing ahead", "Wartet auf Qwen 4 …", Ansicht.arbeitet(ctx, "Qwen 4", bereit, start))
+        assertEquals("Wartet auf Qwen 4 · 1 Auftrag davor", Ansicht.arbeitet(ctx, "Qwen 4", bereit.copy(vor = 1), start))
+        assertEquals("Wartet auf Qwen 4 · 2 Aufträge davor", Ansicht.arbeitet(ctx, "Qwen 4", bereit.copy(vor = 2), start))
+        assertEquals("in review nobody works", "Wird geprüft …", Ansicht.arbeitet(ctx, "Qwen 4", k("a", "pruefung"), start))
+        val laeuft = k("a", "laeuft").copy(jetzt = cloud.dopp.homes.auftraege.Jetzt("liest die Logs", lauf, 3, lauf))
+        val knapp = start + (Ansicht.STILL_MIN - 1) * 60_000
+        assertEquals("a step 14 min old still works", "Qwen 4 arbeitet · liest die Logs · 14 min", Ansicht.arbeitet(ctx, "Qwen 4", laeuft, knapp))
+        assertNull(Ansicht.still(laeuft, knapp))
+        assertEquals(20L, Ansicht.still(laeuft, start + 20 * 60_000))
+        assertEquals(
+            "silent 20 min: said, with what he can do",
+            "Qwen 4 meldet sich seit 20 min nicht – du kannst ihn anhalten.",
+            Ansicht.arbeitet(ctx, "Qwen 4", laeuft, start + 20 * 60_000),
+        )
+        assertNull("done: never silent", Ansicht.still(laeuft.copy(stand = "fertig"), start + 60 * 60_000))
     }
 
     @Test

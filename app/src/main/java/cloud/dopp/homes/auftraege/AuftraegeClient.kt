@@ -53,6 +53,7 @@ data class Karte(
     val antwortet: Boolean = false,
     /** While it runs: what its worker is doing now; null before its first step and when it does not run. */
     val jetzt: Jetzt? = null,
+    val vor: Int = 0, // waiting: the cards ahead of it in its lane; 0 when none, or from an older Homes
     /** The skill it was made from (Bearbeiten, Ausprobieren); null for any other card. */
     val skill: SkillMarke? = null,
 )
@@ -256,6 +257,7 @@ class AuftraegeClient(
                 brief = o.optJSONObject(AuftragJson.BRIEF)?.let(::briefAus),
                 antwortet = o.optBoolean(AuftragJson.ANTWORTET, false),
                 jetzt = o.optJSONObject(AuftragJson.JETZT)?.let(::jetztAus),
+                vor = o.optInt(AuftragJson.VOR, 0).coerceAtLeast(0),
                 skill = Skills.markeAus(o.optJSONObject(AuftragJson.SKILL)),
             )
         }

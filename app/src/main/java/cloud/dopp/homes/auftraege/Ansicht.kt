@@ -55,8 +55,9 @@ object Ansicht {
     /** Look again soon: something runs, or the household model is writing its answer. */
     fun schnell(k: Karte): Boolean = bewegt(k.stand) || k.antwortet
 
-    /** „Los“ beside the field: only on a card of the board's own in the Besprechung. */
-    fun losZeigen(k: Karte?): Boolean = k != null && k.art == Brett.AUFTRAG && k.stand == Brett.BESPRECHUNG
+    /** „Los“: only on a card of the board's own in the Besprechung, and with the field empty (field report 2026-12-07:
+     *  with his words typed „Los“ sent the card off without them; the send arrow is then the one action). */
+    fun losZeigen(k: Karte?, feldLeer: Boolean = true): Boolean = feldLeer && k != null && k.art == Brett.AUFTRAG && k.stand == Brett.BESPRECHUNG
 
     /** The field's round button is the stop square („Anhalten“) while a card of the board's own waits for or works
      *  with its worker and nothing is typed (the owner's field test 2026-12-06: one send/stop button, no head line). */
@@ -136,7 +137,6 @@ object Ansicht {
             wartetAufDich(k) -> R.color.gestaltung_accent
             bewegt(k.stand) -> R.color.gestaltung_ok
             k.stand == Brett.BLOCKIERT -> R.color.gestaltung_bad
-            k.stand == Brett.BESPRECHUNG -> R.color.gestaltung_muted
             else -> R.color.gestaltung_muted
         },
     )
@@ -212,17 +212,21 @@ object Ansicht {
     /** A file's line: its name and size. */
     fun datei(ctx: Context, a: Anhang): String = ctx.getString(R.string.auftraege_anhang_datei_zeile, a.name, Formatter.formatShortFileSize(ctx, a.groesse))
 
-    /**
-     * The working line of a running card (laib Ablauf L-111): „Qwen 4 arbeitet · liest die Logs · 6 min“ — the step
-     * its worker is on and the minutes since the run began, counted at [jetzt]; „Qwen 4 arbeitet …“ before the first
-     * step or from a Homes that sends none. One line, no bar.
-     */
+    /** The live line at its worker (laib Ablauf L-111; field report 2026-12-07): „Wartet auf Qwen 4 · 2 Aufträge davor“,
+     *  „Wird geprüft …“, „Qwen 4 arbeitet · liest die Logs · 6 min“ (step, run minutes at [jetzt]), silent: [still]. */
     fun arbeitet(ctx: Context, name: String, k: Karte, jetzt: Long): String {
+        if (k.stand == Brett.BEREIT && k.vor > 0) return ctx.resources.getQuantityString(R.plurals.auftraege_wartet_vor, k.vor, name, k.vor)
+        if (k.stand == Brett.BEREIT) return ctx.getString(R.string.auftraege_wartet, name)
+        if (k.stand == Brett.PRUEFUNG) return ctx.getString(R.string.auftraege_prueft)
+        still(k, jetzt)?.let { return ctx.getString(R.string.auftraege_still, name, it) }
         val j = k.jetzt?.takeIf { k.stand == Brett.LAEUFT } ?: return ctx.getString(R.string.auftraege_arbeitet, name)
         val satz = ctx.getString(R.string.auftraege_arbeitet_jetzt, name, j.text)
         val minuten = j.laufSeit?.let(::ms)?.let { (jetzt - it) / MINUTE_MS } ?: 0L
         return if (minuten >= 1) ctx.getString(R.string.auftraege_arbeitet_minuten, satz, minuten) else satz
     }
+
+    /** The minutes a running card's worker is silent, when its last step is [STILL_MIN] or more old; else null. */
+    fun still(k: Karte, jetzt: Long): Long? = k.jetzt?.seit?.takeIf { k.stand == Brett.LAEUFT }?.let(::ms)?.let { (jetzt - it) / MINUTE_MS }?.takeIf { it >= STILL_MIN }
 
     /** An ISO 8601 time as the board writes it (`2026-12-04T10:00:00Z`, an offset, a fraction), in ms; null if none. */
     fun ms(iso: String): Long? {
@@ -267,4 +271,5 @@ object Ansicht {
     private const val DREI = 3
     private const val STUNDE = 60
     private const val MINUTE_MS = 60_000L
+    const val STILL_MIN = 15L
 }
