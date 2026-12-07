@@ -133,7 +133,7 @@ class AuftraegeAnsichtTest {
         assertEquals("48k", Ansicht.tausend(kx.benutzt))
     }
 
-    /** laib Ablauf L-109: the working line says the worker's step and the run's minutes, one line, no bar. */
+    /** laib Ablauf L-111: the working line says the worker's step and the run's minutes, one line, no bar. */
     @Test
     fun dieArbeitszeileSagtDenSchrittUndDieMinuten() {
         val lauf = "2026-12-06T21:00:00Z"
