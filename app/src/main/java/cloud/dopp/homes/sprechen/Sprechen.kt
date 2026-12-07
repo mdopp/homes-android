@@ -161,13 +161,13 @@ class Sprechen(private val a: ComponentActivity, private val client: () -> Sprec
         private const val SEKUNDE_MS = 1000L
         private const val MINUTE = 60
         private const val GEDAEMPFT = 0.45f
-        private const val SPRECHEN = "sprechen"
+        private const val BEREICH = "sprechen"
 
         /**
          * Does the box's Homes offer `/napi/sprechen`? Only while its `/napi/kann` lists the area `sprechen` — Homes lists
          * it while the sprechen module is on, the one switch for that route too. An older Homes without the list, or
          * none read yet: no (no mic that cannot answer).
          */
-        fun angeboten(kann: Kann?): Boolean = kann?.bereiche?.any { it.id == SPRECHEN } == true
+        fun angeboten(kann: Kann?): Boolean = kann?.bereiche?.any { it.id == BEREICH } == true
     }
 }
