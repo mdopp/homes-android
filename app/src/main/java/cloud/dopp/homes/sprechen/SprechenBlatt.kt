@@ -22,7 +22,7 @@ import com.google.android.material.chip.Chip
 import com.google.android.material.chip.ChipGroup
 
 /**
- * Where the tile's question and the assistant's reply show (the owner's field test 2026-12-06): a sheet over the start
+ * Where the mic's question and the assistant's reply show (the owner's field test 2026-12-06; the mic 2026-12-07): a sheet over the start
  * screen with his words, then „Homes denkt nach … 12 s“ until the reply comes — drawn as Markdown, its choices as chips
  * (a tap says that choice), Homes' line when it broke off — or the reason in plain German with „Nochmal senden“.
  * „Antworten“ closes it and listens again; „Schließen“ closes it.

@@ -1,9 +1,13 @@
 package cloud.dopp.homes
 
+import android.Manifest
 import android.os.Looper
 import android.view.View
 import android.view.ViewGroup
+import android.widget.ImageButton
 import android.widget.TextView
+import androidx.core.content.ContextCompat
+import androidx.core.view.isVisible
 import androidx.test.core.app.ApplicationProvider
 import cloud.dopp.homes.auftraege.AuftraegeActivity
 import cloud.dopp.homes.auftraege.AuftraegeClient.Antwort
@@ -20,20 +24,24 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
+import org.junit.Assert.fail
 import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.Robolectric
 import org.robolectric.RobolectricTestRunner
+import org.robolectric.RuntimeEnvironment
 import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
+import org.robolectric.shadows.ShadowAudioRecord
+import org.robolectric.shadows.ShadowDialog
 import java.util.concurrent.TimeUnit
 
 /**
- * The start screen's Sprechen tile (the owner's field test 2026-12-06: „zu komplex“): it listens in place, its
- * recording becomes words through Homes, the words go to the assistant, and the reply shows in a sheet — Markdown,
- * its choices as chips — with every state said: idle (the first time a one-line hint), thinking with the seconds,
- * done, failed, timed out.
+ * The start screen's mic (owner 2026-12-07: the „Sprechen“ tile gone, a mic in the head like Google search's): it
+ * listens in place, its recording becomes words through Homes, the words go to the assistant, and the reply shows in a
+ * sheet — Markdown, its choices as chips — with every state said: idle, listening, recognising, thinking with the
+ * seconds, done, failed (an older Homes' 404 too), timed out.
  */
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [34])
@@ -93,19 +101,100 @@ class SprechenTest {
         else -> emptyList()
     }
 
-    /** The tile's line: the hint the first time only; and the sheet: thinking → reply (Markdown, chips) or why not. */
+    private fun warte(bis: () -> Boolean) {
+        repeat(WARTEN) {
+            shadowOf(Looper.getMainLooper()).idle()
+            if (bis()) return
+            Thread.sleep(SCHRITT_MS)
+        }
+        fail("never came")
+    }
+
+    private fun farbe(id: Int) = ContextCompat.getColor(ctx, id)
+
+    /** The head's mic (owner 2026-12-07): idle, listening, nothing heard — each said on the mic and its line at once. */
     @Test
-    fun dieKachelUndDasBlatt() {
+    fun dasMikroSagtJedenSchritt() {
+        val ctl = Robolectric.buildActivity(AuftraegeActivity::class.java).create()
+        val a = ctl.get()
+        val sprechen = Sprechen(a) { null }
+        ctl.start().resume() // the permission's answer reaches a started screen only
+        val knopf = ImageButton(a)
+        val zeile = TextView(a)
+        sprechen.binden(knopf, zeile)
+        sprechen.anbieten(true)
+        assertEquals("idle: the mic, no line", View.GONE, zeile.visibility)
+        assertTrue(knopf.isVisible && knopf.isEnabled && !knopf.isActivated)
+        assertEquals("Sprechen", knopf.contentDescription)
+
+        ShadowAudioRecord.setSource(stille)
+        shadowOf(RuntimeEnvironment.getApplication()).grantPermissions(Manifest.permission.RECORD_AUDIO)
+        knopf.performClick()
+        shadowOf(Looper.getMainLooper()).idle()
+        assertEquals(Sprechen.Stand.HOERT, sprechen.stand)
+        assertTrue("listening, at once: ${zeile.text}", zeile.isVisible && zeile.text.startsWith("Hört zu … 0:00 · zum Senden aufs Mikrofon tippen"))
+        assertEquals(farbe(R.color.gestaltung_accent), zeile.currentTextColor)
+        assertTrue("the mic wears it", knopf.isActivated && knopf.isEnabled)
+        assertEquals("Aufnahme beenden und senden", knopf.contentDescription)
+
+        knopf.performClick() // silence only: nothing heard
+        assertEquals(Sprechen.Stand.BEREIT, sprechen.stand)
+        assertEquals("Nichts gehört. Tippe aufs Mikrofon, sprich, und tippe dann noch einmal.", zeile.text.toString())
+        assertEquals("failed: red", farbe(R.color.gestaltung_bad), zeile.currentTextColor)
+        assertTrue("free again", knopf.isEnabled && !knopf.isActivated)
+
+        sprechen.anbieten(false)
+        assertFalse("Homes offers no Sprechen: no mic, no line", knopf.isVisible || zeile.isVisible)
+    }
+
+    /** After the recording: „Erkennt …“ at once, the mic not tappable; then the sheet with the reply. */
+    @Test
+    fun erkenntDannAntwortetDasBlatt() {
+        val a = Robolectric.buildActivity(AuftraegeActivity::class.java).create().get()
+        val sprechen = Sprechen(a) { c }
+        val knopf = ImageButton(a)
+        val zeile = TextView(a)
+        sprechen.binden(knopf, zeile)
+        server.enqueue(MockResponse().setBody("""{"text":"Wie warm ist es draußen?"}"""))
+        server.enqueue(MockResponse().setBody("""{"antwort":"**Draußen** sind 4 Grad.","wahl":["Und morgen?"]}"""))
+        sprechen.gehoert(byteArrayOf(1, 2, 3))
+        assertEquals(Sprechen.Stand.ERKENNT, sprechen.stand)
+        assertEquals("Erkennt …", zeile.text.toString())
+        assertFalse("no second tap while the words are made", knopf.isEnabled)
+        warte { sprechen.stand == Sprechen.Stand.BEREIT }
+        assertFalse("done: the line is the sheet's now", zeile.isVisible)
+        assertTrue(knopf.isEnabled)
+        val sicht = ShadowDialog.getLatestDialog().window!!.decorView
+        warte { texte(sicht).contains("Draußen sind 4 Grad.") }
+        assertTrue(texte(sicht).toString(), texte(sicht).containsAll(listOf("Wie warm ist es draußen?", "Und morgen?")))
+    }
+
+    /** An older Homes without /napi/sprechen/hoeren (PR #342), and one too slow: said on the line, in red, the mic free. */
+    @Test
+    fun einAelteresHomesUndZuLangsam() {
+        val a = Robolectric.buildActivity(AuftraegeActivity::class.java).create().get()
+        val sprechen = Sprechen(a) { c }
+        val knopf = ImageButton(a)
+        val zeile = TextView(a)
+        sprechen.binden(knopf, zeile)
+        server.enqueue(MockResponse().setResponseCode(404).setBody("""{"ok":false,"reason":"not_found"}"""))
+        sprechen.gehoert(byteArrayOf(1, 2, 3))
+        warte { sprechen.stand == Sprechen.Stand.BEREIT }
+        assertEquals("Diese Funktion kommt mit dem nächsten Homes-Update.", zeile.text.toString())
+        assertEquals(farbe(R.color.gestaltung_bad), zeile.currentTextColor)
+        assertTrue(knopf.isEnabled)
+
+        server.enqueue(MockResponse().setBody("{}").setBodyDelay(3, TimeUnit.SECONDS))
+        sprechen.gehoert(byteArrayOf(1, 2, 3))
+        warte { sprechen.stand == Sprechen.Stand.BEREIT }
+        assertEquals("timed out", a.getString(R.string.auftraege_zeit), zeile.text.toString())
+    }
+
+    /** The sheet: thinking with the seconds → reply (Markdown, chips) or why not with „Nochmal senden“. */
+    @Test
+    fun dasBlatt() {
         val a = Robolectric.buildActivity(AuftraegeActivity::class.java).create().get()
         val sprechen = Sprechen(a) { null }
-        val zeile = TextView(a)
-        sprechen.binden(zeile, "Sag Homes …")
-        assertEquals("idle, the first time: how", "Tippen, sprechen, noch einmal tippen.", zeile.text.toString())
-        assertEquals(Sprechen.Stand.BEREIT, sprechen.stand)
-        Sprechen.gelernt(a)
-        sprechen.binden(zeile, "Sag Homes …")
-        assertEquals("then Homes' line again", "Sag Homes …", zeile.text.toString())
-
         val blatt = SprechenBlatt(a, sprechen)
         blatt.fragt("Wie warm ist es draußen?")
         val wurzel = blatt.dialog
@@ -122,5 +211,18 @@ class SprechenTest {
         val n = texte(sicht)
         assertTrue(n.toString(), n.contains("Homes hat nicht rechtzeitig geantwortet. Versuch es gleich noch einmal.") && n.contains("Nochmal senden"))
         assertNull("no client: nothing to the network", SprechenClient.fuer(ctx))
+    }
+
+    private companion object {
+        const val WARTEN = 100
+        const val SCHRITT_MS = 50L
+
+        /** A microphone that hears nothing: each read waits a little and gives no byte. */
+        val stille = object : ShadowAudioRecord.AudioRecordSource {
+            override fun readInByteArray(audioData: ByteArray, offsetInBytes: Int, sizeInBytes: Int, isBlocking: Boolean): Int {
+                Thread.sleep(SCHRITT_MS)
+                return 0
+            }
+        }
     }
 }
