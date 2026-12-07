@@ -47,6 +47,11 @@
     <string name="auftraege_los_gesagt">Losgeschickt.</string>
     <string name="auftraege_sofort">Sofort losschicken</string>
     <string name="auftraege_sofort_gesagt">Sofort losgeschickt, ohne Besprechung.</string>
+    <string name="auftraege_wegraeumen">Wegräumen</string>
+    <string name="auftraege_weggeraeumt">Weggeräumt: %1$s</string>
+    <string name="auftraege_rueckgaengig">Rückgängig</string>
+    <string name="auftraege_raeumt_weg">Räumt weg …</string>
+    <string name="auftraege_wegraeumen_nein">Nicht weggeräumt: %1$s</string>
     <string name="auftraege_anhalten">Anhalten</string>
     <string name="auftraege_anhalten_laeuft">Hält an …</string>
     <string name="auftraege_anhalten_gesagt">Angehalten. Der Auftrag ist wieder in der Besprechung.</string>

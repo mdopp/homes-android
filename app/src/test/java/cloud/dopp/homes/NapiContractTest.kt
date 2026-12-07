@@ -219,6 +219,8 @@ class NapiContractTest {
             // the Besprechung (owner 2026-12-05, mdopp/homes#447, registered auftraege.go:85-87)
             Route("POST", "/napi/auftraege/{id}/los", "internal/napi/auftraege_besprechung.go:196-201, {id, stand} :227", sends = BRETT),
             Route("POST", "/napi/auftraege/{id}/anhalten", "internal/napi/auftraege_besprechung.go:203-205, {id, stand} :227", sends = BRETT),
+            // „Wegräumen“ (owner 2026-12-07, mdopp/homes#468, registered auftraege.go:88): the card archived, never deleted
+            Route("DELETE", "/napi/auftraege/{id}", "internal/napi/auftraege_weg.go:20-30, {id, stand} :28, a running card 409 :23-24", sends = BRETT),
             Route(
                 "POST", "/napi/auftraege/{id}/brief", "internal/napi/auftraege_besprechung.go:233-256, the fields :238, {id, brief} :255",
                 body = setOf("was", "fertig_wenn", "grenzen"), required = setOf("was"), sends = BRETT,
@@ -590,6 +592,7 @@ class NapiContractTest {
             "GET /napi/auftraege", "POST /napi/auftraege", "GET /napi/auftraege/{id}", "POST /napi/auftraege/{id}/nachricht",
             "POST /napi/auftraege/{id}/anhang", "GET /napi/auftraege/{id}/anhang/{aid}", "GET /napi/auftraege/modelle", "POST /napi/auftraege/{id}/modell",
             "POST /napi/auftraege/diktat", "POST /napi/auftraege/{id}/los", "POST /napi/auftraege/{id}/anhalten", "POST /napi/auftraege/{id}/brief",
+            "DELETE /napi/auftraege/{id}",
             "POST /napi/sprechen/hoeren", "POST /napi/sprechen",
             "GET /napi/skills", "POST /napi/skills/{name}/bearbeiten", "POST /napi/skills/{name}/ausprobieren", "POST /napi/skills/neu",
         )

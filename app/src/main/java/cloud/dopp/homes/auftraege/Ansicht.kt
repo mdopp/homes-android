@@ -62,6 +62,9 @@ object Ansicht {
      *  with its worker and nothing is typed (the owner's field test 2026-12-06: one send/stop button, no head line). */
     fun anhaltenZeigen(k: Karte?): Boolean = k != null && k.art == Brett.AUFTRAG && k.stand in ANHALTBAR
 
+    /** „Wegräumen“ (owner 2026-12-07) on every card of the board but an archived one, which is away already. */
+    fun wegraeumbar(k: Karte?): Boolean = k != null && k.art == Brett.AUFTRAG && k.stand != Brett.ARCHIVIERT
+
     /** The brief block under the head: while the card has one and the head shows its second line. */
     fun briefZeigen(k: Karte?, kopfKlein: Boolean): Boolean = k?.brief != null && !kopfKlein
 

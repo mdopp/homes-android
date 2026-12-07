@@ -52,6 +52,8 @@ class AuftraegeActivity : ComponentActivity() {
         private set
     internal lateinit var skills: SkillsAnsicht
         private set
+    internal lateinit var weg: Wegraeumen
+        private set
 
     /** Which tab the list pane shows: the board's cards, or the skills (the owner's sketch 2026-12-06). */
     internal var tab = TAB_AUFTRAEGE
@@ -81,6 +83,7 @@ class AuftraegeActivity : ComponentActivity() {
         offen = savedInstanceState?.getString(OFFEN) ?: idAus(intent?.data)
         tab = savedInstanceState?.getString(TAB) ?: TAB_AUFTRAEGE
         skillWahl = savedInstanceState?.getString(SKILL)
+        weg = Wegraeumen(this)
         karte = KarteAnsicht(this)
         skills = SkillsAnsicht(this)
         erledigtAuf = savedInstanceState?.getBoolean(ERLEDIGT_AUF) ?: false
@@ -165,6 +168,7 @@ class AuftraegeActivity : ComponentActivity() {
         super.onPause()
         sichtbar = false
         haupt.removeCallbacks(nochmal)
+        weg.jetzt() // leaving: a card waiting out „Rückgängig“ is cleared now, not lost
     }
 
     override fun onDestroy() {
@@ -280,6 +284,7 @@ class AuftraegeActivity : ComponentActivity() {
             null -> Unit
             is Antwort.Ok -> {
                 karten = liste.wert
+                weg.gesehen(karten)
                 status.text = if (karten.isEmpty()) getString(R.string.auftraege_leer) else null
             }
             else -> status.text = satz(this, liste)
@@ -288,16 +293,19 @@ class AuftraegeActivity : ComponentActivity() {
         status.visibility = if (status.text.isNullOrEmpty() || tab == TAB_SKILLS) View.GONE else View.VISIBLE
         val box = findViewById<LinearLayout>(R.id.auftraege_liste)
         box.removeAllViews()
-        val o = Ansicht.ordnen(karten)
+        val o = Ansicht.ordnen(karten.filter { it.id !in weg.versteckt })
         o.offen.forEach { box.addView(zeile(it, false)) }
         if (o.erledigt.isEmpty()) return
         box.addView(Ansicht.erledigtZeile(this, o.erledigt.size, erledigtAuf) { erledigtAuf = !erledigtAuf; zeigeListe() })
         if (erledigtAuf) o.erledigt.forEach { box.addView(zeile(it, true)) }
     }
 
-    /** A row: tapped, its card opens. */
+    /** The list drawn again from what it has (a card cleared away or back). */
+    fun listeNeu() = zeigeListe()
+
+    /** A row: tapped, its card opens; swiped aside or long pressed, it is cleared away ([Wegraeumen]). */
     private fun zeile(k: Karte, leise: Boolean): View =
-        Ansicht.zeile(findViewById(R.id.auftraege_liste), k, k.id == offen, leise) { oeffne(k.id) }
+        Ansicht.zeile(findViewById(R.id.auftraege_liste), k, k.id == offen, leise) { oeffne(k.id) }.also { weg.anRow(it, k) }
 
     companion object {
         private const val OFFEN = "offen"
