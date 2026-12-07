@@ -131,7 +131,7 @@ class AuftraegeActivity : ComponentActivity() {
                 if (a is Antwort.Ok) {
                     oeffne(a.wert)
                 } else {
-                    hinweis = satz(this, a)
+                    hinweis = satz(this, a, R.string.auftraege_besprechen_homes_alt)
                     zeigeListe()
                 }
             }
@@ -357,9 +357,9 @@ class AuftraegeActivity : ComponentActivity() {
             ctx.startActivity(i)
         }
 
-        /** What a failed call says to the person: Homes' sentence, or ours for no answer, no network, a bare code. */
-        fun satz(ctx: Context, a: Antwort<*>): String = when (a) {
-            is Antwort.Nein -> a.satz ?: ctx.getString(R.string.auftraege_nein, a.code)
+        /** A failed call to the person: Homes' sentence, or ours (no answer, no network, a code; a 404 without a sentence is an older Homes: [fehlt]). */
+        fun satz(ctx: Context, a: Antwort<*>, fehlt: Int = R.string.auftraege_homes_alt): String = when (a) {
+            is Antwort.Nein -> a.satz ?: if (a.code == 404) ctx.getString(fehlt) else ctx.getString(R.string.auftraege_nein, a.code)
             Antwort.Zeit -> ctx.getString(R.string.auftraege_zeit)
             Antwort.Offline -> ctx.getString(R.string.auftraege_offline)
             is Antwort.Ok -> ""

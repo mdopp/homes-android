@@ -83,7 +83,7 @@ class SkillsAnsicht(private val a: AuftraegeActivity) {
                         fehler = null
                         geladenUm = SystemClock.elapsedRealtime()
                     }
-                    else -> fehler = AuftraegeActivity.satz(a, r)
+                    else -> fehler = AuftraegeActivity.satz(a, r, R.string.skills_homes_alt)
                 }
                 if (a.skillWahl != null && skills != null && gewaehlt() == null) a.waehleSkill(null) else a.skillsGezeigt()
             }
@@ -227,7 +227,7 @@ class SkillsAnsicht(private val a: AuftraegeActivity) {
             val r = ruf(c)
             a.runOnUiThread {
                 if (a.isDestroyed) return@runOnUiThread
-                val id = aktion.ende(r) { AuftraegeActivity.satz(a, it) }
+                val id = aktion.ende(r) { AuftraegeActivity.satz(a, it, R.string.skills_homes_alt) }
                 detailFehlerSichtbar = unter != null && id == null
                 neuFehler = if (unter == null) aktion.fehler else null
                 knoepfe()
@@ -251,7 +251,7 @@ class SkillsAnsicht(private val a: AuftraegeActivity) {
             val r = c.skillBearbeiten(m.name, k.id)
             a.runOnUiThread {
                 if (a.isDestroyed) return@runOnUiThread
-                val id = aktion.ende(r) { AuftraegeActivity.satz(a, it) }
+                val id = aktion.ende(r) { AuftraegeActivity.satz(a, it, R.string.skills_homes_alt) }
                 knopf.text = a.getString(R.string.skills_uebernehmen)
                 knopf.isEnabled = true
                 fertig(aktion.fehler.takeIf { id == null })

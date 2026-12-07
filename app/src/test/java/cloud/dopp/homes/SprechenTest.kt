@@ -78,6 +78,8 @@ class SprechenTest {
         assertEquals(Antwort.Nein(422, "Nichts verstanden. Sprich etwas näher am Telefon und versuch es noch einmal."), c.hoeren(byteArrayOf(0)))
         server.enqueue(MockResponse().setResponseCode(503).setBody("""{"fehler":"Homes antwortet gerade nicht. Versuch es gleich noch einmal."}"""))
         assertEquals(Antwort.Nein(503, "Homes antwortet gerade nicht. Versuch es gleich noch einmal."), c.sagen("Hallo"))
+        server.enqueue(MockResponse().setResponseCode(404).setBody("""{"ok":false,"reason":"not_found"}"""))
+        assertEquals("an older Homes without /napi/sprechen", "Diese Funktion kommt mit dem nächsten Homes-Update.", AuftraegeActivity.satz(ctx, c.sagen("Hallo")))
         server.enqueue(MockResponse().setBody("{}").setBodyDelay(3, TimeUnit.SECONDS))
         assertEquals("too slow", Antwort.Zeit, c.sagen("Hallo"))
         server.enqueue(MockResponse().setBody("""{"antwort":""}"""))

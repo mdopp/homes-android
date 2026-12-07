@@ -226,6 +226,19 @@ class AuftraegeTest {
     }
 
     @Test
+    fun einAeltererHomesSagtDasUpdateNichtDieZahl() {
+        val ctx = ApplicationProvider.getApplicationContext<android.content.Context>()
+        json(404, NICHT_DA)
+        json(404, "<html>404 page not found</html>")
+        json(404, """{"fehler":"Diesen Auftrag gibt es nicht mehr."}""")
+        json(503, NICHT_DA)
+        assertEquals("Homes' own 404 of a path it lacks", "Diese Funktion kommt mit dem nächsten Homes-Update.", AuftraegeActivity.satz(ctx, c.liste()))
+        assertEquals("a 404 without a JSON body too", "Diese Funktion kommt mit dem nächsten Homes-Update.", AuftraegeActivity.satz(ctx, c.liste()))
+        assertEquals("a handler's 404 says its sentence", "Diesen Auftrag gibt es nicht mehr.", AuftraegeActivity.satz(ctx, c.zeige("t_1")))
+        assertEquals("another code without a sentence stays the code", "Homes hat abgelehnt (503). Versuch es später noch einmal.", AuftraegeActivity.satz(ctx, c.liste()))
+    }
+
+    @Test
     fun jedesScheiternIstEinSatz() {
         val ctx = ApplicationProvider.getApplicationContext<android.content.Context>()
         json(403, """{"fehler":"Aufträge gibt es nur für die Admins der Box."}""")
@@ -308,5 +321,10 @@ class AuftraegeTest {
         assertEquals("data", String(w, 36, 4))
         assertEquals(16000, (w[24].toInt() and 0xff) or ((w[25].toInt() and 0xff) shl 8))
         assertArrayEquals(pcm, w.copyOfRange(44, w.size))
+    }
+
+    private companion object {
+        /** What a Homes answers for a /napi path it does not serve (homes `noSuchPath`). */
+        const val NICHT_DA = """{"ok":false,"reason":"not_found"}"""
     }
 }

@@ -12,6 +12,10 @@
     <string name="auftraege_nicht_gekoppelt">Dieses Telefon ist nicht mit Homes gekoppelt.</string>
     <string name="auftraege_zeit">Homes hat nicht rechtzeitig geantwortet. Versuch es gleich noch einmal.</string>
     <string name="auftraege_offline">Homes ist gerade nicht erreichbar. Prüfe das Netz und versuch es noch einmal.</string>
+    <!-- An older Homes on the box lacks the call (a 404 without Homes' sentence): it comes with its next update. -->
+    <string name="auftraege_homes_alt">Diese Funktion kommt mit dem nächsten Homes-Update.</string>
+    <string name="auftraege_besprechen_homes_alt">Homes auf der Box kann Vorschläge noch nicht besprechen – das kommt mit dem nächsten Homes-Update.</string>
+    <string name="skills_homes_alt">Homes auf der Box kennt die Skills noch nicht – das kommt mit dem nächsten Homes-Update.</string>
     <string name="auftraege_nein">Homes hat abgelehnt (%1$d). Versuch es später noch einmal.</string>
     <string name="auftraege_stand_besprechung">Besprechung</string>
     <string name="auftraege_stand_bereit">Bereit</string>
