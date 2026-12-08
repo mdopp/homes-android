@@ -2,6 +2,7 @@ package cloud.dopp.homes
 
 import android.Manifest
 import android.app.Activity
+import android.app.Dialog
 import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
@@ -16,15 +17,18 @@ import android.view.ViewGroup
 import android.widget.Button
 import android.widget.TextView
 import androidx.test.core.app.ApplicationProvider
+import cloud.dopp.homes.auftraege.AuftragTeilenActivity
 import cloud.dopp.homes.data.TokenStore
 import cloud.dopp.homes.fragen.FragenClient
 import cloud.dopp.homes.fragen.FragenClient.Ausgang
 import cloud.dopp.homes.fragen.GeteilteKarte
+import cloud.dopp.homes.fragen.KeinKontakt
 import cloud.dopp.homes.fragen.KontaktFragenActivity
 import cloud.dopp.homes.fragen.KontaktWahl
 import cloud.dopp.homes.fragen.Weitergeben
 import cloud.dopp.homes.kann.Kann
 import cloud.dopp.homes.kann.Teilen
+import cloud.dopp.homes.ui.ShareActivity
 import okhttp3.OkHttpClient
 import okhttp3.mockwebserver.Dispatcher
 import okhttp3.mockwebserver.MockResponse
@@ -330,6 +334,8 @@ class KontaktFragenTest {
         assertEquals(listOf("Noch einmal", "Schließen"), wahl())
 
         val vorher = homes.anfragen.size
+        // no other target on: the old sentence, how to share a contact
+        ctx().packageManager.setComponentEnabledSetting(ComponentName(ctx(), "cloud.dopp.homes.ui.TeilenMerken"), PackageManager.COMPONENT_ENABLED_STATE_DISABLED, 0)
         geteilt(text("Anna Schäfer\nMobil: 0151 2345678"))
         warte { meldung().startsWith("Das ist keine") }
         assertTrue("no vCard: no request", homes.anfragen.size == vorher)
@@ -353,6 +359,122 @@ class KontaktFragenTest {
         assertEquals(listOf("Schließen"), wahl())
         sicht(R.id.fragen_zu).performClick()
         assertTrue("← closes", letzte!!.isFinishing)
+    }
+
+    // --- what is no contact (owner 2026-12-08) -----------------------------------------
+
+    /** A vCard as `text/x-vcard`, as a file and as text: asked for at once, no sheet. */
+    @Test
+    fun aVcardAsXVcardIsAskedForWithoutTheSheet() {
+        geteilt(Intent(Intent.ACTION_SEND).setType("text/x-vcard").putExtra(Intent.EXTRA_TEXT, GOOGLE))
+        warte { meldung().startsWith("Bei") }
+        assertEquals("Bei Anna fehlen: Adresse, Geburtstag", meldung())
+        assertNull("no sheet", ShadowDialog.getLatestDialog())
+        assertEquals(1, homes.anfragen.size)
+    }
+
+    /** A vCard as `text/plain`, as some phones share a contact: a contact all the same. */
+    @Test
+    fun aVcardAsPlainTextIsAContact() {
+        geteilt(text("Kontakt von Anna:\n$GOOGLE"))
+        warte { meldung().startsWith("Bei") }
+        assertEquals("Bei Anna fehlen: Adresse, Geburtstag", meldung())
+        assertNull("no sheet", ShadowDialog.getLatestDialog())
+        assertEquals("Anna Schäfer", JSONObject(homes.anfragen.last().second).getString("name"))
+    }
+
+    /**
+     * A web link: the sheet, „Das ist kein Kontakt. Was soll Homes damit tun?“, the page's title and address on its
+     * card; „Merken“ hands the same share to „In Homes merken“, „An einen Auftrag“ to the card's flow; Homes is not
+     * asked for a contact.
+     */
+    @Test
+    fun aLinkIsOfferedToMerkenAndToACard() {
+        auftraegeAn()
+        val link = Intent(Intent.ACTION_SEND).setType("text/plain")
+            .putExtra(Intent.EXTRA_SUBJECT, "Kürbissuppe mit Ingwer").putExtra(Intent.EXTRA_TEXT, URL)
+        val a = geteilt(link)
+        val blatt = blatt()
+        assertEquals("Das ist kein Kontakt. Was soll Homes damit tun?", text(blatt, R.id.kein_kontakt_frage))
+        assertEquals("Kürbissuppe mit Ingwer", text(blatt, R.id.teilen_titel))
+        assertEquals("www.chefkoch.example/rezepte/kuerbissuppe", text(blatt, R.id.teilen_ort))
+        assertEquals(listOf("Merken", "An einen Auftrag", "Abbrechen"), knoepfe(blatt))
+        assertTrue("no request to Homes", homes.anfragen.isEmpty())
+
+        blatt.findViewById<Button>(R.id.kein_kontakt_merken)!!.performClick()
+        shadowOf(Looper.getMainLooper()).idle()
+        val merken = shadowOf(a).nextStartedActivity
+        assertEquals(ShareActivity::class.java.name, merken.component!!.className)
+        assertEquals(Intent.ACTION_SEND, merken.action)
+        assertEquals("passed on, not shared again", URL, merken.getStringExtra(Intent.EXTRA_TEXT))
+        assertEquals("Kürbissuppe mit Ingwer", merken.getStringExtra(Intent.EXTRA_SUBJECT))
+        assertFalse("not the chooser", merken.action == Intent.ACTION_CHOOSER)
+        assertFalse("the sheet is gone", blatt.isShowing)
+        assertTrue("and the screen with it", a.isFinishing)
+
+        val b = geteilt(link)
+        blatt().findViewById<Button>(R.id.kein_kontakt_auftrag)!!.performClick()
+        shadowOf(Looper.getMainLooper()).idle()
+        val karte = shadowOf(b).nextStartedActivity
+        assertEquals(AuftragTeilenActivity::class.java.name, karte.component!!.className)
+        assertEquals(URL, karte.getStringExtra(Intent.EXTRA_TEXT))
+        assertTrue(b.isFinishing)
+    }
+
+    /** Plain prose: the sheet, its first line as the card's title; „An einen Auftrag“ only on an admin's phone. */
+    @Test
+    fun proseIsOfferedAndTheCardOnlyWhereItIsOn() {
+        val a = geteilt(text(PROSA))
+        val blatt = blatt()
+        assertEquals("Der Herbst im Garten", text(blatt, R.id.teilen_titel))
+        assertTrue(text(blatt, R.id.teilen_auszug).startsWith("Wenn die Blätter fallen"))
+        assertEquals("no Aufträge on this phone", listOf("Merken", "Abbrechen"), knoepfe(blatt))
+        blatt.findViewById<Button>(R.id.kein_kontakt_abbrechen)!!.performClick()
+        shadowOf(Looper.getMainLooper()).idle()
+        assertNull("cancelled: nothing started", shadowOf(a).nextStartedActivity)
+        assertTrue(a.isFinishing)
+        assertTrue(homes.anfragen.isEmpty())
+    }
+
+    /** A file that is no card goes only to a card („Merken“ keeps texts); a hand-on that fails is said on the sheet. */
+    @Test
+    fun aFileGoesToACardAndAFailedHandOnIsSaid() {
+        auftraegeAn()
+        val uri = Uri.parse("content://downloads/notiz.txt")
+        shadowOf(ctx().contentResolver).registerInputStream(uri, ByteArrayInputStream("Einkaufsliste: Milch, Brot".toByteArray()))
+        geteilt(Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_STREAM, uri))
+        val blatt = blatt()
+        assertEquals(listOf("An einen Auftrag", "Abbrechen"), knoepfe(blatt))
+
+        geteilt(text(PROSA))
+        val zweites = blatt()
+        shadowOf(ApplicationProvider.getApplicationContext<android.app.Application>()).checkActivities(true)
+        ctx().packageManager.setComponentEnabledSetting(ComponentName(ctx(), AuftragTeilenActivity::class.java), PackageManager.COMPONENT_ENABLED_STATE_DISABLED, 0)
+        zweites.findViewById<Button>(R.id.kein_kontakt_auftrag)!!.performClick()
+        shadowOf(Looper.getMainLooper()).idle()
+        assertTrue("the sheet stays", zweites.isShowing)
+        assertTrue(text(zweites, R.id.kein_kontakt_frage), text(zweites, R.id.kein_kontakt_frage).startsWith("Das ging gerade nicht."))
+    }
+
+    /** Nothing in the share: said on the screen, with „Schließen“; no sheet, no request. */
+    @Test
+    fun anEmptyShareIsSaid() {
+        val a = geteilt(Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, "  "))
+        warte { meldung().startsWith("Hier kam") }
+        assertEquals("Hier kam nichts an. Teile den Kontakt noch einmal aus deinen Kontakten.", meldung())
+        assertEquals(listOf("Schließen"), wahl())
+        assertNull("no sheet", ShadowDialog.getLatestDialog())
+        assertTrue(homes.anfragen.isEmpty())
+        tippe("Schließen")
+        assertTrue(a.isFinishing)
+    }
+
+    @Test
+    fun theCardOfWhatWasShared() {
+        assertEquals(KeinKontakt.Vorschau("chefkoch.example", "www.chefkoch.example/rezepte/kuerbissuppe", null), KeinKontakt.vorschau(null, URL, null))
+        assertEquals(KeinKontakt.Vorschau("Einkauf", null, "Milch\nBrot"), KeinKontakt.vorschau(null, "Einkauf\nMilch\nBrot", null))
+        assertEquals(KeinKontakt.Vorschau("Titel", null, "nur eine Zeile"), KeinKontakt.vorschau("Titel", "nur eine Zeile", null))
+        assertEquals(KeinKontakt.Vorschau("notiz.txt", null, null), KeinKontakt.vorschau(null, null, "notiz.txt"))
     }
 
     // --- the contact picker (Kontakt fragen; the shortcut's „Bestehender Kontakt“) --------------
@@ -467,6 +589,22 @@ class KontaktFragenTest {
 
     // --- helpers ------------------------------------------------------------------
 
+    /** „An einen Auftrag“ on, as on an admin's phone. */
+    private fun auftraegeAn() = ctx().packageManager.setComponentEnabledSetting(
+        ComponentName(ctx(), AuftragTeilenActivity::class.java), PackageManager.COMPONENT_ENABLED_STATE_ENABLED, 0,
+    )
+
+    /** The sheet „Das ist kein Kontakt“, once it is up. */
+    private fun blatt(): Dialog {
+        warte { ShadowDialog.getLatestDialog()?.isShowing == true && ShadowDialog.getLatestDialog()?.findViewById<View>(R.id.kein_kontakt_frage) != null }
+        return ShadowDialog.getLatestDialog()!!
+    }
+
+    private fun text(d: Dialog, id: Int): String = d.findViewById<TextView>(id)!!.text.toString()
+
+    private fun knoepfe(d: Dialog): List<String> =
+        listOf(R.id.kein_kontakt_merken, R.id.kein_kontakt_auftrag, R.id.kein_kontakt_abbrechen).map { d.findViewById<Button>(it)!! }.filter { it.isShown }.map { it.text.toString() }
+
     private fun kann(an: Boolean) = """{"version":1,"module":[{"name":"kontakte","titel":"Kontakte","an":$an,""" +
         """"bietet":{"widgets":[],"teilen":[],"konto":[],"sicherung":["kontakte"],"mehr":[]}}],""" +
         """"app":{"widgets":[],"teilen":[],"konto":[],"sicherung":[],"mehr":[]}}"""
@@ -511,6 +649,8 @@ class KontaktFragenTest {
     }
 
     private companion object {
+        const val URL = "https://www.chefkoch.example/rezepte/kuerbissuppe"
+        const val PROSA = "Der Herbst im Garten\nWenn die Blätter fallen, ist Zeit für die Tulpenzwiebeln."
         const val TEXT = "Hallo Anna, magst du kurz deine Adresse und deinen Geburtstag eintragen? https://www.box.test/k/abc123"
         val PICKED: Uri = Uri.parse("content://com.android.contacts/contacts/lookup/0r7-ANNA/42")
         const val WEG = "Diesen Kontakt gibt es nicht mehr. Teile ihn noch einmal aus den Kontakten."

@@ -372,7 +372,8 @@ app/src/main/java/cloud/dopp/homes/
                (HA's tags, writing a new one), „Ladestation melden“'s receiver, the client
   fragen/      Daten erfragen: a contact's vCard (Share → „Daten erfragen (Homes)“, or the contact picker of
                „Kontakt fragen“) read, looked for on Homes, the link that asks to check and complete sent by
-               WhatsApp, SMS, e-mail or any app (docs/CONTRACT.md (l))
+               WhatsApp, SMS, e-mail or any app (docs/CONTRACT.md (l)); a share that is no contact
+               (a link, an article) offered to „Merken“ or „An einen Auftrag“ instead (KeinKontakt, owner 2026-12-08)
   messen/      Das Telefon misst für die Werkstatt (homes ADR 0006): the question, the kinds and their
                check, a plain-socket HTTP/1.1 and IPP, the network as Android says it, the client
   auftraege/   Aufträge (laib ADR 0038 §4): the Auftragsbrett on an admin's phone — the list and the card's chat

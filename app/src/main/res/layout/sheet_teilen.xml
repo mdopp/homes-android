@@ -28,57 +28,7 @@
             android:paddingTop="@dimen/space_md"
             android:paddingEnd="@dimen/space_md">
 
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:background="@drawable/card_homes"
-                android:orientation="horizontal"
-                android:padding="@dimen/space_sm">
-
-                <ImageView
-                    android:id="@+id/teilen_bild"
-                    android:layout_width="64dp"
-                    android:layout_height="64dp"
-                    android:layout_marginEnd="@dimen/space_sm"
-                    android:background="@drawable/field_homes"
-                    android:importantForAccessibility="no"
-                    android:scaleType="centerCrop"
-                    android:visibility="gone" />
-
-                <LinearLayout
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_weight="1"
-                    android:orientation="vertical">
-
-                    <TextView
-                        android:id="@+id/teilen_titel"
-                        style="@style/Text.Homes.Title"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:ellipsize="end"
-                        android:maxLines="2" />
-
-                    <TextView
-                        android:id="@+id/teilen_ort"
-                        style="@style/Text.Homes.Label"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:ellipsize="middle"
-                        android:singleLine="true" />
-
-                    <TextView
-                        android:id="@+id/teilen_auszug"
-                        style="@style/Text.Homes.Label"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="4dp"
-                        android:ellipsize="end"
-                        android:maxLines="3"
-                        android:textColor="@color/gestaltung_ink"
-                        android:visibility="gone" />
-                </LinearLayout>
-            </LinearLayout>
+            <include layout="@layout/teilen_karte" />
 
             <LinearLayout
                 android:layout_width="match_parent"

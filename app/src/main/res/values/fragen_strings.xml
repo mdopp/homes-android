@@ -17,6 +17,10 @@
     <string name="fragen_anders">Andere App …</string>
     <string name="fragen_welcher">Mehrere Kontakte passen. Wer ist gemeint?</string>
     <string name="fragen_keine_karte">Das ist keine Visitenkarte. Im Adressbuch beim Kontakt „Senden“ und dann „vCard-Datei (VCF)“ wählen.</string>
+    <string name="fragen_nichts">Hier kam nichts an. Teile den Kontakt noch einmal aus deinen Kontakten.</string>
+    <string name="fragen_kein_kontakt">Das ist kein Kontakt. Was soll Homes damit tun?</string>
+    <string name="fragen_kein_kontakt_merken">Merken</string>
+    <string name="fragen_kein_kontakt_fehler">Das ging gerade nicht. Teile es noch einmal und wähle dort „In Homes merken“ oder „An einen Auftrag“.</string>
     <string name="fragen_leer">Auf der Visitenkarte steht weder ein Name noch eine Nummer oder Mail-Adresse.</string>
     <string name="fragen_unlesbar">Homes hat nicht lesbar geantwortet (%1$d). Bitte später noch einmal teilen.</string>
     <string name="fragen_zeit">Homes hat nicht rechtzeitig geantwortet. Bitte gleich noch einmal teilen.</string>
