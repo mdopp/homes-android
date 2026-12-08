@@ -8,7 +8,7 @@ import cloud.dopp.homes.auftraege.AuftraegeClient.Antwort
 class Teil(val name: String, val bild: Boolean, val lesen: () -> Eingabe.Gelesen?)
 
 /** What one share puts on a card: the title of a new card, its files, and the line that ends it. */
-class Paket(val titel: String, val teile: List<Teil>, val zeile: String) {
+class Paket(val titel: String, val teile: List<Teil>, val zeile: String, val was: String? = null) {
     val bilder: Int get() = teile.count { it.bild }
 }
 

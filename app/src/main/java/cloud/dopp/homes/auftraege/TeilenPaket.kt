@@ -36,7 +36,12 @@ object TeilenPaket {
                 }
                 val teile = listOf(Teil(md, false) { Eingabe.Gelesen(md, MARKDOWN, g.seite.markdown(jetzt, namen).toByteArray()) }) +
                     bilder.map { b -> namen.getValue(b.url).let { n -> Teil(n, true) { Eingabe.Gelesen(n, b.typ, b.bytes) } } }
-                Paket(titel.take(TITEL_MAX), teile, zeile(ctx, ctx.getString(R.string.teilen_zeile_kopf, art, ort, titel), inhalt, quelle, notiz))
+                val was = if (bilder.isEmpty()) {
+                    ctx.getString(R.string.teilen_was_text, art)
+                } else {
+                    ctx.getString(R.string.teilen_was_text_bilder, art, ctx.resources.getQuantityString(R.plurals.teilen_mit_bildern, bilder.size, bilder.size))
+                }
+                Paket(titel.take(TITEL_MAX), teile, zeile(ctx, ctx.getString(R.string.teilen_zeile_kopf, art, ort, titel), inhalt, quelle, notiz), was)
             }
             is Gelesen.Foto -> {
                 val titel = g.titel ?: g.url
@@ -45,6 +50,7 @@ object TeilenPaket {
                     titel.take(TITEL_MAX),
                     listOf(Teil(name, true) { Eingabe.Gelesen(name, "image/jpeg", g.jpeg) }),
                     zeile(ctx, ctx.getString(R.string.teilen_zeile_kopf, art, ort, titel), ctx.getString(R.string.teilen_zeile_foto, name), quelle, notiz),
+                    ctx.getString(R.string.teilen_was_foto, art),
                 )
             }
             is Gelesen.NurLink -> Paket(
@@ -57,6 +63,7 @@ object TeilenPaket {
                     null,
                     notiz,
                 ),
+                ctx.getString(R.string.teilen_was_link),
             )
         }
     }
@@ -72,7 +79,7 @@ object TeilenPaket {
     }
 
     /** These files added to [p] (a page shared with a picture). */
-    fun mit(p: Paket, dazu: Paket): Paket = Paket(p.titel, p.teile + dazu.teile, p.zeile)
+    fun mit(p: Paket, dazu: Paket): Paket = Paket(p.titel, p.teile + dazu.teile, p.zeile, p.was)
 
     /** A file's name as its app gives it. */
     fun name(ctx: Context, uri: Uri): String = runCatching {

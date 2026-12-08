@@ -23,6 +23,16 @@
         <item quantity="one">ein Bild</item>
         <item quantity="other">%1$d Bilder</item>
     </plurals>
+    <plurals name="teilen_mit_bildern">
+        <item quantity="one">einem Bild</item>
+        <item quantity="other">%1$d Bildern</item>
+    </plurals>
+    <!-- what went onto the card, said when it is there: „Inserat mit Text und 6 Bildern“ -->
+    <string name="teilen_was_text">%1$s mit Text</string>
+    <string name="teilen_was_text_bilder">%1$s mit Text und %2$s</string>
+    <string name="teilen_was_foto">%1$s als Bildschirmfoto</string>
+    <string name="teilen_was_link">Nur der Link</string>
+    <string name="teilen_fertig_was">%1$s liegt beim Auftrag „%2$s“.</string>
     <string name="teilen_als_foto">Den Text konnte das Telefon nicht lesen. Senden hängt ein Bildschirmfoto der ganzen Seite an.</string>
     <string name="teilen_nur_link">Die Seite ließ sich nicht laden – mach einen Screenshot und teile den. Senden schickt nur den Link.</string>
     <string name="teilen_nur_link_zeit">Die Seite lud länger als 25 Sekunden – mach einen Screenshot und teile den. Senden schickt nur den Link.</string>

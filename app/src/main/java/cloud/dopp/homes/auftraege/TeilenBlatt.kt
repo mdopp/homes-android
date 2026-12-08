@@ -16,12 +16,13 @@ import com.google.android.material.bottomsheet.BottomSheetBehavior
 import com.google.android.material.bottomsheet.BottomSheetDialog
 
 /**
- * The share's sheet (Teilen → Homes, owner 2026-12-08; `sheet_teilen.xml`): what was shared — the page's first
- * picture, its title and site —, one line of what runs now with the spinner („Lädt die Seite …“, „Hängt 4 Bilder an
- * … 2 von 4“), „Wohin?“ („+ Neuer Auftrag“, then the open cards, the last one used on top and chosen), a note, and
- * „Abbrechen“ / „Senden“. Its states: [Zustand]. „Senden“ is open only with something to send ([bereit]); once a
+ * The share's sheet (Teilen → Homes, owner 2026-12-08; `sheet_teilen.xml`), in the Aufträge' own look: what was
+ * shared as a card — the page's first picture, its title, site and a few of its facts —, one line of what runs now with
+ * the spinner („Lädt die Seite …“, „Hängt 4 Bilder an … 2 von 4“) in the state's colour, „Wohin?“ as the Aufträge
+ * list's rows („+ Neuer Auftrag“, then the open cards, the last one used on top and chosen), a note, and „Abbrechen“ /
+ * „Senden“ always on screen. Its states: [Zustand]. „Senden“ is open only with something to send ([bereit]); once a
  * share went out its card is fixed and a failure offers „Nochmal senden“, which goes on where it stopped; at the end
- * „Auftrag öffnen“ and „Fertig“.
+ * only the card and its line stay, with „Auftrag öffnen“ and „Fertig“.
  */
 class TeilenBlatt(private val a: Activity) {
 
@@ -37,6 +38,7 @@ class TeilenBlatt(private val a: Activity) {
     private val dreht: ProgressBar = v.findViewById(R.id.teilen_dreht)
     private val box: LinearLayout = v.findViewById(R.id.teilen_ziele)
     private val zeilen = LinkedHashMap<String, View>()
+    private val rand = a.resources.getDimensionPixelSize(R.dimen.space_xs)
 
     var zustand = Zustand.LAEUFT
         private set
@@ -68,40 +70,43 @@ class TeilenBlatt(private val a: Activity) {
         dialog.setContentView(v)
         dialog.behavior.state = BottomSheetBehavior.STATE_EXPANDED
         dialog.behavior.skipCollapsed = true
-        zeile(NEU, a.getString(R.string.auftraege_neu), a.getString(R.string.teilen_neu_zeile))
+        neben(NEU, neu())
         ziele(null, a.getString(R.string.teilen_ziele_laden), null)
         knoepfe()
     }
 
-    /** What was shared: [titel], the site or the files' line [ort], the first picture. */
-    fun vorschau(titel: String, ort: String?, bild: Bitmap?) {
+    /** What was shared: [titel], the site or the files' line [ort], the first picture, a few of its facts [auszug]. */
+    fun vorschau(titel: String, ort: String?, bild: Bitmap?, auszug: String? = null) {
         v.findViewById<TextView>(R.id.teilen_titel).text = titel
-        v.findViewById<TextView>(R.id.teilen_ort).apply {
-            text = ort
-            visibility = if (ort.isNullOrBlank()) View.GONE else View.VISIBLE
-        }
+        zeigen(R.id.teilen_ort, ort)
+        zeigen(R.id.teilen_auszug, auszug)
         bild(bild)
     }
+
+    private fun zeigen(id: Int, s: String?) = v.findViewById<TextView>(id).run { text = s; visibility = if (s.isNullOrBlank()) View.GONE else View.VISIBLE }
 
     /** The first picture of what was shared; null: none. */
     fun bild(b: Bitmap?) = v.findViewById<ImageView>(R.id.teilen_bild).run {
         setImageBitmap(b)
+        clipToOutline = true
         visibility = if (b == null) View.GONE else View.VISIBLE
     }
 
     /** A card's title as its row says it; its id when it has no row. */
-    fun titelVon(id: String): String = zeilen[id]?.findViewById<TextView>(R.id.modell_name)?.text?.toString() ?: id
+    fun titelVon(id: String): String = zeilen[id]?.findViewById<TextView>(R.id.zeile_titel)?.text?.toString() ?: id
 
-    /** The line of what runs now, or how it ended. */
+    /** The line of what runs now, or how it ended: muted while it runs or waits, red when it failed, green when done. */
     fun lage(satz: String, z: Zustand) {
         lageText.text = satz
+        lageText.setTextColor(a.getColor(FARBE[z] ?: R.color.gestaltung_muted))
         zustand = z
         knoepfe()
     }
 
-    /** Where it went: the line, and „Auftrag öffnen“. */
+    /** Where it went: the line, and „Auftrag öffnen“; the choice and the note go, nothing is left to choose. */
     fun fertig(satz: String, id: String) {
         karte = id
+        v.findViewById<View>(R.id.teilen_wahl).visibility = View.GONE
         lage(satz, Zustand.FERTIG)
     }
 
@@ -113,17 +118,23 @@ class TeilenBlatt(private val a: Activity) {
         zeilen.keys.filter { it != NEU }.forEach { k -> zeilen.remove(k)?.let(box::removeView) }
         box.findViewWithTag<View>(HINWEIS)?.let(box::removeView)
         if (karten == null) {
-            box.addView(TextView(a, null, 0, R.style.Text_Homes_Body).apply { text = satz; tag = HINWEIS })
+            box.addView(Ansicht.klein(dialog.context, satz.orEmpty()).apply { tag = HINWEIS; setPadding(rand, 0, rand, 0) })
         }
-        AuftragTeilenActivity.reihe(karten.orEmpty(), letzte).forEach { k -> zeile(k.id, k.titel, Ansicht.stand(a, k.stand)) }
+        AuftragTeilenActivity.reihe(karten.orEmpty(), letzte).forEach { k -> neben(k.id, Ansicht.zeile(box, k, false, false) { waehle(k.id) }) }
         waehle(if (letzte != null && letzte in zeilen) letzte else ziel.takeIf { it in zeilen } ?: NEU)
     }
 
-    private fun zeile(id: String, titel: String, unter: String) {
-        val z = LayoutInflater.from(dialog.context).inflate(R.layout.zeile_modell, box, false)
-        z.findViewById<TextView>(R.id.modell_name).text = titel
-        z.findViewById<TextView>(R.id.modell_zeile).text = unter
-        z.setOnClickListener { waehle(id) }
+    /** „+ Neuer Auftrag“ as a row of the list, in the accent like the list's own „+ Neuer Auftrag“. */
+    private fun neu() = LayoutInflater.from(dialog.context).inflate(R.layout.auftrag_zeile, box, false).apply {
+        findViewById<TextView>(R.id.zeile_titel).apply { setText(R.string.auftraege_neu); setTextColor(a.getColor(R.color.gestaltung_accent)) }
+        findViewById<TextView>(R.id.zeile_meta).setText(R.string.teilen_neu_zeile)
+        setOnClickListener { waehle(NEU) }
+    }
+
+    /** A row in the sheet: its title on up to two lines (the list's one is too short to choose by), 48 dp at least. */
+    private fun neben(id: String, z: View) {
+        z.findViewById<TextView>(R.id.zeile_titel).maxLines = 2
+        z.minimumHeight = a.resources.getDimensionPixelSize(R.dimen.auftrag_knopf)
         box.addView(z)
         zeilen[id] = z
     }
@@ -133,14 +144,13 @@ class TeilenBlatt(private val a: Activity) {
         zeilen.forEach { (k, z) ->
             z.isSelected = k == id
             z.setBackgroundResource(if (z.isSelected) R.drawable.row_current else Ansicht.ripple(dialog.context))
-            z.findViewById<View>(R.id.modell_haken).visibility = if (z.isSelected) View.VISIBLE else View.INVISIBLE
         }
     }
 
     private fun knoepfe() {
         val laeuft = zustand == Zustand.LAEUFT
         dreht.visibility = if (laeuft) View.VISIBLE else View.GONE
-        zeilen.values.forEach { it.isEnabled = !sendet }
+        zeilen.values.forEach { it.isEnabled = !sendet; it.alpha = if (sendet) GEDAEMPFT else 1f }
         notiz.isEnabled = !sendet
         senden.setText(
             when {
@@ -158,5 +168,7 @@ class TeilenBlatt(private val a: Activity) {
         /** The row of a new card. */
         const val NEU = ""
         private const val HINWEIS = "hinweis"
+        private const val GEDAEMPFT = 0.5f
+        private val FARBE = mapOf(Zustand.FEHLER to R.color.gestaltung_bad, Zustand.ZEIT to R.color.gestaltung_bad, Zustand.FERTIG to R.color.gestaltung_ok)
     }
 }

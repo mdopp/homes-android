@@ -1,6 +1,5 @@
 package cloud.dopp.homes.auftraege
 
-import android.app.AlertDialog
 import android.content.Context
 import android.content.Intent
 import android.graphics.Bitmap
@@ -18,9 +17,12 @@ import cloud.dopp.homes.data.Napi.Brett
 import cloud.dopp.homes.seite.Adresse
 import cloud.dopp.homes.seite.Bilder
 import cloud.dopp.homes.seite.Gelesen
+import cloud.dopp.homes.seite.Seite
 import cloud.dopp.homes.seite.SeitenLeser
 import cloud.dopp.homes.ui.PhotoShare
 import cloud.dopp.homes.ui.ShareActivity
+import cloud.dopp.homes.widget.ActionDialog
+import cloud.dopp.homes.widget.ActionSheet
 import kotlin.concurrent.thread
 
 /**
@@ -76,7 +78,7 @@ class AuftragTeilenActivity : ComponentActivity() {
             blatt.bereit = true
             dateien.firstOrNull()?.let { u -> vorschauBild { klein(this, u) } }
         } else {
-            blatt.vorschau(url, Adresse.ort(url), null)
+            blatt.vorschau(Adresse.ort(url), null, null) // the site while it loads; never the raw address as a title
             lesen(wurzel, url)
         }
         laden(client)
@@ -113,7 +115,7 @@ class AuftragTeilenActivity : ComponentActivity() {
         }
         l.lesen(url) { g ->
             if (g is Gelesen.Text && g.seite.bilder.isNotEmpty()) {
-                blatt.vorschau(g.seite.titel.ifBlank { url }, Adresse.ort(url), null)
+                blatt.vorschau(g.seite.titel.ifBlank { Adresse.ort(url) }, Adresse.ort(url), null, auszug(g.seite))
                 blatt.lage(getString(R.string.teilen_laedt_bilder), Zustand.LAEUFT)
                 val ua = l.userAgent
                 thread(name = FADEN) {
@@ -134,12 +136,12 @@ class AuftragTeilenActivity : ComponentActivity() {
         val ort = Adresse.ort(g.url)
         when (g) {
             is Gelesen.Text -> {
-                blatt.vorschau(g.seite.titel.ifBlank { g.url }, ort, bild)
+                blatt.vorschau(g.seite.titel.ifBlank { ort }, ort, bild, auszug(g.seite))
                 val satz = if (b.isEmpty()) getString(R.string.teilen_gelesen) else getString(R.string.teilen_gelesen_bilder, resources.getQuantityString(R.plurals.teilen_bilder, b.size, b.size))
                 blatt.lage(satz, Zustand.BEREIT)
             }
             is Gelesen.Foto -> {
-                blatt.vorschau(g.titel ?: g.url, ort, bild)
+                blatt.vorschau(g.titel ?: ort, ort, bild)
                 blatt.lage(getString(R.string.teilen_als_foto), Zustand.BEREIT)
             }
             is Gelesen.NurLink ->
@@ -172,7 +174,7 @@ class AuftragTeilenActivity : ComponentActivity() {
                 when (r) {
                     is Antwort.Ok -> {
                         merken(app, r.wert)
-                        blatt.fertig(getString(R.string.teilen_fertig, s.paket.titel.takeIf { ziel == null } ?: blatt.titelVon(r.wert)), r.wert)
+                        blatt.fertig(fertigSatz(app, s.paket, s.paket.titel.takeIf { ziel == null } ?: blatt.titelVon(r.wert)), r.wert)
                     }
                     Antwort.Zeit -> blatt.lage(AuftraegeActivity.satz(this, r), Zustand.ZEIT)
                     else -> blatt.lage(AuftraegeActivity.satz(this, r), Zustand.FEHLER)
@@ -188,13 +190,9 @@ class AuftragTeilenActivity : ComponentActivity() {
         }
     }
 
-    /** No sheet: the sentence and „Fertig“. */
+    /** No sheet: the app's own dialog (as Share → Homes' answer), the sentence and „Fertig“. */
     private fun ende(satz: String) {
-        AlertDialog.Builder(this)
-            .setMessage(satz)
-            .setPositiveButton(R.string.auftrag_teilen_schliessen) { _, _ -> finish() }
-            .setOnCancelListener { finish() }
-            .show()
+        ActionDialog.show(this, getString(R.string.auftrag_teilen_label), satz, ActionSheet(emptyList()), {}, { finish() }, footer = getString(R.string.auftrag_teilen_schliessen))
     }
 
     companion object {
@@ -202,11 +200,24 @@ class AuftragTeilenActivity : ComponentActivity() {
         private const val ABLAGE = "auftrag_teilen"
         private const val LETZTE = "letzte"
         private const val VORSCHAU_PX = 256
+        private const val AUSZUG_ECKDATEN = 2
+        private const val AUSZUG_TEXT = 120
 
-        /** The cards a share may go to: the board's own, not done or archived, the one asking first. */
+        /**
+         * The cards a share may go to: a person's own open cards, the one asking first — not done or archived, no
+         * skill's trial, and none the box keeps for itself (field report 2026-12-08: „Wissen“, „Laib-Prüfung: …“ and
+         * „Modelltest: …“ stood among his cards; Homes does not say who made a card, so their titles tell).
+         */
         fun ziele(karten: List<Karte>): List<Karte> = karten
             .filter { it.art == Brett.AUFTRAG && it.stand != Brett.ARCHIVIERT && it.stand != Brett.FERTIG }
+            .filter { it.skill?.probe != true && !SYSTEM.containsMatchIn(it.titel) }
             .sortedByDescending { it.stand == Brett.RUECKFRAGE }
+
+        private val SYSTEM = Regex("""^(Wissen$|Laib-Prüfung:|Modelltest:|Modellausschau)""")
+
+        /** Done: what went onto which card („Inserat mit Text und 6 Bildern liegt beim Auftrag „…“.“). */
+        fun fertigSatz(ctx: Context, p: Paket, titel: String): String =
+            p.was?.let { ctx.getString(R.string.teilen_fertig_was, it, titel) } ?: ctx.getString(R.string.teilen_fertig, titel)
 
         /** [karten] with the card [letzte] (the last share's) first. */
         fun reihe(karten: List<Karte>, letzte: String?): List<Karte> = karten.sortedByDescending { it.id == letzte }
@@ -227,6 +238,11 @@ class AuftragTeilenActivity : ComponentActivity() {
                     ctx.getString(R.string.teilen_haengt_an, s.teil.name)
                 }
         }
+
+        /** A few of the page's facts for the sheet's card („Erstzulassung 03/2022 · Kilometerstand 41.000 km“: two, so it fits a 360 dp phone), else its text's start. */
+        fun auszug(s: Seite): String? = s.eckdaten.take(AUSZUG_ECKDATEN).joinToString(" · ") { (k, v) -> "$k $v" }
+            .ifBlank { s.text.take(AUSZUG_TEXT).substringBeforeLast(' ').trim().takeIf { it.isNotEmpty() }?.let { "$it …" }.orEmpty() }
+            .takeIf { it.isNotBlank() }
 
         /** A small picture for the sheet, from bytes. */
         private fun kleinAus(bytes: ByteArray): Bitmap? = runCatching {
