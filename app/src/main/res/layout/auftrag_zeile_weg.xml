@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Aufträge: a row that can be cleared away (auftraege/Wegraeumen.kt). Behind the row, shown only where the swipe
+     uncovers it: the archive box and „Wegräumen“ on that side, soft until the swipe is far enough, then the accent
+     (activated). The row itself is added on top in code, so the frame is not useless; the box's tint is set in code
+     (Wegraeumen.anRow), for its activated state. -->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    tools:ignore="UselessParent">
+
+    <LinearLayout
+        android:id="@+id/weg_hinter"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:background="@drawable/weg_hinter"
+        android:gravity="center_vertical|start"
+        android:importantForAccessibility="noHideDescendants"
+        android:orientation="horizontal"
+        android:paddingStart="@dimen/space_md"
+        android:paddingEnd="@dimen/space_md"
+        android:visibility="invisible">
+
+        <ImageView
+            android:id="@+id/weg_icon"
+            android:layout_width="24dp"
+            android:layout_height="24dp"
+            android:layout_marginEnd="@dimen/space_xs"
+            android:contentDescription="@null"
+            android:src="@drawable/ic_archiv" />
+
+        <TextView
+            android:id="@+id/weg_wort"
+            style="@style/Text.Homes.Body"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="@string/auftraege_wegraeumen"
+            android:textColor="@color/weg_wort"
+            android:textStyle="bold" />
+    </LinearLayout>
+</FrameLayout>

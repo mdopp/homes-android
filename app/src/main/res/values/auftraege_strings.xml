@@ -55,7 +55,12 @@
     <string name="auftraege_sofort">Sofort losschicken</string>
     <string name="auftraege_sofort_gesagt">Sofort losgeschickt, ohne Besprechung.</string>
     <string name="auftraege_wegraeumen">Wegräumen</string>
-    <string name="auftraege_weggeraeumt">Weggeräumt: %1$s</string>
+    <!-- the undo bar after a card was cleared away: its title shortened in the quotes, or how many at once -->
+    <string name="auftraege_weggeraeumt">‚%1$s‘ weggeräumt</string>
+    <plurals name="auftraege_weggeraeumt_mehr">
+        <item quantity="one">%1$d weggeräumt</item>
+        <item quantity="other">%1$d weggeräumt</item>
+    </plurals>
     <string name="auftraege_rueckgaengig">Rückgängig</string>
     <string name="auftraege_raeumt_weg">Räumt weg …</string>
     <string name="auftraege_wegraeumen_nein">Nicht weggeräumt: %1$s</string>
