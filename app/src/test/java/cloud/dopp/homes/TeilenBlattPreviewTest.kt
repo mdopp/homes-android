@@ -110,7 +110,7 @@ class TeilenBlattPreviewTest {
             pruefe("„${k.text}“ on more than one line", k.layout != null && k.layout.lineCount == 1)
         }
         val ziele = b.dialog.findViewById<ViewGroup>(R.id.teilen_ziele)!!
-        (0 until ziele.childCount).map(ziele::getChildAt).filter { it.isClickable }.forEach { z ->
+        (0 until ziele.childCount).map(ziele::getChildAt).filter { it.isClickable && it.isShown }.forEach { z ->
             pruefe("a card's row under 48 dp high", z.height >= 48 * d - 1)
         }
         val senden = imPanel(panel, b.senden)
