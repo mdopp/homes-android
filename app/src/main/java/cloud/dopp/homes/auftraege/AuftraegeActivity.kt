@@ -349,6 +349,7 @@ class AuftraegeActivity : ComponentActivity() {
         }
         hinweis?.let { status.text = it }
         status.visibility = if (status.text.isNullOrEmpty() || tab == TAB_SKILLS) View.GONE else View.VISIBLE
+        if (weg.haeltListe()) return // a row in his hand: drawn when he lets go
         val box = findViewById<LinearLayout>(R.id.auftraege_liste)
         box.removeAllViews()
         val o = Ansicht.ordnen(karten.filter { it.id !in weg.versteckt })
@@ -361,9 +362,9 @@ class AuftraegeActivity : ComponentActivity() {
     /** The list drawn again from what it has (a card cleared away or back). */
     fun listeNeu() = zeigeListe()
 
-    /** A row: tapped, its card opens; swiped aside or long pressed, it is cleared away ([Wegraeumen]). */
+    /** A row: tapped, its card opens; swiped aside, long pressed or by TalkBack's action, it is cleared away ([Wegraeumen]). */
     private fun zeile(k: Karte, leise: Boolean): View =
-        Ansicht.zeile(findViewById(R.id.auftraege_liste), k, k.id == offen, leise) { oeffne(k.id) }.also { weg.anRow(it, k) }
+        weg.anRow(Ansicht.zeile(findViewById(R.id.auftraege_liste), k, k.id == offen, leise) { oeffne(k.id) }, k)
 
     companion object {
         private const val OFFEN = "offen"

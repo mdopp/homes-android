@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- „Wegräumen“ and its box behind a swiped row: the accent on its tint, accent-ink on the accent (activated). -->
+<selector xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:color="@color/gestaltung_accent_ink" android:state_activated="true" />
+    <item android:color="@color/gestaltung_accent" />
+</selector>

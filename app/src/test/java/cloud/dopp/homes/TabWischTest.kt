@@ -6,6 +6,7 @@ import android.os.SystemClock
 import android.view.MotionEvent
 import android.view.View
 import android.view.ViewGroup
+import android.widget.FrameLayout
 import androidx.test.core.app.ApplicationProvider
 import cloud.dopp.homes.auftraege.AuftraegeActivity
 import cloud.dopp.homes.auftraege.AuftraegeClient
@@ -25,6 +26,7 @@ import org.robolectric.Robolectric
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
+import java.time.Duration
 import java.util.concurrent.TimeUnit
 
 /**
@@ -76,7 +78,8 @@ class TabWischTest {
     }
 
     private fun zeile(a: AuftraegeActivity): View? = a.findViewById<ViewGroup>(R.id.auftraege_liste).let { b ->
-        (0 until b.childCount).map(b::getChildAt).firstOrNull { it.contentDescription == "Alte Prüfung" }
+        // a row that can be cleared away sits on top of what its swipe uncovers
+        (0 until b.childCount).map(b::getChildAt).map { if (it is FrameLayout) it.getChildAt(1) else it }.firstOrNull { it.contentDescription == "Alte Prüfung" }
     }
 
     /** A finger on [v]'s middle, moved by [dx] and [dy] in steps, through the window. */
@@ -130,6 +133,7 @@ class TabWischTest {
         val a = offen()
         val z = zeile(a)!!
         finger(a, z, -breite(a) * 0.6f)
+        shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(600)) // the row slides out and folds away
         assertEquals(AuftraegeActivity.TAB_AUFTRAEGE, a.tab)
         assertTrue("„Weggeräumt · Rückgängig“", a.findViewById<View>(R.id.auftraege_weg_leiste).visibility == View.VISIBLE)
         assertFalse("the card left the list", zeile(a) != null)

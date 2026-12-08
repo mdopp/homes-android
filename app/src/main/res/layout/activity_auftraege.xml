@@ -128,14 +128,22 @@
                 android:orientation="vertical" />
         </ScrollView>
 
-        <!-- „Weggeräumt: … · Rückgängig“ for a few seconds after a card was cleared away (auftraege/Wegraeumen.kt) -->
+        <!-- „‚…‘ weggeräumt · Rückgängig“ for ten seconds after a card was cleared away, as a snackbar
+             (auftraege/Wegraeumen.kt); TalkBack reads it out when it changes -->
         <LinearLayout
             android:id="@+id/auftraege_weg_leiste"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/space_xs"
+            android:layout_marginBottom="@dimen/space_xs"
+            android:accessibilityLiveRegion="polite"
+            android:background="@drawable/weg_leiste"
+            android:elevation="4dp"
             android:gravity="center_vertical"
             android:minHeight="@dimen/auftrag_knopf"
             android:orientation="horizontal"
+            android:paddingStart="@dimen/space_md"
+            android:paddingEnd="@dimen/space_xs"
             android:visibility="gone">
 
             <TextView
@@ -145,7 +153,8 @@
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
                 android:ellipsize="end"
-                android:maxLines="2" />
+                android:maxLines="2"
+                android:textColor="@color/gestaltung_ink" />
 
             <TextView
                 android:id="@+id/auftraege_weg_rueck"
@@ -155,9 +164,10 @@
                 android:background="?android:attr/selectableItemBackground"
                 android:gravity="center_vertical"
                 android:paddingStart="@dimen/space_md"
-                android:paddingEnd="@dimen/space_sm"
+                android:paddingEnd="@dimen/space_xs"
                 android:text="@string/auftraege_rueckgaengig"
-                android:textColor="@color/gestaltung_accent" />
+                android:textColor="@color/gestaltung_accent"
+                android:textStyle="bold" />
         </LinearLayout>
 
         <include
