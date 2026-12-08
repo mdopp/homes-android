@@ -17,12 +17,14 @@ import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
 import androidx.core.view.isVisible
 import cloud.dopp.homes.R
+import cloud.dopp.homes.auftraege.TeilenPaket
 import cloud.dopp.homes.data.Napi
 import cloud.dopp.homes.data.ServerStore
 import cloud.dopp.homes.data.TokenStore
 import cloud.dopp.homes.einrichtung.EinrichtungLeser
 import cloud.dopp.homes.fragen.FragenClient.Ausgang
 import cloud.dopp.homes.ui.PhotoShare
+import cloud.dopp.homes.ui.ShareActivity
 import cloud.dopp.homes.ui.padForSystemBars
 import okhttp3.OkHttpClient
 import java.io.ByteArrayOutputStream
@@ -82,7 +84,30 @@ class KontaktFragenActivity : AppCompatActivity() {
         zeige(getString(R.string.fragen_liest), laeuft = true)
         thread {
             val karte = lesen(geteilt)?.let(GeteilteKarte::lies)
-            runOnUiThread { if (!isFinishing) weiter(karte, getString(R.string.fragen_keine_karte)) }
+            runOnUiThread { if (!isFinishing) geteiltGelesen(geteilt, karte) }
+        }
+    }
+
+    /**
+     * A shared card asked for; nothing shared said; anything else (a link, an article: the entry takes `text/plain`,
+     * owner 2026-12-08) offered to „In Homes merken“ or „An einen Auftrag“ in [KeinKontakt]'s sheet, while one is on.
+     */
+    private fun geteiltGelesen(i: Intent, karte: GeteilteKarte.Karte?) {
+        val text = ShareActivity.sharedText(i.getStringExtra(Intent.EXTRA_SUBJECT), i.getStringExtra(Intent.EXTRA_TEXT))
+        val dateien = PhotoShare.uris(i)
+        val wege = KeinKontakt.wege(this, text)
+        when {
+            karte != null -> weiter(karte, getString(R.string.fragen_keine_karte))
+            text == null && dateien.isEmpty() -> sagen(getString(R.string.fragen_nichts))
+            wege.isEmpty() -> sagen(getString(R.string.fragen_keine_karte))
+            else -> {
+                zeige(getString(R.string.fragen_kein_kontakt))
+                val blatt = KeinKontakt(this, i, wege)
+                val datei = dateien.firstOrNull()?.let { TeilenPaket.name(this, it) }
+                blatt.vorschau(KeinKontakt.vorschau(i.getStringExtra(Intent.EXTRA_SUBJECT), i.getStringExtra(Intent.EXTRA_TEXT), datei))
+                blatt.dialog.setOnDismissListener { finish() }
+                blatt.dialog.show()
+            }
         }
     }
 
