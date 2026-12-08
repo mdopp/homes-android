@@ -20,6 +20,7 @@ import com.google.android.material.bottomsheet.BottomSheetBehavior
 import com.google.android.material.bottomsheet.BottomSheetDialog
 import com.google.android.material.chip.Chip
 import com.google.android.material.chip.ChipGroup
+import kotlin.math.abs
 
 /**
  * Where the mic's question and the assistant's reply show (the owner's field test 2026-12-06; the mic 2026-12-07): a sheet over the start
@@ -28,6 +29,10 @@ import com.google.android.material.chip.ChipGroup
  * What Home Assistant switched at once (field report 2026-12-07: „noch etwas viel Zeit die weiter gedacht wird, nachdem es
  * schon passiert ist“) is „✓ Erledigt: Licht ausgeschaltet“, nothing thinks on, and the sheet closes by itself after
  * [ZU_MS]. „Antworten“ closes it and listens again; „Schließen“ closes it.
+ *
+ * A followed turn (owner 2026-12-07, 23:40: „Aber auch eine gewisse Transparenz zum User hilft.“) shows where it is
+ * under the seconds: the step now with its count, the steps before it behind „Letzte Schritte“, and past half a minute
+ * Homes' sentence that the app may be left ([laeuft]).
  */
 class SprechenBlatt(private val a: ComponentActivity, private val sprechen: Sprechen) {
 
@@ -37,6 +42,14 @@ class SprechenBlatt(private val a: ComponentActivity, private val sprechen: Spre
     private val zeile = text(R.style.Text_Homes_Label)
     private val wahl = ChipGroup(dialog.context)
     private val nochmal = knopf(R.string.sprechen_nochmal)
+    private val schritt = text(R.style.Text_Homes_Body)
+    private val letzte = knopf(R.string.sprechen_letzte_zu).apply {
+        gravity = Gravity.START or Gravity.CENTER_VERTICAL
+        setOnClickListener { aufklappen(!offen) }
+    }
+    private val liste = text(R.style.Text_Homes_Label)
+    private val lang = text(R.style.Text_Homes_Label)
+    private var offen = false
     private var start = 0L
     private val uhr = Handler(Looper.getMainLooper())
     private val zu = Runnable { if (dialog.isShowing) dialog.dismiss() }
@@ -58,7 +71,7 @@ class SprechenBlatt(private val a: ComponentActivity, private val sprechen: Spre
         frage.setBackgroundResource(R.drawable.blase_du)
         val innen = a.resources.getDimensionPixelSize(R.dimen.space_sm)
         frage.setPadding(innen, innen, innen, innen)
-        listOf(frage, antwort, zeile, wahl, nochmal).forEach { v ->
+        listOf(frage, antwort, zeile, schritt, letzte, liste, lang, wahl, nochmal).forEach { v ->
             spalte.addView(v, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { topMargin = innen })
         }
         (frage.layoutParams as LinearLayout.LayoutParams).apply { width = ViewGroup.LayoutParams.WRAP_CONTENT; gravity = Gravity.END }
@@ -87,19 +100,57 @@ class SprechenBlatt(private val a: ComponentActivity, private val sprechen: Spre
         frage.text = text
         antwort.isVisible = false
         wahlZeigen(emptyList())
+        start = SystemClock.elapsedRealtime()
+        laufendWeg()
+        denkt()
+        uhr.removeCallbacks(zu)
+        if (!dialog.isShowing) dialog.show()
+    }
+
+    /** A followed turn running: its seconds as Homes counts them, the step now and its count, the last steps, „lang“. */
+    fun laeuft(z: Zug) {
+        val ab = SystemClock.elapsedRealtime() - z.sekunden * SEKUNDE_MS
+        if (abs(ab - start) > SEKUNDE_MS) start = ab
+        denkt()
+        val jetzt = z.jetzt
+        schritt.text = when {
+            z.schritt > 0 && jetzt != null -> a.getString(R.string.sprechen_schritt, jetzt, z.schritt)
+            z.schritt > 0 -> a.getString(R.string.sprechen_schritt_nur, z.schritt)
+            else -> jetzt
+        }
+        schritt.isVisible = !schritt.text.isNullOrEmpty()
+        liste.text = z.zuletzt.joinToString("\n") { "· $it" }
+        letzte.isVisible = z.zuletzt.isNotEmpty()
+        aufklappen(offen)
+        lang.text = z.lang
+        lang.isVisible = z.lang != null
+    }
+
+    /** „Letzte Schritte“ open or closed, at once. */
+    private fun aufklappen(auf: Boolean) {
+        offen = auf
+        letzte.setText(if (auf) R.string.sprechen_letzte_auf else R.string.sprechen_letzte_zu)
+        liste.isVisible = auf && letzte.isVisible
+    }
+
+    /** „… denkt nach“ with the seconds, ticking; nothing else asked of him. */
+    private fun denkt() {
         nochmal.isVisible = false
         zeile.isVisible = true
         zeile.setTextColor(ContextCompat.getColor(a, R.color.gestaltung_muted))
-        start = SystemClock.elapsedRealtime()
         uhr.removeCallbacks(tick)
-        uhr.removeCallbacks(zu)
         tick.run()
-        if (!dialog.isShowing) dialog.show()
+    }
+
+    /** The turn's own lines gone: it ended, or a new one starts. */
+    private fun laufendWeg() {
+        listOf(schritt, letzte, liste, lang).forEach { it.isVisible = false }
     }
 
     /** The reply: Markdown, its choices, and Homes' line when it broke off; switched at once: „✓ Erledigt: …“, then it closes. */
     fun antwort(e: Erwiderung) {
         uhr.removeCallbacks(tick)
+        laufendWeg()
         val text = if (e.erledigt) a.getString(R.string.sprechen_erledigt, e.antwort) else e.antwort
         antwort.text = Markdown.spans(text, ContextCompat.getColor(a, R.color.gestaltung_edge), a.resources.getDimensionPixelSize(R.dimen.space_md))
         antwort.isVisible = true
@@ -109,15 +160,20 @@ class SprechenBlatt(private val a: ComponentActivity, private val sprechen: Spre
         if (e.erledigt && e.wahl.isEmpty()) uhr.postDelayed(zu, ZU_MS)
     }
 
-    /** Not sent or not answered: why, in plain German, and „Nochmal senden“. */
-    fun nein(text: String, warum: String) {
+    /**
+     * Not sent or not answered: why, in plain German, and the next step — „Nochmal senden“, or [knopf] doing [wieder]
+     * (a turn Homes could not be asked about: „Nachsehen“).
+     */
+    fun nein(text: String, warum: String, knopf: Int = R.string.sprechen_nochmal, wieder: () -> Unit = { sprechen.weiter(text, this) }) {
         uhr.removeCallbacks(tick)
+        laufendWeg()
         frage.text = text
         zeile.text = warum
         zeile.isVisible = true
         zeile.setTextColor(ContextCompat.getColor(a, R.color.gestaltung_bad))
+        nochmal.setText(knopf)
         nochmal.isVisible = true
-        nochmal.setOnClickListener { sprechen.weiter(text, this) }
+        nochmal.setOnClickListener { wieder() }
         if (!dialog.isShowing) dialog.show()
     }
 

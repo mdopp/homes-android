@@ -4,6 +4,7 @@ import android.Manifest
 import android.content.res.ColorStateList
 import android.os.Handler
 import android.os.Looper
+import android.os.SystemClock
 import android.widget.ImageButton
 import android.widget.TextView
 import androidx.activity.ComponentActivity
@@ -41,6 +42,7 @@ class Sprechen(private val a: ComponentActivity, private val client: () -> Sprec
     private var zeile: TextView? = null
     private var satz: String? = null
     private val diktat = Diktat()
+    private var folge: Folge? = null
     private val uhr = Handler(Looper.getMainLooper())
     private val tick = object : Runnable {
         override fun run() {
@@ -87,6 +89,7 @@ class Sprechen(private val a: ComponentActivity, private val client: () -> Sprec
     /** The screen left: a recording ends unsent, the mic is ready again. */
     fun weg() {
         uhr.removeCallbacks(tick)
+        folge?.an = false
         if (diktat.aktiv) diktat.stopp()
         if (stand == Stand.HOERT) stand = Stand.BEREIT
         zeigen(null)
@@ -121,16 +124,92 @@ class Sprechen(private val a: ComponentActivity, private val client: () -> Sprec
         }
     }
 
-    /** [text] to the assistant, shown in [blatt] at once with „… denkt nach“; then its reply there, or why not. */
+    /**
+     * [text] to the assistant, shown in [blatt] at once with „… denkt nach“; Home Assistant's reply there at once, or
+     * the turn followed there step by step to its reply ([Folge]), or why not.
+     */
     private fun fragen(text: String, blatt: SprechenBlatt) {
+        folge?.an = false
         val c = client() ?: return blatt.nein(text, a.getString(R.string.auftraege_nicht_gekoppelt))
         blatt.fragt(text)
         thread(name = "sprechen-sagen") {
             val r = c.sagen(text)
             a.runOnUiThread {
                 if (a.isDestroyed) return@runOnUiThread
-                if (r is Antwort.Ok) blatt.antwort(r.wert) else blatt.nein(text, AuftraegeActivity.satz(a, r))
+                val z = (r as? Antwort.Ok)?.wert
+                val id = z?.id
+                when {
+                    z == null -> blatt.nein(text, AuftraegeActivity.satz(a, r))
+                    id == null -> z.ende?.let(blatt::antwort)
+                    else -> {
+                        ZugMerker.merken(a, id, text)
+                        folgen(Folge(id, text, blatt))
+                    }
+                }
             }
+        }
+    }
+
+    /**
+     * Back on the start screen: the turn this phone asked last (up to an hour) is looked at again — in its sheet still
+     * open, or in a new one with its question — until its reply, shown once.
+     */
+    fun fortsetzen() {
+        val g = ZugMerker.gemerkt(a) ?: return
+        if (client() == null) return
+        val offen = folge?.blatt?.takeIf { it.dialog.isShowing }
+        val blatt = offen ?: SprechenBlatt(a, this).also { it.fragt(g.frage) }
+        folgen(Folge(g.id, g.frage, blatt))
+    }
+
+    private fun folgen(f: Folge) {
+        folge?.an = false
+        folge = f
+        f.run()
+    }
+
+    /** Turn [id] in [blatt], asked about once a second while the sheet shows and the screen is in front ([weg] ends it). */
+    private inner class Folge(val id: String, val frage: String, val blatt: SprechenBlatt) : Runnable {
+        var an = true
+        var gut = SystemClock.elapsedRealtime()
+
+        override fun run() {
+            if (!an || !blatt.dialog.isShowing) return
+            val c = client() ?: return gesehen(this, Antwort.Offline)
+            thread(name = "sprechen-zug") {
+                val r = c.zug(id)
+                a.runOnUiThread { if (an && !a.isDestroyed) gesehen(this, r) }
+            }
+        }
+    }
+
+    /**
+     * What Homes said of [f]: running, its steps and the next look in a second; its end, shown and forgotten; a turn
+     * Homes no longer knows, said so. Not reached for [STOCKT_MS]: said honestly, the turn kept for „Nachsehen“.
+     */
+    private fun gesehen(f: Folge, r: Antwort<Zug>) {
+        val z = (r as? Antwort.Ok)?.wert
+        val ende = z?.ende
+        val fehler = z?.fehler ?: (r as? Antwort.Nein)?.takeIf { it.code < HTTP_500 }?.let { AuftraegeActivity.satz(a, it) }
+        when {
+            ende != null -> {
+                ZugMerker.vergessen(a, f.id)
+                f.blatt.antwort(ende)
+            }
+            fehler != null -> {
+                ZugMerker.vergessen(a, f.id)
+                f.blatt.nein(f.frage, fehler)
+            }
+            z != null -> {
+                f.gut = SystemClock.elapsedRealtime()
+                f.blatt.laeuft(z)
+                uhr.postDelayed(f, SEKUNDE_MS)
+            }
+            SystemClock.elapsedRealtime() - f.gut > STOCKT_MS -> f.blatt.nein(f.frage, a.getString(R.string.sprechen_stockt), R.string.sprechen_nachsehen) {
+                f.blatt.fragt(f.frage)
+                folgen(Folge(f.id, f.frage, f.blatt))
+            }
+            else -> uhr.postDelayed(f, SEKUNDE_MS)
         }
     }
 
@@ -159,6 +238,10 @@ class Sprechen(private val a: ComponentActivity, private val client: () -> Sprec
 
     companion object {
         private const val SEKUNDE_MS = 1000L
+        private const val HTTP_500 = 500
+
+        /** How long a followed turn may go without one answer from Homes before the sheet says so. */
+        private const val STOCKT_MS = 30_000L
         private const val MINUTE = 60
         private const val GEDAEMPFT = 0.45f
         private const val BEREICH = "sprechen"

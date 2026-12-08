@@ -15,14 +15,19 @@ import cloud.dopp.homes.sprechen.Erwiderung
 import cloud.dopp.homes.sprechen.Sprechen
 import cloud.dopp.homes.sprechen.SprechenBlatt
 import cloud.dopp.homes.sprechen.SprechenClient
+import cloud.dopp.homes.sprechen.Zug
+import cloud.dopp.homes.sprechen.ZugMerker
 import okhttp3.OkHttpClient
+import okhttp3.mockwebserver.Dispatcher
 import okhttp3.mockwebserver.MockResponse
 import okhttp3.mockwebserver.MockWebServer
+import okhttp3.mockwebserver.RecordedRequest
 import org.junit.After
 import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertSame
 import org.junit.Assert.assertTrue
 import org.junit.Assert.fail
 import org.junit.Before
@@ -71,13 +76,13 @@ class SprechenTest {
         assertArrayEquals(byteArrayOf(1, 2, 3), r.body.readByteArray())
 
         server.enqueue(MockResponse().setBody("""{"antwort":"**Erledigt.** Das Licht ist an.","wahl":["Auch die Küche","Nein danke"]}"""))
-        assertEquals(Antwort.Ok(Erwiderung("**Erledigt.** Das Licht ist an.", listOf("Auch die Küche", "Nein danke"), null)), c.sagen("Licht an"))
+        assertEquals(Erwiderung("**Erledigt.** Das Licht ist an.", listOf("Auch die Küche", "Nein danke"), null), ende(c.sagen("Licht an")))
         val s = server.takeRequest()
         assertEquals("POST /napi/sprechen HTTP/1.1", s.requestLine)
-        assertEquals("""{"text":"Licht an"}""", s.body.readUtf8())
+        assertEquals("""{"text":"Licht an","verfolgen":true}""", s.body.readUtf8())
 
         server.enqueue(MockResponse().setBody("""{"antwort":"Das Licht","hinweis":"Homes ist mit der Antwort nicht fertig geworden; hier bricht sie ab."}"""))
-        assertEquals("Homes ist mit der Antwort nicht fertig geworden; hier bricht sie ab.", (c.sagen("x") as Antwort.Ok).wert.hinweis)
+        assertEquals("Homes ist mit der Antwort nicht fertig geworden; hier bricht sie ab.", ende(c.sagen("x"))?.hinweis)
     }
 
     @Test
@@ -221,9 +226,9 @@ class SprechenTest {
     @Test
     fun erledigtSofortUndOhneHermesHinweis() {
         server.enqueue(MockResponse().setBody("""{"antwort":"Licht ausgeschaltet","erledigt":true}"""))
-        assertEquals(Antwort.Ok(Erwiderung("Licht ausgeschaltet", emptyList(), null, erledigt = true)), c.sagen("Schalte das Bürolicht aus."))
+        assertEquals(Erwiderung("Licht ausgeschaltet", emptyList(), null, erledigt = true), ende(c.sagen("Schalte das Bürolicht aus.")))
         server.enqueue(MockResponse().setBody("""{"antwort":"OK\n\n[Response transformed after streaming]\nLicht ausgeschaltet"}"""))
-        assertEquals(Erwiderung("Licht ausgeschaltet", emptyList(), null), (c.sagen("x") as Antwort.Ok).wert)
+        assertEquals(Erwiderung("Licht ausgeschaltet", emptyList(), null), ende(c.sagen("x")))
         assertEquals("Bürolicht ist aus.", SprechenClient.ohneUmschreibung("OK\n\n[Antwort nach dem Streaming transformiert]\nBürolicht ist aus."))
         assertEquals("a bracket of the reply's own stays", "Siehe\n\n[1]\nmehr", SprechenClient.ohneUmschreibung("Siehe\n\n[1]\nmehr"))
 
@@ -244,7 +249,180 @@ class SprechenTest {
         assertTrue("a reply that is no switch stays", blatt.dialog.isShowing)
     }
 
+    /** Home Assistant's reply at once: a turn without id, ended. */
+    private fun ende(r: Antwort<Zug>): Erwiderung? {
+        val z = (r as Antwort.Ok).wert
+        assertNull("no turn to follow", z.id)
+        return z.ende
+    }
+
+    // --- a followed turn (owner 2026-12-07, 23:40: „Aber auch eine gewisse Transparenz zum User hilft.“) ---------------
+
+    /** What Homes answers for turn z1 now, and which requests came. */
+    private var zugAntwort = MockResponse().setBody(LAEUFT)
+
+    private fun folgeServer() {
+        server.dispatcher = object : Dispatcher() {
+            override fun dispatch(request: RecordedRequest): MockResponse = when (request.path) {
+                "/napi/sprechen" -> MockResponse().setResponseCode(202).setBody("""{"zug":"z1","stand":"laeuft"}""")
+                "/napi/sprechen/zug/z1" -> zugAntwort
+                else -> MockResponse().setResponseCode(404).setBody("""{"fehler":"Diese Frage kennt Homes nicht mehr. Stell sie bitte noch einmal."}""")
+            }
+        }
+    }
+
+    /** The main looper's clock moved on in half seconds, while the network answers for real, until [bis]. */
+    private fun warteUhr(bis: () -> Boolean) {
+        repeat(UHR_SCHRITTE) {
+            shadowOf(Looper.getMainLooper()).idleFor(java.time.Duration.ofMillis(HALB_MS))
+            if (bis()) return
+            Thread.sleep(SCHRITT_MS / 2)
+        }
+        fail("never came")
+    }
+
+    @Test
+    fun einGefolgterZugWieHomesIhnSagt() {
+        folgeServer()
+        assertEquals(Antwort.Ok(Zug("z1", "laeuft")), c.sagen("Recherchier mal"))
+        assertEquals("""{"text":"Recherchier mal","verfolgen":true}""", server.takeRequest().body.readUtf8())
+        val z = (c.zug("z1") as Antwort.Ok).wert
+        assertEquals("GET /napi/sprechen/zug/z1 HTTP/1.1", server.takeRequest().requestLine)
+        assertEquals(Zug("z1", "laeuft", 41, 3, "Sucht im Netz: „Wetter Kiel“", listOf("Schaut in Home Assistant nach", "Liest eine Seite"), LANG), z)
+        zugAntwort = MockResponse().setBody("""{"zug":"z1","stand":"fertig","sekunden":95,"schritt":6,"antwort":"Morgen **Regen**.","wahl":["Und übermorgen?"]}""")
+        assertEquals(Erwiderung("Morgen **Regen**.", listOf("Und übermorgen?"), null), (c.zug("z1") as Antwort.Ok).wert.ende)
+        zugAntwort = MockResponse().setBody("""{"zug":"z1","stand":"fehler","sekunden":600,"schritt":9,"fehler":"Homes hat zehn Minuten daran gearbeitet und ist nicht fertig geworden."}""")
+        assertEquals("Homes hat zehn Minuten daran gearbeitet und ist nicht fertig geworden.", (c.zug("z1") as Antwort.Ok).wert.fehler)
+        assertEquals(Antwort.Nein(404, "Diese Frage kennt Homes nicht mehr. Stell sie bitte noch einmal."), c.zug("z2"))
+        server.dispatcher = object : Dispatcher() {
+            override fun dispatch(request: RecordedRequest) = MockResponse().setResponseCode(429).setBody("""{"fehler":"Es laufen schon drei Fragen von dir. Warte, bis eine fertig ist."}""")
+        }
+        assertEquals(Antwort.Nein(429, "Es laufen schon drei Fragen von dir. Warte, bis eine fertig ist."), c.sagen("Noch eine"))
+    }
+
+    /** Running with steps: the seconds, the step now with its count, the last steps behind a tap, the „lang“ sentence. */
+    @Test
+    fun dasBlattZeigtDieSchritte() {
+        val a = Robolectric.buildActivity(AuftraegeActivity::class.java).create().get()
+        val blatt = SprechenBlatt(a, Sprechen(a) { null })
+        blatt.fragt("Wie wird das Wetter morgen in Kiel?")
+        val sicht = blatt.dialog.window!!.decorView
+        blatt.laeuft(Zug("z1", "laeuft", 15, 0, "Wartet auf das Sprachmodell …"))
+        var t = texte(sicht)
+        assertTrue(t.toString(), t.containsAll(listOf("Homes denkt nach … 15 s", "Wartet auf das Sprachmodell …")))
+        assertFalse("no steps yet, nothing to open", t.any { it.startsWith("Letzte Schritte") })
+
+        blatt.laeuft(Zug("z1", "laeuft", 41, 3, "Sucht im Netz: „Wetter Kiel“", listOf("Schaut in Home Assistant nach", "Liest eine Seite"), LANG))
+        t = texte(sicht)
+        assertTrue(t.toString(), t.containsAll(listOf("Homes denkt nach … 41 s", "Sucht im Netz: „Wetter Kiel“ · Schritt 3", "Letzte Schritte ▸", LANG)))
+        assertFalse("collapsed", t.any { it.contains("· Liest eine Seite") })
+        shadowOf(Looper.getMainLooper()).idleFor(java.time.Duration.ofSeconds(2))
+        assertTrue("the seconds tick on between looks: ${texte(sicht)}", texte(sicht).contains("Homes denkt nach … 43 s"))
+
+        val knopf = sichtbar(sicht).first { it is TextView && it.text.startsWith("Letzte Schritte") }
+        knopf.performClick()
+        t = texte(sicht)
+        assertTrue("opened at once: $t", t.containsAll(listOf("Letzte Schritte ▾", "· Schaut in Home Assistant nach\n· Liest eine Seite")))
+        blatt.laeuft(Zug("z1", "laeuft", 44, 4, "Schreibt die Antwort", listOf("Schaut in Home Assistant nach", "Liest eine Seite", "Sucht im Netz: „Wetter Kiel“"), LANG))
+        assertTrue("stays open with the next look", texte(sicht).contains("· Schaut in Home Assistant nach\n· Liest eine Seite\n· Sucht im Netz: „Wetter Kiel“"))
+
+        blatt.antwort(Erwiderung("Morgen **Regen**.", emptyList(), null))
+        t = texte(sicht)
+        assertTrue(t.toString(), t.contains("Morgen Regen."))
+        assertFalse("done: no step, no seconds, no sentence: $t", t.any { it.contains("Schritt") || it.contains("denkt nach") || it == LANG })
+    }
+
+    /** Sent, followed once a second, done: the reply shown, the turn forgotten; asked again, nothing opens twice. */
+    @Test
+    fun gefolgtBisZurAntwort() {
+        folgeServer()
+        val a = Robolectric.buildActivity(AuftraegeActivity::class.java).create().get()
+        val sprechen = Sprechen(a) { c }
+        sprechen.weiter("Wie wird das Wetter morgen in Kiel?", SprechenBlatt(a, sprechen))
+        val sicht = ShadowDialog.getLatestDialog().window!!.decorView
+        warteUhr { texte(sicht).contains("Sucht im Netz: „Wetter Kiel“ · Schritt 3") }
+        assertEquals("kept for the way back", ZugMerker.Gemerkt("z1", "Wie wird das Wetter morgen in Kiel?"), ZugMerker.gemerkt(ctx))
+        zugAntwort = MockResponse().setBody("""{"zug":"z1","stand":"fertig","sekunden":95,"schritt":6,"antwort":"Morgen **Regen**.","wahl":["Und übermorgen?"]}""")
+        warteUhr { texte(sicht).contains("Morgen Regen.") }
+        assertTrue(texte(sicht).contains("Und übermorgen?"))
+        assertNull("shown once, then forgotten", ZugMerker.gemerkt(ctx))
+        val gefragt = server.requestCount
+        shadowOf(Looper.getMainLooper()).idleFor(java.time.Duration.ofSeconds(3))
+        Thread.sleep(SCHRITT_MS)
+        assertEquals("no look after the end", gefragt, server.requestCount)
+    }
+
+    /** Failed: Homes' sentence and „Nochmal senden“, the turn forgotten. */
+    @Test
+    fun gefolgtBisZumFehler() {
+        folgeServer()
+        zugAntwort = MockResponse().setBody("""{"zug":"z1","stand":"fehler","sekunden":150,"schritt":0,"fehler":"Homes antwortet gerade nicht. Versuch es gleich noch einmal."}""")
+        val a = Robolectric.buildActivity(AuftraegeActivity::class.java).create().get()
+        val sprechen = Sprechen(a) { c }
+        sprechen.weiter("Recherchier mal", SprechenBlatt(a, sprechen))
+        val sicht = ShadowDialog.getLatestDialog().window!!.decorView
+        warteUhr { texte(sicht).contains("Homes antwortet gerade nicht. Versuch es gleich noch einmal.") }
+        assertTrue(texte(sicht).contains("Nochmal senden"))
+        assertNull(ZugMerker.gemerkt(ctx))
+    }
+
+    /**
+     * Timed out: Homes not reached for half a minute is said honestly, never an endless spinner; the turn stays kept,
+     * and „Nachsehen“ looks again — here at its answer.
+     */
+    @Test
+    fun gefolgtUndNichtErreicht() {
+        folgeServer()
+        zugAntwort = MockResponse().setResponseCode(503).setBody("""{"ok":false}""")
+        val a = Robolectric.buildActivity(AuftraegeActivity::class.java).create().get()
+        val sprechen = Sprechen(a) { c }
+        sprechen.weiter("Recherchier mal", SprechenBlatt(a, sprechen))
+        val sicht = ShadowDialog.getLatestDialog().window!!.decorView
+        val stockt = a.getString(R.string.sprechen_stockt)
+        warteUhr { texte(sicht).contains(stockt) }
+        assertTrue(texte(sicht).toString(), texte(sicht).contains("Nachsehen"))
+        assertFalse("no spinner on", texte(sicht).any { it.contains("denkt nach") })
+        assertEquals("kept", "z1", ZugMerker.gemerkt(ctx)?.id)
+
+        zugAntwort = MockResponse().setBody("""{"zug":"z1","stand":"fertig","sekunden":95,"schritt":2,"antwort":"Morgen Regen."}""")
+        sichtbar(sicht).first { it is TextView && it.text == "Nachsehen" }.performClick()
+        assertTrue("the tap answers at once", texte(sicht).any { it.startsWith("Homes denkt nach") })
+        warteUhr { texte(sicht).contains("Morgen Regen.") }
+    }
+
+    /** Back on the start screen: the kept turn's sheet opens with its question and shows its answer once. */
+    @Test
+    fun zurueckZeigtDieAntwortEinmal() {
+        folgeServer()
+        zugAntwort = MockResponse().setBody("""{"zug":"z1","stand":"fertig","sekunden":200,"schritt":5,"antwort":"Morgen Regen."}""")
+        ZugMerker.merken(ctx, "z1", "Wie wird das Wetter morgen in Kiel?")
+        val a = Robolectric.buildActivity(AuftraegeActivity::class.java).create().get()
+        val sprechen = Sprechen(a) { c }
+        sprechen.fortsetzen()
+        val dialog = ShadowDialog.getLatestDialog()
+        val sicht = dialog.window!!.decorView
+        assertTrue("at once: the question, thinking", texte(sicht).containsAll(listOf("Wie wird das Wetter morgen in Kiel?", "Homes denkt nach …")))
+        warteUhr { texte(sicht).contains("Morgen Regen.") }
+        dialog.dismiss()
+        sprechen.fortsetzen()
+        assertSame("once: no second sheet", dialog, ShadowDialog.getLatestDialog())
+
+        ZugMerker.merken(ctx, "z9", "Alt", jetzt = System.currentTimeMillis() - 61 * 60 * 1000L)
+        assertNull("an hour on, forgotten", ZugMerker.gemerkt(ctx))
+    }
+
+    private fun sichtbar(v: View): List<View> = when {
+        v.visibility != View.VISIBLE -> emptyList()
+        v is ViewGroup -> listOf(v) + (0 until v.childCount).flatMap { sichtbar(v.getChildAt(it)) }
+        else -> listOf(v)
+    }
+
     private companion object {
+        const val LANG = "Das ist eine längere Recherche – du kannst die App verlassen, die Antwort kommt als Nachricht."
+        const val LAEUFT = """{"zug":"z1","stand":"laeuft","sekunden":41,"schritt":3,"jetzt":"Sucht im Netz: „Wetter Kiel“",""" +
+            """"zuletzt":["Schaut in Home Assistant nach","Liest eine Seite"],"lang":"$LANG"}"""
+        const val UHR_SCHRITTE = 400
+        const val HALB_MS = 500L
         const val WARTEN = 100
         const val SCHRITT_MS = 50L
 

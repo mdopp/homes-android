@@ -1459,11 +1459,46 @@ object Napi {
         const val HINWEIS = "hinweis"
         const val ERLEDIGT = "erledigt"
         const val FEHLER = StandJson.FEHLER
+
+        /** A turn to follow instead (202): its id and `stand`, [SprechenZugJson]'s first two. */
+        const val ZUG = SprechenZugJson.ZUG
+        const val STAND = SprechenZugJson.STAND
     }
 
     /** The tile's recording (16 kHz mono WAV, held in memory only) to the box's speech-to-text: `{text}` or `{fehler}`. */
     val SPRECHEN_HOEREN = Endpoint(Method.POST, "/napi/sprechen/hoeren", reply = listOf(DiktatJson))
 
-    /** One sentence to the box's assistant as this person: its reply. */
-    val SPRECHEN = Endpoint(Method.POST, "/napi/sprechen", body = listOf("text"), reply = listOf(SprechenJson))
+    /**
+     * A followed turn (owner 2026-12-07, 23:40: „Aber auch eine gewisse Transparenz zum User hilft.“): `{zug, stand}`
+     * at the start (202), then `{zug, stand, sekunden, schritt, jetzt?, zuletzt?, lang?}` and at the end
+     * [SprechenJson]'s fields or `{fehler}`; [ZugStand] its values.
+     */
+    object SprechenZugJson {
+        const val ZUG = "zug"
+        const val STAND = ImportStandJson.STAND
+        const val SEKUNDEN = "sekunden"
+        const val SCHRITT = "schritt"
+        const val JETZT = "jetzt"
+        const val ZULETZT = StandJson.ZULETZT
+        const val LANG = "lang"
+
+        /** The end's fields, as [SprechenJson] (never `erledigt`: Home Assistant's answers are not followed). */
+        const val ANTWORT = SprechenJson.ANTWORT
+        const val WAHL = SprechenJson.WAHL
+        const val HINWEIS = SprechenJson.HINWEIS
+        const val FEHLER = SprechenJson.FEHLER
+    }
+
+    /** The values of a followed turn's `stand`. */
+    object ZugStand {
+        const val LAEUFT = Brett.LAEUFT
+        const val FERTIG = IMPORT_FERTIG
+        const val FEHLER = StandJson.FEHLER
+    }
+
+    /** One sentence to the box's assistant as this person: HA's reply at once, or a followed turn's id ([SPRECHEN_ZUG]). */
+    val SPRECHEN = Endpoint(Method.POST, "/napi/sprechen", body = listOf("text", "verfolgen"), reply = listOf(SprechenJson))
+
+    /** Where a followed turn is: its steps, then its answer; kept an hour on Homes, the asker's only. */
+    val SPRECHEN_ZUG = Endpoint(Method.GET, "/napi/sprechen/zug/{id}", reply = listOf(SprechenZugJson))
 }

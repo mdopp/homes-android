@@ -188,6 +188,7 @@ class HomeActivity : AppCompatActivity() {
         KorrekturJetzt.danach = { if (!isFinishing && paired()) renderJetzt() }
         if (paired()) KorrekturJetzt.anstossen(this, KorrekturJetzt.Anlass.VORNE)
         if (paired()) cloud.dopp.homes.messen.MessungFrage.holen(this) // a measurement for the Werkstatt waits (homes ADR 0006)
+        if (paired() && Sprechen.angeboten(KannStore.kann(this))) sprechen.fortsetzen() // a question still running, or its answer once
     }
 
     /** Away from the screen, the mic stops listening: nothing records behind his back. */
