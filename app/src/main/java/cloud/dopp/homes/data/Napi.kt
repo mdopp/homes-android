@@ -1475,11 +1475,11 @@ object Napi {
      */
     object SprechenZugJson {
         const val ZUG = "zug"
-        const val STAND = "stand"
+        const val STAND = ImportStandJson.STAND
         const val SEKUNDEN = "sekunden"
         const val SCHRITT = "schritt"
         const val JETZT = "jetzt"
-        const val ZULETZT = "zuletzt"
+        const val ZULETZT = StandJson.ZULETZT
         const val LANG = "lang"
 
         /** The end's fields, as [SprechenJson] (never `erledigt`: Home Assistant's answers are not followed). */
