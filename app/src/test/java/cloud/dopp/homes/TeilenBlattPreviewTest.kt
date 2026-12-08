@@ -62,6 +62,7 @@ class TeilenBlattPreviewTest {
     /** Every state drawn first, then what is wrong said all at once: a picture of each to look at even when red. */
     private fun alle(breite: String) {
         val falsch = ZUSTAENDE.flatMap { (name, machen) -> draw("$name-$breite", machen).second }
+        if (falsch.isNotEmpty()) befunde("teilen-befunde-$breite", falsch) // CI keeps only pictures: what failed, to read
         assertTrue(falsch.joinToString("\n"), falsch.isEmpty())
     }
 
@@ -115,6 +116,17 @@ class TeilenBlattPreviewTest {
         val senden = imPanel(panel, b.senden)
         pruefe("„${b.senden.text}“ below the screen, only reached by scrolling", top + senden.bottom <= oben + sichtbar)
         return bmp to falsch
+    }
+
+    private fun befunde(name: String, zeilen: List<String>) {
+        val p = Paint(Paint.ANTI_ALIAS_FLAG).apply { textSize = 28f }
+        val bmp = Bitmap.createBitmap(2400, 40 * zeilen.size + 40, Bitmap.Config.ARGB_8888)
+        val c = Canvas(bmp)
+        val a = Robolectric.buildActivity(Activity::class.java).setup().get()
+        c.drawColor(a.getColor(R.color.gestaltung_bg))
+        p.color = a.getColor(R.color.gestaltung_ink)
+        zeilen.forEachIndexed { i, z -> c.drawText(z, 20f, 40f + 40 * i, p) }
+        speichern(name, bmp)
     }
 
     private fun speichern(name: String, bmp: Bitmap) =

@@ -150,7 +150,7 @@ class TeilenBlatt(private val a: Activity) {
     private fun knoepfe() {
         val laeuft = zustand == Zustand.LAEUFT
         dreht.visibility = if (laeuft) View.VISIBLE else View.GONE
-        zeilen.values.forEach { it.isEnabled = !sendet }
+        zeilen.values.forEach { it.isEnabled = !sendet; it.alpha = if (sendet) GEDAEMPFT else 1f }
         notiz.isEnabled = !sendet
         senden.setText(
             when {
@@ -168,6 +168,7 @@ class TeilenBlatt(private val a: Activity) {
         /** The row of a new card. */
         const val NEU = ""
         private const val HINWEIS = "hinweis"
+        private const val GEDAEMPFT = 0.5f
         private val FARBE = mapOf(Zustand.FEHLER to R.color.gestaltung_bad, Zustand.ZEIT to R.color.gestaltung_bad, Zustand.FERTIG to R.color.gestaltung_ok)
     }
 }

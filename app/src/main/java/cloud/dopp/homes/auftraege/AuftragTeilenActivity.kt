@@ -200,7 +200,7 @@ class AuftragTeilenActivity : ComponentActivity() {
         private const val ABLAGE = "auftrag_teilen"
         private const val LETZTE = "letzte"
         private const val VORSCHAU_PX = 256
-        private const val AUSZUG_ECKDATEN = 3
+        private const val AUSZUG_ECKDATEN = 2
         private const val AUSZUG_TEXT = 120
 
         /**
@@ -239,7 +239,7 @@ class AuftragTeilenActivity : ComponentActivity() {
                 }
         }
 
-        /** A few of the page's facts for the sheet's card („Erstzulassung 03/2022 · Kilometerstand 41.000 km“), else its text's start. */
+        /** A few of the page's facts for the sheet's card („Erstzulassung 03/2022 · Kilometerstand 41.000 km“: two, so it fits a 360 dp phone), else its text's start. */
         fun auszug(s: Seite): String? = s.eckdaten.take(AUSZUG_ECKDATEN).joinToString(" · ") { (k, v) -> "$k $v" }
             .ifBlank { s.text.take(AUSZUG_TEXT).substringBeforeLast(' ').trim().takeIf { it.isNotEmpty() }?.let { "$it …" }.orEmpty() }
             .takeIf { it.isNotBlank() }
