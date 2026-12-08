@@ -1459,6 +1459,10 @@ object Napi {
         const val HINWEIS = "hinweis"
         const val ERLEDIGT = "erledigt"
         const val FEHLER = StandJson.FEHLER
+
+        /** A turn to follow instead (202): its id and `stand`, [SprechenZugJson]'s first two. */
+        const val ZUG = SprechenZugJson.ZUG
+        const val STAND = SprechenZugJson.STAND
     }
 
     /** The tile's recording (16 kHz mono WAV, held in memory only) to the box's speech-to-text: `{text}` or `{fehler}`. */
@@ -1493,7 +1497,7 @@ object Napi {
     }
 
     /** One sentence to the box's assistant as this person: HA's reply at once, or a followed turn's id ([SPRECHEN_ZUG]). */
-    val SPRECHEN = Endpoint(Method.POST, "/napi/sprechen", body = listOf("text", "verfolgen"), reply = listOf(SprechenJson, SprechenZugJson))
+    val SPRECHEN = Endpoint(Method.POST, "/napi/sprechen", body = listOf("text", "verfolgen"), reply = listOf(SprechenJson))
 
     /** Where a followed turn is: its steps, then its answer; kept an hour on Homes, the asker's only. */
     val SPRECHEN_ZUG = Endpoint(Method.GET, "/napi/sprechen/zug/{id}", reply = listOf(SprechenZugJson))
