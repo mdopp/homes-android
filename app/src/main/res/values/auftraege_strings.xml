@@ -23,7 +23,7 @@
     <string name="auftraege_stand_rueckfrage">Fragt dich</string>
     <string name="auftraege_stand_pruefung">In Prüfung</string>
     <string name="auftraege_stand_fertig">Fertig</string>
-    <string name="auftraege_stand_blockiert">Blockiert</string>
+    <string name="auftraege_stand_blockiert">Fehler</string>
     <string name="auftraege_stand_archiviert">Archiviert</string>
     <string name="auftraege_arbeiter_qwen_kurz">Qwen 4</string>
     <string name="auftraege_arbeiter_claude_kurz">Claude</string>

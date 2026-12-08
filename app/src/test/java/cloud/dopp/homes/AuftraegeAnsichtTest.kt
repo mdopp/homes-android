@@ -186,6 +186,25 @@ class AuftraegeAnsichtTest {
         assertTrue(Ansicht.standZeile(ctx, k("a", "laeuft")).toString().startsWith("● Läuft · "))
     }
 
+    /**
+     * Field bug 2026-12-08 (laib Ablauf L-158): a failed card says „Fehler“ and its sentence as Homes sent it, never
+     * a code of its own; a card that only asks has no sentence there, and a sentence on another state is not shown.
+     */
+    @Test
+    fun einFehlerSagtSeinenSatz() {
+        val satz = "Gemma 4 E4B kann keine Aufträge bearbeiten – sein Gedächtnis ist zu klein (33k, ein Auftrag braucht 64k)."
+        val f = k("f", "blockiert").copy(grund = satz)
+        assertEquals("● Fehler · $satz", Ansicht.standZeile(ctx, f, mitZeit = false).toString())
+        assertTrue(Ansicht.standZeile(ctx, f).toString().endsWith(" · $satz"))
+        assertEquals("● Fehler", Ansicht.standZeile(ctx, k("f", "blockiert"), mitZeit = false).toString())
+        assertEquals("● Fragt dich", Ansicht.standZeile(ctx, k("q", "rueckfrage").copy(grund = satz), mitZeit = false).toString())
+        val parsed = cloud.dopp.homes.auftraege.AuftraegeClient.karteAus(
+            org.json.JSONObject("""{"id":"t_1","titel":"x","stand":"blockiert","grund":"$satz"}"""),
+        )
+        assertEquals(satz, parsed?.grund)
+        assertNull(cloud.dopp.homes.auftraege.AuftraegeClient.karteAus(org.json.JSONObject("""{"id":"t_2","stand":"blockiert"}"""))?.grund)
+    }
+
     @Test
     fun derKopfSchrumpftFuerDieTastaturUndBeimZurueckLesen() {
         assertFalse("at the end, no keyboard: the whole head", Ansicht.kopfKlein(tastatur = false, amEnde = true))
