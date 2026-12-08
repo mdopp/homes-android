@@ -5,14 +5,18 @@
      Aufträge list's rows (auftrag_zeile.xml: „+ Neuer Auftrag“, then the open cards, the chosen one row_current), a
      note, and „Abbrechen“ / „Senden“ below the scrolling part, so „Senden“ is on screen on any phone. -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:orientation="vertical">
 
+    <!-- wrap_content with a weight on purpose: as tall as its content, and only shrunk (then scrolling) when the
+         sheet would be taller than the screen; 0dp would leave it no height in a sheet that wraps its content -->
     <ScrollView
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_weight="1">
+        android:layout_weight="1"
+        tools:ignore="InefficientWeight">
 
         <LinearLayout
             android:layout_width="match_parent"
