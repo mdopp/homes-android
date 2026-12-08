@@ -183,8 +183,18 @@ class TeilenBlattPreviewTest {
         private const val TITEL = "Hyundai Ioniq 5 · 58 kWh · 2022"
         private const val LANG = "t_lang"
 
-        /** Made-up open cards: one asking, one running, one with a long title (chosen: the last share went there). */
-        private fun karten() = listOf(
+        /**
+         * Made-up open cards: one asking, one running, one with a long title (chosen: the last share went there) — and
+         * the box's own, which the sheet leaves out, as the list Homes gives.
+         */
+        private fun karten() = AuftragTeilenActivity.ziele(
+            listOf(
+                Karte("t_wissen", "Wissen", "blockiert", "auftrag", null, "", null),
+                Karte("t_pruefung", "Laib-Prüfung: Release v2.60.0", "blockiert", "auftrag", null, "", null),
+            ) + meine(),
+        )
+
+        private fun meine() = listOf(
             Karte("t_wallbox", "Wallbox für die Garage anmelden", "rueckfrage", "auftrag", null, "", null),
             Karte("t_ostsee", "Ferienwohnung an der Ostsee mit Ladesäule", "laeuft", "auftrag", null, "", null),
             Karte(LANG, "Gebrauchtes E-Auto finden: Ioniq 5 oder ID.4 vergleichen, Reichweite im Winter, Ladeleistung und Preise in der Nähe", "blockiert", "auftrag", null, "", null),
@@ -237,7 +247,7 @@ class TeilenBlattPreviewTest {
             bereit = true
         }
 
-        private val PAKET = Paket(TITEL, (1..6).map { i -> Teil("hyundai-ioniq-5-bild-$i.jpg", true) { error("never sent") } }, "")
+        private val PAKET = Paket(TITEL, (1..6).map { i -> Teil("hyundai-ioniq-5-bild-$i.jpg", true) { error("never sent") } }, "", "Inserat mit Text und 6 Bildern")
 
         private fun TeilenBlatt.sendet(a: Activity, stufe: Sendung.Stufe) {
             gelesen(a)
@@ -255,7 +265,7 @@ class TeilenBlattPreviewTest {
             "3-sendet" to { a -> sendet(a, Sendung.Stufe.Datei(PAKET.teile[2], 3, 3)) },
             "4-fertig" to { a ->
                 sendet(a, Sendung.Stufe.Zeile)
-                fertig(a.getString(R.string.teilen_fertig, titelVon(LANG)), LANG)
+                fertig(AuftragTeilenActivity.fertigSatz(a, PAKET, titelVon(LANG)), LANG)
             },
             "5-foto" to { a ->
                 vorschau(TITEL, ORT, bildschirmfoto(a))

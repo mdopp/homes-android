@@ -174,7 +174,7 @@ class AuftragTeilenActivity : ComponentActivity() {
                 when (r) {
                     is Antwort.Ok -> {
                         merken(app, r.wert)
-                        blatt.fertig(getString(R.string.teilen_fertig, s.paket.titel.takeIf { ziel == null } ?: blatt.titelVon(r.wert)), r.wert)
+                        blatt.fertig(fertigSatz(app, s.paket, s.paket.titel.takeIf { ziel == null } ?: blatt.titelVon(r.wert)), r.wert)
                     }
                     Antwort.Zeit -> blatt.lage(AuftraegeActivity.satz(this, r), Zustand.ZEIT)
                     else -> blatt.lage(AuftraegeActivity.satz(this, r), Zustand.FEHLER)
@@ -203,10 +203,21 @@ class AuftragTeilenActivity : ComponentActivity() {
         private const val AUSZUG_ECKDATEN = 3
         private const val AUSZUG_TEXT = 120
 
-        /** The cards a share may go to: the board's own, not done or archived, the one asking first. */
+        /**
+         * The cards a share may go to: a person's own open cards, the one asking first — not done or archived, no
+         * skill's trial, and none the box keeps for itself (field report 2026-12-08: „Wissen“, „Laib-Prüfung: …“ and
+         * „Modelltest: …“ stood among his cards; Homes does not say who made a card, so their titles tell).
+         */
         fun ziele(karten: List<Karte>): List<Karte> = karten
             .filter { it.art == Brett.AUFTRAG && it.stand != Brett.ARCHIVIERT && it.stand != Brett.FERTIG }
+            .filter { it.skill?.probe != true && !SYSTEM.containsMatchIn(it.titel) }
             .sortedByDescending { it.stand == Brett.RUECKFRAGE }
+
+        private val SYSTEM = Regex("""^(Wissen$|Laib-Prüfung:|Modelltest:|Modellausschau)""")
+
+        /** Done: what went onto which card („Inserat mit Text und 6 Bildern liegt beim Auftrag „…“.“). */
+        fun fertigSatz(ctx: Context, p: Paket, titel: String): String =
+            p.was?.let { ctx.getString(R.string.teilen_fertig_was, it, titel) } ?: ctx.getString(R.string.teilen_fertig, titel)
 
         /** [karten] with the card [letzte] (the last share's) first. */
         fun reihe(karten: List<Karte>, letzte: String?): List<Karte> = karten.sortedByDescending { it.id == letzte }

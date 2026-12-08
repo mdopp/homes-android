@@ -11,6 +11,7 @@ import cloud.dopp.homes.auftraege.AuftraegeClient.Antwort
 import cloud.dopp.homes.auftraege.AuftragTeilenActivity
 import cloud.dopp.homes.auftraege.Diktat
 import cloud.dopp.homes.auftraege.Karte
+import cloud.dopp.homes.auftraege.SkillMarke
 import cloud.dopp.homes.kann.Kann
 import cloud.dopp.homes.kann.Liste
 import cloud.dopp.homes.kann.Teilen
@@ -270,9 +271,18 @@ class AuftraegeTest {
 
     @Test
     fun geteiltWirdNurAnOffeneAuftraege() {
-        fun k(id: String, stand: String, art: String = "auftrag") = Karte(id, id, stand, art, null, "", null)
+        fun k(id: String, stand: String, art: String = "auftrag", titel: String = id) = Karte(id, titel, stand, art, null, "", null)
         val z = AuftragTeilenActivity.ziele(listOf(k("a", "laeuft"), k("b", "rueckfrage"), k("c", "fertig"), k("d", "archiviert"), k("e", "bereit", "andere")))
         assertEquals(listOf("b", "a"), z.map { it.id })
+        // the box's own cards are not his (field report 2026-12-08), nor a skill's trial
+        val box = listOf(
+            k("w", "blockiert", titel = "Wissen"),
+            k("p", "blockiert", titel = "Laib-Prüfung: Release v2.60.0"),
+            k("m", "blockiert", titel = "Modelltest: offen/muell (3) · qwen4-q3"),
+            k("s", "bereit").copy(skill = SkillMarke("x", "X", probe = true)),
+            k("e", "blockiert", titel = "Wissen über Wallboxen sammeln"),
+        )
+        assertEquals(listOf("e"), AuftragTeilenActivity.ziele(box).map { it.id })
     }
 
     /** „An einen Auftrag“: off in the manifest, on only when Homes names the Aufträge in this phone's mehr. */
