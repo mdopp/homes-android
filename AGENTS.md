@@ -377,9 +377,12 @@ app/src/main/java/cloud/dopp/homes/
                check, a plain-socket HTTP/1.1 and IPP, the network as Android says it, the client
   auftraege/   Aufträge (laib ADR 0038 §4): the Auftragsbrett on an admin's phone — the list and the card's chat
                (side by side from 600 dp), dictation into memory for the box's Whisper, pictures and SVG inline, any other file opened or shared on a tap,
-               the S Pen sketch, Share → „An einen Auftrag“, the client; the Skills tab beside it (laib ADR
+               the S Pen sketch, Share → „An einen Auftrag“ (its sheet, a web page's package, the sending), the client; the Skills tab beside it (laib ADR
                0039 §6): Homes' list, the detail where a card opens, Bearbeiten and Ausprobieren as cards
                (docs/CONTRACT.md (p))
+  seite/       Teilen → Homes (owner 2026-12-08): a shared web page read on the phone — an off-screen WebView with the
+               phone's cookies, the app's own reader script (assets/seite_lesen.js), its pictures, a screenshot when the
+               text will not come — because the box gets 403 where the phone gets through; no web shell, nothing shown
   einrichtung/ the person's modules and tasks (/napi/einrichtung): „Öffnen“, „Deine Aufgaben“,
                the installed-apps report, the launcher's four shortcuts and their trampoline
 app/src/test/  JVM tests with Robolectric, including the preview renders

@@ -1,6 +1,7 @@
 package cloud.dopp.homes
 
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.io.File
@@ -209,8 +210,8 @@ class NapiContractTest {
             // laib_auftrag answers passed through as they are (BRETT), any refusal {fehler}; admins only (403 auftraege.go:73-87)
             Route("GET", "/napi/auftraege", "internal/napi/auftraege.go:59, liste passed through :111-129, the board's cards only (mdopp/homes#449)", sends = BRETT),
             Route(
-                "POST", "/napi/auftraege", "internal/napi/auftraege.go:255-300, {titel, text, sofort} :269 (mdopp/homes#447)",
-                body = setOf("titel", "text", "sofort"), sends = BRETT,
+                "POST", "/napi/auftraege", "internal/napi/auftraege.go:238-275, {titel, text, sofort, still} :239-242, still :265 (mdopp/homes#447, #476)",
+                body = setOf("titel", "text", "sofort", "still"), sends = BRETT,
             ),
             // „Mit der Box besprechen“ (laib#1429, mdopp/homes#462, registered napi.go:293 and auftraege_inbox.go:43)
             Route(
@@ -616,6 +617,7 @@ class NapiContractTest {
 
         /** The one file that turns an endpoint into an HTTP request. */
         const val REQUEST_FILE = "app/src/main/java/cloud/dopp/homes/data/NapiRequest.kt"
+        const val BILDER_FILE = "app/src/main/java/cloud/dopp/homes/seite/Bilder.kt"
 
         /** The files that read Homes' replies: their keys come from Napi, never spelled here. */
         val PARSERS = listOf(
@@ -859,7 +861,9 @@ class NapiContractTest {
         assertTrue("the token is not sent the way Homes reads it", text.contains(".header(Napi.AUTH_HEADER, Napi.bearer("))
         // A request is built from a builder (new or copied) or not at all, and only
         // NapiRequest holds one; the auth header's name and scheme live in Napi.
-        val elsewhere = RepoFiles.mainKotlin().filter { RepoFiles.relative(it) != REQUEST_FILE }.flatMap { f ->
+        // Teilen → Homes (owner 2026-12-08): seite/Bilder.kt asks no Homes at all — a shared page's own picture hosts, with
+        // the phone browser's cookies, never the device token (bilderTragenKeinenSchluessel below)
+        val elsewhere = RepoFiles.mainKotlin().filter { RepoFiles.relative(it) != REQUEST_FILE && RepoFiles.relative(it) != BILDER_FILE }.flatMap { f ->
             val rel = RepoFiles.relative(f)
             // HomesHttp copies the one OkHttpClient with newBuilder(), a client and no request
             val banned = listOf(".header(", ".addHeader(", ".method(") +
@@ -873,6 +877,13 @@ class NapiContractTest {
             }
         }
         assertTrue("requests built by hand:\n" + elsewhere.joinToString("\n"), elsewhere.isEmpty())
+    }
+
+    /** The one request built outside NapiRequest goes to a web page's pictures: no token, no Homes address, no Napi. */
+    @Test
+    fun bilderTragenKeinenSchluessel() {
+        val text = file(BILDER_FILE).readText()
+        listOf("Napi", "TokenStore", "ServerStore", "bearer", "AUTH_HEADER", "HomesHttp").forEach { assertFalse(it, text.contains(it)) }
     }
 
     @Test

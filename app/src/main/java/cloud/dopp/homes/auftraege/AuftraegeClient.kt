@@ -120,10 +120,13 @@ class AuftraegeClient(
 
     fun zeige(id: String): Antwort<Verlauf> = rufeMerken(vorratKarte(id), Napi.AUFTRAG.with(id).request(base, token)) { o -> verlaufAus(o) }
 
-    /** A new card: the board's id. It starts in the Besprechung; [sofort] sends it to its worker at once. */
-    fun neu(titel: String, text: String, sofort: Boolean = false): Antwort<String> {
+    /** A new card: the board's id. It starts in the Besprechung; [sofort] sends it to its worker at once; [still] files
+     *  it with its brief only, no line and no answer yet (a share: its files first, then its line by [nachricht]). */
+    fun neu(titel: String, text: String, sofort: Boolean = false, still: Boolean = false): Antwort<String> {
         val e = Napi.AUFTRAG_NEU
-        return rufe(http, e.request(base, token, body = e.json(titel, text, sofort.takeIf { it }).asBody())) { o -> HomesHttp.text(o, AuftragJson.ID) }
+        return rufe(http, e.request(base, token, body = e.json(titel, text, sofort.takeIf { it }, still.takeIf { it }).asBody())) { o ->
+            HomesHttp.text(o, AuftragJson.ID)
+        }
     }
 
     /** „Mit der Box besprechen“ (laib#1429): the card for Laib's Inbox entry [inbox], new or the one it has; its id. */

@@ -118,9 +118,7 @@
     <string name="auftrag_skizze_zurueck">Rückgängig</string>
     <string name="auftrag_skizze_senden">Anhängen</string>
     <string name="auftrag_teilen_label">An einen Auftrag</string>
-    <string name="auftrag_teilen_titel">An welchen Auftrag?</string>
     <string name="auftrag_teilen_nichts">Hier kam nichts an, was ein Auftrag aufnehmen kann.</string>
-    <string name="auftrag_teilen_fertig">Ist beim Auftrag.</string>
     <string name="auftrag_teilen_oeffnen">Auftrag öffnen</string>
     <string name="auftrag_teilen_schliessen">Fertig</string>
     <!-- Skills (laib ADR 0039 §6; the owner's sketch 2026-12-06): a tab beside the Aufträge, an edit or a trial is a card -->
