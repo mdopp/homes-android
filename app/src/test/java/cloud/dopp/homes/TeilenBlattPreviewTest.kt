@@ -6,35 +6,47 @@ import android.graphics.Canvas
 import android.graphics.Paint
 import android.graphics.Rect
 import android.graphics.RectF
+import android.os.Looper
 import android.view.View
 import android.view.ViewGroup
 import android.widget.Button
 import android.widget.TextView
+import cloud.dopp.homes.auftraege.AuftraegeActivity
+import cloud.dopp.homes.auftraege.AuftraegeClient
 import cloud.dopp.homes.auftraege.AuftragTeilenActivity
 import cloud.dopp.homes.auftraege.Karte
 import cloud.dopp.homes.auftraege.Paket
 import cloud.dopp.homes.auftraege.Sendung
+import cloud.dopp.homes.auftraege.Teil
 import cloud.dopp.homes.auftraege.TeilenBlatt
 import cloud.dopp.homes.auftraege.TeilenBlatt.Zustand
-import cloud.dopp.homes.auftraege.Teil
+import cloud.dopp.homes.seite.Seite
+import okhttp3.OkHttpClient
+import okhttp3.mockwebserver.Dispatcher
+import okhttp3.mockwebserver.MockResponse
+import okhttp3.mockwebserver.MockWebServer
+import okhttp3.mockwebserver.RecordedRequest
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.Robolectric
 import org.robolectric.RobolectricTestRunner
+import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 import org.robolectric.shadows.ShadowLooper
 import java.io.File
+import java.util.concurrent.TimeUnit
 
 /**
  * The share sheet of Teilen → Homes (homes-android#355), drawn as the owner sees it: dark, on a 411 dp and a 360 dp
- * phone, in each state — the page loading, read (its picture, title, excerpt, „Wohin?“ with three open cards, one of
+ * phone, in each state — the page loading, read (its picture, title, facts, „Wohin?“ with three open cards, one of
  * them long), sending with its step, done, the page blocked and photographed instead, nothing but the link, sending
- * failed, sending timed out. Demo data only: a made-up car listing and made-up cards. Asserted on each: no text cut,
- * every button 48 dp high and inside the sheet on one line, every card's row 48 dp high, and the sheet's main button
- * on screen without scrolling while the keyboard is closed. Into `build/widget-preview/teilen-<state>-<width>.png`
- * (and `$WIDGET_PREVIEW_DIR`).
+ * failed, sending timed out —, and the read one beside the Aufträge list with the same cards. Demo data only: a
+ * made-up car listing and made-up cards. Asserted on each: no text cut but a card's title past two lines, every
+ * button 48 dp high and inside the sheet on one line, every row 48 dp high, and the sheet's main button on screen
+ * without scrolling while the keyboard is closed. Into `build/widget-preview/teilen-<state>-<width>.png` (and
+ * `$WIDGET_PREVIEW_DIR`).
  */
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
@@ -49,11 +61,11 @@ class TeilenBlattPreviewTest {
 
     /** Every state drawn first, then what is wrong said all at once: a picture of each to look at even when red. */
     private fun alle(breite: String) {
-        val falsch = ZUSTAENDE.flatMap { (name, machen) -> draw("$name-$breite", machen) }
+        val falsch = ZUSTAENDE.flatMap { (name, machen) -> draw("$name-$breite", machen).second }
         assertTrue(falsch.joinToString("\n"), falsch.isEmpty())
     }
 
-    private fun draw(name: String, machen: TeilenBlatt.(Activity) -> Unit): List<String> {
+    private fun draw(name: String, machen: TeilenBlatt.(Activity) -> Unit): Pair<Bitmap, List<String>> {
         val falsch = mutableListOf<String>()
         fun pruefe(satz: String, ok: Boolean) {
             if (!ok) falsch += "$name: $satz"
@@ -67,13 +79,13 @@ class TeilenBlattPreviewTest {
         val d = a.resources.displayMetrics.density
         val w = (a.resources.configuration.screenWidthDp * d).toInt()
         val h = (a.resources.configuration.screenHeightDp * d).toInt()
-        val panel = b.dialog.findViewById<ViewGroup>(com.google.android.material.R.id.design_bottom_sheet)!!
-        panel.measure(View.MeasureSpec.makeMeasureSpec(w, View.MeasureSpec.EXACTLY), View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED))
-        panel.layout(0, 0, panel.measuredWidth, panel.measuredHeight)
-
-        // what a phone shows: the status bar on top, three-button navigation below; the sheet rises from the bottom
+        // what a phone shows: the status bar on top, three-button navigation below; the sheet rises from the bottom,
+        // at most as tall as the space between them
         val oben = (STATUS_DP * d).toInt()
         val sichtbar = h - oben - (NAV_DP * d).toInt()
+        val panel = b.dialog.findViewById<ViewGroup>(com.google.android.material.R.id.design_bottom_sheet)!!
+        panel.measure(View.MeasureSpec.makeMeasureSpec(w, View.MeasureSpec.EXACTLY), View.MeasureSpec.makeMeasureSpec(sichtbar, View.MeasureSpec.AT_MOST))
+        panel.layout(0, 0, panel.measuredWidth, panel.measuredHeight)
         val top = oben + (sichtbar - panel.measuredHeight).coerceAtLeast(0)
         val bmp = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888)
         bmp.eraseColor(a.getColor(R.color.gestaltung_bg))
@@ -83,12 +95,10 @@ class TeilenBlattPreviewTest {
         canvas.translate(0f, top.toFloat())
         panel.draw(canvas)
         canvas.restore()
-        listOfNotNull(File(RepoFiles.root, "app/build/widget-preview"), System.getenv("WIDGET_PREVIEW_DIR")?.let(::File)).forEach { dir ->
-            dir.mkdirs()
-            File(dir, "teilen-$name.png").outputStream().use { bmp.compress(Bitmap.CompressFormat.PNG, 100, it) }
-        }
+        speichern("teilen-$name", bmp)
 
-        texte(panel).filter { it.isShown }.forEach { t ->
+        // a card's title stops after two lines, as the list's after one: the only text allowed to end in „…“
+        texte(panel).filter { it.isShown && it.id != R.id.zeile_titel }.forEach { t ->
             val l = t.layout
             pruefe("„${t.text}“ is cut", l != null && (0 until l.lineCount).none { l.getEllipsisCount(it) > 0 })
         }
@@ -104,7 +114,56 @@ class TeilenBlattPreviewTest {
         }
         val senden = imPanel(panel, b.senden)
         pruefe("„${b.senden.text}“ below the screen, only reached by scrolling", top + senden.bottom <= oben + sichtbar)
-        return falsch
+        return bmp to falsch
+    }
+
+    private fun speichern(name: String, bmp: Bitmap) =
+        listOfNotNull(File(RepoFiles.root, "app/build/widget-preview"), System.getenv("WIDGET_PREVIEW_DIR")?.let(::File)).forEach { dir ->
+            dir.mkdirs()
+            File(dir, "$name.png").outputStream().use { bmp.compress(Bitmap.CompressFormat.PNG, 100, it) }
+        }
+
+    /** The Aufträge list with the same cards beside the share sheet, read: the two should look like one app. */
+    @Test
+    fun nebenDenAuftraegen() {
+        val server = MockWebServer()
+        server.dispatcher = object : Dispatcher() {
+            override fun dispatch(request: RecordedRequest) = MockResponse().setBody(LISTE)
+        }
+        server.start()
+        try {
+            val a = Robolectric.buildActivity(AuftraegeActivity::class.java).setup().get()
+            val http = OkHttpClient.Builder().readTimeout(1, TimeUnit.SECONDS).build()
+            a.client = AuftraegeClient(server.url("/").toString().trimEnd('/'), "tok", http, http)
+            a.laden()
+            var n = 0
+            while (n++ < 150 && a.findViewById<ViewGroup>(R.id.auftraege_liste).childCount < 3) {
+                shadowOf(Looper.getMainLooper()).idle()
+                Thread.sleep(20)
+            }
+            val root = a.findViewById<View>(R.id.auftraege_root)
+            val d = a.resources.displayMetrics.density
+            val w = (a.resources.configuration.screenWidthDp * d).toInt()
+            val h = (a.resources.configuration.screenHeightDp * d).toInt()
+            root.measure(View.MeasureSpec.makeMeasureSpec(w, View.MeasureSpec.EXACTLY), View.MeasureSpec.makeMeasureSpec(h - (STATUS_DP * d).toInt(), View.MeasureSpec.EXACTLY))
+            root.layout(0, 0, root.measuredWidth, root.measuredHeight)
+            val blatt = draw("2-gelesen-411", ZUSTAENDE[1].second).first
+            val luecke = (16 * d).toInt()
+            val beide = Bitmap.createBitmap(w * 2 + luecke, h, Bitmap.Config.ARGB_8888)
+            beide.eraseColor(a.getColor(R.color.gestaltung_line))
+            val c = Canvas(beide)
+            c.save()
+            c.clipRect(0, 0, w, h)
+            c.drawColor(a.getColor(R.color.gestaltung_bg))
+            c.translate(0f, STATUS_DP * d)
+            root.draw(c)
+            c.restore()
+            c.drawBitmap(blatt, (w + luecke).toFloat(), 0f, null)
+            speichern("teilen-neben-auftraegen-411", beide)
+            assertTrue("the list shows the cards", a.findViewById<ViewGroup>(R.id.auftraege_liste).childCount >= 3)
+        } finally {
+            server.shutdown()
+        }
     }
 
     private fun imPanel(panel: ViewGroup, v: View): Rect = Rect(0, 0, v.width, v.height).also { panel.offsetDescendantRectToMyCoords(v, it) }
@@ -158,8 +217,21 @@ class TeilenBlattPreviewTest {
             (0 until 10).forEach { i -> c.drawRect(16f, 216f + i * 24f, if (i % 3 == 2) 140f else 224f, 228f + i * 24f, p) }
         }
 
+        /** The made-up listing as the phone's reader gives it. */
+        private val SEITE = Seite(
+            URL, TITEL, null, "Gepflegter Ioniq 5 aus erster Hand, scheckheftgepflegt, Wärmepumpe, 11 kW an Bord.",
+            listOf("Erstzulassung" to "03/2022", "Kilometerstand" to "41.000 km", "Preis" to "31.900 €", "Leistung" to "160 kW (218 PS)"),
+            emptyList(),
+        )
+
+        /** The same cards as the share sheet's, as Homes lists them, for the Aufträge list beside it. */
+        private const val LISTE = """{"karten":[
+            {"id":"t_wallbox","titel":"Wallbox für die Garage anmelden","stand":"rueckfrage","art":"auftrag","arbeiter":"qwen","aktualisiert":"2026-12-08T06:10:00Z"},
+            {"id":"t_ostsee","titel":"Ferienwohnung an der Ostsee mit Ladesäule","stand":"laeuft","art":"auftrag","arbeiter":"claude","aktualisiert":"2026-12-08T06:00:00Z"},
+            {"id":"t_lang","titel":"Gebrauchtes E-Auto finden: Ioniq 5 oder ID.4 vergleichen, Reichweite im Winter, Ladeleistung und Preise in der Nähe","stand":"blockiert","art":"auftrag","arbeiter":"qwen","aktualisiert":"2026-12-07T20:00:00Z"}]}"""
+
         private fun TeilenBlatt.gelesen(a: Activity) {
-            vorschau(TITEL, ORT, auto(a))
+            vorschau(TITEL, ORT, auto(a), AuftragTeilenActivity.auszug(SEITE))
             ziele(karten(), null, LANG)
             lage(a.getString(R.string.teilen_gelesen_bilder, a.resources.getQuantityString(R.plurals.teilen_bilder, 6, 6)), Zustand.BEREIT)
             bereit = true
@@ -176,7 +248,7 @@ class TeilenBlattPreviewTest {
         /** Each state as the activity puts it on the sheet (AuftragTeilenActivity: zeigen, lesen, gelesen, senden). */
         private val ZUSTAENDE: List<Pair<String, TeilenBlatt.(Activity) -> Unit>> = listOf(
             "1-laedt" to { a ->
-                vorschau(URL, ORT, null)
+                vorschau(ORT, null, null)
                 lage(a.getString(R.string.teilen_laedt_seite), Zustand.LAEUFT)
             },
             "2-gelesen" to { a -> gelesen(a) },
@@ -192,7 +264,7 @@ class TeilenBlattPreviewTest {
                 bereit = true
             },
             "6-nur-link" to { a ->
-                vorschau(URL, ORT, null)
+                vorschau(ORT, null, null)
                 ziele(karten(), null, LANG)
                 lage(a.getString(R.string.teilen_nur_link), Zustand.FEHLER)
                 bereit = true
