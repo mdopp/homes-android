@@ -1340,8 +1340,8 @@ object Napi {
     /** One card with its thread. */
     val AUFTRAG = Endpoint(Method.GET, "/napi/auftraege/{id}", reply = listOf(AuftragJson, KontextJson, JetztJson, VerlaufJson, AnhangJson, SkillMarkeJson))
 
-    /** A new card from the admin: its title and his text; it starts in the Besprechung, with `sofort` it goes to work at once. */
-    val AUFTRAG_NEU = Endpoint(Method.POST, "/napi/auftraege", body = listOf(AuftragJson.TITEL, "text", "sofort"), reply = listOf(AuftragJson))
+    /** A new card from the admin: its title and his text; in the Besprechung, with `sofort` at work at once, with `still` (a share) without a line yet. */
+    val AUFTRAG_NEU = Endpoint(Method.POST, "/napi/auftraege", body = listOf(AuftragJson.TITEL, "text", "sofort", "still"), reply = listOf(AuftragJson))
 
     /**
      * „Mit der Box besprechen“ from Laib's Inbox (laib#1429): the card that talks entry `inbox` through, filed by Homes

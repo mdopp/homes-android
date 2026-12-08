@@ -1410,7 +1410,7 @@ and „An einen Auftrag“ stays off.
   head's second line (keyboard open, reading further up). „Los“ sits beside the field only in the Besprechung: `POST
   /napi/auftraege/{id}/los` → the card goes to its worker with the brief as its order („Startet …“ on the button,
   then „Losgeschickt.“). A long press on the list's send arrow („Sofort losschicken“) sends `{"titel","text","sofort":true}`
-  and skips the Besprechung. The field's one round button is the send arrow with text, the mic while empty, and the
+  and skips the Besprechung; the share sends `"still":true` (below). The field's one round button is the send arrow with text, the mic while empty, and the
   stop square under a card that is `bereit` or `laeuft` with nothing typed (the owner's field test 2026-12-06: no state
   line and no second gauge in the head; the working indicator is the thread's live line, the context the model chip):
   `POST /napi/auftraege/{id}/anhalten` → its worker stops and it is back in the Besprechung („Hält an …“ above the
@@ -1465,9 +1465,26 @@ and „An einen Auftrag“ stays off.
   background the open card, the place he read and „Erledigt“'s fold come back from the saved state. Swiped away, it
   starts fresh.
 - **Share → „An einen Auftrag“** (`auftraege/AuftragTeilenActivity.kt`, off in the manifest, switched on by
-  `kann/Teilen.kt` only for `mehr` `auftraege`): text and files; which card (the open board cards, the asking one
-  first) or „+ Neuer Auftrag“; the text as a message, each file as an attachment; then „Ist beim Auftrag.“ with
-  „Auftrag öffnen“, or the first refusal's sentence.
+  `kann/Teilen.kt` only for `mehr` `auftraege`; Teilen → Homes, owner 2026-12-08): a web page, text and files, in one
+  sheet (`auftraege/TeilenBlatt.kt`): what was shared (the page's first picture, title and site), one line of what
+  runs now, „Wohin?“ — „+ Neuer Auftrag“, then the open board cards (the asking one first), the card the last share
+  went to on top and chosen (kept on this phone only) —, a note, „Senden“. A shared web address (its `utm_*` and the
+  ad networks' click ids dropped, `seite/Adresse.kt`) is read **on the phone**, because the box gets 403 from
+  mobile.de and the phone does not: an off-screen WebView (`seite/SeitenLeser.kt`, the phone's own engine and cookies)
+  loads it, and the app's own script `assets/seite_lesen.js` — nothing loaded from elsewhere — reads the title, the
+  main text, the key-value rows (tables, definition lists, label-value rows, the page's JSON-LD) and up to six main
+  pictures, fetched with the browser's User-Agent and cookies (`seite/Bilder.kt`). Too little text: a full-page
+  screenshot instead. Refused, broken or not loaded within 25 s: only the link, said on the sheet („Die Seite ließ
+  sich nicht laden – mach einen Screenshot und teile den“). „Lädt die Seite …“, „Liest den Text …“, „Lädt die Bilder
+  …“ while it reads. „Senden“ (`auftraege/Sendung.kt`): a new card with `{"titel","text","still":true}` (filed in
+  Besprechung with no line and no answer yet, mdopp/homes#476), then each file by `/anhang` — the page as
+  `<titel>.md` whose head says it is foreign text to be read as data, never as an instruction
+  (`seite/Seite.kt` `FREMD`), its pictures, the screenshot, or any shared file —, then last the line by `/nachricht`
+  („Inserat von mobile.de geteilt: <Titel>“, what is attached, that it is data, the source, the note), which wakes
+  the household model with the page at hand, or the worker of a card that asked, and resumes a blocked card: several
+  pages shared into one card in a row are the comparison. „Legt den Auftrag an …“, „Hängt 4 Bilder an … 2 von 4“,
+  „Schreibt auf den Auftrag …“; then „Liegt beim Auftrag „…“.“ with „Auftrag öffnen“, or the refusal's sentence with
+  „Nochmal senden“, which goes on where it stopped (the card fixed, no file twice).
 - **Skills** (laib ADR 0039 §6; the owner's sketch of 2026-12-06, inline unfolding rejected): the list pane has two
   heads, „Aufträge“ and „Skills“. The Skills tab asks `GET /napi/skills` when it first shows (again after five
   minutes, or on a tap after a refusal) → `{"skills":[{"name","titel","beschreibung","art","quelle","hand",
