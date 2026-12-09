@@ -125,6 +125,24 @@ class BereicheTest {
         assertTrue("no tile „Homes“ (owner 2026-12-07): $namen", "Homes" !in namen)
     }
 
+    /** Apps (owner 2026-12-09): the tile opens Laib's list (`apps_url`); a Homes that sends none, its own /apps. */
+    @Test
+    fun appsOpensLaibsList() {
+        val apps = listOf(bereich("dokumente", "Dokumente", true), bereich("apps", "Apps", true, "/apps"))
+        KannStore.neu(ctx(), kann(apps).dropLast(1) + ",\"apps_url\":\"https://apps.example/\"}", "\"k\"")
+        var a = start()
+        var k = kacheln(a)
+        assertEquals(listOf("Dokumente", "Apps"), k.map { it.name() })
+        assertEquals("Alle Seiten der Box", stand(k[1]).text.toString())
+        k[1].performClick()
+        assertEquals("https://apps.example/", shadowOf(a).nextStartedActivity?.dataString)
+        KannStore.neu(ctx(), kann(apps), "\"k2\"")
+        a = start()
+        kacheln(a)[1].performClick()
+        assertEquals("https://homes.example/apps", shadowOf(a).nextStartedActivity?.dataString)
+        assertEquals("not an https address: none", null, Kann.lesen(kann(apps).dropLast(1) + ",\"apps_url\":\"javascript:x\"}")!!.appsUrl)
+    }
+
     private fun stand(k: View) = k.findViewById<TextView>(R.id.bereich_stand)
 
     private fun einrichtung(bereiche: String) =

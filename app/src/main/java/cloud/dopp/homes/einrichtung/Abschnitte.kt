@@ -132,6 +132,7 @@ object Bilder {
         "archiv" to R.drawable.ic_archiv,
         "daten" to R.drawable.ic_backup,
         "homes" to R.drawable.ic_stat_homes,
+        "apps" to R.drawable.ic_services, // Laib's list of the box's pages (owner 2026-12-09)
     )
 
     @DrawableRes

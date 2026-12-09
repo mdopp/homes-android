@@ -474,7 +474,8 @@ class NapiContractTest {
                 "GET", "/napi/kann", "internal/napi/kann.go:30-62 (ETag :43-49), not_found without modules :31-34 and napi.go:275-277",
                 // dokumente_adresse, the device's person's own (owner 2026-11-10): mdopp/homes#338, kann.go:36-38 and modul.go's Kann
                 // bereiche, the areas in Homes' one order (homes ADR 0001 §13): mdopp/homes#451
-                sends = setOf("version", "module", "app", "dokumente_adresse", "bereiche") + KANN_MODUL + KANN_BEREICH + setOf("ok", "reason"),
+                // apps_url, Laib's list of the box's pages (owner 2026-12-09): mdopp/homes#478, kann.go's c.AppsURL and modul.go's Kann
+                sends = setOf("version", "module", "app", "dokumente_adresse", "bereiche", "apps_url") + KANN_MODUL + KANN_BEREICH + setOf("ok", "reason"),
                 headers = setOf("If-None-Match", "ETag"),
             ),
             // Start's order (owner 2026-12-06: one Start for the web and the app): the homes PR feat/start-wie-app;
