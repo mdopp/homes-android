@@ -3,6 +3,7 @@ package cloud.dopp.homes.kann
 import cloud.dopp.homes.data.HomesHttp
 import cloud.dopp.homes.data.Napi.AngebotJson
 import cloud.dopp.homes.data.Napi.BereichJson
+import cloud.dopp.homes.data.Napi.KannAppsJson
 import cloud.dopp.homes.data.Napi.KannJson
 import cloud.dopp.homes.data.Napi.ModulJson
 import org.json.JSONArray
@@ -68,6 +69,8 @@ class Kann(
     private val app: Map<Liste, Set<String>>,
     /** The areas in Homes' order; null from a Homes that sends none, whose areas the app still lists itself. */
     val bereiche: List<KannBereich>? = null,
+    /** Laib's list of the box's pages and apps (`apps_url`, owner 2026-12-09), what the area „apps“ opens; null: none said. */
+    val appsUrl: String? = null,
 ) {
 
     /** Does the box offer [key] in [liste]? A list Homes did not send: yes. */
@@ -98,6 +101,7 @@ class Kann(
                 (0 until module.length()).mapNotNull { modul(module.optJSONObject(it)) },
                 angebot(o.optJSONObject(KannJson.APP)),
                 o.optJSONArray(KannJson.BEREICHE)?.let { a -> (0 until a.length()).mapNotNull { bereich(a.optJSONObject(it)) } },
+                HomesHttp.text(o, KannAppsJson.APPS_URL)?.takeIf { it.startsWith("https://") },
             )
         }
 

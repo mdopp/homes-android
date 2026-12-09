@@ -89,6 +89,7 @@ object Ueberblick {
         val url = when {
             b.nurTelefon -> return eigenerBildschirm(b.id)?.let { c -> { a.startActivity(Intent(a, c)) } }
             b.id == KannKey.ARCHIV -> StartAngebot.archiv(kann, base)
+            b.id == KannKey.APPS -> kann.appsUrl ?: base?.let { b.pfad?.let { p -> HomesPages.url(it, p) } } // Laib's list itself; else Homes' /apps leads there
             else -> ziel ?: base?.let { b.pfad?.let { p -> HomesPages.url(it, p) } }
         }
         return url?.let { { Abschnitte.oeffnen(a, it.toUri()) } }
@@ -177,6 +178,7 @@ object Ueberblick {
             KannKey.MUSIK -> R.string.hinweis_musik
             "standort", KannKey.STANDORTVERLAUF -> R.string.hinweis_standort
             "rezepte" -> R.string.hinweis_rezepte
+            KannKey.APPS -> R.string.hinweis_apps
             else -> R.string.hinweis_seite
         },
     )

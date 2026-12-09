@@ -703,6 +703,11 @@ object Napi {
         const val BEREICHE = "bereiche" // the person's areas in Homes' one order, [BereichJson] each (homes ADR 0001 §13); an older Homes: none
     }
 
+    /** `/napi/kann`'s alone, not `/napi/einrichtung`'s: Laib's list of the box's pages, what the area „apps“ opens (mdopp/homes#478); none: no list. */
+    object KannAppsJson {
+        const val APPS_URL = "apps_url"
+    }
+
     /** One area of `/napi/kann`'s `bereiche` (owner 2026-12-06): its stable [ID], [NAME], picture, module, web place, page, tile, own screen. */
     object BereichJson {
         const val ID = "id"
@@ -811,6 +816,7 @@ object Napi {
         const val ARCHIV = "archiv"
         const val KONTAKT_FRAGEN = "kontakt-fragen" // „Daten erfragen“'s component key: on while the kontakte module is (kann/Teilen.kt)
         const val AUSLOESER = "ausloeser" // the geraete module's Mehr row: NFC tags and the charger (homes ADR 0004)
+        const val APPS = "apps" // the area „apps“: Laib's list of the box's pages at apps.<domain>/ (owner 2026-12-09)
         const val AUFTRAEGE = "auftraege" // the Aufträge, an admin's device only (laib ADR 0038 §4): the screen and „An einen Auftrag“
     }
 
@@ -1139,7 +1145,7 @@ object Napi {
      * 304 when [IF_NONE_MATCH] names it.
      */
     val KANN = Endpoint(
-        Method.GET, "/napi/kann", reply = listOf(KannJson, ModulJson, AngebotJson, BereichJson),
+        Method.GET, "/napi/kann", reply = listOf(KannJson, ModulJson, AngebotJson, BereichJson, KannAppsJson),
         headers = listOf(IF_NONE_MATCH), replyHeaders = listOf(ETAG),
     )
 
