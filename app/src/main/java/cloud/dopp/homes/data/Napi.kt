@@ -701,7 +701,11 @@ object Napi {
         const val APP = "app"
 
         const val BEREICHE = "bereiche" // the person's areas in Homes' one order, [BereichJson] each (homes ADR 0001 §13); an older Homes: none
-        const val APPS_URL = "apps_url" // Laib's list of the box's pages, what the area „apps“ opens (mdopp/homes#478); none: no list
+    }
+
+    /** `/napi/kann`'s alone, not `/napi/einrichtung`'s: Laib's list of the box's pages, what the area „apps“ opens (mdopp/homes#478); none: no list. */
+    object KannAppsJson {
+        const val APPS_URL = "apps_url"
     }
 
     /** One area of `/napi/kann`'s `bereiche` (owner 2026-12-06): its stable [ID], [NAME], picture, module, web place, page, tile, own screen. */
@@ -1141,7 +1145,7 @@ object Napi {
      * 304 when [IF_NONE_MATCH] names it.
      */
     val KANN = Endpoint(
-        Method.GET, "/napi/kann", reply = listOf(KannJson, ModulJson, AngebotJson, BereichJson),
+        Method.GET, "/napi/kann", reply = listOf(KannJson, ModulJson, AngebotJson, BereichJson, KannAppsJson),
         headers = listOf(IF_NONE_MATCH), replyHeaders = listOf(ETAG),
     )
 
