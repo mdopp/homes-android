@@ -172,6 +172,7 @@ class LevelSheet(
         b.setCompoundDrawablesRelative(swatch, null, null, null)
         b.compoundDrawablePadding = gap
         b.setOnClickListener {
+            if (laeuft != null) return@setOnClickListener // one colour at a time
             laeuft = f.label
             zeigeFarben()
             send("light.turn_on", f.data)
