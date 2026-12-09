@@ -16,6 +16,7 @@ import okhttp3.Request
 import okhttp3.RequestBody.Companion.toRequestBody
 import org.json.JSONArray
 import org.json.JSONObject
+import kotlin.math.roundToInt
 
 /**
  * The widgets' client for Homes' `/napi`, with the device token (`homes_device_…`)
@@ -267,6 +268,10 @@ class ApiClient(private val ctx: Context) {
             maxTemp = o.optDouble(CardJson.MAX_TEMP, Double.NaN).takeIf { !it.isNaN() },
             tempStep = o.optDouble(CardJson.TARGET_TEMP_STEP, Double.NaN).takeIf { !it.isNaN() && it > 0 },
             colorModes = stringList(o.optJSONArray(CardJson.SUPPORTED_COLOR_MODES)),
+            colorMode = o.optString(CardJson.COLOR_MODE).trim().ifBlank { null },
+            colorTempK = o.optInt(CardJson.COLOR_TEMP_KELVIN, -1).takeIf { it > 0 }
+                ?: o.optDouble(CardJson.COLOR_TEMP, Double.NaN).takeIf { it > 0 }?.let { (1e6 / it).roundToInt() },
+            rgb = o.optJSONArray(CardJson.RGB_COLOR)?.takeIf { it.length() == 3 }?.let { a -> List(3) { a.optInt(it, -1) } }?.takeIf { c -> c.all { it in 0..255 } },
             text = o.optString(CardJson.TEXT).trim().ifBlank { null },
             wort = o.optString(CardJson.WORT).trim().ifBlank { null },
             achtung = HomesHttp.text(o, CardJson.ACHTUNG),

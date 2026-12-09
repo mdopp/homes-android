@@ -160,6 +160,19 @@
         <item name="android:paddingRight">6dp</item>
     </style>
 
+    <!-- A colour chip in a lamp's sheet (owner 2026-12-09): its swatch and words on the card's ground, the lamp's colour now outlined. -->
+    <style name="Widget.Homes.Button.Farbe" parent="Widget.Homes.Button.Step">
+        <item name="android:background">@drawable/btn_homes_farbe</item>
+        <item name="android:textColor">@color/gestaltung_ink</item>
+        <item name="android:textStyle">normal</item>
+        <item name="android:gravity">start|center_vertical</item>
+        <item name="android:minHeight">48dp</item>
+        <item name="android:paddingLeft">12dp</item>
+        <item name="android:paddingRight">8dp</item>
+        <item name="android:maxLines">1</item>
+        <item name="android:ellipsize">end</item>
+    </style>
+
     <!-- ── Text styles (#37) ────────────────────────────────────────────────
          A consistent type hierarchy using the tokens from dimens.xml. Plain
          (non-Widget) styles applied via style="…" on TextViews. -->

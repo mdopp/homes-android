@@ -54,6 +54,10 @@
     <string name="home_device_level">%1$s %2$s %3$s, einstellen</string>
     <!-- The level sheet's close button (owner, 2026-11-03). -->
     <string name="home_level_done">Fertig</string>
+    <!-- A colour lamp's chips in its sheet (owner 2026-12-09): their row's title, and what a screen reader says of the one the lamp shows now. -->
+    <string name="home_level_farbe">Farbe</string>
+    <string name="home_level_farbe_jetzt">gewählt</string>
+    <string name="home_level_farbe_laeuft">…</string>
     <string name="home_device_switching">schaltet …</string>
 
     <!-- The live widgets (LiveService); no switch (owner, 2026-11-08: live is the one way). -->

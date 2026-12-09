@@ -10,3 +10,4 @@ app/src/main/java/cloud/dopp/homes/teilen/Visitenkarte.kt Color.BLACK Color.WHIT
 app/src/main/java/cloud/dopp/homes/teilen/Anbieten.kt Color.WHITE  # the full-screen QR's white ground for the camera, in either theme
 app/src/main/java/cloud/dopp/homes/auftraege/Skizze.kt Color.BLACK Color.WHITE  # a sketch is black ink on white paper, the picture sent with a card
 app/src/main/java/cloud/dopp/homes/auftraege/Bild.kt android.graphics.Color.WHITE  # a picture's white ground under its transparency: the picture, not the page
+app/src/main/java/cloud/dopp/homes/ui/DeviceControls.kt 0xFFFFC98A 0xFFFFF1DC 0xFFE4EEFF 0xFFFF0000 0xFFFF8000 0xFFFFD500 0xFF00FF00 0xFF0000FF 0xFF9900FF 0xFFFF0099  # a colour lamp's chips (owner 2026-12-09): the lamp's own colours, what the light in the room will be, and the rgb_color sent; the same as Homes' internal/pages/lampenfarbe.go

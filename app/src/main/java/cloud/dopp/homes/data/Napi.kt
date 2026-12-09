@@ -171,6 +171,12 @@ object Napi {
         const val TARGET_TEMP_STEP = "target_temp_step"
         const val SUPPORTED_COLOR_MODES = "supported_color_modes"
 
+        /** A colour lamp's colour now (owner 2026-12-09): its mode, its white (kelvin, or HA's older mireds), its rgb. */
+        const val COLOR_MODE = "color_mode"
+        const val COLOR_TEMP_KELVIN = "color_temp_kelvin"
+        const val COLOR_TEMP = "color_temp"
+        const val RGB_COLOR = "rgb_color"
+
         /** The thing's own page on Homes, a path (`/raeume/<entity_id>`): what a tap opens. */
         const val PAGE = "page"
 
