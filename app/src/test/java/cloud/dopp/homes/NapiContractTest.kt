@@ -57,11 +57,12 @@ class NapiContractTest {
          * alignment of 2026-12-06, mdopp/homes#450, main at 001c223): `worte` home.go:143-154 puts `text`, `wort`
          * and `achtung` from internal/geraetewort in the request's language on every card (`state` :172-199,
          * `favorites` :206-244, `active` :248-283; the stream's `card_state` per listener language live.go:478-499,
-         * the language live.go:169); a printer's own `withText` home.go:160-169.
+         * the language live.go:169); a printer's own `withText` home.go:160-169. A colour lamp's
+         * `color_temp_kelvin` (owner 2026-12-09, its sheet's chips; mdopp/homes#480): controlAttrs home.go:33.
          */
         val CARD = setOf(
             "entity_id", "name", "domain", "state", "page", "text", "wort", "achtung", "device_class", "unit", "updated_at_ms",
-            "supported_features", "brightness", "color_temp", "rgb_color", "color_mode", "supported_color_modes",
+            "supported_features", "brightness", "color_temp", "color_temp_kelvin", "rgb_color", "color_mode", "supported_color_modes",
             "current_position", "temperature", "current_temperature", "hvac_action", "target_temp_step", "min_temp",
             "max_temp", "hvac_modes", "volume_level", "media_title", "media_artist",
         )

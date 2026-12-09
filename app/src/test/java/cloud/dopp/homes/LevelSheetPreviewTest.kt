@@ -27,7 +27,7 @@ import java.io.File
 
 /**
  * The favorites' levels and their sheet drawn (owner, 2026-11-03): the rows
- * with their level to tap, a lamp's sheet, an off lamp's („aus“), a cover's sheet. Into
+ * with their level to tap, a colour lamp's sheet with its chips (owner 2026-12-09), an off lamp's („aus“), a cover's sheet. Into
  * `build/widget-preview/regler-<name>.png` (and `$WIDGET_PREVIEW_DIR`), to be
  * looked at.
  */
@@ -92,9 +92,9 @@ class LevelSheetPreviewTest {
     }
 
     companion object {
-        /** A lamp on, a lamp off, a shutter open, a shutter closed, as `/napi/portal/favorites` sends them. */
+        /** A colour lamp on in warm white, a lamp off, a shutter open, a shutter closed, as `/napi/portal/favorites` sends them. */
         val FAVORITES = """{"ok":true,"favorites":[
-            {"entity_id":"light.kueche","name":"Küchenlicht","domain":"light","state":"on","brightness":153,"supported_color_modes":["brightness"],"text":"an · 60 %","wort":"an"},
+            {"entity_id":"light.kueche","name":"Küchenlicht","domain":"light","state":"on","brightness":153,"supported_color_modes":["color_temp","hs"],"color_mode":"color_temp","color_temp_kelvin":2700,"text":"an · 60 %","wort":"an"},
             {"entity_id":"light.flur","name":"Flurlicht","domain":"light","state":"off","supported_color_modes":["brightness"],"text":"aus","wort":"aus"},
             {"entity_id":"cover.wohnzimmer","name":"Rollo","domain":"cover","device_class":"shutter","state":"open","current_position":60,"supported_features":15,"text":"offen · 60 %","wort":"offen"},
             {"entity_id":"cover.bad","name":"Rollo Bad","domain":"cover","device_class":"shutter","state":"closed","current_position":0,"supported_features":15,"text":"zu","wort":"zu"}]}"""

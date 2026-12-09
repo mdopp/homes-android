@@ -210,7 +210,13 @@ get some.
 Each favorite carries the fine controls Haus's devices page has (owner,
 2026-11-03; `ui/DeviceControls.kt`), read off the card's existing fields, no
 new route: a lamp that dims its brightness (`light.turn_on` with
-`brightness_pct`, 0 is `light.turn_off`); a cover whose `device_class` is
+`brightness_pct`, 0 is `light.turn_off`), and a colour lamp in the same
+sheet its colour chips as its `supported_color_modes` allow (owner
+2026-12-09; Warmweiß, Neutral, Kaltweiß as `color_temp_kelvin` 2700, 4000,
+6500, and Rot … Pink as `rgb_color`, each one `light.turn_on`; the one it
+shows now marked from `color_mode`, `color_temp_kelvin` — mdopp/homes#480 —
+or `color_temp`, and `rgb_color`; the same table as Homes'
+`internal/pages/lampenfarbe.go`); a cover whose `device_class` is
 named and is not a garage, a door or a gate its position
 (`cover.set_cover_position`, the sheet's Auf, ½, Zu and Stopp); every cover,
 a garage too, Hoch, Stopp, Runter as ▲ ■ ▼ on its tile, each as

@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- A colour chip in a lamp's sheet (owner 2026-12-09): the card's ground; the colour the lamp shows now
+     (selected) outlined in the accent, as on Homes' sheet; pressed, the accent's soft wash. -->
+<selector xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:state_pressed="true">
+        <shape android:shape="rectangle">
+            <solid android:color="@color/gestaltung_accent_soft" />
+            <corners android:radius="@dimen/radius_md" />
+        </shape>
+    </item>
+    <item android:state_selected="true">
+        <shape android:shape="rectangle">
+            <solid android:color="@color/gestaltung_card" />
+            <stroke android:width="2dp" android:color="@color/gestaltung_accent" />
+            <corners android:radius="@dimen/radius_md" />
+        </shape>
+    </item>
+    <item>
+        <shape android:shape="rectangle">
+            <solid android:color="@color/gestaltung_card" />
+            <corners android:radius="@dimen/radius_md" />
+        </shape>
+    </item>
+</selector>

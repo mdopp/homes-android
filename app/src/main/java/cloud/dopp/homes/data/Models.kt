@@ -31,6 +31,10 @@ data class Card(
     val maxTemp: Double? = null,
     val tempStep: Double? = null,
     val colorModes: List<String> = emptyList(),
+    // A colour lamp's colour now (owner 2026-12-09, its sheet's chips): HA's color_mode, its white in kelvin, its rgb.
+    val colorMode: String? = null,
+    val colorTempK: Int? = null,
+    val rgb: List<Int>? = null,
     // The state in Homes' words, as its pages say them, in the phone's language („an · 60 %“,
     // „abgeschlossen“; owner 2026-11-14, the alignment of 2026-12-06); null from a Homes before them.
     val text: String? = null,
