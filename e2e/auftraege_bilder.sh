@@ -207,8 +207,13 @@ sleep 3
 dumpe besprechung-tastatur
 grep -q 'text="Brief ' "$OUT/auftraege-besprechung-tastatur.xml" && fail "the keyboard is open, the brief still takes room"
 grep -q 'text="● Besprechung' "$OUT/auftraege-besprechung-tastatur.xml" && fail "the keyboard is open, the head still shows its second line"
-grep -q 'text="Los"' "$OUT/auftraege-besprechung-tastatur.xml" && pass "„Los“ stays with the keyboard" || fail "„Los“ went with the keyboard"
+# „Los“ only with the field empty (#347, field report 2026-12-07): with his words typed the send arrow is the one action
+grep -q 'text="Los"' "$OUT/auftraege-besprechung-tastatur.xml" && fail "„Los“ shows while words are typed" || pass "no „Los“ while words are typed"
 bild besprechung-tastatur
+on input keyevent KEYCODE_MOVE_END $(for i in $(seq 30); do printf 'KEYCODE_DEL '; done)
+sleep 1
+dumpe besprechung-leer
+grep -q 'text="Los"' "$OUT/auftraege-besprechung-leer.xml" && pass "„Los“ back with the field empty, the keyboard open" || fail "no „Los“ with the field empty"
 on input keyevent KEYCODE_BACK
 sleep 1
 tippe text "Los" 5 || fail "„Los“ cannot be tapped"

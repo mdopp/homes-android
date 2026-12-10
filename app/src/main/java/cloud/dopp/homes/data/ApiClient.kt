@@ -322,8 +322,8 @@ class ApiClient(private val ctx: Context) {
             return out
         }
 
-        /** The `POST /napi/portal/watch` body, `{"entity_ids":[…]}` (#48). */
-        fun watchBody(entityIds: List<String>): JSONObject = Napi.WATCH.json(JSONArray(entityIds))
+        /** The `POST /napi/portal/watch` body, `{"entity_ids":[…],"jetzt":true}` (#48; jetzt frames, owner 2026-12-10). */
+        fun watchBody(entityIds: List<String>): JSONObject = Napi.WATCH.json(JSONArray(entityIds), true)
 
         /** What Homes' answer to Share → Homes ([Napi.MERKEN]) came to, in words for the person. */
         fun merkenOutcome(code: Int, body: String?): Merken {

@@ -54,9 +54,11 @@ These rules apply to every session, human or agent.
   are „Haushalts-Kontakte“ and „Haushalts-Kalender“ (the owner's call,
   2026-11-05), and asking for a module is an „Anfrage“, not a „Wunsch“.
 - Messages to people go through their chat channel (laib ADR 0022 §3), not the
-  app. Four notifications, and only these: the Werkstatt's measurement — its
+  app. Five notifications, and only these: the Werkstatt's measurement — its
   question and what came of it (owner 2026-12-03, homes ADR 0006; channel
-  `messung`, `messen/MessungFrage.kt`) —, the live service's quiet one,
+  `messung`, `messen/MessungFrage.kt`) —, the live service's quiet one, which says
+  what matters now (owner 2026-12-07, 2026-12-10, `zeile/`, docs/CONTRACT.md (r)), the badge's
+  beside it, only while something waits for an admin (channel `wartet`),
   the Hochladen job's while it uploads and for what came of it, and „Teilen
   per Berührung“'s question „Ein Telefon möchte etwas von dir. Was teilen?“
   when another phone reads this one (owner approved 2026-11-28; at most every
@@ -386,6 +388,8 @@ app/src/main/java/cloud/dopp/homes/
                text will not come — because the box gets 403 where the phone gets through; no web shell, nothing shown
   einrichtung/ the person's modules and tasks (/napi/einrichtung): „Öffnen“, „Deine Aufgaben“,
                the installed-apps report, the launcher's four shortcuts and their trampoline
+  zeile/       the live notification says what matters now (/napi/jetzt: Homes' three ranked lines, „Alles ruhig“), the
+               lock screen's line, and the badge's notification (docs/CONTRACT.md (r))
 app/src/test/  JVM tests with Robolectric, including the preview renders
 e2e/           emulator runs (.github/workflows/live-e2e.yml)
 art/icon.svg   the one icon master; scripts/icons renders every PNG

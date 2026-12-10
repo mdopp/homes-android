@@ -183,7 +183,7 @@ class NapiContractTest {
             ),
             Route(
                 "POST", "/napi/portal/watch", "internal/napi/live.go:106-145",
-                body = setOf("entity_ids", "active"), required = setOf("entity_ids"), sends = setOf("ok", "error"),
+                body = setOf("entity_ids", "active", "jetzt"), required = setOf("entity_ids"), sends = setOf("ok", "error"),
             ),
             Route(
                 "GET", "/napi/portal/events",
@@ -192,9 +192,10 @@ class NapiContractTest {
                     "korrektur {id} to the person's devices only (mdopp/homes#409 at 6d59a20, field bug 2026-11-29) live.go:540-566 (out, korrekturOut), " +
                     "the stream's person live.go:166, sent when a correction waits for the phone napi.go:179-186; " +
                     "karte {uid} to the person's devices only (owner 2026-12-01, mdopp/homes feat/frisch-vor-dem-schreiben) live.go karteOut, napi.go Rufen; " +
-                    "messung {id} to the request's person (homes ADR 0006, mdopp/homes feat/telefon-misst) live.go:562-567 (messungOut), napi.go:193",
+                    "messung {id} to the request's person (homes ADR 0006, mdopp/homes feat/telefon-misst) live.go:562-567 (messungOut), napi.go:193; " +
+                    "jetzt {} to a watch with jetzt: true (owner 2026-12-10, mdopp/homes#483) live.go merk, jetztOut",
                 sends = setOf("entity_id", "card", "entity_ids", "teil", "id", "uid") + CARD, accept = "text/event-stream",
-                events = listOf("card_state", "active_set", "gemeinsam", "korrektur", "karte", "messung"),
+                events = listOf("card_state", "active_set", "gemeinsam", "korrektur", "karte", "messung", "jetzt"),
             ),
             // Das Telefon misst für die Werkstatt (homes ADR 0006 §6, owner 2026-12-03; mdopp/homes feat/telefon-misst, registered messen.go:43-50)
             Route(
@@ -482,6 +483,11 @@ class NapiContractTest {
             // Start's order (owner 2026-12-06: one Start for the web and the app): the homes PR feat/start-wie-app;
             // registered napi.go:184, the list modul.Start (internal/modul/bereich.go); an older Homes: 404.
             Route("GET", "/napi/start", "internal/napi/start.go:14-16", sends = setOf("abschnitte")),
+            // what matters now (owner 2026-12-07, 2026-12-10: the live notification and the badge; mdopp/homes#483)
+            Route(
+                "GET", "/napi/jetzt", "internal/napi/jetzt.go jetztAntwort, jetztZeile, jetztWartet (wartet for an admin only)",
+                sends = setOf("gut", "zeilen", "wartet", "art", "text", "seite", "id", "entscheidungen", "fragen", "inbox"),
+            ),
             Route(
                 "POST", "/napi/kann/anfordern", "internal/napi/kann.go:85-127, the reply the module's entry :122-126",
                 body = setOf("modul"), required = setOf("modul"),
@@ -811,7 +817,7 @@ class NapiContractTest {
         val route = HOMES.single { it.path == "/napi/portal/events" }
         assertEquals(route.accept, events!!.accept)
         // Homes also sends active_set, but only to a watch that asks for it; the app no longer does
-        assertEquals("the frames the app reads", listOf("card_state", "gemeinsam", "korrektur", "karte", "messung"), events.events)
+        assertEquals("the frames the app reads", listOf("card_state", "gemeinsam", "korrektur", "karte", "messung", "jetzt"), events.events)
         assertTrue("a frame Homes does not send", route.events.containsAll(events.events))
     }
 

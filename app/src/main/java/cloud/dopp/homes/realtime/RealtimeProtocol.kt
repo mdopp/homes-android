@@ -15,7 +15,8 @@ import org.json.JSONObject
  * (the Homes account, #209), `korrektur` frames when a correction of the person's own contacts
  * waits for the phone (field bug 2026-11-29), `karte` frames when the person opened one of their
  * contacts' page on Homes (owner 2026-12-01), `messung` frames when a measurement for the Werkstatt waits
- * (homes ADR 0006), and `: ping` comments. Nothing else is read — no
+ * (homes ADR 0006), `jetzt` frames when a line of what matters now may have changed (owner 2026-12-10), and `: ping`
+ * comments. Nothing else is read — no
  * notices, no approvals, no catch-up. Pure (only `org.json`), so it is
  * JVM-tested.
  */
@@ -39,9 +40,12 @@ object RealtimeProtocol {
     /** `messung`: `{"id": …}`, a measurement for the Werkstatt waits for this phone (homes ADR 0006). */
     data class MessungEvent(val id: String) : Frame
 
+    /** `jetzt`: `{}`, a line of what matters now may have changed; the app asks `GET /napi/jetzt`. */
+    object JetztEvent : Frame
+
     /**
      * One SSE frame of [type] → what it carries, or null for anything that is not
-     * a well-formed `card_state`, `gemeinsam`, `korrektur`, `karte` or `messung` frame. Every other type is
+     * a well-formed `card_state`, `gemeinsam`, `korrektur`, `karte`, `messung` or `jetzt` frame. Every other type is
      * dropped here, so the stream cannot grow another purpose by accident.
      */
     fun frame(type: String?, data: String?): Frame? = when (type) {
@@ -50,6 +54,7 @@ object RealtimeProtocol {
         Napi.KORREKTUR_FRAME -> parseKorrektur(data)
         Napi.KARTE_FRAME -> parseKarte(data)
         Napi.MESSUNG_FRAME -> parseMessung(data)
+        Napi.JETZT_FRAME -> JetztEvent
         else -> null
     }
 

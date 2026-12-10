@@ -289,6 +289,12 @@ object Napi {
      */
     const val MESSUNG_FRAME = "messung"
 
+    /**
+     * The stream's sixth frame (owner 2026-12-10): a line of what matters now may have changed, `{}`, sent only to a
+     * watch that says `jetzt: true`; it carries no data, the app asks [JETZT] (`zeile/LageLeser.kt`).
+     */
+    const val JETZT_FRAME = AuftragJson.JETZT // the same word
+
     /** A `messung` frame's payload. */
     object MessungFrameJson {
         const val ID = "id"
@@ -801,6 +807,25 @@ object Napi {
         const val ABSCHNITTE = "abschnitte"
     }
 
+    /**
+     * `GET /napi/jetzt` (owner 2026-12-07, 2026-12-10: the live notification and the badge): `{gut, zeilen: [{art, text,
+     * seite?, id?}], wartet?: {entscheidungen, fragen, inbox}}`; at most three zeilen, ranked by Homes; `seite` a page
+     * of Homes or Laib's Inbox as a whole `https://` address; `wartet` only for an admin. A Homes without the path
+     * answers 404, one before 2026-12-10 without zeilen: the app keeps its neutral line.
+     */
+    object LageJson {
+        const val GUT = "gut"
+        const val ZEILEN = "zeilen"
+        const val WARTET = TeilenEingangStand.WARTET // the same word
+        const val ART = "art"
+        const val TEXT = CardJson.TEXT
+        const val SEITE = "seite"
+        const val ID = "id"
+        const val ENTSCHEIDUNGEN = "entscheidungen"
+        const val FRAGEN = "fragen"
+        const val INBOX = "inbox"
+    }
+
     /** A refused `POST /napi/kann/anfordern`: `{error}`, a German sentence (401 says `unauthorized`). */
     object AnfordernJson {
         const val ERROR = MerkenJson.ERROR
@@ -947,13 +972,13 @@ object Napi {
     val ADDABLE = Endpoint(Method.GET, "/napi/portal/start/addable", reply = listOf(AddableJson))
 
     /** Which entities this device's widgets show; 503 while HA is down. */
-    val WATCH = Endpoint(Method.POST, "/napi/portal/watch", body = listOf("entity_ids"))
+    val WATCH = Endpoint(Method.POST, "/napi/portal/watch", body = listOf("entity_ids", JETZT_FRAME)) // jetzt: true asks for the jetzt frames
 
-    /** The live stream: `card_state` frames, `gemeinsam` for the Homes account, `korrektur` and `karte` for the person's own contacts, `messung`. */
+    /** The live stream: `card_state` frames, `gemeinsam` for the Homes account, `korrektur` and `karte` for the person's own contacts, `messung`, `jetzt`. */
     val EVENTS = Endpoint(
         Method.GET, "/napi/portal/events",
         reply = listOf(EventJson, CardJson, GemeinsamFrameJson, KorrekturFrameJson, KarteFrameJson, MessungFrameJson), accept = "text/event-stream",
-        events = listOf(CARD_STATE, GEMEINSAM_FRAME, KORREKTUR_FRAME, KARTE_FRAME, MESSUNG_FRAME),
+        events = listOf(CARD_STATE, GEMEINSAM_FRAME, KORREKTUR_FRAME, KARTE_FRAME, MESSUNG_FRAME, JETZT_FRAME),
     )
 
     /**
@@ -1157,6 +1182,9 @@ object Napi {
 
     /** Start's sections in Homes' order, the web's and the app's (homes `modul.Start`). */
     val START = Endpoint(Method.GET, "/napi/start", reply = listOf(StartJson))
+
+    /** What matters now for the device's person: the live notification's lines and the badge's number (owner 2026-12-07). */
+    val JETZT = Endpoint(Method.GET, "/napi/jetzt", reply = listOf(LageJson))
 
     /** A wish for an off module, for the device's person: the module's entry with its new state. */
     val KANN_ANFORDERN = Endpoint(

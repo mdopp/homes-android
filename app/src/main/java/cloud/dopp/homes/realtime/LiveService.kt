@@ -1,9 +1,6 @@
 package cloud.dopp.homes.realtime
 
-import android.app.Notification
-import android.app.NotificationChannel
 import android.app.NotificationManager
-import android.app.PendingIntent
 import android.app.Service
 import android.appwidget.AppWidgetManager
 import android.appwidget.AppWidgetProvider
@@ -27,22 +24,20 @@ import android.os.Looper
 import android.os.PowerManager
 import android.os.SystemClock
 import androidx.annotation.VisibleForTesting
-import androidx.core.app.NotificationCompat
 import androidx.core.app.ServiceCompat
 import androidx.core.content.ContextCompat
-import cloud.dopp.homes.R
 import cloud.dopp.homes.ausloeser.Ladestation
 import cloud.dopp.homes.kann.KannLeser
-import cloud.dopp.homes.data.Assistent
 import cloud.dopp.homes.data.Napi
 import cloud.dopp.homes.data.ServerStore
 import cloud.dopp.homes.data.TokenStore
 import cloud.dopp.homes.data.request
-import cloud.dopp.homes.ui.HomeActivity
 import cloud.dopp.homes.widget.DeviceWidgetProvider
 import cloud.dopp.homes.data.HomesHttp
 import cloud.dopp.homes.verbindung.Verbindung
 import cloud.dopp.homes.verbindung.Zustand
+import cloud.dopp.homes.zeile.LageLeser
+import cloud.dopp.homes.zeile.Zeile
 import okhttp3.OkHttpClient
 import okhttp3.Request
 import okhttp3.Response
@@ -140,6 +135,9 @@ object Live {
  *   request goes with the screen off too, the owner's yes of 2026-11-26 (AGENTS.md).
  * - A 401 stops the service (the device was removed in Homes); any other loss
  *   reconnects with backoff, reset only after a healthy session.
+ * - The notification says what matters now ([Zeile], owner 2026-12-07): [LageLeser] asks Homes on this
+ *   service's own occasions only — the stream opening, the watch set's 20-minute re-post, a `jetzt` frame
+ *   (owner 2026-12-10) — and the badge follows it.
  * - What happened goes to [Verbindung], and the notification says its answer:
  *   „Pausiert, Bildschirm aus“ only while the screen is off, „Box nicht
  *   erreichbar“ while a connect fails with the network up.
@@ -178,7 +176,7 @@ class LiveService : Service() {
                 }
                 Intent.ACTION_SCREEN_OFF -> drop()
             }
-            show()
+            show(immer = intent.action == LageLeser.GEAENDERT)
         }
     }
 
@@ -207,6 +205,7 @@ class LiveService : Service() {
             addAction(Intent.ACTION_SCREEN_OFF)
             addAction(Intent.ACTION_USER_PRESENT)
             addAction(Verbindung.GEAENDERT)
+            addAction(LageLeser.GEAENDERT) // what matters now changed: the line says it (owner 2026-12-07)
         }
         ContextCompat.registerReceiver(this, screen, filter, ContextCompat.RECEIVER_NOT_EXPORTED)
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
@@ -268,7 +267,7 @@ class LiveService : Service() {
         inForeground = false
         drop()
         ServiceCompat.stopForeground(this, ServiceCompat.STOP_FOREGROUND_REMOVE)
-        runCatching { getSystemService(NotificationManager::class.java)?.cancel(NOTIFICATION_ID) }
+        Zeile.weg(this)
         stopSelf()
     }
 
@@ -293,6 +292,7 @@ class LiveService : Service() {
     private val watchRepost = object : Runnable {
         override fun run() {
             Live.postWatch(this@LiveService)
+            LageLeser.holen(this@LiveService) // what matters now, on the same 20 minutes: no timer of its own
             main.postDelayed(this, WATCH_REPOST_MS)
         }
     }
@@ -312,6 +312,7 @@ class LiveService : Service() {
                 // a korrektur frame missed while the stream was down: what waits, at most every few minutes
                 KorrekturJetzt.anstossen(this@LiveService, KorrekturJetzt.Anlass.STROM)
                 MessungFrage.holen(this@LiveService) // a messung frame missed while the stream was down (homes ADR 0006)
+                LageLeser.holen(this@LiveService) // what matters now, for the line and the badge (owner 2026-12-07)
             }
         }
 
@@ -327,6 +328,7 @@ class LiveService : Service() {
                     is RealtimeProtocol.KarteEvent -> KorrekturJetzt.karte(this@LiveService, ev.uid)
                     // the Werkstatt asks this phone to measure: its person is asked first (homes ADR 0006)
                     is RealtimeProtocol.MessungEvent -> MessungFrage.holen(this@LiveService)
+                    RealtimeProtocol.JetztEvent -> LageLeser.holen(this@LiveService) // a line of what matters may have changed
                     is RealtimeProtocol.CardStateEvent -> {
                         runCatching { DeviceWidgetProvider.wakeEntity(this@LiveService, ev.entityId, ev.card) }
                     }
@@ -386,53 +388,23 @@ class LiveService : Service() {
         } else {
             0
         }
-        ServiceCompat.startForeground(this, NOTIFICATION_ID, notification(), type)
+        ServiceCompat.startForeground(this, Zeile.LIVE_ID, Zeile.live(this, status ?: Verbindung.zustand(this)), type)
         inForeground = true
         true
     } catch (e: Exception) {
         false
     }
 
-    /** Show [Verbindung]'s answer, re-posting only on a change and only while in the foreground. */
-    private fun show() {
+    /** Show what matters now with [Verbindung]'s answer, re-posting on a change of the line, or [immer] (a new [LageLeser] answer), only in the foreground. */
+    private fun show(immer: Boolean = false) {
         val now = Verbindung.zustand(this)
-        if (now == status) return
+        if (now == status && !immer) return
         status = now
         if (!inForeground) return
-        runCatching { getSystemService(NotificationManager::class.java)?.notify(NOTIFICATION_ID, notification()) }
-    }
-
-    private fun notification(): Notification {
-        val nm = getSystemService(NotificationManager::class.java)
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O && nm?.getNotificationChannel(CHANNEL) == null) {
-            runCatching { nm?.deleteNotificationChannel("live_widgets") } // v1 showed a badge; a channel is fixed once made
-            nm?.createNotificationChannel(
-                NotificationChannel(CHANNEL, getString(R.string.live_channel), NotificationManager.IMPORTANCE_LOW).apply {
-                    description = getString(R.string.live_channel_desc)
-                    setShowBadge(false) // nothing to act on: no „1“ on the app's icon (owner, 2026-11-04)
-                },
-            )
-        }
-        val tap = PendingIntent.getActivity(
-            this, 0, Intent(this, HomeActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP),
-            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
-        )
-        return NotificationCompat.Builder(this, CHANNEL)
-            .setSmallIcon(R.drawable.ic_stat_homes)
-            .setContentTitle(Assistent.name(this))
-            .setContentText(getString((status ?: Verbindung.zustand(this)).text))
-            .setContentIntent(tap)
-            .setOngoing(true)
-            .setSilent(true)
-            .setShowWhen(false)
-            .setPriority(NotificationCompat.PRIORITY_LOW)
-            .build()
+        runCatching { getSystemService(NotificationManager::class.java)?.notify(Zeile.LIVE_ID, Zeile.live(this, now)) }
     }
 
     companion object {
-        private const val CHANNEL = "live_widgets_v2"
-        private const val NOTIFICATION_ID = 4801
-
         /** Re-post the watch set well inside Homes' one-hour TTL. */
         private const val WATCH_REPOST_MS = 20L * 60L * 1000L
     }
