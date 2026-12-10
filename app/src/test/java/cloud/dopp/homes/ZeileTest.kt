@@ -158,6 +158,7 @@ class ZeileTest {
 
     @Test
     fun theLiveNotificationIsQuietPrivateAndSaysWhatMatters() {
+        ServerStore.setBaseUrl(ctx, "https://homes.example") // a page's tap opens it on this Homes
         LageLeser.neu(ctx, owner, 1_765_000_000_000L)
         val n = Zeile.live(ctx, Zustand.LIVE)
         val e = n.extras
@@ -208,7 +209,7 @@ class ZeileTest {
     fun aJetztFrameAsksAndTheLastAskWithinTheMinuteWaits() {
         assertEquals(RealtimeProtocol.JetztEvent, RealtimeProtocol.frame("jetzt", "{}"))
         ServerStore.setBaseUrl(ctx, "https://homes.example")
-        TokenStore.save(ctx, "tok")
+        TokenStore.save(ctx, "homes_device_TESTTOKEN123")
         var asked = 0
         val waiting = mutableListOf<() -> Unit>()
         LageLeser.lesen = { asked++; null }
