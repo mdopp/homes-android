@@ -210,6 +210,7 @@ class ZeileTest {
         assertEquals(RealtimeProtocol.JetztEvent, RealtimeProtocol.frame("jetzt", "{}"))
         ServerStore.setBaseUrl(ctx, "https://homes.example")
         TokenStore.save(ctx, "homes_device_TESTTOKEN123")
+        LageLeser.vergessen(ctx) // nothing kept from another test's ask
         var asked = 0
         val waiting = mutableListOf<() -> Unit>()
         LageLeser.lesen = { asked++; null }

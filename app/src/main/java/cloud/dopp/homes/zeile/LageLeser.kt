@@ -100,6 +100,7 @@ object LageLeser {
     fun vergessen(ctx: Context) {
         p(ctx).edit { clear() }
         zuletztMs = 0L
+        wartet.set(false) // an ask kept for the minute's end goes with the box
         gesagt(ctx)
     }
 
