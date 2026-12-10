@@ -4,6 +4,7 @@ import android.content.Context
 import android.view.View
 import android.view.ViewGroup
 import android.widget.Button
+import android.widget.TextView
 import androidx.test.core.app.ApplicationProvider
 import cloud.dopp.homes.data.ApiClient
 import cloud.dopp.homes.data.Card
@@ -12,6 +13,8 @@ import cloud.dopp.homes.data.TokenStore
 import cloud.dopp.homes.ui.DeviceControls
 import cloud.dopp.homes.ui.HomeActivity
 import cloud.dopp.homes.ui.LevelSheet
+import cloud.dopp.homes.ui.StartDevices
+import com.google.android.material.bottomsheet.BottomSheetDialog
 import org.json.JSONObject
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -22,6 +25,7 @@ import org.junit.runner.RunWith
 import org.robolectric.Robolectric
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
+import org.robolectric.shadows.ShadowDialog
 import org.robolectric.shadows.ShadowLooper
 import java.util.concurrent.TimeUnit
 
@@ -137,4 +141,46 @@ class LampenfarbeTest {
         assertTrue(chips(s).all { it.isEnabled })
         assertTrue("the sheet stays open throughout", s.isShowing)
     }
+
+    /**
+     * The owner's screenshot of 2026-12-10 (Bambi's sheet: „Helligkeit 100 %“, the steps, „Fertig“, no chips) is
+     * this sheet as the build before #360 draws it. From Start, tapped like his: Bambi as the box's HA reports it
+     * (tplink, a Tapo L900: supported_color_modes color_temp and hs, its effect list beside), in Homes'
+     * /napi/portal/favorites shape, has its ten chips above „Fertig“ on the Fold's cover screen and unfolded.
+     */
+    @Test
+    @Config(qualifiers = "w344dp-h882dp-xxhdpi")
+    fun fromStartBambiHasItsChipsOnTheCoverScreen() = bambiFromStart()
+
+    @Test
+    @Config(qualifiers = "w768dp-h838dp-xhdpi")
+    fun fromStartBambiHasItsChipsUnfolded() = bambiFromStart()
+
+    private fun bambiFromStart() {
+        StartDevices.clear(ctx())
+        StartDevices.save(
+            ctx(),
+            """{"ok":true,"favorites":[{"entity_id":"light.wohnzimmer_bambi","name":"Bambi","domain":"light","state":"on",
+            "page":"/raeume/light.wohnzimmer_bambi","brightness":255,"supported_features":36,"min_color_temp_kelvin":2500,
+            "max_color_temp_kelvin":9000,"supported_color_modes":["color_temp","hs"],"color_mode":"hs","rgb_color":[255,0,0],
+            "text":"an · 100 %","wort":"an"}]}""",
+        )
+        val a = Robolectric.buildActivity(HomeActivity::class.java).setup().visible().get()
+        ShadowLooper.idleMainLooper()
+        val level = Kacheln.of(a).single().findViewById<TextView>(R.id.row_level)
+        assertEquals("100 %", level.text.toString())
+        level.performClick()
+        ShadowLooper.idleMainLooper()
+        val sheet = ShadowDialog.getLatestDialog() as BottomSheetDialog
+        val root = sheet.window!!.decorView
+        val shown = all(root, Button::class.java).filter { it.isShown && it.contentDescription?.startsWith("Farbe ") == true }
+        assertEquals(listOf("Warmweiß", "Neutral", "Kaltweiß", "Rot", "Orange", "Gelb", "Grün", "Blau", "Lila", "Pink"), shown.map { it.text.toString() })
+        assertTrue(chip(shown, "Rot").isSelected)
+        val done = root.findViewById<Button>(R.id.sheet_done)
+        val unten = IntArray(2).also { shown.last().getLocationOnScreen(it) }[1] + shown.last().height
+        val fertig = IntArray(2).also { done.getLocationOnScreen(it) }[1]
+        assertTrue("the chips are laid out above „Fertig“", shown.last().height > 0 && unten <= fertig)
+    }
+
+    private fun chip(shown: List<Button>, label: String) = shown.single { it.text.toString() == label }
 }
