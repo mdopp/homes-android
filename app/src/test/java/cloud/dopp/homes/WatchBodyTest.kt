@@ -37,6 +37,6 @@ class WatchBodyTest {
     @Test
     fun serializesToExpectedJson() {
         val json = ApiClient.watchBody(listOf("switch.lamp")).toString()
-        assertEquals("{\"entity_ids\":[\"switch.lamp\"]}", json)
+        assertEquals("{\"entity_ids\":[\"switch.lamp\"],\"jetzt\":true}", json)
     }
 }

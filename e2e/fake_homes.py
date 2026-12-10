@@ -129,6 +129,11 @@ REPLIES = {
     "/napi/defs/tool": {"ok": True, "kind": "tool", "defs": []},
     "/napi/box/home": {"servicesUp": 1, "servicesFailed": 0, "servicesDown": 0, "pendingApprovals": 0, "pendingUpdates": 0},
     "/napi/box/services": {"services": []},
+    # what matters now (owner 2026-12-10, homes#483): the live notification's lines (Homes ranks them) and the badge's number
+    "/napi/jetzt": {"gut": True, "zeilen": [
+        {"art": "wartet", "text": "Wartet auf dich: 2 Entscheidungen · 1 Frage", "seite": "https://laib.homes.example/inbox"},
+        {"art": "an", "text": "An: Küche, Wohnzimmer", "seite": "/raeume"}],
+        "wartet": {"entscheidungen": 2, "fragen": 1, "inbox": "https://laib.homes.example/inbox"}},
 }
 
 

@@ -61,10 +61,10 @@
     <string name="home_device_switching">schaltet …</string>
 
     <!-- The live widgets (LiveService); no switch (owner, 2026-11-08: live is the one way). -->
-    <string name="live_channel">Live-Widgets</string>
-    <string name="live_channel_desc">Zeigt, ob die Widgets live mit Homes verbunden sind.</string>
+    <string name="live_channel">Dein Zuhause jetzt</string>
+    <string name="live_channel_desc">Was gerade zählt: was hakt, was auf dich wartet, was im Haus an ist. Leise, ohne Ton.</string>
     <string name="live_connecting">Verbinde …</string>
-    <string name="live_on">Widgets live</string>
+    <string name="live_on">Verbunden</string>
     <string name="live_paused">Pausiert, Bildschirm aus</string>
     <string name="live_battery_off">Tippen und „Zulassen“ wählen</string>
     <string name="live_battery_title">Widgets aktuell halten</string>

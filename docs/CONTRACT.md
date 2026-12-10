@@ -117,7 +117,7 @@ Fields the widgets read beyond a value to show:
 ## (c) The live stream
 
 One foreground service (`realtime/LiveService.kt`, type `specialUse`, a quiet
-"Live-Widgets" notification) runs while the app is paired and a widget the
+notification that says what matters now, (r)) runs while the app is paired and a widget the
 stream keeps current is placed (one device; the Box widgets are
 gone, owner 2026-11-03, the energy and tool widgets 2026-11-28). There is no switch (owner, 2026-11-08: „es ist jetzt
 der einzige Weg“); an older install's stored switch value is ignored. The
@@ -1551,3 +1551,38 @@ answer once, then forgets it. Leaving the screen or closing the sheet stops the 
 notification, job, service or background poll for it. When a turn of over half a minute ends and nobody asked for
 15 s, Homes itself sends the answer to the person's chat (laib ADR 0022 §3), cut at 1000 characters with a pointer to
 Sprechen in the app — which is why the start screen shows a kept answer once.
+
+## (r) The live notification and the badge: what matters now
+
+The owner, 2026-12-07, on his lock screen's „Homes · Widgets live“: „Das kann mehr oder? Und auch badges am Icon könnten
+nutzbar sein.“; 2026-12-10: „Da sollte doch auch schon lange … etwas anderes stehen.“ — das Wichtigste jetzt, was die
+Werkstatt tut, Stand des Hauses; „es ist kein Kalender!“ The live service's notification (`zeile/Zeile.kt`) says what
+`GET /napi/jetzt` (mdopp/homes#483) answers: `{"gut", "zeilen": [{art, text, seite?, id?}], "wartet"?: {"entscheidungen",
+"fragen", "inbox"}}` (`zeile/Lage.kt`). **Homes decides** what matters and in which order; the app draws it and adds
+nothing of its own.
+
+- **Lines**: at most three, ranked by Homes, each kind's first before any kind's second — das Wichtigste (`geraet`:
+  the person's own favourites that need a look, „Drucker: nicht erreichbar“; `offen`: a window, a door or a gate
+  open, „Offen: Fenster Bad“; `box`: a red service, „Jellyfin geht gerade nicht“), the Werkstatt, an admin's only
+  (`wartet`: „Wartet auf dich: 2 Entscheidungen · 1 Frage“; `auftrag`: „Qwen 4 arbeitet: liest die Logs“), the house
+  (`an`: „An: Küche, Wohnzimmer und 2 weitere“). No calendar, no waste pickup, no energy.
+- **Title**: the line to Homes while it is broken („Box nicht erreichbar“), else Homes' first line, else „Alles ruhig“
+  — nothing matters, nothing filled in. Before Homes answered once (or an older Homes without `zeilen`): the claim
+  „Dein Zuhause, klar im Blick.“ Never „Widgets live“.
+- **Text**: the other lines, joined by „ · “; **expanded** (InboxStyle) one under the other. The time shown is when
+  Homes answered.
+- **Tap**: the first line's place — its `seite` on Homes in the browser, Laib's Inbox for an `https://` address
+  (nothing else leaves Homes), the card for an `auftrag`, the Aufträge for a `wartet` without `seite` — else the start
+  screen. No buttons.
+- **Quiet**: channel `live_widgets_v2`, low importance, no sound, no vibration, no heads-up, alerts once, no badge.
+- **Badge**: a second notification on channel `wartet` (low importance, silent, a badge), only while something waits
+  for him, `setNumber` = Inbox decisions + cards that ask; its tap the Inbox while a decision waits, else the Aufträge;
+  gone at 0, and never for a family member (Homes sends `wartet` to admins only). Samsung's One UI shows the number on
+  the icon (with „App-Symbol-Badges: Zahl“), Pixel and most others a dot.
+- **Lock screen**: both are `VISIBILITY_PRIVATE`; their public version is „Homes · Etwas braucht deinen Blick“ (a
+  `geraet`, `offen` or `box` line), „3 warten auf dich“, „Alles ruhig“ or the claim — never a device, a window, a card.
+- **When it is asked** (`zeile/LageLeser.kt`): only on the live widgets' own occasions — the stream opening with the
+  screen on, its 20-minute re-post of the watch set, a `jetzt` frame (the watch says `jetzt: true`; Homes sends `{}`
+  when an entity's say for these lines changed, at most every 10 s), the app's screen in front — at most once a
+  minute, an ask within the minute kept for its end, never with the screen off; no timer, job or alarm of its own. The
+  answer is kept: after a restart the line says the last one known, and unpairing forgets it and the badge.

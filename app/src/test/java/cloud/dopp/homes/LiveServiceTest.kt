@@ -82,6 +82,7 @@ class LiveServiceTest {
             })
         }
         runCatching { Reach.set(live, "postWatch", { _: Context -> watchPosts++ }) }
+        cloud.dopp.homes.zeile.LageLeser.lesen = { null } // what matters now: no request out of a test
     }
 
     @After
@@ -230,7 +231,7 @@ class LiveServiceTest {
         val nm = ctx().getSystemService(NotificationManager::class.java)
         val channel = nm.getNotificationChannel(s.lastForegroundNotification.channelId)
         assertNotNull("no channel", channel)
-        assertEquals("Live-Widgets", channel.name.toString())
+        assertEquals("Dein Zuhause jetzt", channel.name.toString())
         assertTrue("not low importance: ${channel.importance}", channel.importance <= NotificationManager.IMPORTANCE_LOW)
         assertFalse("shows a badge", channel.canShowBadge())
         val tap = shadowOf(s.lastForegroundNotification.contentIntent).savedIntent

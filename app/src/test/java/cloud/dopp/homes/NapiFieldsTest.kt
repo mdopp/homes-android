@@ -106,7 +106,7 @@ class NapiFieldsTest {
 
     @Test
     fun theWatchNamesEntitiesOnly() {
-        assertEquals("""{"entity_ids":["sensor.pv"]}""", ApiClient.watchBody(listOf("sensor.pv")).toString())
+        assertEquals("""{"entity_ids":["sensor.pv"],"jetzt":true}""", ApiClient.watchBody(listOf("sensor.pv")).toString())
         assertEquals(listOf("entity_ids"), Napi.WATCH.body)
     }
 }
