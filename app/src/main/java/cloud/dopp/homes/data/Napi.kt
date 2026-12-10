@@ -293,7 +293,7 @@ object Napi {
      * The stream's sixth frame (owner 2026-12-10): a line of what matters now may have changed, `{}`, sent only to a
      * watch that says `jetzt: true`; it carries no data, the app asks [JETZT] (`zeile/LageLeser.kt`).
      */
-    const val JETZT_FRAME = "jetzt"
+    const val JETZT_FRAME = AuftragJson.JETZT // the same word
 
     /** A `messung` frame's payload. */
     object MessungFrameJson {
@@ -972,7 +972,7 @@ object Napi {
     val ADDABLE = Endpoint(Method.GET, "/napi/portal/start/addable", reply = listOf(AddableJson))
 
     /** Which entities this device's widgets show; 503 while HA is down. */
-    val WATCH = Endpoint(Method.POST, "/napi/portal/watch", body = listOf("entity_ids", "jetzt"))
+    val WATCH = Endpoint(Method.POST, "/napi/portal/watch", body = listOf("entity_ids", JETZT_FRAME)) // jetzt: true asks for the jetzt frames
 
     /** The live stream: `card_state` frames, `gemeinsam` for the Homes account, `korrektur` and `karte` for the person's own contacts, `messung`, `jetzt`. */
     val EVENTS = Endpoint(
