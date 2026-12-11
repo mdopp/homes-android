@@ -809,7 +809,8 @@ object Napi {
 
     /**
      * `GET /napi/jetzt` (owner 2026-12-07, 2026-12-10: the live notification and the badge): `{gut, zeilen: [{art, text,
-     * seite?, id?}], wartet?: {entscheidungen, fragen, inbox}}`; at most three zeilen, ranked by Homes; `seite` a page
+     * seite?, id?}], wartet?: {anzahl, satz, liste, entscheidungen, fragen, inbox}}` (anzahl, satz, liste since
+     * 2026-12-11: Homes' one count of what waits and its page `/wartet`); at most three zeilen, ranked by Homes; `seite` a page
      * of Homes or Laib's Inbox as a whole `https://` address; `wartet` only for an admin. A Homes without the path
      * answers 404, one before 2026-12-10 without zeilen: the app keeps its neutral line.
      */
@@ -824,6 +825,9 @@ object Napi {
         const val ENTSCHEIDUNGEN = "entscheidungen"
         const val FRAGEN = "fragen"
         const val INBOX = "inbox"
+        const val ANZAHL = "anzahl"
+        const val SATZ = "satz"
+        const val LISTE = "liste"
     }
 
     /** A refused `POST /napi/kann/anfordern`: `{error}`, a German sentence (401 says `unauthorized`). */

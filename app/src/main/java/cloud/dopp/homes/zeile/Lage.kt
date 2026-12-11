@@ -26,9 +26,20 @@ data class Lage(
         val wichtig: Boolean get() = art in WICHTIG
     }
 
-    /** What waits for an admin: Laib's Inbox entries, the cards that ask, the Inbox's address. */
-    data class Wartet(val entscheidungen: Int, val fragen: Int, val inbox: String?) {
-        val zahl: Int get() = entscheidungen + fragen
+    /**
+     * What waits for an admin, Homes' one count (homes internal/warten; owner 2026-12-11: „Ein Frontend muss immer
+     * konsistent sein!“): [anzahl] the badge's number, [satz] its parts in words, [liste] Homes' page with exactly those
+     * items. A Homes before it sends only [entscheidungen] and [fragen]: their sum is the number then.
+     */
+    data class Wartet(
+        val entscheidungen: Int,
+        val fragen: Int,
+        val inbox: String?,
+        val anzahl: Int? = null,
+        val satz: String? = null,
+        val liste: String? = null,
+    ) {
+        val zahl: Int get() = anzahl ?: (entscheidungen + fragen)
     }
 
     companion object {
@@ -48,7 +59,12 @@ data class Lage(
                 gut = o.optBoolean(LageJson.GUT),
                 zeilen = zeilen(o.getJSONArray(LageJson.ZEILEN)),
                 wartet = o.optJSONObject(LageJson.WARTET)?.let {
-                    Wartet(it.optInt(LageJson.ENTSCHEIDUNGEN), it.optInt(LageJson.FRAGEN), it.optString(LageJson.INBOX).ifBlank { null })
+                    Wartet(
+                        it.optInt(LageJson.ENTSCHEIDUNGEN), it.optInt(LageJson.FRAGEN), it.optString(LageJson.INBOX).ifBlank { null },
+                        anzahl = if (it.has(LageJson.ANZAHL)) it.optInt(LageJson.ANZAHL) else null,
+                        satz = it.optString(LageJson.SATZ).ifBlank { null },
+                        liste = it.optString(LageJson.LISTE).takeIf { l -> l.startsWith("/") },
+                    )
                 },
             )
         } catch (e: Exception) {
@@ -115,12 +131,16 @@ class Was(private val ctx: Context, private val lage: Lage, private val zustand:
             }
         }
 
-    /** The badge's tap: Laib's Inbox while a decision waits, else the Aufträge. */
+    /** The badge's tap: Homes' list of exactly what it counts; from a Homes before it, the Inbox or the Aufträge. */
     val zahlZiel: Ziel
         get() {
             val w = lage.wartet
             val inbox = w?.inbox
-            return if (w != null && w.entscheidungen > 0 && inbox != null) Ziel.Inbox(inbox) else Ziel.Auftraege(null)
+            return when {
+                w?.liste != null -> Ziel.Seite(w.liste)
+                w != null && w.entscheidungen > 0 && inbox != null -> Ziel.Inbox(inbox)
+                else -> Ziel.Auftraege(null)
+            }
         }
 
     /** The lock screen's line, nothing private: that something needs a look, how many wait, else calm. */

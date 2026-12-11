@@ -789,7 +789,9 @@ dringend?}}], ziele: {einkauf, zeitleiste, scannen}, bereiche?: {<key>:
   phone's own app icon is the way in. Pictures by `icon` (`einrichtung/Abschnitte.kt`, `Bilder`):
   the drawables are the app's own, so Homes sends a key, never a picture;
   an unknown or missing key gets the generic one.
-- **„Deine Aufgaben“** with `offen` beside its title: the tasks with
+- **„Wartet auf dich“** (above it, mdopp/homes#484): `GET /napi/jetzt`'s `wartet` as kept for the badge (section r):
+  the number, `satz` as its line, a tap to `liste` (`/wartet`) in a Custom Tab; gone at 0 and for a family member.
+- **„Deine Aufgaben“** with `offen` beside its title („18 Aufgaben offen“: what to set up or do, not what waits): the tasks with
   `erledigt: false`. A tap opens the app's `store` page while the app is
   not on the phone, else `einrichten` in a Custom Tab. The number is grey,
   orange while any open task carries `dringend: true` (mdopp/homes#391).
@@ -1557,14 +1559,14 @@ Sprechen in the app — which is why the start screen shows a kept answer once.
 The owner, 2026-12-07, on his lock screen's „Homes · Widgets live“: „Das kann mehr oder? Und auch badges am Icon könnten
 nutzbar sein.“; 2026-12-10: „Da sollte doch auch schon lange … etwas anderes stehen.“ — das Wichtigste jetzt, was die
 Werkstatt tut, Stand des Hauses; „es ist kein Kalender!“ The live service's notification (`zeile/Zeile.kt`) says what
-`GET /napi/jetzt` (mdopp/homes#483) answers: `{"gut", "zeilen": [{art, text, seite?, id?}], "wartet"?: {"entscheidungen",
-"fragen", "inbox"}}` (`zeile/Lage.kt`). **Homes decides** what matters and in which order; the app draws it and adds
+`GET /napi/jetzt` (mdopp/homes#483) answers: `{"gut", "zeilen": [{art, text, seite?, id?}], "wartet"?: {"anzahl",
+"satz", "liste", "entscheidungen", "fragen", "inbox"}}` (`zeile/Lage.kt`; `anzahl`, `satz`, `liste` since mdopp/homes#484). **Homes decides** what matters and in which order; the app draws it and adds
 nothing of its own.
 
 - **Lines**: at most three, ranked by Homes, each kind's first before any kind's second — das Wichtigste (`geraet`:
   the person's own favourites that need a look, „Drucker: nicht erreichbar“; `offen`: a window, a door or a gate
   open, „Offen: Fenster Bad“; `box`: a red service, „Jellyfin geht gerade nicht“), the Werkstatt, an admin's only
-  (`wartet`: „Wartet auf dich: 2 Entscheidungen · 1 Frage“; `auftrag`: „Qwen 4 arbeitet: liest die Logs“), the house
+  (`wartet`: „Wartet auf dich: 2 Entscheidungen in der Inbox · 1 Frage auf dem Auftragsbrett“, `seite` `/wartet`; `auftrag`: „Qwen 4 arbeitet: liest die Logs“), the house
   (`an`: „An: Küche, Wohnzimmer und 2 weitere“). No calendar, no waste pickup, no energy.
 - **Title**: the line to Homes while it is broken („Box nicht erreichbar“), else Homes' first line, else „Alles ruhig“
   — nothing matters, nothing filled in. Before Homes answered once (or an older Homes without `zeilen`): the claim
@@ -1575,9 +1577,15 @@ nothing of its own.
   (nothing else leaves Homes), the card for an `auftrag`, the Aufträge for a `wartet` without `seite` — else the start
   screen. No buttons.
 - **Quiet**: channel `live_widgets_v2`, low importance, no sound, no vibration, no heads-up, alerts once, no badge.
+- **One count** (the owner, 2026-12-11: „Die App sagt mir …, dass 3 Dinge auf mich warten … aber wo und welche …
+  finde ich nirgends. … Ein Frontend muss immer konsistent sein!“): `wartet.anzahl` is Homes' one count of what waits
+  for him (homes `internal/warten`: Laib's open Inbox entries, the cards that ask, failed or wait for review, Homes'
+  requests), `satz` its parts in words, `liste` Homes' page `/wartet` with exactly those items. The badge, its
+  notification's text („3 warten auf dich: <satz>“), the live line and Start's row „Wartet auf dich“ all say it, and
+  each tap opens `liste`. A Homes before it sends only `entscheidungen` and `fragen`: the number is their sum, the tap
+  the Inbox while a decision waits, else the Aufträge.
 - **Badge**: a second notification on channel `wartet` (low importance, silent, a badge), only while something waits
-  for him, `setNumber` = Inbox decisions + cards that ask; its tap the Inbox while a decision waits, else the Aufträge;
-  gone at 0, and never for a family member (Homes sends `wartet` to admins only). Samsung's One UI shows the number on
+  for him, `setNumber` = `anzahl`; its tap `liste`; gone at 0, and never for a family member (Homes sends `wartet` to admins only). Samsung's One UI shows the number on
   the icon (with „App-Symbol-Badges: Zahl“), Pixel and most others a dot.
 - **Lock screen**: both are `VISIBILITY_PRIVATE`; their public version is „Homes · Etwas braucht deinen Blick“ (a
   `geraet`, `offen` or `box` line), „3 warten auf dich“, „Alles ruhig“ or the claim — never a device, a window, a card.

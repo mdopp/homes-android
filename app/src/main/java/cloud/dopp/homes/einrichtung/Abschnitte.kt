@@ -22,11 +22,21 @@ import cloud.dopp.homes.data.ServerStore
 import cloud.dopp.homes.ui.Ueberblick
 import cloud.dopp.homes.verbindung.Verbindung
 import cloud.dopp.homes.widget.HomesPages
+import cloud.dopp.homes.zeile.Lage
+import cloud.dopp.homes.zeile.LageLeser
+import cloud.dopp.homes.zeile.Was
+import cloud.dopp.homes.zeile.Zeile
 import java.util.Locale
 
 /**
  * The start screen's parts from the kept answer of `/napi/einrichtung`
  * ([EinrichtungStore], owner 2026-11-04; one row and a grid since 2026-11-27):
+ *
+ * **Wartet auf dich** is one row above it (owner 2026-12-11: „Ein Frontend
+ * muss immer konsistent sein!“): the badge's number and its parts in Homes'
+ * words, from the same kept answer of `/napi/jetzt` ([LageLeser]); a tap
+ * opens Homes' list of exactly those items, as the badge's tap does. Gone at
+ * 0 and for whoever is no admin.
  *
  * **Deine Aufgaben** is one row: the title, the number open (orange while
  * Homes marks one `dringend`, else grey), the next task's title as its
@@ -48,7 +58,10 @@ object Abschnitte {
         }
         a.lifecycle.addObserver(object : DefaultLifecycleObserver {
             override fun onResume(owner: LifecycleOwner) {
-                val filter = IntentFilter(EinrichtungLeser.ACTION_GEAENDERT).apply { addAction(Verbindung.GEAENDERT) }
+                val filter = IntentFilter(EinrichtungLeser.ACTION_GEAENDERT).apply {
+                    addAction(Verbindung.GEAENDERT)
+                    addAction(LageLeser.GEAENDERT)
+                }
                 ContextCompat.registerReceiver(a, empfaenger, filter, ContextCompat.RECEIVER_NOT_EXPORTED)
                 zeichnen(a)
                 EinrichtungLeser.lesen(a)
@@ -62,11 +75,33 @@ object Abschnitte {
 
     fun zeichnen(a: Activity) {
         val e = EinrichtungStore.einrichtung(a)
+        wartetZeichnen(a, LageLeser.lage(a), Verbindung.stand(a) != null)
         aufgabenZeichnen(a, e, Verbindung.stand(a) != null)
         Ueberblick.zeichnen(a, a.findViewById(R.id.ueberblick_section), a.findViewById(R.id.ueberblick_group))
     }
 
-    /** „Deine Aufgaben“ in one row; its tap: Homes' list of all. */
+    /** „Wartet auf dich“ in one row: the badge's [Was.zahl] and Homes' sentence of its parts; its tap the badge's. */
+    private fun wartetZeichnen(a: Activity, lage: Lage, grau: Boolean) {
+        val section = a.findViewById<View>(R.id.wartet_section) ?: return
+        val was = Was(a, lage, null)
+        val n = was.zahl
+        section.isVisible = n > 0
+        section.alpha = if (grau) GRAU else 1f
+        val warten = a.resources.getQuantityString(R.plurals.zeile_warten, n, n)
+        a.findViewById<TextView>(R.id.wartet_zahl)?.apply {
+            text = String.format(Locale.getDefault(), "%d", n)
+            contentDescription = warten
+        }
+        a.findViewById<TextView>(R.id.wartet_satz)?.text = lage.wartet?.satz ?: warten
+        section.setOnClickListener {
+            when (val z = was.zahlZiel) {
+                is Was.Ziel.Seite -> ServerStore.baseUrl(a)?.let { oeffnen(a, HomesPages.url(it, z.seite).toUri()) }
+                else -> runCatching { a.startActivity(Zeile.intent(a, z)) }
+            }
+        }
+    }
+
+    /** „Deine Aufgaben“ in one row, its number in words (to do, not what waits); its tap: Homes' list of all. */
     private fun aufgabenZeichnen(a: Activity, e: Einrichtung?, grau: Boolean) {
         val section = a.findViewById<View>(R.id.aufgaben_section) ?: return
         val aufgaben = e?.aufgaben.orEmpty()
@@ -74,8 +109,7 @@ object Abschnitte {
         section.isVisible = offen > 0
         section.alpha = if (grau) GRAU else 1f
         a.findViewById<TextView>(R.id.aufgaben_zahl)?.apply {
-            text = String.format(Locale.getDefault(), "%d", offen)
-            contentDescription = a.resources.getQuantityString(R.plurals.aufgaben_offen, offen, offen)
+            text = a.resources.getQuantityString(R.plurals.aufgaben_offen, offen, offen)
             setBackgroundResource(if (e?.dringend == true) R.drawable.zahl_homes else R.drawable.zahl_grau)
         }
         val naechste = aufgaben.firstOrNull()?.let { it.aufgabe?.titel ?: it.titel }

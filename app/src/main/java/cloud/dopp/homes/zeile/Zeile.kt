@@ -81,7 +81,8 @@ object Zeile {
         kanaele(ctx)
         val name = Assistent.name(ctx)
         val warten = ctx.resources.getQuantityString(R.plurals.zeile_warten, was.zahl, was.zahl)
-        val n = oeffentlich(ctx, ZAHL, name, warten)
+        val satz = lage.wartet?.satz // its parts in Homes' words, the same as the list's; private, not on the lock screen
+        val n = oeffentlich(ctx, ZAHL, name, if (satz != null) "$warten: $satz" else warten)
             .setNumber(was.zahl)
             .setContentIntent(oeffnen(ctx, was.zahlZiel, RC_ZAHL))
             .setAutoCancel(false)

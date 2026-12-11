@@ -11,5 +11,5 @@
     </plurals>
     <string name="zeile_blick">Etwas braucht deinen Blick</string>
     <string name="zeile_zahl_kanal">Wartet auf dich</string>
-    <string name="zeile_zahl_kanal_desc">Die Zahl am App-Symbol: Entscheidungen und Aufträge, die auf dich warten. Leise, ohne Ton.</string>
+    <string name="zeile_zahl_kanal_desc">Die Zahl am App-Symbol: was auf dein Ja wartet (Inbox, Aufträge, Anfragen), dieselbe Zahl wie in Homes unter „Wartet auf dich“. Leise, ohne Ton.</string>
 </resources>

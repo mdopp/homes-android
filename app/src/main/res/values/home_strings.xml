@@ -97,6 +97,8 @@
     <string name="bereich_neu_was">neu: %1$s</string>
     <string name="bereich_punkt">●</string>
     <string name="aufgaben_titel">Deine Aufgaben</string>
+    <!-- Wartet auf dich: Homes' one count of what waits for his yes (the badge's), apart from Deine Aufgaben -->
+    <string name="wartet_titel">Wartet auf dich</string>
     <plurals name="aufgaben_offen">
         <item quantity="one">%d Aufgabe offen</item>
         <item quantity="other">%d Aufgaben offen</item>
