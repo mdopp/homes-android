@@ -242,6 +242,57 @@
                     android:orientation="vertical" />
             </LinearLayout>
 
+            <!-- Wartet auf dich (owner 2026-12-11: „Ein Frontend muss immer konsistent sein!“): the badge's number and its parts,
+                 from the same answer of /napi/jetzt; its tap Homes' list /wartet. Gone at 0 (einrichtung/Abschnitte). -->
+            <LinearLayout
+                android:id="@+id/wartet_section"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="@dimen/space_sm"
+                android:background="@drawable/card_homes"
+                android:foreground="?android:attr/selectableItemBackground"
+                android:gravity="center_vertical"
+                android:minHeight="56dp"
+                android:orientation="horizontal"
+                android:padding="@dimen/card_padding"
+                android:visibility="gone">
+
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:orientation="vertical">
+
+                    <TextView
+                        style="@style/Text.Homes.Title"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="@string/wartet_titel" />
+
+                    <TextView
+                        android:id="@+id/wartet_satz"
+                        style="@style/Text.Homes.Label"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:ellipsize="end"
+                        android:maxLines="1" />
+                </LinearLayout>
+
+                <TextView
+                    android:id="@+id/wartet_zahl"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="@dimen/space_sm"
+                    android:background="@drawable/zahl_homes"
+                    android:gravity="center"
+                    android:minWidth="24dp"
+                    android:paddingStart="7dp"
+                    android:paddingEnd="7dp"
+                    android:textColor="@color/gestaltung_accent_ink"
+                    android:textSize="13sp"
+                    android:textStyle="bold" />
+            </LinearLayout>
+
             <!-- Deine Aufgaben (owner 2026-11-27): one row — the title, the number open (orange while one
                  is urgent, else grey), the next task as its line; a tap opens Homes' list of all. Gone
                  while none is open. -->

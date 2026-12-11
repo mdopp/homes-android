@@ -178,7 +178,7 @@ class EinrichtungPreviewTest {
         }
         // „Deine Aufgaben“ in one row: the number open, the next task
         assertEquals(View.VISIBLE, a.findViewById<View>(R.id.aufgaben_section).visibility)
-        assertEquals("2", a.findViewById<TextView>(R.id.aufgaben_zahl).text.toString())
+        assertEquals("2 Aufgaben offen", a.findViewById<TextView>(R.id.aufgaben_zahl).text.toString())
         assertEquals("Fotos auf dem Handy einrichten", a.findViewById<TextView>(R.id.aufgaben_naechste).text.toString())
         if (!offline) {
             a.findViewById<View>(R.id.aufgaben_section).performClick()
