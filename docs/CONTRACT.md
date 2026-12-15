@@ -1594,3 +1594,31 @@ nothing of its own.
   when an entity's say for these lines changed, at most every 10 s), the app's screen in front — at most once a
   minute, an ask within the minute kept for its end, never with the screen off; no timer, job or alarm of its own. The
   answer is kept: after a restart the line says the last one known, and unpairing forgets it and the badge.
+
+## (s) The robot vacuum and a device's automations
+
+Homes' side: mdopp/homes#498 (owner 2026-12-15), `internal/napi/geraet.go`.
+
+- A `vacuum.*` card (favourites, `/napi/portal/state`, the stream) has
+  `text`/`wort` in Homes' words („lädt · 46 %“, „saugt · 12 m²“, „steckt
+  fest“) and `sauger: {tippen?, batterie?, flaeche?, flaeche_einheit?}`.
+  `tippen` is the service a tap on the tile calls (`vacuum.start`, or
+  `vacuum.return_to_base` while it cleans), through `POST /napi/ha/call`. It
+  is absent while the vacuum is out of reach, and then a tap opens the page.
+  The tile says „startet …“ / „fährt heim …“ at once.
+- A long press on a vacuum's tile opens its sheet (`ui/GeraetBlatt.kt`),
+  filled by `GET /napi/geraet?entity_id=`. The reply is `{ok, card,
+  automationen: [{entity_id, name, an, zuletzt_ms?, weg?}],
+  automationen_fehlt?, sauger?: {…, erreichbar, pflege: [{name, prozent,
+  bald}], flaeche_text?, dauer_text?, mopp?, letzte?: {zeit_ms, wie?},
+  karte?, karte_seite}}`. The sheet shows:
+  - Saugen, Pause, Zur Station and Finden, each through the device receiver;
+  - the care bars;
+  - the last run;
+  - „Karte ansehen“, which opens `karte_seite` on Homes: the map is SVG,
+    which the app does not draw, so `karte` is not read;
+  - the automations, each with a switch (`automation.turn_on`/`turn_off`
+    through `/napi/ha/call`). A refusal puts the switch back and the sheet
+    says why.
+- Any other device's long press still opens its page on Homes, which lists
+  its automations too.

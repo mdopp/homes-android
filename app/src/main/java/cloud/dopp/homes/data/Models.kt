@@ -42,6 +42,8 @@ data class Card(
     val wort: String? = null,
     // Why it needs a look, Homes' few words (homes-android#290): the start screen's „Jetzt“ and its order; null: it needs none.
     val achtung: String? = null,
+    // A robot vacuum's (owner 2026-12-15): the service a tap calls, null while it is out of reach.
+    val saugerTippen: String? = null,
 ) {
     /**
      * Best-effort "active" reading across the supported domains. For a lock
@@ -73,3 +75,30 @@ data class Device(
 
 /** Covers whose open is confirm-first, matching the server's gate. */
 val SENSITIVE_COVER_CLASSES = setOf("garage", "door", "gate")
+
+/** A device's sheet (`/napi/geraet`, owner 2026-12-15), as its page on Homes. */
+data class Geraet(
+    val card: Card,
+    val automationen: List<Automation>,
+    /** Home Assistant did not say which automations use it: Homes' sentence. */
+    val automationenFehlt: String?,
+    val sauger: Saugerblatt?,
+)
+
+/** One automation that uses the device: its switch is `automation.turn_on`/`turn_off`. */
+data class Automation(val entityId: String, val name: String, val an: Boolean, val zuletztMs: Long?, val weg: Boolean)
+
+/** A robot vacuum's sheet: its care parts, this run, the mop, the last run, the web page's map. */
+data class Saugerblatt(
+    val erreichbar: Boolean,
+    val pflege: List<Pflegeteil>,
+    val flaecheText: String?,
+    val dauerText: String?,
+    val mopp: String?,
+    val letzteMs: Long?,
+    val letzteWie: String?,
+    val karteSeite: String?,
+)
+
+/** A part that wears: its life left in percent; [bald] under 15 %. */
+data class Pflegeteil(val name: String, val prozent: Int, val bald: Boolean)

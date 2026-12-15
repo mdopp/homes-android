@@ -1,0 +1,267 @@
+package cloud.dopp.homes
+
+import android.content.Context
+import android.view.View
+import android.view.ViewGroup
+import android.widget.Button
+import android.widget.TextView
+import androidx.appcompat.widget.SwitchCompat
+import androidx.test.core.app.ApplicationProvider
+import cloud.dopp.homes.data.ApiClient
+import cloud.dopp.homes.data.Card
+import cloud.dopp.homes.data.Geraet
+import cloud.dopp.homes.data.ServerStore
+import cloud.dopp.homes.data.TokenStore
+import cloud.dopp.homes.ui.GeraetBlatt
+import cloud.dopp.homes.ui.GeraetWorte
+import cloud.dopp.homes.ui.HomeActivity
+import cloud.dopp.homes.ui.StartDevices
+import cloud.dopp.homes.widget.WidgetActionReceiver
+import com.google.android.material.bottomsheet.BottomSheetDialog
+import com.google.android.material.progressindicator.LinearProgressIndicator
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
+import org.junit.Before
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.Robolectric
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.Shadows.shadowOf
+import org.robolectric.annotation.Config
+import org.robolectric.shadows.ShadowDialog
+import org.robolectric.shadows.ShadowLooper
+import java.time.ZoneId
+import java.util.concurrent.CountDownLatch
+import java.util.concurrent.TimeUnit
+
+/**
+ * The robot vacuum in the app (owner 2026-12-15: the tile and the device sheet as on the web, mdopp/homes
+ * internal/napi/geraet.go): its tile says Homes' words („lädt · 46 %“), a tap starts it and reads „startet …“
+ * at once, while it cleans a tap sends it home („fährt heim …“), out of reach a tap opens its page; a long
+ * press opens its sheet with the four buttons, the care bars, the last run, the map on Homes and the
+ * automations that use it, whose switches answer at once and go back on a refusal.
+ */
+@RunWith(RobolectricTestRunner::class)
+@Config(sdk = [34], qualifiers = "w411dp-h891dp-xxhdpi")
+class SaugerTest {
+
+    private fun ctx(): Context = ApplicationProvider.getApplicationContext()
+
+    private fun robert(state: String, text: String, tippen: String?) =
+        """{"entity_id":"vacuum.robert","name":"Robert","domain":"vacuum","state":"$state","page":"/raeume/vacuum.robert","text":"$text","wort":"x"""" +
+            (tippen?.let { ""","sauger":{"tippen":"$it","batterie":46,"flaeche":12.5,"flaeche_einheit":"m²"}""" } ?: ""","sauger":{}""") + "}"
+
+    private fun favorites(card: String) = """{"ok":true,"favorites":[$card]}"""
+
+    private val blatt = """{"ok":true,"card":${robert("docked", "lädt · 46 %", "vacuum.start")},
+        "automationen":[{"entity_id":"automation.morgens","name":"Robert saugt werktags um 9","an":true,"zuletzt_ms":1765699200000},
+                        {"entity_id":"automation.akku","name":"Robert heim","an":false},
+                        {"entity_id":"automation.urlaub","name":"Urlaub","an":true,"weg":true}],
+        "sauger":{"tippen":"vacuum.start","batterie":46,"erreichbar":true,
+                  "pflege":[{"name":"Filter","prozent":12,"bald":true},{"name":"Hauptbürste","prozent":63,"bald":false}],
+                  "flaeche_text":"12,5 m²","dauer_text":"23 min","mopp":"nicht angebracht",
+                  "letzte":{"zeit_ms":1765789200000,"wie":"fertig"},"karte":"/napi/geraet/karte?entity_id=vacuum.robert",
+                  "karte_seite":"/raeume/vacuum.robert#karte"}}"""
+
+    @Before
+    fun paired() {
+        ServerStore.clear(ctx())
+        StartDevices.clear(ctx())
+        ServerStore.setBaseUrl(ctx(), "https://127.0.0.1:1")
+        TokenStore.backend = ctx().getSharedPreferences("test_tokens", Context.MODE_PRIVATE)
+        TokenStore.save(ctx(), "homes_device_TESTTOKEN123")
+    }
+
+    private fun open(card: String): HomeActivity {
+        StartDevices.save(ctx(), favorites(card))
+        return Robolectric.buildActivity(HomeActivity::class.java).setup().visible().get().also { ShadowLooper.idleMainLooper() }
+    }
+
+    private fun words(tile: View): String? = tile.findViewById<TextView>(R.id.row_room).takeIf { it.visibility == View.VISIBLE }?.text?.toString()
+
+    private fun calls(a: HomeActivity) = shadowOf(a.application).broadcastIntents.filter { it.action == WidgetActionReceiver.ACTION_TAP }
+
+    private fun <T : View> all(v: View, type: Class<T>): List<T> =
+        (if (type.isInstance(v)) listOf(type.cast(v)!!) else emptyList()) +
+            (if (v is ViewGroup) (0 until v.childCount).flatMap { all(v.getChildAt(it), type) } else emptyList())
+
+    private fun texts(d: BottomSheetDialog) = all(d.window!!.decorView, TextView::class.java).map { it.text.toString() }
+
+    /** The card's "sauger": the service a tap calls; none out of reach. */
+    @Test
+    fun theCardCarriesWhatATapCalls() {
+        val c = ApiClient.parseFavorites(favorites(robert("docked", "lädt · 46 %", "vacuum.start")))!!.single()
+        assertEquals("vacuum.start", c.saugerTippen)
+        assertEquals("vacuum.start", GeraetWorte.tippen(c))
+        assertEquals(R.string.sauger_startet, GeraetWorte.laeuft(c))
+        val heim = c.copy(saugerTippen = "vacuum.return_to_base")
+        assertEquals(R.string.sauger_kommt_heim, GeraetWorte.laeuft(heim))
+        val weg = ApiClient.parseFavorites(favorites(robert("unavailable", "nicht erreichbar", null)))!!.single()
+        assertNull(weg.saugerTippen)
+        assertNull(GeraetWorte.tippen(weg))
+        assertNull("a service Homes does not name for a tap is not called", GeraetWorte.tippen(c.copy(saugerTippen = "vacuum.send_command")))
+        assertNull("a lamp is no vacuum", GeraetWorte.tippen(Card("light.x", "x", "light", null, "on", null, saugerTippen = "vacuum.start")))
+        assertEquals(R.string.home_device_switching, GeraetWorte.laeuft(Card("light.x", "x", "light", null, "on", null)))
+    }
+
+    /** `/napi/geraet`'s reply, every part the sheet shows. */
+    @Test
+    fun theSheetParsesAsHomesSendsIt() {
+        val g = ApiClient.parseGeraet(blatt)!!
+        assertEquals("Robert", g.card.name)
+        assertEquals(listOf("automation.morgens", "automation.akku", "automation.urlaub"), g.automationen.map { it.entityId })
+        assertEquals(1765699200000L, g.automationen[0].zuletztMs)
+        assertNull(g.automationen[1].zuletztMs)
+        assertTrue(g.automationen[2].weg)
+        val s = g.sauger!!
+        assertEquals(listOf("Filter" to true, "Hauptbürste" to false), s.pflege.map { it.name to it.bald })
+        assertEquals("12,5 m²", s.flaecheText)
+        assertEquals("fertig", s.letzteWie)
+        assertEquals("/raeume/vacuum.robert#karte", s.karteSeite)
+        assertNull("no card is no answer", ApiClient.parseGeraet("""{"ok":false,"error":"x"}"""))
+        assertNull(ApiClient.parseGeraet("<html>"))
+        val lampe = ApiClient.parseGeraet("""{"ok":true,"card":{"entity_id":"light.k","name":"K","domain":"light","state":"on"},"automationen":[],"automationen_fehlt":"sagt nicht"}""")!!
+        assertNull(lampe.sauger)
+        assertEquals("sagt nicht", lampe.automationenFehlt)
+    }
+
+    @Test
+    fun whenIsSaidAsHomesSaysIt() {
+        val z = ZoneId.of("Europe/Berlin")
+        val now = 1765789200000L // 2025-12-15 10:00 in Berlin
+        assertEquals("heute 10:00", GeraetWorte.wann(now, now, z))
+        assertEquals("gestern 09:00", GeraetWorte.wann(now - 25 * 3_600_000L, now, z))
+        assertEquals("13.12. 10:00", GeraetWorte.wann(now - 48 * 3_600_000L, now, z))
+    }
+
+    /** The tile: Homes' words; a tap starts it with „startet …“ at once, one call through the device receiver. */
+    @Test
+    fun aTapStartsItAndSaysSoAtOnce() {
+        val a = open(robert("docked", "lädt · 46 %", "vacuum.start"))
+        val tile = Kacheln.of(a).single()
+        assertEquals("lädt · 46 %", words(tile))
+        shadowOf(a.application).clearBroadcastIntents()
+        tile.performClick()
+        ShadowLooper.idleMainLooper()
+        val one = calls(a).single()
+        assertEquals("vacuum.robert", one.getStringExtra(WidgetActionReceiver.EXTRA_ENTITY))
+        assertEquals("vacuum.start", one.getStringExtra(WidgetActionReceiver.EXTRA_SERVICE))
+        assertEquals("startet …", words(tile))
+    }
+
+    /** While it cleans, a tap sends it home: „fährt heim …“. */
+    @Test
+    fun whileItCleansATapSendsItHome() {
+        val a = open(robert("cleaning", "saugt · 12,5 m²", "vacuum.return_to_base"))
+        val tile = Kacheln.of(a).single()
+        assertEquals("saugt · 12,5 m²", words(tile))
+        shadowOf(a.application).clearBroadcastIntents()
+        tile.performClick()
+        ShadowLooper.idleMainLooper()
+        assertEquals("vacuum.return_to_base", calls(a).single().getStringExtra(WidgetActionReceiver.EXTRA_SERVICE))
+        assertEquals("fährt heim …", words(tile))
+    }
+
+    /** Out of reach a tap calls nothing (it opens its page on Homes). */
+    @Test
+    fun outOfReachATapCallsNothing() {
+        val a = open(robert("unavailable", "nicht erreichbar", null))
+        val tile = Kacheln.of(a).single()
+        assertEquals("nicht erreichbar", words(tile))
+        shadowOf(a.application).clearBroadcastIntents()
+        tile.performClick()
+        ShadowLooper.idleMainLooper()
+        assertTrue(calls(a).isEmpty())
+        assertEquals("nicht erreichbar", words(tile))
+    }
+
+    /** A long press opens its sheet, not the browser: its name, and „lädt …“ until Homes answers. */
+    @Test
+    fun aLongPressOpensItsSheet() {
+        val a = open(robert("docked", "lädt · 46 %", "vacuum.start"))
+        Kacheln.of(a).single().performLongClick()
+        ShadowLooper.idleMainLooper()
+        val d = ShadowDialog.getLatestDialog() as BottomSheetDialog
+        assertTrue(d.isShowing)
+        assertTrue(texts(d).contains("Robert"))
+        assertNull("no page opened", shadowOf(a).nextStartedActivity)
+    }
+
+    /** A sheet whose reader answers as Homes does, and whose switch calls answer [ok]. */
+    private fun sheet(g: Geraet?, ok: Boolean = true, sent: MutableList<String> = mutableListOf(), switched: MutableList<String> = mutableListOf()): BottomSheetDialog {
+        val a = open(robert("docked", "lädt · 46 %", "vacuum.start"))
+        val card = ApiClient.parseFavorites(favorites(robert("docked", "lädt · 46 %", "vacuum.start")))!!.single()
+        val read = CountDownLatch(1)
+        val b = GeraetBlatt(a, card, { sent += it }, {}, { g.also { read.countDown() } }, { id, s -> switched += "$id $s"; ok })
+        b.show()
+        assertTrue(read.await(5, TimeUnit.SECONDS))
+        settle()
+        return b.dialog
+    }
+
+    private fun settle() {
+        repeat(20) {
+            Thread.sleep(20)
+            ShadowLooper.idleMainLooper()
+        }
+    }
+
+    /** Jetzt, the four buttons, this run, the care bars with „bald tauschen“, the last run, the map on Homes, the automations. */
+    @Test
+    fun theSheetShowsWhatThePageShows() {
+        val d = sheet(ApiClient.parseGeraet(blatt))
+        val t = texts(d)
+        for (w in listOf("Robert", "lädt · 46 %", "Saugen", "Pause", "Zur Station", "Finden", "12,5 m²", "Fläche dieser Reinigung", "23 min", "nicht angebracht", "Pflege",
+            "Filter · 12 % · bald tauschen", "Hauptbürste · 63 %", "Letzte Reinigung", "Karte ansehen", "Automationen mit diesem Gerät",
+            "Robert saugt werktags um 9", "Robert heim", "ausgeschaltet · noch nie gelaufen", "Urlaub", "nicht erreichbar", "Fertig")) {
+            assertTrue("„$w“ in $t", t.contains(w))
+        }
+        val bars = all(d.window!!.decorView, LinearProgressIndicator::class.java)
+        assertEquals(listOf(12, 63), bars.map { it.progress })
+        assertEquals("Filter: 12 %", bars[0].contentDescription)
+        assertEquals("the unreachable automation has no switch", 2, all(d.window!!.decorView, SwitchCompat::class.java).size)
+    }
+
+    /** A button answers at once: its words say what runs, the others wait; one call. */
+    @Test
+    fun aButtonSaysWhatRunsAtOnce() {
+        val sent = mutableListOf<String>()
+        val d = sheet(ApiClient.parseGeraet(blatt), sent = sent)
+        all(d.window!!.decorView, Button::class.java).single { it.text == "Finden" }.performClick()
+        ShadowLooper.idleMainLooper()
+        assertEquals(listOf("vacuum.locate"), sent)
+        val buttons = all(d.window!!.decorView, Button::class.java)
+        assertNotNull(buttons.singleOrNull { it.text == "piept …" && !it.isEnabled })
+        assertFalse(buttons.single { it.text == "Saugen" }.isEnabled)
+    }
+
+    /** An automation's switch: „schaltet …“, then done (it stays); refused, it goes back and the sheet says why. */
+    @Test
+    fun anAutomationsSwitchAnswersAndGoesBackOnARefusal() {
+        val switched = mutableListOf<String>()
+        val d = sheet(ApiClient.parseGeraet(blatt), ok = true, switched = switched)
+        all(d.window!!.decorView, SwitchCompat::class.java).single { it.contentDescription == "Robert heim" }.performClick()
+        settle()
+        assertEquals(listOf("automation.akku automation.turn_on"), switched)
+        assertTrue(all(d.window!!.decorView, SwitchCompat::class.java).single { it.contentDescription == "Robert heim" }.isChecked)
+
+        val nein = mutableListOf<String>()
+        val d2 = sheet(ApiClient.parseGeraet(blatt), ok = false, switched = nein)
+        all(d2.window!!.decorView, SwitchCompat::class.java).single { it.contentDescription == "Robert saugt werktags um 9" }.performClick()
+        settle()
+        assertEquals(listOf("automation.morgens automation.turn_off"), nein)
+        assertTrue("back on", all(d2.window!!.decorView, SwitchCompat::class.java).single { it.contentDescription == "Robert saugt werktags um 9" }.isChecked)
+        assertTrue(texts(d2).any { it.startsWith("„Robert saugt werktags um 9“ ließ sich nicht schalten.") })
+    }
+
+    /** Homes not answering: a sentence and the way to the page on Homes, never an empty sheet. */
+    @Test
+    fun homesNotAnsweringIsSaid() {
+        val t = texts(sheet(null))
+        assertTrue(t.toString(), t.contains("Homes antwortet gerade nicht. Die Seite des Geräts zeigt es dir auf Homes."))
+        assertTrue(t.contains("Auf Homes öffnen"))
+    }
+}

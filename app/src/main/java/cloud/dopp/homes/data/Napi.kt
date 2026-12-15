@@ -138,7 +138,7 @@ object Napi {
     }
 
     /** The domains Homes draws as a card. */
-    val CARD_DOMAINS: Set<String> = setOf("sensor", "binary_sensor", "cover", "light", "switch", "climate", "media_player", "lock")
+    val CARD_DOMAINS: Set<String> = setOf("sensor", "binary_sensor", "cover", "light", "switch", "climate", "media_player", "lock", "vacuum")
 
     // --- the replies, by the keys the app reads ---------------------------------
 
@@ -193,6 +193,43 @@ object Napi {
 
         /** Why it needs a look, a few German words („nicht erreichbar“, „Papier leer“; homes-android#290); absent while it needs none. */
         const val ACHTUNG = "achtung"
+
+        /**
+         * A robot vacuum's part of its card (owner 2026-12-15): `{tippen?, batterie?, flaeche?, flaeche_einheit?}`.
+         * [SAUGER_TIPPEN] is the service a tap calls, `vacuum.start` or, while it cleans, `vacuum.return_to_base`;
+         * absent while it is out of reach (a tap then opens its page).
+         */
+        const val SAUGER = "sauger"
+        const val SAUGER_TIPPEN = "tippen"
+    }
+
+    /**
+     * `GET /napi/geraet`: a device's sheet, as its page on Homes (owner 2026-12-15): `{ok, card,
+     * automationen: [{entity_id, name, an, zuletzt_ms?, weg?}], automationen_fehlt?, sauger?}`; a vacuum's
+     * `sauger` adds `erreichbar`, `pflege: [{name, prozent, bald}]`, `flaeche_text?`, `dauer_text?`, `mopp?`,
+     * `letzte?: {zeit_ms, wie?}` and `karte_seite`, the web page's map (the map itself is SVG, which the app does not draw).
+     */
+    object GeraetJson {
+        const val CARD = "card"
+        const val AUTOMATIONEN = "automationen"
+        const val ENTITY_ID = "entity_id"
+        const val NAME = "name"
+        const val AN = "an"
+        const val ZULETZT_MS = "zuletzt_ms"
+        const val WEG = "weg"
+        const val AUTOMATIONEN_FEHLT = "automationen_fehlt"
+        const val SAUGER = "sauger"
+        const val ERREICHBAR = "erreichbar"
+        const val PFLEGE = "pflege"
+        const val PROZENT = "prozent"
+        const val BALD = "bald"
+        const val FLAECHE_TEXT = "flaeche_text"
+        const val DAUER_TEXT = "dauer_text"
+        const val MOPP = "mopp"
+        const val LETZTE = "letzte"
+        const val ZEIT_MS = "zeit_ms"
+        const val WIE = "wie"
+        const val KARTE_SEITE = "karte_seite"
     }
 
     /** `GET /napi/portal/state`: `{ok, card}`. */
@@ -966,6 +1003,9 @@ object Napi {
 
     /** One entity's card. */
     val STATE = Endpoint(Method.GET, "/napi/portal/state", query = listOf("entity_id"), reply = listOf(StateJson, CardJson))
+
+    /** A device's sheet: its card, the automations that use it, a robot vacuum's care and last run (owner 2026-12-15). */
+    val GERAET = Endpoint(Method.GET, "/napi/geraet", query = listOf("entity_id"), reply = listOf(GeraetJson, CardJson))
 
     val ENERGY = Endpoint(Method.GET, "/napi/portal/energy", reply = listOf(EnergyJson))
 

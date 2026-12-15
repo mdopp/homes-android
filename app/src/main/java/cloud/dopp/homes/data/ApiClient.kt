@@ -5,6 +5,7 @@ import cloud.dopp.homes.data.Napi.AddableJson
 import cloud.dopp.homes.data.Napi.CardJson
 import cloud.dopp.homes.data.Napi.EnergyJson
 import cloud.dopp.homes.data.Napi.FavoritesJson
+import cloud.dopp.homes.data.Napi.GeraetJson
 import cloud.dopp.homes.data.Napi.MerkenJson
 import cloud.dopp.homes.data.Napi.StateJson
 import cloud.dopp.homes.data.Napi.WhoamiJson
@@ -174,6 +175,9 @@ class ApiClient(private val ctx: Context) {
      */
     fun favoritesBody(): String? = getBody(Napi.FAVORITES, Napi.FAVORITES.path)
 
+    /** A device's sheet (`/napi/geraet`, owner 2026-12-15); null on any failure. */
+    fun geraet(entityId: String): Geraet? = getBody(Napi.GERAET, Napi.GERAET.target(entityId))?.let { parseGeraet(it) }
+
     /** GET [endpoint] at [target], returning the body, or null on any failure. */
     private fun getBody(endpoint: Napi.Endpoint, target: String): String? {
         return try {
@@ -275,7 +279,42 @@ class ApiClient(private val ctx: Context) {
             text = o.optString(CardJson.TEXT).trim().ifBlank { null },
             wort = o.optString(CardJson.WORT).trim().ifBlank { null },
             achtung = HomesHttp.text(o, CardJson.ACHTUNG),
+            saugerTippen = HomesHttp.text(o.optJSONObject(CardJson.SAUGER), CardJson.SAUGER_TIPPEN),
         )
+
+        /** `/napi/geraet`'s reply as a [Geraet]; null when it is not Homes' answer (no card). */
+        internal fun parseGeraet(body: String): Geraet? {
+            val root = runCatching { JSONObject(body.trim()) }.getOrNull() ?: return null
+            val card = root.optJSONObject(GeraetJson.CARD)?.takeIf { it.optString(CardJson.ENTITY_ID).isNotBlank() } ?: return null
+            val autos = root.optJSONArray(GeraetJson.AUTOMATIONEN)
+            val list = (0 until (autos?.length() ?: 0)).mapNotNull { i ->
+                val a = autos!!.optJSONObject(i) ?: return@mapNotNull null
+                val id = a.optString(GeraetJson.ENTITY_ID).takeIf { it.startsWith("automation.") } ?: return@mapNotNull null
+                Automation(
+                    id, a.optString(GeraetJson.NAME).ifBlank { id }, a.optBoolean(GeraetJson.AN),
+                    a.optLong(GeraetJson.ZULETZT_MS, 0).takeIf { it > 0 }, a.optBoolean(GeraetJson.WEG),
+                )
+            }
+            return Geraet(parseCardJson(card), list, HomesHttp.text(root, GeraetJson.AUTOMATIONEN_FEHLT), root.optJSONObject(GeraetJson.SAUGER)?.let(::parseSaugerblatt))
+        }
+
+        private fun parseSaugerblatt(o: JSONObject): Saugerblatt {
+            val teile = o.optJSONArray(GeraetJson.PFLEGE)
+            val letzte = o.optJSONObject(GeraetJson.LETZTE)
+            return Saugerblatt(
+                erreichbar = o.optBoolean(GeraetJson.ERREICHBAR, true),
+                pflege = (0 until (teile?.length() ?: 0)).mapNotNull { i ->
+                    val t = teile!!.optJSONObject(i) ?: return@mapNotNull null
+                    Pflegeteil(t.optString(GeraetJson.NAME), t.optInt(GeraetJson.PROZENT).coerceIn(0, 100), t.optBoolean(GeraetJson.BALD))
+                },
+                flaecheText = HomesHttp.text(o, GeraetJson.FLAECHE_TEXT),
+                dauerText = HomesHttp.text(o, GeraetJson.DAUER_TEXT),
+                mopp = HomesHttp.text(o, GeraetJson.MOPP),
+                letzteMs = letzte?.optLong(GeraetJson.ZEIT_MS, 0)?.takeIf { it > 0 },
+                letzteWie = HomesHttp.text(letzte, GeraetJson.WIE),
+                karteSeite = HomesHttp.text(o, GeraetJson.KARTE_SEITE),
+            )
+        }
 
         /**
          * The `/napi/portal/favorites` reply, `{ok, favorites: [card]}`, as

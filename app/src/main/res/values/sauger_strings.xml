@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- A robot vacuum and the automations on a device's sheet (owner 2026-12-15), as Homes' page /raeume/<vacuum> says them. -->
+    <string name="sauger_startet">startet …</string>
+    <string name="sauger_kommt_heim">fährt heim …</string>
+    <string name="sauger_haelt_an">hält an …</string>
+    <string name="sauger_piept">piept …</string>
+    <string name="sauger_saugen">Saugen</string>
+    <string name="sauger_pause">Pause</string>
+    <string name="sauger_zur_station">Zur Station</string>
+    <string name="sauger_finden">Finden</string>
+    <string name="sauger_flaeche">Fläche dieser Reinigung</string>
+    <string name="sauger_dauer">Dauer</string>
+    <string name="sauger_mopp">Wischmopp</string>
+    <string name="sauger_karte">Karte ansehen</string>
+    <string name="sauger_pflege">Pflege</string>
+    <string name="sauger_pflege_teil">%1$s: %2$d %%</string>
+    <string name="sauger_bald_tauschen">%1$d %% · bald tauschen</string>
+    <string name="sauger_letzte">Letzte Reinigung</string>
+    <string name="sauger_nicht_erreichbar">Home Assistant erreicht den Saugroboter gerade nicht. Steht er in der Station und hat er Strom?</string>
+    <string name="geraet_laedt">lädt …</string>
+    <string name="geraet_nicht_gelesen">Homes antwortet gerade nicht. Die Seite des Geräts zeigt es dir auf Homes.</string>
+    <string name="geraet_auf_homes">Auf Homes öffnen</string>
+    <string name="geraet_fertig">Fertig</string>
+    <string name="auto_titel">Automationen mit diesem Gerät</string>
+    <string name="auto_keine">Keine Automation nutzt dieses Gerät.</string>
+    <string name="auto_zuletzt">zuletzt %1$s</string>
+    <string name="auto_nie">noch nie gelaufen</string>
+    <string name="auto_aus">ausgeschaltet</string>
+    <string name="auto_weg">nicht erreichbar</string>
+    <string name="auto_schaltet">schaltet …</string>
+    <string name="auto_fehlgeschlagen">„%1$s“ ließ sich nicht schalten. Homes oder Home Assistant antwortet gerade nicht; versuch es gleich noch einmal.</string>
+</resources>
