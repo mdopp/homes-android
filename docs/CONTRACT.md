@@ -1611,12 +1611,24 @@ Homes' side: mdopp/homes#498 (owner 2026-12-15), `internal/napi/geraet.go`.
   automationen: [{entity_id, name, an, zuletzt_ms?, weg?}],
   automationen_fehlt?, sauger?: {…, erreichbar, pflege: [{name, prozent,
   bald}], flaeche_text?, dauer_text?, mopp?, letzte?: {zeit_ms, wie?},
-  karte?, karte_seite}}`. The sheet shows:
+  karte?, karte_seite, kann_raeume, raeume?: [{area_id, name}], hauskarte}}`.
+  The sheet shows:
   - Saugen, Pause, Zur Station and Finden, each through the device receiver;
   - the care bars;
   - the last run;
   - „Karte ansehen“, which opens `karte_seite` on Homes: the map is SVG,
     which the app does not draw, so `karte` is not read;
+  - Fahren: four arrows and Stopp. While a key is held, `/napi/ha/call`
+    sends `vacuum.send_command {command: move, params: {act}}` at once and
+    every 250 ms. Letting go sends `stop` at once and again 300 ms later,
+    and the sheet says „hält an …“ for 2.5 s, then „steht“. A key taken
+    away or the window losing focus stops it too. A refusal ends the
+    repeats and is said (`ui/GeraetFahren.kt`).
+  - „Nur einen Raum saugen“: a button per room in `raeume`, which calls
+    `vacuum.clean_area {cleaning_area_id: [area_id]}` through the device
+    receiver. Without `kann_raeume`, or with no room mapped, the sheet
+    says why. „Hauskarte“ opens `hauskarte` on Homes, where an admin maps
+    the rooms.
   - the automations, each with a switch (`automation.turn_on`/`turn_off`
     through `/napi/ha/call`). A refusal puts the switch back and the sheet
     says why.

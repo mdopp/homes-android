@@ -356,7 +356,9 @@ class HomeActivity : AppCompatActivity() {
     private fun openGeraet(card: Card) {
         geraetBlatt?.dialog?.dismiss()
         val blatt = GeraetBlatt(this, card, { service ->
-            sendBroadcast(WidgetActionReceiver.call(this, card.entityId, card.name, service, null))
+            // one room: „vacuum.clean_area#<area>“ is clean_area with that area (owner 2026-12-15)
+            val (call, area) = service.split('#', limit = 2).let { it[0] to it.getOrNull(1) }
+            sendBroadcast(WidgetActionReceiver.call(this, card.entityId, card.name, call, area?.let { mapOf("cleaning_area_id" to listOf(it)) }))
         }, ::openHomes)
         blatt.dialog.setOnDismissListener { if (geraetBlatt === blatt) geraetBlatt = null }
         geraetBlatt = blatt

@@ -98,7 +98,14 @@ data class Saugerblatt(
     val letzteMs: Long?,
     val letzteWie: String?,
     val karteSeite: String?,
+    /** HA can clean single rooms with it (CLEAN_AREA); the rooms HA's mapping names; the Hauskarte on Homes. */
+    val kannRaeume: Boolean = false,
+    val raeume: List<Raum> = emptyList(),
+    val hauskarte: String? = null,
 )
+
+/** A room of the house the robot cleans alone: vacuum.clean_area with [areaId]. */
+data class Raum(val areaId: String, val name: String)
 
 /** A part that wears: its life left in percent; [bald] under 15 %. */
 data class Pflegeteil(val name: String, val prozent: Int, val bald: Boolean)

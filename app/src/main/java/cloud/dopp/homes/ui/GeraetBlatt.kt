@@ -43,6 +43,10 @@ class GeraetBlatt(
     private val lesen: (String) -> Geraet? = { ApiClient(activity.applicationContext).geraet(it) },
     /** One automation's switch through `/napi/ha/call`: did Homes do it? Off the main thread. */
     private val rufen: (entityId: String, service: String) -> Boolean = { id, service -> ApiClient(activity.applicationContext).call(id, service) },
+    /** A call with data (the joystick's move) through `/napi/ha/call`; off the main thread. */
+    private val rufenMit: (entityId: String, service: String, data: org.json.JSONObject) -> Boolean = { id, service, data ->
+        ApiClient(activity.applicationContext).call(id, service, data = data)
+    },
 ) {
     val entityId: String = card.entityId
     val dialog = BottomSheetDialog(activity, R.style.Theme_Homes_Sheet)
@@ -50,6 +54,28 @@ class GeraetBlatt(
     private val ctx = dialog.context
     private val inhalt = LinearLayout(ctx).apply { orientation = LinearLayout.VERTICAL }
     private val gap = ctx.resources.getDimensionPixelSize(R.dimen.space_xs)
+
+    /** The joystick's line, kept across a redraw. */
+    private var fahrText = ""
+    private var fahrFehler = false
+    private var fahrStand: TextView? = null
+
+    private val fahrer = GeraetFahren(
+        { service, data -> rufenMit(entityId, service, data) },
+        { t, bad ->
+            fahrText = t
+            fahrFehler = bad
+            fahrStand?.let { zeigeStand(it) }
+        },
+        GeraetFahren.Worte(
+            mapOf(
+                "forward" to ctx.getString(R.string.sauger_faehrt_vor), "backward" to ctx.getString(R.string.sauger_faehrt_zurueck),
+                "turnLeft" to ctx.getString(R.string.sauger_dreht_links), "turnRight" to ctx.getString(R.string.sauger_dreht_rechts),
+            ),
+            ctx.getString(R.string.sauger_haelt_an), ctx.getString(R.string.sauger_steht), ctx.getString(R.string.sauger_fahren_fehler, card.name),
+        ),
+    )
+
 
     /** The vacuum's service whose call runs now; null while none does. */
     private var laeuft: String? = null
@@ -66,6 +92,7 @@ class GeraetBlatt(
         dialog.setCanceledOnTouchOutside(true)
         dialog.behavior.state = BottomSheetBehavior.STATE_EXPANDED
         dialog.behavior.skipCollapsed = true
+        inhalt.viewTreeObserver.addOnWindowFocusChangeListener { fokus -> if (!fokus) fahrer.loslassen() } // hidden, the shade: it stops
         zeichnen()
     }
 
@@ -82,7 +109,7 @@ class GeraetBlatt(
                 if (!dialog.isShowing) return@runOnUiThread
                 laeuft = null
                 if (g != null) blatt = g
-                zeichnen(gelesen = g != null)
+                if (fahrer.act == null) zeichnen(gelesen = g != null) // a held key is not taken away under the finger
             }
         }
     }
@@ -111,6 +138,8 @@ class GeraetBlatt(
     private fun sauger(c: Card, s: Saugerblatt) {
         if (!s.erreichbar) text(ctx.getString(R.string.sauger_nicht_erreichbar), R.style.Text_Homes_Body)
         if (s.erreichbar) tasten(c)
+        if (s.erreichbar) fahren(c)
+        raeume(c, s)
         zeile(s.flaecheText, R.string.sauger_flaeche)
         zeile(s.dauerText, R.string.sauger_dauer)
         zeile(s.mopp, R.string.sauger_mopp)
@@ -123,6 +152,85 @@ class GeraetBlatt(
             text(listOfNotNull(GeraetWorte.wann(ms, System.currentTimeMillis()), s.letzteWie).joinToString(" · "), R.style.Text_Homes_Body)
         }
         s.karteSeite?.let { seite -> knopf(ctx.getString(R.string.sauger_karte)) { openHomes(cloud.dopp.homes.widget.HomesPages.item(seite)) } }
+        s.hauskarte?.let { seite -> knopf(ctx.getString(R.string.sauger_hauskarte)) { openHomes(cloud.dopp.homes.widget.HomesPages.item(seite)) } }
+    }
+
+    private fun zeigeStand(t: TextView) {
+        t.text = fahrText
+        t.setTextColor(ctx.getColor(if (fahrFehler) R.color.gestaltung_bad else R.color.gestaltung_muted))
+    }
+
+    /**
+     * Fahren: the arrows and Stopp, held to drive ([GeraetFahren]). A key taken away while held (the sheet
+     * redrawn, closed) or the window losing focus (the app hidden, the shade pulled) stops it.
+     */
+    @android.annotation.SuppressLint("ClickableViewAccessibility") // a screen reader's tap drives one step and stops: performClick below
+    private fun fahren(c: Card) {
+        titel(R.string.sauger_fahren)
+        text(ctx.getString(R.string.sauger_fahren_hinweis, c.name), R.style.Text_Homes_Label)
+        val namen = mapOf(
+            "forward" to R.string.sauger_vor, "turnLeft" to R.string.sauger_links, GeraetFahren.STOP to R.string.sauger_stopp,
+            "turnRight" to R.string.sauger_rechts, "backward" to R.string.sauger_zurueck,
+        )
+        val reihen = listOf(listOf(null, "forward", null), listOf("turnLeft", GeraetFahren.STOP, "turnRight"), listOf(null, "backward", null))
+        val pfeile = GeraetFahren.TASTEN.toMap()
+        reihen.forEach { reihe ->
+            val row = LinearLayout(ctx).apply { orientation = LinearLayout.HORIZONTAL }
+            reihe.forEachIndexed { i, act ->
+                val lp = LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f).apply { if (i > 0) marginStart = gap }
+                if (act == null) {
+                    row.addView(android.widget.Space(ctx), lp)
+                    return@forEachIndexed
+                }
+                val b = Button(ContextThemeWrapper(ctx, R.style.Widget_Homes_Button_Step), null, 0)
+                b.text = pfeile[act].orEmpty().ifEmpty { ctx.getString(R.string.sauger_stopp) }
+                b.contentDescription = ctx.getString(namen.getValue(act))
+                b.isPressed = fahrer.act == act
+                b.setOnTouchListener { v, e -> taste(v, e, act) }
+                b.setOnClickListener { if (fahrer.act == null) { fahrer.druecken(act); fahrer.loslassen() } } // a screen reader's tap
+                b.addOnAttachStateChangeListener(
+                    object : View.OnAttachStateChangeListener {
+                        override fun onViewAttachedToWindow(v: View) = Unit
+                        override fun onViewDetachedFromWindow(v: View) { if (fahrer.act == act) fahrer.loslassen() }
+                    },
+                )
+                row.addView(b, lp)
+            }
+            add(row)
+        }
+        fahrStand = text(fahrText, R.style.Text_Homes_Body).also { zeigeStand(it) }
+    }
+
+    private fun taste(v: View, e: android.view.MotionEvent, act: String): Boolean {
+        when (e.actionMasked) {
+            android.view.MotionEvent.ACTION_DOWN -> {
+                v.parent?.requestDisallowInterceptTouchEvent(true) // the sheet does not take the finger away
+                v.isPressed = true
+                fahrer.druecken(act)
+            }
+            android.view.MotionEvent.ACTION_UP, android.view.MotionEvent.ACTION_CANCEL -> {
+                v.isPressed = false
+                if (act != GeraetFahren.STOP) fahrer.loslassen()
+            }
+        }
+        return true
+    }
+
+    /** „Nur einen Raum saugen“: a button per room of HA's mapping (vacuum.clean_area), or why there is none. */
+    private fun raeume(c: Card, s: Saugerblatt) {
+        titel(R.string.sauger_raeume)
+        when {
+            !s.kannRaeume -> text(ctx.getString(R.string.sauger_raeume_kann_nicht, c.name), R.style.Text_Homes_Body)
+            s.raeume.isEmpty() -> text(ctx.getString(R.string.sauger_raeume_ohne, c.name), R.style.Text_Homes_Body)
+            s.erreichbar -> s.raeume.forEach { r ->
+                val service = "vacuum.clean_area#" + r.areaId
+                val b = Button(ContextThemeWrapper(ctx, R.style.Widget_Homes_Button_Step), null, 0)
+                b.text = if (laeuft == service) ctx.getString(R.string.sauger_startet) else ctx.getString(R.string.sauger_raum_nur, r.name)
+                b.isEnabled = laeuft == null
+                b.setOnClickListener { druecken(service) }
+                add(b)
+            }
+        }
     }
 
     /** Saugen, Pause, Zur Station, Finden: two a row, each one call; the pressed one says what runs. */
@@ -145,7 +253,7 @@ class GeraetBlatt(
         if (laeuft != null) return
         laeuft = service
         zeichnen()
-        send(service)
+        send(service) // „vacuum.clean_area#<area>“ for one room
         // no endless „startet …“: should no fresh state come, the buttons answer again after the call's longest wait
         inhalt.postDelayed({ if (laeuft == service) refresh() }, LAEUFT_HOECHSTENS_MS)
     }

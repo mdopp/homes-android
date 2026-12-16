@@ -30,4 +30,23 @@
     <string name="auto_weg">nicht erreichbar</string>
     <string name="auto_schaltet">schaltet …</string>
     <string name="auto_fehlgeschlagen">„%1$s“ ließ sich nicht schalten. Homes oder Home Assistant antwortet gerade nicht; versuch es gleich noch einmal.</string>
+    <!-- Driving it by hand and one room (owner 2026-12-15), as Homes' page says them. -->
+    <string name="sauger_fahren">Fahren</string>
+    <string name="sauger_fahren_hinweis">Gedrückt halten: %1$s fährt, solange du drückst, und hält an, sobald du loslässt.</string>
+    <string name="sauger_vor">Vorwärts</string>
+    <string name="sauger_zurueck">Rückwärts</string>
+    <string name="sauger_links">Nach links drehen</string>
+    <string name="sauger_rechts">Nach rechts drehen</string>
+    <string name="sauger_stopp">Stopp</string>
+    <string name="sauger_faehrt_vor">fährt vorwärts …</string>
+    <string name="sauger_faehrt_zurueck">fährt rückwärts …</string>
+    <string name="sauger_dreht_links">dreht nach links …</string>
+    <string name="sauger_dreht_rechts">dreht nach rechts …</string>
+    <string name="sauger_steht">steht</string>
+    <string name="sauger_fahren_fehler">%1$s nimmt das Fahren gerade nicht an. Er hält von selbst an; versuch es gleich noch einmal.</string>
+    <string name="sauger_raeume">Nur einen Raum saugen</string>
+    <string name="sauger_raum_nur">Nur %1$s saugen</string>
+    <string name="sauger_raeume_kann_nicht">Einzelne Räume kann Home Assistant mit %1$s nicht saugen lassen: er saugt immer die ganze Wohnung.</string>
+    <string name="sauger_raeume_ohne">Die Räume, die %1$s kennt, sind noch keinem Raum im Haus zugeordnet. Das geht einmal auf der Hauskarte.</string>
+    <string name="sauger_hauskarte">Hauskarte</string>
 </resources>

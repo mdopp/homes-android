@@ -313,6 +313,14 @@ class ApiClient(private val ctx: Context) {
                 letzteMs = letzte?.optLong(GeraetJson.ZEIT_MS, 0)?.takeIf { it > 0 },
                 letzteWie = HomesHttp.text(letzte, GeraetJson.WIE),
                 karteSeite = HomesHttp.text(o, GeraetJson.KARTE_SEITE),
+                kannRaeume = o.optBoolean(GeraetJson.KANN_RAEUME),
+                raeume = o.optJSONArray(GeraetJson.RAEUME).let { a ->
+                    (0 until (a?.length() ?: 0)).mapNotNull { i ->
+                        val r = a!!.optJSONObject(i) ?: return@mapNotNull null
+                        HomesHttp.text(r, GeraetJson.AREA_ID)?.let { Raum(it, HomesHttp.text(r, GeraetJson.NAME) ?: it) }
+                    }
+                },
+                hauskarte = HomesHttp.text(o, GeraetJson.HAUSKARTE),
             )
         }
 

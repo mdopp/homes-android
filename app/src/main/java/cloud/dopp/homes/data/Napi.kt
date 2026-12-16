@@ -230,6 +230,12 @@ object Napi {
         const val ZEIT_MS = "zeit_ms"
         const val WIE = "wie"
         const val KARTE_SEITE = "karte_seite"
+
+        /** Its rooms (owner 2026-12-15): can HA clean single ones, which ([AREA_ID] for vacuum.clean_area), the Hauskarte's page. */
+        const val KANN_RAEUME = "kann_raeume"
+        const val RAEUME = "raeume"
+        const val AREA_ID = "area_id"
+        const val HAUSKARTE = "hauskarte"
     }
 
     /** `GET /napi/portal/state`: `{ok, card}`. */
