@@ -192,24 +192,27 @@ class SaugerTest {
         assertEquals("nicht erreichbar", words(weg))
     }
 
+    /** One press: the state, the button, the service it calls, the tile's words at once. */
+    private data class Druck(val state: String, val button: String, val service: String, val says: String)
+
     /** A button calls its own service at once, one call through the device receiver, and the tile says what runs. */
     @Test
     fun aButtonCallsItsServiceAndSaysSoAtOnce() {
-        for ((state, button, service, says) in listOf(
-            listOf("docked", "Robert: Saugen", "vacuum.start", "startet …"),
-            listOf("cleaning", "Robert: Pause", "vacuum.pause", "hält an …"),
-            listOf("cleaning", "Robert: Zur Station", "vacuum.return_to_base", "fährt heim …"),
+        for (d in listOf(
+            Druck("docked", "Robert: Saugen", "vacuum.start", "startet …"),
+            Druck("cleaning", "Robert: Pause", "vacuum.pause", "hält an …"),
+            Druck("cleaning", "Robert: Zur Station", "vacuum.return_to_base", "fährt heim …"),
         )) {
-            val a = open(robert(state, "x", *(if (state == "docked") docked else arrayOf("vacuum.pause", "vacuum.return_to_base"))))
+            val a = open(robert(d.state, "x", *(if (d.state == "docked") docked else arrayOf("vacuum.pause", "vacuum.return_to_base"))))
             reachable()
             val tile = Kacheln.of(a).single()
             shadowOf(a.application).clearBroadcastIntents()
-            knoepfe(tile).single { it.contentDescription == button }.performClick()
+            knoepfe(tile).single { it.contentDescription == d.button }.performClick()
             ShadowLooper.idleMainLooper()
             val one = calls(a).single()
             assertEquals("vacuum.robert", one.getStringExtra(WidgetActionReceiver.EXTRA_ENTITY))
-            assertEquals(service, one.getStringExtra(WidgetActionReceiver.EXTRA_SERVICE))
-            assertEquals(button, says, words(tile))
+            assertEquals(d.service, one.getStringExtra(WidgetActionReceiver.EXTRA_SERVICE))
+            assertEquals(d.button, d.says, words(tile))
             a.finish()
         }
     }
