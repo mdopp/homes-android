@@ -187,13 +187,13 @@ class ApiClient(private val ctx: Context) {
         object Fehlt : Karte()
     }
 
-    /** The map of [entityId] at its [stand] (`/napi/geraet/karte`, owner 2026-12-16): SVG or PNG only; never throws. */
+    /** The map of [entityId] at its [stand] (`/napi/geraet/karte`, owner 2026-12-16): a picture, which Homes sends only as SVG or PNG; never throws. */
     fun saugerKarte(entityId: String, stand: String): Karte = runCatching {
         http.newCall(authed(Napi.GERAET_KARTE, Napi.GERAET_KARTE.target(entityId, stand))).execute().use { r ->
             val typ = r.body?.contentType()?.let { it.type + "/" + it.subtype }.orEmpty()
             when {
                 r.code == HttpURLConnection.HTTP_NOT_FOUND -> Karte.Keine
-                r.isSuccessful && typ in Napi.KARTE_TYPEN -> Karte.Bild(r.body!!.bytes(), typ)
+                r.isSuccessful && typ.startsWith(Napi.KARTE_TYP) -> Karte.Bild(r.body!!.bytes(), typ)
                 else -> Karte.Fehlt
             }
         }

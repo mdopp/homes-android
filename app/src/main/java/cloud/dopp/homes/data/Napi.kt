@@ -1036,12 +1036,12 @@ object Napi {
 
     /**
      * A robot vacuum's map (owner 2026-12-16: „In der App gibt es keine Karte? Also für Robert“): the picture's bytes, one
-     * of [KARTE_TYPEN] (an Ecovacs map is SVG), 404 while it has none; `v` only makes a new picture a new path.
+     * an SVG or a PNG (an Ecovacs map is SVG), 404 while it has none; `v` only makes a new picture a new path.
      */
     val GERAET_KARTE = Endpoint(Method.GET, "/napi/geraet/karte", query = listOf("entity_id", KARTE_STAND))
 
-    /** The pictures Homes sends as a map: SVG or PNG, nothing else. */
-    val KARTE_TYPEN = setOf("image/svg+xml", "image/png")
+    /** A map is a picture (Homes sends only SVG or PNG; `auftraege/Bild.kt`, the one place that draws an SVG, draws it). */
+    const val KARTE_TYP = "image/"
 
     val ENERGY = Endpoint(Method.GET, "/napi/portal/energy", reply = listOf(EnergyJson))
 
