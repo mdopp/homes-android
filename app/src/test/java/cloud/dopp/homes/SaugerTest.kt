@@ -251,6 +251,9 @@ class SaugerTest {
         for ((state, washed) in listOf("cleaning" to true, "returning" to true, "docked" to false, "paused" to false, "error" to true)) {
             val a = open(robert(state, "x", "vacuum.pause"))
             reachable()
+            // drawn while the screen's first read failed (greyed): drawn again now that Homes answers
+            HomeActivity::class.java.getDeclaredMethod("renderDevices").apply { isAccessible = true }.invoke(a)
+            ShadowLooper.idleMainLooper()
             val v = Kacheln.of(a).single()
             assertEquals(state, washed, v.backgroundTintList!!.defaultColor != tile)
             a.finish()
