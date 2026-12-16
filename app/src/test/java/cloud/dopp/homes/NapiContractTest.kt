@@ -160,7 +160,7 @@ class NapiContractTest {
             ),
             Route(
                 "GET", "/napi/geraet",
-                "internal/napi/geraet.go:101-145, saugerRaeume :148-166, einstellungRows :170-194, automationRows :206-219, saugerBlatt :222-252, registered :49-52 (owners 2026-12-15 and -16, mdopp/homes#498, #499, #500)",
+                "internal/napi/geraet.go:101-145, saugerRaeume :148-166, einstellungRows :170-194, automationRows :206-219, saugerBlatt :222-252, registered :49-52 (owners 2026-12-15 and -16, mdopp/homes#498, #499, #500 at 2b6c514)",
                 query = mapOf("entity_id" to null), required = setOf("entity_id"),
                 sends = setOf(
                     "ok", "error", "card", "automationen", "an", "zuletzt_ms", "weg", "automationen_fehlt", "erreichbar", "pflege", "prozent", "bald",
