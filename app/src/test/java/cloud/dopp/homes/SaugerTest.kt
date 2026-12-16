@@ -4,6 +4,7 @@ import android.content.Context
 import android.view.View
 import android.view.ViewGroup
 import android.widget.Button
+import android.widget.ImageButton
 import android.widget.TextView
 import androidx.appcompat.widget.SwitchCompat
 import androidx.test.core.app.ApplicationProvider
@@ -19,6 +20,7 @@ import cloud.dopp.homes.ui.HomeActivity
 import cloud.dopp.homes.ui.StartDevices
 import cloud.dopp.homes.verbindung.Verbindung
 import cloud.dopp.homes.verbindung.Zustand
+import cloud.dopp.homes.widget.DeviceLook
 import cloud.dopp.homes.widget.WidgetActionReceiver
 import com.google.android.material.bottomsheet.BottomSheetDialog
 import com.google.android.material.progressindicator.LinearProgressIndicator
@@ -41,8 +43,8 @@ import java.util.concurrent.TimeUnit
 
 /**
  * The robot vacuum in the app (owner 2026-12-15: the tile and the device sheet as on the web, mdopp/homes
- * internal/napi/geraet.go): its tile says Homes' words („lädt · 46 %“), a tap starts it and reads „startet …“
- * at once, while it cleans a tap sends it home („fährt heim …“), out of reach a tap opens its page; a long
+ * internal/napi/geraet.go): its tile says Homes' words („lädt · 46 %“) and has its buttons by its state (▶ ❚❚ ⌂,
+ * owner 2026-12-16), each answering at once („hält an …“), washed while it works; a tap or a long
  * press opens its sheet with the four buttons, the care bars, the last run, the map on Homes and the
  * automations that use it, whose switches answer at once and go back on a refusal.
  */
@@ -52,13 +54,19 @@ class SaugerTest {
 
     private fun ctx(): Context = ApplicationProvider.getApplicationContext()
 
-    private fun robert(state: String, text: String, tippen: String?) =
+    /** Robert's card as Homes sends it: its words, and in "sauger" the tile's [knoepfe] (none out of reach). */
+    private fun robert(state: String, text: String, vararg knoepfe: String) =
         """{"entity_id":"vacuum.robert","name":"Robert","domain":"vacuum","state":"$state","page":"/raeume/vacuum.robert","text":"$text","wort":"x"""" +
-            (tippen?.let { ""","sauger":{"tippen":"$it","batterie":46,"flaeche":12.5,"flaeche_einheit":"m²"}""" } ?: ""","sauger":{}""") + "}"
+            (
+                if (knoepfe.isEmpty()) ""","sauger":{}"""
+                else ""","sauger":{"tippen":"vacuum.start","knoepfe":[${knoepfe.joinToString(",") { "\"$it\"" }}],"batterie":46,"flaeche":12.5,"flaeche_einheit":"m²"}"""
+            ) + "}"
+
+    private val docked = arrayOf("vacuum.start", "vacuum.return_to_base")
 
     private fun favorites(card: String) = """{"ok":true,"favorites":[$card]}"""
 
-    private val blatt = """{"ok":true,"card":${robert("docked", "lädt · 46 %", "vacuum.start")},
+    private val blatt = """{"ok":true,"card":${robert("docked", "lädt · 46 %", *docked)},
         "automationen":[{"entity_id":"automation.morgens","name":"Robert saugt werktags um 9","an":true,"zuletzt_ms":1765699200000},
                         {"entity_id":"automation.akku","name":"Robert heim","an":false},
                         {"entity_id":"automation.urlaub","name":"Urlaub","an":true,"weg":true}],
@@ -108,21 +116,22 @@ class SaugerTest {
 
     private fun texts(d: BottomSheetDialog) = all(d.window!!.decorView, TextView::class.java).map { it.text.toString() }
 
-    /** The card's "sauger": the service a tap calls; none out of reach. */
+    /** The card's "sauger": the tile's buttons as Homes names them by its state; none out of reach. */
     @Test
-    fun theCardCarriesWhatATapCalls() {
-        val c = ApiClient.parseFavorites(favorites(robert("docked", "lädt · 46 %", "vacuum.start")))!!.single()
-        assertEquals("vacuum.start", c.saugerTippen)
-        assertEquals("vacuum.start", GeraetWorte.tippen(c))
-        assertEquals(R.string.sauger_startet, GeraetWorte.laeuft(c))
-        val heim = c.copy(saugerTippen = "vacuum.return_to_base")
-        assertEquals(R.string.sauger_kommt_heim, GeraetWorte.laeuft(heim))
-        val weg = ApiClient.parseFavorites(favorites(robert("unavailable", "nicht erreichbar", null)))!!.single()
-        assertNull(weg.saugerTippen)
-        assertNull(GeraetWorte.tippen(weg))
-        assertNull("a service Homes does not name for a tap is not called", GeraetWorte.tippen(c.copy(saugerTippen = "vacuum.send_command")))
-        assertNull("a lamp is no vacuum", GeraetWorte.tippen(Card("light.x", "x", "light", null, "on", null, saugerTippen = "vacuum.start")))
-        assertEquals(R.string.home_device_switching, GeraetWorte.laeuft(Card("light.x", "x", "light", null, "on", null)))
+    fun theCardCarriesItsButtons() {
+        val c = ApiClient.parseFavorites(favorites(robert("docked", "lädt · 46 %", *docked)))!!.single()
+        assertEquals(docked.toList(), c.saugerKnoepfe)
+        assertEquals(listOf(R.string.sauger_saugen, R.string.sauger_zur_station), GeraetWorte.knoepfe(c).map { it.label })
+        assertEquals(listOf(R.string.sauger_startet, R.string.sauger_kommt_heim), GeraetWorte.knoepfe(c).map { it.laeuft })
+        val weg = ApiClient.parseFavorites(favorites(robert("unavailable", "nicht erreichbar")))!!.single()
+        assertTrue(weg.saugerKnoepfe.isEmpty())
+        assertTrue(GeraetWorte.knoepfe(weg).isEmpty())
+        assertEquals(
+            "a service Homes does not name for the tile is no button",
+            listOf("vacuum.pause"),
+            GeraetWorte.knoepfe(c.copy(saugerKnoepfe = listOf("vacuum.send_command", "vacuum.locate", "vacuum.pause"))).map { it.service },
+        )
+        assertTrue("a lamp is no vacuum", GeraetWorte.knoepfe(Card("light.x", "x", "light", null, "on", null, saugerKnoepfe = docked.toList())).isEmpty())
     }
 
     /** `/napi/geraet`'s reply, every part the sheet shows. */
@@ -155,53 +164,103 @@ class SaugerTest {
         assertEquals("13.12., 10:00", GeraetWorte.wann(now - 48 * 3_600_000L, now, z))
     }
 
-    /** The tile: Homes' words; a tap starts it with „startet …“ at once, one call through the device receiver. */
+    private fun knoepfe(tile: View): List<ImageButton> =
+        tile.findViewById<ViewGroup>(R.id.row_controls).takeIf { it.visibility == View.VISIBLE }?.let { all(it, ImageButton::class.java) } ?: emptyList()
+
+    /**
+     * The tile's pill (owner 2026-12-16: „Die Karte hier sollte Knöpfe haben damit man sieht was man auslöst.“):
+     * docked, paused, idle or stuck ▶ Saugen and ⌂ Zur Station, cleaning ❚❚ Pause and ⌂ Zur Station, on its way
+     * home ❚❚ alone, out of reach none; each a picture named for a screen reader.
+     */
     @Test
-    fun aTapStartsItAndSaysSoAtOnce() {
-        val a = open(robert("docked", "lädt · 46 %", "vacuum.start"))
-        reachable()
-        val tile = Kacheln.of(a).single()
-        assertEquals("lädt · 46 %", words(tile))
-        shadowOf(a.application).clearBroadcastIntents()
-        tile.performClick()
-        ShadowLooper.idleMainLooper()
-        val one = calls(a).single()
-        assertEquals("vacuum.robert", one.getStringExtra(WidgetActionReceiver.EXTRA_ENTITY))
-        assertEquals("vacuum.start", one.getStringExtra(WidgetActionReceiver.EXTRA_SERVICE))
-        assertEquals("startet …", words(tile))
+    fun itsPillHasWhatItCanDoNext() {
+        for ((state, sends) in listOf(
+            "docked" to listOf("Saugen", "Zur Station"),
+            "paused" to listOf("Saugen", "Zur Station"),
+            "error" to listOf("Saugen", "Zur Station"),
+            "cleaning" to listOf("Pause", "Zur Station"),
+            "returning" to listOf("Pause"),
+        )) {
+            val knoepfe = mapOf("Saugen" to "vacuum.start", "Pause" to "vacuum.pause", "Zur Station" to "vacuum.return_to_base")
+            val a = open(robert(state, "x", *sends.map { knoepfe.getValue(it) }.toTypedArray()))
+            val tile = Kacheln.of(a).single()
+            assertEquals(state, sends.map { "Robert: $it" }, knoepfe(tile).map { it.contentDescription.toString() })
+            a.finish()
+        }
+        val weg = Kacheln.of(open(robert("unavailable", "nicht erreichbar"))).single()
+        assertTrue("out of reach: no button", knoepfe(weg).isEmpty())
+        assertEquals("nicht erreichbar", words(weg))
     }
 
-    /** While it cleans, a tap sends it home: „fährt heim …“. */
+    /** A button calls its own service at once, one call through the device receiver, and the tile says what runs. */
     @Test
-    fun whileItCleansATapSendsItHome() {
-        val a = open(robert("cleaning", "saugt · 12,5 m²", "vacuum.return_to_base"))
-        reachable()
-        val tile = Kacheln.of(a).single()
-        assertEquals("saugt · 12,5 m²", words(tile))
-        shadowOf(a.application).clearBroadcastIntents()
-        tile.performClick()
-        ShadowLooper.idleMainLooper()
-        assertEquals("vacuum.return_to_base", calls(a).single().getStringExtra(WidgetActionReceiver.EXTRA_SERVICE))
-        assertEquals("fährt heim …", words(tile))
+    fun aButtonCallsItsServiceAndSaysSoAtOnce() {
+        for ((state, button, service, says) in listOf(
+            listOf("docked", "Robert: Saugen", "vacuum.start", "startet …"),
+            listOf("cleaning", "Robert: Pause", "vacuum.pause", "hält an …"),
+            listOf("cleaning", "Robert: Zur Station", "vacuum.return_to_base", "fährt heim …"),
+        )) {
+            val a = open(robert(state, "x", *(if (state == "docked") docked else arrayOf("vacuum.pause", "vacuum.return_to_base"))))
+            reachable()
+            val tile = Kacheln.of(a).single()
+            shadowOf(a.application).clearBroadcastIntents()
+            knoepfe(tile).single { it.contentDescription == button }.performClick()
+            ShadowLooper.idleMainLooper()
+            val one = calls(a).single()
+            assertEquals("vacuum.robert", one.getStringExtra(WidgetActionReceiver.EXTRA_ENTITY))
+            assertEquals(service, one.getStringExtra(WidgetActionReceiver.EXTRA_SERVICE))
+            assertEquals(button, says, words(tile))
+            a.finish()
+        }
     }
 
-    /** Out of reach a tap calls nothing (it opens its page on Homes). */
+    /** A tap on the tile itself starts nothing: it opens the sheet, as a long press does. */
     @Test
-    fun outOfReachATapCallsNothing() {
-        val a = open(robert("unavailable", "nicht erreichbar", null))
-        val tile = Kacheln.of(a).single()
-        assertEquals("nicht erreichbar", words(tile))
-        shadowOf(a.application).clearBroadcastIntents()
-        tile.performClick()
-        ShadowLooper.idleMainLooper()
-        assertTrue(calls(a).isEmpty())
-        assertEquals("nicht erreichbar", words(tile))
+    fun aTapOnTheTileOpensItsSheet() {
+        for (card in listOf(robert("docked", "lädt · 46 %", *docked), robert("unavailable", "nicht erreichbar"))) {
+            val a = open(card)
+            reachable()
+            shadowOf(a.application).clearBroadcastIntents()
+            Kacheln.of(a).single().performClick()
+            ShadowLooper.idleMainLooper()
+            assertTrue("no call", calls(a).isEmpty())
+            val d = ShadowDialog.getLatestDialog() as BottomSheetDialog
+            assertTrue(d.isShowing)
+            assertTrue(texts(d).contains("Robert"))
+            d.dismiss()
+            a.finish()
+        }
+    }
+
+    /**
+     * Owner 2026-12-16: „wenn er saugt ist er aktiv also farblich gehighlighted“. Cleaning and on its way home it
+     * wears the lamps' „on“ colour and the tile its wash; docked, paused and idle stay quiet; stuck is red, as a
+     * jammed lock; out of reach faint.
+     */
+    @Test
+    fun atWorkItIsHighlighted() {
+        fun card(state: String) = Card("vacuum.robert", "Robert", "vacuum", null, state, null)
+        for ((state, ton) in listOf(
+            "cleaning" to DeviceLook.Ton.WARN, "returning" to DeviceLook.Ton.WARN,
+            "docked" to DeviceLook.Ton.MUTED, "paused" to DeviceLook.Ton.MUTED, "idle" to DeviceLook.Ton.MUTED,
+            "error" to DeviceLook.Ton.BAD, "unavailable" to DeviceLook.Ton.FAINT,
+        )) {
+            assertEquals(state, ton, DeviceLook.tint("vacuum", null, card(state)))
+        }
+        val tile = ctx().getColor(R.color.gestaltung_card)
+        for ((state, washed) in listOf("cleaning" to true, "returning" to true, "docked" to false, "paused" to false, "error" to true)) {
+            val a = open(robert(state, "x", "vacuum.pause"))
+            reachable()
+            val v = Kacheln.of(a).single()
+            assertEquals(state, washed, v.backgroundTintList!!.defaultColor != tile)
+            a.finish()
+        }
     }
 
     /** A long press opens its sheet, not the browser: its name, and „lädt …“ until Homes answers. */
     @Test
     fun aLongPressOpensItsSheet() {
-        val a = open(robert("docked", "lädt · 46 %", "vacuum.start"))
+        val a = open(robert("docked", "lädt · 46 %", *docked))
         Kacheln.of(a).single().performLongClick()
         ShadowLooper.idleMainLooper()
         val d = ShadowDialog.getLatestDialog() as BottomSheetDialog
@@ -218,8 +277,8 @@ class SaugerTest {
         switched: MutableList<String> = mutableListOf(),
         gefahren: MutableList<String> = java.util.Collections.synchronizedList(mutableListOf()),
     ): BottomSheetDialog {
-        val a = open(robert("docked", "lädt · 46 %", "vacuum.start"))
-        val card = ApiClient.parseFavorites(favorites(robert("docked", "lädt · 46 %", "vacuum.start")))!!.single()
+        val a = open(robert("docked", "lädt · 46 %", *docked))
+        val card = ApiClient.parseFavorites(favorites(robert("docked", "lädt · 46 %", *docked)))!!.single()
         val read = CountDownLatch(1)
         var jetzt = g // what Homes says now: a switch done changes it, as Home Assistant would
         val b = GeraetBlatt(a, card, { sent += it }, {}, { jetzt.also { read.countDown() } }, { id, s ->

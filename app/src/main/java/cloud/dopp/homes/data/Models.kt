@@ -42,8 +42,8 @@ data class Card(
     val wort: String? = null,
     // Why it needs a look, Homes' few words (homes-android#290): the start screen's „Jetzt“ and its order; null: it needs none.
     val achtung: String? = null,
-    // A robot vacuum's (owner 2026-12-15): the service a tap calls, null while it is out of reach.
-    val saugerTippen: String? = null,
+    // A robot vacuum's tile buttons by its state (owner 2026-12-16), Homes' services; none while it is out of reach.
+    val saugerKnoepfe: List<String> = emptyList(),
 ) {
     /**
      * Best-effort "active" reading across the supported domains. For a lock

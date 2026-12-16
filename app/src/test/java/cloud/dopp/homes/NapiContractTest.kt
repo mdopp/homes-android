@@ -67,7 +67,8 @@ class NapiContractTest {
             "max_temp", "hvac_modes", "volume_level", "media_title", "media_artist",
             // a robot vacuum's "sauger" (owner 2026-12-15, mdopp/homes#498, main at ee57f6d): saugerKurz geraet.go:44-59,
             // put on the card by mitSauger geraet.go:62-70 in state home.go:195, favorites home.go:249, the stream live.go:390
-            "sauger", "tippen", "batterie", "flaeche", "flaeche_einheit",
+            // the tile's "knoepfe" (owner 2026-12-16, mdopp/homes#504): saugerKurz geraet.go:61-63, sauger.Knoepfe
+            "sauger", "tippen", "knoepfe", "batterie", "flaeche", "flaeche_einheit",
         )
 
         /**

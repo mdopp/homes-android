@@ -73,12 +73,21 @@ class FavoritenPreviewTest {
     @Config(qualifiers = "w1280dp-h800dp-xhdpi")
     fun drawTheTilesAt1280() = draw("1280", null)
 
-    private fun draw(name: String, open: String?, offline: Boolean = false) {
+    /**
+     * Robert's tiles (owner 2026-12-16: „Die Karte hier sollte Knöpfe haben damit man sieht was man auslöst.“,
+     * „wenn er saugt ist er aktiv also farblich gehighlighted“): cleaning ❚❚ ⌂ and washed, docked ▶ ⌂ quiet,
+     * returning ❚❚ washed, stuck ▶ ⌂ red; on a 360 dp phone, nothing cut.
+     */
+    @Test
+    @Config(qualifiers = "w360dp-h780dp-xxhdpi")
+    fun drawRobertsTiles() = draw("sauger", null, favorites = SAUGER)
+
+    private fun draw(name: String, open: String?, offline: Boolean = false, favorites: String = FAVORITES) {
         ServerStore.setBaseUrl(ctx(), "https://homes.example")
         TokenStore.backend = ctx().getSharedPreferences("test_tokens", Context.MODE_PRIVATE)
         TokenStore.save(ctx(), "homes_device_TESTTOKEN123")
         Assistent.save(ctx(), "Homes")
-        StartDevices.save(ctx(), FAVORITES)
+        StartDevices.save(ctx(), favorites)
         if (offline) {
             Verbindung.ergebnis(ctx(), ConnectException("Connection refused"), null)
             ctx().getSharedPreferences("homes_verbindung", Context.MODE_PRIVATE).edit().putLong("stand", at0814()).commit()
@@ -104,7 +113,7 @@ class FavoritenPreviewTest {
         val banner = a.findViewById<View>(R.id.verbindung)
         val title = if (offline) banner else section.getChildAt(section.indexOfChild(group) - 2)
         if (offline) assertEquals(View.VISIBLE, banner.visibility)
-        nothingCut(group, d)
+        nothingCut(group, d, Regex("\"entity_id\"").findAll(favorites).count())
         val r = android.graphics.Rect(0, 0, title.width, title.height)
         (content as ViewGroup).offsetDescendantRectToMyCoords(title, r)
         val bmp = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888)
@@ -135,9 +144,9 @@ class FavoritenPreviewTest {
     }
 
     /** Every favourite's tile: its name whole, its buttons inside it, each 40 dp wide and 48 dp high. */
-    private fun nothingCut(group: ViewGroup, d: Float) {
+    private fun nothingCut(group: ViewGroup, d: Float, n: Int) {
         val tiles = Kacheln.of(group.context as android.app.Activity)
-        assertEquals(6, tiles.size)
+        assertEquals(n, tiles.size)
         tiles.forEach { tile ->
             val name = tile.findViewById<TextView>(R.id.row_name)
             val l = name.layout
@@ -171,5 +180,16 @@ class FavoritenPreviewTest {
             {"entity_id":"cover.garage","name":"Garagentor Garage","domain":"cover","device_class":"garage","state":"closed","supported_features":3,"page":"/raeume/cover.garage","text":"zu","wort":"zu"},
             {"entity_id":"light.kueche","name":"Küchenlicht","domain":"light","state":"on","brightness":179,"supported_color_modes":["brightness"],"page":"/raeume/light.kueche","text":"an · 70 %","wort":"an"},
             {"entity_id":"lock.haustuer","name":"Haustür","domain":"lock","state":"locked","supported_features":1,"page":"/raeume/lock.haustuer","text":"abgeschlossen","wort":"abgeschlossen"}]}"""
+
+        /** Robert in four states, as Homes sends his card (mdopp/homes#504). */
+        private val SAUGER = """{"ok":true,"favorites":[""" + listOf(
+            Triple("cleaning", "saugt · 12,5 m²", """"vacuum.pause","vacuum.return_to_base""""),
+            Triple("docked", "lädt · 46 %", """"vacuum.start","vacuum.return_to_base""""),
+            Triple("returning", "fährt zur Station … · 46 %", """"vacuum.pause""""),
+            Triple("error", "steckt fest", """"vacuum.start","vacuum.return_to_base""""),
+        ).joinToString(",") { (state, text, knoepfe) ->
+            """{"entity_id":"vacuum.robert_$state","name":"Robert","domain":"vacuum","state":"$state","page":"/raeume/vacuum.robert_$state",""" +
+                """"text":"$text","wort":"x","sauger":{"knoepfe":[$knoepfe]}}"""
+        } + "]}"
     }
 }

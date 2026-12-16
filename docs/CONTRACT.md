@@ -1601,12 +1601,16 @@ Homes' side: mdopp/homes#498 (owner 2026-12-15), `internal/napi/geraet.go`.
 
 - A `vacuum.*` card (favourites, `/napi/portal/state`, the stream) has
   `text`/`wort` in Homes' words („lädt · 46 %“, „saugt · 12 m²“, „steckt
-  fest“) and `sauger: {tippen?, batterie?, flaeche?, flaeche_einheit?}`.
-  `tippen` is the service a tap on the tile calls (`vacuum.start`, or
-  `vacuum.return_to_base` while it cleans), through `POST /napi/ha/call`. It
-  is absent while the vacuum is out of reach, and then a tap opens the page.
-  The tile says „startet …“ / „fährt heim …“ at once.
-- A long press on a vacuum's tile opens its sheet (`ui/GeraetBlatt.kt`),
+  fest“) and `sauger: {tippen?, knoepfe?, batterie?, flaeche?, flaeche_einheit?}`.
+  `knoepfe` (owner 2026-12-16, mdopp/homes#504, `sauger.Knoepfe`) are the
+  tile's pill by its state: `vacuum.pause` and `vacuum.return_to_base` while it
+  cleans, `vacuum.pause` while it returns, `vacuum.start` and
+  `vacuum.return_to_base` otherwise; absent out of reach. Each is an icon
+  button (▶ ❚❚ ⌂, „Robert: Pause“) calling `POST /napi/ha/call`, and the tile
+  says its words at once („startet …“, „hält an …“, „fährt heim …“). The app
+  no longer reads `tippen` (Homes' room row still uses it). Cleaning and
+  returning, the tile wears the „on“ colour and wash; stuck, red.
+- A tap or a long press on a vacuum's tile opens its sheet (`ui/GeraetBlatt.kt`),
   filled by `GET /napi/geraet?entity_id=`. The reply is `{ok, card,
   automationen: [{entity_id, name, an, zuletzt_ms?, weg?}],
   automationen_fehlt?, sauger?: {…, erreichbar, pflege: [{name, prozent,
