@@ -247,7 +247,6 @@ class SaugerTest {
         )) {
             assertEquals(state, ton, DeviceLook.tint("vacuum", null, card(state)))
         }
-        val tile = ctx().getColor(R.color.gestaltung_card)
         for ((state, washed) in listOf("cleaning" to true, "returning" to true, "docked" to false, "paused" to false, "error" to true)) {
             val a = open(robert(state, "x", "vacuum.pause"))
             reachable()
@@ -255,7 +254,9 @@ class SaugerTest {
             HomeActivity::class.java.getDeclaredMethod("renderDevices").apply { isAccessible = true }.invoke(a)
             ShadowLooper.idleMainLooper()
             val v = Kacheln.of(a).single()
-            assertEquals(state, washed, v.backgroundTintList!!.defaultColor != tile)
+            val tile = a.getColor(R.color.gestaltung_card) // the screen's own theme, not the application's
+            val now = v.backgroundTintList!!.defaultColor
+            assertEquals("$state: tint ${Integer.toHexString(now)}, tile ${Integer.toHexString(tile)}", washed, now != tile)
             a.finish()
         }
     }
