@@ -1611,7 +1611,9 @@ Homes' side: mdopp/homes#498 (owner 2026-12-15), `internal/napi/geraet.go`.
   automationen: [{entity_id, name, an, zuletzt_ms?, weg?}],
   automationen_fehlt?, sauger?: {…, erreichbar, pflege: [{name, prozent,
   bald}], flaeche_text?, dauer_text?, mopp?, letzte?: {zeit_ms, wie?},
-  karte?, karte_seite, kann_raeume, raeume?: [{area_id, name}], hauskarte}}`.
+  karte?, karte_seite, kann_raeume, raeume?: [{area_id, name}], hauskarte},
+  einstellungen?: [{entity_id, name, art, wert, dienst, erreichbar,
+  optionen?: [{wert, text}], min?, max?, schritt?, einheit?}]}`.
   The sheet shows:
   - Saugen, Pause, Zur Station and Finden, each through the device receiver;
   - the care bars;
@@ -1629,6 +1631,15 @@ Homes' side: mdopp/homes#498 (owner 2026-12-15), `internal/napi/geraet.go`.
     receiver. Without `kann_raeume`, or with no room mapped, the sheet
     says why. „Hauskarte“ opens `hauskarte` on Homes, where an admin maps
     the rooms.
+  - „Einstellungen“ (owner 2026-12-16; `ui/GeraetEinstellungen.kt`):
+    - a choice (`art` saugkraft or select) as chips, the current one
+      marked „✓“; a tap calls `dienst` through `/napi/ha/call` with
+      `{fan_speed|option: wert}`;
+    - a switch as a switch, which calls `dienst` with no data;
+    - a number as a field with „Setzen“ (`{value: <number>}`). A number
+      outside `min`..`max` is said and nothing is sent.
+    - While a call runs the setting says „stellt …“. Done, it shows the
+      new value; refused, it stays and the sheet says why.
   - the automations, each with a switch (`automation.turn_on`/`turn_off`
     through `/napi/ha/call`). A refusal puts the switch back and the sheet
     says why.

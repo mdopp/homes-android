@@ -14,6 +14,7 @@ import cloud.dopp.homes.R
 import cloud.dopp.homes.data.ApiClient
 import cloud.dopp.homes.data.Automation
 import cloud.dopp.homes.data.Card
+import cloud.dopp.homes.data.Einstellung
 import cloud.dopp.homes.data.Geraet
 import cloud.dopp.homes.data.Saugerblatt
 import com.google.android.material.bottomsheet.BottomSheetBehavior
@@ -54,6 +55,11 @@ class GeraetBlatt(
     private val ctx = dialog.context
     private val inhalt = LinearLayout(ctx).apply { orientation = LinearLayout.VERTICAL }
     private val gap = ctx.resources.getDimensionPixelSize(R.dimen.space_xs)
+
+    /** The settings whose call runs, and the last refusal's sentence. */
+    private val stellt = mutableSetOf<String>()
+    private var einstFehler: String? = null
+    private val einstellungen = GeraetEinstellungen(ctx, gap, ::add, ::stellen)
 
     /** The joystick's line, kept across a redraw. */
     private var fahrText = ""
@@ -124,6 +130,7 @@ class GeraetBlatt(
             else -> {
                 text(StartDevices.stateText(g.card), R.style.Text_Homes_Headline)
                 g.sauger?.let { sauger(g.card, it) }
+                einstellungen.zeigen(g.einstellungen, stellt, einstFehler)
                 automationen(g)
             }
         }
@@ -298,6 +305,36 @@ class GeraetBlatt(
         }
         add(row)
     }
+
+    /**
+     * One setting set: „stellt …“ at once; done, Homes' fresh sheet shows the new one; refused or no answer,
+     * it stays as it was and the sheet says why. A number outside its range is said before anything is sent.
+     */
+    private fun stellen(e: Einstellung, neu: String?) {
+        val daten = neu?.let { e.datenFuer(it) }
+        if (neu != null && daten == null) {
+            einstFehler = ctx.getString(R.string.einst_ungueltig, e.name, zahlText(e.min), zahlText(e.max))
+            zeichnen()
+            return
+        }
+        stellt += e.entityId
+        einstFehler = null
+        zeichnen()
+        thread {
+            val ok = runCatching { if (daten == null) rufen(e.entityId, e.dienst) else rufenMit(e.entityId, e.dienst, daten) }.getOrDefault(false)
+            activity.runOnUiThread {
+                stellt -= e.entityId
+                if (!ok) einstFehler = ctx.getString(R.string.einst_fehler, e.name)
+                // done: it shows the new one until Homes' fresh sheet says the same
+                val jetzt = neu ?: if (e.wert == "on") "off" else "on"
+                if (ok) blatt = blatt?.let { g -> g.copy(einstellungen = g.einstellungen.map { if (it.entityId == e.entityId) it.nun(jetzt) else it }) }
+                zeichnen()
+                if (ok) refresh()
+            }
+        }
+    }
+
+    private fun zahlText(x: Double) = if (x == Math.floor(x)) x.toLong().toString() else x.toString()
 
     /** automation.turn_on / turn_off: „schaltet …“ at once; done, Homes' fresh sheet; refused or no answer, back and said. */
     private fun schalten(a: Automation, an: Boolean) {

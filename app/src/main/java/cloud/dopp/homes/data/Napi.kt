@@ -236,6 +236,18 @@ object Napi {
         const val RAEUME = "raeume"
         const val AREA_ID = "area_id"
         const val HAUSKARTE = "hauskarte"
+
+        /** A device's settings (owner 2026-12-16): each set by [DIENST] through /napi/ha/call with its one value. */
+        const val EINSTELLUNGEN = "einstellungen"
+        const val ART = "art"
+        const val WERT = "wert"
+        const val DIENST = "dienst"
+        const val OPTIONEN = "optionen"
+        const val TEXT = "text"
+        const val MIN = "min"
+        const val MAX = "max"
+        const val SCHRITT = "schritt"
+        const val EINHEIT = "einheit"
     }
 
     /** `GET /napi/portal/state`: `{ok, card}`. */

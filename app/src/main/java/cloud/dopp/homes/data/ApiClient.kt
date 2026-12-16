@@ -295,7 +295,26 @@ class ApiClient(private val ctx: Context) {
                     a.optLong(GeraetJson.ZULETZT_MS, 0).takeIf { it > 0 }, a.optBoolean(GeraetJson.WEG),
                 )
             }
-            return Geraet(parseCardJson(card), list, HomesHttp.text(root, GeraetJson.AUTOMATIONEN_FEHLT), root.optJSONObject(GeraetJson.SAUGER)?.let(::parseSaugerblatt))
+            return Geraet(
+                parseCardJson(card), list, HomesHttp.text(root, GeraetJson.AUTOMATIONEN_FEHLT), root.optJSONObject(GeraetJson.SAUGER)?.let(::parseSaugerblatt),
+                parseEinstellungen(root.optJSONArray(GeraetJson.EINSTELLUNGEN)),
+            )
+        }
+
+        private fun parseEinstellungen(a: org.json.JSONArray?): List<Einstellung> = (0 until (a?.length() ?: 0)).mapNotNull { i ->
+            val e = a!!.optJSONObject(i) ?: return@mapNotNull null
+            val id = HomesHttp.text(e, GeraetJson.ENTITY_ID) ?: return@mapNotNull null
+            val dienst = HomesHttp.text(e, GeraetJson.DIENST) ?: return@mapNotNull null
+            val os = e.optJSONArray(GeraetJson.OPTIONEN)
+            Einstellung(
+                id, HomesHttp.text(e, GeraetJson.NAME) ?: id, e.optString(GeraetJson.ART), e.optString(GeraetJson.WERT), dienst,
+                e.optBoolean(GeraetJson.ERREICHBAR, true),
+                (0 until (os?.length() ?: 0)).mapNotNull { j ->
+                    val o = os!!.optJSONObject(j) ?: return@mapNotNull null
+                    HomesHttp.text(o, GeraetJson.WERT)?.let { Einstellung.Option(it, HomesHttp.text(o, GeraetJson.TEXT) ?: it) }
+                },
+                e.optDouble(GeraetJson.MIN, 0.0), e.optDouble(GeraetJson.MAX, 0.0), e.optDouble(GeraetJson.SCHRITT, 1.0), HomesHttp.text(e, GeraetJson.EINHEIT),
+            )
         }
 
         private fun parseSaugerblatt(o: JSONObject): Saugerblatt {

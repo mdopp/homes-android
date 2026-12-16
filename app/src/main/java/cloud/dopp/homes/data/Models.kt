@@ -83,7 +83,44 @@ data class Geraet(
     /** Home Assistant did not say which automations use it: Homes' sentence. */
     val automationenFehlt: String?,
     val sauger: Saugerblatt?,
+    /** What Home Assistant lets a person set on its device, as Homes' page shows it. */
+    val einstellungen: List<Einstellung> = emptyList(),
 )
+
+/**
+ * One setting of a device (owner 2026-12-16): a vacuum's suction power ([art] "saugkraft") or a select
+ * (chips of [optionen]), a switch, a number between [min] and [max]. [dienst] sets it; [datenFuer] is its data.
+ */
+data class Einstellung(
+    val entityId: String,
+    val name: String,
+    val art: String,
+    val wert: String,
+    val dienst: String,
+    val erreichbar: Boolean,
+    val optionen: List<Option> = emptyList(),
+    val min: Double = 0.0,
+    val max: Double = 0.0,
+    val schritt: Double = 1.0,
+    val einheit: String? = null,
+) {
+    /** One choice: what HA calls it, and its words. */
+    data class Option(val wert: String, val text: String)
+
+    val istSchalter get() = art == "switch"
+    val istZahl get() = art == "number"
+
+    /** It, now [neu]: a switch's service turns it to the other side again. */
+    fun nun(neu: String) = copy(wert = neu, dienst = if (istSchalter) (if (neu == "on") "switch.turn_off" else "switch.turn_on") else dienst)
+
+    /** The call's data for [neu]: fan_speed, option or a number's value; none for a switch. */
+    fun datenFuer(neu: String): org.json.JSONObject? = when (art) {
+        "saugkraft" -> org.json.JSONObject().put("fan_speed", neu)
+        "select" -> org.json.JSONObject().put("option", neu)
+        "number" -> neu.replace(',', '.').toDoubleOrNull()?.takeIf { it in min..max }?.let { org.json.JSONObject().put("value", it) }
+        else -> null
+    }
+}
 
 /** One automation that uses the device: its switch is `automation.turn_on`/`turn_off`. */
 data class Automation(val entityId: String, val name: String, val an: Boolean, val zuletztMs: Long?, val weg: Boolean)

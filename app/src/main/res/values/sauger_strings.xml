@@ -49,4 +49,14 @@
     <string name="sauger_raeume_kann_nicht">Einzelne Räume kann Home Assistant mit %1$s nicht saugen lassen: er saugt immer die ganze Wohnung.</string>
     <string name="sauger_raeume_ohne">Die Räume, die %1$s kennt, sind noch keinem Raum im Haus zugeordnet. Das geht einmal auf der Hauskarte.</string>
     <string name="sauger_hauskarte">Hauskarte</string>
+    <!-- A device's settings (owner 2026-12-16), as Homes' page says them. -->
+    <string name="einst_titel">Einstellungen</string>
+    <string name="einst_stellt">stellt …</string>
+    <string name="einst_setzen">Setzen</string>
+    <string name="einst_an">an</string>
+    <string name="einst_aus">aus</string>
+    <string name="einst_weg">nicht erreichbar</string>
+    <string name="einst_jetzt">jetzt</string>
+    <string name="einst_fehler">„%1$s“ ließ sich nicht einstellen. Home Assistant hat es nicht angenommen; versuch es gleich noch einmal.</string>
+    <string name="einst_ungueltig">„%1$s“: bitte eine Zahl von %2$s bis %3$s.</string>
 </resources>

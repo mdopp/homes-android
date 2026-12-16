@@ -67,7 +67,14 @@ class SaugerTest {
                   "flaeche_text":"12,5 m²","dauer_text":"23 min","mopp":"nicht angebracht",
                   "letzte":{"zeit_ms":1765789200000,"wie":"fertig"},"karte":"/napi/geraet/karte?entity_id=vacuum.robert",
                   "karte_seite":"/raeume/vacuum.robert#karte","kann_raeume":true,"hauskarte":"/hauskarte",
-                  "raeume":[{"area_id":"kueche","name":"Küche"},{"area_id":"flur","name":"Flur"}]}}"""
+                  "raeume":[{"area_id":"kueche","name":"Küche"},{"area_id":"flur","name":"Flur"}]},
+        "einstellungen":[
+          {"entity_id":"vacuum.robert","name":"Saugkraft","art":"saugkraft","wert":"normal","dienst":"vacuum.set_fan_speed","erreichbar":true,
+           "optionen":[{"wert":"quiet","text":"Leise"},{"wert":"normal","text":"Normal"},{"wert":"max","text":"Stark"}]},
+          {"entity_id":"number.robert_durchgaenge","name":"Reinigungsdurchgänge","art":"number","wert":"1","dienst":"number.set_value","erreichbar":true,"min":1,"max":4,"schritt":1},
+          {"entity_id":"switch.robert_boost","name":"Teppich-Boost","art":"switch","wert":"on","dienst":"switch.turn_off","erreichbar":true},
+          {"entity_id":"select.robert_wasser","name":"Wasserdurchfluss","art":"select","wert":"medium","dienst":"select.select_option","erreichbar":false,
+           "optionen":[{"wert":"low","text":"Wenig"},{"wert":"medium","text":"Mittel"}]}]}"""
 
     @Before
     fun paired() {
@@ -217,9 +224,23 @@ class SaugerTest {
         var jetzt = g // what Homes says now: a switch done changes it, as Home Assistant would
         val b = GeraetBlatt(a, card, { sent += it }, {}, { jetzt.also { read.countDown() } }, { id, s ->
             switched += "$id $s"
-            if (ok) jetzt = jetzt?.let { x -> x.copy(automationen = x.automationen.map { if (it.entityId == id) it.copy(an = s.endsWith("turn_on")) else it }) }
+            if (ok) {
+                jetzt = jetzt?.let { x ->
+                    x.copy(
+                        automationen = x.automationen.map { if (it.entityId == id) it.copy(an = s.endsWith("turn_on")) else it },
+                        einstellungen = x.einstellungen.map { if (it.entityId == id) it.nun(if (s.endsWith("turn_on")) "on" else "off") else it },
+                    )
+                }
+            }
             ok
-        }, { _, service, data -> gefahren += service + " " + data.toString(); ok })
+        }, { id, service, data ->
+            gefahren += service + " " + data.toString()
+            if (ok) {
+                val neu = data.optString("fan_speed", data.optString("option", data.opt("value")?.toString() ?: ""))
+                jetzt = jetzt?.let { x -> x.copy(einstellungen = x.einstellungen.map { if (it.entityId == id && neu.isNotEmpty()) it.nun(neu) else it }) }
+            }
+            ok
+        })
         b.show()
         assertTrue(read.await(5, TimeUnit.SECONDS))
         settle()
@@ -390,5 +411,53 @@ class SaugerTest {
     private fun settleLooper() = repeat(10) {
         Thread.sleep(10)
         ShadowLooper.idleMainLooper()
+    }
+
+    /** „Einstellungen“ (owner 2026-12-16): read as Homes sends them; the current chip marked, one out of reach said. */
+    @Test
+    fun theSettingsAreShown() {
+        val g = ApiClient.parseGeraet(blatt)!!
+        assertEquals(listOf("saugkraft", "number", "switch", "select"), g.einstellungen.map { it.art })
+        assertEquals(4.0, g.einstellungen[1].max, 0.0)
+        val d = sheet(g)
+        val t = texts(d)
+        for (w in listOf("Einstellungen", "Saugkraft", "✓ Normal", "Leise", "Stark", "Reinigungsdurchgänge", "Setzen", "Teppich-Boost", "an", "Wasserdurchfluss", "nicht erreichbar")) {
+            assertTrue("„$w“ in $t", t.contains(w))
+        }
+        assertFalse("out of reach: no chips", t.contains("Wenig"))
+    }
+
+    /** A chip sets it with its value, „stellt …“ meanwhile; the switch calls its service; done, the new one is marked. */
+    @Test
+    fun aChipAndASwitchSetIt() {
+        val gefahren = java.util.Collections.synchronizedList(mutableListOf<String>())
+        val switched = mutableListOf<String>()
+        val d = sheet(ApiClient.parseGeraet(blatt), gefahren = gefahren, switched = switched)
+        all(d.window!!.decorView, Button::class.java).single { it.text == "Stark" }.performClick()
+        assertTrue(texts(d).contains("stellt …"))
+        settle()
+        assertTrue(gefahren.toString(), gefahren.any { it == "vacuum.set_fan_speed {\"fan_speed\":\"max\"}" })
+        assertTrue(texts(d).toString(), texts(d).contains("✓ Stark"))
+        all(d.window!!.decorView, SwitchCompat::class.java).single { it.contentDescription == "Teppich-Boost" }.performClick()
+        settle()
+        assertTrue(switched.toString(), switched.contains("switch.robert_boost switch.turn_off"))
+    }
+
+    /** A number outside its range is said and nothing is sent; Homes refusing is said and nothing moves. */
+    @Test
+    fun aWrongNumberOrARefusalIsSaid() {
+        val gefahren = java.util.Collections.synchronizedList(mutableListOf<String>())
+        val d = sheet(ApiClient.parseGeraet(blatt), gefahren = gefahren)
+        all(d.window!!.decorView, android.widget.EditText::class.java).single { it.contentDescription == "Reinigungsdurchgänge" }.setText("9")
+        all(d.window!!.decorView, Button::class.java).single { it.text == "Setzen" }.performClick()
+        settle()
+        assertTrue(texts(d).contains("„Reinigungsdurchgänge“: bitte eine Zahl von 1 bis 4."))
+        assertTrue(gefahren.isEmpty())
+
+        val d2 = sheet(ApiClient.parseGeraet(blatt), ok = false)
+        all(d2.window!!.decorView, Button::class.java).single { it.text == "Leise" }.performClick()
+        settle()
+        assertTrue(texts(d2).contains("„Saugkraft“ ließ sich nicht einstellen. Home Assistant hat es nicht angenommen; versuch es gleich noch einmal."))
+        assertTrue(texts(d2).contains("✓ Normal"))
     }
 }
