@@ -80,11 +80,15 @@ class GeraetFahren(
 
     companion object {
         const val STOP = "stop"
+        const val VOR = "forward"
+        const val ZURUECK = "backward"
+        const val LINKS = "turnLeft"
+        const val RECHTS = "turnRight"
         const val WIEDER_MS = 250L
         const val NOCHMAL_MS = 300L
         const val SETZT_MS = 2500L
 
         /** The keys: act, arrow ("" for Stopp). */
-        val TASTEN = listOf("forward" to "▲", "turnLeft" to "◀", STOP to "", "turnRight" to "▶", "backward" to "▼")
+        val TASTEN = listOf(VOR to "▲", LINKS to "◀", STOP to "", RECHTS to "▶", ZURUECK to "▼")
     }
 }

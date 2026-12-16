@@ -69,8 +69,8 @@ class GeraetBlatt(
         },
         GeraetFahren.Worte(
             mapOf(
-                "forward" to ctx.getString(R.string.sauger_faehrt_vor), "backward" to ctx.getString(R.string.sauger_faehrt_zurueck),
-                "turnLeft" to ctx.getString(R.string.sauger_dreht_links), "turnRight" to ctx.getString(R.string.sauger_dreht_rechts),
+                GeraetFahren.VOR to ctx.getString(R.string.sauger_faehrt_vor), GeraetFahren.ZURUECK to ctx.getString(R.string.sauger_faehrt_zurueck),
+                GeraetFahren.LINKS to ctx.getString(R.string.sauger_dreht_links), GeraetFahren.RECHTS to ctx.getString(R.string.sauger_dreht_rechts),
             ),
             ctx.getString(R.string.sauger_haelt_an), ctx.getString(R.string.sauger_steht), ctx.getString(R.string.sauger_fahren_fehler, card.name),
         ),
@@ -169,10 +169,10 @@ class GeraetBlatt(
         titel(R.string.sauger_fahren)
         text(ctx.getString(R.string.sauger_fahren_hinweis, c.name), R.style.Text_Homes_Label)
         val namen = mapOf(
-            "forward" to R.string.sauger_vor, "turnLeft" to R.string.sauger_links, GeraetFahren.STOP to R.string.sauger_stopp,
-            "turnRight" to R.string.sauger_rechts, "backward" to R.string.sauger_zurueck,
+            GeraetFahren.VOR to R.string.sauger_vor, GeraetFahren.LINKS to R.string.sauger_links, GeraetFahren.STOP to R.string.sauger_stopp,
+            GeraetFahren.RECHTS to R.string.sauger_rechts, GeraetFahren.ZURUECK to R.string.sauger_zurueck,
         )
-        val reihen = listOf(listOf(null, "forward", null), listOf("turnLeft", GeraetFahren.STOP, "turnRight"), listOf(null, "backward", null))
+        val reihen = listOf(listOf(null, GeraetFahren.VOR, null), listOf(GeraetFahren.LINKS, GeraetFahren.STOP, GeraetFahren.RECHTS), listOf(null, GeraetFahren.ZURUECK, null))
         val pfeile = GeraetFahren.TASTEN.toMap()
         reihen.forEach { reihe ->
             val row = LinearLayout(ctx).apply { orientation = LinearLayout.HORIZONTAL }
