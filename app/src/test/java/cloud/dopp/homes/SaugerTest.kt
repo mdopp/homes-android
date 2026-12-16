@@ -267,7 +267,8 @@ class SaugerTest {
         val bars = all(d.window!!.decorView, LinearProgressIndicator::class.java)
         assertEquals(listOf(12, 63), bars.map { it.progress })
         assertEquals("Filter: 12 %", bars[0].contentDescription)
-        assertEquals("the unreachable automation has no switch", 2, all(d.window!!.decorView, SwitchCompat::class.java).size)
+        val autos = all(d.window!!.decorView, SwitchCompat::class.java).map { it.contentDescription.toString() }.filter { it != "Teppich-Boost" } // that one is a setting
+        assertEquals("the unreachable automation has no switch", listOf("Robert saugt werktags um 9", "Robert heim"), autos)
     }
 
     /** A button answers at once: its words say what runs, the others wait; one call. */
