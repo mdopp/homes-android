@@ -16,6 +16,8 @@ import cloud.dopp.homes.ui.GeraetBlatt
 import cloud.dopp.homes.ui.GeraetWorte
 import cloud.dopp.homes.ui.HomeActivity
 import cloud.dopp.homes.ui.StartDevices
+import cloud.dopp.homes.verbindung.Verbindung
+import cloud.dopp.homes.verbindung.Zustand
 import cloud.dopp.homes.widget.WidgetActionReceiver
 import com.google.android.material.bottomsheet.BottomSheetDialog
 import com.google.android.material.progressindicator.LinearProgressIndicator
@@ -80,6 +82,14 @@ class SaugerTest {
         return Robolectric.buildActivity(HomeActivity::class.java).setup().visible().get().also { ShadowLooper.idleMainLooper() }
     }
 
+    /** The screen's own read went to a port nothing listens on; then Homes answers again, so a tap is not greyed. */
+    private fun reachable() {
+        val until = System.currentTimeMillis() + 10_000
+        while (Verbindung.zustand(ctx()) != Zustand.BOX_WEG && System.currentTimeMillis() < until) Thread.sleep(20)
+        Verbindung.ergebnis(ctx(), null, 200)
+        ShadowLooper.idleMainLooper()
+    }
+
     private fun words(tile: View): String? = tile.findViewById<TextView>(R.id.row_room).takeIf { it.visibility == View.VISIBLE }?.text?.toString()
 
     private fun calls(a: HomeActivity) = shadowOf(a.application).broadcastIntents.filter { it.action == WidgetActionReceiver.ACTION_TAP }
@@ -141,6 +151,7 @@ class SaugerTest {
     @Test
     fun aTapStartsItAndSaysSoAtOnce() {
         val a = open(robert("docked", "lädt · 46 %", "vacuum.start"))
+        reachable()
         val tile = Kacheln.of(a).single()
         assertEquals("lädt · 46 %", words(tile))
         shadowOf(a.application).clearBroadcastIntents()
@@ -156,6 +167,7 @@ class SaugerTest {
     @Test
     fun whileItCleansATapSendsItHome() {
         val a = open(robert("cleaning", "saugt · 12,5 m²", "vacuum.return_to_base"))
+        reachable()
         val tile = Kacheln.of(a).single()
         assertEquals("saugt · 12,5 m²", words(tile))
         shadowOf(a.application).clearBroadcastIntents()
@@ -195,7 +207,12 @@ class SaugerTest {
         val a = open(robert("docked", "lädt · 46 %", "vacuum.start"))
         val card = ApiClient.parseFavorites(favorites(robert("docked", "lädt · 46 %", "vacuum.start")))!!.single()
         val read = CountDownLatch(1)
-        val b = GeraetBlatt(a, card, { sent += it }, {}, { g.also { read.countDown() } }, { id, s -> switched += "$id $s"; ok })
+        var jetzt = g // what Homes says now: a switch done changes it, as Home Assistant would
+        val b = GeraetBlatt(a, card, { sent += it }, {}, { jetzt.also { read.countDown() } }, { id, s ->
+            switched += "$id $s"
+            if (ok) jetzt = jetzt?.let { x -> x.copy(automationen = x.automationen.map { if (it.entityId == id) it.copy(an = s.endsWith("turn_on")) else it }) }
+            ok
+        })
         b.show()
         assertTrue(read.await(5, TimeUnit.SECONDS))
         settle()
