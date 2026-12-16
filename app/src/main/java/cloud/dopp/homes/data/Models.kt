@@ -144,5 +144,12 @@ data class Saugerblatt(
 /** A room of the house the robot cleans alone: vacuum.clean_area with [areaId]. */
 data class Raum(val areaId: String, val name: String)
 
-/** A part that wears: its life left in percent; [bald] under 15 %. */
-data class Pflegeteil(val name: String, val prozent: Int, val bald: Boolean)
+/**
+ * A part that wears: its life left in percent; [bald] under 15 %. [typ] and [frage]: a part put in new
+ * resets with `vacuum.send_command {command: resetLifeSpan, params: {type: typ}}` after its question
+ * (owner 2026-12-16, „Gewechselt“); null for a part Homes does not reset.
+ */
+data class Pflegeteil(val name: String, val prozent: Int, val bald: Boolean, val typ: String? = null, val frage: String? = null) {
+    /** The data of its reset through `/napi/ha/call`. */
+    fun zuruecksetzen(): org.json.JSONObject = org.json.JSONObject().put("command", "resetLifeSpan").put("params", org.json.JSONObject().put("type", typ))
+}

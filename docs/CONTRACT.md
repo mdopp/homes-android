@@ -1614,13 +1614,20 @@ Homes' side: mdopp/homes#498 (owner 2026-12-15), `internal/napi/geraet.go`.
   filled by `GET /napi/geraet?entity_id=`. The reply is `{ok, card,
   automationen: [{entity_id, name, an, zuletzt_ms?, weg?}],
   automationen_fehlt?, sauger?: {…, erreichbar, pflege: [{name, prozent,
-  bald}], flaeche_text?, dauer_text?, mopp?, letzte?: {zeit_ms, wie?},
+  bald, typ?, frage?}], flaeche_text?, dauer_text?, mopp?, letzte?: {zeit_ms, wie?},
   karte?, karte_seite, kann_raeume, raeume?: [{area_id, name}], hauskarte},
   einstellungen?: [{entity_id, name, art, wert, dienst, erreichbar,
   optionen?: [{wert, text}], min?, max?, schritt?, einheit?}]}`.
   The sheet shows:
   - Saugen, Pause, Zur Station and Finden, each through the device receiver;
-  - the care bars;
+  - the care bars. A part with `typ` (owner 2026-12-16, mdopp/homes#505)
+    has „Gewechselt“: its `frage` in the app's one dialog („Neuen Filter
+    eingesetzt? Robert zählt dann wieder ab 100 %.“), whose „Ja, eingesetzt“
+    sends `vacuum.send_command {command: resetLifeSpan, params: {type: typ}}`
+    through `/napi/ha/call` („setzt zurück …“ meanwhile). Done, the part says
+    „gewechselt“ and „Wird gleich auf 100 % gesetzt …“ until Homes shows it at
+    100 % (the robot reports it when it next reports); refused or too slow, a
+    sentence under the bars. Out of reach, no button;
   - the last run;
   - „Karte ansehen“, which opens `karte_seite` on Homes: the map is SVG,
     which the app does not draw, so `karte` is not read;

@@ -71,7 +71,7 @@ class SaugerTest {
                         {"entity_id":"automation.akku","name":"Robert heim","an":false},
                         {"entity_id":"automation.urlaub","name":"Urlaub","an":true,"weg":true}],
         "sauger":{"tippen":"vacuum.start","batterie":46,"erreichbar":true,
-                  "pflege":[{"name":"Filter","prozent":12,"bald":true},{"name":"Hauptbürste","prozent":63,"bald":false}],
+                  "pflege":[{"name":"Filter","prozent":12,"bald":true,"typ":"heap","frage":"Neuen Filter eingesetzt? Robert zählt dann wieder ab 100 %."},{"name":"Hauptbürste","prozent":63,"bald":false}],
                   "flaeche_text":"12,5 m²","dauer_text":"23 min","mopp":"nicht angebracht",
                   "letzte":{"zeit_ms":1765789200000,"wie":"fertig"},"karte":"/napi/geraet/karte?entity_id=vacuum.robert",
                   "karte_seite":"/raeume/vacuum.robert#karte","kann_raeume":true,"hauskarte":"/hauskarte",
@@ -283,6 +283,8 @@ class SaugerTest {
         sent: MutableList<String> = mutableListOf(),
         switched: MutableList<String> = mutableListOf(),
         gefahren: MutableList<String> = java.util.Collections.synchronizedList(mutableListOf()),
+        gefragt: MutableList<String> = mutableListOf(),
+        wirft: Exception? = null,
     ): BottomSheetDialog {
         val a = open(robert("docked", "lädt · 46 %", *docked))
         val card = ApiClient.parseFavorites(favorites(robert("docked", "lädt · 46 %", *docked)))!!.single()
@@ -301,12 +303,14 @@ class SaugerTest {
             ok
         }, { id, service, data ->
             gefahren += service + " " + data.toString()
+            wirft?.let { throw it }
             if (ok) {
                 val neu = data.optString("fan_speed", data.optString("option", data.opt("value")?.toString() ?: ""))
                 jetzt = jetzt?.let { x -> x.copy(einstellungen = x.einstellungen.map { if (it.entityId == id && neu.isNotEmpty()) it.nun(neu) else it }) }
             }
             ok
         })
+        b.fragen = { titel, frage, ja -> gefragt += "$titel: $frage"; ja() } // the dialog's yes
         b.show()
         assertTrue(read.await(5, TimeUnit.SECONDS))
         settle()
@@ -367,6 +371,59 @@ class SaugerTest {
         assertEquals(listOf("automation.morgens automation.turn_off"), nein)
         assertTrue("back on", all(d2.window!!.decorView, SwitchCompat::class.java).single { it.contentDescription == "Robert saugt werktags um 9" }.isChecked)
         assertTrue(texts(d2).any { it.startsWith("„Robert saugt werktags um 9“ ließ sich nicht schalten.") })
+    }
+
+    /**
+     * „Gewechselt“ (owner 2026-12-16): a part with a type has it, one without none; a tap asks Homes' question
+     * once, its yes sends resetLifeSpan with the type through /napi/ha/call, „setzt zurück …“ meanwhile;
+     * done, the part says it is set to 100 % shortly and has no button until Homes shows it so.
+     */
+    @Test
+    fun aCarePartIsPutInNew() {
+        val g = ApiClient.parseGeraet(blatt)!!
+        assertEquals(listOf("heap", null), g.sauger!!.pflege.map { it.typ })
+        assertEquals("Neuen Filter eingesetzt? Robert zählt dann wieder ab 100 %.", g.sauger!!.pflege[0].frage)
+        val gefahren = java.util.Collections.synchronizedList(mutableListOf<String>())
+        val gefragt = mutableListOf<String>()
+        val d = sheet(g, gefahren = gefahren, gefragt = gefragt)
+        val knoepfe = all(d.window!!.decorView, Button::class.java).filter { it.text == "Gewechselt" }
+        assertEquals("only the part with a type", listOf("Filter: Gewechselt"), knoepfe.map { it.contentDescription.toString() })
+        knoepfe.single().performClick()
+        assertEquals(listOf("Filter: Neuen Filter eingesetzt? Robert zählt dann wieder ab 100 %."), gefragt)
+        assertNotNull(all(d.window!!.decorView, Button::class.java).singleOrNull { it.text == "setzt zurück …" && !it.isEnabled })
+        settle()
+        assertEquals(listOf("""vacuum.send_command {"command":"resetLifeSpan","params":{"type":"heap"}}"""), gefahren.toList())
+        val t = texts(d)
+        assertTrue(t.toString(), t.contains("Filter · gewechselt"))
+        assertTrue(t.contains("Wird gleich auf 100 % gesetzt: Robert zeigt es an, sobald er seinen Stand das nächste Mal meldet."))
+        assertFalse(t.contains("Filter · 12 % · bald tauschen"))
+        assertTrue(all(d.window!!.decorView, Button::class.java).none { it.text == "Gewechselt" })
+    }
+
+    /** Refused, or Homes too slow: a sentence under the bars, the part as it was, its button again. */
+    @Test
+    fun aCarePartRefusedOrTooSlowIsSaid() {
+        for ((ok, wirft, satz) in listOf(
+            Triple(false, null, "Das hat nicht geklappt: Homes oder Home Assistant hat den Befehl nicht angenommen, Robert zählt weiter wie bisher."),
+            Triple(true, java.net.SocketTimeoutException("timeout"), "Homes hat nicht rechtzeitig geantwortet. Ob Robert wieder ab 100 % zählt, ist nicht sicher"),
+        )) {
+            val d = sheet(ApiClient.parseGeraet(blatt), ok = ok, wirft = wirft)
+            all(d.window!!.decorView, Button::class.java).single { it.text == "Gewechselt" }.performClick()
+            settle()
+            val t = texts(d)
+            assertTrue(t.toString(), t.any { it.startsWith(satz) })
+            assertTrue(t.contains("Filter · 12 % · bald tauschen"))
+            assertTrue(all(d.window!!.decorView, Button::class.java).single { it.text == "Gewechselt" }.isEnabled)
+        }
+    }
+
+    /** Out of reach: the bars, no „Gewechselt“. */
+    @Test
+    fun noCarePartResetOutOfReach() {
+        val weg = ApiClient.parseGeraet(blatt.replace("\"erreichbar\":true", "\"erreichbar\":false"))!!
+        val d = sheet(weg)
+        assertTrue(texts(d).contains("Filter · 12 % · bald tauschen"))
+        assertTrue(all(d.window!!.decorView, Button::class.java).none { it.text == "Gewechselt" })
     }
 
     /** Homes not answering: a sentence and the way to the page on Homes, never an empty sheet. */

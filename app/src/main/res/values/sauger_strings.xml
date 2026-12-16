@@ -16,6 +16,14 @@
     <string name="sauger_pflege">Pflege</string>
     <string name="sauger_pflege_teil">%1$s: %2$d %%</string>
     <string name="sauger_bald_tauschen">%1$d %% · bald tauschen</string>
+    <!-- A care part put in new (owner 2026-12-16), as Homes' page says it. -->
+    <string name="sauger_gewechselt">Gewechselt</string>
+    <string name="sauger_gewechselt_ja">Ja, eingesetzt</string>
+    <string name="sauger_setzt_zurueck">setzt zurück …</string>
+    <string name="sauger_gewechselt_worte">gewechselt</string>
+    <string name="sauger_gewechselt_gleich">Wird gleich auf 100 %% gesetzt: %1$s zeigt es an, sobald er seinen Stand das nächste Mal meldet.</string>
+    <string name="sauger_gewechselt_fehler">Das hat nicht geklappt: Homes oder Home Assistant hat den Befehl nicht angenommen, %1$s zählt weiter wie bisher. Versuch es gleich noch einmal.</string>
+    <string name="sauger_gewechselt_zu_lange">Homes hat nicht rechtzeitig geantwortet. Ob %1$s wieder ab 100 %% zählt, ist nicht sicher: schau später hier nach, bevor du es noch einmal versuchst.</string>
     <string name="sauger_letzte">Letzte Reinigung</string>
     <string name="sauger_nicht_erreichbar">Home Assistant erreicht den Saugroboter gerade nicht. Steht er in der Station und hat er Strom?</string>
     <string name="geraet_laedt">lädt …</string>
