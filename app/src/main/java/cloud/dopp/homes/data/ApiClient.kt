@@ -10,6 +10,7 @@ import cloud.dopp.homes.data.Napi.MerkenJson
 import cloud.dopp.homes.data.Napi.StateJson
 import cloud.dopp.homes.data.Napi.WhoamiJson
 import cloud.dopp.homes.verbindung.Verbindung
+import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
 import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.MultipartBody
 import okhttp3.OkHttpClient
@@ -17,6 +18,7 @@ import okhttp3.Request
 import okhttp3.RequestBody.Companion.toRequestBody
 import org.json.JSONArray
 import org.json.JSONObject
+import java.net.HttpURLConnection
 import kotlin.math.roundToInt
 
 /**
@@ -178,6 +180,25 @@ class ApiClient(private val ctx: Context) {
     /** A device's sheet (`/napi/geraet`, owner 2026-12-15); null on any failure. */
     fun geraet(entityId: String): Geraet? = getBody(Napi.GERAET, Napi.GERAET.target(entityId))?.let { parseGeraet(it) }
 
+    /** What came of a robot vacuum's map: its picture, none yet (Homes' 404), or no answer. */
+    sealed class Karte {
+        class Bild(val bytes: ByteArray, val typ: String) : Karte()
+        object Keine : Karte()
+        object Fehlt : Karte()
+    }
+
+    /** The map of [entityId] at its [stand] (`/napi/geraet/karte`, owner 2026-12-16): SVG or PNG only; never throws. */
+    fun saugerKarte(entityId: String, stand: String): Karte = runCatching {
+        http.newCall(authed(Napi.GERAET_KARTE, Napi.GERAET_KARTE.target(entityId, stand))).execute().use { r ->
+            val typ = r.body?.contentType()?.let { it.type + "/" + it.subtype }.orEmpty()
+            when {
+                r.code == HttpURLConnection.HTTP_NOT_FOUND -> Karte.Keine
+                r.isSuccessful && typ in Napi.KARTE_TYPEN -> Karte.Bild(r.body!!.bytes(), typ)
+                else -> Karte.Fehlt
+            }
+        }
+    }.getOrDefault(Karte.Fehlt)
+
     /** GET [endpoint] at [target], returning the body, or null on any failure. */
     private fun getBody(endpoint: Napi.Endpoint, target: String): String? {
         return try {
@@ -317,6 +338,15 @@ class ApiClient(private val ctx: Context) {
             )
         }
 
+        /** The `v` of Homes' map path, "" when it has none; null for a path that is not [Napi.GERAET_KARTE]'s. */
+        internal fun kartenStand(pfad: String): String? {
+            val url = (KARTE_BASIS + pfad).toHttpUrlOrNull()?.takeIf { it.encodedPath == Napi.GERAET_KARTE.path } ?: return null
+            return url.queryParameter(Napi.KARTE_STAND).orEmpty()
+        }
+
+        /** Only to read the map path's query: never called. */
+        private const val KARTE_BASIS = "https://homes.invalid"
+
         private fun parseSaugerblatt(o: JSONObject): Saugerblatt {
             val teile = o.optJSONArray(GeraetJson.PFLEGE)
             val letzte = o.optJSONObject(GeraetJson.LETZTE)
@@ -335,6 +365,7 @@ class ApiClient(private val ctx: Context) {
                 letzteMs = letzte?.optLong(GeraetJson.ZEIT_MS, 0)?.takeIf { it > 0 },
                 letzteWie = HomesHttp.text(letzte, GeraetJson.WIE),
                 karteSeite = HomesHttp.text(o, GeraetJson.KARTE_SEITE),
+                karteStand = HomesHttp.text(o, GeraetJson.KARTE)?.let(::kartenStand),
                 kannRaeume = o.optBoolean(GeraetJson.KANN_RAEUME),
                 raeume = o.optJSONArray(GeraetJson.RAEUME).let { a ->
                     (0 until (a?.length() ?: 0)).mapNotNull { i ->

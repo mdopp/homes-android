@@ -285,6 +285,7 @@ class SaugerTest {
         gefahren: MutableList<String> = java.util.Collections.synchronizedList(mutableListOf()),
         gefragt: MutableList<String> = mutableListOf(),
         wirft: Exception? = null,
+        karte: (String, String) -> ApiClient.Karte = { _, _ -> ApiClient.Karte.Fehlt },
     ): BottomSheetDialog {
         val a = open(robert("docked", "lädt · 46 %", *docked))
         val card = ApiClient.parseFavorites(favorites(robert("docked", "lädt · 46 %", *docked)))!!.single()
@@ -309,7 +310,7 @@ class SaugerTest {
                 jetzt = jetzt?.let { x -> x.copy(einstellungen = x.einstellungen.map { if (it.entityId == id && neu.isNotEmpty()) it.nun(neu) else it }) }
             }
             ok
-        })
+        }, karte)
         b.fragen = { titel, frage, ja -> gefragt += "$titel: $frage"; ja() } // the dialog's yes
         b.show()
         assertTrue(read.await(5, TimeUnit.SECONDS))
@@ -583,5 +584,123 @@ class SaugerTest {
         settle()
         assertTrue(texts(d2).contains("„Saugkraft“ ließ sich nicht einstellen. Home Assistant hat es nicht angenommen; versuch es gleich noch einmal."))
         assertTrue(texts(d2).contains("✓ Normal"))
+    }
+
+    // --- the map in the sheet (owner 2026-12-16: „In der App gibt es keine Karte? Also für Robert“) -------------
+
+    private val svg = """<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 80"><rect width="120" height="80" fill="#ccc"/></svg>"""
+
+    private fun mitStand(stand: String, state: String = "docked") = ApiClient.parseGeraet(
+        blatt.replace("karte?entity_id=vacuum.robert\"", "karte?entity_id=vacuum.robert&v=$stand\"").replace("\"state\":\"docked\"", "\"state\":\"$state\""),
+    )!!
+
+    private fun karteAnsicht(d: BottomSheetDialog): View? =
+        all(d.window!!.decorView, View::class.java).firstOrNull { it.contentDescription == "Karte von Robert" }
+
+    /** Homes' path carries the picture's v; an older Homes without it is "", a path that is not the map's none. */
+    @Test
+    fun theMapsStandIsReadFromHomesPath() {
+        assertEquals("2026-12-16T09:12:00+00:00", ApiClient.kartenStand("/napi/geraet/karte?entity_id=vacuum.robert&v=2026-12-16T09%3A12%3A00%2B00%3A00"))
+        assertEquals("", ApiClient.kartenStand("/napi/geraet/karte?entity_id=vacuum.robert"))
+        assertNull(ApiClient.kartenStand("/napi/geraet?entity_id=vacuum.robert&v=x"))
+        assertNull(ApiClient.kartenStand("https://elsewhere.example/napi/geraet/karte?v=x"))
+        assertEquals("s1", mitStand("s1").sauger!!.karteStand)
+        assertNull(ApiClient.parseGeraet(blatt.replace(Regex("\"karte\":\"[^\"]*\","), ""))!!.sauger!!.karteStand)
+    }
+
+    /** The SVG inline, full width, loaded once with its stand; no „Karte ansehen“ then; a tap opens it full-screen. */
+    @Test
+    fun theMapIsDrawnInTheSheet() {
+        val geholt = java.util.Collections.synchronizedList(mutableListOf<String>())
+        val d = sheet(mitStand("s1"), karte = { id, v -> geholt += "$id $v"; ApiClient.Karte.Bild(svg.toByteArray(), "image/svg+xml") })
+        settle()
+        assertEquals(listOf("vacuum.robert s1"), geholt)
+        val k = karteAnsicht(d)
+        assertNotNull("the map is in the sheet: ${texts(d)}", k)
+        assertTrue("an SVG is drawn by the offline WebView", all(k!!, android.webkit.WebView::class.java).isNotEmpty())
+        assertFalse(texts(d).contains("Karte ansehen"))
+        assertFalse(texts(d).contains("Karte wird geladen …"))
+        assertTrue("Hauskarte stays", texts(d).contains("Hauskarte"))
+        k.performClick()
+        ShadowLooper.idleMainLooper()
+        assertTrue("full-screen to zoom", ShadowDialog.getLatestDialog() !== d && ShadowDialog.getLatestDialog().isShowing)
+    }
+
+    /** A PNG is a picture as well. */
+    @Test
+    fun aPngMapIsAPicture() {
+        val bmp = android.graphics.Bitmap.createBitmap(40, 20, android.graphics.Bitmap.Config.ARGB_8888)
+        val png = java.io.ByteArrayOutputStream().also { bmp.compress(android.graphics.Bitmap.CompressFormat.PNG, 100, it) }.toByteArray()
+        val d = sheet(mitStand("s1"), karte = { _, _ -> ApiClient.Karte.Bild(png, "image/png") })
+        settle()
+        assertTrue(karteAnsicht(d) is android.widget.ImageView)
+    }
+
+    /** While it loads it says so; failed, a sentence and the map on Homes; none at Homes, „noch keine Karte“. */
+    @Test
+    fun theMapsStatesAreSaid() {
+        val los = CountDownLatch(1)
+        val d = sheet(mitStand("s1"), karte = { _, _ -> los.await(5, TimeUnit.SECONDS); ApiClient.Karte.Fehlt })
+        assertTrue(texts(d).contains("Karte wird geladen …"))
+        los.countDown()
+        settle()
+        assertTrue(texts(d).toString(), texts(d).contains("Die Karte kam gerade nicht an; die App versucht es beim nächsten Mal wieder. Auf Homes kannst du sie dir jetzt ansehen."))
+        assertTrue(texts(d).contains("Karte ansehen"))
+        assertFalse(texts(d).contains("Karte wird geladen …"))
+        val keine = texts(sheet(mitStand("s1"), karte = { _, _ -> ApiClient.Karte.Keine }).also { settle() })
+        assertTrue(keine.toString(), keine.contains("Robert hat noch keine Karte: sie entsteht bei der ersten Reinigung."))
+        var gefragt = false
+        val ohne = texts(sheet(ApiClient.parseGeraet(blatt.replace(Regex("\"karte\":\"[^\"]*\","), "")), karte = { _, _ -> gefragt = true; ApiClient.Karte.Keine }))
+        assertTrue(ohne.contains("Robert hat noch keine Karte: sie entsteht bei der ersten Reinigung."))
+        assertFalse("no map, no request", gefragt)
+    }
+
+    /** A reader that says [stand] in turn, counted; the sheet open on it. */
+    private fun fahrend(state: String, vararg stand: String, geholt: MutableList<String>, gelesen: java.util.concurrent.atomic.AtomicInteger): BottomSheetDialog {
+        val a = open(robert(state, "saugt", *docked))
+        val card = ApiClient.parseFavorites(favorites(robert(state, "saugt", *docked)))!!.single()
+        val b = GeraetBlatt(a, card, {}, {}, { mitStand(stand[minOf(gelesen.getAndIncrement(), stand.size - 1)], state) }, { _, _ -> true }, { _, _, _ -> true }, { id, v ->
+            geholt += "$id $v"
+            ApiClient.Karte.Bild(svg.toByteArray(), "image/svg+xml")
+        })
+        b.show()
+        settle()
+        return b.dialog
+    }
+
+    /** Cleaning: every 5 s the sheet asks Homes, and loads the map again only when its path changed. */
+    @Test
+    fun whileHeCleansTheMapFollows() {
+        val geholt = java.util.Collections.synchronizedList(mutableListOf<String>())
+        val gelesen = java.util.concurrent.atomic.AtomicInteger()
+        val d = fahrend("cleaning", "s1", "s1", "s2", geholt = geholt, gelesen = gelesen)
+        assertEquals(listOf("vacuum.robert s1"), geholt)
+        ShadowLooper.idleMainLooper(GeraetBlatt.KARTE_ALLE_MS, TimeUnit.MILLISECONDS)
+        settle()
+        assertEquals("read again after 5 s", 2, gelesen.get())
+        assertEquals("the same path is not loaded again", listOf("vacuum.robert s1"), geholt)
+        ShadowLooper.idleMainLooper(GeraetBlatt.KARTE_ALLE_MS, TimeUnit.MILLISECONDS)
+        settle()
+        assertEquals(listOf("vacuum.robert s1", "vacuum.robert s2"), geholt)
+        assertNotNull(karteAnsicht(d))
+        d.dismiss()
+        val zu = gelesen.get()
+        repeat(3) {
+            ShadowLooper.idleMainLooper(GeraetBlatt.KARTE_ALLE_MS, TimeUnit.MILLISECONDS)
+            settle()
+        }
+        assertTrue("closed, no more asking: ${gelesen.get()} after $zu", gelesen.get() <= zu + 1)
+    }
+
+    /** In the station nothing changes: the sheet does not keep asking. */
+    @Test
+    fun inTheStationTheSheetDoesNotPoll() {
+        val geholt = java.util.Collections.synchronizedList(mutableListOf<String>())
+        val gelesen = java.util.concurrent.atomic.AtomicInteger()
+        fahrend("docked", "s1", "s2", geholt = geholt, gelesen = gelesen)
+        ShadowLooper.idleMainLooper(GeraetBlatt.KARTE_ALLE_MS * 3, TimeUnit.MILLISECONDS)
+        settle()
+        assertEquals(1, gelesen.get())
+        assertEquals(listOf("vacuum.robert s1"), geholt)
     }
 }

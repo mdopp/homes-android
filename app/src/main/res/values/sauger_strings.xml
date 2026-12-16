@@ -13,6 +13,11 @@
     <string name="sauger_dauer">Dauer</string>
     <string name="sauger_mopp">Wischmopp</string>
     <string name="sauger_karte">Karte ansehen</string>
+    <!-- Robert's map in his sheet (owner 2026-12-16), as Homes' page says it. -->
+    <string name="sauger_karte_von">Karte von %1$s</string>
+    <string name="sauger_karte_laedt">Karte wird geladen …</string>
+    <string name="sauger_karte_fehlt">Die Karte kam gerade nicht an; die App versucht es beim nächsten Mal wieder. Auf Homes kannst du sie dir jetzt ansehen.</string>
+    <string name="sauger_keine_karte">%1$s hat noch keine Karte: sie entsteht bei der ersten Reinigung.</string>
     <string name="sauger_pflege">Pflege</string>
     <string name="sauger_pflege_teil">%1$s: %2$d %%</string>
     <string name="sauger_bald_tauschen">%1$d %% · bald tauschen</string>

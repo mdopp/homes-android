@@ -1629,8 +1629,20 @@ Homes' side: mdopp/homes#498 (owner 2026-12-15), `internal/napi/geraet.go`.
     100 % (the robot reports it when it next reports); refused or too slow, a
     sentence under the bars. Out of reach, no button;
   - the last run;
-  - „Karte ansehen“, which opens `karte_seite` on Homes: the map is SVG,
-    which the app does not draw, so `karte` is not read;
+  - the map, under the buttons (owner 2026-12-16: „In der App gibt es keine
+    Karte? Also für Robert“, mdopp/homes#510; `ui/SaugerKarte.kt`): `karte` is
+    `/napi/geraet/karte?entity_id=<vacuum>&v=<the picture's state>`; the app
+    reads only its `v` and asks `GET /napi/geraet/karte` with the device token
+    for the bytes, SVG or PNG (Homes sends nothing else; 404 is „noch keine
+    Karte“). It is drawn inline, full width, by the Aufträge' `Bild`: an SVG by
+    an offline WebView from the bytes alone (no script, file or network; the
+    app has no SVG library), a PNG as a bitmap; a tap opens it full-screen to
+    zoom with two fingers. „Karte wird geladen …“ while the first loads;
+    failed, a sentence and „Karte ansehen“, which opens `karte_seite` on
+    Homes; without `karte`, „Robert hat noch keine Karte …“ and no request.
+    While the card's state is `cleaning` or `returning` the open sheet reads
+    `/napi/geraet` every 5 s and loads the picture again only when `v`
+    changed; nothing else of the sheet is redrawn by it;
   - Fahren: four arrows and Stopp. While a key is held, `/napi/ha/call`
     sends `vacuum.send_command {command: move, params: {act}}` at once and
     every 250 ms. Letting go sends `stop` at once and again 300 ms later,

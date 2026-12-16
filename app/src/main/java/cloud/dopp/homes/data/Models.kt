@@ -135,6 +135,8 @@ data class Saugerblatt(
     val letzteMs: Long?,
     val letzteWie: String?,
     val karteSeite: String?,
+    /** The map's `v` on Homes ([Napi.GERAET_KARTE]): a new picture, a new value; null while it has no map. */
+    val karteStand: String? = null,
     /** HA can clean single rooms with it (CLEAN_AREA); the rooms HA's mapping names; the Hauskarte on Homes. */
     val kannRaeume: Boolean = false,
     val raeume: List<Raum> = emptyList(),
