@@ -36,7 +36,6 @@ import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
 import org.robolectric.shadows.ShadowDialog
 import org.robolectric.shadows.ShadowLooper
-import java.time.ZoneId
 import java.util.concurrent.CountDownLatch
 import java.util.concurrent.TimeUnit
 
@@ -142,11 +141,11 @@ class SaugerTest {
 
     @Test
     fun whenIsSaidAsHomesSaysIt() {
-        val z = ZoneId.of("Europe/Berlin")
+        val z = java.util.TimeZone.getTimeZone("Europe/Berlin")
         val now = 1765789200000L // 2025-12-15 10:00 in Berlin
         assertEquals("heute 10:00", GeraetWorte.wann(now, now, z))
         assertEquals("gestern 09:00", GeraetWorte.wann(now - 25 * 3_600_000L, now, z))
-        assertEquals("13.12. 10:00", GeraetWorte.wann(now - 48 * 3_600_000L, now, z))
+        assertEquals("13.12., 10:00", GeraetWorte.wann(now - 48 * 3_600_000L, now, z))
     }
 
     /** The tile: Homes' words; a tap starts it with „startet …“ at once, one call through the device receiver. */

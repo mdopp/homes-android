@@ -4,10 +4,8 @@ import android.content.Context
 import cloud.dopp.homes.R
 import cloud.dopp.homes.data.Automation
 import cloud.dopp.homes.data.Card
-import java.time.Instant
-import java.time.LocalDate
-import java.time.ZoneId
-import java.time.format.DateTimeFormatter
+import cloud.dopp.homes.ausloeser.Ausloeser
+import java.util.TimeZone
 
 /**
  * The words of a robot vacuum's tile and sheet (owner 2026-12-15), as Homes' page says them. Pure but for
@@ -31,17 +29,8 @@ object GeraetWorte {
     /** The tile's words while its tap runs: „startet …“, „fährt heim …“, or the lamps' „schaltet …“. */
     fun laeuft(card: Card): Int = TASTEN.firstOrNull { it.service == tippen(card) }?.laeuft ?: R.string.home_device_switching
 
-    /** When, as Homes says it: „heute 07:30“, „gestern 21:30“, else „14.12. 09:00“. */
-    fun wann(ms: Long, now: Long, zone: ZoneId = ZoneId.systemDefault()): String {
-        val at = Instant.ofEpochMilli(ms).atZone(zone)
-        val tag = LocalDate.ofInstant(Instant.ofEpochMilli(now), zone)
-        val uhr = at.format(DateTimeFormatter.ofPattern("HH:mm"))
-        return when (at.toLocalDate()) {
-            tag -> "heute $uhr"
-            tag.minusDays(1) -> "gestern $uhr"
-            else -> at.format(DateTimeFormatter.ofPattern("dd.MM.")) + " " + uhr
-        }
-    }
+    /** When: „heute 07:30“, „gestern 21:30“, else „14.12., 09:00“, as the triggers say it (works from API 23). */
+    fun wann(ms: Long, now: Long, zone: TimeZone = TimeZone.getDefault()): String = Ausloeser.wann(ms, now, zone)
 
     /** An automation's line under its name: „ausgeschaltet · zuletzt heute 07:30“, „noch nie gelaufen“, „nicht erreichbar“. */
     fun detail(ctx: Context, a: Automation, now: Long): String {
