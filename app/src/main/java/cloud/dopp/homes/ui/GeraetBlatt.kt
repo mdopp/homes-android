@@ -31,8 +31,9 @@ import kotlin.concurrent.thread
  * A robot vacuum's sheet (owner 2026-12-15: the app's tile and device sheet as on the web), opened by a long
  * press on its tile; Homes' `/napi/geraet` fills it, the same parts as its page `/raeume/<vacuum>`:
  * its words, Saugen, Pause, Zur Station and Finden, this run, the mop, the care bars („bald tauschen“
- * under 15 %), the last run, the map on Homes (it is SVG, which the app does not draw), and the
- * automations that use it, each with its switch.
+ * under 15 %), the last run, its map ([SaugerKarte], owner 2026-12-16: under its buttons, as on the page's „Jetzt“),
+ * and the automations that use it, each with its switch. While it cleans or drives home the sheet asks Homes every 5 s
+ * whether the map has a new picture, and only then loads it ([nachsehen]); the rest is redrawn as before.
  *
  * Every tap answers at once: a button reads „startet …“ and waits until Homes' fresh state redraws the
  * sheet ([refresh], after the device receiver's call; its toast says a failure), at most a minute; an
@@ -64,6 +65,8 @@ class GeraetBlatt(
     var fragen: (titel: String, frage: String, ja: () -> Unit) -> Unit = { titel, frage, ja ->
         ActionDialog.show(activity, titel, frage, ActionSheet(listOf(ActionItem(R.string.sauger_gewechselt_ja, ActionTone.PRIMARY))), { ja() }, {}, paintScrim = false)
     }
+    /** The map's picture at its stand (`/napi/geraet/karte`); off the main thread. */
+    var karteHolen: (entityId: String, stand: String) -> ApiClient.Karte = { id, v -> ApiClient(activity.applicationContext).saugerKarte(id, v) }
     val dialog = BottomSheetDialog(activity, R.style.Theme_Homes_Sheet)
 
     private val ctx = dialog.context
@@ -74,6 +77,12 @@ class GeraetBlatt(
     private val stellt = mutableSetOf<String>()
     private var einstFehler: String? = null
     private val einstellungen = GeraetEinstellungen(ctx, gap, ::add, ::stellen)
+    private val karte = SaugerKarte(activity, ctx, { id, v -> karteHolen(id, v) }) {
+        blatt?.sauger?.karteSeite?.let { openHomes(cloud.dopp.homes.widget.HomesPages.item(it)) }
+    }
+
+    /** While it cleans or drives home: the sheet read again, for a new picture of the map only. */
+    private val nachsehen = Runnable { nachlesen(still = true) }
 
     /** The joystick's line, kept across a redraw. */
     private var fahrText = ""
@@ -127,14 +136,23 @@ class GeraetBlatt(
     }
 
     /** Read the sheet again: after a call, or when the screen read the favourites anew. */
-    fun refresh() {
+    fun refresh() = nachlesen(still = false)
+
+    /** [still]: only the map follows (a typed number or a pressed button is not redrawn away every 5 s). */
+    private fun nachlesen(still: Boolean) {
         thread {
             val g = runCatching { lesen(entityId) }.getOrNull()
             activity.runOnUiThread {
                 if (!dialog.isShowing) return@runOnUiThread
-                laeuft = null
                 if (g != null) blatt = g
-                if (fahrer.act == null) zeichnen(gelesen = g != null) // a held key is not taken away under the finger
+                if (still) {
+                    g?.sauger?.let { karte.fuer(entityId, g.card.name, it.karteStand) }
+                } else {
+                    laeuft = null
+                    if (fahrer.act == null) zeichnen(gelesen = g != null) // a held key is not taken away under the finger
+                }
+                inhalt.removeCallbacks(nachsehen)
+                if (blatt?.card?.state in FAEHRT && blatt?.sauger?.karteStand != null) inhalt.postDelayed(nachsehen, KARTE_ALLE_MS)
             }
         }
     }
@@ -164,6 +182,8 @@ class GeraetBlatt(
     private fun sauger(c: Card, s: Saugerblatt) {
         if (!s.erreichbar) text(ctx.getString(R.string.sauger_nicht_erreichbar), R.style.Text_Homes_Body)
         if (s.erreichbar) tasten(c)
+        karte.fuer(entityId, c.name, s.karteStand)
+        add(karte.ansicht)
         if (s.erreichbar) fahren(c)
         raeume(c, s)
         zeile(s.flaecheText, R.string.sauger_flaeche)
@@ -178,7 +198,6 @@ class GeraetBlatt(
             titel(R.string.sauger_letzte)
             text(listOfNotNull(GeraetWorte.wann(ms, System.currentTimeMillis()), s.letzteWie).joinToString(" · "), R.style.Text_Homes_Body)
         }
-        s.karteSeite?.let { seite -> knopf(ctx.getString(R.string.sauger_karte)) { openHomes(cloud.dopp.homes.widget.HomesPages.item(seite)) } }
         s.hauskarte?.let { seite -> knopf(ctx.getString(R.string.sauger_hauskarte)) { openHomes(cloud.dopp.homes.widget.HomesPages.item(seite)) } }
     }
 
@@ -437,8 +456,12 @@ class GeraetBlatt(
         inhalt.addView(v, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { topMargin = gap })
     }
 
-    private companion object {
-        const val LAEUFT_HOECHSTENS_MS = 60_000L
-        const val VOLL = 100
+    companion object {
+        private const val LAEUFT_HOECHSTENS_MS = 60_000L
+        private const val VOLL = 100
+
+        /** How often an open sheet asks for a new picture of the map while it cleans or drives home (the page's 5 s). */
+        internal const val KARTE_ALLE_MS = 5_000L
+        private val FAEHRT = setOf("cleaning", "returning")
     }
 }

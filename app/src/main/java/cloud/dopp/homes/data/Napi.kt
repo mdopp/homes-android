@@ -209,7 +209,8 @@ object Napi {
      * automationen: [{entity_id, name, an, zuletzt_ms?, weg?}], automationen_fehlt?, sauger?}`; a vacuum's
      * `sauger` adds `erreichbar`, `pflege: [{name, prozent, bald, typ?, frage?}]` (a part with `typ` resets with
      * `vacuum.send_command {command: resetLifeSpan, params: {type}}` after its `frage`), `flaeche_text?`, `dauer_text?`, `mopp?`,
-     * `letzte?: {zeit_ms, wie?}` and `karte_seite`, the web page's map (the map itself is SVG, which the app does not draw).
+     * `letzte?: {zeit_ms, wie?}`, `karte?`, the map's picture at [GERAET_KARTE] with its `v` (owner 2026-12-16: a new picture,
+     * a new path), and `karte_seite`, the web page's map.
      */
     object GeraetJson {
         const val CARD = "card"
@@ -233,6 +234,7 @@ object Napi {
         const val LETZTE = "letzte"
         const val ZEIT_MS = "zeit_ms"
         const val WIE = "wie"
+        const val KARTE = KARTE_FRAME // the same word
         const val KARTE_SEITE = "karte_seite"
 
         /** Its rooms (owner 2026-12-15): can HA clean single ones, which ([AREA_ID] for vacuum.clean_area), the Hauskarte's page. */
@@ -1028,6 +1030,18 @@ object Napi {
 
     /** A device's sheet: its card, the automations that use it, a robot vacuum's care and last run (owner 2026-12-15). */
     val GERAET = Endpoint(Method.GET, "/napi/geraet", query = listOf("entity_id"), reply = listOf(GeraetJson, CardJson))
+
+    /** The query parameter of [GERAET_KARTE] that changes with every new picture; the app reads it from the sheet's `karte`. */
+    const val KARTE_STAND = "v"
+
+    /**
+     * A robot vacuum's map (owner 2026-12-16: „In der App gibt es keine Karte? Also für Robert“): the picture's bytes, one
+     * an SVG or a PNG (an Ecovacs map is SVG), 404 while it has none; `v` only makes a new picture a new path.
+     */
+    val GERAET_KARTE = Endpoint(Method.GET, "/napi/geraet/karte", query = listOf("entity_id", KARTE_STAND))
+
+    /** A map is a picture (Homes sends only SVG or PNG; `auftraege/Bild.kt`, the one place that draws an SVG, draws it). */
+    const val KARTE_TYP = "image/"
 
     val ENERGY = Endpoint(Method.GET, "/napi/portal/energy", reply = listOf(EnergyJson))
 

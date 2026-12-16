@@ -161,7 +161,7 @@ class NapiContractTest {
             ),
             Route(
                 "GET", "/napi/geraet",
-                "internal/napi/geraet.go:108-149, saugerRaeume :155-172, einstellungRows :177-201, automationRows :213-226, saugerBlatt :229-262, registered :53-56 (owners 2026-12-15 and -16, mdopp/homes#498, #499, #500; a care part's typ and frage :234-236, owner 2026-12-16, mdopp/homes#505, main at bb28156)",
+                "internal/napi/geraet.go:110-151, saugerRaeume :157-174, einstellungRows :179-203, automationRows :215-228, saugerBlatt :231-264, registered :55-58 (owners 2026-12-15 and -16, mdopp/homes#498, #499, #500; a care part's typ and frage :236-238, owner 2026-12-16, mdopp/homes#505; the map's karte with its v :261, owner 2026-12-16, mdopp/homes#510, main at deda4a3)",
                 query = mapOf("entity_id" to null), required = setOf("entity_id"),
                 sends = setOf(
                     "ok", "error", "card", "automationen", "an", "zuletzt_ms", "weg", "automationen_fehlt", "erreichbar", "pflege", "prozent", "bald",
@@ -169,6 +169,11 @@ class NapiContractTest {
                     "kann_raeume", "raeume", "area_id", "hauskarte",
                     "einstellungen", "art", "wert", "dienst", "optionen", "text", "min", "max", "schritt", "einheit",
                 ) + CARD,
+            ),
+            Route(
+                "GET", "/napi/geraet/karte",
+                "internal/napi/geraet.go:268-296, sauger.KarteSenden internal/sauger/karte.go:9-19 (SVG or PNG only), registered :57 (owner 2026-12-16, mdopp/homes#510, main at deda4a3): the bytes or {ok, error}",
+                query = mapOf("entity_id" to null, "v" to null), required = setOf("entity_id"), sends = setOf("ok", "error"),
             ),
             Route(
                 "GET", "/napi/portal/energy",
@@ -604,7 +609,7 @@ class NapiContractTest {
         /** What the widgets and the pairing need: each must be declared. */
         val NEEDED = setOf(
             "GET /napi/assistent", "GET /napi/whoami", "GET /napi/box/home",
-            "POST /napi/ha/call", "GET /napi/portal/state", "GET /napi/geraet", "GET /napi/portal/energy",
+            "POST /napi/ha/call", "GET /napi/portal/state", "GET /napi/geraet", "GET /napi/geraet/karte", "GET /napi/portal/energy",
             "GET /napi/portal/favorites", "GET /napi/portal/start/addable",
             "POST /napi/portal/watch", "GET /napi/portal/events",
             "POST /napi/upload",
