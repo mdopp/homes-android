@@ -324,7 +324,10 @@ class ApiClient(private val ctx: Context) {
                 erreichbar = o.optBoolean(GeraetJson.ERREICHBAR, true),
                 pflege = (0 until (teile?.length() ?: 0)).mapNotNull { i ->
                     val t = teile!!.optJSONObject(i) ?: return@mapNotNull null
-                    Pflegeteil(t.optString(GeraetJson.NAME), t.optInt(GeraetJson.PROZENT).coerceIn(0, 100), t.optBoolean(GeraetJson.BALD))
+                    Pflegeteil(
+                        t.optString(GeraetJson.NAME), t.optInt(GeraetJson.PROZENT).coerceIn(0, 100), t.optBoolean(GeraetJson.BALD),
+                        HomesHttp.text(t, GeraetJson.TYP), HomesHttp.text(t, GeraetJson.FRAGE),
+                    )
                 },
                 flaecheText = HomesHttp.text(o, GeraetJson.FLAECHE_TEXT),
                 dauerText = HomesHttp.text(o, GeraetJson.DAUER_TEXT),

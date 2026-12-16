@@ -207,7 +207,8 @@ object Napi {
     /**
      * `GET /napi/geraet`: a device's sheet, as its page on Homes (owner 2026-12-15): `{ok, card,
      * automationen: [{entity_id, name, an, zuletzt_ms?, weg?}], automationen_fehlt?, sauger?}`; a vacuum's
-     * `sauger` adds `erreichbar`, `pflege: [{name, prozent, bald}]`, `flaeche_text?`, `dauer_text?`, `mopp?`,
+     * `sauger` adds `erreichbar`, `pflege: [{name, prozent, bald, typ?, frage?}]` (a part with `typ` resets with
+     * `vacuum.send_command {command: resetLifeSpan, params: {type}}` after its `frage`), `flaeche_text?`, `dauer_text?`, `mopp?`,
      * `letzte?: {zeit_ms, wie?}` and `karte_seite`, the web page's map (the map itself is SVG, which the app does not draw).
      */
     object GeraetJson {
@@ -224,6 +225,8 @@ object Napi {
         const val PFLEGE = "pflege"
         const val PROZENT = "prozent"
         const val BALD = "bald"
+        const val TYP = "typ"
+        const val FRAGE = "frage"
         const val FLAECHE_TEXT = "flaeche_text"
         const val DAUER_TEXT = "dauer_text"
         const val MOPP = "mopp"

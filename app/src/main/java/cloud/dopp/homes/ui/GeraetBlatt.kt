@@ -16,7 +16,12 @@ import cloud.dopp.homes.data.Automation
 import cloud.dopp.homes.data.Card
 import cloud.dopp.homes.data.Einstellung
 import cloud.dopp.homes.data.Geraet
+import cloud.dopp.homes.data.Pflegeteil
 import cloud.dopp.homes.data.Saugerblatt
+import cloud.dopp.homes.widget.ActionDialog
+import cloud.dopp.homes.widget.ActionItem
+import cloud.dopp.homes.widget.ActionSheet
+import cloud.dopp.homes.widget.ActionTone
 import com.google.android.material.bottomsheet.BottomSheetBehavior
 import com.google.android.material.bottomsheet.BottomSheetDialog
 import com.google.android.material.progressindicator.LinearProgressIndicator
@@ -33,6 +38,10 @@ import kotlin.concurrent.thread
  * sheet ([refresh], after the device receiver's call; its toast says a failure), at most a minute; an
  * automation's switch reads „schaltet …“, and a refusal or no answer puts it back and says why in the
  * sheet. Homes not answering is a sentence and the way to the page on Homes.
+ *
+ * A care part Homes can reset has „Gewechselt“ (owner 2026-12-16): its one question in the app's dialog,
+ * then „setzt zurück …“; done, the part says it is set to 100 % shortly (the robot reports it when it
+ * next reports), until Homes' sheet shows it so; refused or too slow, a sentence under the bars.
  */
 class GeraetBlatt(
     private val activity: Activity,
@@ -50,6 +59,11 @@ class GeraetBlatt(
     },
 ) {
     val entityId: String = card.entityId
+
+    /** The one question before a care part is reset (the app's one dialog); [ja] on its yes. */
+    var fragen: (titel: String, frage: String, ja: () -> Unit) -> Unit = { titel, frage, ja ->
+        ActionDialog.show(activity, titel, frage, ActionSheet(listOf(ActionItem(R.string.sauger_gewechselt_ja, ActionTone.PRIMARY))), { ja() }, {}, paintScrim = false)
+    }
     val dialog = BottomSheetDialog(activity, R.style.Theme_Homes_Sheet)
 
     private val ctx = dialog.context
@@ -90,6 +104,11 @@ class GeraetBlatt(
     private val schaltet = mutableSetOf<String>()
     private var fehler: String? = null
     private var blatt: Geraet? = null
+
+    /** The care part whose reset runs, those reset that Homes does not show at 100 % yet, the last failure's sentence. */
+    private var wechselt: String? = null
+    private val gewechselt = mutableSetOf<String>()
+    private var pflegeFehler: String? = null
 
     init {
         val pad = ctx.resources.getDimensionPixelSize(R.dimen.space_lg)
@@ -152,7 +171,8 @@ class GeraetBlatt(
         zeile(s.mopp, R.string.sauger_mopp)
         if (s.pflege.isNotEmpty()) {
             titel(R.string.sauger_pflege)
-            s.pflege.forEach { t -> balken(t.name, t.prozent, t.bald) }
+            s.pflege.forEach { t -> teil(c, t, s.erreichbar) }
+            pflegeFehler?.let { text(it, R.style.Text_Homes_Body).setTextColor(ctx.getColor(R.color.gestaltung_bad)) }
         }
         s.letzteMs?.let { ms ->
             titel(R.string.sauger_letzte)
@@ -265,8 +285,48 @@ class GeraetBlatt(
         inhalt.postDelayed({ if (laeuft == service) refresh() }, LAEUFT_HOECHSTENS_MS)
     }
 
-    private fun balken(name: String, prozent: Int, bald: Boolean) {
-        val worte = if (bald) ctx.getString(R.string.sauger_bald_tauschen, prozent) else "$prozent %"
+    /** One care part: its bar, then „Gewechselt“, or „setzt zurück …“, or that it is set to 100 % shortly. */
+    private fun teil(c: Card, t: Pflegeteil, erreichbar: Boolean) {
+        val typ = t.typ
+        if (typ != null && t.prozent >= VOLL) gewechselt -= typ // Homes shows it: done
+        val frage = t.frage
+        val gleich = typ != null && typ in gewechselt
+        balken(t.name, t.prozent, t.bald && !gleich, if (gleich) ctx.getString(R.string.sauger_gewechselt_worte) else null)
+        if (gleich) {
+            text(ctx.getString(R.string.sauger_gewechselt_gleich, c.name), R.style.Text_Homes_Label)
+        } else if (typ != null && frage != null && erreichbar) {
+            val b = Button(ContextThemeWrapper(ctx, R.style.Widget_Homes_Button_Step), null, 0)
+            b.text = ctx.getString(if (wechselt == typ) R.string.sauger_setzt_zurueck else R.string.sauger_gewechselt)
+            b.isEnabled = wechselt == null
+            b.contentDescription = t.name + ": " + ctx.getString(R.string.sauger_gewechselt)
+            b.setOnClickListener { fragen(t.name, frage) { zuruecksetzen(c, t, typ) } }
+            add(b)
+        }
+    }
+
+    /** The reset: „setzt zurück …“ at once; done, marked until Homes shows 100 %; refused or too slow, said. */
+    private fun zuruecksetzen(c: Card, t: Pflegeteil, typ: String) {
+        if (wechselt != null) return
+        wechselt = typ
+        pflegeFehler = null
+        zeichnen()
+        thread {
+            val r = runCatching { rufenMit(entityId, "vacuum.send_command", t.zuruecksetzen()) }
+            activity.runOnUiThread {
+                wechselt = null
+                when {
+                    r.getOrNull() == true -> gewechselt += typ
+                    r.exceptionOrNull() is java.io.InterruptedIOException -> pflegeFehler = ctx.getString(R.string.sauger_gewechselt_zu_lange, c.name)
+                    else -> pflegeFehler = ctx.getString(R.string.sauger_gewechselt_fehler, c.name)
+                }
+                zeichnen()
+                if (r.getOrNull() == true) refresh()
+            }
+        }
+    }
+
+    private fun balken(name: String, prozent: Int, bald: Boolean, statt: String? = null) {
+        val worte = statt ?: if (bald) ctx.getString(R.string.sauger_bald_tauschen, prozent) else "$prozent %"
         val t = text("$name · $worte", R.style.Text_Homes_Body)
         if (bald) t.setTextColor(ctx.getColor(R.color.gestaltung_bad))
         val bar = LinearProgressIndicator(ctx).apply {
@@ -379,5 +439,6 @@ class GeraetBlatt(
 
     private companion object {
         const val LAEUFT_HOECHSTENS_MS = 60_000L
+        const val VOLL = 100
     }
 }
