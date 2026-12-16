@@ -234,7 +234,7 @@ object Napi {
         const val LETZTE = "letzte"
         const val ZEIT_MS = "zeit_ms"
         const val WIE = "wie"
-        const val KARTE = "karte"
+        const val KARTE = KARTE_FRAME // the same word
         const val KARTE_SEITE = "karte_seite"
 
         /** Its rooms (owner 2026-12-15): can HA clean single ones, which ([AREA_ID] for vacuum.clean_area), the Hauskarte's page. */

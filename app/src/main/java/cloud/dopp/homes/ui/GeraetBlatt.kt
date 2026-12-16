@@ -58,8 +58,6 @@ class GeraetBlatt(
     private val rufenMit: (entityId: String, service: String, data: org.json.JSONObject) -> Boolean = { id, service, data ->
         ApiClient(activity.applicationContext).call(id, service, data = data)
     },
-    /** The map's picture at its stand (`/napi/geraet/karte`); off the main thread. */
-    private val karteHolen: (entityId: String, stand: String) -> ApiClient.Karte = { id, v -> ApiClient(activity.applicationContext).saugerKarte(id, v) },
 ) {
     val entityId: String = card.entityId
 
@@ -67,6 +65,8 @@ class GeraetBlatt(
     var fragen: (titel: String, frage: String, ja: () -> Unit) -> Unit = { titel, frage, ja ->
         ActionDialog.show(activity, titel, frage, ActionSheet(listOf(ActionItem(R.string.sauger_gewechselt_ja, ActionTone.PRIMARY))), { ja() }, {}, paintScrim = false)
     }
+    /** The map's picture at its stand (`/napi/geraet/karte`); off the main thread. */
+    var karteHolen: (entityId: String, stand: String) -> ApiClient.Karte = { id, v -> ApiClient(activity.applicationContext).saugerKarte(id, v) }
     val dialog = BottomSheetDialog(activity, R.style.Theme_Homes_Sheet)
 
     private val ctx = dialog.context
@@ -77,7 +77,7 @@ class GeraetBlatt(
     private val stellt = mutableSetOf<String>()
     private var einstFehler: String? = null
     private val einstellungen = GeraetEinstellungen(ctx, gap, ::add, ::stellen)
-    private val karte = SaugerKarte(activity, ctx, karteHolen) {
+    private val karte = SaugerKarte(activity, ctx, { id, v -> karteHolen(id, v) }) {
         blatt?.sauger?.karteSeite?.let { openHomes(cloud.dopp.homes.widget.HomesPages.item(it)) }
     }
 

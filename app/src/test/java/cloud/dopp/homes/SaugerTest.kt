@@ -310,7 +310,8 @@ class SaugerTest {
                 jetzt = jetzt?.let { x -> x.copy(einstellungen = x.einstellungen.map { if (it.entityId == id && neu.isNotEmpty()) it.nun(neu) else it }) }
             }
             ok
-        }, karte)
+        })
+        b.karteHolen = karte
         b.fragen = { titel, frage, ja -> gefragt += "$titel: $frage"; ja() } // the dialog's yes
         b.show()
         assertTrue(read.await(5, TimeUnit.SECONDS))
@@ -659,10 +660,11 @@ class SaugerTest {
     private fun fahrend(state: String, vararg stand: String, geholt: MutableList<String>, gelesen: java.util.concurrent.atomic.AtomicInteger): BottomSheetDialog {
         val a = open(robert(state, "saugt", *docked))
         val card = ApiClient.parseFavorites(favorites(robert(state, "saugt", *docked)))!!.single()
-        val b = GeraetBlatt(a, card, {}, {}, { mitStand(stand[minOf(gelesen.getAndIncrement(), stand.size - 1)], state) }, { _, _ -> true }, { _, _, _ -> true }, { id, v ->
+        val b = GeraetBlatt(a, card, {}, {}, { mitStand(stand[minOf(gelesen.getAndIncrement(), stand.size - 1)], state) }, { _, _ -> true }, { _, _, _ -> true })
+        b.karteHolen = { id, v ->
             geholt += "$id $v"
             ApiClient.Karte.Bild(svg.toByteArray(), "image/svg+xml")
-        })
+        }
         b.show()
         settle()
         return b.dialog
