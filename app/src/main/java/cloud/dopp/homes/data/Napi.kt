@@ -195,12 +195,13 @@ object Napi {
         const val ACHTUNG = "achtung"
 
         /**
-         * A robot vacuum's part of its card (owner 2026-12-15): `{tippen?, batterie?, flaeche?, flaeche_einheit?}`.
-         * [SAUGER_TIPPEN] is the service a tap calls, `vacuum.start` or, while it cleans, `vacuum.return_to_base`;
-         * absent while it is out of reach (a tap then opens its page).
+         * A robot vacuum's part of its card (owner 2026-12-15): `{tippen?, knoepfe?, batterie?, flaeche?, flaeche_einheit?}`.
+         * [SAUGER_KNOEPFE] are the tile's buttons by its state (owner 2026-12-16, mdopp/homes `sauger.Knoepfe`):
+         * `vacuum.pause` and `vacuum.return_to_base` while it cleans, `vacuum.pause` while it drives home,
+         * `vacuum.start` and `vacuum.return_to_base` otherwise; absent while it is out of reach.
          */
         const val SAUGER = "sauger"
-        const val SAUGER_TIPPEN = "tippen"
+        const val SAUGER_KNOEPFE = "knoepfe"
     }
 
     /**

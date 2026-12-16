@@ -23,11 +23,15 @@ object GeraetWorte {
         Taste("vacuum.locate", R.string.sauger_finden, R.string.sauger_piept),
     )
 
-    /** What a tap on [card]'s tile calls: a vacuum's Homes-named service; null for anything else, or out of reach. */
-    fun tippen(card: Card): String? = card.saugerTippen?.takeIf { card.domain == "vacuum" && it in TASTEN.map(Taste::service) }
+    /**
+     * A vacuum's tile buttons (owner 2026-12-16: „Die Karte hier sollte Knöpfe haben damit man sieht was man
+     * auslöst.“): the ones Homes names by its state, in its order — Saugen, Pause, Zur Station, never Finden;
+     * none for anything else or out of reach.
+     */
+    fun knoepfe(card: Card): List<Taste> =
+        if (card.domain != "vacuum") emptyList() else card.saugerKnoepfe.mapNotNull { s -> TASTEN.firstOrNull { it.service == s && s != FINDEN } }
 
-    /** The tile's words while its tap runs: „startet …“, „fährt heim …“, or the lamps' „schaltet …“. */
-    fun laeuft(card: Card): Int = TASTEN.firstOrNull { it.service == tippen(card) }?.laeuft ?: R.string.home_device_switching
+    private const val FINDEN = "vacuum.locate"
 
     /** When: „heute 07:30“, „gestern 21:30“, else „14.12., 09:00“, as the triggers say it (works from API 23). */
     fun wann(ms: Long, now: Long, zone: TimeZone = TimeZone.getDefault()): String = Ausloeser.wann(ms, now, zone)

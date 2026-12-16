@@ -63,6 +63,11 @@ object DeviceLook {
                 "closed" -> if (isGarage(domain, deviceClass)) Ton.OK else Ton.MUTED
                 else -> Ton.MUTED
             }
+            domain == "vacuum" -> when (s) { // owner 2026-12-16: „wenn er saugt ist er aktiv also farblich gehighlighted“
+                "cleaning", "returning" -> Ton.WARN
+                "error" -> Ton.BAD // stuck, as a jammed lock
+                else -> Ton.MUTED
+            }
             card.isOn || s == "playing" -> Ton.WARN
             domain == "climate" && s != "off" -> Ton.WARN
             else -> Ton.MUTED

@@ -279,7 +279,7 @@ class ApiClient(private val ctx: Context) {
             text = o.optString(CardJson.TEXT).trim().ifBlank { null },
             wort = o.optString(CardJson.WORT).trim().ifBlank { null },
             achtung = HomesHttp.text(o, CardJson.ACHTUNG),
-            saugerTippen = HomesHttp.text(o.optJSONObject(CardJson.SAUGER), CardJson.SAUGER_TIPPEN),
+            saugerKnoepfe = stringList(o.optJSONObject(CardJson.SAUGER)?.optJSONArray(CardJson.SAUGER_KNOEPFE)),
         )
 
         /** `/napi/geraet`'s reply as a [Geraet]; null when it is not Homes' answer (no card). */

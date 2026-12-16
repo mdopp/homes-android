@@ -312,12 +312,10 @@ class HomeActivity : AppCompatActivity() {
         geraetBlatt?.takeIf { it.dialog.isShowing }?.refresh() // and a vacuum's sheet reads its fresh state
     }
 
-    /** A favorite's tap: a light, a switch or a cover switches, a lock opens its chooser, a vacuum starts or goes home, anything else its page. */
+    /** A favorite's tap: a light, a switch or a cover switches, a lock opens its chooser, a vacuum its sheet, anything else its page. */
     private fun tapDevice(card: Card, switching: () -> Unit) {
-        val sauger = GeraetWorte.tippen(card)
-        if (sauger != null) { // owner 2026-12-15: „startet …“ at once, the fresh state with DeviceTaps.ACTION_DONE
-            switching()
-            sendBroadcast(WidgetActionReceiver.call(this, card.entityId, card.name, sauger, null))
+        if (card.domain == "vacuum") { // its buttons are on the tile (owner 2026-12-16): a tap starts nothing unseen
+            openGeraet(card)
         } else if (StartDevices.acts(card)) {
             // the tap answers at once; the fresh state comes with DeviceTaps.ACTION_DONE
             if (card.domain != "lock") switching()

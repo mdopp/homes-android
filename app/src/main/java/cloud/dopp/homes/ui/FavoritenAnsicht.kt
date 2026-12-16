@@ -20,6 +20,7 @@ import cloud.dopp.homes.widget.DeviceLook
  * keeps what a row did: a tap switches, a long press opens the device in
  * Homes, the accented level or „aus“ opens [LevelSheet], a lock and a garage
  * ask first, one that does not answer says so, and offline all are greyed.
+ * A robot vacuum's tile has its buttons by its state (▶ ❚❚ ⌂, owner 2026-12-16) and a tap opens its sheet.
  * The widgets' look ([DeviceLook]): the picture in its state's colour says
  * the state, words only where it cannot; the name without the room; no outlines.
  * A phone: one tile to a row, each one line like the rest (owner 2026-11-14:
@@ -83,13 +84,15 @@ class FavoritenAnsicht(
         val words = worte(card)
         wordsView.text = words
         wordsView.visibility = if (words == null) View.GONE else View.VISIBLE
-        val switching = {
+        // the tile's words while a tap runs: „schaltet …“, a vacuum's button its own („hält an …“, owner 2026-12-16)
+        val sagt = { worte: Int ->
             if (!stale()) {
-                wordsView.text = ctx.getString(GeraetWorte.laeuft(card)) // a vacuum's „startet …“ (owner 2026-12-15)
+                wordsView.text = ctx.getString(worte)
                 wordsView.visibility = View.VISIBLE
                 levelView.visibility = View.GONE
             }
         }
+        val switching = { sagt(R.string.home_device_switching) }
         val level = DeviceControls.of(card).slider
         val stop = DeviceControls.coverButtons(card).filter { it.service == "cover.stop_cover" }
         // the picture's words for a screen reader: „Küchenlicht, an · 60 %“
@@ -114,7 +117,13 @@ class FavoritenAnsicht(
         }
         v.backgroundTintList = ColorStateList.valueOf(ctx.getColor(R.color.gestaltung_card).let { tile -> if (active(card)) ColorUtils.blendARGB(tile, colour, WASH) else tile })
         val buttons = DeviceControls.coverButtons(card).ifEmpty { DeviceControls.of(card).buttons }
-        if (buttons.isNotEmpty()) segment(v.findViewById(R.id.row_controls), card, buttons, switching)
+        val sauger = GeraetWorte.knoepfe(card) // a vacuum's ▶ ⏸ ⌂ by its state (owner 2026-12-16)
+        when {
+            sauger.isNotEmpty() -> segment(v.findViewById(R.id.row_controls), card, sauger.map { DeviceControls.Button(ctx.getString(it.label), it.service) }) { b ->
+                { sagt(sauger.first { it.service == b.service }.laeuft) }
+            }
+            buttons.isNotEmpty() -> segment(v.findViewById(R.id.row_controls), card, buttons) { switching }
+        }
         if (grey) v.alpha = STALE_ALPHA
         return v
     }
@@ -153,19 +162,19 @@ class FavoritenAnsicht(
         }
     }
 
-    /** The fine buttons as pictures in one quiet pill: ▲ ■ ▼, − +, ❚❚ ▶; each 40 dp wide and 48 dp high. */
-    private fun segment(holder: LinearLayout, card: Card, buttons: List<DeviceControls.Button>, switching: () -> Unit) {
+    /** The fine buttons as pictures in one quiet pill: ▲ ■ ▼, − +, ❚❚ ▶, a vacuum's ▶ ❚❚ ⌂; each 40 dp wide and 48 dp high. */
+    private fun segment(holder: LinearLayout, card: Card, buttons: List<DeviceControls.Button>, switching: (DeviceControls.Button) -> () -> Unit) {
         holder.visibility = View.VISIBLE
         holder.background = AppCompatResources.getDrawable(ctx, R.drawable.seg_homes)
         holder.setPadding(0, 0, 0, 0) // the pill's inset is not the buttons' padding: they stay 48 dp high
         buttons.forEach { b ->
             val btn = ImageButton(ctx)
-            btn.setImageResource(ICONS[b.label] ?: R.drawable.ic_device)
+            btn.setImageResource(ICONS[b.service] ?: ICONS[b.label] ?: R.drawable.ic_device)
             btn.imageTintList = ColorStateList.valueOf(ctx.getColor(R.color.gestaltung_ink))
             btn.setBackgroundResource(R.drawable.btn_seg_homes)
             btn.scaleType = ImageView.ScaleType.CENTER
             btn.contentDescription = DeviceLook.shortName(card.name) + ": " + b.label
-            btn.setOnClickListener { send(card, b, switching) }
+            btn.setOnClickListener { send(card, b, switching(b)) }
             holder.addView(btn, LinearLayout.LayoutParams(dp(SEG_W_DP), dp(TOUCH_DP)))
         }
     }
@@ -213,6 +222,9 @@ class FavoritenAnsicht(
             "Lauter" to R.drawable.ic_ctl_plus,
             "Pause" to R.drawable.ic_ctl_pause,
             "Weiter" to R.drawable.ic_ctl_play,
+            "vacuum.start" to R.drawable.ic_ctl_play,
+            "vacuum.pause" to R.drawable.ic_ctl_pause,
+            "vacuum.return_to_base" to R.drawable.ic_ctl_home,
         )
     }
 }
