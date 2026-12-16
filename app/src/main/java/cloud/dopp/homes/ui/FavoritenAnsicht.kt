@@ -85,7 +85,7 @@ class FavoritenAnsicht(
         wordsView.visibility = if (words == null) View.GONE else View.VISIBLE
         val switching = {
             if (!stale()) {
-                wordsView.text = ctx.getString(R.string.home_device_switching)
+                wordsView.text = ctx.getString(GeraetWorte.laeuft(card)) // a vacuum's „startet …“ (owner 2026-12-15)
                 wordsView.visibility = View.VISIBLE
                 levelView.visibility = View.GONE
             }

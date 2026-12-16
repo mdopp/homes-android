@@ -65,6 +65,9 @@ class NapiContractTest {
             "supported_features", "brightness", "color_temp", "color_temp_kelvin", "rgb_color", "color_mode", "supported_color_modes",
             "current_position", "temperature", "current_temperature", "hvac_action", "target_temp_step", "min_temp",
             "max_temp", "hvac_modes", "volume_level", "media_title", "media_artist",
+            // a robot vacuum's "sauger" (owner 2026-12-15, mdopp/homes#498, main at ee57f6d): saugerKurz geraet.go:44-59,
+            // put on the card by mitSauger geraet.go:62-70 in state home.go:195, favorites home.go:249, the stream live.go:390
+            "sauger", "tippen", "batterie", "flaeche", "flaeche_einheit",
         )
 
         /**
@@ -154,6 +157,17 @@ class NapiContractTest {
                 "GET", "/napi/portal/state", "internal/napi/home.go:172-199",
                 query = mapOf("entity_id" to null), required = setOf("entity_id"),
                 sends = setOf("ok", "error", "card") + CARD,
+            ),
+            Route(
+                "GET", "/napi/geraet",
+                "internal/napi/geraet.go:101-145, saugerRaeume :148-166, einstellungRows :170-194, automationRows :206-219, saugerBlatt :222-252, registered :49-52 (owners 2026-12-15 and -16, mdopp/homes#498, #499, #500 at 2b6c514)",
+                query = mapOf("entity_id" to null), required = setOf("entity_id"),
+                sends = setOf(
+                    "ok", "error", "card", "automationen", "an", "zuletzt_ms", "weg", "automationen_fehlt", "erreichbar", "pflege", "prozent", "bald",
+                    "flaeche_text", "dauer_text", "mopp", "letzte", "zeit_ms", "wie", "karte", "karte_seite",
+                    "kann_raeume", "raeume", "area_id", "hauskarte",
+                    "einstellungen", "art", "wert", "dienst", "optionen", "text", "min", "max", "schritt", "einheit",
+                ) + CARD,
             ),
             Route(
                 "GET", "/napi/portal/energy",
@@ -576,8 +590,8 @@ class NapiContractTest {
         const val HOMES_AUTH_HEADER = "Authorization"
         const val HOMES_AUTH_SCHEME = "Bearer"
 
-        /** The domains Homes draws as a card: `cards.Domains`, internal/cards/pages.go:21-25. */
-        val HOMES_CARD_DOMAINS = setOf("sensor", "binary_sensor", "cover", "light", "switch", "climate", "media_player", "lock")
+        /** The domains Homes draws as a card: `cards.Domains`, internal/cards/pages.go:27-28 (a robot vacuum since mdopp/homes#498). */
+        val HOMES_CARD_DOMAINS = setOf("sensor", "binary_sensor", "cover", "light", "switch", "climate", "media_player", "lock", "vacuum")
 
         /**
          * Homes' pages (cmd/homes/main.go:61-75). Not "/" and not "/healthz": "/"
@@ -589,7 +603,7 @@ class NapiContractTest {
         /** What the widgets and the pairing need: each must be declared. */
         val NEEDED = setOf(
             "GET /napi/assistent", "GET /napi/whoami", "GET /napi/box/home",
-            "POST /napi/ha/call", "GET /napi/portal/state", "GET /napi/portal/energy",
+            "POST /napi/ha/call", "GET /napi/portal/state", "GET /napi/geraet", "GET /napi/portal/energy",
             "GET /napi/portal/favorites", "GET /napi/portal/start/addable",
             "POST /napi/portal/watch", "GET /napi/portal/events",
             "POST /napi/upload",

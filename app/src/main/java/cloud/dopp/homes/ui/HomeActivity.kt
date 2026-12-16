@@ -293,7 +293,7 @@ class HomeActivity : AppCompatActivity() {
             this,
             stale = { cloud.dopp.homes.verbindung.Verbindung.stand(this) != null },
             tap = ::tapDevice,
-            longPress = { openHomes(HomesPages.item(it.page)) },
+            longPress = { if (it.domain == "vacuum") openGeraet(it) else openHomes(HomesPages.item(it.page)) }, // a vacuum's sheet (owner 2026-12-15)
             openLevel = { card, level, extra, switching -> openLevel(card, level, switching, extra) },
             send = { card, b, switching ->
                 switching()
@@ -309,11 +309,16 @@ class HomeActivity : AppCompatActivity() {
         renderJetzt()
         // an open level sheet stays open across a fresh read and shows its level
         levelSheet?.let { sheet -> shown?.firstOrNull { it.entityId == sheet.entityId }?.let { sheet.refresh(DeviceControls.of(it).slider) } }
+        geraetBlatt?.takeIf { it.dialog.isShowing }?.refresh() // and a vacuum's sheet reads its fresh state
     }
 
-    /** A favorite's tap: a light, a switch or a cover switches, a lock opens its chooser, anything else its page. */
+    /** A favorite's tap: a light, a switch or a cover switches, a lock opens its chooser, a vacuum starts or goes home, anything else its page. */
     private fun tapDevice(card: Card, switching: () -> Unit) {
-        if (StartDevices.acts(card)) {
+        val sauger = GeraetWorte.tippen(card)
+        if (sauger != null) { // owner 2026-12-15: „startet …“ at once, the fresh state with DeviceTaps.ACTION_DONE
+            switching()
+            sendBroadcast(WidgetActionReceiver.call(this, card.entityId, card.name, sauger, null))
+        } else if (StartDevices.acts(card)) {
             // the tap answers at once; the fresh state comes with DeviceTaps.ACTION_DONE
             if (card.domain != "lock") switching()
             sendBroadcast(WidgetActionReceiver.tap(this, card.entityId, card.name, card.supportedFeatures))
@@ -343,6 +348,21 @@ class HomeActivity : AppCompatActivity() {
                 if (paired()) renderDevices()
             }
         }
+    }
+
+    /** A robot vacuum's sheet open now ([GeraetBlatt], owner 2026-12-15): a fresh read redraws it. */
+    private var geraetBlatt: GeraetBlatt? = null
+
+    private fun openGeraet(card: Card) {
+        geraetBlatt?.dialog?.dismiss()
+        val blatt = GeraetBlatt(this, card, { service ->
+            // one room: „vacuum.clean_area#<area>“ is clean_area with that area (owner 2026-12-15)
+            val (call, area) = service.split('#', limit = 2).let { it[0] to it.getOrNull(1) }
+            sendBroadcast(WidgetActionReceiver.call(this, card.entityId, card.name, call, area?.let { mapOf("cleaning_area_id" to listOf(it)) }))
+        }, ::openHomes)
+        blatt.dialog.setOnDismissListener { if (geraetBlatt === blatt) geraetBlatt = null }
+        geraetBlatt = blatt
+        blatt.show()
     }
 
     /** The level sheet open now, so a fresh read updates it instead of closing it. */

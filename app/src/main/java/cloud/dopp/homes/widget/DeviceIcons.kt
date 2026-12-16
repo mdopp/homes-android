@@ -17,6 +17,7 @@ object DeviceIcons {
         "climate" -> R.drawable.ic_climate
         // A door with a keyhole (#84).
         "lock" -> R.drawable.ic_door_lock
+        "vacuum" -> R.drawable.ic_vacuum // a robot vacuum (owner 2026-12-15)
         else -> R.drawable.ic_device
     }
 

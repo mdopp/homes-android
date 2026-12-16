@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- A robot vacuum and the automations on a device's sheet (owner 2026-12-15), as Homes' page /raeume/<vacuum> says them. -->
+    <string name="sauger_startet">startet …</string>
+    <string name="sauger_kommt_heim">fährt heim …</string>
+    <string name="sauger_haelt_an">hält an …</string>
+    <string name="sauger_piept">piept …</string>
+    <string name="sauger_saugen">Saugen</string>
+    <string name="sauger_pause">Pause</string>
+    <string name="sauger_zur_station">Zur Station</string>
+    <string name="sauger_finden">Finden</string>
+    <string name="sauger_flaeche">Fläche dieser Reinigung</string>
+    <string name="sauger_dauer">Dauer</string>
+    <string name="sauger_mopp">Wischmopp</string>
+    <string name="sauger_karte">Karte ansehen</string>
+    <string name="sauger_pflege">Pflege</string>
+    <string name="sauger_pflege_teil">%1$s: %2$d %%</string>
+    <string name="sauger_bald_tauschen">%1$d %% · bald tauschen</string>
+    <string name="sauger_letzte">Letzte Reinigung</string>
+    <string name="sauger_nicht_erreichbar">Home Assistant erreicht den Saugroboter gerade nicht. Steht er in der Station und hat er Strom?</string>
+    <string name="geraet_laedt">lädt …</string>
+    <string name="geraet_nicht_gelesen">Homes antwortet gerade nicht. Die Seite des Geräts zeigt es dir auf Homes.</string>
+    <string name="geraet_auf_homes">Auf Homes öffnen</string>
+    <string name="geraet_fertig">Fertig</string>
+    <string name="auto_titel">Automationen mit diesem Gerät</string>
+    <string name="auto_keine">Keine Automation nutzt dieses Gerät.</string>
+    <string name="auto_zuletzt">zuletzt %1$s</string>
+    <string name="auto_nie">noch nie gelaufen</string>
+    <string name="auto_aus">ausgeschaltet</string>
+    <string name="auto_weg">nicht erreichbar</string>
+    <string name="auto_schaltet">schaltet …</string>
+    <string name="auto_fehlgeschlagen">„%1$s“ ließ sich nicht schalten. Homes oder Home Assistant antwortet gerade nicht; versuch es gleich noch einmal.</string>
+    <!-- Driving it by hand and one room (owner 2026-12-15), as Homes' page says them. -->
+    <string name="sauger_fahren">Fahren</string>
+    <string name="sauger_fahren_hinweis">Gedrückt halten: %1$s fährt, solange du drückst, und hält an, sobald du loslässt.</string>
+    <string name="sauger_vor">Vorwärts</string>
+    <string name="sauger_zurueck">Rückwärts</string>
+    <string name="sauger_links">Nach links drehen</string>
+    <string name="sauger_rechts">Nach rechts drehen</string>
+    <string name="sauger_stopp">Stopp</string>
+    <string name="sauger_faehrt_vor">fährt vorwärts …</string>
+    <string name="sauger_faehrt_zurueck">fährt rückwärts …</string>
+    <string name="sauger_dreht_links">dreht nach links …</string>
+    <string name="sauger_dreht_rechts">dreht nach rechts …</string>
+    <string name="sauger_steht">steht</string>
+    <string name="sauger_fahren_fehler">%1$s nimmt das Fahren gerade nicht an. Er hält von selbst an; versuch es gleich noch einmal.</string>
+    <string name="sauger_raeume">Nur einen Raum saugen</string>
+    <string name="sauger_raum_nur">Nur %1$s saugen</string>
+    <string name="sauger_raeume_kann_nicht">Einzelne Räume kann Home Assistant mit %1$s nicht saugen lassen: er saugt immer die ganze Wohnung.</string>
+    <string name="sauger_raeume_ohne">Die Räume, die %1$s kennt, sind noch keinem Raum im Haus zugeordnet. Das geht einmal auf der Hauskarte.</string>
+    <string name="sauger_hauskarte">Hauskarte</string>
+    <!-- A device's settings (owner 2026-12-16), as Homes' page says them. -->
+    <string name="einst_titel">Einstellungen</string>
+    <string name="einst_stellt">stellt …</string>
+    <string name="einst_setzen">Setzen</string>
+    <string name="einst_an">an</string>
+    <string name="einst_aus">aus</string>
+    <string name="einst_weg">nicht erreichbar</string>
+    <string name="einst_jetzt">jetzt</string>
+    <string name="einst_fehler">„%1$s“ ließ sich nicht einstellen. Home Assistant hat es nicht angenommen; versuch es gleich noch einmal.</string>
+    <string name="einst_ungueltig">„%1$s“: bitte eine Zahl von %2$s bis %3$s.</string>
+</resources>

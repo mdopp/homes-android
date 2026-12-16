@@ -42,6 +42,8 @@ data class Card(
     val wort: String? = null,
     // Why it needs a look, Homes' few words (homes-android#290): the start screen's „Jetzt“ and its order; null: it needs none.
     val achtung: String? = null,
+    // A robot vacuum's (owner 2026-12-15): the service a tap calls, null while it is out of reach.
+    val saugerTippen: String? = null,
 ) {
     /**
      * Best-effort "active" reading across the supported domains. For a lock
@@ -73,3 +75,74 @@ data class Device(
 
 /** Covers whose open is confirm-first, matching the server's gate. */
 val SENSITIVE_COVER_CLASSES = setOf("garage", "door", "gate")
+
+/** A device's sheet (`/napi/geraet`, owner 2026-12-15), as its page on Homes. */
+data class Geraet(
+    val card: Card,
+    val automationen: List<Automation>,
+    /** Home Assistant did not say which automations use it: Homes' sentence. */
+    val automationenFehlt: String?,
+    val sauger: Saugerblatt?,
+    /** What Home Assistant lets a person set on its device, as Homes' page shows it. */
+    val einstellungen: List<Einstellung> = emptyList(),
+)
+
+/**
+ * One setting of a device (owner 2026-12-16): a vacuum's suction power ([art] "saugkraft") or a select
+ * (chips of [optionen]), a switch, a number between [min] and [max]. [dienst] sets it; [datenFuer] is its data.
+ */
+data class Einstellung(
+    val entityId: String,
+    val name: String,
+    val art: String,
+    val wert: String,
+    val dienst: String,
+    val erreichbar: Boolean,
+    val optionen: List<Option> = emptyList(),
+    val min: Double = 0.0,
+    val max: Double = 0.0,
+    val schritt: Double = 1.0,
+    val einheit: String? = null,
+) {
+    /** One choice: what HA calls it, and its words. */
+    data class Option(val wert: String, val text: String)
+
+    val istSchalter get() = art == "switch"
+    val istZahl get() = art == "number"
+
+    /** It, now [neu]: a switch's service turns it to the other side again. */
+    fun nun(neu: String) = copy(wert = neu, dienst = if (istSchalter) (if (neu == "on") "switch.turn_off" else "switch.turn_on") else dienst)
+
+    /** The call's data for [neu]: fan_speed, option or a number's value; none for a switch. */
+    fun datenFuer(neu: String): org.json.JSONObject? = when (art) {
+        "saugkraft" -> org.json.JSONObject().put("fan_speed", neu)
+        "select" -> org.json.JSONObject().put("option", neu)
+        "number" -> neu.replace(',', '.').toDoubleOrNull()?.takeIf { it in min..max }?.let { org.json.JSONObject().put("value", it) }
+        else -> null
+    }
+}
+
+/** One automation that uses the device: its switch is `automation.turn_on`/`turn_off`. */
+data class Automation(val entityId: String, val name: String, val an: Boolean, val zuletztMs: Long?, val weg: Boolean)
+
+/** A robot vacuum's sheet: its care parts, this run, the mop, the last run, the web page's map. */
+data class Saugerblatt(
+    val erreichbar: Boolean,
+    val pflege: List<Pflegeteil>,
+    val flaecheText: String?,
+    val dauerText: String?,
+    val mopp: String?,
+    val letzteMs: Long?,
+    val letzteWie: String?,
+    val karteSeite: String?,
+    /** HA can clean single rooms with it (CLEAN_AREA); the rooms HA's mapping names; the Hauskarte on Homes. */
+    val kannRaeume: Boolean = false,
+    val raeume: List<Raum> = emptyList(),
+    val hauskarte: String? = null,
+)
+
+/** A room of the house the robot cleans alone: vacuum.clean_area with [areaId]. */
+data class Raum(val areaId: String, val name: String)
+
+/** A part that wears: its life left in percent; [bald] under 15 %. */
+data class Pflegeteil(val name: String, val prozent: Int, val bald: Boolean)
