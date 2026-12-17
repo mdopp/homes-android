@@ -31,14 +31,14 @@ object GeraetWorte {
      * none for anything else or out of reach.
      */
     fun knoepfe(card: Card, now: Long = System.currentTimeMillis()): List<Taste> =
-        if (card.domain != "vacuum" || stumm(card, now)) emptyList() else card.saugerKnoepfe.mapNotNull { s -> TASTEN.firstOrNull { it.service == s && s != FINDEN } }
+        if (card.domain != VACUUM || stumm(card, now)) emptyList() else card.saugerKnoepfe.mapNotNull { s -> TASTEN.firstOrNull { it.service == s && s != FINDEN } }
 
     /**
      * Whether a vacuum says nothing at [now] (owner 2026-12-17: Robert showed „lädt, 85 %“ while he stood in
      * another room): Homes said so, or the time Homes gave passed on this phone's clock, for a card not read again.
      */
     fun stumm(card: Card, now: Long = System.currentTimeMillis()): Boolean =
-        card.domain == "vacuum" && (card.saugerStumm || card.saugerStummAbMs?.let { now >= it } == true)
+        card.domain == VACUUM && (card.saugerStumm || card.saugerStummAbMs?.let { now >= it } == true)
 
     /** Its words while it says nothing: „keine Antwort seit 10:15“, the date before today; Homes' own without a time. */
     fun stummText(ctx: Context, card: Card, now: Long = System.currentTimeMillis(), zone: TimeZone = TimeZone.getDefault()): String =
@@ -58,9 +58,10 @@ object GeraetWorte {
 
     /** How long until the next of [cards] turns silent at [now]; null when none will. */
     fun naechsteStille(cards: List<Card>, now: Long): Long? =
-        cards.filter { it.domain == "vacuum" && !stumm(it, now) }.mapNotNull { it.saugerStummAbMs?.minus(now) }.minOrNull()
+        cards.filter { it.domain == VACUUM && !stumm(it, now) }.mapNotNull { it.saugerStummAbMs?.minus(now) }.minOrNull()
 
     private const val FINDEN = "vacuum.locate"
+    private const val VACUUM = "vacuum"
 
     /** When: „heute 07:30“, „gestern 21:30“, else „14.12., 09:00“, as the triggers say it (works from API 23). */
     fun wann(ms: Long, now: Long, zone: TimeZone = TimeZone.getDefault()): String = Ausloeser.wann(ms, now, zone)
