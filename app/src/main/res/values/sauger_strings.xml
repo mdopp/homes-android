@@ -30,6 +30,8 @@
     <string name="sauger_gewechselt_fehler">Das hat nicht geklappt: Homes oder Home Assistant hat den Befehl nicht angenommen, %1$s zählt weiter wie bisher. Versuch es gleich noch einmal.</string>
     <string name="sauger_gewechselt_zu_lange">Homes hat nicht rechtzeitig geantwortet. Ob %1$s wieder ab 100 %% zählt, ist nicht sicher: schau später hier nach, bevor du es noch einmal versuchst.</string>
     <string name="sauger_letzte">Letzte Reinigung</string>
+    <string name="sauger_stumm_seit">keine Antwort seit %1$s</string>
+    <string name="sauger_stumm_hinweis">%1$s meldet sich nicht mehr: was hier steht, ist sein letzter Stand, nicht jetzt. Die Knöpfe gehen wieder, sobald er sich meldet.</string>
     <string name="sauger_nicht_erreichbar">Home Assistant erreicht den Saugroboter gerade nicht. Steht er in der Station und hat er Strom?</string>
     <string name="geraet_laedt">lädt …</string>
     <string name="geraet_nicht_gelesen">Homes antwortet gerade nicht. Die Seite des Geräts zeigt es dir auf Homes.</string>

@@ -69,6 +69,8 @@ class NapiContractTest {
             // put on the card by mitSauger geraet.go:62-70 in state home.go:195, favorites home.go:249, the stream live.go:390
             // the tile's "knoepfe" (owner 2026-12-16, mdopp/homes#504): saugerKurz geraet.go:61-63, sauger.Knoepfe
             "sauger", "tippen", "knoepfe", "batterie", "flaeche", "flaeche_einheit",
+            // a silent robot (owner 2026-12-17, mdopp/homes#511, main at c7135d1): saugerKurz geraet.go:73-87, sauger.Stumm and StummAb
+            "gemeldet_ms", "stumm_ab_ms", "stumm",
         )
 
         /**

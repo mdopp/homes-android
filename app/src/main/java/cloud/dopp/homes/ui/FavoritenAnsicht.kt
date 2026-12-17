@@ -73,7 +73,7 @@ class FavoritenAnsicht(
         val v = inflater.inflate(layout, parent, false)
         v.tag = card.entityId
         val name = DeviceLook.shortName(card.name)
-        val colour = ctx.getColor((if (grey) DeviceLook.Ton.MUTED else DeviceLook.tint(card.domain, card.deviceClass, card)).farbe)
+        val colour = ctx.getColor(ton(card).farbe)
         val icon = v.findViewById<ImageView>(R.id.row_icon)
         icon.setImageDrawable(bild(card))
         icon.imageTintList = ColorStateList.valueOf(colour)
@@ -96,7 +96,7 @@ class FavoritenAnsicht(
         val level = DeviceControls.of(card).slider
         val stop = DeviceControls.coverButtons(card).filter { it.service == "cover.stop_cover" }
         // the picture's words for a screen reader: „Küchenlicht, an · 60 %“
-        val said = listOf(name, StartDevices.stateText(card))
+        val said = listOf(name, words ?: StartDevices.stateText(card))
         if (level != null) {
             val says = level.says()
             levelView.text = says
@@ -155,6 +155,7 @@ class FavoritenAnsicht(
     private fun worte(card: Card): String? {
         val s = card.state?.trim()?.lowercase(java.util.Locale.ROOT)
         return when {
+            GeraetWorte.stumm(card) -> GeraetWorte.stummText(ctx, card) // a robot vacuum that says nothing: since when (owner 2026-12-17)
             s == null || s == "unavailable" || s == "unknown" -> StartDevices.stateText(card)
             s in UNTERWEGS || s == "jammed" -> StartDevices.stateText(card)
             card.domain in BILDLICH -> null
@@ -192,7 +193,14 @@ class FavoritenAnsicht(
     }
 
     /** On, open or moving: the tile takes a wash of its colour; shut, locked and off stay quiet. */
-    private fun active(card: Card) = !grey && DeviceLook.tint(card.domain, card.deviceClass, card) !in setOf(DeviceLook.Ton.MUTED, DeviceLook.Ton.FAINT, DeviceLook.Ton.OK)
+    /** The tile's colour: muted while Homes is out of reach, faint for a robot vacuum that says nothing, else its state's. */
+    private fun ton(card: Card): DeviceLook.Ton = when {
+        grey -> DeviceLook.Ton.MUTED
+        GeraetWorte.stumm(card) -> DeviceLook.Ton.FAINT
+        else -> DeviceLook.tint(card.domain, card.deviceClass, card)
+    }
+
+    private fun active(card: Card) = !grey && !GeraetWorte.stumm(card) && DeviceLook.tint(card.domain, card.deviceClass, card) !in setOf(DeviceLook.Ton.MUTED, DeviceLook.Ton.FAINT, DeviceLook.Ton.OK)
 
     companion object {
         private const val GAP_DP = 8

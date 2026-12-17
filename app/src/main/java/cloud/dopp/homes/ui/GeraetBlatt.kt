@@ -165,9 +165,9 @@ class GeraetBlatt(
             g == null && gelesen -> text(ctx.getString(R.string.geraet_laedt), R.style.Text_Homes_Body)
             g == null -> nichtGelesen()
             else -> {
-                text(StartDevices.stateText(g.card), R.style.Text_Homes_Headline)
+                text(if (GeraetWorte.stumm(g.card)) GeraetWorte.stummText(ctx, g.card) else StartDevices.stateText(g.card), R.style.Text_Homes_Headline)
                 g.sauger?.let { sauger(g.card, it) }
-                einstellungen.zeigen(g.einstellungen, stellt, einstFehler)
+                einstellungen.zeigen(if (GeraetWorte.stumm(g.card)) emptyList() else g.einstellungen, stellt, einstFehler) // none a silent robot would ignore
                 automationen(g)
             }
         }
@@ -179,8 +179,13 @@ class GeraetBlatt(
         knopf(ctx.getString(R.string.geraet_auf_homes)) { openHomes(cloud.dopp.homes.widget.HomesPages.item(card.page)) }
     }
 
-    private fun sauger(c: Card, s: Saugerblatt) {
-        if (!s.erreichbar) text(ctx.getString(R.string.sauger_nicht_erreichbar), R.style.Text_Homes_Body)
+    private fun sauger(c: Card, blatt: Saugerblatt) {
+        val stumm = GeraetWorte.stumm(c) // says nothing (owner 2026-12-17): as out of reach, its last word no news
+        val s = if (stumm) blatt.copy(erreichbar = false, flaecheText = null, dauerText = null, mopp = null) else blatt
+        when {
+            stumm && c.state != "unavailable" && c.state != "unknown" -> text(ctx.getString(R.string.sauger_stumm_hinweis, c.name), R.style.Text_Homes_Body)
+            !s.erreichbar -> text(ctx.getString(R.string.sauger_nicht_erreichbar), R.style.Text_Homes_Body)
+        }
         if (s.erreichbar) tasten(c)
         karte.fuer(entityId, c.name, s.karteStand)
         add(karte.ansicht)

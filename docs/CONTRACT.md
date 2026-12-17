@@ -1610,6 +1610,20 @@ Homes' side: mdopp/homes#498 (owner 2026-12-15), `internal/napi/geraet.go`.
   says its words at once („startet …“, „hält an …“, „fährt heim …“). The app
   no longer reads `tippen` (Homes' room row still uses it). Cleaning and
   returning, the tile wears the „on“ colour and wash; stuck, red.
+- **Keine Antwort** (owner 2026-12-17, mdopp/homes#511: Robert showed „lädt,
+  85 %“ while he stood in another room). `sauger` also has `gemeldet_ms?`
+  (his last report), `stumm_ab_ms?` (from when he counts as saying nothing
+  without a new report: 15 min charging, cleaning or returning, an hour at
+  rest, absent docked and full) and `stumm?: true` (he says nothing now: no
+  `tippen`, `knoepfe`, `batterie`, `flaeche`; `text`/`wort` „keine Antwort seit
+  10:15“, the date before today; the sheet `erreichbar: false`, no
+  `einstellungen`, `flaeche_text`, `dauer_text`, `mopp`). The app takes him
+  as silent when `stumm` says so or when `stumm_ab_ms` passed on its own clock
+  (`GeraetWorte.stumm`; the start screen draws again at that moment, a card
+  not read again turns by itself): the tile says „keine Antwort seit …“ from
+  `gemeldet_ms`, faint, no button; the sheet says „Robert meldet sich nicht
+  mehr: was hier steht, ist sein letzter Stand, nicht jetzt. …“ and has no
+  button, joystick, room, setting or Gewechselt; his care bars and last run stay.
 - A tap or a long press on a vacuum's tile opens its sheet (`ui/GeraetBlatt.kt`),
   filled by `GET /napi/geraet?entity_id=`. The reply is `{ok, card,
   automationen: [{entity_id, name, an, zuletzt_ms?, weg?}],

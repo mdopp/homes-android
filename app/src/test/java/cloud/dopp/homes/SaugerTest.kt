@@ -705,4 +705,74 @@ class SaugerTest {
         assertEquals(1, gelesen.get())
         assertEquals(listOf("vacuum.robert s1"), geholt)
     }
+
+    /** Robert's card [vor] ms after his last report: Homes' `gemeldet_ms`, and `stumm_ab_ms` 15 minutes on. */
+    private fun still(card: String, gemeldet: Long) =
+        card.replace("\"flaeche_einheit\":\"m²\"}", "\"flaeche_einheit\":\"m²\",\"gemeldet_ms\":$gemeldet,\"stumm_ab_ms\":${gemeldet + 15 * 60_000L}}")
+
+    /**
+     * Owner 2026-12-17: Robert showed „lädt, 85 %“ while he stood in another room. Homes' card says when he last
+     * reported and from when he counts as silent; silent — Homes said so, or that time passed on the phone's clock
+     * for a card not read again — he has no button and says since when: the time today, the date before.
+     */
+    @Test
+    fun aSilentRobotSaysSinceWhen() {
+        val z = java.util.TimeZone.getTimeZone("Europe/Berlin")
+        val now = 1765789200000L // 2025-12-15 10:00 in Berlin
+        val antwortet = ApiClient.parseFavorites(favorites(still(robert("docked", "lädt · 85 %", *docked), now - 2 * 60_000L)))!!.single()
+        assertEquals(now - 2 * 60_000L, antwortet.saugerGemeldetMs)
+        assertEquals(now + 13 * 60_000L, antwortet.saugerStummAbMs)
+        assertFalse(antwortet.saugerStumm)
+        assertFalse(GeraetWorte.stumm(antwortet, now))
+        assertEquals(docked.toList(), GeraetWorte.knoepfe(antwortet, now).map { it.service })
+        assertEquals(13 * 60_000L, GeraetWorte.naechsteStille(listOf(antwortet), now))
+        // not read again: at 10:13 the phone's clock turns him
+        assertTrue(GeraetWorte.stumm(antwortet, now + 13 * 60_000L))
+        assertTrue(GeraetWorte.knoepfe(antwortet, now + 13 * 60_000L).isEmpty())
+        assertNull("silent already: nothing to wait for", GeraetWorte.naechsteStille(listOf(antwortet), now + 13 * 60_000L))
+        assertEquals("keine Antwort seit 09:58", GeraetWorte.stummText(ctx(), antwortet, now + 13 * 60_000L, z))
+        // Homes says so: no buttons, his words its own
+        val stumm = ApiClient.parseFavorites(
+            favorites("""{"entity_id":"vacuum.robert","name":"Robert","domain":"vacuum","state":"docked","text":"keine Antwort seit 09:20","wort":"keine Antwort seit 09:20","sauger":{"stumm":true,"gemeldet_ms":${now - 40 * 60_000L},"stumm_ab_ms":${now - 25 * 60_000L}}}"""),
+        )!!.single()
+        assertTrue(stumm.saugerStumm)
+        assertTrue(GeraetWorte.stumm(stumm, now))
+        assertEquals("keine Antwort seit 09:20", GeraetWorte.stummText(ctx(), stumm, now, z))
+        assertEquals("since yesterday: the date", "keine Antwort seit 15.12.", GeraetWorte.stummText(ctx(), stumm, now + 24 * 3_600_000L, z))
+        assertEquals("15.12.", GeraetWorte.seit(now, now + 3 * 24 * 3_600_000L, z))
+        // docked and full: no time to turn, and a lamp never
+        val voll = antwortet.copy(saugerStummAbMs = null)
+        assertFalse(GeraetWorte.stumm(voll, now + 30 * 3_600_000L))
+        assertNull(GeraetWorte.naechsteStille(listOf(voll), now))
+        assertFalse(GeraetWorte.stumm(Card("light.x", "x", "light", null, "on", null, saugerStumm = true), now))
+    }
+
+    /** His tile, silent: his words since when, faint, no button; a tap still opens his sheet. */
+    @Test
+    fun aSilentTileHasNoButton() {
+        val gemeldet = System.currentTimeMillis() - 40 * 60_000L
+        val a = open(still(robert("docked", "lädt · 85 %", *docked), gemeldet))
+        val tile = Kacheln.of(a).single()
+        assertEquals("keine Antwort seit " + GeraetWorte.seit(gemeldet, System.currentTimeMillis()), words(tile))
+        assertTrue(knoepfe(tile).isEmpty())
+        a.finish()
+        val b = open(still(robert("docked", "lädt · 85 %", *docked), System.currentTimeMillis()))
+        assertEquals("answering: his state", "lädt · 85 %", words(Kacheln.of(b).single()))
+        assertEquals(2, knoepfe(Kacheln.of(b).single()).size)
+    }
+
+    /** His sheet, silent: why, no button (not Finden), no joystick, no room, no setting, no stale area; his care parts stay. */
+    @Test
+    fun aSilentSheetSaysWhyAndHasNoButton() {
+        val g = ApiClient.parseGeraet(blatt.replace(robert("docked", "lädt · 46 %", *docked), still(robert("docked", "lädt · 46 %", *docked), System.currentTimeMillis() - 40 * 60_000L)))!!
+        assertTrue(GeraetWorte.stumm(g.card))
+        val d = sheet(g)
+        val t = texts(d)
+        assertTrue(t.toString(), t.contains("Robert meldet sich nicht mehr: was hier steht, ist sein letzter Stand, nicht jetzt. Die Knöpfe gehen wieder, sobald er sich meldet."))
+        assertTrue(t.toString(), t.any { it.startsWith("keine Antwort seit ") })
+        assertTrue(t.contains("Filter · 12 % · bald tauschen"))
+        for (w in listOf("Saugen", "Pause", "Zur Station", "Finden", "Gewechselt", "Saugkraft", "12,5 m²", "Nur Küche")) {
+            assertFalse("„$w“ in $t", t.any { it == w || it.startsWith(w) })
+        }
+    }
 }

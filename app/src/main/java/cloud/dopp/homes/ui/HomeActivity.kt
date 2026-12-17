@@ -306,11 +306,16 @@ class HomeActivity : AppCompatActivity() {
             shown.isEmpty() -> group.addView(note(getString(R.string.home_devices_none)))
             else -> ansicht.kacheln(group, Jetzt.ordnen(shown)) // what wants attention first, then what is on (owner 2026-11-27)
         }
+        // a robot vacuum turns „keine Antwort seit …“ when its time passes, also without a new read (owner 2026-12-17)
+        group.removeCallbacks(stilleZeichnen)
+        GeraetWorte.naechsteStille(shown.orEmpty(), System.currentTimeMillis())?.let { group.postDelayed(stilleZeichnen, it + 1_000) }
         renderJetzt()
         // an open level sheet stays open across a fresh read and shows its level
         levelSheet?.let { sheet -> shown?.firstOrNull { it.entityId == sheet.entityId }?.let { sheet.refresh(DeviceControls.of(it).slider) } }
         geraetBlatt?.takeIf { it.dialog.isShowing }?.refresh() // and a vacuum's sheet reads its fresh state
     }
+
+    private val stilleZeichnen = Runnable { renderDevices() }
 
     /** A favorite's tap: a light, a switch or a cover switches, a lock opens its chooser, a vacuum its sheet, anything else its page. */
     private fun tapDevice(card: Card, switching: () -> Unit) {
