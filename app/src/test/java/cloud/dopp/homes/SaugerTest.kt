@@ -738,7 +738,7 @@ class SaugerTest {
         assertTrue(stumm.saugerStumm)
         assertTrue(GeraetWorte.stumm(stumm, now))
         assertEquals("keine Antwort seit 09:20", GeraetWorte.stummText(ctx(), stumm, now, z))
-        assertEquals("since yesterday: the date", "keine Antwort seit 14.12.", GeraetWorte.stummText(ctx(), stumm, now + 24 * 3_600_000L, z))
+        assertEquals("since yesterday: the date", "keine Antwort seit 15.12.", GeraetWorte.stummText(ctx(), stumm, now + 24 * 3_600_000L, z))
         assertEquals("15.12.", GeraetWorte.seit(now, now + 3 * 24 * 3_600_000L, z))
         // docked and full: no time to turn, and a lamp never
         val voll = antwortet.copy(saugerStummAbMs = null)
