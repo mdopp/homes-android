@@ -199,9 +199,15 @@ object Napi {
          * [SAUGER_KNOEPFE] are the tile's buttons by its state (owner 2026-12-16, mdopp/homes `sauger.Knoepfe`):
          * `vacuum.pause` and `vacuum.return_to_base` while it cleans, `vacuum.pause` while it drives home,
          * `vacuum.start` and `vacuum.return_to_base` otherwise; absent while it is out of reach.
+         * [SAUGER_GEMELDET_MS] is when it last reported, [SAUGER_STUMM_AB_MS] from when it counts as saying nothing
+         * without a new report (absent docked and full), [SAUGER_STUMM] that it says nothing now (owner 2026-12-17,
+         * mdopp/homes `sauger.Stumm`): then no `tippen`, `knoepfe`, `batterie`, `flaeche`, and its text „keine Antwort seit …“.
          */
         const val SAUGER = "sauger"
         const val SAUGER_KNOEPFE = "knoepfe"
+        const val SAUGER_GEMELDET_MS = "gemeldet_ms"
+        const val SAUGER_STUMM_AB_MS = "stumm_ab_ms"
+        const val SAUGER_STUMM = "stumm"
     }
 
     /**

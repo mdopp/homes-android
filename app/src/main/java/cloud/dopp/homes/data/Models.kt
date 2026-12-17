@@ -44,6 +44,11 @@ data class Card(
     val achtung: String? = null,
     // A robot vacuum's tile buttons by its state (owner 2026-12-16), Homes' services; none while it is out of reach.
     val saugerKnoepfe: List<String> = emptyList(),
+    // A robot vacuum's last report, and from when it counts as saying nothing without a new one (owner 2026-12-17:
+    // Robert showed „lädt, 85 %“ while he stood elsewhere); [saugerStumm]: Homes says it says nothing now.
+    val saugerGemeldetMs: Long? = null,
+    val saugerStummAbMs: Long? = null,
+    val saugerStumm: Boolean = false,
 ) {
     /**
      * Best-effort "active" reading across the supported domains. For a lock

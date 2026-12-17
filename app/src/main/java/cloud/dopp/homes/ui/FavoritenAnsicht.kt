@@ -73,7 +73,8 @@ class FavoritenAnsicht(
         val v = inflater.inflate(layout, parent, false)
         v.tag = card.entityId
         val name = DeviceLook.shortName(card.name)
-        val colour = ctx.getColor((if (grey) DeviceLook.Ton.MUTED else DeviceLook.tint(card.domain, card.deviceClass, card)).farbe)
+        val stumm = GeraetWorte.stumm(card) // a robot vacuum that says nothing: grey, its words since when, no button (owner 2026-12-17)
+        val colour = ctx.getColor((if (grey) DeviceLook.Ton.MUTED else if (stumm) DeviceLook.Ton.FAINT else DeviceLook.tint(card.domain, card.deviceClass, card)).farbe)
         val icon = v.findViewById<ImageView>(R.id.row_icon)
         icon.setImageDrawable(bild(card))
         icon.imageTintList = ColorStateList.valueOf(colour)
@@ -81,7 +82,7 @@ class FavoritenAnsicht(
         v.findViewById<TextView>(R.id.row_name).text = name
         val wordsView = v.findViewById<TextView>(R.id.row_room)
         val levelView = v.findViewById<TextView>(R.id.row_level)
-        val words = worte(card)
+        val words = if (stumm) GeraetWorte.stummText(ctx, card) else worte(card)
         wordsView.text = words
         wordsView.visibility = if (words == null) View.GONE else View.VISIBLE
         // the tile's words while a tap runs: „schaltet …“, a vacuum's button its own („hält an …“, owner 2026-12-16)
@@ -96,7 +97,7 @@ class FavoritenAnsicht(
         val level = DeviceControls.of(card).slider
         val stop = DeviceControls.coverButtons(card).filter { it.service == "cover.stop_cover" }
         // the picture's words for a screen reader: „Küchenlicht, an · 60 %“
-        val said = listOf(name, StartDevices.stateText(card))
+        val said = listOf(name, if (stumm) words else StartDevices.stateText(card))
         if (level != null) {
             val says = level.says()
             levelView.text = says
@@ -115,7 +116,7 @@ class FavoritenAnsicht(
             longPress(card)
             true
         }
-        v.backgroundTintList = ColorStateList.valueOf(ctx.getColor(R.color.gestaltung_card).let { tile -> if (active(card)) ColorUtils.blendARGB(tile, colour, WASH) else tile })
+        v.backgroundTintList = ColorStateList.valueOf(ctx.getColor(R.color.gestaltung_card).let { tile -> if (active(card) && !stumm) ColorUtils.blendARGB(tile, colour, WASH) else tile })
         val buttons = DeviceControls.coverButtons(card).ifEmpty { DeviceControls.of(card).buttons }
         val sauger = GeraetWorte.knoepfe(card) // a vacuum's ▶ ⏸ ⌂ by its state (owner 2026-12-16)
         when {
