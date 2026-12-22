@@ -46,6 +46,9 @@ object Verbindung {
     private const val LIVE = "live"
     private const val STAND = "stand"
 
+    /** OkHttp's word for a call the app itself gave up. */
+    private const val ABGEBROCHEN = "Canceled"
+
     private fun p(ctx: Context): SharedPreferences =
         ctx.applicationContext.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
 
@@ -62,10 +65,13 @@ object Verbindung {
     }
 
     /** The live stream opened ([offen]: Homes is there, now) or ended. */
-    fun live(ctx: Context, offen: Boolean) = schreiben(ctx) { p ->
-        if (offen) remove(FEHLER)
-        if (offen || p.getBoolean(LIVE, false)) putLong(STAND, System.currentTimeMillis())
-        putBoolean(LIVE, offen)
+    fun live(ctx: Context, offen: Boolean) {
+        if (offen) BoxWeg.da(ctx)
+        schreiben(ctx) { p ->
+            if (offen) remove(FEHLER)
+            if (offen || p.getBoolean(LIVE, false)) putLong(STAND, System.currentTimeMillis())
+            putBoolean(LIVE, offen)
+        }
     }
 
     /**
@@ -75,6 +81,7 @@ object Verbindung {
      */
     fun ergebnis(ctx: Context, t: Throwable?, code: Int?) {
         val fehler = Zustand.ausFehler(t, code, netz(ctx))
+        if (code != null) BoxWeg.da(ctx) else if (fehler == Zustand.BOX_WEG && t?.message != ABGEBROCHEN) BoxWeg.verpasst(ctx)
         when {
             fehler != null -> schreiben(ctx) { putString(FEHLER, fehler.name) }
             t == null && code != null -> schreiben(ctx) {

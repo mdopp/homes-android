@@ -77,7 +77,8 @@ class GemeinsamClient(
     }
 
     companion object {
-        private val HTTP: OkHttpClient by lazy {
+        /** The calls' client; the sync adapters have [cloud.dopp.homes.verbindung.Verbindung] hear how each ends. */
+        val HTTP: OkHttpClient by lazy {
             HomesHttp.client(connect = 15, read = 60)
         }
     }

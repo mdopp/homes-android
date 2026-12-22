@@ -1716,3 +1716,25 @@ Homes' side: mdopp/homes#498 (owner 2026-12-15), `internal/napi/geraet.go`.
   screen's tile „Meine Dateien“, „Dateien öffnen“ under the switch and the app's second launcher icon „Zuhause“ (`laufwerk/ZuhauseIcon.kt`: there while it is on, the folders on a long press, offered for the home screen right after the switch), all through
   `laufwerk/ZuhauseActivity.kt`: Android's file browser (DocumentsUI) at „Zuhause“, else its picker there.
 - It reads only when an app asks: no service, job, poll or notification of its own.
+
+## (u) The box is down: an admin's phone notices
+
+(The owner, 2026-12-22; „bitte berücksichtigen, dass ja eh schon Polls/Push-Notifications eingebaut sind“.) The box
+cannot say that it is down, his phone can: one quiet notification „Die Box ist seit 14:10 nicht erreichbar.“ with what
+to check (`verbindung/BoxWeg.kt`, channel `box`, low importance).
+
+- **No request of its own.** Every contact the app has anyway reports to `verbindung/Verbindung.kt`: the live stream's
+  opening and its retries (2 s to 60 s) and the widgets' reads while the screen is on; the Homes account's sync, hourly
+  and also with the screen off, which Android's SyncManager repeats by itself after a failure (30 s, doubling). No job,
+  alarm, service, wakelock or poll was added; nothing goes to anybody but the box.
+- **A sign of life** is any answer over HTTP, also a refusal or the proxy's 502 (then the box is there, Homes is not).
+- **Said** when nobody answered for 15 minutes, longer than a planned restart, by at least two tries in a row over at
+  least a minute (after a pause of 20 minutes and more the new tries have to show it themselves; a miss older than two
+  hours counts nothing). The time said is the first miss.
+- **Not said** while Android has not confirmed the phone's own internet (`NET_CAPABILITY_VALIDATED`), for a family
+  member (Homes sends `wartet` to admins only), or with the switch „Melden, wenn die Box nicht erreichbar ist“ under
+  „Dieses Telefon“ off (on by default).
+- **Once per outage**, gone by itself with the next contact. From outside, the box and the home's internet cannot be
+  told apart; the notification says so.
+- **Limit**: with the screen off and no part of the Homes account synced there is no contact; it is noticed once the
+  phone is used.

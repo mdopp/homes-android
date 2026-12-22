@@ -17,6 +17,7 @@ import cloud.dopp.homes.data.ServerStore
 import cloud.dopp.homes.data.TokenStore
 import cloud.dopp.homes.sicherung.Lauf
 import cloud.dopp.homes.ui.HomesKontoActivity
+import cloud.dopp.homes.verbindung.Verbindung
 
 /**
  * The Homes account's three bound services (#206): its authenticator, and one
@@ -79,7 +80,7 @@ private class KontoSyncAdapter(ctx: Context, private val teil: HomesKonto.Teil) 
             store.melde(teil, Lauf.NICHT_GEKOPPELT)
             return
         }
-        val client = GemeinsamClient(base, token)
+        val client = GemeinsamClient(base, token, Verbindung.gemeldet(context, GemeinsamClient.HTTP)) // also a sign of life with the screen off (BoxWeg)
         when (teil) {
             HomesKonto.Teil.KONTAKTE -> KontakteAbgleich(provider, store, client::kontakte, client::schreiben, base).laufen(result)
             HomesKonto.Teil.KALENDER -> KalenderAbgleich(provider, store, client::kalender, client::schreiben).laufen(result)

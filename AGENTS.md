@@ -54,7 +54,9 @@ These rules apply to every session, human or agent.
   are „Haushalts-Kontakte“ and „Haushalts-Kalender“ (the owner's call,
   2026-11-05), and asking for a module is an „Anfrage“, not a „Wunsch“.
 - Messages to people go through their chat channel (laib ADR 0022 §3), not the
-  app. Five notifications, and only these: the Werkstatt's measurement — its
+  app. Six notifications, and only these: that the box is down, for an admin, once per outage (owner 2026-12-22,
+  `verbindung/BoxWeg.kt`, channel `box`; it adds no job, alarm, service or request of its own: the contacts the app
+  has anyway are the signs of life, docs/CONTRACT.md (u)), and five more: the Werkstatt's measurement — its
   question and what came of it (owner 2026-12-03, homes ADR 0006; channel
   `messung`, `messen/MessungFrage.kt`) —, the live service's quiet one, which says
   what matters now (owner 2026-12-07, 2026-12-10, `zeile/`, docs/CONTRACT.md (r)), the badge's
@@ -359,7 +361,8 @@ app/src/main/java/cloud/dopp/homes/
                Daten sichern, Zurückholen, Standortverlauf, Homes-Konto
   realtime/    LiveService, the live widgets' foreground service, and the stream protocol
   verbindung/  the one answer about the line to Homes (live, paused, box not
-               reachable, no network, not paired) for notification, start, widgets
+               reachable, no network, not paired) for notification, start, widgets; BoxWeg: an admin's phone says once
+               that the box is down (docs/CONTRACT.md (u))
   sicherung/   the backup job (SicherungWorker), restore, age (Age.ab: encrypted from any offset), SMS/vCard
   standort/    location recording (Plan, Ruhe, Puffer) and the history import
   konto/       the Homes account: two sync adapters, vCard and iCal readers
