@@ -37,6 +37,12 @@
          %1$s = Geraetename. -->
     <string name="widget_action_failed">%1$s nicht geschaltet – Homes antwortet nicht</string>
 
+    <!-- Nicht zu Hause (homes ADR 0009): Homes schaltet für ein Telefon nur im WLAN oder über das VPN.
+         Der Satz kommt von Homes; unterwegs_satz steht nur da, wenn keiner kam. -->
+    <string name="unterwegs_titel">Nicht geschaltet</string>
+    <string name="unterwegs_satz">Unterwegs geht Schalten nur mit VPN oder im Browser, mit dem zweiten Faktor.</string>
+    <string name="unterwegs_browser">Im Browser schalten</string>
+
     <!-- Die Auswahl eines Schlosses (#92). %1$s = Gerätename. Die Wörter der
          Einträge kommen aus widget_confirm_* (#85), nicht von hier. -->
     <string name="widget_lock_title">%1$s · Schloss</string>

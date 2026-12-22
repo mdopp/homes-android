@@ -24,6 +24,9 @@ object HomesPages {
     /** Every device, by room: the start screen's „Alle Geräte“. */
     const val RAEUME = "/raeume"
 
+    /** One device's own page, where it is switched too. */
+    fun geraet(entityId: String): String = page("$RAEUME/$entityId") ?: RAEUME
+
     /** The house's power: the energy widget's tap. */
     const val ENERGIE = "/energie"
 

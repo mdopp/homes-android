@@ -1,6 +1,8 @@
 package cloud.dopp.homes.widget
 
 import android.app.Activity
+import android.content.Context
+import android.content.Intent
 import android.os.Bundle
 import cloud.dopp.homes.R
 import cloud.dopp.homes.data.ApiClient
@@ -33,6 +35,11 @@ class WidgetActionActivity : Activity() {
         val entityId = intent.getStringExtra(WidgetActionReceiver.EXTRA_ENTITY)?.takeIf { it.isNotBlank() }
         if (entityId == null) {
             finish()
+            return
+        }
+        // Homes refused the switch because the phone is not at home: say it, offer the browser.
+        intent.getStringExtra(EXTRA_UNTERWEGS)?.let {
+            Unterwegs.fragen(this, entityId, it) { finish() }
             return
         }
         // Lock chooser (#92) carries no service — the pick names it.
@@ -108,10 +115,11 @@ class WidgetActionActivity : Activity() {
         val name = label(entityId)
         thread {
             // The call's own answer decides (#111): a refused "Abschließen" must not end in silence.
-            val ok = runCatching { ApiClient(applicationContext).call(entityId, service, confirmed = true) }.getOrDefault(false)
-            if (!ok) WidgetActionReceiver.reportFailure(applicationContext, name)
+            val r = runCatching { ApiClient(applicationContext).call(entityId, service, confirmed = true) }
+            val unterwegs = r.exceptionOrNull() as? ApiClient.UnterwegsException
+            if (unterwegs == null && r.getOrNull() != true) WidgetActionReceiver.reportFailure(applicationContext, name)
             DeviceTaps.done(applicationContext, entityId)
-            runOnUiThread { finish() }
+            runOnUiThread { if (unterwegs != null) Unterwegs.fragen(this, entityId, unterwegs.satz) { finish() } else finish() }
         }
     }
 
@@ -135,5 +143,14 @@ class WidgetActionActivity : Activity() {
 
         /** Int extra: the lock's `supported_features` from its card; -1 when unknown. */
         const val EXTRA_FEATURES = "supported_features"
+
+        /** String extra: Homes' sentence for a switch refused because the phone is not at home ([Unterwegs]). */
+        const val EXTRA_UNTERWEGS = "unterwegs"
+
+        /** The question of [Unterwegs] for a tap that has no screen of its own. */
+        fun unterwegs(ctx: Context, entityId: String, satz: String): Intent = Intent(ctx, WidgetActionActivity::class.java)
+            .putExtra(WidgetActionReceiver.EXTRA_ENTITY, entityId)
+            .putExtra(EXTRA_UNTERWEGS, satz)
+            .addFlags(ActionDialog.TASK_FLAGS)
     }
 }

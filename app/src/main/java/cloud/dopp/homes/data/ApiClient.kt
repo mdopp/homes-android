@@ -2,6 +2,7 @@ package cloud.dopp.homes.data
 
 import android.content.Context
 import cloud.dopp.homes.data.Napi.AddableJson
+import cloud.dopp.homes.data.Napi.CallJson
 import cloud.dopp.homes.data.Napi.CardJson
 import cloud.dopp.homes.data.Napi.EnergyJson
 import cloud.dopp.homes.data.Napi.FavoritesJson
@@ -40,6 +41,9 @@ class ApiClient(private val ctx: Context) {
 
     /** Homes refused a sensitive action (garage/door open) without confirm. */
     class SensitiveException : Exception("sensitive action needs confirmation")
+
+    /** Homes switches nothing for a phone that is not at home (homes ADR 0009); [satz] is its sentence. */
+    class UnterwegsException(val satz: String) : Exception(satz)
 
     /**
      * What Share → Homes came to (homes#120): [Kept] — Homes has the note, [said]
@@ -101,7 +105,8 @@ class ApiClient(private val ctx: Context) {
     /**
      * Run a scoped HA service on one entity. `service` is dotted
      * (`light.toggle`, `cover.open_cover`). Throws [SensitiveException] on
-     * Homes' 403 confirm gate; returns true on success.
+     * Homes' 403 confirm gate, [UnterwegsException] when the phone is not at
+     * home; returns true on success.
      */
     fun call(
         entityId: String,
@@ -112,6 +117,7 @@ class ApiClient(private val ctx: Context) {
         val body = Napi.HA_CALL.json(entityId, service, data, if (confirmed) true else null).asBody()
         http.newCall(authed(Napi.HA_CALL, body = body)).execute().use { resp ->
             if (resp.code == 403) throw SensitiveException()
+            if (resp.code == HttpURLConnection.HTTP_CONFLICT) unterwegs(resp.body?.string())?.let { throw it }
             return resp.isSuccessful
         }
     }
@@ -237,6 +243,11 @@ class ApiClient(private val ctx: Context) {
     }
 
     companion object {
+        /** A 409's body as „not at home“; null for any other conflict. */
+        fun unterwegs(body: String?): UnterwegsException? = HomesHttp.json(body)
+            ?.takeIf { HomesHttp.text(it, CallJson.GRUND) == "draussen" }
+            ?.let { UnterwegsException(HomesHttp.text(it, CallJson.ERROR).orEmpty()) }
+
         /** One client per process: its connection pool and threads are shared by every call. */
         private val HTTP: OkHttpClient by lazy {
             // Uploads (camera #36) can be a few MB; give the write side room.
