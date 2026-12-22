@@ -16,6 +16,7 @@ import androidx.core.view.isVisible
 import cloud.dopp.homes.R
 import cloud.dopp.homes.auftraege.Markdown
 import cloud.dopp.homes.data.Assistent
+import cloud.dopp.homes.widget.HomesPages
 import com.google.android.material.bottomsheet.BottomSheetBehavior
 import com.google.android.material.bottomsheet.BottomSheetDialog
 import com.google.android.material.chip.Chip
@@ -42,6 +43,7 @@ class SprechenBlatt(private val a: ComponentActivity, private val sprechen: Spre
     private val zeile = text(R.style.Text_Homes_Label)
     private val wahl = ChipGroup(dialog.context)
     private val nochmal = knopf(R.string.sprechen_nochmal)
+    private val browser = knopf(R.string.unterwegs_browser)
     private val schritt = text(R.style.Text_Homes_Body)
     private val letzte = knopf(R.string.sprechen_letzte_zu).apply {
         gravity = Gravity.START or Gravity.CENTER_VERTICAL
@@ -71,7 +73,7 @@ class SprechenBlatt(private val a: ComponentActivity, private val sprechen: Spre
         frage.setBackgroundResource(R.drawable.blase_du)
         val innen = a.resources.getDimensionPixelSize(R.dimen.space_sm)
         frage.setPadding(innen, innen, innen, innen)
-        listOf(frage, antwort, zeile, schritt, letzte, liste, lang, wahl, nochmal).forEach { v ->
+        listOf(frage, antwort, zeile, schritt, letzte, liste, lang, wahl, browser, nochmal).forEach { v ->
             spalte.addView(v, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { topMargin = innen })
         }
         (frage.layoutParams as LinearLayout.LayoutParams).apply { width = ViewGroup.LayoutParams.WRAP_CONTENT; gravity = Gravity.END }
@@ -144,7 +146,7 @@ class SprechenBlatt(private val a: ComponentActivity, private val sprechen: Spre
 
     /** The turn's own lines gone: it ended, or a new one starts. */
     private fun laufendWeg() {
-        listOf(schritt, letzte, liste, lang).forEach { it.isVisible = false }
+        listOf(schritt, letzte, liste, lang, browser).forEach { it.isVisible = false }
     }
 
     /** The reply: Markdown, its choices, and Homes' line when it broke off; switched at once: „✓ Erledigt: …“, then it closes. */
@@ -157,6 +159,8 @@ class SprechenBlatt(private val a: ComponentActivity, private val sprechen: Spre
         zeile.text = e.hinweis
         zeile.isVisible = e.hinweis != null
         wahlZeigen(e.wahl)
+        browser.isVisible = e.seite != null
+        browser.setOnClickListener { a.startActivity(HomesPages.intent(a, HomesPages.item(e.seite))) }
         if (e.erledigt && e.wahl.isEmpty()) uhr.postDelayed(zu, ZU_MS)
     }
 

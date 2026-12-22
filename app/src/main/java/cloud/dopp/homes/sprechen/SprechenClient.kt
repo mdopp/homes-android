@@ -3,6 +3,7 @@ package cloud.dopp.homes.sprechen
 import android.content.Context
 import cloud.dopp.homes.auftraege.AuftraegeClient
 import cloud.dopp.homes.auftraege.AuftraegeClient.Antwort
+import cloud.dopp.homes.data.ApiClient
 import cloud.dopp.homes.data.HomesHttp
 import cloud.dopp.homes.data.Napi
 import cloud.dopp.homes.data.Napi.DiktatJson
@@ -19,12 +20,14 @@ import okhttp3.OkHttpClient
 import okhttp3.Request
 import okhttp3.RequestBody.Companion.toRequestBody
 import org.json.JSONObject
+import java.net.HttpURLConnection
 
 /**
  * What the assistant said: its reply (Markdown), the choices its last line offered, Homes' line when it broke off, and
- * [erledigt] when Home Assistant switched something at once (field report 2026-12-07: „Bürolicht ist aus.“ with a check).
+ * [erledigt] when Home Assistant switched something at once (field report 2026-12-07: „Bürolicht ist aus.“ with a check);
+ * [seite] when he asked to switch something while not at home: Homes' page where that goes (homes ADR 0009).
  */
-data class Erwiderung(val antwort: String, val wahl: List<String>, val hinweis: String?, val erledigt: Boolean = false)
+data class Erwiderung(val antwort: String, val wahl: List<String>, val hinweis: String?, val erledigt: Boolean = false, val seite: String? = null)
 
 /**
  * Where a followed turn is (owner 2026-12-07, 23:40: a research question ran minutes, „Aber auch eine gewisse
@@ -63,7 +66,9 @@ class SprechenClient(
     /** [text] to the assistant, followed: Home Assistant's reply at once (a [Zug] without id), or the turn's id. */
     fun sagen(text: String): Antwort<Zug> {
         val e = Napi.SPRECHEN
-        return rufe(e.request(base, token, body = e.json(text, true).asBody())) { o -> o?.let(::zugAus) }
+        return HomesHttp.rufe(http, e.request(base, token, body = e.json(text, true).asBody()), Antwort.Zeit, Antwort.Offline) { code, body ->
+            unterwegsAus(code, body)?.let { Antwort.Ok(it) } ?: AuftraegeClient.antwortAus(code, body) { o -> o?.let(::zugAus) }
+        }
     }
 
     /** Where turn [id] is now; its end once it ended. */
@@ -89,13 +94,19 @@ class SprechenClient(
             return SprechenClient(base, token)
         }
 
+        /** Homes' 409 to a switch from outside the house, as a reply: its sentence and the page; null for any other answer. */
+        fun unterwegsAus(code: Int, body: String?): Zug? {
+            val nein = if (code == HttpURLConnection.HTTP_CONFLICT) ApiClient.unterwegs(body) else null
+            return nein?.let { Zug(null, ZugStand.FERTIG, ende = Erwiderung(it.satz, emptyList(), null, seite = HomesHttp.text(HomesHttp.json(body), SprechenJson.SEITE))) }
+        }
+
         /** The reply; none without its `antwort`. */
         fun erwiderungAus(o: JSONObject): Erwiderung? {
             val antwort = HomesHttp.text(o, SprechenJson.ANTWORT)?.let(::ohneUmschreibung)?.takeIf { it.isNotBlank() } ?: return null
             val w = o.optJSONArray(SprechenJson.WAHL)
             val wahl = if (w == null) emptyList() else (0 until w.length()).map { w.optString(it) }.filter { it.isNotBlank() }
             val hinweis = HomesHttp.text(o, SprechenJson.HINWEIS)?.takeIf { it.isNotBlank() }
-            return Erwiderung(antwort, wahl, hinweis, o.optBoolean(SprechenJson.ERLEDIGT, false))
+            return Erwiderung(antwort, wahl, hinweis, o.optBoolean(SprechenJson.ERLEDIGT, false), HomesHttp.text(o, SprechenJson.SEITE))
         }
 
         /**

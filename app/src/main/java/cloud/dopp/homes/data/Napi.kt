@@ -1594,6 +1594,9 @@ object Napi {
         const val ERLEDIGT = "erledigt"
         const val FEHLER = StandJson.FEHLER
 
+        /** Asked to switch while not at home: Homes' page where that goes (homes ADR 0009). */
+        const val SEITE = "seite"
+
         /** A turn to follow instead (202): its id and `stand`, [SprechenZugJson]'s first two. */
         const val ZUG = SprechenZugJson.ZUG
         const val STAND = SprechenZugJson.STAND
@@ -1621,6 +1624,7 @@ object Napi {
         const val WAHL = SprechenJson.WAHL
         const val HINWEIS = SprechenJson.HINWEIS
         const val FEHLER = SprechenJson.FEHLER
+        const val SEITE = SprechenJson.SEITE
     }
 
     /** The values of a followed turn's `stand`. */
