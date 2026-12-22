@@ -27,7 +27,7 @@ class NapiRequestTest {
     private val token = "homes_device_T1"
 
     private val all = listOf(
-        Napi.ASSISTENT, Napi.WHOAMI, Napi.HA_CALL,
+        Napi.ASSISTENT, Napi.HA_CALL,
         Napi.STATE, Napi.ENERGY, Napi.FAVORITES, Napi.ADDABLE, Napi.WATCH, Napi.EVENTS,
     )
 
@@ -41,6 +41,14 @@ class NapiRequestTest {
             assertEquals(e.toString(), "https://homes.example" + e.path, r.url.toString())
         }
         assertEquals("text/event-stream", Napi.EVENTS.request(base, token).header("Accept"))
+    }
+
+    /** The pairing has no token yet: no empty bearer goes out. */
+    @Test
+    fun thePairingGoesWithoutAToken() {
+        val r = Napi.KOPPELN.request(base, "", body = Napi.KOPPELN.json("C", "G").asBody())
+        assertEquals(null, r.header("Authorization"))
+        assertEquals("POST https://homes.example/napi/koppeln", "${r.method} ${r.url}")
     }
 
     @Test

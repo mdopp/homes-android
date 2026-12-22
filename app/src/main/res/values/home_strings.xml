@@ -17,7 +17,7 @@
     <string name="qr_prompt">QR-Code von Box → Telefone scannen</string>
     <string name="qr_invalid">Kein gültiger Kopplungs-Code.</string>
     <string name="pairing_success">Gekoppelt ✓</string>
-    <string name="pairing_failed">Kopplung fehlgeschlagen – ungültiger Zugang</string>
+    <string name="pairing_failed">Homes bei dir zu Hause ist für diese App noch zu alt. Es aktualisiert sich nachts selbst; kopple morgen noch einmal.</string>
     <string name="server_http_refused">Die Adresse muss mit https:// beginnen. Über http:// ginge der Zugang unverschlüsselt durchs Netz.</string>
     <string name="pairing_not_started">Diesen Kopplungs-Link hat die App nicht angefordert. Zum Koppeln die Adresse hier eingeben.</string>
     <string name="pairing_confirm_title">Koppeln?</string>
@@ -26,8 +26,8 @@
     <string name="pairing_confirm_server">Mit %1$s verbinden und dort koppeln?</string>
     <string name="pairing_confirm_yes">Koppeln</string>
     <string name="pairing_confirm_no">Abbrechen</string>
-    <string name="pairing_refused">Homes kennt diesen Zugang nicht. Bitte neu koppeln.</string>
-    <string name="pairing_unreachable">Homes ist gerade nicht erreichbar. Bitte später neu koppeln.</string>
+    <string name="pairing_refused">Homes hat diese Kopplung nicht angenommen. Tippe noch einmal auf „Koppeln“.</string>
+    <string name="pairing_unreachable">Homes ist gerade nicht erreichbar. Tippe in ein paar Minuten noch einmal auf „Koppeln“.</string>
     <string name="pairing_not_saved">Der Zugang ließ sich auf diesem Telefon nicht speichern. Die App ist nicht gekoppelt; bitte neu koppeln.</string>
     <string name="home_no_browser">Kein Browser gefunden.</string>
     <string name="pairing_action">Mit Homes koppeln</string>

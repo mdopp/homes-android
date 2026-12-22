@@ -100,5 +100,6 @@ budget ui        5125  # 5111 -> 5125 (the owner 2026-12-22: his phone notices w
                        # 4246 -> 4375 (field bug 2026-11-30 (Namen halb übernommen), owner approved 2026-11-30 „Ja“): GanzerName, a whole name written into every name row in one batch or none, NFC-compared, what the phone has said back;
                        #   the export's name from the first writable raw contact's row, the one the correction writes; a refused batch reported as nothing written
                        # 4001 -> 4002 (owner 2026-12-03 (Telefon misst für die Werkstatt), owner approved 2026-12-03 „Ja“): HomeActivity's front fetches what the Werkstatt asked this phone to measure (MessungFrage.holen)
-budget data      3918  # 3917 -> 3918 (the owner 2026-12-22: his phone notices when the box is down; the raise to be OK'd by him): the sync's client named for it
+budget data      3929  # 3918 -> 3929 (the security review the owner asked to have closed, 2026-12-22, homes ADR 0011; the raise to be OK'd by him): the pairing's secret, its fingerprint and the call that turns the link's code into the token (Pairing, ApiClient.koppeln), whoami gone;
+                       # 3917 -> 3918 (the owner 2026-12-22: his phone notices when the box is down; the raise to be OK'd by him): the sync's client named for it
                        # 3914 -> 3917 (owner 2026-12-22, „Für dich … Passt“, mdopp/homes#556): a card's `ruht`;

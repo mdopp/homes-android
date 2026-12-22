@@ -30,8 +30,8 @@ fun Napi.Endpoint.request(
     require(headers.keys == this.headers.toSet()) { "$this sends the headers ${this.headers}, not ${headers.keys}" }
     val b = Request.Builder()
         .url(base.trimEnd('/') + target)
-        .header(Napi.AUTH_HEADER, Napi.bearer(token))
         .method(method.name, body)
+    if (token.isNotEmpty()) b.header(Napi.AUTH_HEADER, Napi.bearer(token)) // none yet: the pairing
     accept?.let { b.header("Accept", it) }
     headers.forEach { (name, value) -> b.header(name, value) }
     return b.build()

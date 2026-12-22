@@ -31,18 +31,19 @@ import org.robolectric.shadows.ShadowToast
 
 /**
  * Pairing with Homes (#176, laib ADR 0022 §1): the person enters Homes'
- * address, the app opens /pair-device, the person confirms, Homes redirects to
- * cloud.dopp.homes://pair#token=homes_device_…, done. One set of names, and no
+ * address, the app opens /pair-device with the fingerprint of a fresh secret, the
+ * person confirms, Homes redirects to cloud.dopp.homes://pair#code=…, and the app
+ * gets its token for code and secret together (homes ADR 0011), done. One set of names, and no
  * other: an old token or an old link pairs nothing.
  *
  * Nothing replaces the server or the token behind the person's back: a pair
  * link counts only while a pairing the app started is pending, a link or a
  * setup QR is stored only after a dialog that names the host, a token is
- * stored only after Homes answers `GET /napi/whoami` for it, and an address
+ * taken only from that Homes' answer, never from a link, and an address
  * over plain http is refused with a message. A token that cannot be saved is
  * said so, never toasted as a success.
  *
- * [Reach] finds the pairing's seams by name (red first): `Pairing.whoami`
+ * [Reach] finds the pairing's seams by name (red first): `Pairing.koppeln`
  * answers in place of Homes, `TokenStore.backend` in place of the keystore,
  * which Robolectric does not have.
  */
@@ -56,18 +57,19 @@ class PairingTest {
 
     private val pairing = "cloud.dopp.homes.data.Pairing"
     private val tokens = "cloud.dopp.homes.data.TokenStore"
-    private val link = Uri.parse("cloud.dopp.homes://pair#token=homes_device_TESTTOKEN123&id=abc")
+    private val link = Uri.parse("cloud.dopp.homes://pair#code=CODE1")
 
-    /** Who asked Homes about which token, and what Homes answers. */
+    /** What the app showed Homes, and whether Homes gives the token. */
     private val asked = java.util.concurrent.CopyOnWriteArrayList<String>()
+    private val secrets = java.util.concurrent.CopyOnWriteArrayList<String>()
     @Volatile
-    private var homesSays = 200
+    private var homesSays: Pairing.Antwort? = Pairing.Antwort("homes_device_TESTTOKEN123", null)
 
     @Before
     fun clean() {
         runCatching { Reach.set(tokens, "backend", ctx().getSharedPreferences("test_tokens", Context.MODE_PRIVATE)) }
         runCatching {
-            Reach.set(pairing, "whoami", { server: String, token: String -> asked += "$server $token"; homesSays })
+            Reach.set(pairing, "koppeln", { server: String, code: String, geheimnis: String -> asked += "$server $code"; secrets += geheimnis; homesSays })
         }
         runCatching { Reach.call(pairing, "cancel", ctx()) }
         TokenStore.clear(ctx())
@@ -138,32 +140,42 @@ class PairingTest {
     }
 
     @Test
-    fun homesPairLinkCarriesTheToken() {
-        val uri = Uri.parse("cloud.dopp.homes://pair#token=homes_device_TESTTOKEN123&id=abc")
-        assertTrue(PairLinks.isPairLink(uri))
-        assertEquals("homes_device_TESTTOKEN123", PairLinks.pairToken(uri))
-        assertEquals(
-            "homes_device_TEST+TOKEN",
-            PairLinks.pairToken(Uri.parse("cloud.dopp.homes://pair?id=abc&token=homes_device_TEST%2BTOKEN")),
-        )
+    fun homesPairLinkCarriesACode() {
+        assertTrue(PairLinks.isPairLink(link))
+        assertEquals("CODE1", PairLinks.pairCode(link))
+        assertNull(PairLinks.pairCode(Uri.parse("cloud.dopp.homes://pair#code=")))
+        assertNull(PairLinks.pairCode(Uri.parse("$oldScheme://pair#code=CODE1")))
+        assertNull(PairLinks.pairCode(Uri.parse("homes://pair#code=CODE1")))
     }
 
     @Test
-    fun anOldLinkOrAnOldTokenPairsNothing() {
-        assertFalse(PairLinks.isPairLink(Uri.parse("$oldScheme://pair#token=homes_device_X")))
-        assertNull(PairLinks.pairToken(Uri.parse("$oldScheme://pair#token=homes_device_X")))
-        assertNull(PairLinks.pairToken(Uri.parse("cloud.dopp.homes://pair#token=${oldPrefix}X")))
-        assertNull(PairLinks.parseSetup("$oldScheme://setup?server=https%3A%2F%2Fhomes.example"))
-        assertNull(PairLinks.pairToken(Uri.parse("homes://pair#token=homes_device_X")))
-    }
-
-    @Test
-    fun theSetupQrNamesHomesAndMayCarryAToken() {
-        val s = PairLinks.parseSetup("cloud.dopp.homes://setup?server=https%3A%2F%2Fhomes.example&token=homes_device_T1")
+    fun theSetupQrNamesHomesAndMayCarryACode() {
+        val s = PairLinks.parseSetup("cloud.dopp.homes://setup?server=https%3A%2F%2Fhomes.example&code=C1")
         assertEquals("https://homes.example", s?.server)
-        assertEquals("homes_device_T1", s?.token)
-        assertNull(PairLinks.parseSetup("cloud.dopp.homes://setup?server=https%3A%2F%2Fhomes.example&token=${oldPrefix}T")?.token)
-        assertNull(PairLinks.parseSetup("cloud.dopp.homes://setup?token=homes_device_X"))
+        assertEquals("C1", s?.code)
+        assertNull(PairLinks.parseSetup("cloud.dopp.homes://setup?server=https%3A%2F%2Fhomes.example&token=homes_device_T")?.code)
+        assertNull(PairLinks.parseSetup("cloud.dopp.homes://setup?code=C1"))
+        assertNull(PairLinks.parseSetup("$oldScheme://setup?server=https%3A%2F%2Fhomes.example"))
+    }
+
+    /** RFC 7636, appendix B: the app and Homes (`devices.Pruefsumme`) compute the same. */
+    @Test
+    fun theFingerprintIsAsHomesComputesIt() {
+        assertEquals("E9Melhoa2OwvFrEMTJguCHaoeK1t8URWbuGJSstw-cM", Pairing.pruefsumme("dBjftJeZ4CVP-mB92K27uhbUJU1p1r_wW1gFWFOEjXk"))
+    }
+
+    /** Homes sees the fingerprint, never the secret, before the code is shown; and each pairing has its own. */
+    @Test
+    fun eachPairingHasItsOwnSecretAndNamesOnlyItsFingerprint() {
+        val first = Pairing.start(ctx(), "https://homes.example")
+        val secret = Pairing.geheimnis(ctx())
+        assertEquals(43, secret.length)
+        assertEquals(Pairing.pruefsumme(secret), first.getQueryParameter("pruefsumme"))
+        assertFalse(first.toString().contains(secret))
+        assertFalse(first == Pairing.start(ctx(), "https://homes.example"))
+        assertFalse(secret == Pairing.geheimnis(ctx()))
+        Pairing.cancel(ctx())
+        assertEquals("", Pairing.geheimnis(ctx()))
     }
 
     @Test
@@ -173,18 +185,21 @@ class PairingTest {
         a.findViewById<android.view.View>(R.id.connect_btn).performClick()
         assertEquals("https://homes.example", ServerStore.baseUrl(ctx()))
         val opened = shadowOf(a).nextStartedActivity
-        assertEquals("https://homes.example/pair-device", opened?.data?.toString())
+        assertEquals("https://homes.example/pair-device?pruefsumme=" + Pairing.pruefsumme(Pairing.geheimnis(ctx())), opened?.data?.toString())
     }
 
-    /** The whole way: address, /pair-device, the redirect, the dialog, whoami, stored. */
+    /** The whole way: address, /pair-device, the redirect, the dialog, the code and secret shown, stored. */
     @Test
-    fun theRedirectStoresTheTokenOnceConfirmedAndKnownToHomes() {
+    fun theRedirectsCodeAndTheSecretGetTheToken() {
         val c = home()
         connect(c.get(), "homes.example")
+        val secret = Pairing.geheimnis(ctx())
         c.newIntent(Intent(Intent.ACTION_VIEW, link))
         confirm()
-        settle { TokenStore.get(ctx()) != null }
-        assertEquals(listOf("https://homes.example homes_device_TESTTOKEN123"), asked)
+        settle { ShadowToast.getLatestToast() != null }
+        assertEquals(listOf("https://homes.example CODE1"), asked)
+        assertEquals(listOf(secret), secrets)
+        assertEquals("the secret is for one try", "", Pairing.geheimnis(ctx()))
         assertEquals("homes_device_TESTTOKEN123", TokenStore.get(ctx()))
         assertEquals("https://homes.example", ServerStore.baseUrl(ctx()))
         assertEquals(string("pairing_success"), ShadowToast.getTextOfLatestToast())
@@ -261,17 +276,38 @@ class PairingTest {
         assertTrue("a second link after no", dialog() == null || !dialog()!!.isShowing)
     }
 
+    /** Refused, Homes' own sentence is said; without one, or without an answer, the app's. */
     @Test
-    fun aTokenHomesDoesNotKnowIsNotStored() {
-        homesSays = 401
+    fun aRefusalIsSaidAndStoresNothing() {
+        for ((says, sentence) in listOf(
+            Pairing.Antwort(null, "Diese Kopplung gilt nicht mehr.") to "Diese Kopplung gilt nicht mehr.",
+            Pairing.Antwort(null, null) to string("pairing_refused"),
+            Pairing.Antwort("kein_homes_token", null) to string("pairing_refused"),
+            null to string("pairing_unreachable"),
+        )) {
+            homesSays = says
+            ShadowToast.reset()
+            val c = home()
+            connect(c.get(), "homes.example")
+            c.newIntent(Intent(Intent.ACTION_VIEW, link))
+            confirm()
+            settle { ShadowToast.getLatestToast() != null }
+            assertNull(TokenStore.get(ctx()))
+            assertEquals(sentence, ShadowToast.getTextOfLatestToast())
+        }
+    }
+
+    /** A token in the link, as Homes sent before the code, pairs nothing even while a pairing waits. */
+    @Test
+    fun aTokenInTheLinkIsNotTaken() {
         val c = home()
         connect(c.get(), "homes.example")
-        c.newIntent(Intent(Intent.ACTION_VIEW, link))
-        confirm()
+        c.newIntent(Intent(Intent.ACTION_VIEW, Uri.parse("cloud.dopp.homes://pair#token=homes_device_FREMD&id=abc")))
         settle { ShadowToast.getLatestToast() != null }
-        assertEquals(listOf("https://homes.example homes_device_TESTTOKEN123"), asked)
         assertNull(TokenStore.get(ctx()))
-        assertEquals(string("pairing_refused"), ShadowToast.getTextOfLatestToast())
+        assertNull(dialog())
+        assertTrue("Homes was asked", asked.isEmpty())
+        assertEquals(string("pairing_failed"), ShadowToast.getTextOfLatestToast())
     }
 
     @Test
@@ -291,7 +327,7 @@ class PairingTest {
     fun theSetupQrAsksAndNamesTheHostBeforeItSwitches() {
         ServerStore.setBaseUrl(ctx(), "https://homes.example")
         val a = home().get()
-        scan(a, "cloud.dopp.homes://setup?server=https%3A%2F%2Fother.example&token=homes_device_T1")
+        scan(a, "cloud.dopp.homes://setup?server=https%3A%2F%2Fother.example&code=C1")
         assertEquals("switched before the person said yes", "https://homes.example", ServerStore.baseUrl(ctx()))
         assertNull(TokenStore.get(ctx()))
         val d = dialog()
@@ -299,9 +335,10 @@ class PairingTest {
         assertTrue(message(d!!).contains("other.example"))
         confirm()
         settle { TokenStore.get(ctx()) != null }
-        assertEquals(listOf("https://other.example homes_device_T1"), asked)
+        assertEquals(listOf("https://other.example C1"), asked)
+        assertEquals("a scanned code has no secret", listOf(""), secrets)
         assertEquals("https://other.example", ServerStore.baseUrl(ctx()))
-        assertEquals("homes_device_T1", TokenStore.get(ctx()))
+        assertEquals("homes_device_TESTTOKEN123", TokenStore.get(ctx()))
     }
 
     @Test
@@ -314,7 +351,7 @@ class PairingTest {
         assertNotNull("no confirmation dialog", d)
         assertTrue(message(d!!).contains("other.example"))
         confirm()
-        assertEquals("https://other.example/pair-device", shadowOf(a).nextStartedActivity?.data?.toString())
+        assertEquals("https://other.example/pair-device", shadowOf(a).nextStartedActivity?.data?.buildUpon()?.clearQuery()?.build()?.toString())
     }
 
     @Test
@@ -329,7 +366,7 @@ class PairingTest {
         assertEquals(string("server_http_refused"), ShadowToast.getTextOfLatestToast())
 
         ShadowToast.reset()
-        scan(a, "cloud.dopp.homes://setup?server=http%3A%2F%2Fhomes.example&token=homes_device_T1")
+        scan(a, "cloud.dopp.homes://setup?server=http%3A%2F%2Fhomes.example&code=C1")
         assertNull(ServerStore.baseUrl(ctx()))
         assertNull(TokenStore.get(ctx()))
         assertNull("a dialog for an http address", dialog())
@@ -342,21 +379,8 @@ class PairingTest {
     }
 
     @Test
-    fun anOldRedirectStoresNothing() {
-        val uri = Uri.parse("cloud.dopp.homes://pair#token=${oldPrefix}TESTTOKEN123&id=abc")
-        Robolectric.buildActivity(HomeActivity::class.java, Intent(Intent.ACTION_VIEW, uri)).setup()
-        assertNull(TokenStore.get(ctx()))
-        // nor while a pairing is pending
-        val c = home()
-        connect(c.get(), "homes.example")
-        c.newIntent(Intent(Intent.ACTION_VIEW, uri))
-        assertNull(TokenStore.get(ctx()))
-        assertNull(dialog())
-    }
-
-    @Test
     fun thePairLinkResolvesToTheHomeScreen() {
-        val intent = Intent(Intent.ACTION_VIEW, Uri.parse("cloud.dopp.homes://pair#token=x"))
+        val intent = Intent(Intent.ACTION_VIEW, Uri.parse("cloud.dopp.homes://pair#code=x"))
             .addCategory(Intent.CATEGORY_BROWSABLE)
             .setPackage(ctx().packageName)
         val hits = ctx().packageManager.queryIntentActivities(intent, 0)

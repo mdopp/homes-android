@@ -15,18 +15,19 @@ object HomesConfig {
     const val TOKEN_PREFIX = "homes_device_"
 
     /**
-     * Homes' pairing page (behind Authelia): GET asks, POST mints a device and
-     * redirects to `cloud.dopp.homes://pair#token=…&id=…`.
+     * Homes' pairing page (behind Authelia), opened with the fingerprint of the app's fresh secret
+     * ([PAIR_PRUEFSUMME_PARAM]); on the person's yes it redirects to `cloud.dopp.homes://pair#code=…`.
      */
     const val PAIR_PATH = "/pair-device"
+    const val PAIR_PRUEFSUMME_PARAM = "pruefsumme"
 
-    /** `cloud.dopp.homes://pair#token=…&id=…` — the token rides the fragment, never a proxy log. */
+    /** `cloud.dopp.homes://pair#code=…` — a one-time code: another app that caught the link could not use it (homes ADR 0011). */
     const val PAIR_HOST = "pair"
-    const val PAIR_TOKEN_PARAM = "token"
+    const val PAIR_CODE_PARAM = "code"
 
     /**
      * What the QR on Homes' device page encodes (scanned in-app, never an intent
-     * filter): `cloud.dopp.homes://setup?server=<url>&token=<device token>`.
+     * filter): `cloud.dopp.homes://setup?server=<url>&code=<one-time code>`.
      */
     const val SETUP_HOST = "setup"
     const val SETUP_SERVER_PARAM = "server"

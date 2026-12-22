@@ -19,7 +19,6 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
 import androidx.core.view.isVisible
-import cloud.dopp.homes.HomesConfig
 import cloud.dopp.homes.R
 import cloud.dopp.homes.data.ApiClient
 import cloud.dopp.homes.data.Assistent
@@ -65,15 +64,15 @@ import kotlin.concurrent.thread
  *
  * **Pairing.** The person enters Homes' address; the app opens
  * `<homes>/pair-device` in a Custom Tab, where their Authelia session is; they
- * confirm; Homes redirects to `cloud.dopp.homes://pair#token=homes_device_…`, which
+ * confirm; Homes redirects to `cloud.dopp.homes://pair#code=…`, which
  * lands back here. Homes' device page also shows a QR code
- * (`cloud.dopp.homes://setup?server=…&token=…`), scanned in-app — it has no
+ * (`cloud.dopp.homes://setup?server=…&code=…`), scanned in-app — it has no
  * intent filter, so no web page can point the app at a foreign server.
  *
  * Nothing is stored behind the person's back ([Pairing]): a pair link counts
  * only while a pairing started here is pending, a link or a scanned code asks
- * first in a dialog naming the host, the token is checked with Homes'
- * `/napi/whoami` before it is stored, an http address is refused with a
+ * first in a dialog naming the host, the token comes from that Homes alone, for
+ * the code and the app's secret (homes ADR 0011), an http address is refused with a
  * message, and a token that cannot be saved is said so.
  *
  * **Paired** (owner 2026-11-27: „nothing hidden; every area speaks only as
@@ -515,8 +514,7 @@ class HomeActivity : AppCompatActivity() {
 
     /** Open `/pair-device` at [server]; its pair link is taken while this pairing is pending. */
     private fun openPairing(server: String) {
-        Pairing.start(this, server)
-        open(Uri.parse(server + HomesConfig.PAIR_PATH))
+        open(Pairing.start(this, server))
     }
 
     private fun startScan() {
@@ -530,7 +528,7 @@ class HomeActivity : AppCompatActivity() {
     }
 
     /**
-     * `cloud.dopp.homes://setup?server=…&token=…` from Homes' device page, or a
+     * `cloud.dopp.homes://setup?server=…&code=…` from Homes' device page, or a
      * plain address. Nothing switches before the person confirms the host.
      */
     private fun handleScanned(text: String) {
@@ -550,16 +548,16 @@ class HomeActivity : AppCompatActivity() {
             return
         }
         val host = ServerStore.hostOf(server)
-        val token = setup?.token
-        if (token != null) {
-            confirm(getString(R.string.pairing_confirm_setup, host)) { pair(server, token) }
+        val code = setup?.code
+        if (code != null) {
+            confirm(getString(R.string.pairing_confirm_setup, host)) { pair(server, code, "") }
         } else {
             confirm(getString(R.string.pairing_confirm_server, host)) { openPairing(server) }
         }
     }
 
     /**
-     * The redirect from /pair-device: `cloud.dopp.homes://pair#token=homes_device_…&id=…`.
+     * The redirect from /pair-device: `cloud.dopp.homes://pair#code=…`.
      * Taken only while a pairing started here waits for it, and only once the
      * person confirms the host.
      */
@@ -573,15 +571,15 @@ class HomeActivity : AppCompatActivity() {
             toast(getString(R.string.pairing_not_started))
             return
         }
-        val token = PairLinks.pairToken(data)
-        if (token == null) {
+        val code = PairLinks.pairCode(data)
+        if (code == null) {
             toast(getString(R.string.pairing_failed))
             return
         }
         confirm(
             getString(R.string.pairing_confirm_link, ServerStore.hostOf(server)),
             onNo = { Pairing.cancel(this) },
-        ) { pair(server, token) }
+        ) { pair(server, code, Pairing.geheimnis(this)) }
     }
 
     /** Ask before pairing; [message] names the host. The app's one dialog ([ActionDialog]). */
@@ -598,16 +596,15 @@ class HomeActivity : AppCompatActivity() {
         )
     }
 
-    /** Check [token] with the Homes at [server] off the main thread, then store it and say how it went. */
-    private fun pair(server: String, token: String) {
+    /** Fetch the token for [code] from the Homes at [server] off the main thread, and say how it went. */
+    private fun pair(server: String, code: String, geheimnis: String) {
         val app = applicationContext
         thread {
-            val checked = Pairing.check(server, token)
+            val ergebnis = Pairing.abholen(app, server, code, geheimnis)
             runOnUiThread {
-                val outcome = if (checked == Pairing.Outcome.PAIRED) Pairing.store(app, server, token) else checked
                 toast(
-                    getString(
-                        when (outcome) {
+                    ergebnis.satz ?: getString(
+                        when (ergebnis.outcome) {
                             Pairing.Outcome.PAIRED -> R.string.pairing_success
                             Pairing.Outcome.REFUSED -> R.string.pairing_refused
                             Pairing.Outcome.UNREACHABLE -> R.string.pairing_unreachable
@@ -615,7 +612,7 @@ class HomeActivity : AppCompatActivity() {
                         },
                     ),
                 )
-                if (outcome == Pairing.Outcome.PAIRED) askExemptionOnce()
+                if (ergebnis.outcome == Pairing.Outcome.PAIRED) askExemptionOnce()
                 Live.ensure(app)
                 if (!isFinishing) render()
             }

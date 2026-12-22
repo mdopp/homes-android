@@ -13,6 +13,8 @@ on:
       - 'app/src/main/java/cloud/dopp/homes/realtime/**'
       - 'app/src/main/java/cloud/dopp/homes/widget/**'
       - 'app/src/main/java/cloud/dopp/homes/konto/**'
+      - 'app/src/main/java/cloud/dopp/homes/data/Pair*.kt'
+      - 'app/src/main/java/cloud/dopp/homes/ui/HomeActivity.kt'
       - 'app/src/main/java/cloud/dopp/homes/sicherung/Handy.kt'
       - 'app/src/main/java/cloud/dopp/homes/sicherung/HandyKorrektur.kt'
       - 'app/src/main/java/cloud/dopp/homes/sicherung/Korrektur.kt'
@@ -69,6 +71,26 @@ jobs:
           nohup python3 e2e/fake_homes.py --port 8443 --cert e2e/out/server.pem --key e2e/out/server.key --log homes.log > fake_homes.out 2>&1 &
           for i in $(seq 1 20); do curl -sk https://127.0.0.1:8443/ctl/streams && break; sleep 0.5; done
 
+      # The pairing talks to the real pages (step 14): mdopp/homes' demo, TLS in front of it on 8444
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          repository: mdopp/homes
+          ref: main
+          path: homes
+
+      - uses: actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e # v7.0.0
+        with:
+          go-version-file: homes/go.mod
+          cache-dependency-path: homes/go.sum
+
+      - name: Start the real Homes' demo
+        run: |
+          (cd homes && go build -o ../homesdemo ./cmd/homesdemo)
+          nohup ./homesdemo -addr 127.0.0.1:8651 > homesdemo.log 2>&1 &
+          nohup python3 e2e/tls_vor.py --port 8444 --ziel 127.0.0.1:8651 --cert e2e/out/server.pem --key e2e/out/server.key > tls_vor.log 2>&1 &
+          for i in $(seq 1 60); do curl -skf -o /dev/null https://127.0.0.1:8444/pair-device && exit 0; sleep 0.5; done
+          cat homesdemo.log tls_vor.log; exit 1
+
       - name: AVD cache
         uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
         id: avd-cache
@@ -112,6 +134,7 @@ jobs:
           path: |
             homes.log
             fake_homes.out
+            homesdemo.log
             e2e-out/
           if-no-files-found: warn
 

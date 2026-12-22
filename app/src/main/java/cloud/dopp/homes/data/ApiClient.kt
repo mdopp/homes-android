@@ -7,9 +7,9 @@ import cloud.dopp.homes.data.Napi.CardJson
 import cloud.dopp.homes.data.Napi.EnergyJson
 import cloud.dopp.homes.data.Napi.FavoritesJson
 import cloud.dopp.homes.data.Napi.GeraetJson
+import cloud.dopp.homes.data.Napi.KoppelnJson
 import cloud.dopp.homes.data.Napi.MerkenJson
 import cloud.dopp.homes.data.Napi.StateJson
-import cloud.dopp.homes.data.Napi.WhoamiJson
 import cloud.dopp.homes.verbindung.Verbindung
 import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
 import okhttp3.MediaType.Companion.toMediaType
@@ -260,22 +260,14 @@ class ApiClient(private val ctx: Context) {
         }
 
         /**
-         * Ask the Homes at [server] whose [token] this is: `GET /napi/whoami`.
-         * The pairing stores a token only when this answers 200 with a `uid`;
-         * returns the status (200 only with a uid), or 0 when nothing came back.
+         * The pairing's one call, without a token: the Homes at [server] gives it for [code] and the
+         * [geheimnis] whose fingerprint opened the page. Null when nothing came back.
          */
-        fun whoami(server: String, token: String): Int {
-            return try {
-                HTTP.newCall(Napi.WHOAMI.request(server, token)).execute().use { resp ->
-                    val uid = if (resp.isSuccessful) {
-                        runCatching { JSONObject(resp.body?.string().orEmpty()).optString(WhoamiJson.UID) }.getOrNull()
-                    } else {
-                        null
-                    }
-                    if (resp.isSuccessful && uid.isNullOrBlank()) 0 else resp.code
-                }
-            } catch (e: Exception) {
-                0
+        fun koppeln(server: String, code: String, geheimnis: String): Pairing.Antwort? {
+            val r = Napi.KOPPELN.request(server, "", body = Napi.KOPPELN.json(code, geheimnis).asBody())
+            return HomesHttp.rufe(HTTP, r, null, null) { _, body ->
+                val o = HomesHttp.json(body)
+                Pairing.Antwort(HomesHttp.text(o, KoppelnJson.TOKEN), HomesHttp.text(o, KoppelnJson.FEHLER))
             }
         }
 
