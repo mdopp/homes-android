@@ -2,6 +2,8 @@
 # „Zuhause in Dateien“ on an emulator against the real Samba (e2e/laufwerk.py runs beside it): work, the phone
 # removed, away from home. Numbers under the tag LAUFWERK.
 set -euo pipefail
+# an old emulator says it is up and is offline a moment later
+for _ in $(seq 30); do [ "$(adb get-state 2>/dev/null)" = device ] && adb shell true && break; adb reconnect offline || true; sleep 2; done
 adb install -r -t app/build/outputs/apk/debug/app-debug.apk
 adb install -r -t app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk
 step() {
