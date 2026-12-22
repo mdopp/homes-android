@@ -1,6 +1,7 @@
 package cloud.dopp.homes.laufwerk
 
 import android.app.Application
+import android.app.KeyguardManager
 import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
@@ -11,6 +12,7 @@ import android.provider.DocumentsContract
 import androidx.test.core.app.ApplicationProvider
 import cloud.dopp.homes.R
 import cloud.dopp.homes.data.TokenStore
+import cloud.dopp.homes.kann.Kann
 import cloud.dopp.homes.laufwerk.LaufwerkClient.Antwort
 import cloud.dopp.homes.teilen.Tresor
 import com.hierynomus.mserref.NtStatus
@@ -169,6 +171,35 @@ class LaufwerkTest {
         assertEquals("vnd.android.document/root", auf.type)
     }
 
+    /** Owner 2026-12-22: on by itself, but only where it may, once in a while, and never against the person's no. */
+    @Test
+    fun onByItself() {
+        val schloss = shadowOf(ctx.getSystemService(KeyguardManager::class.java))
+        fun kann(an: Boolean) = Kann.lesen("""{"version":1,"module":[{"name":"netzlaufwerk","titel":"Netzlaufwerk","an":$an}],"app":{}}""")
+        ctx.getSharedPreferences("homes_server", Context.MODE_PRIVATE).edit().putString("base_url", homes.url("/").toString()).commit()
+        TokenStore.backend = ctx.getSharedPreferences("test_tokens", Context.MODE_PRIVATE)
+        TokenStore.save(ctx, "homes_device_x")
+        Laufwerk.vergessen(ctx)
+        val t = 1_800_000_000_000L
+        schloss.setIsDeviceSecure(false)
+        assertFalse("no screen lock", Laufwerk.vonSelbst(ctx, kann(true), t))
+        schloss.setIsDeviceSecure(true)
+        assertFalse("the box has no network drive", Laufwerk.vonSelbst(ctx, kann(false), t) || Laufwerk.vonSelbst(ctx, null, t))
+        assertEquals("nobody was asked", 0, homes.requestCount)
+        homes.enqueue(MockResponse().setResponseCode(409).setBody("""{"grund":"draussen"}"""))
+        assertFalse("away from home: quiet", Laufwerk.vonSelbst(ctx, kann(true), t))
+        assertFalse(Laufwerk.an(ctx) || Laufwerk.neu(ctx))
+        assertFalse(Laufwerk.vonSelbst(ctx, kann(true), t + 60_000))
+        assertEquals("not again a minute later", 1, homes.requestCount)
+        homes.enqueue(MockResponse().setResponseCode(409).setBody("""{"grund":"draussen"}"""))
+        Laufwerk.vonSelbst(ctx, kann(true), t + 11 * 60_000)
+        assertEquals("but later", 2, homes.requestCount)
+        Laufwerk.nichtMehr(ctx)
+        assertFalse(Laufwerk.vonSelbst(ctx, kann(true), t + 9 * 60 * 60_000))
+        assertEquals("the person's no holds", 2, homes.requestCount)
+        Laufwerk.vergessen(ctx)
+    }
+
     @Test
     fun theAccessIsKeptEncrypted() {
         Laufwerk.merken(ctx, Zugang("192.168.1.10", "geraet-0a1b2c3d4e5f", "geheim"))
@@ -206,6 +237,8 @@ class LaufwerkTest {
             assertEquals(ctx.getString(R.string.laufwerk_draussen), it.extras.getString(DocumentsContract.EXTRA_ERROR))
         }
         p.queryRoots(null).use { assertEquals(1, it.count) } // the root is there without the box
+        assertEquals(listOf("zuhause", "Gemeinsam", "Gemeinsam/a"), p.findDocumentPath(null, "Gemeinsam/a").path)
+        assertEquals(listOf("Gemeinsam/a", "Gemeinsam/a/b"), p.findDocumentPath("Gemeinsam/a", "Gemeinsam/a/b").path)
         assertTrue(p.isChildDocument("zuhause", "Gemeinsam/a") && p.isChildDocument("Gemeinsam", "Gemeinsam/a/b"))
         assertFalse(p.isChildDocument("Gemeinsam/a", "Gemeinsam/ab") || p.isChildDocument("Gemeinsam", "Gemeinsam/../Meine Dateien/x"))
     }

@@ -65,7 +65,7 @@ class ZuhauseProvider : DocumentsProvider() {
         c.setNotificationUri(ctx.contentResolver, DocumentsContract.buildChildDocumentsUri(Laufwerk.autoritaet(ctx), parentDocumentId))
         try {
             if (parentDocumentId == Pfad.WURZEL) {
-                Laufwerk.nutzen(ctx) { v -> Pfad.SHARES.filter(v::hat) }.forEach { fest(c, Pfad(it, emptyList())) }
+                Laufwerk.nutzen(ctx) { v -> Pfad.SHARES.filter(v::hat) }.also { Laufwerk.ordner(ctx, it) }.forEach { fest(c, Pfad(it, emptyList())) }
             } else {
                 val p = pfad(parentDocumentId)
                 Laufwerk.nutzen(ctx) { it.liste(p.share, p.smb) }.forEach { f ->
@@ -82,6 +82,13 @@ class ZuhauseProvider : DocumentsProvider() {
     override fun isChildDocument(parentDocumentId: String, documentId: String): Boolean {
         val p = Pfad.von(documentId) ?: return false
         return parentDocumentId == Pfad.WURZEL || Pfad.von(parentDocumentId)?.let(p::unter) == true
+    }
+
+    /** How to get to a folder: the file browser asks when it opens one directly (the widget's tap). */
+    override fun findDocumentPath(parentDocumentId: String?, childDocumentId: String): DocumentsContract.Path {
+        val p = pfad(childDocumentId)
+        val alle = listOf(Pfad.WURZEL) + (0..p.weg.size).map { p.copy(weg = p.weg.take(it)).id }
+        return DocumentsContract.Path(if (parentDocumentId == null) Pfad.WURZEL else null, alle.dropWhile { parentDocumentId != null && it != parentDocumentId })
     }
 
     override fun getDocumentType(documentId: String): String = queryDocument(documentId, arrayOf(Document.COLUMN_MIME_TYPE)).use {

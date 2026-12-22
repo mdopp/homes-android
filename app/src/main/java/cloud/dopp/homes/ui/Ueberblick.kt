@@ -61,7 +61,7 @@ object Ueberblick {
 
     /** „Meine Dateien“ zu Hause (owner's field test 2026-12-22), the phone's own, while the box has the network drive; off, it leads to the switch. */
     private fun zuhause(a: Activity, kann: Kann?): Bereich? {
-        if (!Laufwerk.moeglich() || kann?.module.orEmpty().none { it.name == "netzlaufwerk" && it.an }) return null
+        if (!Laufwerk.angeboten(kann)) return null
         val stand = a.getString(if (Laufwerk.an(a)) R.string.laufwerk_kachel_an else R.string.laufwerk_kachel_aus)
         return Bereich("zuhause", R.drawable.ic_modul_netzlaufwerk, a.getString(R.string.laufwerk_kurz), stand) { ZuhauseActivity.oeffnen(a) }
     }

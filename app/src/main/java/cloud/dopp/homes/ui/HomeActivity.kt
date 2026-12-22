@@ -40,6 +40,7 @@ import cloud.dopp.homes.kann.Liste
 import cloud.dopp.homes.kann.Teilen
 import cloud.dopp.homes.konto.HomesKonto
 import cloud.dopp.homes.laufwerk.Laufwerk
+import cloud.dopp.homes.laufwerk.LaufwerkActivity
 import cloud.dopp.homes.realtime.Live
 import cloud.dopp.homes.sicherung.Erlaubnis
 import cloud.dopp.homes.sicherung.KorrekturJetzt
@@ -428,7 +429,8 @@ class HomeActivity : AppCompatActivity() {
     private fun renderJetzt() {
         val group = findViewById<ViewGroup>(R.id.jetzt_group)
         val korrekturen = Jetzt.korrekturen(KorrekturJetzt.ohneErlaubnis(this), getString(R.string.korrektur_erlaubnis_zeile))
-        val alle = listOfNotNull(korrekturen) + devices.orEmpty().mapNotNull(Jetzt::geraet) + Telefon.ueberfaellig(this)
+        val zuhause = Jetzt.zuhause(Laufwerk.neu(this), getString(R.string.laufwerk_neu))
+        val alle = listOfNotNull(zuhause, korrekturen) + devices.orEmpty().mapNotNull(Jetzt::geraet) + Telefon.ueberfaellig(this)
         val zeigen = Jetzt.zeigen(alle, Jetzt.weg(this))
         group.removeAllViews()
         zeigen.forEach { h -> group.addView(hinweis(group, h)) }
@@ -443,6 +445,7 @@ class HomeActivity : AppCompatActivity() {
                 is Jetzt.Ziel.Seite -> openHomes(HomesPages.item(z.page))
                 Jetzt.Ziel.Sicherung -> startActivity(Intent(this, SicherungActivity::class.java))
                 Jetzt.Ziel.KontakteErlauben -> kontakteLauncher.launch(Erlaubnis.KONTAKTE_SCHALTER)
+                Jetzt.Ziel.Zuhause -> startActivity(Intent(this, LaufwerkActivity::class.java))
             }
         }
         v.findViewById<View>(R.id.hinweis_weg).setOnClickListener {
@@ -672,7 +675,7 @@ class HomeActivity : AppCompatActivity() {
         ServerStore.clear(this)
         Assistent.clear(this)
         Pairing.cancel(this)
-        Laufwerk.ausschalten(applicationContext) // its account on the network drive; Homes ends it on the box
+        Laufwerk.vergessen(applicationContext) // its account on the network drive; Homes ends it on the box
         HomesKonto.entfernen(applicationContext) // the household's contacts and calendars leave with the pairing (#206)
         KannStore.clear(this) // the next Homes says afresh what it can do
         cloud.dopp.homes.zeile.LageLeser.vergessen(this) // the live line and the badge forget the box

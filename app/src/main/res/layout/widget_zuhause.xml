@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- „Zuhause“ (owner 2026-12-22): the folders at home, two in a row, on the widgets' black ground. Without a folder
+     (switched off, or not read yet) the one line that leads to the switch. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@drawable/widget_bg"
+    android:gravity="center"
+    android:orientation="vertical"
+    android:padding="6dp">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:orientation="horizontal">
+
+        <TextView
+            android:id="@+id/z_1"
+            style="@style/WidgetOrdner" />
+
+        <TextView
+            android:id="@+id/z_2"
+            style="@style/WidgetOrdner" />
+
+        <TextView
+            android:id="@+id/z_aus"
+            style="@style/WidgetOrdner"
+            android:text="@string/laufwerk_widget_aus"
+            android:visibility="gone" />
+    </LinearLayout>
+
+    <LinearLayout
+        android:id="@+id/z_zeile_2"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:orientation="horizontal"
+        android:visibility="gone">
+
+        <TextView
+            android:id="@+id/z_3"
+            style="@style/WidgetOrdner" />
+
+        <TextView
+            android:id="@+id/z_4"
+            style="@style/WidgetOrdner" />
+    </LinearLayout>
+</LinearLayout>

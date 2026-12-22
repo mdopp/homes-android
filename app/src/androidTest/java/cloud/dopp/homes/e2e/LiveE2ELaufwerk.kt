@@ -12,6 +12,7 @@ import android.util.Log
 import androidx.test.platform.app.InstrumentationRegistry
 import cloud.dopp.homes.R
 import cloud.dopp.homes.laufwerk.Laufwerk
+import cloud.dopp.homes.laufwerk.LaufwerkActivity
 import cloud.dopp.homes.laufwerk.Verbindung
 import cloud.dopp.homes.laufwerk.ZuhauseActivity
 import cloud.dopp.homes.laufwerk.Zugang
@@ -104,28 +105,39 @@ class LiveE2ELaufwerk {
         assertTrue("Urlaub" !in kinder("Meine Dateien").first)
     }
 
-    /** The way in: Android's own file browser opens at „Zuhause“, and so does its picker, the way out where there is none. */
+    /** The way in: Android's own file browser opens at „Zuhause“, at a folder (the widget's tap), and so does its picker, the way out where there is none. */
     @Test
     fun oeffnen() {
         netzDa()
         verbinden()
         assertTrue("this Android's file browser takes it", ZuhauseActivity.stoebern(ctx))
-        zeigt("browser")
-        val picker = Intent(Intent.ACTION_OPEN_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType("*/*").addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-        ctx.startActivity(ZuhauseActivity.beiZuhause(ctx, picker))
-        zeigt("picker")
+        zeigt("browser", "Gemeinsam", "Meine Dateien")
+        assertTrue(ZuhauseActivity.stoebern(ctx, "Mein bisheriger Ordner"))
+        zeigt("ordner", "Sicherung alt")
+        val wir = InstrumentationRegistry.getInstrumentation().startActivitySync(Intent(ctx, LaufwerkActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+        val picker = Intent(Intent.ACTION_OPEN_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType("*/*")
+        wir.runOnUiThread { @Suppress("DEPRECATION") wir.startActivityForResult(ZuhauseActivity.beiZuhause(ctx, picker), 1) }
+        zeigt("picker", "Gemeinsam")
     }
 
-    /** Waits until the screen in front, Android's own, lists the common share; keeps its picture. */
-    private fun zeigt(name: String) {
+    /** What the file browser says when the box takes the phone no more: never just an empty list. */
+    @Test
+    fun oeffnenEntfernt() {
+        verbinden()
+        assertTrue(ZuhauseActivity.stoebern(ctx))
+        zeigt("entfernt", "nicht mehr angenommen")
+    }
+
+    /** Waits until the screen in front, Android's own, shows [worte]; keeps its picture. */
+    private fun zeigt(name: String, vararg worte: String) {
         val ui = InstrumentationRegistry.getInstrumentation().uiAutomation
         val bis = SystemClock.elapsedRealtime() + 60_000
         fun da() = ui.rootInActiveWindow?.let { w ->
-            w.packageName?.contains("documentsui") == true && w.findAccessibilityNodeInfosByText("Gemeinsam").isNotEmpty()
+            w.packageName?.contains("documentsui") == true && worte.all { w.findAccessibilityNodeInfosByText(it).isNotEmpty() }
         } == true
         while (!da() && SystemClock.elapsedRealtime() < bis) SystemClock.sleep(500)
         java.io.File(ctx.getExternalFilesDir(null), "$name.png").outputStream().use { ui.takeScreenshot().compress(Bitmap.CompressFormat.PNG, 90, it) }
-        assertTrue("$name shows „Gemeinsam“, in front: ${ui.rootInActiveWindow?.packageName}", da())
+        assertTrue("$name shows ${worte.toList()}, in front: ${ui.rootInActiveWindow?.packageName}", da())
     }
 
     /** A freshly started emulator says it is up before its network is. */

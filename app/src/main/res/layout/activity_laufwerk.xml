@@ -55,12 +55,12 @@
                 android:text="@string/laufwerk_oeffnen" />
 
             <Button
-                android:id="@+id/laufwerk_anheften"
+                android:id="@+id/laufwerk_widget"
                 style="@style/Widget.Homes.Button.Ghost"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="@dimen/space_xs"
-                android:text="@string/laufwerk_anheften" />
+                android:text="@string/laufwerk_widget" />
         </LinearLayout>
 
         <TextView

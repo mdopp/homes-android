@@ -27,6 +27,7 @@ object Jetzt {
         data class Seite(val page: String?) : Ziel()
         object Sicherung : Ziel()
         object KontakteErlauben : Ziel()
+        object Zuhause : Ziel()
     }
 
     /** How many hints at most. */
@@ -68,6 +69,9 @@ object Jetzt {
      */
     fun korrekturen(n: Int, text: String): Hinweis? =
         if (n > 0) Hinweis("korrektur:erlaubnis", n.toString(), text, Ziel.KontakteErlauben) else null
+
+    /** „Meine Dateien zu Hause“ came on by itself (owner 2026-12-22): one line, once, that leads to its switch. */
+    fun zuhause(neu: Boolean, text: String): Hinweis? = if (neu) Hinweis("zuhause", "neu", text, Ziel.Zuhause) else null
 
     /** The hints to show: not dismissed in what they say now, at most [HOECHSTENS], devices first. */
     fun zeigen(alle: List<Hinweis>, weg: Map<String, String>): List<Hinweis> =

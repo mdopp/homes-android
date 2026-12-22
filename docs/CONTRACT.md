@@ -1701,8 +1701,9 @@ Homes' side: mdopp/homes#498 (owner 2026-12-15), `internal/napi/geraet.go`.
 
 ## (t) Zuhause in Dateien: the box's network drive in Android's file picker
 
-- The owner, 2026-12-22: the network drive is the way to the family's files, „radikal einfach“, nothing to type. Off
-  until the person switches it on („Dieses Telefon“ → „Meine Dateien zu Hause“); Android 8 and later.
+- The owner, 2026-12-22: the network drive is the way to the family's files, „radikal einfach“, nothing to type. On by itself (the
+  owner, the same day) on a paired phone with a screen lock, at home, while the box has the module `netzlaufwerk`, asked for
+  when the app asks `/napi/kann`, at most every ten minutes; told once on the start screen. A person's no holds („Dieses Telefon“ → „Meine Dateien zu Hause“); Android 8 and later.
 - **`POST /napi/netzlaufwerk`** (homes `internal/napi/laufwerk.go`) → `{ok, server, benutzer, passwort}`: this phone's
   own account on the drive, `geraet-<its id>`. Each ask makes a new password. Kept on the phone encrypted
   (`teilen/Tresor.kt`), never logged. At home or over the VPN only: from outside 409 `{grund: "draussen"}`; 401: not
@@ -1715,6 +1716,6 @@ Homes' side: mdopp/homes#498 (owner 2026-12-15), `internal/napi/geraet.go`.
 - Removed in Homes, 90 days without Homes, or the person gone: the box ends the account and its open connections. An
   account the box refuses is asked for once more, so a phone still paired goes on by itself.
 - The way in is the app's own (owner's field test 2026-12-22: Samsung's „Eigene Dateien“ does not show it): the start
-  screen's tile „Meine Dateien“, „Dateien öffnen“ under the switch and a pinned shortcut, offered once, all through
+  screen's tile „Meine Dateien“, „Dateien öffnen“ under the switch and the widget „Zuhause“ (`laufwerk/ZuhauseWidget.kt`: a tap per folder), offered right after the switch, all through
   `laufwerk/ZuhauseActivity.kt`: Android's file browser (DocumentsUI) at „Zuhause“, else its picker there.
 - It reads only when an app asks: no service, job, poll or notification of its own.

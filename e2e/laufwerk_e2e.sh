@@ -23,6 +23,8 @@ touch weg
 for _ in $(seq 40); do [ -e weg ] || break; sleep 0.5; done
 [ ! -e weg ]
 step entfernt
+step oeffnenEntfernt || { bilder; exit 1; }
+bilder
 touch aus
 for _ in $(seq 40); do [ -e aus.fertig ] && break; sleep 0.5; done
 step unterwegs

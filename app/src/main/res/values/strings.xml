@@ -54,7 +54,10 @@
     <string name="laufwerk_kachel_an">zu Hause</string>
     <string name="laufwerk_kachel_aus">zu Hause, noch aus</string>
     <string name="laufwerk_oeffnen">Dateien öffnen</string>
-    <string name="laufwerk_anheften">Auf den Startbildschirm</string>
+    <string name="laufwerk_widget">Widget auf den Startbildschirm</string>
+    <string name="laufwerk_widget_was">Deine Dateien von zu Hause, jeder Ordner einen Tipp entfernt</string>
+    <string name="laufwerk_widget_aus">Dateien von zu Hause: noch aus</string>
+    <string name="laufwerk_neu">Neu: Deine Dateien von zu Hause öffnest du jetzt auch hier. Antippen, um sie zu sehen oder es auszuschalten.</string>
     <string name="laufwerk_keine_app">Auf diesem Telefon ist keine App, die diese Datei öffnet.</string>
     <string name="laufwerk_zuhause">Zuhause</string>
     <string name="laufwerk_was">Unter „Meine Dateien“ liegt, was nur du siehst, unter „Gemeinsam“, was alle im Haus sehen. Was du löschst, liegt noch 30 Tage im Papierkorb. Es geht zu Hause im WLAN oder mit eingeschaltetem VPN.\n\nAuch andere Apps kommen heran: Beim Öffnen und Speichern steht links im Menü (☰) „Zuhause“. In Samsungs „Eigene Dateien“ und Googles „Files“ steht es nicht.</string>
