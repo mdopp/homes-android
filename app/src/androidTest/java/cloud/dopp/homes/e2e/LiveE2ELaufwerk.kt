@@ -59,7 +59,18 @@ class LiveE2ELaufwerk {
     fun arbeiten() {
         netzDa()
         verbinden()
-        assertEquals(listOf("Meine Dateien", "Gemeinsam") to null, kinder("zuhause"))
+        assertEquals(listOf("Meine Dateien", "Gemeinsam", "Meine Fotos", "Mein bisheriger Ordner") to null, kinder("zuhause"))
+        // each share its own, at the top and in a folder they all have, twice: the second time from whatever is kept
+        repeat(2) {
+            assertEquals(setOf("Bilder"), kinder("Meine Dateien").first.toSet())
+            assertEquals(setOf("Bilder", "music", "photos"), kinder("Gemeinsam").first.toSet())
+            assertEquals(setOf("Bilder", "2024"), kinder("Meine Fotos").first.toSet())
+            assertEquals(setOf("Bilder", "Sicherung alt"), kinder("Mein bisheriger Ordner").first.toSet())
+            assertEquals(
+                listOf("meins.jpg", "alle.jpg", "foto.jpg", "alt.jpg"),
+                listOf("Meine Dateien", "Gemeinsam", "Meine Fotos", "Mein bisheriger Ordner").map { kinder("$it/Bilder").first.single() },
+            )
+        }
         assertTrue("lied.mp3" in kinder("Gemeinsam/music").first)
         assertTrue("another person's folder is not there", kinder("Gemeinsam").first.none { it.equals("ben", ignoreCase = true) })
 

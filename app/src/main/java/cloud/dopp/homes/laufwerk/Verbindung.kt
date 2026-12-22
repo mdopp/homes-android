@@ -49,6 +49,9 @@ class Verbindung(private val zugang: Zugang, private val port: Int = SMBClient.D
             .withDialects(SMB2Dialect.SMB_3_1_1)
             .withEncryptData(true)
             .withSigningEnabled(true)
+            // smbj 0.15.0 keeps a folder's listing by its path without its share: with two shares open, the second
+            // one's „Bilder“ would show the first one's, and every share's top the same (field bug 2026-12-22)
+            .withDirectoryLeasingEnabled(false)
             .withSecurityProvider(Krypto)
             .withSocketFactory(ProxySocketFactory(VERBINDEN_MS))
             .withBufferSize(PUFFER)
