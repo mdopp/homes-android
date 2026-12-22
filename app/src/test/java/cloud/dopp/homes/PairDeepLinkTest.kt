@@ -14,7 +14,7 @@ import org.robolectric.annotation.Config
 
 /**
  * Reproduces the pairing-return path on the JVM (Robolectric — no emulator/VM):
- * the server redirects the Custom Tab to `cloud.dopp.homes://pair#token=…`, which
+ * the server redirects the Custom Tab to `cloud.dopp.homes://pair#code=…`, which
  * launches [HomeActivity]. This drives the full lifecycle with that
  * intent so a crash in onCreate/onNewIntent/deep-link handling surfaces here.
  */
@@ -23,7 +23,7 @@ import org.robolectric.annotation.Config
 class PairingDeepLinkTest {
 
     private fun pairIntent(): Intent {
-        val uri = Uri.parse("cloud.dopp.homes://pair#token=homes_device_TESTTOKEN123&id=abc")
+        val uri = Uri.parse("cloud.dopp.homes://pair#code=CODE1")
         return Intent(Intent.ACTION_VIEW, uri)
     }
 

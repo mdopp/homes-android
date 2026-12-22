@@ -68,7 +68,6 @@
     <ID>SwallowedException:ApiClient.kt$ApiClient$e: Exception</ID>
     <ID>SwallowedException:ApiClient.kt$ApiClient$e: NotConfiguredException</ID>
     <ID>SwallowedException:ApiClient.kt$ApiClient$e: NotPairedException</ID>
-    <ID>SwallowedException:ApiClient.kt$ApiClient.Companion$e: Exception</ID>
     <ID>SwallowedException:Aufzeichnung.kt$Aufzeichnung$e: Exception</ID>
     <ID>SwallowedException:Aufzeichnung.kt$StandortEmpfaenger$e: Exception</ID>
     <ID>SwallowedException:BoxApiClient.kt$BoxApiClient$e: Exception</ID>
@@ -115,7 +114,6 @@
     <ID>SwallowedException:WidgetFallback.kt$WidgetFallback$t: Throwable</ID>
     <ID>SwallowedException:ZurueckholenActivity.kt$ZurueckholenActivity$e: Exception</ID>
     <ID>TooGenericExceptionCaught:ApiClient.kt$ApiClient$e: Exception</ID>
-    <ID>TooGenericExceptionCaught:ApiClient.kt$ApiClient.Companion$e: Exception</ID>
     <ID>TooGenericExceptionCaught:Aufzeichnung.kt$Aufzeichnung$e: Exception</ID>
     <ID>TooGenericExceptionCaught:Aufzeichnung.kt$StandortEmpfaenger$e: Exception</ID>
     <ID>TooGenericExceptionCaught:BoxApiClient.kt$BoxApiClient$e: Exception</ID>

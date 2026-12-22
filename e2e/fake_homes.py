@@ -117,7 +117,6 @@ def card(entity_id, state):
 
 
 REPLIES = {
-    "/napi/whoami": {"uid": "e2e", "via": "homes"},
     "/napi/assistent": {"name": "Homes"},
     "/napi/portal/active": {"ok": True, "active": []},
     "/napi/portal/favorites": {"ok": True, "favorites": []},

@@ -130,11 +130,11 @@ class ScreenGateTest {
         }
     }
 
-    /** Every request of the two clients passes the gate; whoami is the pairing's, made with the person at the screen. */
+    /** Every request of the two clients passes the gate; the pairing's goes through HomesHttp.rufe, made with the person at the screen. */
     @Test
     fun everyRequestPassesTheGate() {
         val api = File(RepoFiles.main, "java/cloud/dopp/homes/data/ApiClient.kt").readLines()
-        val bypass = api.filter { it.contains("newCall(") && !it.contains("authed(") && !it.contains("Napi.WHOAMI") }
+        val bypass = api.filter { it.contains("newCall(") && !it.contains("authed(") }
         assertTrue("ApiClient calls outside authed(): $bypass", bypass.isEmpty())
         val authed = api.dropWhile { !it.contains("private fun authed(") }.take(3).joinToString("\n")
         assertTrue(authed, authed.contains("ScreenGate.check(ctx)"))

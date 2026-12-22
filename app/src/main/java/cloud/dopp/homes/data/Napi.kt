@@ -148,9 +148,10 @@ object Napi {
     }
 
     object BoxHomeJson { const val GUT = "gut" } // `GET /napi/box/home`'s: all is well on the box (owner 2026-11-27, the claim)
-    /** `GET /napi/whoami`: who owns the device token. */
-    object WhoamiJson {
-        const val UID = "uid"
+    /** `POST /napi/koppeln`'s reply: the device token, or Homes' sentence why not. */
+    object KoppelnJson {
+        const val TOKEN = "token"
+        const val FEHLER = StandJson.FEHLER
     }
 
     /** One entity as a card: the state path, the active list and the stream's frames carry it. */
@@ -1030,8 +1031,8 @@ object Napi {
     val ASSISTENT = Endpoint(Method.GET, "/napi/assistent", reply = listOf(AssistentJson))
 
     val BOX_HOME = Endpoint(Method.GET, "/napi/box/home", reply = listOf(BoxHomeJson)) // only whether all is well, for the claim
-    /** Who owns a device token: the pairing checks a new token here before storing it. */
-    val WHOAMI = Endpoint(Method.GET, "/napi/whoami", reply = listOf(WhoamiJson))
+    /** The pairing: a one-time code and the app's secret for the device token; the one call without a token (homes ADR 0011). */
+    val KOPPELN = Endpoint(Method.POST, "/napi/koppeln", body = listOf("code", "geheimnis"), reply = listOf(KoppelnJson))
 
     /** Switch one entity; a 403 asks for `confirmed`, a 409 with `grund` „draussen“ is a phone that is not at home. */
     val HA_CALL = Endpoint(Method.POST, "/napi/ha/call", body = listOf("entity_id", "service", "data", "confirmed"), reply = listOf(CallJson))

@@ -124,7 +124,11 @@ class NapiContractTest {
         /** Every /napi route Homes serves, as its handler reads and answers it. */
         val HOMES = listOf(
             Route("GET", "/napi/assistent", "internal/napi/napi.go:104-106", sends = setOf("name")),
-            Route("GET", "/napi/whoami", "internal/napi/napi.go:181-190", sends = setOf("uid", "via")),
+            // the pairing (homes ADR 0011, mdopp/homes#558), the one route without a login: a one-time code and the app's secret for the token
+            Route(
+                "POST", "/napi/koppeln", "internal/pages/pair.go, Koppeln", body = setOf("code", "geheimnis"), required = setOf("code"),
+                sends = setOf("token", "id", "fehler"),
+            ),
             Route(
                 "GET", "/napi/box/home",
                 // mdopp/homes feat/claim-gut at 70a501d (homes#389, not merged yet): gut :187, laib.Gut internal/laib/laib.go:117
@@ -617,7 +621,7 @@ class NapiContractTest {
 
         /** What the widgets and the pairing need: each must be declared. */
         val NEEDED = setOf(
-            "GET /napi/assistent", "GET /napi/whoami", "GET /napi/box/home",
+            "GET /napi/assistent", "POST /napi/koppeln", "GET /napi/box/home",
             "POST /napi/ha/call", "GET /napi/portal/state", "GET /napi/geraet", "GET /napi/geraet/karte", "GET /napi/portal/energy",
             "GET /napi/portal/favorites", "GET /napi/portal/start/addable",
             "POST /napi/portal/watch", "GET /napi/portal/events",
@@ -944,7 +948,7 @@ class NapiContractTest {
     @Test
     fun noPathIsGluedFromAPrefixAndATail() {
         val dirs = listOf("portal/", "box/", "defs/", "ha/")
-        val leaves = listOf("/upload", "/action-callback", "/assistent", "/whoami")
+        val leaves = listOf("/upload", "/action-callback", "/assistent", "/koppeln")
         val glued = literals().filter { (_, s) -> dirs.any { s.startsWith(it) || s.startsWith("/$it") } || leaves.any { s.startsWith(it) } }
             .map { (at, s) -> "$at: \"$s\"" }
         assertTrue("relative /napi tails:\n" + glued.joinToString("\n"), glued.isEmpty())
@@ -1001,7 +1005,7 @@ class NapiContractTest {
         HOMES.forEach { r ->
             assertTrue(r.toString(), r.method in setOf("GET", "POST", "HEAD", "PATCH", "PUT", "DELETE"))
             assertTrue(r.toString(), r.path.startsWith("/napi/"))
-            assertTrue(r.toString(), r.at.startsWith("internal/napi/"))
+            assertTrue(r.toString(), r.at.startsWith("internal/napi/") || r.path == "/napi/koppeln")
         }
         assertEquals(HOMES.size, HOMES.map { "${it.method} ${it.path}" }.toSet().size)
         assertTrue(same("/napi/portal/camera/{x}/snapshot", "/napi/portal/camera/{entity_id}/snapshot"))

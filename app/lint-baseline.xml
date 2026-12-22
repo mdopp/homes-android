@@ -553,17 +553,6 @@
 
     <issue
         id="UseKtx"
-        message="Use the KTX extension function `String.toUri` instead?"
-        errorLine1="        open(Uri.parse(server + HomesConfig.PAIR_PATH))"
-        errorLine2="             ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
-        <location
-            file="src/main/java/cloud/dopp/homes/ui/HomeActivity.kt"
-            line="484"
-            column="14"/>
-    </issue>
-
-    <issue
-        id="UseKtx"
         message="Use the KTX extension function `SharedPreferences.edit` instead?"
         errorLine1="        prefs.edit().putBoolean(KEY_EXEMPTION, true).apply()"
         errorLine2="        ~~~~~~~~~~~~">

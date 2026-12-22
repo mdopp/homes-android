@@ -10,34 +10,43 @@ to them. Any change here is a **cross-repo change** with `mdopp/homes`.
 |---|---|---|
 | package id | `cloud.dopp.homes` | — |
 | device-token prefix | `homes_device_` | `app.TokenPrefix` |
-| pair deep link | `cloud.dopp.homes://pair#token=…&id=…` | `app.Scheme`, `pages/pair.go` |
-| setup QR content | `cloud.dopp.homes://setup?server=…&token=…` | `pages/geraete.go` |
+| pair deep link | `cloud.dopp.homes://pair#code=…` | `app.Scheme`, `pages/pair.go` |
+| setup QR content | `cloud.dopp.homes://setup?server=…&code=…` | `pages/geraete.go` |
 
 The scheme is named after the domain on purpose: a bare `homes://` could be
-registered by any other app on the phone and catch the token in the redirect.
+registered by any other app on the phone. Any app can register this one too:
+what the link carries is therefore worth nothing alone (homes ADR 0011).
 
 ## (a) Pairing
 
 - The person enters Homes' address (or scans the QR on Box → Telefone). The app
-  opens `<homes>/pair-device` in a Custom Tab, where their Authelia session is;
-  they confirm; Homes mints a device and redirects to the pair deep link with
-  the token in the **fragment** (never in a proxy log).
+  makes a fresh random secret (32 bytes, base64url) and opens
+  `<homes>/pair-device?pruefsumme=<its SHA-256, base64url>` in a Custom Tab,
+  where their Authelia session is; they confirm; Homes redirects to the pair
+  deep link with a one-time **code** in the fragment.
+- The app shows code and secret once: `POST /napi/koppeln {code, geheimnis}`,
+  the one call without a token → `{token, id}`. The code is good once, for 10
+  minutes, for that secret and the person who confirmed. Refused: `{fehler}`,
+  Homes' sentence in the phone's language, said as it is; no answer or no
+  sentence: the app's own. Either way the secret is used up and the next
+  pairing starts anew.
+- A token in a link is not taken (Homes sent it there before the code, and
+  still does to an app that names no `pruefsumme`): the app says that Homes is
+  too old for it.
 - Only `https://` addresses: an `http://` one is refused with a message, typed
   or scanned.
 - The pair link is taken only while a pairing the app started is pending (it
-  opened `/pair-device` less than 15 minutes ago); Homes' redirect carries no
-  nonce of the app's, so the pending server is what ties the link to it. Any
-  other pair link pairs nothing.
+  opened `/pair-device` less than 15 minutes ago). Any other pair link pairs
+  nothing.
 - Nothing replaces server or token without a dialog that names the host: the
   pair link, a scanned address and a scanned setup QR all ask first.
-- Before the token is stored, the app checks it: the prefix `homes_device_`,
-  then `GET /napi/whoami` against that server (200 with a `uid`). Then it is
-  stored encrypted on the device; if that write fails, the app says so and
-  stays unpaired.
+- The token must start with `homes_device_`; it is stored encrypted on the
+  device; if that write fails, the app says so and stays unpaired.
 - The setup QR is QR content, not a link: the manifest has an intent filter for
   `cloud.dopp.homes://pair` only, so no web page can point the app at a foreign
-  server. `server` is required; `token` is optional (present → paired once
-  confirmed and checked; absent → the app opens `/pair-device` there).
+  server. `server` is required; `code` is optional (present → paired once
+  confirmed, with no secret: Homes made it before it knew the phone, homes ADR
+  0011 §4; absent → the app opens `/pair-device` there).
 - The assistant's name comes from `GET /napi/assistent` → `{"name": "Homes"}`
   (the box's one setting, Laib's box.yml `assistant`; „Homes“ when unset). The
   app keeps the last name in plain prefs, forgets it on unpairing and shows
@@ -62,7 +71,7 @@ each row naming the Homes file and lines it came from.
 
 | Widget | Path |
 |---|---|
-| pairing | `GET /napi/whoami`, `GET /napi/assistent` |
+| pairing | `POST /napi/koppeln`, `GET /napi/assistent` |
 | the start screen's claim | `GET /napi/box/home`, read for its `gut` alone (owner 2026-11-27, mdopp/homes#389): „Deinem Zuhause geht es gut.“ under the logo only for `gut: true` — Laib ready, no problem, every service green; `false`, absent (an older Homes) or a failed read leave the neutral „Dein Zuhause, klar im Blick.“, which also stands until Homes answered. Read when the start screen opens or comes back, with the screen on (`ScreenGate`); never in the background |
 | the start screen's devices | `GET /napi/portal/favorites` (the person's ☆ things on Homes, as cards in their order; homes#213), `POST /napi/ha/call`, `GET /napi/portal/state` (a cover's or a lock's state before its toggle) |
 | one device (widget, restored 2026-11-03) | `GET /napi/portal/state`, `POST /napi/ha/call`; its picker `GET /napi/portal/start/addable` |

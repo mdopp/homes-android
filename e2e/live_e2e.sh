@@ -33,7 +33,9 @@
 #     the start screen's tile opens the list; the game's card, a dictation, the field with the keyboard (the head
 #     one line), the worker's sheet and its switch, the shopping list's choices and an unfolded fold's two panes
 #     kept as e2e-out/auftraege-*.png
-#     (e2e/auftraege_bilder.sh, against the fake Homes' sample board)
+#  14 the pairing end to end (homes ADR 0011) against the real pages of mdopp/homes (cmd/homesdemo on 8444): the link
+#     carries a code, another app that caught it gets nothing, this app its token, once
+#     (13: e2e/auftraege_bilder.sh, against the fake Homes' sample board)
 set -uo pipefail
 LOG=${HOMES_LOG:-homes.log}
 OUT=${E2E_OUT:-e2e-out}
@@ -365,6 +367,12 @@ on input keyevent KEYCODE_BACK
 
 # 13 -------------------------------------------------------------------------
 E2E_OUT=$OUT bash e2e/auftraege_bilder.sh || fail "13 the Aufträge pictured (e2e/auftraege_bilder.sh)"
+
+# 14 -------------------------------------------------------------------------
+wake
+on am instrument -w -r -e class cloud.dopp.homes.e2e.LiveE2EKoppeln $PKG.test/androidx.test.runner.AndroidJUnitRunner > "$OUT/koppeln.txt"
+grep -q "OK (1 test)" "$OUT/koppeln.txt" && pass "14 paired with the real Homes: a caught link gets nothing, the app its token, once" \
+  || { grep -m3 -E 'AssertionError|Exception' "$OUT/koppeln.txt"; fail "14 the pairing"; }
 
 adb logcat -d > "$OUT/logcat.txt"
 cp "$LOG" "$OUT/" 2>/dev/null
