@@ -3,6 +3,7 @@ package cloud.dopp.homes.data
 import android.content.Context
 import android.net.Uri
 import android.util.Base64
+import androidx.core.net.toUri
 import cloud.dopp.homes.HomesConfig
 import java.security.MessageDigest
 import java.security.SecureRandom
@@ -55,7 +56,7 @@ object Pairing {
     fun start(ctx: Context, server: String, now: Long = System.currentTimeMillis()): Uri {
         val geheimnis = base64(ByteArray(GEHEIMNIS_BYTES).also { SecureRandom().nextBytes(it) })
         p(ctx).edit().putString(KEY_SERVER, server).putLong(KEY_AT, now).putString(KEY_GEHEIMNIS, geheimnis).apply()
-        return Uri.parse(server + HomesConfig.PAIR_PATH).buildUpon()
+        return (server + HomesConfig.PAIR_PATH).toUri().buildUpon()
             .appendQueryParameter(HomesConfig.PAIR_PRUEFSUMME_PARAM, pruefsumme(geheimnis)).build()
     }
 
