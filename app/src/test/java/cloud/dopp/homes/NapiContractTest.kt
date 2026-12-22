@@ -79,13 +79,14 @@ class NapiContractTest {
          * arbeiter's message, and any refusal's fehler; a running card's `jetzt` {text, seit, schritte, lauf_seit}
          * (internal/brett/karte.go `Jetzt`, mdopp/homes#460, main at 93ccd1e); a waiting card's `vor`, the cards ahead
          * of it in its lane (internal/brett/karte.go `Karte.Vor`, sent by internal/napi/auftraege.go liste and zeige; mdopp/homes#470, main at f528542);
-         * a failed card's `grund` (internal/brett/karte.go `Karte.Grund`, laib Ablauf L-158).
+         * a failed card's `grund` (internal/brett/karte.go `Karte.Grund`, laib Ablauf L-158);
+         * `ruht`, a standing card that asks nothing (`Karte.Ruht`, mdopp/homes#556).
          */
         val BRETT = setOf(
             "karten", "id", "titel", "stand", "art", "arbeiter", "aktualisiert", "kontext", "modell", "modell_name", "verlauf", "message", "fehler",
             "benutzt", "fenster", "verdichtet_um", "von", "name", "zeit", "text", "anhaenge", "wahl", "typ", "groesse",
             "brief", "antwortet", "was", "fertig_wenn", "grenzen", "geweckt", "jetzt", "seit", "schritte", "lauf_seit", "skill", "probe", "vor",
-            "grund",
+            "grund", "ruht",
         )
 
         /** What GET /napi/skills sends per skill (laib ADR 0039 §6), and any refusal's fehler. */
@@ -612,7 +613,7 @@ class NapiContractTest {
          * and every path Homes does not serve land on Start (main.go:77), so a
          * wrong page would never fail loudly — only this list catches it.
          */
-        val PAGES = setOf("/start", "/raeume", "/energie", "/kalender", "/notizen", "/box", "/box/geraete", "/pair-device", "/standort", "/daten-sichern", "/meine-daten", "/aufgaben")
+        val PAGES = setOf("/start", "/raeume", "/energie", "/kalender", "/notizen", "/box", "/box/geraete", "/pair-device", "/standort", "/daten-sichern", "/meine-daten", "/fuer-dich")
 
         /** What the widgets and the pairing need: each must be declared. */
         val NEEDED = setOf(

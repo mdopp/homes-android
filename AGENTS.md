@@ -389,7 +389,7 @@ app/src/main/java/cloud/dopp/homes/
   seite/       Teilen → Homes (owner 2026-12-08): a shared web page read on the phone — an off-screen WebView with the
                phone's cookies, the app's own reader script (assets/seite_lesen.js), its pictures, a screenshot when the
                text will not come — because the box gets 403 where the phone gets through; no web shell, nothing shown
-  einrichtung/ the person's modules and tasks (/napi/einrichtung): „Öffnen“, „Deine Aufgaben“,
+  einrichtung/ the person's modules and tasks (/napi/einrichtung): „Öffnen“, „Für dich“,
                the installed-apps report, the launcher's four shortcuts and their trampoline
   zeile/       the live notification says what matters now (/napi/jetzt: Homes' three ranked lines, „Alles ruhig“), the
                lock screen's line, and the badge's notification (docs/CONTRACT.md (r))

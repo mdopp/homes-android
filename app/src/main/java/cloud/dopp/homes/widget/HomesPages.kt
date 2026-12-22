@@ -36,8 +36,8 @@ object HomesPages {
     /** Daten sichern: the way to the keys (Homes' internal/pages/nachrichten.go). */
     const val DATEN = "/daten-sichern"
 
-    /** Deine Aufgaben, all of them: the start screen's „Alle … Aufgaben“ (Homes' internal/pages/einrichtung.go). */
-    const val AUFGABEN = "/aufgaben"
+    /** Für dich: what is a person's to do, the one place (Homes' internal/pages/fuer_dich.go, homes ADR 0010). */
+    const val FUER_DICH = "/fuer-dich"
 
     /** Meine Daten: every source with its last arrival (homes#342, Homes' internal/pages/meine_daten.go). */
     const val MEINE_DATEN = "/meine-daten"

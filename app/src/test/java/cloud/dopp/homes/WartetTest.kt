@@ -27,9 +27,9 @@ import org.robolectric.annotation.Config
 /**
  * The owner, 2026-12-11: „Die App sagt mir in der Übersicht, dass 3 Dinge auf mich warten … aber wo und welche …
  * finde ich nirgends. … Ein Frontend muss immer konsistent sein!“ Homes counts what waits once (homes
- * internal/warten) and sends it in `GET /napi/jetzt`'s `wartet`: the badge, its notification, Start's row „Wartet auf
- * dich“ and the notification's line all say that number and its parts, and every tap opens Homes' list `/wartet`,
- * which shows exactly those items. At 0 nothing shows, no „0“. Per viewer: the owner, an admin who is not the owner
+ * internal/warten) and sends it in `GET /napi/jetzt`'s `wartet`: the badge, its notification, Start's one row „Für
+ * dich“ (2026-12-22) and the notification's line all say that number and its parts, and every tap opens Homes' page
+ * `/fuer-dich`, which shows exactly those items. At 0 no number shows, no „0“; the row stays, quiet. Per viewer: the owner, an admin who is not the owner
  * (the same answer), a family member (no `wartet` at all).
  */
 @RunWith(RobolectricTestRunner::class)
@@ -39,17 +39,17 @@ class WartetTest {
     private val ctx: Context get() = ApplicationProvider.getApplicationContext()
     private val lesenBefore = LageLeser.lesen
 
-    private val satz = "1 Entscheidung in der Inbox · 1 Frage auf dem Auftragsbrett · 1 gescheiterter Auftrag"
+    private val satz = "1 Freigabe · 1 Auftrag fragt dich · 1 Auftrag kommt nicht weiter"
 
     /** The owner's and petra's: Homes' one count, 3. */
-    private val admin = """{"gut":true,"zeilen":[{"art":"wartet","text":"Wartet auf dich: $satz","seite":"/wartet"}],
-        "wartet":{"anzahl":3,"satz":"$satz","liste":"/wartet","entscheidungen":1,"fragen":2,"inbox":"https://laib.example/inbox"}}"""
+    private val admin = """{"gut":true,"zeilen":[{"art":"wartet","text":"Für dich: $satz","seite":"/fuer-dich"}],
+        "wartet":{"anzahl":3,"satz":"$satz","liste":"/fuer-dich","entscheidungen":1,"fragen":2,"inbox":"https://laib.example/inbox"}}"""
 
     /** Anna's, a family member: Homes sends her no wartet. */
     private val anna = """{"gut":true,"zeilen":[{"art":"an","text":"An: Küche"}]}"""
 
     /** Nothing waits. */
-    private val nichts = """{"gut":true,"zeilen":[],"wartet":{"anzahl":0,"liste":"/wartet","entscheidungen":0,"fragen":0}}"""
+    private val nichts = """{"gut":true,"zeilen":[],"wartet":{"anzahl":0,"liste":"/fuer-dich","entscheidungen":0,"fragen":0}}"""
 
     @Before
     fun gekoppelt() {
@@ -81,18 +81,18 @@ class WartetTest {
             assertEquals(wer, 3, n.number)
             assertEquals(wer, "3 warten auf dich: $satz", n.extras.getCharSequence(Notification.EXTRA_TEXT).toString())
             assertEquals(wer, "3 warten auf dich", n.publicVersion.extras.getCharSequence(Notification.EXTRA_TEXT).toString())
-            assertEquals("$wer: the badge opens the list", "https://homes.example/wartet", shadowOf(n.contentIntent).savedIntent.dataString)
+            assertEquals("$wer: the badge opens the list", "https://homes.example/fuer-dich", shadowOf(n.contentIntent).savedIntent.dataString)
 
             val a = start()
-            assertEquals(wer, View.VISIBLE, a.findViewById<View>(R.id.wartet_section).visibility)
-            assertEquals("$wer: Start says the badge's number", n.number.toString(), a.findViewById<TextView>(R.id.wartet_zahl).text.toString())
-            assertEquals(wer, satz, a.findViewById<TextView>(R.id.wartet_satz).text.toString())
-            a.findViewById<View>(R.id.wartet_section).performClick()
-            assertEquals("$wer: Start's row opens the list", "https://homes.example/wartet", shadowOf(a).nextStartedActivity?.dataString)
+            assertEquals(wer, View.VISIBLE, a.findViewById<View>(R.id.aufgaben_section).visibility)
+            assertEquals("$wer: Start says the badge's number", n.number.toString(), a.findViewById<TextView>(R.id.fuer_dich_zahl).text.toString())
+            assertEquals(wer, satz, a.findViewById<TextView>(R.id.fuer_dich_satz).text.toString())
+            a.findViewById<View>(R.id.aufgaben_section).performClick()
+            assertEquals("$wer: Start's row opens the list", "https://homes.example/fuer-dich", shadowOf(a).nextStartedActivity?.dataString)
 
             val was = Was(ctx, requireNotNull(Lage.aus(admin)), null)
-            assertEquals(Was.Ziel.Seite("/wartet"), was.ziel)
-            assertEquals(Was.Ziel.Seite("/wartet"), was.zahlZiel)
+            assertEquals(Was.Ziel.Seite("/fuer-dich"), was.ziel)
+            assertEquals(Was.Ziel.Seite("/fuer-dich"), was.zahlZiel)
         }
     }
 
@@ -102,9 +102,22 @@ class WartetTest {
             LageLeser.neu(ctx, json, 1L)
             assertNull("no badge", badge())
             val a = start()
-            assertEquals("no row", View.GONE, a.findViewById<View>(R.id.wartet_section).visibility)
+            assertEquals("no number", View.GONE, a.findViewById<View>(R.id.fuer_dich_zahl).visibility)
+            assertEquals("Gerade ist nichts für dich zu tun.", a.findViewById<TextView>(R.id.fuer_dich_satz).text.toString())
             assertEquals(0, Was(ctx, requireNotNull(Lage.aus(json)), null).zahl)
         }
+    }
+
+    /** At 0 Homes says which source did not answer; the row never says „nichts“ over it, nor before Homes said anything. */
+    @Test
+    fun whatWasNotReadIsNotNothing() {
+        val stumm = "Das Auftragsbrett hat nicht geantwortet: was dort wartet, fehlt hier."
+        LageLeser.neu(ctx, """{"gut":true,"zeilen":[],"wartet":{"anzahl":0,"satz":"$stumm","liste":"/fuer-dich","entscheidungen":0,"fragen":0}}""", 1L)
+        assertNull(badge())
+        assertEquals(stumm, start().findViewById<TextView>(R.id.fuer_dich_satz).text.toString())
+        LageLeser.vergessen(ctx)
+        EinrichtungStore.neu(ctx, """{"version":1,"offen":0,"module":[],"ziele":{}}""")
+        assertEquals(View.GONE, start().findViewById<View>(R.id.fuer_dich_satz).visibility)
     }
 
     /** A Homes before the one count sends only entscheidungen and fragen: the sum, the old taps. */

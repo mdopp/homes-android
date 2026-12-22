@@ -157,7 +157,7 @@ class TelefonActivity : AppCompatActivity() {
     private fun zeile(key: String, @DrawableRes bild: Int, titel: Int, ziel: Class<*>) =
         StartAngebot.Zeile(key, bild, getString(titel)) { startActivity(Intent(this, ziel)) }
 
-    /** One row in the look of „Deine Aufgaben“: picture, name, where it stands. */
+    /** One row in the look of „Für dich“: picture, name, where it stands. */
     private fun reihe(g: ViewGroup, z: StartAngebot.Zeile, stand: String?): View =
         layoutInflater.inflate(R.layout.item_einrichtung, g, false).apply {
             findViewById<ImageView>(R.id.einr_bild).setImageResource(z.icon)

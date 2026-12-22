@@ -72,7 +72,7 @@ each row naming the Homes file and lines it came from.
 | Standortverlauf | `GET /napi/standort`, `POST /napi/standort`, `…/standort/import…`: see (f) |
 | Homes-Konto | `GET /napi/gemeinsam/kontakte`, `GET /napi/gemeinsam/kalender` (`?schreibbar=1`), `PUT\|DELETE /napi/gemeinsam/kalender/{kalender}/{uid}`, `PUT\|DELETE /napi/gemeinsam/kontakte/{uid}`: see (g) |
 | what the box can do | `GET /napi/kann`, `POST /napi/kann/anfordern`, Start's order `GET /napi/start`: see (h) |
-| Öffnen, Deine Aufgaben | `GET /napi/einrichtung`, `POST /napi/einrichtung/apps`: see (i) |
+| Öffnen, Für dich | `GET /napi/einrichtung`, `POST /napi/einrichtung/apps`: see (i) |
 | Share → Musik, Hochladen | `POST /napi/musik`, multipart, one `file` part a request, streamed from the app's copy: see (j) |
 | Share → Homes, photos | `POST /napi/upload`, multipart `filename` then `file`, one photo a request → `{ok, id}`: the camera app's photos (one or several, `image/*`) into the folder Paperless consumes (owner, 2026-11-02). JPEG, PNG, WebP and GIF of at most 25 MB go as they are; HEIC/HEIF or anything larger is made a JPEG on the phone (long edge ≤ 4096). At most 20 a share. Homes' refusals are codes; the app says them in German by status (404 no folder, 413, 415, 429 busy, 503, 507 full) |
 | Daten erfragen (Share, or „Kontakt fragen“'s picker) | `POST /napi/kontakte/fragen` `{name, telefon: [...], mail: [...], uid?}`: a contact's vCard, shared from the contacts app or picked, Homes answers the link that asks its person to check and complete: see (l) |
@@ -766,21 +766,20 @@ weg“), Homes' Dokumente page copies it.
   version) stay where they are. A 404 from an older Homes, or no answer yet,
   is the app's own order, which is Homes' today.
 
-## (i) Öffnen, Deine Aufgaben, the launcher's shortcuts
+## (i) Öffnen, Für dich, the launcher's shortcuts
 
 (The owner's call, 2026-11-04; Homes' side is mdopp/homes#269,
 docs/REFERENCE.md there.) `GET /napi/einrichtung` → `{version: 1, offen,
 module: [{name, titel, icon, oeffnen, web, ziel?, stand?, app: {name, paket,
-store}, nur_web, neu?, aufgabe: {titel, erledigt, am, wie, einrichten,
-dringend?}}], ziele: {einkauf, zeitleiste, scannen}, bereiche?: {<key>:
+store}, nur_web, neu?, aufgabe: {titel, erledigt, am, wie,
+einrichten}}], ziele: {einkauf, zeitleiste, scannen}, bereiche?: {<key>:
 {stand?, neu?}}}`, the device's person's modules that are on.
 
 - **When the app reads:** at start and resume, at most every five minutes,
   and when the answer of `/napi/kann` changed (so also right after the
   pairing); never while the screen is off. The answer is kept
   (`einrichtung/EinrichtungStore.kt`) and used offline. An older Homes
-  answers 404: the app forgets what it kept, and „Öffnen“, „Deine
-  Aufgaben“ and the shortcuts that need it are gone, quietly.
+  answers 404: the app forgets what it kept, and „Öffnen“ and the shortcuts that need it are gone, quietly.
 - **„Öffnen“** below „Deine Geräte“: Homes decides it (owner, 2026-11-07;
   mdopp/homes#300). `oeffnen` (bool) per module marks the ones the app lists,
   in the answer's order, each only with a `web`; a missing `oeffnen` counts as
@@ -800,17 +799,15 @@ dringend?}}], ziele: {einkauf, zeitleiste, scannen}, bereiche?: {<key>:
   phone's own app icon is the way in. Pictures by `icon` (`einrichtung/Abschnitte.kt`, `Bilder`):
   the drawables are the app's own, so Homes sends a key, never a picture;
   an unknown or missing key gets the generic one.
-- **„Wartet auf dich“** (above it, mdopp/homes#484): `GET /napi/jetzt`'s `wartet` as kept for the badge (section r):
-  the number, `satz` as its line, a tap to `liste` (`/wartet`) in a Custom Tab; gone at 0 and for a family member.
-- **„Deine Aufgaben“** with `offen` beside its title („18 Aufgaben offen“: what to set up or do, not what waits): the tasks with
-  `erledigt: false`. A tap opens the app's `store` page while the app is
-  not on the phone, else `einrichten` in a Custom Tab. The number is grey,
-  orange while any open task carries `dringend: true` (mdopp/homes#391).
+- **„Für dich“** (owner 2026-12-22, homes ADR 0010; it replaced „Wartet auf dich“ and „Deine Aufgaben“): one row, a
+  tap to `liste` of `GET /napi/jetzt`'s `wartet` (section r), `/fuer-dich`, in a Custom Tab. While something waits for a
+  decision: `satz` and the number `anzahl` in the accent; else no number and „Nichts zu entscheiden“ (`offen` > 0) or
+  „Gerade ist nichts für dich zu tun.“; at 0 with a `satz`, that one: a source that did not answer.
 - **„Alles auf einen Blick“** (the start screen's tiles, homes-android#290):
   a tile's line is its entry's `stand`, else `bereiche[<key>].stand` (keys:
   a module's `name`, `ausloeser`, `archiv`, `energie` — the web tile's
   „Dach 3,4 kW · Haus 1,2 kW · Akku 74 %“, mdopp/homes#456; `auftraege` on an
-  admin's phone, „2 laufen · 1 wartet auf dich“, „nichts offen“, mdopp/homes#465); `neu` (on the entry or in
+  admin's phone, „2 laufen · 1 braucht dich“, „nichts offen“, mdopp/homes#465); `neu` (on the entry or in
   `bereiche`) shows the green dot and „neu: <neu>“ once, until the tile is
   opened; a changed `neu` shows it again. Absent, the tile says the area's
   own hint (owner 2026-12-07: never an empty tile; „Kontakt teilen“ „QR-Code
@@ -1243,7 +1240,7 @@ only while the sheet is open), else „Nicht verschickt. …“. 401: pair again
 dieser Box nicht eingeschaltet.“; no answer in 15 s or no line: the app's
 own sentence. The button works again after each.
 
-What the person enters waits in the sender's „Deine Aufgaben“ on Homes, and
+What the person enters waits in the sender's „Für dich“ on Homes, and
 its arrival is told on Signal, by Homes (owner 2026-11-28: no notification
 of the app's own; the message is mdopp/homes' work).
 
@@ -1384,7 +1381,7 @@ and „An einen Auftrag“ stays off.
 
 - **The list:** `GET /napi/auftraege` → `{"karten":[{"id","titel","stand","art","arbeiter","aktualisiert",
   "kontext","jetzt","modell","modell_name","brief","antwortet"}]}`; `stand` one of `besprechung`, `bereit`, `laeuft`, `rueckfrage`, `pruefung`, `fertig`, `blockiert`,
-  `archiviert` (an unknown one shown as written), `art` `auftrag` (the one kind), `arbeiter` `qwen` |
+  `archiviert` (an unknown one shown as written), `ruht` true on the standing card „Wissen“ while it asks nothing („Zum Nachlesen“, not among what waits), `art` `auftrag` (the one kind), `arbeiter` `qwen` |
   `claude` | null, `kontext` `{"benutzt","fenster","verdichtet_um"}` or null (the gauge), `modell` the card's model
   (an id of the list below, `claude` the other lane) or null before its first run, `modell_name` its short name, `brief` `{"was","fertig_wenn","grenzen"}` or null (below), `antwortet` true while the
   box's household model writes its answer in the Besprechung, `jetzt` `{"text","seit","schritte","lauf_seit"}` or null:
@@ -1582,7 +1579,7 @@ nothing of its own.
 - **Lines**: at most three, ranked by Homes, each kind's first before any kind's second — das Wichtigste (`geraet`:
   the person's own favourites that need a look, „Drucker: nicht erreichbar“; `offen`: a window, a door or a gate
   open, „Offen: Fenster Bad“; `box`: a red service, „Jellyfin geht gerade nicht“), the Werkstatt, an admin's only
-  (`wartet`: „Wartet auf dich: 2 Entscheidungen in der Inbox · 1 Frage auf dem Auftragsbrett“, `seite` `/wartet`; `auftrag`: „Qwen 4 arbeitet: liest die Logs“), the house
+  (`wartet`: „Für dich: 2 Freigaben · 1 Auftrag fragt dich“, `seite` `/fuer-dich`; `auftrag`: „Qwen 4 arbeitet: liest die Logs“), the house
   (`an`: „An: Küche, Wohnzimmer und 2 weitere“). No calendar, no waste pickup, no energy.
 - **Title**: the line to Homes while it is broken („Box nicht erreichbar“), else Homes' first line, else „Alles ruhig“
   — nothing matters, nothing filled in. Before Homes answered once (or an older Homes without `zeilen`): the claim
@@ -1596,8 +1593,8 @@ nothing of its own.
 - **One count** (the owner, 2026-12-11: „Die App sagt mir …, dass 3 Dinge auf mich warten … aber wo und welche …
   finde ich nirgends. … Ein Frontend muss immer konsistent sein!“): `wartet.anzahl` is Homes' one count of what waits
   for him (homes `internal/warten`: Laib's open Inbox entries, the cards that ask, failed or wait for review, Homes'
-  requests), `satz` its parts in words, `liste` Homes' page `/wartet` with exactly those items. The badge, its
-  notification's text („3 warten auf dich: <satz>“), the live line and Start's row „Wartet auf dich“ all say it, and
+  requests), `satz` its parts in words, `liste` Homes' page `/fuer-dich` with exactly those items. The badge, its
+  notification's text („3 warten auf dich: <satz>“), the live line and Start's row „Für dich“ all say it, and
   each tap opens `liste`. A Homes before it sends only `entscheidungen` and `fragen`: the number is their sum, the tap
   the Inbox while a decision waits, else the Aufträge.
 - **Badge**: a second notification on channel `wartet` (low importance, silent, a badge), only while something waits

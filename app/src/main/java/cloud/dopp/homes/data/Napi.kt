@@ -861,7 +861,6 @@ object Napi {
         const val AUFGABE = "aufgabe" // its TITEL, [ERLEDIGT] and [EINRICHTEN]
         const val ERLEDIGT = "erledigt"
         const val EINRICHTEN = "einrichten"
-        const val DRINGEND = "dringend" // the task's: something waits for it (a decision, a missing key), homes-android#290
         const val NEU = EinrichtungJson.NEU // what is new in it in this release, one line
     }
 
@@ -883,7 +882,7 @@ object Napi {
     /**
      * `GET /napi/jetzt` (owner 2026-12-07, 2026-12-10: the live notification and the badge): `{gut, zeilen: [{art, text,
      * seite?, id?}], wartet?: {anzahl, satz, liste, entscheidungen, fragen, inbox}}` (anzahl, satz, liste since
-     * 2026-12-11: Homes' one count of what waits and its page `/wartet`); at most three zeilen, ranked by Homes; `seite` a page
+     * 2026-12-11: Homes' one count of what waits and its page `/fuer-dich`); at most three zeilen, ranked by Homes; `seite` a page
      * of Homes or Laib's Inbox as a whole `https://` address; `wartet` only for an admin. A Homes without the path
      * answers 404, one before 2026-12-10 without zeilen: the app keeps its neutral line.
      */
@@ -1379,6 +1378,7 @@ object Napi {
         const val JETZT = "jetzt"
         const val VOR = "vor"
         const val SKILL = "skill"
+        const val RUHT = "ruht"
         const val GRUND = "grund"
         const val FEHLER = StandJson.FEHLER
     }
@@ -1562,6 +1562,9 @@ object Napi {
 
     /** `quelle`: where a backup comes from in its body, where a skill comes from (laib | box) in its reply. */
     private const val QUELLE_FELD = "quelle"
+
+    /** A skill's `status` while Laib does not run it. */
+    const val SKILL_RUHT = "ruht"
 
     /** A skill's `art`, in the order the list groups them. */
     object SkillArt {

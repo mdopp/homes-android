@@ -6,6 +6,7 @@ import android.widget.EditText
 import android.widget.ImageButton
 import androidx.test.core.app.ApplicationProvider
 import cloud.dopp.homes.auftraege.Ansicht
+import cloud.dopp.homes.auftraege.AuftraegeClient
 import cloud.dopp.homes.auftraege.AuftraegeActivity
 import cloud.dopp.homes.auftraege.AuftraegeClient.Antwort
 import cloud.dopp.homes.auftraege.Bild
@@ -60,14 +61,14 @@ class AuftraegeAnsichtTest {
                 k("bereit", "bereit", zeit = "2026-12-04T09:00:00Z"),
             ),
         )
-        assertEquals(listOf("frage", "laeuft-neu", "pruefung", "bereit", "laeuft-alt", "blockiert"), o.offen.map { it.id })
+        assertEquals(listOf("blockiert", "frage", "laeuft-neu", "pruefung", "bereit", "laeuft-alt"), o.offen.map { it.id })
         assertEquals("done ones newest first, apart", listOf("archiv", "fertig"), o.erledigt.map { it.id })
     }
 
     /** The Besprechung (owner 2026-12-05): quiet, after what waits for him, „Los“ only there, „Anhalten“ where a worker has it. */
     @Test
     fun dieBesprechungIstLeiseUndHatIhreKnoepfe() {
-        val o = Ansicht.ordnen(listOf(k("rest", "blockiert"), k("bespr", "besprechung"), k("frage", "rueckfrage")))
+        val o = Ansicht.ordnen(listOf(k("rest", "blockiert").copy(ruht = true), k("bespr", "besprechung"), k("frage", "rueckfrage")))
         assertEquals(listOf("frage", "bespr", "rest"), o.offen.map { it.id })
         val b = k("b", "besprechung")
         val farbe = (Ansicht.standZeile(ctx, b, mitZeit = false) as android.text.Spanned).let { s ->
@@ -186,17 +187,31 @@ class AuftraegeAnsichtTest {
         assertTrue(Ansicht.standZeile(ctx, k("a", "laeuft")).toString().startsWith("● Läuft · "))
     }
 
+    /** The standing card „Wissen“ while it asks nothing (owner 2026-12-22): no question, not among what waits, quiet. */
+    @Test
+    fun wasNurSteht_fragtNicht() {
+        val steht = AuftraegeClient.karteAus(org.json.JSONObject("""{"id":"w","titel":"Wissen","stand":"rueckfrage","ruht":true}"""))!!
+        val zeile = Ansicht.standZeile(ctx, steht, mitZeit = false) as android.text.Spanned
+        assertEquals("● Zum Nachlesen", zeile.toString())
+        assertEquals(
+            ctx.getColor(R.color.gestaltung_muted),
+            zeile.getSpans(0, zeile.length, android.text.style.ForegroundColorSpan::class.java).single().foregroundColor,
+        )
+        assertEquals(listOf("l", "w"), Ansicht.ordnen(listOf(steht, k("l", "laeuft"))).offen.map { it.id })
+        assertFalse(AuftraegeClient.karteAus(org.json.JSONObject("""{"id":"w","titel":"Wissen","stand":"rueckfrage"}"""))!!.ruht)
+    }
+
     /**
-     * Field bug 2026-12-08 (laib Ablauf L-158): a failed card says „Fehler“ and its sentence as Homes sent it, never
+     * Field bug 2026-12-08 (laib Ablauf L-158): a card that is stuck says so with its sentence as Homes sent it, never
      * a code of its own; a card that only asks has no sentence there, and a sentence on another state is not shown.
      */
     @Test
     fun einFehlerSagtSeinenSatz() {
         val satz = "Gemma 4 E4B kann keine Aufträge bearbeiten – sein Gedächtnis ist zu klein (33k, ein Auftrag braucht 64k)."
         val f = k("f", "blockiert").copy(grund = satz)
-        assertEquals("● Fehler · $satz", Ansicht.standZeile(ctx, f, mitZeit = false).toString())
+        assertEquals("● Kommt nicht weiter · $satz", Ansicht.standZeile(ctx, f, mitZeit = false).toString())
         assertTrue(Ansicht.standZeile(ctx, f).toString().endsWith(" · $satz"))
-        assertEquals("● Fehler", Ansicht.standZeile(ctx, k("f", "blockiert"), mitZeit = false).toString())
+        assertEquals("● Kommt nicht weiter", Ansicht.standZeile(ctx, k("f", "blockiert"), mitZeit = false).toString())
         assertEquals("● Fragt dich", Ansicht.standZeile(ctx, k("q", "rueckfrage").copy(grund = satz), mitZeit = false).toString())
         val parsed = cloud.dopp.homes.auftraege.AuftraegeClient.karteAus(
             org.json.JSONObject("""{"id":"t_1","titel":"x","stand":"blockiert","grund":"$satz"}"""),

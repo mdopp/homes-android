@@ -1,7 +1,6 @@
 package cloud.dopp.homes
 
 import android.content.Context
-import android.graphics.drawable.GradientDrawable
 import android.net.Uri
 import android.view.View
 import android.view.ViewGroup
@@ -210,21 +209,6 @@ class StartNeuTest {
         assertFalse("opened: what is new is seen", danach.neu())
         assertEquals("then its line", "3 Tags · zuletzt heute 23:14", danach.findViewById<TextView>(R.id.bereich_stand).text.toString())
         assertTrue("the other still new", kacheln(start()).single { it.name() == "Rezepte" }.neu())
-    }
-
-    private fun aufgabe(dringend: Boolean) = """{"version":1,"offen":1,"module":[{"name":"zugang","titel":"Zugang für Ben","icon":"zugang",
-        "web":"https://homes.example/zugang","nur_web":true,"aufgabe":{"titel":"Zugang für Ben","erledigt":false,
-        "einrichten":"https://homes.example/zugang","dringend":$dringend}}]}"""
-
-    @Test
-    fun theTaskCountIsGreyAndOrangeWhileOneIsUrgent() {
-        fun farbe(a: HomeActivity) = (a.findViewById<View>(R.id.aufgaben_zahl).background as GradientDrawable).color?.defaultColor
-        EinrichtungStore.neu(ctx(), aufgabe(false))
-        val ruhig = start()
-        assertEquals(ruhig.getColor(R.color.gestaltung_muted), farbe(ruhig))
-        EinrichtungStore.neu(ctx(), aufgabe(true))
-        val dringend = start()
-        assertEquals(dringend.getColor(R.color.gestaltung_accent), farbe(dringend))
     }
 
     @Test

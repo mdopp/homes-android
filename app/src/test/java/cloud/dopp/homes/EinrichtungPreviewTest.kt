@@ -24,6 +24,7 @@ import cloud.dopp.homes.ui.HomeActivity
 import cloud.dopp.homes.ui.StartDevices
 import cloud.dopp.homes.verbindung.Verbindung
 import cloud.dopp.homes.widget.AppShortcuts
+import cloud.dopp.homes.zeile.LageLeser
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -39,7 +40,7 @@ import java.net.ConnectException
 import java.util.Calendar
 
 /**
- * „Öffnen“ and „Deine Aufgaben“ on the start screen (owner, 2026-11-04),
+ * „Öffnen“ and „Für dich“ on the start screen (owner, 2026-11-04),
  * below „Deine Geräte“, on a 411 dp phone: Homes answering, and the box not
  * reached (greyed, the last answer). And the app icon's long-press menu, the
  * four shortcuts as a launcher lists them. Demo data only. Into
@@ -122,6 +123,7 @@ class EinrichtungPreviewTest {
         Assistent.save(ctx(), "Homes")
         StartDevices.save(ctx(), FAVORITES)
         EinrichtungStore.neu(ctx(), ANTWORT)
+        LageLeser.neu(ctx(), """{"gut":true,"zeilen":[]}""", 1L)
     }
 
     private fun start(name: String, offline: Boolean) {
@@ -176,13 +178,13 @@ class EinrichtungPreviewTest {
             kacheln[4].performClick()
             assertEquals("„Was teilen?“ at once, no list between", "cloud.dopp.homes.teilen.AustauschActivity", shadowOf(a).nextStartedActivity?.component?.className)
         }
-        // „Deine Aufgaben“ in one row: the number open, the next task
+        // „Für dich“ in one row (owner 2026-12-22): nothing to decide, no number
         assertEquals(View.VISIBLE, a.findViewById<View>(R.id.aufgaben_section).visibility)
-        assertEquals("2 Aufgaben offen", a.findViewById<TextView>(R.id.aufgaben_zahl).text.toString())
-        assertEquals("Fotos auf dem Handy einrichten", a.findViewById<TextView>(R.id.aufgaben_naechste).text.toString())
+        assertEquals(View.GONE, a.findViewById<View>(R.id.fuer_dich_zahl).visibility)
+        assertEquals("Nichts zu entscheiden", a.findViewById<TextView>(R.id.fuer_dich_satz).text.toString())
         if (!offline) {
             a.findViewById<View>(R.id.aufgaben_section).performClick()
-            assertEquals("Homes' list of all", "https://homes.example/aufgaben", shadowOf(a).nextStartedActivity?.dataString)
+            assertEquals("Homes' page of it", "https://homes.example/fuer-dich", shadowOf(a).nextStartedActivity?.dataString)
         }
         // from the line about the box (offline) or „Deine Geräte“ down to the end of the tasks
         val top = top(content, if (offline) a.findViewById(R.id.verbindung) else a.findViewById<ViewGroup>(R.id.devices_group).let { g ->

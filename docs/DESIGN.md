@@ -101,8 +101,8 @@ oben: der Kopf (App-Icon, Name des Assistenten, Linie in Phosphorgrün auf
 Aufmerksamkeit will, je mit ×, sonst fehlt der Abschnitt (`ui/Jetzt.kt`);
 **Deine Geräte** — zuoberst leise „+ Gerät als Widget auf den
 Startbildschirm“ (eine Zeile, 48 dp, Akzent, keine Karte; Besitzer
-2026-11-28), dann was Aufmerksamkeit will, dann was an ist, dann der Rest; **Deine Aufgaben** in einer Zeile mit Zahl (grau, orange erst wenn Homes
-eine Aufgabe `dringend` nennt); **Alles auf einen Blick** — jeder Bereich eine
+2026-11-28), dann was Aufmerksamkeit will, dann was an ist, dann der Rest; **Für dich** in einer Zeile,
+mit oranger Zahl nur, wenn etwas auf eine Entscheidung wartet; **Alles auf einen Blick** — jeder Bereich eine
 Kachel, drei je Reihe (Bild, Name, eine Zeile Stand von Homes, ein grüner Punkt
 und einmal „neu: …“ für Neues, bis die Kachel geöffnet ist,
 `item_bereich.xml`, `ui/Ueberblick.kt`; „Energie“ öffnet Homes' Energie-Seite,
