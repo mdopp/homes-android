@@ -42,6 +42,11 @@
     <!-- Under values that are not current: since when they are („Stand 08:14“), or, never read, that they are not. -->
     <string name="verbindung_stand">Stand %1$s</string>
     <string name="verbindung_offline">offline</string>
+    <!-- The box is down, noticed by an admin's phone (verbindung/BoxWeg, owner 2026-12-22) -->
+    <string name="box_weg_kanal">Box nicht erreichbar</string>
+    <string name="box_weg_seit">Die Box ist seit %1$s nicht erreichbar.</string>
+    <string name="box_weg_pruefen">Prüf zu Hause Strom und Internet. Was von beidem fehlt, ist von unterwegs nicht zu sehen.</string>
+    <string name="box_weg_schalter">Melden, wenn die Box nicht erreichbar ist</string>
     <!-- A device tap that did not reach Homes, and why. -->
     <string name="widget_action_box_weg">Box nicht erreichbar – %1$s nicht geschaltet</string>
     <string name="widget_action_kein_netz">Kein Netz – %1$s nicht geschaltet</string>

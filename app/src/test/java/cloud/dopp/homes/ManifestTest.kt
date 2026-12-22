@@ -78,6 +78,7 @@ class ManifestTest {
 
     /** Das Telefon misst für die Werkstatt (owner 2026-12-03, homes ADR 0006): its question and its result, in one file; never foreground. */
     private val messungFile = "app/src/main/java/cloud/dopp/homes/messen/MessungFrage.kt"
+    private val boxWegFile = "app/src/main/java/cloud/dopp/homes/verbindung/BoxWeg.kt"
 
     /** The Hochladen job (owner, 2026-11-04): its worker, its foreground and its notification, in one file. */
     private val hochladenFile = "app/src/main/java/cloud/dopp/homes/hochladen/Hochladen.kt"
@@ -425,24 +426,28 @@ class ManifestTest {
     }
 
     /**
-     * Five notifications: the live service's — what matters now, its words and
+     * Six notifications: the live service's — what matters now, its words and
      * buttons in zeile/Zeile.kt (owner 2026-12-07) —, the badge's beside it,
      * only while something waits for him (owner 2026-12-07: „auch badges am
      * Icon“), the Hochladen job's (owner, 2026-11-04), „Teilen per Berührung“'s
      * question when a phone reads this one (owner approved 2026-11-28), and the
      * Werkstatt's measurement — its question and what came of it (owner
-     * 2026-12-03, homes ADR 0006); each in its one file, and only the live
-     * service's and the Hochladen job's go foreground.
+     * 2026-12-03, homes ADR 0006) —, and that the box is down (owner
+     * 2026-12-22), which asks nothing and wakes nothing itself; each in its
+     * one file, and only the live service's and the Hochladen job's go
+     * foreground.
      */
     @Test
     fun noOtherNotificationNoWebShellNoVoiceInTheSources() {
         val hits = noneSay(
             "NotificationCompat", "NotificationManager", "NotificationChannel",
-            except = setOf(serviceFile, zeileFile, hochladenFile, teilenFile, messungFile),
+            except = setOf(serviceFile, zeileFile, hochladenFile, teilenFile, messungFile, boxWegFile),
         ) + noneSay("startForeground", except = setOf(serviceFile)) + noneSay(
             "TrustedWebActivity", "androidx.browser.trusted", "RecognizerIntent", "SpeechRecognizer",
         ) + noneSay("DATA_SYNC", "dataSync", except = setOf(hochladenFile))
         assertTrue("left in the sources:\n" + hits.joinToString("\n"), hits.isEmpty())
+        val boxWeg = requireNotNull(sources[boxWegFile])
+        listOf("okhttp", "newCall", "Handler", "WorkManager", "thread(", "Timer", "postDelayed").forEach { assertFalse("BoxWeg: $it", boxWeg.contains(it)) }
         assertTrue("the live service has no notification", sources[serviceFile]?.contains("startForeground") == true)
     }
 

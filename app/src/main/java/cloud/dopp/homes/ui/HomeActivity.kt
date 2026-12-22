@@ -679,6 +679,7 @@ class HomeActivity : AppCompatActivity() {
         HomesKonto.entfernen(applicationContext) // the household's contacts and calendars leave with the pairing (#206)
         KannStore.clear(this) // the next Homes says afresh what it can do
         cloud.dopp.homes.zeile.LageLeser.vergessen(this) // the live line and the badge forget the box
+        cloud.dopp.homes.verbindung.BoxWeg.vergessen(this)
         StartReihe.clear(this)
         EinrichtungStore.clear(this) // and its modules and tasks
         Teilen.schalten(this, null) // every share target and widget provider as before

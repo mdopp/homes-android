@@ -31,6 +31,7 @@ import cloud.dopp.homes.teilen.Behalten
 import cloud.dopp.homes.teilen.BehalteneActivity
 import cloud.dopp.homes.teilen.GastWlanActivity
 import cloud.dopp.homes.teilen.VisitenkarteActivity
+import cloud.dopp.homes.verbindung.BoxWeg
 
 /**
  * What this phone does with the box, in one place (the owner, 2026-11-27):
@@ -130,6 +131,7 @@ class TelefonActivity : AppCompatActivity() {
             val stand = getString(if (Laufwerk.an(this)) R.string.telefon_an else R.string.telefon_aus)
             verbunden.addView(reihe(verbunden, zeile(KONTO, R.drawable.ic_modul_netzlaufwerk, R.string.laufwerk_titel, LaufwerkActivity::class.java), stand))
         }
+        boxWeg(verbunden)
         val meldet = findViewById<ViewGroup>(R.id.telefon_meldet)
         meldet.removeAllViews()
         val standort = StandortStore(this).let { s ->
@@ -152,6 +154,17 @@ class TelefonActivity : AppCompatActivity() {
             zeile(TEILEN, R.drawable.ic_ausloeser, R.string.behalten_titel, BehalteneActivity::class.java) to
                 resources.getQuantityString(R.plurals.behalten_anzahl, behalten, behalten),
         ).forEach { (z, stand) -> teilt.addView(reihe(teilt, z, stand)) }
+    }
+
+    /** „Melden, wenn die Box nicht erreichbar ist“: an admin's (owner 2026-12-22); a tap switches it, here. */
+    private fun boxWeg(g: ViewGroup) {
+        if (!BoxWeg.moeglich(this)) return
+        val an = BoxWeg.an(this)
+        val z = StartAngebot.Zeile(KONTO, R.drawable.ic_stat_homes, getString(R.string.box_weg_schalter)) {
+            BoxWeg.schalten(this, !an)
+            render()
+        }
+        g.addView(reihe(g, z, getString(if (an) R.string.telefon_an else R.string.telefon_aus)))
     }
 
     private fun zeile(key: String, @DrawableRes bild: Int, titel: Int, ziel: Class<*>) =
