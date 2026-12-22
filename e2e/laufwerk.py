@@ -19,7 +19,10 @@ class Box(samba_box.Box):
 
 
 def tree(data):
-    for f in ("music/lied.mp3", "Ben/geheim.txt"):
+    # anna's four shares, each with folders of its own at the top and one the others have too; the same ids as on a
+    # grown box: a top-level folder named like the login, and photos (field bug 2026-12-22)
+    for f in ("music/lied.mp3", "Bilder/alle.jpg", "personen/anna/Bilder/meins.jpg", "photos/anna/2024/foto.jpg", "photos/anna/Bilder/foto.jpg",
+              "anna/Sicherung alt/a.txt", "anna/Bilder/alt.jpg", "Ben/geheim.txt"):
         (data / f).parent.mkdir(parents=True, exist_ok=True)
         (data / f).write_text("alle")
 
