@@ -128,10 +128,10 @@ on settings put secure show_ime_with_hard_keyboard 1
 on am force-stop $PKG
 on am start -W -n $PKG/.ui.HomeActivity >/dev/null
 sleep 4
-if tippe text "Aufträge" 8 || { on input swipe 300 1000 300 300 300; tippe text "Aufträge" 8; }; then
-  pass "the start screen has the tile „Aufträge“"
+if tippe text "Werkstatt" 8 || { on input swipe 300 1000 300 300 300; tippe text "Werkstatt" 8; }; then
+  pass "the start screen has the tile „Werkstatt“"
 else
-  fail "no tile „Aufträge“ on the start screen"
+  fail "no tile „Werkstatt“ on the start screen"
   on am start -W -n $PKG/.auftraege.AuftraegeActivity >/dev/null
 fi
 sieht "Space-Invader-Spiel" 20 liste && pass "the list shows the board's cards" || fail "the list does not show the cards"
@@ -178,7 +178,7 @@ sieht "Claude arbeitet jetzt daran" 10 gewechselt && pass "the switch said in th
 grep -q "AUFTRAG POST /napi/auftraege/a-17/modell" "${HOMES_LOG:-homes.log}" 2>/dev/null && pass "the switch reached Homes" || say "13 the switch's request not seen in the log"
 sleep 2
 
-tippe text "Zurück zu den Aufträgen" 10 || on input keyevent KEYCODE_BACK
+tippe text "Zurück zur Werkstatt" 10 || on input keyevent KEYCODE_BACK
 tippe text "Einkaufsliste nach Läden" 15 || fail "no row of the shopping list"
 sieht "Nach Gang" 20 rueckfrage && pass "the question shows its choices" || fail "no choices on the question"
 sleep 1

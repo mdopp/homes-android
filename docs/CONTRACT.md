@@ -807,11 +807,11 @@ einrichten}}], ziele: {einkauf, zeitleiste, scannen}, bereiche?: {<key>:
   a tile's line is its entry's `stand`, else `bereiche[<key>].stand` (keys:
   a module's `name`, `ausloeser`, `archiv`, `energie` — the web tile's
   „Dach 3,4 kW · Haus 1,2 kW · Akku 74 %“, mdopp/homes#456; `auftraege` on an
-  admin's phone, „2 laufen · 1 braucht dich“, „nichts offen“, mdopp/homes#465); `neu` (on the entry or in
+  admin's phone, „2 laufen · 1 wartet auf den Start“, „Gerade nichts in Arbeit“, mdopp/homes#465); `neu` (on the entry or in
   `bereiche`) shows the green dot and „neu: <neu>“ once, until the tile is
   opened; a changed `neu` shows it again. Absent, the tile says the area's
   own hint (owner 2026-12-07: never an empty tile; „Kontakt teilen“ „QR-Code
-  oder Berührung“, Aufträge „Wünsche an die Werkstatt“, `Ueberblick.hinweis`).
+  oder Berührung“, Werkstatt „Was die Box für dich baut“, `Ueberblick.hinweis`).
   Every tile is one height: the name one line, the line two. The area
   `homes` is no tile: it is the head's „Homes →“, beside the title as
   „Alle →“ beside „Deine Geräte“ (owner 2026-12-07).
@@ -1368,16 +1368,20 @@ sends the stream's `messung` frame (c). Nothing is measured without the person's
   (or „Nicht gemessen: …“, „Abgelehnt.“, Homes away, too many) on the dialog until „Fertig“. What leaves the
   phone is this result and nothing else.
 
-## (p) Aufträge: the Auftragsbrett on an admin's phone
+## (p) Werkstatt: the Auftragsbrett on an admin's phone
+
+The area is called „Werkstatt“ (the tile, the screen, the share target „An die Werkstatt“; the owner, 2026-12-22, homes
+ADR 0010 §6): „Aufträge“ beside „Für dich“ sounded like something he must do. A card stays an „Auftrag“. Its tile says
+only what happens there; what needs him is said by „Für dich“ alone. Names in the code and `/napi` stay `auftraege`.
 
 The owner, 2026-12-04 (laib ADR 0038 §4, stage 1 piece D): the board's cards, his Aufträge, on the admin's phone,
 each card its chat; only those (owner 2026-12-06: „Es bleibt getrennt.“: Laib's Box-Aufgaben and proposals are on
 Homes' Box page and in Laib's Inbox, mdopp/homes#449). Homes passes the board's
 `laib_auftrag` answers through as they are (homes `internal/napi/auftraege.go`); the app keeps no state of a card
 and decides nothing. Only an admin's device sees them: `/napi/kann` names `auftraege` in that device's `mehr`
-(h), and every route answers anyone else 403 `{"fehler":"Aufträge gibt es nur für die Admins der Box."}`.
+(h), and every route answers anyone else 403 `{"fehler":"Die Werkstatt gibt es nur für die Admins der Box."}`.
 Without `auftraege` in `mehr` (another person, the module off, an older Homes, nothing read yet) there is no tile,
-and „An einen Auftrag“ stays off.
+and „An die Werkstatt“ stays off.
 
 - **The list:** `GET /napi/auftraege` → `{"karten":[{"id","titel","stand","art","arbeiter","aktualisiert",
   "kontext","jetzt","modell","modell_name","brief","antwortet"}]}`; `stand` one of `besprechung`, `bereit`, `laeuft`, `rueckfrage`, `pruefung`, `fertig`, `blockiert`,
@@ -1472,7 +1476,7 @@ and „An einen Auftrag“ stays off.
   Homes-Update.“, for the Skills „Homes auf der Box kennt die Skills noch nicht – …“,
   for „Mit der Box besprechen“ „Homes auf der Box kann Vorschläge noch nicht besprechen – …“; the same for (q). Every action says
   „Sendet …“, „Legt an …“, „Hängt an …“, „Erkennt …“, „Wechselt …“, „Startet …“, „Hält an …“, „Speichert …“ while it runs and takes no second tap.
-- **Opened by** Mehr's tile „Aufträge“, `cloud.dopp.homes://auftrag/<id>`, and Homes' page
+- **Opened by** the tile „Werkstatt“, `cloud.dopp.homes://auftrag/<id>`, and Homes' page
   `https://<homes>/auftraege/<id>` (an App Link, verified like the tag's; the Bote's nudge carries it). Folded one
   pane (the list, or the card with its back arrow); from 600 dp wide the list and the card side by side. A fold,
   an unfold or a turn keeps the open card, its field and a running recording (the screen handles them itself).
@@ -1480,7 +1484,7 @@ and „An einen Auftrag“ stays off.
   `singleTask`, which cleared everything above it — the screen is as it was; after Android dropped it in the
   background the open card, the place he read and „Erledigt“'s fold come back from the saved state. Swiped away, it
   starts fresh.
-- **Share → „An einen Auftrag“** (`auftraege/AuftragTeilenActivity.kt`, off in the manifest, switched on by
+- **Share → „An die Werkstatt“** (`auftraege/AuftragTeilenActivity.kt`, off in the manifest, switched on by
   `kann/Teilen.kt` only for `mehr` `auftraege`; Teilen → Homes, owner 2026-12-08): a web page, text and files, in one
   sheet (`auftraege/TeilenBlatt.kt`): what was shared (the page's first picture, title and site), one line of what
   runs now, „Wohin?“ — „+ Neuer Auftrag“, then the open board cards (the asking one first), the card the last share
@@ -1502,7 +1506,7 @@ and „An einen Auftrag“ stays off.
   „Schreibt auf den Auftrag …“; then „Liegt beim Auftrag „…“.“ with „Auftrag öffnen“, or the refusal's sentence with
   „Nochmal senden“, which goes on where it stopped (the card fixed, no file twice).
 - **Skills** (laib ADR 0039 §6; the owner's sketch of 2026-12-06, inline unfolding rejected): the list pane has two
-  heads, „Aufträge“ and „Skills“. The Skills tab asks `GET /napi/skills` when it first shows (again after five
+  heads, „Werkstatt“ and „Skills“. The Skills tab asks `GET /napi/skills` when it first shows (again after five
   minutes, or on a tap after a refusal) → `{"skills":[{"name","titel","beschreibung","art","quelle","hand",
   "ausloeser","kopf","werkzeuge","text","status","zuletzt","naechstes"}]}`, Homes' words, sorted; `art` `pflicht` |
   `grundsatz` | `wissen` groups them („Pflichten (n)“, „Grundsätze (n)“, „Wissen (n)“, an unknown one after them),

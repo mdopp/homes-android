@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Share → „An einen Auftrag“ with a web page (Teilen → Homes, owner 2026-12-08): the sheet (auftraege/TeilenBlatt.kt),
+<!-- Share → „An die Werkstatt“ with a web page (Teilen → Homes, owner 2026-12-08): the sheet (auftraege/TeilenBlatt.kt),
      its steps, and the card's line (auftraege/AuftragTeilenActivity.kt). -->
 <resources>
     <string name="teilen_wohin">Wohin?</string>

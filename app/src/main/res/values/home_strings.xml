@@ -80,7 +80,7 @@
     <string name="ueberblick_homes_link">Homes →</string>
     <string name="ueberblick_homes">Homes im Browser öffnen</string>
     <!-- a tile's line while Homes says none (an older Homes, its backend silent): never an empty tile (owner 2026-12-07) -->
-    <string name="hinweis_auftraege">Wünsche an die Werkstatt</string>
+    <string name="hinweis_auftraege">Was die Box für dich baut</string>
     <string name="hinweis_austausch">QR-Code oder Berührung</string>
     <string name="hinweis_archiv">Deine gesicherten Daten</string>
     <string name="hinweis_ausloeser">Tags fürs Zuhause</string>

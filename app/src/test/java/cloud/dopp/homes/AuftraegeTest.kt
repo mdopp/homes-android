@@ -285,7 +285,7 @@ class AuftraegeTest {
         assertEquals(listOf("e"), AuftragTeilenActivity.ziele(box).map { it.id })
     }
 
-    /** „An einen Auftrag“: off in the manifest, on only when Homes names the Aufträge in this phone's mehr. */
+    /** „An die Werkstatt“: off in the manifest, on only when Homes names the Aufträge in this phone's mehr. */
     @Test
     fun dasTeilenNurAufDemTelefonEinesAdmins() {
         val ctx = ApplicationProvider.getApplicationContext<android.content.Context>()

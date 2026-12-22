@@ -23,7 +23,7 @@ import com.google.android.material.bottomsheet.BottomSheetDialog
 /**
  * Share → „Daten erfragen (Homes)“ with something that is no contact (owner 2026-12-08): the entry takes `text/plain`,
  * as some phones share a contact so, and with it Android offers it for a web link or an article too. Then this sheet,
- * in the share sheet's look (`sheet_kein_kontakt.xml`, the same card as „An einen Auftrag“'s): what was shared, „Das
+ * in the share sheet's look (`sheet_kein_kontakt.xml`, the same card as „An die Werkstatt“'s): what was shared, „Das
  * ist kein Kontakt. Was soll Homes damit tun?“, „Merken“ (the same share handed to „In Homes merken“) and „An einen
  * Auftrag“ (to the share-to-card flow, which reads a page on the phone), each only while its own share target is on
  * ([wege]), and „Abbrechen“. The share is passed on as it came, never shared again.

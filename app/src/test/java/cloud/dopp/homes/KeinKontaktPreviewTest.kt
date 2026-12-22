@@ -22,7 +22,7 @@ import java.io.File
 
 /**
  * Share → „Daten erfragen (Homes)“ with something that is no contact (owner 2026-12-08), drawn as the owner sees it:
- * dark, on a 411 dp and a 360 dp phone, like the share sheet of „An einen Auftrag“ (TeilenBlattPreviewTest) — a shared
+ * dark, on a 411 dp and a 360 dp phone, like the share sheet of „An die Werkstatt“ (TeilenBlattPreviewTest) — a shared
  * link with both ways, a shared text with both, and a phone without the Aufträge, where only „Merken“ is offered.
  * Demo data only. Asserted on each: every button 48 dp high, inside the sheet, on one line, and on screen without
  * scrolling. Into `build/widget-preview/kein-kontakt-<state>-<width>.png` (and `$WIDGET_PREVIEW_DIR`).

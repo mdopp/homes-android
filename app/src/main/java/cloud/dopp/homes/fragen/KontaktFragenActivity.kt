@@ -90,7 +90,7 @@ class KontaktFragenActivity : AppCompatActivity() {
 
     /**
      * A shared card asked for; nothing shared said; anything else (a link, an article: the entry takes `text/plain`,
-     * owner 2026-12-08) offered to „In Homes merken“ or „An einen Auftrag“ in [KeinKontakt]'s sheet, while one is on.
+     * owner 2026-12-08) offered to „In Homes merken“ or „An die Werkstatt“ in [KeinKontakt]'s sheet, while one is on.
      */
     private fun geteiltGelesen(i: Intent, karte: GeteilteKarte.Karte?) {
         val text = ShareActivity.sharedText(i.getStringExtra(Intent.EXTRA_SUBJECT), i.getStringExtra(Intent.EXTRA_TEXT))

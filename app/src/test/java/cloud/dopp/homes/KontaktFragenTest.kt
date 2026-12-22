@@ -385,7 +385,7 @@ class KontaktFragenTest {
 
     /**
      * A web link: the sheet, „Das ist kein Kontakt. Was soll Homes damit tun?“, the page's title and address on its
-     * card; „Merken“ hands the same share to „In Homes merken“, „An einen Auftrag“ to the card's flow; Homes is not
+     * card; „Merken“ hands the same share to „In Homes merken“, „An die Werkstatt“ to the card's flow; Homes is not
      * asked for a contact.
      */
     @Test
@@ -398,7 +398,7 @@ class KontaktFragenTest {
         assertEquals("Das ist kein Kontakt. Was soll Homes damit tun?", text(blatt, R.id.kein_kontakt_frage))
         assertEquals("Kürbissuppe mit Ingwer", text(blatt, R.id.teilen_titel))
         assertEquals("www.chefkoch.example/rezepte/kuerbissuppe", text(blatt, R.id.teilen_ort))
-        assertEquals(listOf("Merken", "An einen Auftrag", "Abbrechen"), knoepfe(blatt))
+        assertEquals(listOf("Merken", "An die Werkstatt", "Abbrechen"), knoepfe(blatt))
         assertTrue("no request to Homes", homes.anfragen.isEmpty())
 
         blatt.findViewById<Button>(R.id.kein_kontakt_merken)!!.performClick()
@@ -421,7 +421,7 @@ class KontaktFragenTest {
         assertTrue(b.isFinishing)
     }
 
-    /** Plain prose: the sheet, its first line as the card's title; „An einen Auftrag“ only on an admin's phone. */
+    /** Plain prose: the sheet, its first line as the card's title; „An die Werkstatt“ only on an admin's phone. */
     @Test
     fun proseIsOfferedAndTheCardOnlyWhereItIsOn() {
         val a = geteilt(text(PROSA))
@@ -444,7 +444,7 @@ class KontaktFragenTest {
         shadowOf(ctx().contentResolver).registerInputStream(uri, ByteArrayInputStream("Einkaufsliste: Milch, Brot".toByteArray()))
         geteilt(Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_STREAM, uri))
         val blatt = blatt()
-        assertEquals(listOf("An einen Auftrag", "Abbrechen"), knoepfe(blatt))
+        assertEquals(listOf("An die Werkstatt", "Abbrechen"), knoepfe(blatt))
 
         geteilt(text(PROSA))
         val zweites = blatt()
@@ -589,7 +589,7 @@ class KontaktFragenTest {
 
     // --- helpers ------------------------------------------------------------------
 
-    /** „An einen Auftrag“ on, as on an admin's phone. */
+    /** „An die Werkstatt“ on, as on an admin's phone. */
     private fun auftraegeAn() = ctx().packageManager.setComponentEnabledSetting(
         ComponentName(ctx(), AuftragTeilenActivity::class.java), PackageManager.COMPONENT_ENABLED_STATE_ENABLED, 0,
     )
