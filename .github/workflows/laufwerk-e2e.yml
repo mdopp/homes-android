@@ -29,7 +29,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        api-level: [26, 31, 35] # the oldest it is offered on, and the live e2e's first and last
+        api-level: [27, 28, 31, 35] # the oldest that start here (26 never boots on the runner), and the live e2e's first and last
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
       - name: laib's Samba unit and its test harness
@@ -71,7 +71,7 @@ jobs:
         uses: reactivecircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d # v2.38.0
         with:
           api-level: ${{ matrix.api-level }}
-          target: ${{ matrix.api-level == 26 && 'default' || 'google_apis' }}
+          target: ${{ matrix.api-level < 29 && 'default' || 'google_apis' }}
           arch: x86_64
           emulator-options: -no-snapshot-save -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
           disable-animations: true
