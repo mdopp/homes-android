@@ -23,6 +23,8 @@ touch weg
 for _ in $(seq 40); do [ -e weg ] || break; sleep 0.5; done
 [ ! -e weg ]
 step entfernt
+# the file browser left open keeps its list of before: started afresh, it asks
+for p in com.android.documentsui com.google.android.documentsui; do adb shell am force-stop $p; done
 step oeffnenEntfernt || { bilder; exit 1; }
 bilder
 touch aus
