@@ -76,6 +76,17 @@ tippe() {
   done
   return 1
 }
+# tap the input field and wait until it has the focus: keys typed before that land on whatever has it
+feld() {
+  local i
+  tippe id eingabe_feld 10 || return 1
+  for i in $(seq 1 10); do
+    dumpe feld
+    grep -qE 'resource-id="[^"]*/eingabe_feld"[^>]* focused="true"' "$OUT/auftraege-feld.xml" && return 0
+    sleep 1
+  done
+  return 1
+}
 bild() {
   on screencap -p /sdcard/auftraege.png && adb pull /sdcard/auftraege.png "$OUT/auftraege-$1.png" >/dev/null 2>&1
   say "13 picture auftraege-$1.png: $(python3 -I -c 'import struct,sys; d=open(sys.argv[1],"rb").read(24); print("%dx%d" % struct.unpack(">II", d[16:24]))' "$OUT/auftraege-$1.png" 2>/dev/null)"
@@ -143,11 +154,10 @@ bild karte
 grep -q 'content-desc="Anhalten"' "$OUT/auftraege-bilder.xml" && pass "under a running card the round button halts it" || fail "no „Anhalten“ button under the running card"
 grep -q 'text="● Läuft' "$OUT/auftraege-bilder.xml" && fail "the head still shows a state line"
 
-tippe id eingabe_feld 10 || fail "no field"
-sleep 1
-# the cursor to the text's end: the last line, then its end
-on input keyevent KEYCODE_DPAD_DOWN KEYCODE_DPAD_DOWN KEYCODE_DPAD_DOWN KEYCODE_MOVE_END
-on input text "%sUnd%sdas%sRaumschiff%sbitte%sgruen."
+feld || fail "no field, or it does not take the focus"
+# the field is empty here: no arrow keys (on an empty field they move the focus on, to 📎) and no space first (on a
+# button a space is a press: the photo picker opened instead, API 34, 2026-12-22)
+on input text "Und%sdas%sRaumschiff%sbitte%sgruen."
 sleep 3
 dumpe tastatur
 grep -q 'content-desc="Senden"' "$OUT/auftraege-tastatur.xml" && pass "with text the mic is the send arrow" || fail "no send arrow with text in the field"
@@ -200,8 +210,7 @@ grep -q 'Fertig, wenn' "$OUT/auftraege-brief.xml" && grep -q 'Grenzen' "$OUT/auf
   && pass "the brief unfolds: Was, Fertig, wenn …, Grenzen" || fail "the brief does not unfold"
 grep -q 'text="Ändern"' "$OUT/auftraege-brief.xml" && pass "„Ändern“ in the Besprechung" || fail "no „Ändern“ on the unfolded brief"
 bild brief
-tippe id eingabe_feld 10 || fail "no field under the Besprechung"
-sleep 1
+feld || fail "no field under the Besprechung, or it does not take the focus"
 on input text "Und%sbitte%sauch%sdie%sVideos."
 sleep 3
 dumpe besprechung-tastatur
