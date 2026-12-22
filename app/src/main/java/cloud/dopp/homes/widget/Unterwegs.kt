@@ -17,8 +17,7 @@ object Unterwegs {
 
     /** The one question, on [activity]'s screen; a second refusal while it is open adds none. [ende] once it is answered. */
     fun fragen(activity: Activity, entityId: String, satz: String, paintScrim: Boolean = true, ende: () -> Unit = {}) {
-        // attached, not only showing: a dialog whose screen Android took away still says it shows
-        if (activity.isFinishing || offen.get()?.window?.decorView?.isAttachedToWindow == true) return ende()
+        if (activity.isFinishing || steht()) return ende()
         offen = WeakReference(
             ActionDialog.show(
                 activity = activity,
@@ -31,9 +30,12 @@ object Unterwegs {
                 },
                 onCancel = ende,
                 paintScrim = paintScrim,
-            ),
+            ).apply { setOwnerActivity(activity) },
         )
     }
+
+    /** The question is on screen; a dialog whose screen Android took away still says it shows, and does not count. */
+    private fun steht(): Boolean = offen.get()?.let { it.isShowing && it.ownerActivity?.isDestroyed == false } ?: false
 
     /** [call] for a screen of the app, off the main thread: refused from outside it is `false`, and the question is asked. */
     fun gerufen(activity: Activity, entityId: String, call: () -> Boolean): Boolean = try {

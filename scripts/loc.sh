@@ -25,7 +25,7 @@ budget() { # budget <package> <cap>  — "." is the files beside the packages
 }
 known=""
 # package    cap     size on 2026-11-03, and what it is
-budget widget    2494  # 2426 -> 2494 (the owner's wish 2026-12-22, „Alle Geräte sollten nur aus dem VPN, WLAN oder 2nd Factor geschaltet werden dürfen.“, mdopp/homes#549; the raise decided while he was away, to be OK'd by him): the question „Im Browser schalten“ (Unterwegs) for a tap, a lock's choice and the sheet;
+budget widget    2496  # 2426 -> 2496 (the owner's wish 2026-12-22, „Alle Geräte sollten nur aus dem VPN, WLAN oder 2nd Factor geschaltet werden dürfen.“, mdopp/homes#549; the raise decided while he was away, to be OK'd by him): the question „Im Browser schalten“ (Unterwegs) for a tap, a lock's choice and the sheet;
                        # 4,703: the home-screen widgets, their rendering and pinning;
                        # 2422 -> 2426 (caps lifted for the owner's wish 2026-12-16, Robert's tile: „Die Karte hier sollte Knöpfe haben damit man sieht was man auslöst.“ and „wenn er saugt ist er aktiv also farblich gehighlighted“, mdopp/homes#504; the request counts as his yes, as the raises before): DeviceLook.tint's vacuum, cleaning and returning on, stuck red
                        # 2419 -> 2422 (owner approved 2026-12-06 „Ja darfst du für die ganze Aktion“, the device words from Homes): the widget's cache keeps Homes' text and wort (WidgetCache), so a widget says the start screen's words

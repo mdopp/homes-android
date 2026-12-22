@@ -159,6 +159,17 @@ class UnterwegsTest {
         assertTrue(Unterwegs.gerufen(a, "vacuum.robert") { true })
     }
 
+    /** A question whose screen Android took away unanswered never silences the next one. */
+    @Test
+    fun aLostScreenIsAskedAgain() {
+        val weg = Robolectric.buildActivity(Activity::class.java).setup()
+        Unterwegs.gerufen(weg.get(), "light.kueche") { throw ApiClient.UnterwegsException(SATZ) }
+        weg.pause().stop().destroy()
+        val a = Robolectric.buildActivity(Activity::class.java).setup().get()
+        Unterwegs.gerufen(a, "light.kueche") { throw ApiClient.UnterwegsException(SATZ) }
+        assertEquals(2, ShadowDialog.getShownDialogs().size)
+    }
+
     @Test
     fun aDevicesPageStaysOnHomes() {
         assertEquals("/raeume/light.kueche", HomesPages.geraet("light.kueche"))
