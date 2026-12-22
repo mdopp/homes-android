@@ -245,7 +245,7 @@ class ApiClient(private val ctx: Context) {
     companion object {
         /** A 409's body as „not at home“; null for any other conflict. */
         fun unterwegs(body: String?): UnterwegsException? = HomesHttp.json(body)
-            ?.takeIf { HomesHttp.text(it, CallJson.GRUND) == "draussen" }
+            ?.takeIf { HomesHttp.text(it, CallJson.GRUND) == Napi.DRAUSSEN }
             ?.let { UnterwegsException(HomesHttp.text(it, CallJson.ERROR).orEmpty()) }
 
         /** One client per process: its connection pool and threads are shared by every call. */
