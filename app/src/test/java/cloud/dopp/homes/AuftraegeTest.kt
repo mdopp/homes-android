@@ -4,6 +4,7 @@ import android.content.ComponentName
 import android.content.pm.PackageManager
 import android.net.Uri
 import androidx.test.core.app.ApplicationProvider
+import cloud.dopp.homes.auftraege.Anleitungen
 import cloud.dopp.homes.auftraege.Ansicht
 import cloud.dopp.homes.auftraege.AuftraegeActivity
 import cloud.dopp.homes.auftraege.AuftraegeClient
@@ -61,7 +62,8 @@ class AuftraegeTest {
 
     private val liste = """{"karten":[
         {"id":"t_1","titel":"Drucker im Flur","stand":"rueckfrage","art":"auftrag","arbeiter":"qwen","aktualisiert":"2026-12-04T10:00:00Z",
-         "kontext":{"benutzt":12000,"fenster":32000,"verdichtet_um":null},"modell":"qwen3.8-27b","modell_name":"Qwen 3.8 27B"},
+         "kontext":{"benutzt":12000,"fenster":32000,"verdichtet_um":null},"modell":"qwen3.8-27b","modell_name":"Qwen 3.8 27B",
+         "skills":{"gegeben":["Schreiben für Menschen"],"geoeffnet":["Geräte im Haus finden",""]}},
         {"id":"t_2","titel":"Update Immich","stand":"laeuft","art":"auftrag","arbeiter":null,"aktualisiert":"2026-12-04T09:00:00+01:00","kontext":null,
          "jetzt":{"text":"liest die Logs von immich","seit":"2026-12-04T09:06:00Z","schritte":6,"lauf_seit":"2026-12-04T09:00:00Z"}},
         {"id":"t_3","titel":"Neuer Dienst","stand":"pruefung","aktualisiert":"x","kontext":null,"jetzt":{"text":"  ","schritte":1}},
@@ -77,6 +79,8 @@ class AuftraegeTest {
         assertEquals(12000L, k.kontext?.benutzt)
         assertNull(k.kontext?.verdichtetUm)
         assertNull(r.wert[1].arbeiter)
+        assertEquals(Anleitungen(listOf("Schreiben für Menschen"), listOf("Geräte im Haus finden")), k.anleitungen)
+        assertNull("an older Homes, or nothing recorded", r.wert[1].anleitungen)
         assertEquals("qwen3.8-27b", k.modell)
         assertEquals("Qwen 3.8 27B", k.modellName)
         assertNull("a card before its first run names no model", r.wert[1].modell)

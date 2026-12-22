@@ -1393,7 +1393,7 @@ Without `auftraege` in `mehr` (another person, the module off, an older Homes, n
 and „An die Werkstatt“ stays off.
 
 - **The list:** `GET /napi/auftraege` → `{"karten":[{"id","titel","stand","art","arbeiter","aktualisiert",
-  "kontext","jetzt","modell","modell_name","brief","antwortet"}]}`; `stand` one of `besprechung`, `bereit`, `laeuft`, `rueckfrage`, `pruefung`, `fertig`, `blockiert`,
+  "kontext","jetzt","modell","modell_name","brief","antwortet","skills"}]}`; `stand` one of `besprechung`, `bereit`, `laeuft`, `rueckfrage`, `pruefung`, `fertig`, `blockiert`,
   `archiviert` (an unknown one shown as written), `ruht` true on the standing card „Wissen“ while it asks nothing („Zum Nachlesen“, not among what waits), `art` `auftrag` (the one kind), `arbeiter` `qwen` |
   `claude` | null, `kontext` `{"benutzt","fenster","verdichtet_um"}` or null (the gauge), `modell` the card's model
   (an id of the list below, `claude` the other lane) or null before its first run, `modell_name` its short name, `brief` `{"was","fertig_wenn","grenzen"}` or null (below), `antwortet` true while the
@@ -1401,6 +1401,9 @@ and „An die Werkstatt“ stays off.
   a running card's step (laib Ablauf L-111, mdopp/homes#460), shown as the card's working line „Qwen 4 arbeitet ·
   liest die Logs · 6 min“ (the minutes since `lauf_seit`; „Qwen 4 arbeitet …“ while it is null). Looked at every 4 s while a card is `bereit`, `laeuft` or
   `pruefung` or `antwortet`, every 20 s otherwise, and only while the screen is in front (`auftraege/AuftraegeActivity.kt`).
+  `skills` `{"gegeben":[titles],"geoeffnet":[titles]}` or missing: the Werkstatt's „Anleitungen“ this card was given and
+  those its worker opened (laib Ablauf L-219, mdopp/homes#559), one quiet line under the context in the model sheet:
+  „Anleitungen: Schreiben für Menschen, Geräte im Haus finden · selbst geöffnet: …“.
 - **A card:** `GET /napi/auftraege/{id}` → the card's fields and `"verlauf":[{"id","von","name","zeit","text",
   "anhaenge":[{"id","name","typ","groesse"}],"wahl":[…]|null}]`; `von` `du` on the right, the others on the left,
   their text drawn as Markdown (headings, bold, italic, lists, code, http(s) links; `auftraege/Markdown.kt`). `id`

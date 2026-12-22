@@ -31,6 +31,8 @@
     <string name="auftraege_arbeiter_claude_kurz">Claude</string>
     <string name="auftraege_arbeiter_keiner">Noch niemand</string>
     <string name="auftraege_modell_kontext">Kontext: %1$s von %2$s</string>
+    <string name="auftraege_anleitungen">Anleitungen: %1$s</string>
+    <string name="auftraege_anleitungen_geoeffnet">selbst geöffnet: %1$s</string>
     <string name="auftraege_modelle_laden">Lädt die Modelle der Box …</string>
     <plurals name="auftraege_modell_beschreibung">
         <item quantity="one">%1$s, Kontext %2$d Prozent voll</item>

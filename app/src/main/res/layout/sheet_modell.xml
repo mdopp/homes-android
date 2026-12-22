@@ -28,6 +28,14 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="@dimen/space_xs" />
 
+        <TextView
+            android:id="@+id/modell_anleitungen"
+            style="@style/Text.Homes.Label"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/space_xs"
+            android:visibility="gone" />
+
         <LinearLayout
             android:id="@+id/modell_zeilen"
             android:layout_width="match_parent"

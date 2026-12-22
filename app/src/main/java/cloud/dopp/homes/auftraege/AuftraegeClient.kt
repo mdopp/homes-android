@@ -60,7 +60,12 @@ data class Karte(
     val grund: String? = null,
     /** The standing card „Wissen“ while it asks nothing (homes, owner 2026-12-22): no question, whatever its `stand` says. */
     val ruht: Boolean = false,
+    /** The skills the Werkstatt gave it and those its worker opened, by their titles; null when none were recorded. */
+    val anleitungen: Anleitungen? = null,
 )
+
+/** What a card's worker had to go by (laib Ablauf L-219): titles for a person, as Homes says them. */
+data class Anleitungen(val gegeben: List<String>, val geoeffnet: List<String>)
 
 /** One row of the model sheet, as Homes says it: llama's model or Claude, with one line of what it means. */
 data class ModellWahl(val id: String, val name: String, val label: String, val zeile: String, val fenster: Long?, val box: Boolean)
@@ -268,7 +273,13 @@ class AuftraegeClient(
                 skill = Skills.markeAus(o.optJSONObject(AuftragJson.SKILL)),
                 grund = HomesHttp.text(o, AuftragJson.GRUND)?.takeIf { it.isNotBlank() },
                 ruht = o.optBoolean(AuftragJson.RUHT, false),
+                anleitungen = o.optJSONObject(AuftragJson.SKILLS)?.let(::anleitungenAus),
             )
+        }
+
+        private fun anleitungenAus(o: JSONObject): Anleitungen? {
+            fun titel(feld: String) = o.optJSONArray(feld)?.let { a -> (0 until a.length()).map { a.optString(it) }.filter { it.isNotBlank() } }.orEmpty()
+            return Anleitungen(titel(AuftragJson.GEGEBEN), titel(AuftragJson.GEOEFFNET)).takeIf { it.gegeben.isNotEmpty() || it.geoeffnet.isNotEmpty() }
         }
 
         /** A line without its text is none. */
