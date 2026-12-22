@@ -274,6 +274,12 @@ object Napi {
         const val ERROR = "error"
     }
 
+    /** A refused `POST /napi/ha/call`: `{ok: false, error}`, from outside the house also `grund` (homes ADR 0009). */
+    object CallJson {
+        const val ERROR = "error"
+        const val GRUND = "grund"
+    }
+
     /** `GET /napi/portal/favorites`: `{ok, favorites: [card]}`, the person's ☆ things in their order. */
     object FavoritesJson {
         const val FAVORITES = "favorites"
@@ -1028,8 +1034,8 @@ object Napi {
     /** Who owns a device token: the pairing checks a new token here before storing it. */
     val WHOAMI = Endpoint(Method.GET, "/napi/whoami", reply = listOf(WhoamiJson))
 
-    /** Switch one entity; a 403 asks for `confirmed`. */
-    val HA_CALL = Endpoint(Method.POST, "/napi/ha/call", body = listOf("entity_id", "service", "data", "confirmed"))
+    /** Switch one entity; a 403 asks for `confirmed`, a 409 with `grund` „draussen“ is a phone that is not at home. */
+    val HA_CALL = Endpoint(Method.POST, "/napi/ha/call", body = listOf("entity_id", "service", "data", "confirmed"), reply = listOf(CallJson))
 
     /** One entity's card. */
     val STATE = Endpoint(Method.GET, "/napi/portal/state", query = listOf("entity_id"), reply = listOf(StateJson, CardJson))

@@ -84,6 +84,9 @@ class WidgetActionReceiver : BroadcastReceiver() {
                 openHome(app)
             } catch (e: ApiClient.NotPairedException) {
                 openHome(app)
+            } catch (e: ApiClient.UnterwegsException) {
+                app.startActivity(WidgetActionActivity.unterwegs(app, entityId, e.satz))
+                DeviceTaps.done(app, entityId)
             } catch (e: ApiClient.SensitiveException) {
                 // A directly-called domain turned out to be gated after all: the
                 // call did not run, and the reason is the confirm gate, not a dead server.

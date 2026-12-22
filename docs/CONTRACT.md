@@ -228,6 +228,17 @@ the device receiver; a call without data that Haus answers 403 asks in the
 one dialog, a call with data (only offered where Haus lets it go freely) that
 is refused says it did not work.
 
+From outside the house Homes switches nothing for a device token (homes ADR
+0009, owner 2026-12-22): it answers 409 `{ok: false, grund: "draussen", error,
+fehler, seite}` before it asks Home Assistant. The app says `error`, Homes'
+sentence, in the one dialog and offers „Im Browser schalten“, the device's page
+`/raeume/<entity_id>` in the browser, behind the login and its second factor
+(`widget/Unterwegs.kt`): a tap on the start screen, a widget, a shortcut, a
+lock's choice, the vacuum's sheet. Reading stays as it was. An app from before
+this says „… nicht geschaltet“ and offers nothing; a Homes from before never
+sends it. Tags, the charger and Sprechen show the sentence where they show any
+refusal.
+
 ## (e) Daten sichern
 
 (#194, laib ADR 0029; Homes' side is homes#207.) Under Mehr → Nachrichten

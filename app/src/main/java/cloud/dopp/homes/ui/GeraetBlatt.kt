@@ -22,6 +22,7 @@ import cloud.dopp.homes.widget.ActionDialog
 import cloud.dopp.homes.widget.ActionItem
 import cloud.dopp.homes.widget.ActionSheet
 import cloud.dopp.homes.widget.ActionTone
+import cloud.dopp.homes.widget.Unterwegs
 import com.google.android.material.bottomsheet.BottomSheetBehavior
 import com.google.android.material.bottomsheet.BottomSheetDialog
 import com.google.android.material.progressindicator.LinearProgressIndicator
@@ -53,10 +54,12 @@ class GeraetBlatt(
     /** Homes' sheet of [entityId] (`/napi/geraet`), null when Homes does not answer; off the main thread. */
     private val lesen: (String) -> Geraet? = { ApiClient(activity.applicationContext).geraet(it) },
     /** One automation's switch through `/napi/ha/call`: did Homes do it? Off the main thread. */
-    private val rufen: (entityId: String, service: String) -> Boolean = { id, service -> ApiClient(activity.applicationContext).call(id, service) },
+    private val rufen: (entityId: String, service: String) -> Boolean = { id, service ->
+        Unterwegs.gerufen(activity, card.entityId) { ApiClient(activity.applicationContext).call(id, service) }
+    },
     /** A call with data (the joystick's move) through `/napi/ha/call`; off the main thread. */
     private val rufenMit: (entityId: String, service: String, data: org.json.JSONObject) -> Boolean = { id, service, data ->
-        ApiClient(activity.applicationContext).call(id, service, data = data)
+        Unterwegs.gerufen(activity, card.entityId) { ApiClient(activity.applicationContext).call(id, service, data = data) }
     },
 ) {
     val entityId: String = card.entityId

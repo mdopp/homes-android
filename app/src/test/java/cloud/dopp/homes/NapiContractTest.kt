@@ -152,9 +152,9 @@ class NapiContractTest {
             Route("POST", "/napi/box/approvals/{id}/approve", "internal/napi/napi.go:176-179"),
             Route("POST", "/napi/box/approvals/{id}/deny", "internal/napi/napi.go:176-180"),
             Route(
-                "POST", "/napi/ha/call", "internal/napi/home.go:84-140",
+                "POST", "/napi/ha/call", "internal/napi/home.go:84-140, from outside the house draussen.go (mdopp/homes#549)",
                 body = setOf("entity_id", "service", "data", "confirmed"),
-                required = setOf("entity_id", "service"), sends = setOf("ok", "error"),
+                required = setOf("entity_id", "service"), sends = setOf("ok", "error", "grund", "fehler", "seite"),
             ),
             Route(
                 "GET", "/napi/portal/state", "internal/napi/home.go:172-199",
