@@ -10,7 +10,7 @@ import org.json.JSONObject
 data class App(val name: String, val paket: String, val store: String?)
 
 /** The person's setup task for a module with an app; [einrichten] is Homes' page with its steps. */
-data class Aufgabe(val titel: String, val erledigt: Boolean, val einrichten: String?, val dringend: Boolean = false)
+data class Aufgabe(val titel: String, val erledigt: Boolean, val einrichten: String?)
 
 /** An area of the start screen as Homes says it (homes-android#290): its line, what is new in it in this release. */
 data class Bereich(val stand: String?, val neu: String?)
@@ -52,9 +52,6 @@ class Einrichtung(
     /** The start screen's areas by key (`bereiche`): their line and what is new; empty from an older Homes. */
     val bereiche: Map<String, Bereich> = emptyMap(),
 ) {
-
-    /** Some open task is urgent: something waits for it (homes-android#290). */
-    val dringend: Boolean get() = aufgaben.any { it.aufgabe?.dringend == true }
 
     /**
      * „Öffnen“ (owner, 2026-11-07: from the server): the modules Homes marks `oeffnen`, in the
@@ -130,7 +127,6 @@ class Einrichtung(
                         titel = HomesHttp.text(it, EinrichtungModulJson.TITEL) ?: name,
                         erledigt = it.optBoolean(EinrichtungModulJson.ERLEDIGT, true),
                         einrichten = https(HomesHttp.text(it, EinrichtungModulJson.EINRICHTEN)),
-                        dringend = it.optBoolean(EinrichtungModulJson.DRINGEND, false),
                     )
                 },
                 neu = HomesHttp.text(o, EinrichtungModulJson.NEU),

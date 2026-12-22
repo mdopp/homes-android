@@ -3,6 +3,7 @@ package cloud.dopp.homes.auftraege
 import cloud.dopp.homes.R
 import cloud.dopp.homes.auftraege.AuftraegeClient.Antwort
 import cloud.dopp.homes.data.HomesHttp
+import cloud.dopp.homes.data.Napi
 import cloud.dopp.homes.data.Napi.SkillArt
 import cloud.dopp.homes.data.Napi.SkillJson
 import cloud.dopp.homes.data.Napi.SkillMarkeJson
@@ -67,12 +68,11 @@ object Skills {
 
     /** A skill Laib does not run now says so in its detail: the string's id, null while it runs. */
     fun stillSatz(s: Skill): Int? = when (s.status) {
-        RUHT -> R.string.skills_ruht
+        Napi.SKILL_RUHT -> R.string.skills_ruht
         VERWEIGERT -> R.string.skills_verweigert
         else -> null
     }
 
-    private const val RUHT = "ruht"
     private const val VERWEIGERT = "verweigert"
 
     /** A trial's card offers „Was davon in den Skill übernehmen?“ once its worker has said something. */

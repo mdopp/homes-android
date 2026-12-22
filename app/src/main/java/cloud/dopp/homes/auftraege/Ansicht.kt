@@ -28,7 +28,7 @@ import java.util.TimeZone
  */
 object Ansicht {
 
-    /** The list in its order: what waits for him first (a question), then what runs, then the rest, each
+    /** The list in its order: what waits for him first (a question, a card that is stuck), then what runs, then the rest, each
      *  newest first; what is done or archived apart, under one row „Erledigt (n)“. */
     data class Ordnung(val offen: List<Karte>, val erledigt: List<Karte>)
 
@@ -44,8 +44,8 @@ object Ansicht {
         else -> 2
     }
 
-    /** A question to him. */
-    private fun wartetAufDich(k: Karte): Boolean = k.stand == Brett.RUECKFRAGE
+    /** What he alone moves on: a question, or a card that does not get any further. */
+    private fun wartetAufDich(k: Karte): Boolean = (k.stand == Brett.RUECKFRAGE || k.stand == Brett.BLOCKIERT) && !k.ruht
 
     fun erledigt(stand: String): Boolean = stand == Brett.FERTIG || stand == Brett.ARCHIVIERT
 
@@ -136,13 +136,12 @@ object Ansicht {
     /** The board's `stand` in words; an unknown one as the board wrote it. */
     fun stand(ctx: Context, stand: String): String = STAENDE[stand]?.let(ctx::getString) ?: stand
 
-    /** The colour a state wears: asking is the accent, running green, blocked red, the Besprechung and the rest quiet. */
+    /** The colour a state wears: what he alone moves on is the accent, running green, the Besprechung and the rest quiet. */
     private fun standFarbe(ctx: Context, k: Karte): Int = ContextCompat.getColor(
         ctx,
         when {
             wartetAufDich(k) -> R.color.gestaltung_accent
             bewegt(k.stand) -> R.color.gestaltung_ok
-            k.stand == Brett.BLOCKIERT -> R.color.gestaltung_bad
             else -> R.color.gestaltung_muted
         },
     )
@@ -172,7 +171,7 @@ object Ansicht {
      */
     fun standZeile(ctx: Context, k: Karte, mitZeit: Boolean = true): CharSequence {
         val s = SpannableStringBuilder()
-        s.append(PUNKT + stand(ctx, k.stand))
+        s.append(PUNKT + if (k.ruht) ctx.getString(R.string.auftraege_stand_ruht) else stand(ctx, k.stand))
         s.setSpan(ForegroundColorSpan(standFarbe(ctx, k)), 0, s.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
         if (mitZeit) ms(k.aktualisiert)?.let { s.append(TRENNER + zeit(it, System.currentTimeMillis())) }
         grund(k)?.let { s.append(TRENNER + it) }

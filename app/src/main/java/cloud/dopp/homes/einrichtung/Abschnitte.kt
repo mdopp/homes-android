@@ -25,27 +25,20 @@ import cloud.dopp.homes.widget.HomesPages
 import cloud.dopp.homes.zeile.Lage
 import cloud.dopp.homes.zeile.LageLeser
 import cloud.dopp.homes.zeile.Was
-import cloud.dopp.homes.zeile.Zeile
 import java.util.Locale
 
 /**
  * The start screen's parts from the kept answer of `/napi/einrichtung`
  * ([EinrichtungStore], owner 2026-11-04; one row and a grid since 2026-11-27):
  *
- * **Wartet auf dich** is one row above it (owner 2026-12-11: „Ein Frontend
- * muss immer konsistent sein!“): the badge's number and its parts in Homes'
- * words, from the same kept answer of `/napi/jetzt` ([LageLeser]); a tap
- * opens Homes' list of exactly those items, as the badge's tap does. Gone at
- * 0 and for whoever is no admin.
- *
- * **Deine Aufgaben** is one row: the title, the number open (orange while
- * Homes marks one `dringend`, else grey), the next task's title as its
- * line; a tap opens Homes' list of all. Gone while none is open.
+ * **Für dich** is one row (owner 2026-12-22: „nur noch eine Stelle“): what goes on only when the person says so, the
+ * badge's number and Homes' words for it, from the kept answer of `/napi/jetzt` ([LageLeser]); with nothing to decide a
+ * quiet line and no number. A tap opens Homes' page of it.
  *
  * The modules Homes lists under „Öffnen“ are tiles of „Alles auf einen
  * Blick“ ([cloud.dopp.homes.ui.Ueberblick]), drawn with it.
  *
- * Without an answer — never read, or an older Homes (404) — both are gone,
+ * Without an answer — never read, or an older Homes (404) — the tiles are gone,
  * quietly. While the box is not reached (Verbindung) they show what was read
  * last, greyed, and say nothing of their own.
  */
@@ -75,50 +68,29 @@ object Abschnitte {
 
     fun zeichnen(a: Activity) {
         val e = EinrichtungStore.einrichtung(a)
-        wartetZeichnen(a, LageLeser.lage(a), Verbindung.stand(a) != null)
-        aufgabenZeichnen(a, e, Verbindung.stand(a) != null)
+        fuerDichZeichnen(a, LageLeser.lage(a), e, Verbindung.stand(a) != null)
         Ueberblick.zeichnen(a, a.findViewById(R.id.ueberblick_section), a.findViewById(R.id.ueberblick_group))
     }
 
-    /** „Wartet auf dich“ in one row: the badge's [Was.zahl] and Homes' sentence of its parts; its tap the badge's. */
-    private fun wartetZeichnen(a: Activity, lage: Lage, grau: Boolean) {
-        val section = a.findViewById<View>(R.id.wartet_section) ?: return
-        val was = Was(a, lage, null)
-        val n = was.zahl
-        section.isVisible = n > 0
-        section.alpha = if (grau) GRAU else 1f
-        val warten = a.resources.getQuantityString(R.plurals.zeile_warten, n, n)
-        a.findViewById<TextView>(R.id.wartet_zahl)?.apply {
-            text = String.format(Locale.getDefault(), "%d", n)
-            contentDescription = warten
-        }
-        a.findViewById<TextView>(R.id.wartet_satz)?.text = lage.wartet?.satz ?: warten
-        section.setOnClickListener {
-            when (val z = was.zahlZiel) {
-                is Was.Ziel.Seite -> ServerStore.baseUrl(a)?.let { oeffnen(a, HomesPages.url(it, z.seite).toUri()) }
-                else -> runCatching { a.startActivity(Zeile.intent(a, z)) }
-            }
-        }
-    }
-
-    /** „Deine Aufgaben“ in one row, its number in words (to do, not what waits); its tap: Homes' list of all. */
-    private fun aufgabenZeichnen(a: Activity, e: Einrichtung?, grau: Boolean) {
+    private fun fuerDichZeichnen(a: Activity, lage: Lage, e: Einrichtung?, grau: Boolean) {
         val section = a.findViewById<View>(R.id.aufgaben_section) ?: return
-        val aufgaben = e?.aufgaben.orEmpty()
-        val offen = if (e != null && e.offen > 0) e.offen else aufgaben.size
-        section.isVisible = offen > 0
+        val n = Was(a, lage, null).zahl
+        section.isVisible = e != null || lage.bekannt
         section.alpha = if (grau) GRAU else 1f
-        a.findViewById<TextView>(R.id.aufgaben_zahl)?.apply {
-            text = a.resources.getQuantityString(R.plurals.aufgaben_offen, offen, offen)
-            setBackgroundResource(if (e?.dringend == true) R.drawable.zahl_homes else R.drawable.zahl_grau)
+        a.findViewById<TextView>(R.id.fuer_dich_zahl)?.apply {
+            isVisible = n > 0
+            text = String.format(Locale.getDefault(), "%d", n)
         }
-        val naechste = aufgaben.firstOrNull()?.let { it.aufgabe?.titel ?: it.titel }
-        a.findViewById<TextView>(R.id.aufgaben_naechste)?.apply {
-            text = naechste
-            isVisible = naechste != null
+        val satz = a.findViewById<TextView>(R.id.fuer_dich_satz) ?: return
+        satz.isVisible = lage.bekannt // before Homes said it once, nothing is claimed
+        satz.text = when { // at 0 Homes' satz is the source that did not answer, never „nichts“ over it
+            lage.wartet?.satz != null -> lage.wartet.satz
+            n > 0 -> a.resources.getQuantityString(R.plurals.zeile_warten, n, n)
+            (e?.offen ?: 0) > 0 -> a.getString(R.string.fuer_dich_zeit)
+            else -> a.getString(R.string.fuer_dich_leer)
         }
         section.setOnClickListener {
-            ServerStore.baseUrl(a)?.let { oeffnen(a, HomesPages.url(it, HomesPages.AUFGABEN).toUri()) }
+            ServerStore.baseUrl(a)?.let { oeffnen(a, HomesPages.url(it, lage.wartet?.liste ?: HomesPages.FUER_DICH).toUri()) }
         }
     }
 

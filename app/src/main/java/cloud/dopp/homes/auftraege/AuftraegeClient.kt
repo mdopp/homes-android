@@ -58,6 +58,8 @@ data class Karte(
     val skill: SkillMarke? = null,
     /** A failed card (`blockiert`): its run's one sentence, what happened and what now (laib Ablauf L-158), shown as it is. */
     val grund: String? = null,
+    /** The standing card „Wissen“ while it asks nothing (homes, owner 2026-12-22): no question, whatever its `stand` says. */
+    val ruht: Boolean = false,
 )
 
 /** One row of the model sheet, as Homes says it: llama's model or Claude, with one line of what it means. */
@@ -265,6 +267,7 @@ class AuftraegeClient(
                 vor = o.optInt(AuftragJson.VOR, 0).coerceAtLeast(0),
                 skill = Skills.markeAus(o.optJSONObject(AuftragJson.SKILL)),
                 grund = HomesHttp.text(o, AuftragJson.GRUND)?.takeIf { it.isNotBlank() },
+                ruht = o.optBoolean(AuftragJson.RUHT, false),
             )
         }
 

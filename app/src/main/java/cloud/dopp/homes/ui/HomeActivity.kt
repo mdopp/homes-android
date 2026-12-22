@@ -82,7 +82,7 @@ import kotlin.concurrent.thread
  * the claim. „Jetzt“: at most two hints while something wants attention
  * ([Jetzt]), gone without one. „Deine Geräte“: the favourites as tiles
  * ([FavoritenAnsicht]), what wants attention first, then what is on, „Alle →“
- * in the head. „Deine Aufgaben“ in one row. „Alles auf einen Blick“: every
+ * in the head. „Für dich“ in one row. „Alles auf einen Blick“: every
  * area as a tile ([Ueberblick]); what the box lacks, quiet, below it.
  * „Dieses Telefon · <name>“ ([TelefonActivity]): backups, the Homes account,
  * what the phone reports and the pairing, in one place. Last the row that
@@ -150,7 +150,7 @@ class HomeActivity : AppCompatActivity() {
         findViewById<TextView>(R.id.live_battery).setOnClickListener(onLiveRow)
         cloud.dopp.homes.verbindung.Verbindung.zeigen(this, findViewById(R.id.verbindung)) { unpair() }
         sprechen.binden(findViewById(R.id.sprechen_mikro), findViewById(R.id.sprechen_zeile))
-        Abschnitte.zeigen(this) // Öffnen and Deine Aufgaben, from /napi/einrichtung (owner, 2026-11-04)
+        Abschnitte.zeigen(this) // Öffnen and Für dich, from /napi/einrichtung (owner, 2026-11-04)
         cloud.dopp.homes.hochladen.Stand.zeigen(this, findViewById(R.id.hochladen_zeile)) // uploads, as their notification says
         padForSystemBars(findViewById(R.id.home_root))
         handleDeepLink(intent)

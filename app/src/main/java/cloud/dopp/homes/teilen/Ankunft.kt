@@ -37,7 +37,7 @@ import kotlin.concurrent.thread
  * contacts it may be, „Gehört zu …?“ with „Zusammenführen“ and „Neu anlegen“. The tap takes the answer on
  * Homes (`POST /napi/teilen/{id}/uebernehmen`) and writes that one correction into the phone's contacts at
  * once ([KorrekturenLauf.eine], the writer of Kontakt prüfen lassen), then the check, „Anna ist in deinen
- * Kontakten.“ and a short haptic. Nothing is written without that tap. „Später“ leaves it in Deine Aufgaben.
+ * Kontakten.“ and a short haptic. Nothing is written without that tap. „Später“ leaves it in Für dich.
  * Reduced motion (animations off): the end state at once.
  */
 class Ankunft(
