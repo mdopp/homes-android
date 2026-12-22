@@ -276,8 +276,8 @@ object Napi {
 
     /** A refused `POST /napi/ha/call`: `{ok: false, error}`, from outside the house also `grund` (homes ADR 0009). */
     object CallJson {
-        const val ERROR = "error"
-        const val GRUND = "grund"
+        const val ERROR = PhotoJson.ERROR
+        const val GRUND = StandortStandJson.GRUND
     }
 
     /** `GET /napi/portal/favorites`: `{ok, favorites: [card]}`, the person's ☆ things in their order. */
