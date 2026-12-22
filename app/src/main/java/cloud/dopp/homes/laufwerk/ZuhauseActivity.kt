@@ -76,7 +76,7 @@ class ZuhauseActivity : ComponentActivity() {
 
         /** The file picker [i], opened at „Zuhause“. */
         fun beiZuhause(ctx: Context, i: Intent): Intent =
-            i.putExtra(DocumentsContract.EXTRA_INITIAL_URI, DocumentsContract.buildDocumentUri(Laufwerk.autoritaet(ctx), Pfad.WURZEL))
+            i.putExtra(DocumentsContract.EXTRA_INITIAL_URI, DocumentsContract.buildRootUri(Laufwerk.autoritaet(ctx), Pfad.WURZEL))
 
         fun intent(ctx: Context, ordner: String? = null): Intent = Intent(ctx, ZuhauseActivity::class.java).putExtra(EXTRA_ORDNER, ordner)
 

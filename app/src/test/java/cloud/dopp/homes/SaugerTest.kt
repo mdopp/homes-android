@@ -252,10 +252,14 @@ class SaugerTest {
         }
         for ((state, washed) in listOf("cleaning" to true, "returning" to true, "docked" to false, "paused" to false, "error" to true)) {
             val a = open(robert(state, "x", "vacuum.pause"))
-            reachable()
-            // drawn while the screen's first read failed (greyed): drawn again now that Homes answers
-            HomeActivity::class.java.getDeclaredMethod("renderDevices").apply { isAccessible = true }.invoke(a)
-            ShadowLooper.idleMainLooper()
+            // drawn while the screen's first read failed (greyed): drawn again now that Homes answers; a second read of
+            // the start that fails late greys it once more (red on CI twice, 2026-12-22), so until it holds
+            var mal = 0
+            do {
+                reachable()
+                HomeActivity::class.java.getDeclaredMethod("renderDevices").apply { isAccessible = true }.invoke(a)
+                ShadowLooper.idleMainLooper()
+            } while (Verbindung.zustand(ctx()) == Zustand.BOX_WEG && mal++ < 5)
             val v = Kacheln.of(a).single()
             val tile = a.getColor(R.color.gestaltung_card) // the screen's own theme, not the application's
             val now = v.backgroundTintList!!.defaultColor
