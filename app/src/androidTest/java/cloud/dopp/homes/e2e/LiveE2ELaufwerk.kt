@@ -18,8 +18,11 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
-import java.io.ByteArrayOutputStream
 import java.io.FileNotFoundException
+import java.net.InetSocketAddress
+import java.net.Socket
+import java.security.DigestInputStream
+import java.security.MessageDigest
 import java.util.Random
 
 /**
@@ -54,6 +57,7 @@ class LiveE2ELaufwerk {
 
     @Test
     fun arbeiten() {
+        netzDa()
         verbinden()
         assertEquals(listOf("Meine Dateien", "Gemeinsam") to null, kinder("zuhause"))
         assertTrue("lied.mp3" in kinder("Gemeinsam/music").first)
@@ -63,9 +67,9 @@ class LiveE2ELaufwerk {
         val gross = ByteArray(MB shl 20).also { Random(1).nextBytes(it) }
         val film = DocumentsContract.createDocument(cr, ordner, "video/mp4", "film.mp4")!!
         messen("write") { cr.openOutputStream(film)!!.use { it.write(gross) } }
-        val da = ByteArrayOutputStream()
-        messen("read") { cr.openInputStream(film)!!.use { it.copyTo(da, 128 shl 10) } }
-        assertArrayEquals(gross, da.toByteArray())
+        val da = MessageDigest.getInstance("SHA-256") // not the film twice in memory
+        messen("read") { DigestInputStream(cr.openInputStream(film)!!, da).use { i -> ByteArray(128 shl 10).let { while (i.read(it) >= 0) Unit } } }
+        assertArrayEquals(MessageDigest.getInstance("SHA-256").digest(gross), da.digest())
         cr.openFileDescriptor(film, "r")!!.use { fd -> // a jump into the middle, as a player makes
             android.system.Os.lseek(fd.fileDescriptor, 5_000_000, android.system.OsConstants.SEEK_SET)
             val b = ByteArray(1000)
@@ -85,6 +89,15 @@ class LiveE2ELaufwerk {
         assertNotNull(DocumentsContract.getDocumentThumbnail(cr, bild, Point(256, 256), null))
         assertTrue("a folder goes too", DocumentsContract.deleteDocument(cr, ordner))
         assertTrue("Urlaub" !in kinder("Meine Dateien").first)
+    }
+
+    /** A freshly started emulator says it is up before its network is. */
+    private fun netzDa() {
+        val bis = SystemClock.elapsedRealtime() + 90_000
+        while (runCatching { Socket().use { it.connect(InetSocketAddress("10.0.2.2", arg.getString("port")!!.toInt()), 2_000) } }.isFailure) {
+            assertTrue("the emulator reaches the host", SystemClock.elapsedRealtime() < bis)
+            SystemClock.sleep(1_000)
+        }
     }
 
     /** The phone was removed in Homes: the box takes it no more, and the app says so. */

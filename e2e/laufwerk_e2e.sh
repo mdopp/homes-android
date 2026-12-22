@@ -8,11 +8,11 @@ step() {
   echo "== $1"
   adb shell am instrument -w -e class "cloud.dopp.homes.e2e.LiveE2ELaufwerk#$1" -e port 4450 -e benutzer geraet-0a1b2c3d4e5f \
     -e passwort pw-geraet-0a1b2c3d4e5f-1 cloud.dopp.homes.test/androidx.test.runner.AndroidJUnitRunner | tee step.txt
+  adb logcat -d -s LAUFWERK:I Zuhause:W | tail -20
   grep -q "OK (1 test)" step.txt
 }
 adb logcat -c
 step arbeiten
-adb logcat -d -s LAUFWERK:I
 touch weg
 for _ in $(seq 40); do [ -e weg ] || break; sleep 0.5; done
 [ ! -e weg ]

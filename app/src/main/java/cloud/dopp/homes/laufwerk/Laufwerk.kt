@@ -5,6 +5,7 @@ import android.content.Context
 import android.content.pm.PackageManager
 import android.os.Build
 import android.provider.DocumentsContract
+import android.util.Log
 import androidx.annotation.ChecksSdkIntAtLeast
 import androidx.annotation.StringRes
 import androidx.annotation.VisibleForTesting
@@ -100,7 +101,11 @@ object Laufwerk {
     fun autoritaet(ctx: Context) = ctx.packageName + ".zuhause"
 
     /** What a failure is called for the person. */
-    fun satz(ctx: Context, e: Throwable): String = ctx.getString(satz((e as? LaufwerkFehler)?.art))
+    fun satz(ctx: Context, e: Throwable): String {
+        // the kind alone: a message of the library names the file
+        Log.w("Zuhause", "${(e as? LaufwerkFehler)?.art} ${generateSequence(e.cause) { it.cause }.joinToString(" < ") { it.javaClass.simpleName }}")
+        return ctx.getString(satz((e as? LaufwerkFehler)?.art))
+    }
 
     @StringRes
     private fun satz(art: LaufwerkFehler.Art?): Int = when (art) {
