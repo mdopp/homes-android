@@ -26,7 +26,7 @@ import cloud.dopp.homes.widget.ActionSheet
 import kotlin.concurrent.thread
 
 /**
- * Share → „An einen Auftrag“ (laib ADR 0038 §4; Teilen → Homes, owner 2026-12-08): a web page, a text, a screenshot,
+ * Share → „An die Werkstatt“ (laib ADR 0038 §4; Teilen → Homes, owner 2026-12-08): a web page, a text, a screenshot,
  * a photo or any file onto a card or a new one, in one sheet ([TeilenBlatt]). A shared web address is read on the
  * phone itself ([SeitenLeser]: the box gets 403 from mobile.de, the phone does not) — text and key-value rows, up to
  * six pictures, or a screenshot when the text will not come, or only the link, said honestly — while the open cards

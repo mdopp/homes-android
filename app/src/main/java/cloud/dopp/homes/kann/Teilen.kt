@@ -51,7 +51,7 @@ object Teilen {
 
     /**
      * Offered? „Daten erfragen“ while the `kontakte` module is on (Homes names no key for it, mdopp/homes#396);
-     * „An einen Auftrag“ only while Homes names the Aufträge in this phone's `mehr` (an admin's; unknown: no).
+     * „An die Werkstatt“ only while Homes names the Aufträge in this phone's `mehr` (an admin's; unknown: no).
      */
     private fun angeboten(kann: Kann?, key: String): Boolean = when {
         key == KannKey.AUFTRAEGE -> kann?.nennt(Liste.MEHR, key) == true

@@ -166,30 +166,30 @@ class BereicheTest {
         assertEquals("https://homes.example/start", shadowOf(a).nextStartedActivity?.dataString)
     }
 
-    /** Every tile says a line (owner 2026-12-07): Aufträge Homes' count, Kontakt teilen its hint, never an empty tile. */
+    /** Every tile says a line (owner 2026-12-07): Werkstatt what runs there, Kontakt teilen its hint, never an empty tile. */
     @Test
     fun everyTileSaysALine() {
         val ids = listOf(
             bereich("dokumente", "Dokumente", true),
-            bereich("auftraege", "Aufträge", true, null, nurTelefon = true),
+            bereich("auftraege", "Werkstatt", true, null, nurTelefon = true),
             bereich("austausch", "Kontakt teilen", true, null, nurTelefon = true),
             bereich("archiv", "Dein Archiv", true, "/meine-daten/archiv"),
         )
         KannStore.neu(ctx(), kann(ids), "\"k\"")
-        einrichtung(""""auftraege":{"stand":"2 laufen · 1 wartet auf dich"},"dokumente":{"stand":"3 diese Woche"}""")
+        einrichtung(""""auftraege":{"stand":"2 laufen · 1 wartet auf den Start"},"dokumente":{"stand":"3 diese Woche"}""")
         var k = kacheln(start())
-        assertEquals(listOf("Dokumente", "Aufträge", "Kontakt teilen"), k.map { it.name() }) // no archive offered: no tile
-        assertEquals(listOf("3 diese Woche", "2 laufen · 1 wartet auf dich", "QR-Code oder Berührung"), k.map { stand(it).text.toString() })
+        assertEquals(listOf("Dokumente", "Werkstatt", "Kontakt teilen"), k.map { it.name() }) // no archive offered: no tile
+        assertEquals(listOf("3 diese Woche", "2 laufen · 1 wartet auf den Start", "QR-Code oder Berührung"), k.map { stand(it).text.toString() })
         assertTrue(k.all { stand(it).visibility == View.VISIBLE })
         // an older Homes says no line for the Aufträge, or the board is silent: the hint, never empty
         einrichtung("")
         k = kacheln(start())
-        assertEquals(listOf("Briefe und Belege", "Wünsche an die Werkstatt", "QR-Code oder Berührung"), k.map { stand(it).text.toString() })
+        assertEquals(listOf("Briefe und Belege", "Was die Box für dich baut", "QR-Code oder Berührung"), k.map { stand(it).text.toString() })
         // and without Homes' list the app's own tiles too
         KannStore.neu(ctx(), kann(null).replace("\"mehr\":[\"ausloeser\"]", "\"mehr\":[\"ausloeser\",\"auftraege\"]"), "\"k\"")
-        einrichtung(""""auftraege":{"stand":"nichts offen"}""")
+        einrichtung(""""auftraege":{"stand":"Gerade nichts in Arbeit"}""")
         val eigene = kacheln(start()).associate { it.name() to stand(it).text.toString() }
-        assertEquals("nichts offen", eigene["Aufträge"])
+        assertEquals("Gerade nichts in Arbeit", eigene["Werkstatt"])
         assertEquals("QR-Code oder Berührung", eigene["Kontakt teilen"])
     }
 

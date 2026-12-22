@@ -64,7 +64,7 @@ class FuerDichPreviewTest {
         LageLeser.lesen = { null }
         val wartet = satz?.let { ""","wartet":{"anzahl":$n,"satz":"$it","liste":"/fuer-dich","entscheidungen":0,"fragen":$n}""" }.orEmpty()
         LageLeser.neu(ctx(), """{"gut":true,"zeilen":[]$wartet}""", System.currentTimeMillis())
-        val bereich = if (admin) """"auftraege":{"stand":"1 läuft · 2 brauchen dich"}""" else ""
+        val bereich = if (admin) """"auftraege":{"stand":"1 läuft"}""" else ""
         KannStore.neu(ctx(), """{"version":1,"module":[],"app":{"widgets":["geraet"],"teilen":[],"konto":[],"sicherung":[],"mehr":["ausloeser"${if (admin) ",\"auftraege\"" else ""}]},"bereiche":[${(if (admin) listOf(AUFTRAEGE) else emptyList<String>()).plus(BEREICHE).joinToString(",")}]}""", "\"k\"")
         EinrichtungStore.neu(ctx(), """{"version":1,"offen":$offen,"module":[],"ziele":{},"bereiche":{$bereich}}""")
         val a = Robolectric.buildActivity(HomeActivity::class.java).setup().visible().get()
@@ -105,7 +105,7 @@ class FuerDichPreviewTest {
 
     private companion object {
         const val SETTLE_MS = 2500L
-        const val AUFTRAEGE = """{"id":"auftraege","name":"Aufträge","icon":"auftraege","app":true,"nur_telefon":true}"""
+        const val AUFTRAEGE = """{"id":"auftraege","name":"Werkstatt","icon":"auftraege","app":true,"nur_telefon":true}"""
         val BEREICHE = listOf("einkauf" to "Einkauf", "dokumente" to "Dokumente").map { (id, n) -> """{"id":"$id","name":"$n","icon":"$id","pfad":"/$id","app":true}""" }
         const val GERAETE = """{"ok":true,"favorites":[
             {"entity_id":"light.kueche","name":"Küche","domain":"light","state":"on","brightness":153,"supported_color_modes":["brightness"],"page":"/raeume/light.kueche","text":"an · 60 %","wort":"an"},

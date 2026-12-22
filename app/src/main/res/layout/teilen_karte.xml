@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- What was shared, as a card (card_homes): its first picture, its title, the site or the files' line, a few of its
-     facts. One card for both share sheets: „An einen Auftrag“ (sheet_teilen.xml) and „Das ist kein Kontakt“
+     facts. One card for both share sheets: „An die Werkstatt“ (sheet_teilen.xml) and „Das ist kein Kontakt“
      (sheet_kein_kontakt.xml, Daten erfragen). -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"

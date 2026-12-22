@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Share → „An einen Auftrag“ (Teilen → Homes, owner 2026-12-08; auftraege/TeilenBlatt.kt), in the Aufträge' own look
+<!-- Share → „An die Werkstatt“ (Teilen → Homes, owner 2026-12-08; auftraege/TeilenBlatt.kt), in the Aufträge' own look
      (owner 2026-12-08: „es folgt keinem Design von uns“): what was shared as a card (card_homes: the page's first
      picture, its title, site and a few of its facts), the line of what runs now in the state's colour, „Wohin?“ as the
      Aufträge list's rows (auftrag_zeile.xml: „+ Neuer Auftrag“, then the open cards, the chosen one row_current), a

@@ -1,11 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Aufträge (laib ADR 0038 §4, owner 2026-12-04): the Auftragsbrett in the app, admins only. -->
+<!-- Werkstatt (laib ADR 0038 §4, owner 2026-12-04): the Auftragsbrett in the app, admins only. The area is the Werkstatt,
+     a card an Auftrag (owner 2026-12-22, homes ADR 0010 §6). -->
 <resources>
-    <string name="auftraege_titel">Aufträge</string>
+    <string name="auftraege_titel">Werkstatt</string>
     <string name="auftraege_neu">+ Neuer Auftrag</string>
     <string name="auftraege_leer">Noch keine Aufträge. Schreib unten, was die Box tun soll.</string>
     <string name="auftraege_laedt">Lädt …</string>
-    <string name="auftraege_zurueck">Zurück zu den Aufträgen</string>
+    <string name="auftraege_zurueck">Zurück zur Werkstatt</string>
     <string name="auftraege_waehlen">Wähle links einen Auftrag.</string>
     <string name="auftraege_erledigt">Erledigt (%1$d)</string>
     <string name="auftraege_besprechen_laeuft">Öffnet das Gespräch über Vorschlag #%1$d …</string>
@@ -123,7 +124,7 @@
     <string name="auftrag_skizze_flaeche">Zeichenfläche</string>
     <string name="auftrag_skizze_zurueck">Rückgängig</string>
     <string name="auftrag_skizze_senden">Anhängen</string>
-    <string name="auftrag_teilen_label">An einen Auftrag</string>
+    <string name="auftrag_teilen_label">An die Werkstatt</string>
     <string name="auftrag_teilen_nichts">Hier kam nichts an, was ein Auftrag aufnehmen kann.</string>
     <string name="auftrag_teilen_oeffnen">Auftrag öffnen</string>
     <string name="auftrag_teilen_schliessen">Fertig</string>
