@@ -1698,3 +1698,20 @@ Homes' side: mdopp/homes#498 (owner 2026-12-15), `internal/napi/geraet.go`.
     says why.
 - Any other device's long press still opens its page on Homes, which lists
   its automations too.
+
+## (t) Zuhause in Dateien: the box's network drive in Android's file picker
+
+- The owner, 2026-12-22: the network drive is the way to the family's files, „radikal einfach“, nothing to type. Off
+  until the person switches it on („Dieses Telefon“ → „Zuhause in Dateien“); Android 8 and later.
+- **`POST /napi/netzlaufwerk`** (homes `internal/napi/laufwerk.go`) → `{ok, server, benutzer, passwort}`: this phone's
+  own account on the drive, `geraet-<its id>`. Each ask makes a new password. Kept on the phone encrypted
+  (`teilen/Tresor.kt`), never logged. At home or over the VPN only: from outside 409 `{grund: "draussen"}`; 401: not
+  paired any more; 404 `{fehler}` while the box cannot do it yet.
+- The files do not pass through Homes. The app speaks SMB 3.1.1 to `server`, port 445, encrypted
+  (`laufwerk/Verbindung.kt`, smbj); a guest's or an unencrypted session is refused. It sees what its person sees:
+  „Meine Dateien“, „Gemeinsam“, and where they exist „Meine Fotos“ and „Mein bisheriger Ordner“.
+- `laufwerk/ZuhauseProvider.kt` is a documents provider behind `MANAGE_DOCUMENTS`: Android passes another app the one
+  file or folder its person picked. A delete goes into the box's bin; saving over a file does not.
+- Removed in Homes, 90 days without Homes, or the person gone: the box ends the account and its open connections. An
+  account the box refuses is asked for once more, so a phone still paired goes on by itself.
+- It reads only when an app asks: no service, job, poll or notification of its own.

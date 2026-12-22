@@ -82,7 +82,7 @@ class SicherungScreenTest {
         sichert.getChildAt(0).performClick()
         assertEquals(SicherungActivity::class.java.name, shadowOf(t).nextStartedActivity.component?.className)
         val verbunden = t.findViewById<ViewGroup>(R.id.telefon_verbunden)
-        assertEquals(listOf("Homes auf dem Handy"), titel(verbunden))
+        assertEquals(listOf("Homes auf dem Handy", "Zuhause in Dateien"), titel(verbunden))
         verbunden.getChildAt(0).performClick()
         assertEquals(HomesKontoActivity::class.java.name, shadowOf(t).nextStartedActivity.component?.className)
         val meldet = t.findViewById<ViewGroup>(R.id.telefon_meldet)

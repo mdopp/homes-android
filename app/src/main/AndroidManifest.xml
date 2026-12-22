@@ -206,6 +206,28 @@
                 android:resource="@xml/datei_pfade" />
         </provider>
 
+        <!-- „Zuhause in Dateien“ (owner 2026-12-22): the box's network drive in Android's file picker. Off until the
+             person switches it on (laufwerk/Laufwerk.kt); only Android's documents interface may ask it. -->
+        <provider
+            android:name=".laufwerk.ZuhauseProvider"
+            android:authorities="${applicationId}.zuhause"
+            android:enabled="false"
+            android:exported="true"
+            android:grantUriPermissions="true"
+            android:permission="android.permission.MANAGE_DOCUMENTS"
+            tools:targetApi="26">
+            <intent-filter>
+                <action android:name="android.content.action.DOCUMENTS_PROVIDER" />
+            </intent-filter>
+        </provider>
+
+        <!-- Dieses Telefon → „Zuhause in Dateien“: its switch. -->
+        <activity
+            android:name=".laufwerk.LaufwerkActivity"
+            android:exported="false"
+            android:label="@string/laufwerk_titel"
+            android:theme="@style/Theme.Homes" />
+
         <!-- Share → Homes (homes#120): a link or a text from the share sheet, kept
              as a note on Homes, and photos into its document inbox; translucent
              with its own task, like the widget action dialog (#114). Exported, as
