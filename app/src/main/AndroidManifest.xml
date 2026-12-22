@@ -221,27 +221,30 @@
             </intent-filter>
         </provider>
 
-        <!-- The widget „Zuhause“ (owner 2026-12-22): the folders at home, each a tap away. -->
-        <receiver
-            android:name=".laufwerk.ZuhauseWidget"
-            android:exported="true"
-            android:label="@string/laufwerk_zuhause">
-            <intent-filter>
-                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
-            </intent-filter>
-            <meta-data
-                android:name="android.appwidget.provider"
-                android:resource="@xml/zuhause_widget_info" />
-        </receiver>
-
         <!-- „Meine Dateien zu Hause“ opened from the start screen's tile, the switch's button and the
-             widget: it hands over to Android's file browser and has no screen of its own. -->
+             icon „Zuhause“: it hands over to Android's file browser and has no screen of its own. -->
         <activity
             android:name=".laufwerk.ZuhauseActivity"
             android:exported="false"
             android:taskAffinity=""
             android:excludeFromRecents="true"
             android:theme="@android:style/Theme.Translucent.NoTitleBar" />
+
+        <!-- „Zuhause“, the app's second icon in the launcher, as Drive's (owner 2026-12-22): off until the feature is on
+             (laufwerk/ZuhauseIcon.kt). After the app's own icon wherever Android wants the app's first one. -->
+        <activity-alias
+            android:name=".laufwerk.Zuhause"
+            android:targetActivity=".laufwerk.ZuhauseActivity"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@drawable/ic_zuhause"
+            android:label="@string/laufwerk_zuhause"
+            android:roundIcon="@drawable/ic_zuhause">
+            <intent-filter android:priority="-1">
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
 
         <!-- „Meine Dateien zu Hause“: its switch. -->
         <activity

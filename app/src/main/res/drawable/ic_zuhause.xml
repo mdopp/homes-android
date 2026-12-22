@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- „Zuhause“'s icon without a mask, below Android 8, where it is never shown: the name must exist there. -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:drawable="@color/ic_launcher_background" />
+    <item android:drawable="@drawable/ic_zuhause_vorn" />
+</layer-list>

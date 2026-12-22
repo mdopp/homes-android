@@ -2,9 +2,12 @@ package cloud.dopp.homes.e2e
 
 import android.content.Context
 import android.content.Intent
+import android.content.pm.LauncherApps
+import android.content.pm.ShortcutManager
 import android.graphics.Bitmap
 import android.graphics.Point
 import android.os.Build
+import android.os.Process
 import android.os.SystemClock
 import android.provider.DocumentsContract
 import android.provider.DocumentsContract.Document
@@ -15,6 +18,8 @@ import cloud.dopp.homes.laufwerk.Laufwerk
 import cloud.dopp.homes.laufwerk.LaufwerkActivity
 import cloud.dopp.homes.laufwerk.Verbindung
 import cloud.dopp.homes.laufwerk.ZuhauseActivity
+import cloud.dopp.homes.laufwerk.ZuhauseIcon
+import cloud.dopp.homes.widget.AppShortcuts
 import cloud.dopp.homes.laufwerk.Zugang
 import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertEquals
@@ -52,10 +57,7 @@ class LiveE2ELaufwerk {
         val z = Zugang("10.0.2.2", arg.getString("benutzer")!!, arg.getString("passwort")!!)
         Laufwerk.merken(ctx, z)
         Laufwerk.setzen(Verbindung(z, arg.getString("port")!!.toInt()))
-        ctx.packageManager.setComponentEnabledSetting(
-            android.content.ComponentName(ctx, "cloud.dopp.homes.laufwerk.ZuhauseProvider"),
-            android.content.pm.PackageManager.COMPONENT_ENABLED_STATE_ENABLED, android.content.pm.PackageManager.DONT_KILL_APP,
-        )
+        Laufwerk.abgleichen(ctx) // the provider and the icon
     }
 
     @Test
@@ -119,6 +121,22 @@ class LiveE2ELaufwerk {
         val picker = Intent(Intent.ACTION_OPEN_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType("*/*")
         wir.runOnUiThread { @Suppress("DEPRECATION") wir.startActivityForResult(ZuhauseActivity.beiZuhause(ctx, picker), 1) }
         zeigt("picker", "Gemeinsam")
+    }
+
+    /** The icon as a launcher sees it: beside the app's own, which stays the first; its long press the folders; a tap the files. */
+    @Test
+    fun icon() {
+        netzDa()
+        verbinden()
+        val apps = ctx.getSystemService(LauncherApps::class.java).getActivityList(ctx.packageName, Process.myUserHandle())
+        assertEquals(setOf("Homes", "Zuhause"), apps.map { it.label.toString() }.toSet())
+        assertEquals("cloud.dopp.homes.ui.HomeActivity", ctx.packageManager.getLaunchIntentForPackage(ctx.packageName)?.component?.className)
+        kinder("zuhause") // as the file browser does: now the folders are known
+        AppShortcuts.refresh(ctx)
+        val menue = ctx.getSystemService(ShortcutManager::class.java).dynamicShortcuts.groupBy { it.activity?.className?.substringAfterLast('.') }
+        assertEquals(setOf("Meine Dateien", "Gemeinsam", "Meine Fotos", "Mein bisheriger Ordner"), menue["Zuhause"].orEmpty().map { it.shortLabel.toString() }.toSet())
+        ctx.startActivity(Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER).setComponent(ZuhauseIcon.alias(ctx)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+        zeigt("icon", "Gemeinsam", "Meine Dateien")
     }
 
     /** What the file browser says when the box takes the phone no more: never just an empty list. */
