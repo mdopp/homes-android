@@ -1,0 +1,9 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp" android:height="108dp"
+    android:viewportWidth="108" android:viewportHeight="108">
+    <!-- „Zuhause“: a folder in the launcher icon's green line, a house's gable on it (owner 2026-12-22). -->
+    <path android:strokeColor="@color/terminal_green" android:strokeWidth="4" android:strokeLineJoin="round" android:strokeLineCap="round"
+        android:pathData="M33,41 L33,72 Q33,75 36,75 L72,75 Q75,75 75,72 L75,45 Q75,42 72,42 L55,42 L50,36 L36,36 Q33,36 33,39 Z" />
+    <path android:strokeColor="@color/terminal_green" android:strokeWidth="3.2" android:strokeLineJoin="round" android:strokeLineCap="round"
+        android:pathData="M45,59 L54,51 L63,59 M48,57.5 L48,67 L60,67 L60,57.5" />
+</vector>

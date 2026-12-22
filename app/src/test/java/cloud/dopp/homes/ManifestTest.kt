@@ -584,6 +584,15 @@ class ManifestTest {
         assertTrue("who registers a receiver: $wer", "app/src/main/java/cloud/dopp/homes/teilen/LinkSchicken.kt" in wer)
     }
 
+    /** „Zuhause“, the second icon (owner 2026-12-22): off until the feature is on, and never the app's first one. */
+    @Test
+    fun theSecondIconIsOffAndSecond() {
+        val alias = manifest.substringAfter("<activity-alias\n            android:name=\".laufwerk.Zuhause\"").substringBefore("</activity-alias>")
+        assertTrue(alias, alias.contains("""android:enabled="false"""") && alias.contains("""android:targetActivity=".laufwerk.ZuhauseActivity""""))
+        assertTrue("after the app's own icon", alias.contains("""<intent-filter android:priority="-1">"""))
+        assertEquals("the app's icon and this one", 2, Regex("""android\.intent\.category\.LAUNCHER""").findAll(manifest).count())
+    }
+
     @Test
     fun theRemovedWidgetsAreNotInTheManifest() {
         val gone = listOf(
@@ -591,6 +600,7 @@ class ManifestTest {
             "EnergyStatsWidgetProvider", "EnergyTotalsWidgetProvider", "BoxOverviewWidgetProvider", "BoxServicesWidgetProvider",
             "ActiveDevicesRemoteViewsService", "CameraCaptureActivity",
             // the tool widget, empty since Notizen and Dokumente went (owner 2026-11-28: „Ein leeres Widget kann weg.“)
+            "ZuhauseWidget", // an evening long; „Zuhause“ is an icon (owner 2026-12-22)
             "ToolWidgetProvider", "ToolRemoteViewsService", "ToolWidgetConfigActivity", "ToolActionActivity",
         )
         gone.forEach { name ->

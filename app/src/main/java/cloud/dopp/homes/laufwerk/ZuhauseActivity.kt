@@ -15,7 +15,7 @@ import cloud.dopp.homes.R
 /**
  * „Meine Dateien zu Hause“, the way in (owner's field test 2026-12-22, a Samsung: „Eigene Dateien“ does not show
  * „Zuhause“, and nobody should have to know where Android hides it): the start screen's tile, the switch's button and the
- * widget ([ZuhauseWidget]). Without a screen of its own: it opens Android's file browser, at the folder asked for
+ * icon „Zuhause“ ([ZuhauseIcon]). Without a screen of its own: it opens Android's file browser, at the folder asked for
  * ([EXTRA_ORDNER]) or at „Zuhause“; every phone with Android 8 has it, though most hide it. Where that is refused,
  * Android's file picker there, and the picked file in its app. While switched off it leads to the switch.
  */

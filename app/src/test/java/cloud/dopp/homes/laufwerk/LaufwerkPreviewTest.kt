@@ -1,21 +1,20 @@
 package cloud.dopp.homes.laufwerk
 
-import android.app.Application
-import android.appwidget.AppWidgetManager
 import android.content.Context
+import android.content.pm.ShortcutManager
 import android.graphics.Bitmap
 import android.graphics.Canvas
+import android.graphics.drawable.AdaptiveIconDrawable
 import android.view.View
-import android.widget.FrameLayout
 import android.widget.TextView
 import androidx.appcompat.widget.SwitchCompat
-import androidx.core.view.isVisible
 import androidx.test.core.app.ApplicationProvider
 import cloud.dopp.homes.R
 import cloud.dopp.homes.RepoFiles
 import cloud.dopp.homes.teilen.Tresor
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -53,46 +52,35 @@ class LaufwerkPreviewTest {
         }
         assertEquals(ctx.getString(R.string.laufwerk_entkoppelt), stand.text)
         assertFalse("off again", schalter.isChecked)
-        assertFalse(a.findViewById<View>(R.id.laufwerk_oeffnen).isShown || a.findViewById<View>(R.id.laufwerk_widget).isShown)
+        assertFalse(a.findViewById<View>(R.id.laufwerk_oeffnen).isShown || a.findViewById<View>(R.id.laufwerk_anheften).isShown)
         malen(a.findViewById(R.id.laufwerk_root), "laufwerk-nein")
     }
 
     @Test
-    fun switchedOnItLeadsToTheFilesAndOffersTheWidget() {
+    fun switchedOnItLeadsToTheFilesAndOffersTheIcon() {
         Tresor.schluessel = { SecretKeySpec(ByteArray(32) { 7 }, "AES") }
-        shadowOf(AppWidgetManager.getInstance(ctx)).setRequestPinAppWidgetSupported(true)
+        shadowOf(ctx.getSystemService(ShortcutManager::class.java)).setIsRequestPinShortcutSupported(true)
         Laufwerk.merken(ctx, Zugang("192.168.1.10", "geraet-0a1b2c3d4e5f", "geheim"))
         val a = Robolectric.buildActivity(LaufwerkActivity::class.java).setup().get()
         malen(a.findViewById(R.id.laufwerk_root), "laufwerk-an")
         a.findViewById<View>(R.id.laufwerk_oeffnen).performClick()
         assertEquals(ZuhauseActivity::class.java.name, shadowOf(a).nextStartedActivity.component?.className)
-        assertTrue(a.findViewById<View>(R.id.laufwerk_widget).isShown)
+        val anheften = a.findViewById<View>(R.id.laufwerk_anheften)
+        assertTrue(anheften.isShown)
+        anheften.performClick()
+        assertFalse("there now", ZuhauseIcon.fehlt(ctx))
         Laufwerk.ausschalten(ctx)
     }
 
-    /** The widget: the person's folders, each with its own tap; off, the one line. */
+    /** The icon, drawn as a launcher masks it, and as a themed one. */
     @Test
-    fun theWidgetShowsTheFoldersAtHome() {
-        Tresor.schluessel = { SecretKeySpec(ByteArray(32) { 7 }, "AES") }
-        fun zeigen(name: String) = ZuhauseWidget.bauen(ctx).apply(ctx, FrameLayout(ctx)).also {
-            val dichte = ctx.resources.displayMetrics.density
-            it.measure(View.MeasureSpec.makeMeasureSpec((220 * dichte).toInt(), View.MeasureSpec.EXACTLY), View.MeasureSpec.makeMeasureSpec((130 * dichte).toInt(), View.MeasureSpec.EXACTLY))
-            it.layout(0, 0, it.measuredWidth, it.measuredHeight)
-            val b = Bitmap.createBitmap(it.width, it.height, Bitmap.Config.ARGB_8888)
-            it.draw(Canvas(b))
-            schreiben(b, name)
-        }
-        fun namen(v: View) = listOf(R.id.z_1, R.id.z_2, R.id.z_3, R.id.z_4, R.id.z_aus).map { v.findViewById<TextView>(it) }.filter { it.isVisible }.map { it.text.toString() }
-        assertEquals(listOf(ctx.getString(R.string.laufwerk_widget_aus)), namen(zeigen("widget-zuhause-aus")))
-        Laufwerk.merken(ctx, Zugang("192.168.1.10", "geraet-0a1b2c3d4e5f", "geheim"))
-        assertEquals("before the first look", listOf("Meine Dateien", "Gemeinsam"), namen(zeigen("widget-zuhause-2")))
-        Laufwerk.ordner(ctx, Pfad.SHARES)
-        val v = zeigen("widget-zuhause")
-        assertEquals(listOf("Meine Dateien", "Gemeinsam", "Meine Fotos", "Bisheriger Ordner"), namen(v))
-        v.findViewById<View>(R.id.z_2).performClick()
-        val i = shadowOf(ctx as Application).nextStartedActivity
-        assertEquals(ZuhauseActivity::class.java.name to "Gemeinsam", i.component?.className to i.getStringExtra("ordner"))
-        Laufwerk.vergessen(ctx)
+    fun theIcon() {
+        val i = ctx.getDrawable(R.drawable.ic_zuhause) as AdaptiveIconDrawable
+        val b = Bitmap.createBitmap(432, 432, Bitmap.Config.ARGB_8888)
+        i.setBounds(0, 0, 432, 432)
+        i.draw(Canvas(b))
+        schreiben(b, "icon-zuhause")
+        assertNotNull("themed", i.monochrome)
     }
 
     private fun malen(v: View, name: String) {

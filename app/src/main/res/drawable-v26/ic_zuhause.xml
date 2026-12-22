@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- „Zuhause“, the app's second launcher icon (owner 2026-12-22): a folder on the first one's ground, in its green
+     line; the same drawing is the themed icon's (Android 13). -->
+<adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">
+    <background android:drawable="@color/ic_launcher_background" />
+    <foreground android:drawable="@drawable/ic_zuhause_vorn" />
+    <monochrome android:drawable="@drawable/ic_zuhause_vorn" />
+</adaptive-icon>

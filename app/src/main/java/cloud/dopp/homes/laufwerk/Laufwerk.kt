@@ -17,6 +17,7 @@ import cloud.dopp.homes.data.ServerStore
 import cloud.dopp.homes.data.TokenStore
 import cloud.dopp.homes.kann.Kann
 import cloud.dopp.homes.teilen.Tresor
+import cloud.dopp.homes.widget.AppShortcuts
 import org.json.JSONObject
 
 /**
@@ -53,7 +54,7 @@ object Laufwerk {
     fun ordner(ctx: Context, neu: List<String>) {
         if (neu == ordner(ctx)) return
         p(ctx).edit { putString(ORDNER, neu.joinToString("\n")) }
-        ZuhauseWidget.zeichnen(ctx)
+        AppShortcuts.refreshAsync(ctx)
     }
 
     /** Whether this phone and the box can do it. */
@@ -65,6 +66,7 @@ object Laufwerk {
      * tries again later. Blocking; [KannLeser] calls it when it has asked the box what it can do.
      */
     fun vonSelbst(ctx: Context, kann: Kann?, jetzt: Long = System.currentTimeMillis()): Boolean {
+        abgleichen(ctx)
         val p = p(ctx)
         val gesperrt = ctx.getSystemService(KeyguardManager::class.java)?.isDeviceSecure == true
         val offen = !an(ctx) && !p.getBoolean(AUS, false) && jetzt - p.getLong(VERSUCHT, 0) >= WIEDER_MS
@@ -73,6 +75,11 @@ object Laufwerk {
         if (einschalten(ctx) != null) return false
         p.edit { putBoolean(NEU, true) }
         return true
+    }
+
+    /** On, but an update brought a part that is not shown yet: shown. */
+    fun abgleichen(ctx: Context) {
+        if (an(ctx)) zeigen(ctx, true)
     }
 
     /** It came on by itself and the person has not been told yet: one line on the start screen. */
@@ -159,9 +166,13 @@ object Laufwerk {
     private fun zeigen(ctx: Context, an: Boolean) {
         if (!moeglich()) return
         val wie = if (an) PackageManager.COMPONENT_ENABLED_STATE_ENABLED else PackageManager.COMPONENT_ENABLED_STATE_DEFAULT
-        ctx.packageManager.setComponentEnabledSetting(ComponentName(ctx, ZuhauseProvider::class.java), wie, PackageManager.DONT_KILL_APP)
+        val pm = ctx.packageManager
+        val teile = listOf(ComponentName(ctx, ZuhauseProvider::class.java), ZuhauseIcon.alias(ctx)).filter { pm.getComponentEnabledSetting(it) != wie }
+        if (teile.isEmpty()) return
+        // the running app stays; Android keeps it over restarts and updates
+        teile.forEach { pm.setComponentEnabledSetting(it, wie, PackageManager.DONT_KILL_APP) }
         ctx.contentResolver.notifyChange(DocumentsContract.buildRootsUri(autoritaet(ctx)), null)
-        ZuhauseWidget.zeichnen(ctx)
+        AppShortcuts.refreshAsync(ctx)
     }
 
     fun autoritaet(ctx: Context) = ctx.packageName + ".zuhause"

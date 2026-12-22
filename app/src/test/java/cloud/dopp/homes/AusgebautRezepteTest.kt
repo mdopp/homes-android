@@ -53,13 +53,13 @@ class AusgebautRezepteTest {
 
     /**
      * The owner, 2026-11-28: „Ein leeres Widget kann weg.“ — the tool widget is gone
-     * altogether: the device widget and „Zuhause“ (owner 2026-12-22) are the providers the app declares.
+     * altogether: the device widget is the one provider the app declares. „Zuhause“, a widget for an evening, is an icon (owner 2026-12-22).
      */
     @Test
-    fun theTwoWidgetsAreTheOnlyProviders() {
+    fun theDeviceWidgetIsTheOnlyProvider() {
         val update = Intent(AppWidgetManager.ACTION_APPWIDGET_UPDATE).setPackage(ctx.packageName)
         val providers = ctx.packageManager.queryBroadcastReceivers(update, 0).map { it.activityInfo.name }
-        assertEquals(setOf(DeviceWidgetProvider::class.java.name, "cloud.dopp.homes.laufwerk.ZuhauseWidget"), providers.toSet())
+        assertEquals(listOf(DeviceWidgetProvider::class.java.name), providers)
     }
 
     // --- recipes --------------------------------------------------------------------------

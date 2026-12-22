@@ -65,21 +65,6 @@
 
 
     <!-- Filled, rounded primary button: the accent, its words in accent-ink (gestaltung's .button). -->
-    <!-- A folder of the widget „Zuhause“: the folder above its name, half a row, a tap target of its own. -->
-    <style name="WidgetOrdner">
-        <item name="android:layout_width">0dp</item>
-        <item name="android:layout_height">match_parent</item>
-        <item name="android:layout_weight">1</item>
-        <item name="android:gravity">center</item>
-        <item name="android:drawableTop">@drawable/ic_widget_ordner</item>
-        <item name="android:drawablePadding">2dp</item>
-        <item name="android:maxLines">1</item>
-        <item name="android:ellipsize">end</item>
-        <item name="android:textColor">@color/gestaltung_dunkel_ink</item>
-        <item name="android:textSize">11sp</item>
-        <item name="android:textStyle">bold</item>
-    </style>
-
     <style name="Widget.Homes.Button" parent="Widget.AppCompat.Button">
         <item name="android:background">@drawable/btn_homes</item>
         <item name="android:textColor">@color/knopf_text</item>

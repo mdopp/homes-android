@@ -200,6 +200,25 @@ class LaufwerkTest {
         Laufwerk.vergessen(ctx)
     }
 
+    /** The second icon: there while it is on, also for whom an update brings it; its long press the folders, beside the app's own menu. */
+    @Test
+    fun theIconComesAndGoesWithTheFeature() {
+        fun an() = ctx.packageManager.getComponentEnabledSetting(ZuhauseIcon.alias(ctx)) == PackageManager.COMPONENT_ENABLED_STATE_ENABLED
+        Laufwerk.abgleichen(ctx)
+        assertFalse("off: no icon", an())
+        assertEquals(0, ZuhauseIcon.ordner(ctx, 5).size)
+        Laufwerk.merken(ctx, Zugang("192.168.1.10", "geraet-0a1b2c3d4e5f", "geheim"))
+        Laufwerk.abgleichen(ctx) // on since a version that had no icon
+        assertTrue(an())
+        Laufwerk.ordner(ctx, Pfad.SHARES)
+        val menue = ZuhauseIcon.ordner(ctx, 3)
+        assertEquals(Pfad.SHARES.take(3), menue.map { it.shortLabel.toString() })
+        assertEquals(setOf(ZuhauseIcon.alias(ctx)), menue.map { it.activity }.toSet())
+        assertEquals("Gemeinsam", menue[1].intent.getStringExtra("ordner"))
+        Laufwerk.vergessen(ctx)
+        assertFalse(an())
+    }
+
     @Test
     fun theAccessIsKeptEncrypted() {
         Laufwerk.merken(ctx, Zugang("192.168.1.10", "geraet-0a1b2c3d4e5f", "geheim"))
