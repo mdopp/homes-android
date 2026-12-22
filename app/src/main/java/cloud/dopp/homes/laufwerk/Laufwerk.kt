@@ -1,5 +1,6 @@
 package cloud.dopp.homes.laufwerk
 
+import android.app.KeyguardManager
 import android.content.ComponentName
 import android.content.Context
 import android.content.pm.PackageManager
@@ -9,21 +10,33 @@ import android.util.Log
 import androidx.annotation.ChecksSdkIntAtLeast
 import androidx.annotation.StringRes
 import androidx.annotation.VisibleForTesting
+import androidx.core.content.edit
 import cloud.dopp.homes.R
 import cloud.dopp.homes.data.Napi.LaufwerkJson
 import cloud.dopp.homes.data.ServerStore
 import cloud.dopp.homes.data.TokenStore
+import cloud.dopp.homes.kann.Kann
 import cloud.dopp.homes.teilen.Tresor
 import org.json.JSONObject
 
 /**
- * „Zuhause in Dateien“ (owner 2026-12-22): the box's network drive in Android's file picker and Files app. Off until
+ * „Meine Dateien zu Hause“ (owner 2026-12-22): the box's network drive in Android's file picker and Files app. Off until
  * the person switches it on; then Homes gives this phone an account of its own, kept encrypted ([Tresor]), and
  * [ZuhauseProvider] is there. Homes ends the account with the phone's pairing.
  */
 object Laufwerk {
 
     private const val NAME = "laufwerk"
+
+    /** The box's module that brings it (`/napi/kann`). */
+    private const val MODUL = "netzlaufwerk"
+    private const val ORDNER = "ordner"
+    private const val AUS = "aus"
+    private const val VERSUCHT = "versucht"
+    private const val NEU = "neu"
+
+    /** So long after a try that came to nothing the next one waits; it is asked for only while the app is in use anyway. */
+    private const val WIEDER_MS = 10L * 60 * 1000
     private var verbindung: Verbindung? = null
 
     /** The provider hands out files through a proxy descriptor, and the SMB library needs Android 8 too. */
@@ -32,10 +45,62 @@ object Laufwerk {
 
     fun an(ctx: Context): Boolean = Tresor.lesen(ctx, NAME) != null
 
+    private fun p(ctx: Context) = ctx.applicationContext.getSharedPreferences(NAME, Context.MODE_PRIVATE)
+
+    /** The folders at home the person has, as listed last; before the first look the two everybody has. */
+    fun ordner(ctx: Context): List<String> = p(ctx).getString(ORDNER, null)?.split("\n") ?: Pfad.SHARES.take(2)
+
+    fun ordner(ctx: Context, neu: List<String>) {
+        if (neu == ordner(ctx)) return
+        p(ctx).edit { putString(ORDNER, neu.joinToString("\n")) }
+        ZuhauseWidget.zeichnen(ctx)
+    }
+
+    /** Whether this phone and the box can do it. */
+    fun angeboten(kann: Kann?): Boolean = moeglich() && kann?.module.orEmpty().any { it.name == MODUL && it.an }
+
+    /**
+     * On by itself (owner 2026-12-22: „Evtl. sollte es per Default an sein.“): a paired phone with a screen lock whose
+     * box has the network drive, at home, unless the person switched it off. Refused or failed it says nothing and
+     * tries again later. Blocking; [KannLeser] calls it when it has asked the box what it can do.
+     */
+    fun vonSelbst(ctx: Context, kann: Kann?, jetzt: Long = System.currentTimeMillis()): Boolean {
+        val p = p(ctx)
+        val gesperrt = ctx.getSystemService(KeyguardManager::class.java)?.isDeviceSecure == true
+        val offen = !an(ctx) && !p.getBoolean(AUS, false) && jetzt - p.getLong(VERSUCHT, 0) >= WIEDER_MS
+        if (!angeboten(kann) || !gesperrt || !offen) return false
+        p.edit { putLong(VERSUCHT, jetzt) }
+        if (einschalten(ctx) != null) return false
+        p.edit { putBoolean(NEU, true) }
+        return true
+    }
+
+    /** It came on by itself and the person has not been told yet: one line on the start screen. */
+    fun neu(ctx: Context): Boolean = an(ctx) && p(ctx).getBoolean(NEU, false)
+
+    fun gesehen(ctx: Context) = p(ctx).edit { remove(NEU) }
+
+    /** The person's own no: it stays off until they switch it on. */
+    fun nichtMehr(ctx: Context) {
+        p(ctx).edit { putBoolean(AUS, true) }
+        ausschalten(ctx)
+    }
+
+    /** The phone leaves this box: nothing is kept, not even a no. */
+    fun vergessen(ctx: Context) {
+        ausschalten(ctx)
+        p(ctx).edit { clear() }
+    }
+
     /** Asks Homes for the account, tries it, and shows „Zuhause“; the sentence when it did not come. Blocking. */
     fun einschalten(ctx: Context): String? {
-        val fehler = erneuern(ctx) ?: runCatching { nutzen(ctx) { it.hat(Pfad.SHARES.first()) } }.exceptionOrNull()?.let { satz(ctx, it) }
-        if (fehler != null) ausschalten(ctx) else zeigen(ctx, true)
+        val fehler = erneuern(ctx) ?: runCatching { ordner(ctx, nutzen(ctx) { v -> Pfad.SHARES.filter(v::hat) }) }.exceptionOrNull()?.let { satz(ctx, it) }
+        if (fehler != null) {
+            ausschalten(ctx)
+        } else {
+            p(ctx).edit { remove(AUS) }
+            zeigen(ctx, true)
+        }
         return fehler
     }
 
@@ -96,6 +161,7 @@ object Laufwerk {
         val wie = if (an) PackageManager.COMPONENT_ENABLED_STATE_ENABLED else PackageManager.COMPONENT_ENABLED_STATE_DEFAULT
         ctx.packageManager.setComponentEnabledSetting(ComponentName(ctx, ZuhauseProvider::class.java), wie, PackageManager.DONT_KILL_APP)
         ctx.contentResolver.notifyChange(DocumentsContract.buildRootsUri(autoritaet(ctx)), null)
+        ZuhauseWidget.zeichnen(ctx)
     }
 
     fun autoritaet(ctx: Context) = ctx.packageName + ".zuhause"

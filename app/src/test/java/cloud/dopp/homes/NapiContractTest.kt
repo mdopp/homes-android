@@ -219,7 +219,7 @@ class NapiContractTest {
                 sends = setOf("entity_id", "card", "entity_ids", "teil", "id", "uid") + CARD, accept = "text/event-stream",
                 events = listOf("card_state", "active_set", "gemeinsam", "korrektur", "karte", "messung", "jetzt"),
             ),
-            // „Zuhause in Dateien“ (owner 2026-12-22; mdopp/homes#552): this phone's own account on the network drive
+            // „Meine Dateien zu Hause“ (owner 2026-12-22; mdopp/homes#552): this phone's own account on the network drive
             Route(
                 "POST", "/napi/netzlaufwerk", "internal/napi/laufwerk.go:29-53, the answer :52, {fehler} :37, :49; from outside {grund, fehler} draussen.go:33-48",
                 sends = setOf("ok", "server", "benutzer", "passwort", "grund", "fehler"),

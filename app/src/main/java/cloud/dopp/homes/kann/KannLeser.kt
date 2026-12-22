@@ -10,6 +10,7 @@ import cloud.dopp.homes.data.ServerStore
 import cloud.dopp.homes.data.TokenStore
 import cloud.dopp.homes.einrichtung.EinrichtungLeser
 import cloud.dopp.homes.konto.HomesKonto
+import cloud.dopp.homes.laufwerk.Laufwerk
 import cloud.dopp.homes.realtime.Live
 import cloud.dopp.homes.widget.AppShortcuts
 import java.util.concurrent.atomic.AtomicBoolean
@@ -40,7 +41,8 @@ object KannLeser {
         thread {
             try {
                 val kann = einmal(app)
-                if (abschnitte(app) || kann) geaendert(app)
+                val zuhause = Laufwerk.vonSelbst(app, KannStore.kann(app))
+                if (abschnitte(app) || kann || zuhause) geaendert(app)
             } finally {
                 laeuft.set(false)
             }

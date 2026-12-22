@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# „Zuhause in Dateien“ on an emulator against the real Samba (e2e/laufwerk.py runs beside it): work, the phone
+# „Meine Dateien zu Hause“ on an emulator against the real Samba (e2e/laufwerk.py runs beside it): work, the phone
 # removed, away from home. Numbers under the tag LAUFWERK.
 set -euo pipefail
 # an old emulator says it is up and is offline a moment later
@@ -15,10 +15,18 @@ step() {
 }
 adb logcat -c
 step arbeiten
+bilder() { mkdir -p bilder; adb pull /sdcard/Android/data/cloud.dopp.homes/files/ bilder/ || true; }
+step oeffnen || { bilder; exit 1; }
+bilder
+adb shell input keyevent KEYCODE_HOME
 touch weg
 for _ in $(seq 40); do [ -e weg ] || break; sleep 0.5; done
 [ ! -e weg ]
 step entfernt
+# the file browser left open keeps its list of before: started afresh, it asks
+for p in com.android.documentsui com.google.android.documentsui; do adb shell am force-stop $p; done
+step oeffnenEntfernt || { bilder; exit 1; }
+bilder
 touch aus
 for _ in $(seq 40); do [ -e aus.fertig ] && break; sleep 0.5; done
 step unterwegs

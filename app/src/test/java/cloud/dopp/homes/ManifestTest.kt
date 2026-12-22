@@ -600,7 +600,7 @@ class ManifestTest {
         }
         // the capture's file provider went with it; the one left is Dokument scannen's (owner, 2026-11-04), which
         // also shares a card's attachment opened from the Aufträge (field report 2026-12-07)
-        // and „Zuhause in Dateien“ (owner 2026-12-22): off in the manifest, for Android's documents interface alone
+        // and „Meine Dateien zu Hause“ (owner 2026-12-22): off in the manifest, for Android's documents interface alone
         val zwei = Regex("""<provider\b.*?</provider>""", RegexOption.DOT_MATCHES_ALL).findAll(manifest).map { it.value }.toList()
         assertEquals(2, zwei.size)
         val zuhause = zwei.single { it.contains(".laufwerk.ZuhauseProvider") }

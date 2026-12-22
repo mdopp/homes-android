@@ -206,7 +206,7 @@
                 android:resource="@xml/datei_pfade" />
         </provider>
 
-        <!-- „Zuhause in Dateien“ (owner 2026-12-22): the box's network drive in Android's file picker. Off until the
+        <!-- „Meine Dateien zu Hause“ (owner 2026-12-22): the box's network drive in Android's file picker. Off until the
              person switches it on (laufwerk/Laufwerk.kt); only Android's documents interface may ask it. -->
         <provider
             android:name=".laufwerk.ZuhauseProvider"
@@ -221,7 +221,29 @@
             </intent-filter>
         </provider>
 
-        <!-- Dieses Telefon → „Zuhause in Dateien“: its switch. -->
+        <!-- The widget „Zuhause“ (owner 2026-12-22): the folders at home, each a tap away. -->
+        <receiver
+            android:name=".laufwerk.ZuhauseWidget"
+            android:exported="true"
+            android:label="@string/laufwerk_zuhause">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/zuhause_widget_info" />
+        </receiver>
+
+        <!-- „Meine Dateien zu Hause“ opened from the start screen's tile, the switch's button and the
+             widget: it hands over to Android's file browser and has no screen of its own. -->
+        <activity
+            android:name=".laufwerk.ZuhauseActivity"
+            android:exported="false"
+            android:taskAffinity=""
+            android:excludeFromRecents="true"
+            android:theme="@android:style/Theme.Translucent.NoTitleBar" />
+
+        <!-- „Meine Dateien zu Hause“: its switch. -->
         <activity
             android:name=".laufwerk.LaufwerkActivity"
             android:exported="false"

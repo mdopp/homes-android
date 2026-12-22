@@ -26,6 +26,8 @@ import cloud.dopp.homes.kann.KannBereich
 import cloud.dopp.homes.kann.KannStore
 import cloud.dopp.homes.kann.Liste
 import cloud.dopp.homes.kann.hat
+import cloud.dopp.homes.laufwerk.Laufwerk
+import cloud.dopp.homes.laufwerk.ZuhauseActivity
 import cloud.dopp.homes.teilen.AustauschActivity
 import cloud.dopp.homes.verbindung.Verbindung
 import cloud.dopp.homes.widget.HomesPages
@@ -54,7 +56,14 @@ object Ueberblick {
     /** The areas, in the order the grid shows them: Homes' list where it sends one (homes ADR 0001 §13), else the app's own. */
     private fun bereiche(a: Activity): List<Bereich> {
         val kann = KannStore.kann(a)
-        return kann?.bereiche?.let { katalog(a, kann, it) } ?: eigene(a, kann)
+        return (kann?.bereiche?.let { katalog(a, kann, it) } ?: eigene(a, kann)) + listOfNotNull(zuhause(a, kann))
+    }
+
+    /** „Meine Dateien“ zu Hause (owner's field test 2026-12-22), the phone's own, while the box has the network drive; off, it leads to the switch. */
+    private fun zuhause(a: Activity, kann: Kann?): Bereich? {
+        if (!Laufwerk.angeboten(kann)) return null
+        val stand = a.getString(if (Laufwerk.an(a)) R.string.laufwerk_kachel_an else R.string.laufwerk_kachel_aus)
+        return Bereich("zuhause", R.drawable.ic_modul_netzlaufwerk, a.getString(R.string.laufwerk_kurz), stand) { ZuhauseActivity.oeffnen(a) }
     }
 
     /**

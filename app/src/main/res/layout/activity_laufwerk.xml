@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Dieses Telefon → „Zuhause in Dateien“ (owner 2026-12-22): the switch, what it does, where it stands. -->
+<!-- „Meine Dateien zu Hause“ (owner 2026-12-22): the switch, where it stands, the way to the files, what it does. -->
 <ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
     android:id="@+id/laufwerk_root"
     android:layout_width="match_parent"
@@ -45,6 +45,22 @@
                 android:layout_height="wrap_content"
                 android:layout_marginTop="@dimen/space_xs"
                 android:accessibilityLiveRegion="polite" />
+
+            <Button
+                android:id="@+id/laufwerk_oeffnen"
+                style="@style/Widget.Homes.Button"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/space_md"
+                android:text="@string/laufwerk_oeffnen" />
+
+            <Button
+                android:id="@+id/laufwerk_widget"
+                style="@style/Widget.Homes.Button.Ghost"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/space_xs"
+                android:text="@string/laufwerk_widget" />
         </LinearLayout>
 
         <TextView

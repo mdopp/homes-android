@@ -14,6 +14,8 @@ import cloud.dopp.homes.kann.KannStore
 import cloud.dopp.homes.ui.HomeActivity
 import cloud.dopp.homes.ui.StartDevices
 import org.junit.After
+import org.json.JSONArray
+import org.json.JSONObject
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
@@ -189,6 +191,23 @@ class BereicheTest {
         val eigene = kacheln(start()).associate { it.name() to stand(it).text.toString() }
         assertEquals("nichts offen", eigene["Aufträge"])
         assertEquals("QR-Code oder Berührung", eigene["Kontakt teilen"])
+    }
+
+    /** „Meine Dateien“ zu Hause (owner's field test 2026-12-22): last in the grid while the box has the network drive, switched on or not. */
+    @Test
+    fun theFilesAtHomeAreATile() {
+        val ohne = kann(listOf(bereich("dokumente", "Dokumente", true)))
+        val mit = JSONObject(ohne).apply {
+            put("module", (optJSONArray("module") ?: JSONArray()).put(JSONObject("""{"name":"netzlaufwerk","titel":"Netzlaufwerk","an":true}""")))
+        }.toString()
+        KannStore.neu(ctx(), ohne, "\"k\"")
+        assertEquals(listOf("Dokumente"), kacheln(start()).map { it.name() })
+        KannStore.neu(ctx(), mit, "\"l\"")
+        val a = start()
+        val k = kacheln(a).last()
+        assertEquals("Meine Dateien" to "zu Hause, noch aus", k.name() to stand(k).text.toString())
+        k.performClick()
+        assertEquals("cloud.dopp.homes.laufwerk.ZuhauseActivity", shadowOf(a).nextStartedActivity?.component?.className)
     }
 
     /** One height for every tile (owner 2026-12-07): a two-line line, a short one and the hint alike; a longer line is cut at two. */

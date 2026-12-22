@@ -1,13 +1,18 @@
 package cloud.dopp.homes.laufwerk
 
+import android.app.Application
+import android.app.KeyguardManager
 import android.content.ComponentName
 import android.content.Context
+import android.content.Intent
+import android.content.IntentFilter
 import android.content.pm.PackageManager
 import android.graphics.Bitmap
 import android.provider.DocumentsContract
 import androidx.test.core.app.ApplicationProvider
 import cloud.dopp.homes.R
 import cloud.dopp.homes.data.TokenStore
+import cloud.dopp.homes.kann.Kann
 import cloud.dopp.homes.laufwerk.LaufwerkClient.Antwort
 import cloud.dopp.homes.teilen.Tresor
 import com.hierynomus.mserref.NtStatus
@@ -23,14 +28,16 @@ import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
+import org.robolectric.Robolectric
 import org.robolectric.RobolectricTestRunner
+import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
 import java.io.ByteArrayOutputStream
 import java.io.IOException
 import java.util.concurrent.atomic.AtomicInteger
 import javax.crypto.spec.SecretKeySpec
 
-/** „Zuhause in Dateien“ on the JVM; the drive itself is asked on emulators against the real Samba (e2e/laufwerk_e2e.sh). */
+/** „Meine Dateien zu Hause“ on the JVM; the drive itself is asked on emulators against the real Samba (e2e/laufwerk_e2e.sh). */
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [34])
 class LaufwerkTest {
@@ -140,6 +147,59 @@ class LaufwerkTest {
         assertEquals("POST /napi/netzlaufwerk", homes.takeRequest().run { "$method $path" })
     }
 
+    /** Owner's field test 2026-12-22, a Samsung: the way in is the app's own, wherever Android hides „Zuhause“. */
+    @Test
+    fun theWayIn() {
+        fun ziele(browser: Boolean): List<Intent> {
+            shadowOf(ctx as Application).apply { checkActivities(true); clearNextStartedActivities() }
+            if (browser) {
+                val c = ComponentName("com.google.android.documentsui", "Files")
+                shadowOf(ctx.packageManager).apply {
+                    addActivityIfNotPresent(c)
+                    addIntentFilterForActivity(c, IntentFilter(Intent.ACTION_VIEW).apply { addCategory(Intent.CATEGORY_DEFAULT); addDataScheme("content"); addDataType(DocumentsContract.Root.MIME_TYPE_ITEM) })
+                }
+            }
+            for (k in listOf(LaufwerkActivity::class.java)) shadowOf(ctx.packageManager).addActivityIfNotPresent(ComponentName(ctx, k))
+            val a = Robolectric.buildActivity(ZuhauseActivity::class.java).create().get()
+            return generateSequence { shadowOf(a).nextStartedActivity }.toList()
+        }
+        assertEquals("off: the switch", listOf(LaufwerkActivity::class.java.name), ziele(browser = false).map { it.component?.className })
+        Laufwerk.merken(ctx, Zugang("192.168.1.10", "geraet-0a1b2c3d4e5f", "geheim"))
+        val auf = ziele(browser = true).single()
+        assertEquals("com.google.android.documentsui", auf.`package`)
+        assertEquals("content://cloud.dopp.homes.zuhause/root/zuhause", auf.dataString)
+        assertEquals("vnd.android.document/root", auf.type)
+    }
+
+    /** Owner 2026-12-22: on by itself, but only where it may, once in a while, and never against the person's no. */
+    @Test
+    fun onByItself() {
+        val schloss = shadowOf(ctx.getSystemService(KeyguardManager::class.java))
+        fun kann(an: Boolean) = Kann.lesen("""{"version":1,"module":[{"name":"netzlaufwerk","titel":"Netzlaufwerk","an":$an}],"app":{}}""")
+        ctx.getSharedPreferences("homes_server", Context.MODE_PRIVATE).edit().putString("base_url", homes.url("/").toString()).commit()
+        TokenStore.backend = ctx.getSharedPreferences("test_tokens", Context.MODE_PRIVATE)
+        TokenStore.save(ctx, "homes_device_x")
+        Laufwerk.vergessen(ctx)
+        val t = 1_800_000_000_000L
+        schloss.setIsDeviceSecure(false)
+        assertFalse("no screen lock", Laufwerk.vonSelbst(ctx, kann(true), t))
+        schloss.setIsDeviceSecure(true)
+        assertFalse("the box has no network drive", Laufwerk.vonSelbst(ctx, kann(false), t) || Laufwerk.vonSelbst(ctx, null, t))
+        assertEquals("nobody was asked", 0, homes.requestCount)
+        homes.enqueue(MockResponse().setResponseCode(409).setBody("""{"grund":"draussen"}"""))
+        assertFalse("away from home: quiet", Laufwerk.vonSelbst(ctx, kann(true), t))
+        assertFalse(Laufwerk.an(ctx) || Laufwerk.neu(ctx))
+        assertFalse(Laufwerk.vonSelbst(ctx, kann(true), t + 60_000))
+        assertEquals("not again a minute later", 1, homes.requestCount)
+        homes.enqueue(MockResponse().setResponseCode(409).setBody("""{"grund":"draussen"}"""))
+        Laufwerk.vonSelbst(ctx, kann(true), t + 11 * 60_000)
+        assertEquals("but later", 2, homes.requestCount)
+        Laufwerk.nichtMehr(ctx)
+        assertFalse(Laufwerk.vonSelbst(ctx, kann(true), t + 9 * 60 * 60_000))
+        assertEquals("the person's no holds", 2, homes.requestCount)
+        Laufwerk.vergessen(ctx)
+    }
+
     @Test
     fun theAccessIsKeptEncrypted() {
         Laufwerk.merken(ctx, Zugang("192.168.1.10", "geraet-0a1b2c3d4e5f", "geheim"))
@@ -171,12 +231,14 @@ class LaufwerkTest {
     @Test
     fun awayFromHomeTheListSaysWhy() {
         Laufwerk.merken(ctx, Zugang("127.0.0.1", "geraet-0a1b2c3d4e5f", "geheim")) // nothing listens on 445 here
-        val p = org.robolectric.Robolectric.setupContentProvider(ZuhauseProvider::class.java)
+        val p = Robolectric.setupContentProvider(ZuhauseProvider::class.java)
         p.queryChildDocuments("Gemeinsam", null, null as String?).use {
             assertEquals(0, it.count)
             assertEquals(ctx.getString(R.string.laufwerk_draussen), it.extras.getString(DocumentsContract.EXTRA_ERROR))
         }
         p.queryRoots(null).use { assertEquals(1, it.count) } // the root is there without the box
+        assertEquals(listOf("zuhause", "Gemeinsam", "Gemeinsam/a"), p.findDocumentPath(null, "Gemeinsam/a").path)
+        assertEquals(listOf("Gemeinsam/a", "Gemeinsam/a/b"), p.findDocumentPath("Gemeinsam/a", "Gemeinsam/a/b").path)
         assertTrue(p.isChildDocument("zuhause", "Gemeinsam/a") && p.isChildDocument("Gemeinsam", "Gemeinsam/a/b"))
         assertFalse(p.isChildDocument("Gemeinsam/a", "Gemeinsam/ab") || p.isChildDocument("Gemeinsam", "Gemeinsam/../Meine Dateien/x"))
     }

@@ -1,6 +1,7 @@
 package cloud.dopp.homes.e2e
 
 import android.content.Context
+import android.content.Intent
 import android.graphics.Bitmap
 import android.graphics.Point
 import android.os.Build
@@ -11,7 +12,9 @@ import android.util.Log
 import androidx.test.platform.app.InstrumentationRegistry
 import cloud.dopp.homes.R
 import cloud.dopp.homes.laufwerk.Laufwerk
+import cloud.dopp.homes.laufwerk.LaufwerkActivity
 import cloud.dopp.homes.laufwerk.Verbindung
+import cloud.dopp.homes.laufwerk.ZuhauseActivity
 import cloud.dopp.homes.laufwerk.Zugang
 import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertEquals
@@ -26,7 +29,7 @@ import java.security.MessageDigest
 import java.util.Random
 
 /**
- * „Zuhause in Dateien“ on an emulator against the real Samba, started from laib's own unit (e2e/laufwerk.py): through
+ * „Meine Dateien zu Hause“ on an emulator against the real Samba, started from laib's own unit (e2e/laufwerk.py): through
  * Android's documents interface, as another app sees it. One step a run; e2e/laufwerk_e2e.sh orders them.
  */
 class LiveE2ELaufwerk {
@@ -100,6 +103,42 @@ class LiveE2ELaufwerk {
         assertNotNull(DocumentsContract.getDocumentThumbnail(cr, bild, Point(256, 256), null))
         assertTrue("a folder goes too", DocumentsContract.deleteDocument(cr, ordner))
         assertTrue("Urlaub" !in kinder("Meine Dateien").first)
+    }
+
+    /** The way in: Android's own file browser opens at „Zuhause“, at a folder (the widget's tap), and so does its picker, the way out where there is none. */
+    @Test
+    fun oeffnen() {
+        netzDa()
+        verbinden()
+        assertTrue("this Android's file browser takes it", ZuhauseActivity.stoebern(ctx))
+        zeigt("browser", "Gemeinsam", "Meine Dateien")
+        assertTrue(ZuhauseActivity.stoebern(ctx, "Mein bisheriger Ordner"))
+        zeigt("ordner", "Sicherung alt")
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q) return // its picker opens at „Zuletzt“, whatever it is told; its file browser works, so nobody gets there
+        val wir = InstrumentationRegistry.getInstrumentation().startActivitySync(Intent(ctx, LaufwerkActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+        val picker = Intent(Intent.ACTION_OPEN_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType("*/*")
+        wir.runOnUiThread { @Suppress("DEPRECATION") wir.startActivityForResult(ZuhauseActivity.beiZuhause(ctx, picker), 1) }
+        zeigt("picker", "Gemeinsam")
+    }
+
+    /** What the file browser says when the box takes the phone no more: never just an empty list. */
+    @Test
+    fun oeffnenEntfernt() {
+        verbinden()
+        assertTrue(ZuhauseActivity.stoebern(ctx))
+        zeigt("entfernt", "nicht mehr angenommen")
+    }
+
+    /** Waits until the screen in front, Android's own, shows [worte]; keeps its picture. */
+    private fun zeigt(name: String, vararg worte: String) {
+        val ui = InstrumentationRegistry.getInstrumentation().uiAutomation
+        val bis = SystemClock.elapsedRealtime() + 60_000
+        fun da() = ui.rootInActiveWindow?.let { w ->
+            w.packageName?.contains("documentsui") == true && worte.all { w.findAccessibilityNodeInfosByText(it).isNotEmpty() }
+        } == true
+        while (!da() && SystemClock.elapsedRealtime() < bis) SystemClock.sleep(500)
+        java.io.File(ctx.getExternalFilesDir(null), "$name.png").outputStream().use { ui.takeScreenshot().compress(Bitmap.CompressFormat.PNG, 90, it) }
+        assertTrue("$name shows ${worte.toList()}, in front: ${ui.rootInActiveWindow?.packageName}", da())
     }
 
     /** A freshly started emulator says it is up before its network is. */
