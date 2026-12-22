@@ -66,6 +66,7 @@ class ModellAuswahl(
     private var aktuell: String?,
     kontext: Kontext?,
     laden: ((Antwort<Modelle>) -> Unit) -> Unit,
+    anleitungen: Anleitungen? = null,
     private val wechseln: (modell: String, fertig: (Antwort<String?>) -> Unit) -> Unit,
 ) {
     val dialog = BottomSheetDialog(ctx, R.style.Theme_Homes_Sheet)
@@ -81,6 +82,10 @@ class ModellAuswahl(
             } else {
                 text = context.getString(R.string.auftraege_modell_kontext, Ansicht.tausend(kontext.benutzt), Ansicht.tausend(kontext.fenster))
             }
+        }
+        v.findViewById<TextView>(R.id.modell_anleitungen).apply {
+            text = Ansicht.anleitungen(context, anleitungen)
+            visibility = if (text.isNullOrEmpty()) View.GONE else View.VISIBLE
         }
         status.setText(R.string.auftraege_modelle_laden)
         status.visibility = View.VISIBLE

@@ -359,7 +359,7 @@ class KarteAnsicht(private val a: AuftraegeActivity) {
                 val r = c.modelle()
                 a.runOnUiThread { if (!a.isDestroyed) fertig(r) }
             }
-        }) { m, fertig ->
+        }, anleitungen = k.anleitungen) { m, fertig ->
             thread(name = "auftrag-modell") {
                 val r = c.modell(k.id, m)
                 a.runOnUiThread {

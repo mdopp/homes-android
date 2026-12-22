@@ -5,6 +5,7 @@ import android.view.View
 import android.widget.EditText
 import android.widget.ImageButton
 import androidx.test.core.app.ApplicationProvider
+import cloud.dopp.homes.auftraege.Anleitungen
 import cloud.dopp.homes.auftraege.Ansicht
 import cloud.dopp.homes.auftraege.AuftraegeClient
 import cloud.dopp.homes.auftraege.AuftraegeActivity
@@ -314,11 +315,23 @@ class AuftraegeAnsichtTest {
     }
 
     @Test
+    fun dieAnleitungenStehenInEinerRuhigenZeile() {
+        val a = Robolectric.buildActivity(AuftraegeActivity::class.java).setup().get()
+        fun zeile(an: Anleitungen) = ModellAuswahl(a, null, null, laden = {}, anleitungen = an) { _, _ -> }
+            .also { it.dialog.show() }.dialog.findViewById<android.widget.TextView>(R.id.modell_anleitungen)!!
+        val beide = zeile(Anleitungen(listOf("Schreiben für Menschen", "Geräte im Haus finden"), listOf("Fertig heißt geprüft")))
+        assertEquals(View.VISIBLE, beide.visibility)
+        assertEquals("Anleitungen: Schreiben für Menschen, Geräte im Haus finden · selbst geöffnet: Fertig heißt geprüft", beide.text.toString())
+        assertEquals("Anleitungen: Schreiben für Menschen", zeile(Anleitungen(listOf("Schreiben für Menschen"), emptyList())).text.toString())
+    }
+
+    @Test
     fun ohneDieListeSagtDieWahlWarum() {
         val a = Robolectric.buildActivity(AuftraegeActivity::class.java).setup().get()
         val w = ModellAuswahl(a, null, null, laden = { it(Antwort.Offline) }) { _, _ -> }
         w.dialog.show()
         assertEquals(View.GONE, w.dialog.findViewById<View>(R.id.modell_kontext)!!.visibility)
+        assertEquals("nothing recorded, no line", View.GONE, w.dialog.findViewById<View>(R.id.modell_anleitungen)!!.visibility)
         assertFalse("not the loading line any more", w.status.text.toString().startsWith("Lädt"))
         val nurClaude = ModellAuswahl(a, null, null, laden = { it(Antwort.Ok(Modelle(boxModelle.wahl.takeLast(1), "Die Modelle der Box sind gerade nicht zu sehen."))) }) { _, _ -> }
         nurClaude.dialog.show()

@@ -179,6 +179,14 @@ object Ansicht {
     }
 
     /** A failed card's sentence, null on any other. */
+    /** The quiet line of a card's details: „Anleitungen: Schreiben für Menschen · selbst geöffnet: …“; null for none. */
+    fun anleitungen(ctx: Context, a: Anleitungen?): String? = a?.let {
+        listOfNotNull(
+            it.gegeben.takeIf { l -> l.isNotEmpty() }?.let { l -> ctx.getString(R.string.auftraege_anleitungen, l.joinToString(", ")) },
+            it.geoeffnet.takeIf { l -> l.isNotEmpty() }?.let { l -> ctx.getString(R.string.auftraege_anleitungen_geoeffnet, l.joinToString(", ")) },
+        ).joinToString(" · ")
+    }
+
     fun grund(k: Karte): String? = k.grund?.takeIf { k.stand == Brett.BLOCKIERT }
 
     /** A row of the list (`auftrag_zeile.xml`): the title on one line, one small line under it, a thin line while it runs. */
