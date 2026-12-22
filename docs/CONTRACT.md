@@ -237,7 +237,7 @@ sentence, in the one dialog and offers „Im Browser schalten“, the device's p
 lock's choice, the vacuum's sheet. Reading stays as it was. An app from before
 this says „… nicht geschaltet“ and offers nothing; a Homes from before never
 sends it. Tags, the charger and Sprechen show the sentence where they show any
-refusal.
+refusal; Sprechen offers the browser too, see (q).
 
 ## (e) Daten sichern
 
@@ -1544,6 +1544,11 @@ answers, 504 too slow, 422 nothing understood, 400 empty or too long) with „No
 again. What ends before the sheet (no permission, the microphone does not open, nothing heard, the words not made, an
 older Homes' 404 „Diese Funktion kommt mit dem nächsten Homes-Update.“, too slow) is said on the line in red until the
 next tap. Leaving the screen ends a recording unsent (`sprechen/`).
+
+Away from home (homes ADR 0009, owner 2026-12-22; mdopp/homes#550) the assistant answers and switches nothing. What
+Home Assistant would have switched on is 409 `{"grund":"draussen","fehler","seite"}`, drawn as a reply; a reply that was
+asked to switch carries `seite` too. Either way the sheet offers „Im Browser schalten“, that page of Homes in the
+browser, behind its login and second factor. An app from before shows the sentence alone.
 
 **A followed turn** (owner 2026-12-07, 23:40: a research question ran minutes and he saw only waiting, „Warum dauert
 das so lange … Aber auch eine gewisse Transparenz zum User hilft.“; mdopp/homes#474). The sheet sends

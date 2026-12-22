@@ -249,6 +249,43 @@ class SprechenTest {
         assertTrue("a reply that is no switch stays", blatt.dialog.isShowing)
     }
 
+    /**
+     * Away from home the assistant answers and switches nothing (homes ADR 0009, owner 2026-12-22): Homes' 409 is its
+     * sentence as a reply, and it or a reply with `seite` offers „Im Browser schalten“; an ordinary reply does not.
+     */
+    @Test
+    fun unterwegsGehtSchaltenImBrowser() {
+        val satz = "Unterwegs geht Schalten nur mit VPN oder im Browser, mit dem zweiten Faktor."
+        server.enqueue(MockResponse().setResponseCode(409).setBody("""{"ok":false,"grund":"draussen","error":"$satz","fehler":"$satz","seite":"/raeume/light.flur"}"""))
+        val nein = ende(c.sagen("Mach das Flurlicht aus"))
+        assertEquals(Erwiderung(satz, emptyList(), null, seite = "/raeume/light.flur"), nein)
+        server.enqueue(MockResponse().setBody("""{"zug":"z1","stand":"fertig","sekunden":3,"schritt":0,"antwort":"$satz","grund":"draussen","seite":"/raeume"}"""))
+        assertEquals("a followed turn's end", "/raeume", (c.zug("z1") as Antwort.Ok).wert.ende?.seite)
+        server.enqueue(MockResponse().setResponseCode(409).setBody("""{"fehler":"Etwas anderes."}"""))
+        assertEquals("another conflict stays a refusal", Antwort.Nein(409, "Etwas anderes."), c.sagen("x"))
+
+        cloud.dopp.homes.data.ServerStore.setBaseUrl(ctx, "https://homes.example")
+        val a = Robolectric.buildActivity(AuftraegeActivity::class.java).create().get()
+        val blatt = SprechenBlatt(a, Sprechen(a) { null })
+        blatt.fragt("Mach das Flurlicht aus")
+        val sicht = blatt.dialog.window!!.decorView
+        blatt.antwort(nein!!)
+        assertTrue(texte(sicht).toString(), texte(sicht).containsAll(listOf(satz, "Im Browser schalten")))
+        assertFalse("sending it again would not help", texte(sicht).contains("Nochmal senden"))
+        val app = shadowOf(ctx as android.app.Application)
+        while (app.nextStartedActivity != null) Unit
+        knopf(sicht, "Im Browser schalten").performClick()
+        assertEquals("https://homes.example/raeume/light.flur", app.nextStartedActivity.dataString)
+        blatt.fragt("Was ist morgen?")
+        blatt.antwort(Erwiderung("Elternabend.", emptyList(), null))
+        assertFalse("an answer offers no switch", texte(sicht).contains("Im Browser schalten"))
+        cloud.dopp.homes.data.ServerStore.clear(ctx)
+    }
+
+    private fun knopf(v: View, wort: String): View = alle(v).first { it is TextView && it.text.toString() == wort }
+
+    private fun alle(v: View): List<View> = listOf(v) + if (v is ViewGroup) (0 until v.childCount).flatMap { alle(v.getChildAt(it)) } else emptyList()
+
     /** Home Assistant's reply at once: a turn without id, ended. */
     private fun ende(r: Antwort<Zug>): Erwiderung? {
         val z = (r as Antwort.Ok).wert

@@ -292,13 +292,14 @@ class NapiContractTest {
                     "verfolgen :96-99 → sprechen_zug.go:92-101 202 {zug, stand} :100, 429 {fehler} :95; {antwort, wahl?, hinweis?} " +
                     "sprechen_zug.go:125-143, refusals {fehler}",
                 body = setOf("text", "verfolgen"), required = setOf("text"),
-                sends = setOf("antwort", "erledigt", "wahl", "hinweis", "fehler", "zug", "stand"),
+                // from outside the house 409 draussen.go nurDaheim, and an answer with grund and seite (mdopp/homes#550)
+                sends = setOf("antwort", "erledigt", "wahl", "hinweis", "fehler", "zug", "stand", "grund", "seite"),
             ),
             Route(
                 "GET", "/napi/sprechen/zug/{id}",
                 "internal/napi/sprechen_zug.go:150-184, {zug, stand, sekunden, schritt} :157, jetzt :166, zuletzt :169, " +
                     "the end's fields :172-179 (zugAntwort :125-143), lang :181, 404 {fehler} :153",
-                sends = setOf("zug", "stand", "sekunden", "schritt", "jetzt", "zuletzt", "lang", "antwort", "wahl", "hinweis", "fehler"),
+                sends = setOf("zug", "stand", "sekunden", "schritt", "jetzt", "zuletzt", "lang", "antwort", "wahl", "hinweis", "fehler", "grund", "seite"),
             ),
             // the tool widget's calls (/napi/defs/tool, /napi/action-callback, /napi/portal/{tool}): it went (owner 2026-11-28)
             Route(
