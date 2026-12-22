@@ -1,6 +1,7 @@
 package cloud.dopp.homes.laufwerk
 
 import android.content.Context
+import android.content.pm.ShortcutManager
 import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.view.View
@@ -12,17 +13,19 @@ import cloud.dopp.homes.RepoFiles
 import cloud.dopp.homes.teilen.Tresor
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.Robolectric
 import org.robolectric.RobolectricTestRunner
+import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 import org.robolectric.shadows.ShadowLooper
 import java.io.File
 import javax.crypto.spec.SecretKeySpec
 
-/** „Zuhause in Dateien“, drawn: off, connecting, and back off with the sentence why (`build/widget-preview/`). */
+/** „Meine Dateien zu Hause“, drawn: off, connecting, and back off with the sentence why (`build/widget-preview/`). */
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 @Config(sdk = [34], qualifiers = "w411dp-h700dp-xxhdpi")
@@ -47,7 +50,25 @@ class LaufwerkPreviewTest {
         }
         assertEquals(ctx.getString(R.string.laufwerk_entkoppelt), stand.text)
         assertFalse("off again", schalter.isChecked)
+        assertFalse(a.findViewById<View>(R.id.laufwerk_oeffnen).isShown || a.findViewById<View>(R.id.laufwerk_anheften).isShown)
         malen(a.findViewById(R.id.laufwerk_root), "laufwerk-nein")
+    }
+
+    @Test
+    fun switchedOnItLeadsToTheFilesAndOffersTheHomeScreenOnce() {
+        Tresor.schluessel = { SecretKeySpec(ByteArray(32) { 7 }, "AES") }
+        shadowOf(ctx.getSystemService(ShortcutManager::class.java)).setIsRequestPinShortcutSupported(true)
+        Laufwerk.merken(ctx, Zugang("192.168.1.10", "geraet-0a1b2c3d4e5f", "geheim"))
+        val a = Robolectric.buildActivity(LaufwerkActivity::class.java).setup().get()
+        malen(a.findViewById(R.id.laufwerk_root), "laufwerk-an")
+        a.findViewById<View>(R.id.laufwerk_oeffnen).performClick()
+        assertEquals(ZuhauseActivity::class.java.name, shadowOf(a).nextStartedActivity.component?.className)
+        val anheften = a.findViewById<View>(R.id.laufwerk_anheften)
+        assertTrue(anheften.isShown)
+        anheften.performClick()
+        assertFalse("offered once", anheften.isShown)
+        assertEquals(listOf("zuhause"), ctx.getSystemService(ShortcutManager::class.java).pinnedShortcuts.map { it.id })
+        Laufwerk.ausschalten(ctx)
     }
 
     private fun malen(v: View, name: String) {

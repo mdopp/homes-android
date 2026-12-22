@@ -1,6 +1,7 @@
 package cloud.dopp.homes.e2e
 
 import android.content.Context
+import android.content.Intent
 import android.graphics.Bitmap
 import android.graphics.Point
 import android.os.Build
@@ -12,6 +13,7 @@ import androidx.test.platform.app.InstrumentationRegistry
 import cloud.dopp.homes.R
 import cloud.dopp.homes.laufwerk.Laufwerk
 import cloud.dopp.homes.laufwerk.Verbindung
+import cloud.dopp.homes.laufwerk.ZuhauseActivity
 import cloud.dopp.homes.laufwerk.Zugang
 import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertEquals
@@ -26,7 +28,7 @@ import java.security.MessageDigest
 import java.util.Random
 
 /**
- * „Zuhause in Dateien“ on an emulator against the real Samba, started from laib's own unit (e2e/laufwerk.py): through
+ * „Meine Dateien zu Hause“ on an emulator against the real Samba, started from laib's own unit (e2e/laufwerk.py): through
  * Android's documents interface, as another app sees it. One step a run; e2e/laufwerk_e2e.sh orders them.
  */
 class LiveE2ELaufwerk {
@@ -100,6 +102,30 @@ class LiveE2ELaufwerk {
         assertNotNull(DocumentsContract.getDocumentThumbnail(cr, bild, Point(256, 256), null))
         assertTrue("a folder goes too", DocumentsContract.deleteDocument(cr, ordner))
         assertTrue("Urlaub" !in kinder("Meine Dateien").first)
+    }
+
+    /** The way in: Android's own file browser opens at „Zuhause“, and so does its picker, the way out where there is none. */
+    @Test
+    fun oeffnen() {
+        netzDa()
+        verbinden()
+        assertTrue("this Android's file browser takes it", ZuhauseActivity.stoebern(ctx))
+        zeigt("browser")
+        val picker = Intent(Intent.ACTION_OPEN_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType("*/*").addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        ctx.startActivity(ZuhauseActivity.beiZuhause(ctx, picker))
+        zeigt("picker")
+    }
+
+    /** Waits until the screen in front, Android's own, lists the common share; keeps its picture. */
+    private fun zeigt(name: String) {
+        val ui = InstrumentationRegistry.getInstrumentation().uiAutomation
+        val bis = SystemClock.elapsedRealtime() + 60_000
+        fun da() = ui.rootInActiveWindow?.let { w ->
+            w.packageName?.contains("documentsui") == true && w.findAccessibilityNodeInfosByText("Gemeinsam").isNotEmpty()
+        } == true
+        while (!da() && SystemClock.elapsedRealtime() < bis) SystemClock.sleep(500)
+        java.io.File(ctx.getExternalFilesDir(null), "$name.png").outputStream().use { ui.takeScreenshot().compress(Bitmap.CompressFormat.PNG, 90, it) }
+        assertTrue("$name shows „Gemeinsam“, in front: ${ui.rootInActiveWindow?.packageName}", da())
     }
 
     /** A freshly started emulator says it is up before its network is. */

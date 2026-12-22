@@ -1,4 +1,4 @@
-# „Zuhause in Dateien“ on real Android (emulators) against the real Samba image, started from laib's own unit:
+# „Meine Dateien zu Hause“ on real Android (emulators) against the real Samba image, started from laib's own unit:
 # work with files, the phone removed, away from home. e2e/laufwerk_e2e.sh has the steps, e2e/laufwerk.py the drive.
 name: laufwerk-e2e
 
@@ -76,6 +76,14 @@ jobs:
           emulator-options: -no-snapshot-save -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
           disable-animations: true
           script: bash e2e/laufwerk_e2e.sh
+
+      - name: Keep the pictures of Android's own file browser
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: laufwerk-api-${{ matrix.api-level }}
+          path: bilder/
+          if-no-files-found: warn
 
       - name: What the drive said of the connection
         if: always()

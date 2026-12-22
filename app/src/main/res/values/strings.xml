@@ -47,19 +47,25 @@
     <string name="widget_action_kein_netz">Kein Netz – %1$s nicht geschaltet</string>
     <string name="widget_action_nicht_gekoppelt">%1$s nicht geschaltet – Homes kennt dieses Handy nicht mehr</string>
 
-    <!-- „Zuhause in Dateien“ (owner 2026-12-22): the box's network drive in Android's file picker. -->
-    <string name="laufwerk_titel">Zuhause in Dateien</string>
-    <string name="laufwerk_schalter">Deine Dateien von zu Hause</string>
+    <!-- „Meine Dateien zu Hause“ (owner 2026-12-22): the box's network drive in Android's file picker. -->
+    <string name="laufwerk_titel">Meine Dateien zu Hause</string>
+    <string name="laufwerk_schalter">Auf diesem Telefon öffnen</string>
+    <string name="laufwerk_kurz">Meine Dateien</string>
+    <string name="laufwerk_kachel_an">zu Hause</string>
+    <string name="laufwerk_kachel_aus">zu Hause, noch aus</string>
+    <string name="laufwerk_oeffnen">Dateien öffnen</string>
+    <string name="laufwerk_anheften">Auf den Startbildschirm</string>
+    <string name="laufwerk_keine_app">Auf diesem Telefon ist keine App, die diese Datei öffnet.</string>
     <string name="laufwerk_zuhause">Zuhause</string>
-    <string name="laufwerk_was">Wenn du in einer App eine Datei öffnest oder speicherst, steht „Zuhause“ mit zur Auswahl, auch in der App „Dateien“. Unter „Meine Dateien“ liegt, was nur du siehst, unter „Gemeinsam“, was alle im Haus sehen.\n\nWas du dort löschst, liegt noch 30 Tage im Papierkorb. Es geht zu Hause im WLAN oder mit eingeschaltetem VPN.</string>
+    <string name="laufwerk_was">Unter „Meine Dateien“ liegt, was nur du siehst, unter „Gemeinsam“, was alle im Haus sehen. Was du löschst, liegt noch 30 Tage im Papierkorb. Es geht zu Hause im WLAN oder mit eingeschaltetem VPN.\n\nAuch andere Apps kommen heran: Beim Öffnen und Speichern steht links im Menü (☰) „Zuhause“. In Samsungs „Eigene Dateien“ und Googles „Files“ steht es nicht.</string>
     <string name="laufwerk_aus">Aus</string>
-    <string name="laufwerk_an">An. Such „Zuhause“ in der App „Dateien“ oder beim Öffnen und Speichern.</string>
+    <string name="laufwerk_an">An.</string>
     <string name="laufwerk_verbindet">Verbindet …</string>
     <string name="laufwerk_draussen">Deine Dateien von zu Hause erreichst du nur im WLAN zu Hause oder mit eingeschaltetem VPN.</string>
     <string name="laufwerk_homes_weg">Homes antwortet gerade nicht. Versuch es gleich noch einmal.</string>
     <string name="laufwerk_entkoppelt">Dieses Telefon ist nicht mehr mit Homes gekoppelt. Kopple es neu, dann geht es wieder.</string>
     <string name="laufwerk_noch_nicht">Deine Box kann das noch nicht. Es kommt mit einem Update.</string>
-    <string name="laufwerk_abgelehnt">Zu Hause wird dieses Telefon nicht mehr angenommen. Schalte „Zuhause in Dateien“ in Homes aus und wieder an.</string>
+    <string name="laufwerk_abgelehnt">Zu Hause wird dieses Telefon nicht mehr angenommen. Schalte „Meine Dateien zu Hause“ in Homes aus und wieder an.</string>
     <string name="laufwerk_fehlt">Diese Datei gibt es nicht mehr.</string>
     <string name="laufwerk_verboten">Das geht hier nicht. Vielleicht ist die Datei gerade woanders geöffnet.</string>
     <string name="laufwerk_voll">Zu Hause ist kein Platz mehr auf der Platte.</string>

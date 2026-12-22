@@ -9,6 +9,7 @@ import android.util.Log
 import androidx.annotation.ChecksSdkIntAtLeast
 import androidx.annotation.StringRes
 import androidx.annotation.VisibleForTesting
+import androidx.core.content.edit
 import cloud.dopp.homes.R
 import cloud.dopp.homes.data.Napi.LaufwerkJson
 import cloud.dopp.homes.data.ServerStore
@@ -17,13 +18,14 @@ import cloud.dopp.homes.teilen.Tresor
 import org.json.JSONObject
 
 /**
- * „Zuhause in Dateien“ (owner 2026-12-22): the box's network drive in Android's file picker and Files app. Off until
+ * „Meine Dateien zu Hause“ (owner 2026-12-22): the box's network drive in Android's file picker and Files app. Off until
  * the person switches it on; then Homes gives this phone an account of its own, kept encrypted ([Tresor]), and
  * [ZuhauseProvider] is there. Homes ends the account with the phone's pairing.
  */
 object Laufwerk {
 
     private const val NAME = "laufwerk"
+    private const val ANGEBOTEN = "angeboten"
     private var verbindung: Verbindung? = null
 
     /** The provider hands out files through a proxy descriptor, and the SMB library needs Android 8 too. */
@@ -31,6 +33,13 @@ object Laufwerk {
     fun moeglich(): Boolean = Build.VERSION.SDK_INT >= Build.VERSION_CODES.O
 
     fun an(ctx: Context): Boolean = Tresor.lesen(ctx, NAME) != null
+
+    private fun p(ctx: Context) = ctx.applicationContext.getSharedPreferences(NAME, Context.MODE_PRIVATE)
+
+    /** Whether „Auf den Startbildschirm“ was tapped: it is offered once. */
+    fun angeboten(ctx: Context): Boolean = p(ctx).getBoolean(ANGEBOTEN, false)
+
+    fun angeboten(ctx: Context, ja: Boolean) = p(ctx).edit { putBoolean(ANGEBOTEN, ja) }
 
     /** Asks Homes for the account, tries it, and shows „Zuhause“; the sentence when it did not come. Blocking. */
     fun einschalten(ctx: Context): String? {

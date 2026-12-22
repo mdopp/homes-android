@@ -1,7 +1,10 @@
 package cloud.dopp.homes.laufwerk
 
+import android.app.Application
 import android.content.ComponentName
 import android.content.Context
+import android.content.Intent
+import android.content.IntentFilter
 import android.content.pm.PackageManager
 import android.graphics.Bitmap
 import android.provider.DocumentsContract
@@ -23,14 +26,16 @@ import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
+import org.robolectric.Robolectric
 import org.robolectric.RobolectricTestRunner
+import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
 import java.io.ByteArrayOutputStream
 import java.io.IOException
 import java.util.concurrent.atomic.AtomicInteger
 import javax.crypto.spec.SecretKeySpec
 
-/** „Zuhause in Dateien“ on the JVM; the drive itself is asked on emulators against the real Samba (e2e/laufwerk_e2e.sh). */
+/** „Meine Dateien zu Hause“ on the JVM; the drive itself is asked on emulators against the real Samba (e2e/laufwerk_e2e.sh). */
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [34])
 class LaufwerkTest {
@@ -140,6 +145,30 @@ class LaufwerkTest {
         assertEquals("POST /napi/netzlaufwerk", homes.takeRequest().run { "$method $path" })
     }
 
+    /** Owner's field test 2026-12-22, a Samsung: the way in is the app's own, wherever Android hides „Zuhause“. */
+    @Test
+    fun theWayIn() {
+        fun ziele(browser: Boolean): List<Intent> {
+            shadowOf(ctx as Application).apply { checkActivities(true); clearNextStartedActivities() }
+            if (browser) {
+                val c = ComponentName("com.google.android.documentsui", "Files")
+                shadowOf(ctx.packageManager).apply {
+                    addActivityIfNotPresent(c)
+                    addIntentFilterForActivity(c, IntentFilter(Intent.ACTION_VIEW).apply { addCategory(Intent.CATEGORY_DEFAULT); addDataScheme("content"); addDataType(DocumentsContract.Root.MIME_TYPE_ITEM) })
+                }
+            }
+            for (k in listOf(LaufwerkActivity::class.java)) shadowOf(ctx.packageManager).addActivityIfNotPresent(ComponentName(ctx, k))
+            val a = Robolectric.buildActivity(ZuhauseActivity::class.java).create().get()
+            return generateSequence { shadowOf(a).nextStartedActivity }.toList()
+        }
+        assertEquals("off: the switch", listOf(LaufwerkActivity::class.java.name), ziele(browser = false).map { it.component?.className })
+        Laufwerk.merken(ctx, Zugang("192.168.1.10", "geraet-0a1b2c3d4e5f", "geheim"))
+        val auf = ziele(browser = true).single()
+        assertEquals("com.google.android.documentsui", auf.`package`)
+        assertEquals("content://cloud.dopp.homes.zuhause/root/zuhause", auf.dataString)
+        assertEquals("vnd.android.document/root", auf.type)
+    }
+
     @Test
     fun theAccessIsKeptEncrypted() {
         Laufwerk.merken(ctx, Zugang("192.168.1.10", "geraet-0a1b2c3d4e5f", "geheim"))
@@ -171,7 +200,7 @@ class LaufwerkTest {
     @Test
     fun awayFromHomeTheListSaysWhy() {
         Laufwerk.merken(ctx, Zugang("127.0.0.1", "geraet-0a1b2c3d4e5f", "geheim")) // nothing listens on 445 here
-        val p = org.robolectric.Robolectric.setupContentProvider(ZuhauseProvider::class.java)
+        val p = Robolectric.setupContentProvider(ZuhauseProvider::class.java)
         p.queryChildDocuments("Gemeinsam", null, null as String?).use {
             assertEquals(0, it.count)
             assertEquals(ctx.getString(R.string.laufwerk_draussen), it.extras.getString(DocumentsContract.EXTRA_ERROR))
