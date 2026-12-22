@@ -39,6 +39,7 @@ import cloud.dopp.homes.kann.KannStore
 import cloud.dopp.homes.kann.Liste
 import cloud.dopp.homes.kann.Teilen
 import cloud.dopp.homes.konto.HomesKonto
+import cloud.dopp.homes.laufwerk.Laufwerk
 import cloud.dopp.homes.realtime.Live
 import cloud.dopp.homes.sicherung.Erlaubnis
 import cloud.dopp.homes.sicherung.KorrekturJetzt
@@ -671,6 +672,7 @@ class HomeActivity : AppCompatActivity() {
         ServerStore.clear(this)
         Assistent.clear(this)
         Pairing.cancel(this)
+        Laufwerk.ausschalten(applicationContext) // its account on the network drive; Homes ends it on the box
         HomesKonto.entfernen(applicationContext) // the household's contacts and calendars leave with the pairing (#206)
         KannStore.clear(this) // the next Homes says afresh what it can do
         cloud.dopp.homes.zeile.LageLeser.vergessen(this) // the live line and the badge forget the box

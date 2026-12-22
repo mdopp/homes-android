@@ -532,10 +532,13 @@ class ManifestTest {
     @Test
     fun theFoldersAreReadThroughThePickerOnly() {
         val writer = "app/src/main/java/cloud/dopp/homes/sicherung/SafZiel.kt"
+        // the other side: not the phone's folders but the box's, offered to other apps (owner 2026-12-22)
+        val zuhause = "app/src/main/java/cloud/dopp/homes/laufwerk/ZuhauseProvider.kt"
         val hits = noneSay(
             "MANAGE_EXTERNAL_STORAGE", "READ_EXTERNAL_STORAGE", "WRITE_EXTERNAL_STORAGE", "getExternalStorageDirectory",
-            "deleteDocument", "renameDocument", "moveDocument", "copyDocument", "removeDocument",
-        ) + noneSay("createDocument", "FLAG_GRANT_WRITE_URI_PERMISSION", except = setOf(writer)) +
+            "moveDocument", "copyDocument", "removeDocument",
+        ) + noneSay("deleteDocument", "renameDocument", except = setOf(zuhause)) +
+            noneSay("createDocument", except = setOf(writer, zuhause)) + noneSay("FLAG_GRANT_WRITE_URI_PERMISSION", except = setOf(writer)) +
             noneSay("openOutputStream", except = setOf("app/src/main/java/cloud/dopp/homes/auftraege/Oeffnen.kt"))
         assertTrue("left in the sources:\n" + hits.joinToString("\n"), hits.isEmpty())
         val saf = sources.getValue("app/src/main/java/cloud/dopp/homes/sicherung/SafOrdner.kt")
@@ -597,8 +600,12 @@ class ManifestTest {
         }
         // the capture's file provider went with it; the one left is Dokument scannen's (owner, 2026-11-04), which
         // also shares a card's attachment opened from the Aufträge (field report 2026-12-07)
-        assertEquals(1, Regex("""<provider\b""").findAll(manifest).count())
-        val provider = manifest.substringAfter("<provider").substringBefore("</provider>")
+        // and „Zuhause in Dateien“ (owner 2026-12-22): off in the manifest, for Android's documents interface alone
+        val zwei = Regex("""<provider\b.*?</provider>""", RegexOption.DOT_MATCHES_ALL).findAll(manifest).map { it.value }.toList()
+        assertEquals(2, zwei.size)
+        val zuhause = zwei.single { it.contains(".laufwerk.ZuhauseProvider") }
+        assertTrue(zuhause, zuhause.contains("""android:enabled="false"""") && zuhause.contains("""android:permission="android.permission.MANAGE_DOCUMENTS""""))
+        val provider = zwei.single { it != zuhause }
         assertTrue(provider, provider.contains("androidx.core.content.FileProvider") && provider.contains("""android:exported="false""""))
         assertTrue(provider, provider.contains("""android:authorities="${'$'}{applicationId}.dateien""""))
         val pfade = File(RepoFiles.main, "res/xml/datei_pfade.xml").readText()

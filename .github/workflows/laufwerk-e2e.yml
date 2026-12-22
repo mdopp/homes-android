@@ -1,0 +1,82 @@
+# „Zuhause in Dateien“ on real Android (emulators) against the real Samba image, started from laib's own unit:
+# work with files, the phone removed, away from home. e2e/laufwerk_e2e.sh has the steps, e2e/laufwerk.py the drive.
+name: laufwerk-e2e
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '53 4 * * 1' # weekly, Monday morning: laib's side changes too
+  pull_request:
+    branches: [main]
+    paths:
+      - 'app/src/main/java/cloud/dopp/homes/laufwerk/**'
+      - 'app/src/androidTest/java/cloud/dopp/homes/e2e/LiveE2ELaufwerk.kt'
+      - 'app/build.gradle'
+      - 'e2e/laufwerk*'
+      - '.github/workflows/laufwerk-e2e.yml'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  laufwerk:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        api-level: [27, 28, 31, 35] # the oldest that start here (26 never boots on the runner), and the live e2e's first and last
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - name: laib's Samba unit and its test harness
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          repository: mdopp/laib
+          ref: main
+          path: laib
+
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@cf277c60eb25467037889841efdb72551f06f6c3 # v4.9.1
+        with:
+          distribution: temurin
+          java-version: 17
+
+      - name: Set up Gradle (cached)
+        uses: gradle/actions/setup-gradle@ed408507eac070d1f99cc633dbcf757c94c7933a # v4.4.3
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@9fc6c4e9069bf8d3d10b2204b1fb8f6ef7065407 # v3.2.2
+        with:
+          packages: platform-tools
+
+      - name: Build the app and its e2e steps
+        run: ./gradlew :app:assembleDebug :app:assembleDebugAndroidTest --stacktrace
+
+      - name: Start the box's network drive
+        run: |
+          nohup python3 e2e/laufwerk.py laib 4450 > laufwerk.log 2>&1 &
+          for i in $(seq 90); do [ -e laufwerk.da ] && exit 0; sleep 2; done; cat laufwerk.log; exit 1
+
+      - name: Work, the phone removed, away from home
+        uses: reactivecircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d # v2.38.0
+        with:
+          api-level: ${{ matrix.api-level }}
+          target: ${{ matrix.api-level < 29 && 'default' || 'google_apis' }}
+          arch: x86_64
+          emulator-options: -no-snapshot-save -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
+          disable-animations: true
+          script: bash e2e/laufwerk_e2e.sh
+
+      - name: What the drive said of the connection
+        if: always()
+        run: cat laufwerk.log

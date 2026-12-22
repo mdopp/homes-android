@@ -23,6 +23,8 @@ import cloud.dopp.homes.kann.KannStore
 import cloud.dopp.homes.kann.Liste
 import cloud.dopp.homes.konto.HomesKonto
 import cloud.dopp.homes.konto.KontoStore
+import cloud.dopp.homes.laufwerk.Laufwerk
+import cloud.dopp.homes.laufwerk.LaufwerkActivity
 import cloud.dopp.homes.sicherung.SicherungStore
 import cloud.dopp.homes.standort.StandortStore
 import cloud.dopp.homes.teilen.Behalten
@@ -124,6 +126,10 @@ class TelefonActivity : AppCompatActivity() {
         val verbunden = findViewById<ViewGroup>(R.id.telefon_verbunden)
         verbunden.removeAllViews()
         verbunden.addView(reihe(verbunden, zeile(KONTO, R.drawable.ic_konto, R.string.konto_title, HomesKontoActivity::class.java), Telefon.synchron(this)))
+        if (Laufwerk.moeglich()) {
+            val stand = getString(if (Laufwerk.an(this)) R.string.telefon_an else R.string.telefon_aus)
+            verbunden.addView(reihe(verbunden, zeile(KONTO, R.drawable.ic_modul_netzlaufwerk, R.string.laufwerk_titel, LaufwerkActivity::class.java), stand))
+        }
         val meldet = findViewById<ViewGroup>(R.id.telefon_meldet)
         meldet.removeAllViews()
         val standort = StandortStore(this).let { s ->

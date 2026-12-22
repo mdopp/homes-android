@@ -1639,4 +1639,19 @@ object Napi {
 
     /** Where a followed turn is: its steps, then its answer; kept an hour on Homes, the asker's only. */
     val SPRECHEN_ZUG = Endpoint(Method.GET, "/napi/sprechen/zug/{id}", reply = listOf(SprechenZugJson))
+
+    /** This phone's own account on the box's network drive (owner 2026-12-22; docs/CONTRACT.md (t)); [GRUND] `draussen`: not at home. */
+    object LaufwerkJson {
+        const val SERVER = "server"
+        const val BENUTZER = "benutzer"
+        const val PASSWORT = "passwort"
+        const val GRUND = ModulJson.GRUND
+        const val FEHLER = StandJson.FEHLER
+    }
+
+    /** A value of [LaufwerkJson.GRUND]. */
+    const val DRAUSSEN = "draussen"
+
+    /** Makes the account, or gives it a new password; at home or over the VPN only. */
+    val LAUFWERK = Endpoint(Method.POST, "/napi/netzlaufwerk", reply = listOf(LaufwerkJson))
 }

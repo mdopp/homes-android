@@ -219,6 +219,11 @@ class NapiContractTest {
                 sends = setOf("entity_id", "card", "entity_ids", "teil", "id", "uid") + CARD, accept = "text/event-stream",
                 events = listOf("card_state", "active_set", "gemeinsam", "korrektur", "karte", "messung", "jetzt"),
             ),
+            // „Zuhause in Dateien“ (owner 2026-12-22; mdopp/homes#552): this phone's own account on the network drive
+            Route(
+                "POST", "/napi/netzlaufwerk", "internal/napi/laufwerk.go:29-53, the answer :52, {fehler} :37, :49; from outside {grund, fehler} draussen.go:33-48",
+                sends = setOf("ok", "server", "benutzer", "passwort", "grund", "fehler"),
+            ),
             // Das Telefon misst für die Werkstatt (homes ADR 0006 §6, owner 2026-12-03; mdopp/homes feat/telefon-misst, registered messen.go:43-50)
             Route(
                 "GET", "/napi/messen", "internal/napi/messen.go:66-73, a request messen.go:30-40",
@@ -634,6 +639,7 @@ class NapiContractTest {
             "DELETE /napi/ausloeser/tag/{tag}",
             "GET /napi/automationen", "POST /napi/ausloeser/tag/{tag}/verbinden", "POST /napi/ausloeser/tag/{tag}/loesen",
             "POST /napi/ausloeser/tag/{tag}/neu", "GET /napi/ausloeser/freigabe/{id}",
+            "POST /napi/netzlaufwerk",
             "GET /napi/messen", "POST /napi/messen/{id}/antwort", "POST /napi/messen/{id}/ergebnis",
             "GET /napi/auftraege", "POST /napi/auftraege", "GET /napi/auftraege/{id}", "POST /napi/auftraege/{id}/nachricht",
             "POST /napi/auftraege/{id}/anhang", "GET /napi/auftraege/{id}/anhang/{aid}", "GET /napi/auftraege/modelle", "POST /napi/auftraege/{id}/modell",
@@ -675,6 +681,7 @@ class NapiContractTest {
             "app/src/main/java/cloud/dopp/homes/teilen/EinladenClient.kt",
             "app/src/main/java/cloud/dopp/homes/teilen/Austausch.kt",
             "app/src/main/java/cloud/dopp/homes/messen/MessenClient.kt",
+            "app/src/main/java/cloud/dopp/homes/laufwerk/LaufwerkClient.kt",
             "app/src/main/java/cloud/dopp/homes/auftraege/AuftraegeClient.kt",
             "app/src/main/java/cloud/dopp/homes/auftraege/Skill.kt",
             "app/src/main/java/cloud/dopp/homes/sprechen/SprechenClient.kt",

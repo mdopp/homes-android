@@ -367,6 +367,9 @@ app/src/main/java/cloud/dopp/homes/
   teilen/      „Kontakt austauschen“ („Was teilen?“, the arrival card), Meine Visitenkarte, Gast-WLAN,
                the kept tags (Auslöser's „Weitergeben“), the Keystore Tresor that keeps them, and
                „Link schicken“ / the last shortcut „Kontaktdaten erfragen“ (Homes' form by the share sheet)
+  laufwerk/    „Zuhause in Dateien“ (owner 2026-12-22; docs/CONTRACT.md (t)): the box's network drive in Android's file
+               picker — the documents provider, off in the manifest until the switch on „Dieses Telefon“; SMB 3.1.1,
+               encrypted, straight to the box, at home or over the VPN; Android 8 and later
   hochladen/   the Hochladen job (WorkManager, dataSync while it uploads): music, Takeout ZIPs
   archiv/      Share → „Ins Archiv“: a Facebook or LinkedIn export told by its structure, its one
                file age-encrypted to the person's archive and uploaded while the share's dialog is open
