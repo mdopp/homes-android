@@ -114,6 +114,7 @@ class LiveE2ELaufwerk {
         zeigt("browser", "Gemeinsam", "Meine Dateien")
         assertTrue(ZuhauseActivity.stoebern(ctx, "Mein bisheriger Ordner"))
         zeigt("ordner", "Sicherung alt")
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q) return // its picker opens at „Zuletzt“, whatever it is told; its file browser works, so nobody gets there
         val wir = InstrumentationRegistry.getInstrumentation().startActivitySync(Intent(ctx, LaufwerkActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
         val picker = Intent(Intent.ACTION_OPEN_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType("*/*")
         wir.runOnUiThread { @Suppress("DEPRECATION") wir.startActivityForResult(ZuhauseActivity.beiZuhause(ctx, picker), 1) }
