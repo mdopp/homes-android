@@ -1,0 +1,59 @@
+package cloud.dopp.homes.laufwerk
+
+import android.content.Context
+import android.graphics.Bitmap
+import android.graphics.Canvas
+import android.view.View
+import android.widget.TextView
+import androidx.appcompat.widget.SwitchCompat
+import androidx.test.core.app.ApplicationProvider
+import cloud.dopp.homes.R
+import cloud.dopp.homes.RepoFiles
+import cloud.dopp.homes.teilen.Tresor
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.Robolectric
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
+import org.robolectric.annotation.GraphicsMode
+import org.robolectric.shadows.ShadowLooper
+import java.io.File
+import javax.crypto.spec.SecretKeySpec
+
+/** „Zuhause in Dateien“, drawn: off, connecting, and back off with the sentence why (`build/widget-preview/`). */
+@RunWith(RobolectricTestRunner::class)
+@GraphicsMode(GraphicsMode.Mode.NATIVE)
+@Config(sdk = [34], qualifiers = "w411dp-h700dp-xxhdpi")
+class LaufwerkPreviewTest {
+
+    private val ctx: Context = ApplicationProvider.getApplicationContext()
+
+    @Test
+    fun theSwitchSaysWhereItStands() {
+        Tresor.schluessel = { SecretKeySpec(ByteArray(32) { 7 }, "AES") }
+        val a = Robolectric.buildActivity(LaufwerkActivity::class.java).setup().get()
+        val schalter = a.findViewById<SwitchCompat>(R.id.laufwerk_an)
+        val stand = a.findViewById<TextView>(R.id.laufwerk_stand)
+        assertEquals(ctx.getString(R.string.laufwerk_aus), stand.text)
+        malen(a.findViewById(R.id.laufwerk_root), "laufwerk-aus")
+        schalter.performClick() // not paired in this test
+        assertEquals("answered at once", ctx.getString(R.string.laufwerk_verbindet), stand.text)
+        assertFalse(schalter.isEnabled)
+        repeat(50) {
+            if (!schalter.isEnabled) Thread.sleep(50)
+            ShadowLooper.idleMainLooper()
+        }
+        assertEquals(ctx.getString(R.string.laufwerk_entkoppelt), stand.text)
+        assertFalse("off again", schalter.isChecked)
+        malen(a.findViewById(R.id.laufwerk_root), "laufwerk-nein")
+    }
+
+    private fun malen(v: View, name: String) {
+        val b = Bitmap.createBitmap(v.width, v.height, Bitmap.Config.ARGB_8888)
+        v.rootView.draw(Canvas(b))
+        val dir = File(RepoFiles.root, "app/build/widget-preview").apply { mkdirs() }
+        File(dir, "$name.png").outputStream().use { b.compress(Bitmap.CompressFormat.PNG, 100, it) }
+    }
+}
