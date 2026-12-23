@@ -241,13 +241,14 @@ class HomeActivity : AppCompatActivity() {
         renderAssistent()
         renderVersion(connected)
         mikro()
-        findViewById<View>(R.id.zahnrad).isVisible = connected
+        val zahnrad = findViewById<View>(R.id.zahnrad)
+        zahnrad.isVisible = connected
         if (!connected) return
         // „Widgets aktuell halten“: the row and its card are there only while the battery exemption is missing.
         listOf(R.id.live_row, R.id.widgets_card).forEach { findViewById<View>(it).isVisible = !Live.exempt(this) }
         ordnen()
         renderDevices()
-        findViewById<View>(R.id.zahnrad).isActivated = Telefon.ueberfaellig(this).isNotEmpty() // orange: a backup is overdue
+        zahnrad.isActivated = Telefon.ueberfaellig(this).isNotEmpty() // orange: a backup is overdue
         renderWidgetTypes()
         refreshAssistent()
     }
