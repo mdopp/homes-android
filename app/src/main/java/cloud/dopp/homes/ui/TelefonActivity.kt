@@ -129,19 +129,17 @@ class TelefonActivity : AppCompatActivity() {
         verbunden.removeAllViews()
         verbunden.addView(reihe(verbunden, zeile(KONTO, R.drawable.ic_konto, R.string.konto_title, HomesKontoActivity::class.java), Telefon.synchron(this)))
         if (Laufwerk.moeglich()) {
-            val stand = getString(if (Laufwerk.an(this)) R.string.telefon_an else R.string.telefon_aus)
-            verbunden.addView(reihe(verbunden, zeile(KONTO, R.drawable.ic_modul_netzlaufwerk, R.string.laufwerk_titel, LaufwerkActivity::class.java), stand))
+            verbunden.addView(reihe(verbunden, zeile(KONTO, R.drawable.ic_modul_netzlaufwerk, R.string.laufwerk_titel, LaufwerkActivity::class.java), anAus(Laufwerk.an(this))))
         }
         if (BoxWeg.moeglich(this)) { // an admin's (owner 2026-12-22)
-            val stand = getString(if (BoxWeg.an(this)) R.string.telefon_an else R.string.telefon_aus)
-            verbunden.addView(reihe(verbunden, zeile(KONTO, R.drawable.ic_stat_homes, R.string.box_weg_schalter, BoxWegActivity::class.java), stand))
+            verbunden.addView(reihe(verbunden, zeile(KONTO, R.drawable.ic_stat_homes, R.string.box_weg_schalter, BoxWegActivity::class.java), anAus(BoxWeg.an(this))))
         }
         val meldet = findViewById<ViewGroup>(R.id.telefon_meldet)
         meldet.removeAllViews()
         val standort = StandortStore(this).let { s ->
             if (!s.an()) getString(R.string.telefon_aus) else s.zuletztGesendet()?.let { getString(R.string.telefon_an_zuletzt, Ausloeser.wann(it.first)) } ?: getString(R.string.telefon_an)
         }
-        val laden = getString(if (Ausloeser.ladenMelden(this)) R.string.telefon_an else R.string.telefon_aus)
+        val laden = anAus(Ausloeser.ladenMelden(this))
         val status = mapOf(KannKey.STANDORTVERLAUF to standort, KannKey.AUSLOESER to laden)
         angebot.fuellen(meldet, Liste.MEHR, listOf(
             zeile(KannKey.STANDORTVERLAUF, R.drawable.ic_standort, R.string.standort_title, StandortActivity::class.java),
@@ -152,13 +150,15 @@ class TelefonActivity : AppCompatActivity() {
         val behalten = Behalten.alle(this).size
         listOf(
             zeile(TEILEN, R.drawable.ic_modul_kontakte, R.string.karte_titel_visitenkarte, VisitenkarteActivity::class.java) to
-                getString(if (Behalten.visitenkarte(this) != null) R.string.telefon_an else R.string.telefon_aus),
+                anAus(Behalten.visitenkarte(this) != null),
             zeile(TEILEN, R.drawable.ic_ausloeser, R.string.gast_titel, GastWlanActivity::class.java) to
                 (Behalten.gastWlan(this)?.ssid ?: getString(R.string.telefon_aus)),
             zeile(TEILEN, R.drawable.ic_ausloeser, R.string.behalten_titel, BehalteneActivity::class.java) to
                 resources.getQuantityString(R.plurals.behalten_anzahl, behalten, behalten),
         ).forEach { (z, stand) -> teilt.addView(reihe(teilt, z, stand)) }
     }
+
+    private fun anAus(an: Boolean) = getString(if (an) R.string.telefon_an else R.string.telefon_aus)
 
     private fun zeile(key: String, @DrawableRes bild: Int, titel: Int, ziel: Class<*>) =
         StartAngebot.Zeile(key, bild, getString(titel)) { startActivity(Intent(this, ziel)) }
