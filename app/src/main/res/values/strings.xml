@@ -47,6 +47,10 @@
     <string name="box_weg_seit">Die Box ist seit %1$s nicht erreichbar.</string>
     <string name="box_weg_pruefen">Prüf zu Hause Strom und Internet. Was von beidem fehlt, ist von unterwegs nicht zu sehen.</string>
     <string name="box_weg_schalter">Melden, wenn die Box nicht erreichbar ist</string>
+    <string name="box_weg_auf_telefon">Auf diesem Telefon melden</string>
+    <string name="box_weg_an">An. Du bekommst eine stille Meldung, wenn die Box nicht mehr antwortet.</string>
+    <string name="box_weg_aus">Aus. Dieses Telefon sagt dir nicht, wenn die Box ausfällt.</string>
+    <string name="box_weg_was">Benutzt du das Telefon, kommt die Meldung nach etwa 15 Minuten. Liegt es in der Tasche, kann es länger als eine Stunde dauern. Sie verschwindet von selbst, sobald die Box wieder da ist.</string>
     <!-- A device tap that did not reach Homes, and why. -->
     <string name="widget_action_box_weg">Box nicht erreichbar – %1$s nicht geschaltet</string>
     <string name="widget_action_kein_netz">Kein Netz – %1$s nicht geschaltet</string>

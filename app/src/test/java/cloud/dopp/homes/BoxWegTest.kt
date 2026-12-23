@@ -7,6 +7,7 @@ import android.net.ConnectivityManager
 import android.net.NetworkCapabilities
 import android.view.ViewGroup
 import android.widget.TextView
+import androidx.appcompat.widget.SwitchCompat
 import androidx.test.core.app.ApplicationProvider
 import cloud.dopp.homes.data.GemeinsamClient
 import cloud.dopp.homes.data.ScreenGate
@@ -14,6 +15,7 @@ import cloud.dopp.homes.data.ServerStore
 import cloud.dopp.homes.data.TokenStore
 import cloud.dopp.homes.ui.TelefonActivity
 import cloud.dopp.homes.verbindung.BoxWeg
+import cloud.dopp.homes.verbindung.BoxWegActivity
 import cloud.dopp.homes.verbindung.Verbindung
 import cloud.dopp.homes.zeile.LageLeser
 import org.junit.After
@@ -186,15 +188,28 @@ class BoxWegTest {
     fun onByDefaultAndSwitchedUnderDiesesTelefon() {
         verpasst(0.0, 8.0, 8.0)
         assertNotNull(gemeldet())
-        val a = Robolectric.buildActivity(TelefonActivity::class.java).setup().get()
-        assertEquals("an", schalter(a)!!.findViewById<TextView>(R.id.einr_unter).text.toString())
+        val telefon = Robolectric.buildActivity(TelefonActivity::class.java).setup()
+        val a = telefon.get()
+        fun stand() = schalter(a)!!.findViewById<TextView>(R.id.einr_unter).text.toString()
+        assertEquals("an", stand())
         schalter(a)!!.performClick()
-        assertEquals("aus", schalter(a)!!.findViewById<TextView>(R.id.einr_unter).text.toString())
+        assertEquals("the row opens a screen, as its neighbours do", BoxWegActivity::class.java.name, shadowOf(a).nextStartedActivity.component?.className)
+        assertTrue("the tap alone switches nothing", BoxWeg.an(ctx))
+        assertNotNull(gemeldet())
+        val seite = Robolectric.buildActivity(BoxWegActivity::class.java).setup().get()
+        val an = seite.findViewById<SwitchCompat>(R.id.box_weg_an)
+        assertTrue(an.isChecked)
+        an.performClick()
+        assertTrue(seite.findViewById<TextView>(R.id.box_weg_stand).text.startsWith("Aus."))
         assertNull("off takes it away", gemeldet())
+        telefon.pause().resume()
+        assertEquals("aus", stand())
         verpasst(8.0, 8.0, 8.0)
         assertNull(gemeldet())
-        schalter(a)!!.performClick()
-        assertEquals("an", schalter(a)!!.findViewById<TextView>(R.id.einr_unter).text.toString())
+        an.performClick()
+        assertTrue(seite.findViewById<TextView>(R.id.box_weg_stand).text.startsWith("An."))
+        telefon.pause().resume()
+        assertEquals("an", stand())
     }
 
     private fun schalter(a: TelefonActivity): ViewGroup? = a.findViewById<ViewGroup>(R.id.telefon_verbunden).let { g ->
