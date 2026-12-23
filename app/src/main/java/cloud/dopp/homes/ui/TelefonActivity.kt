@@ -32,6 +32,7 @@ import cloud.dopp.homes.teilen.BehalteneActivity
 import cloud.dopp.homes.teilen.GastWlanActivity
 import cloud.dopp.homes.teilen.VisitenkarteActivity
 import cloud.dopp.homes.verbindung.BoxWeg
+import cloud.dopp.homes.verbindung.BoxWegActivity
 
 /**
  * What this phone does with the box, in one place (the owner, 2026-11-27):
@@ -128,16 +129,17 @@ class TelefonActivity : AppCompatActivity() {
         verbunden.removeAllViews()
         verbunden.addView(reihe(verbunden, zeile(KONTO, R.drawable.ic_konto, R.string.konto_title, HomesKontoActivity::class.java), Telefon.synchron(this)))
         if (Laufwerk.moeglich()) {
-            val stand = getString(if (Laufwerk.an(this)) R.string.telefon_an else R.string.telefon_aus)
-            verbunden.addView(reihe(verbunden, zeile(KONTO, R.drawable.ic_modul_netzlaufwerk, R.string.laufwerk_titel, LaufwerkActivity::class.java), stand))
+            verbunden.addView(reihe(verbunden, zeile(KONTO, R.drawable.ic_modul_netzlaufwerk, R.string.laufwerk_titel, LaufwerkActivity::class.java), anAus(Laufwerk.an(this))))
         }
-        boxWeg(verbunden)
+        if (BoxWeg.moeglich(this)) { // an admin's (owner 2026-12-22)
+            verbunden.addView(reihe(verbunden, zeile(KONTO, R.drawable.ic_stat_homes, R.string.box_weg_schalter, BoxWegActivity::class.java), anAus(BoxWeg.an(this))))
+        }
         val meldet = findViewById<ViewGroup>(R.id.telefon_meldet)
         meldet.removeAllViews()
         val standort = StandortStore(this).let { s ->
             if (!s.an()) getString(R.string.telefon_aus) else s.zuletztGesendet()?.let { getString(R.string.telefon_an_zuletzt, Ausloeser.wann(it.first)) } ?: getString(R.string.telefon_an)
         }
-        val laden = getString(if (Ausloeser.ladenMelden(this)) R.string.telefon_an else R.string.telefon_aus)
+        val laden = anAus(Ausloeser.ladenMelden(this))
         val status = mapOf(KannKey.STANDORTVERLAUF to standort, KannKey.AUSLOESER to laden)
         angebot.fuellen(meldet, Liste.MEHR, listOf(
             zeile(KannKey.STANDORTVERLAUF, R.drawable.ic_standort, R.string.standort_title, StandortActivity::class.java),
@@ -148,7 +150,7 @@ class TelefonActivity : AppCompatActivity() {
         val behalten = Behalten.alle(this).size
         listOf(
             zeile(TEILEN, R.drawable.ic_modul_kontakte, R.string.karte_titel_visitenkarte, VisitenkarteActivity::class.java) to
-                getString(if (Behalten.visitenkarte(this) != null) R.string.telefon_an else R.string.telefon_aus),
+                anAus(Behalten.visitenkarte(this) != null),
             zeile(TEILEN, R.drawable.ic_ausloeser, R.string.gast_titel, GastWlanActivity::class.java) to
                 (Behalten.gastWlan(this)?.ssid ?: getString(R.string.telefon_aus)),
             zeile(TEILEN, R.drawable.ic_ausloeser, R.string.behalten_titel, BehalteneActivity::class.java) to
@@ -156,16 +158,7 @@ class TelefonActivity : AppCompatActivity() {
         ).forEach { (z, stand) -> teilt.addView(reihe(teilt, z, stand)) }
     }
 
-    /** „Melden, wenn die Box nicht erreichbar ist“: an admin's (owner 2026-12-22); a tap switches it, here. */
-    private fun boxWeg(g: ViewGroup) {
-        if (!BoxWeg.moeglich(this)) return
-        val an = BoxWeg.an(this)
-        val z = StartAngebot.Zeile(KONTO, R.drawable.ic_stat_homes, getString(R.string.box_weg_schalter)) {
-            BoxWeg.schalten(this, !an)
-            render()
-        }
-        g.addView(reihe(g, z, getString(if (an) R.string.telefon_an else R.string.telefon_aus)))
-    }
+    private fun anAus(an: Boolean) = getString(if (an) R.string.telefon_an else R.string.telefon_aus)
 
     private fun zeile(key: String, @DrawableRes bild: Int, titel: Int, ziel: Class<*>) =
         StartAngebot.Zeile(key, bild, getString(titel)) { startActivity(Intent(this, ziel)) }

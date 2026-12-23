@@ -253,6 +253,13 @@
             android:label="@string/laufwerk_titel"
             android:theme="@style/Theme.Homes" />
 
+        <!-- „Melden, wenn die Box nicht erreichbar ist“: its switch. -->
+        <activity
+            android:name=".verbindung.BoxWegActivity"
+            android:exported="false"
+            android:label="@string/box_weg_kanal"
+            android:theme="@style/Theme.Homes" />
+
         <!-- Share → Homes (homes#120): a link or a text from the share sheet, kept
              as a note on Homes, and photos into its document inbox; translucent
              with its own task, like the widget action dialog (#114). Exported, as
