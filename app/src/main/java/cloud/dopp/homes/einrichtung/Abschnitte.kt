@@ -32,11 +32,10 @@ import java.util.Locale
  * ([EinrichtungStore], owner 2026-11-04; one row and a grid since 2026-11-27):
  *
  * **Für dich** is one row (owner 2026-12-22: „nur noch eine Stelle“): what goes on only when the person says so, the
- * badge's number and Homes' words for it, from the kept answer of `/napi/jetzt` ([LageLeser]); with nothing to decide a
- * quiet line and no number. A tap opens Homes' page of it.
+ * badge's number and Homes' words for it, from the kept answer of `/napi/jetzt` ([LageLeser]); with nothing to
+ * decide no row at all (owner 2026-12-23). A tap opens Homes' page of it.
  *
- * The modules Homes lists under „Öffnen“ are tiles of „Alles auf einen
- * Blick“ ([cloud.dopp.homes.ui.Ueberblick]), drawn with it.
+ * The areas are the tiles ([cloud.dopp.homes.ui.Ueberblick]), drawn with it.
  *
  * Without an answer — never read, or an older Homes (404) — the tiles are gone,
  * quietly. While the box is not reached (Verbindung) they show what was read
@@ -67,28 +66,22 @@ object Abschnitte {
     }
 
     fun zeichnen(a: Activity) {
-        val e = EinrichtungStore.einrichtung(a)
-        fuerDichZeichnen(a, LageLeser.lage(a), e, Verbindung.stand(a) != null)
+        fuerDichZeichnen(a, LageLeser.lage(a), Verbindung.stand(a) != null)
         Ueberblick.zeichnen(a, a.findViewById(R.id.ueberblick_section), a.findViewById(R.id.ueberblick_group))
     }
 
-    private fun fuerDichZeichnen(a: Activity, lage: Lage, e: Einrichtung?, grau: Boolean) {
+    private fun fuerDichZeichnen(a: Activity, lage: Lage, grau: Boolean) {
         val section = a.findViewById<View>(R.id.aufgaben_section) ?: return
         val n = Was(a, lage, null).zahl
-        section.isVisible = e != null || lage.bekannt
+        // owner 2026-12-23: nothing to decide, no row; at 0 Homes' satz is the source that did not answer, never „nichts“ over it
+        val satz = lage.wartet?.satz ?: if (n > 0) a.resources.getQuantityString(R.plurals.zeile_warten, n, n) else null
+        section.isVisible = satz != null
         section.alpha = if (grau) GRAU else 1f
         a.findViewById<TextView>(R.id.fuer_dich_zahl)?.apply {
             isVisible = n > 0
             text = String.format(Locale.getDefault(), "%d", n)
         }
-        val satz = a.findViewById<TextView>(R.id.fuer_dich_satz) ?: return
-        satz.isVisible = lage.bekannt // before Homes said it once, nothing is claimed
-        satz.text = when { // at 0 Homes' satz is the source that did not answer, never „nichts“ over it
-            lage.wartet?.satz != null -> lage.wartet.satz
-            n > 0 -> a.resources.getQuantityString(R.plurals.zeile_warten, n, n)
-            (e?.offen ?: 0) > 0 -> a.getString(R.string.fuer_dich_zeit)
-            else -> a.getString(R.string.fuer_dich_leer)
-        }
+        a.findViewById<TextView>(R.id.fuer_dich_satz)?.text = satz
         section.setOnClickListener {
             ServerStore.baseUrl(a)?.let { oeffnen(a, HomesPages.url(it, lage.wartet?.liste ?: HomesPages.FUER_DICH).toUri()) }
         }
@@ -127,6 +120,8 @@ object Bilder {
         "werkstatt" to R.drawable.ic_modul_werkstatt,
         "nutzung" to R.drawable.ic_modul_nutzung,
         "gesehen" to R.drawable.ic_modul_gesehen,
+        "hoeren" to R.drawable.ic_modul_hoeren,
+        "box" to R.drawable.ic_modul_box,
         "energie" to R.drawable.ic_bolt,
         "konto" to R.drawable.ic_konto,
         "sicherung" to R.drawable.ic_backup,
@@ -134,7 +129,6 @@ object Bilder {
         // the areas' keys beside the modules' (homes ADR 0001 §13): the same key as the web's picture
         "ausloeser" to R.drawable.ic_ausloeser,
         "auftraege" to R.drawable.ic_modul_werkstatt,
-        "austausch" to R.drawable.ic_modul_kontakte,
         "archiv" to R.drawable.ic_archiv,
         "daten" to R.drawable.ic_backup,
         "homes" to R.drawable.ic_stat_homes,

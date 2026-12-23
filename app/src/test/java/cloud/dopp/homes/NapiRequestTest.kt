@@ -28,7 +28,7 @@ class NapiRequestTest {
 
     private val all = listOf(
         Napi.ASSISTENT, Napi.HA_CALL,
-        Napi.STATE, Napi.ENERGY, Napi.FAVORITES, Napi.ADDABLE, Napi.WATCH, Napi.EVENTS,
+        Napi.STATE, Napi.FAVORITES, Napi.ADDABLE, Napi.WATCH, Napi.EVENTS,
     )
 
     @Test

@@ -286,21 +286,6 @@ object Napi {
         const val FAVORITES = "favorites"
     }
 
-    /** `GET /napi/portal/energy`: `{ok, energy: {flow: [meter], totals: [meter + today]}}`. */
-    object EnergyJson {
-        const val OK = "ok"
-        const val ENERGY = "energy"
-        const val FLOW = "flow"
-        const val TOTALS = "totals"
-        const val LABEL = "label"
-        const val STATE = "state"
-        const val SENSE = "sense"
-        const val ENTITY_ID = "entity_id"
-
-        /** A total's kWh since the house's midnight; absent when HA's history does not say. */
-        const val TODAY = "today"
-    }
-
     /** `GET /napi/portal/start/addable`: `{ok, rooms: [{room, cards: [device]}]}`. */
     object AddableJson {
         const val ROOMS = "rooms"
@@ -1054,8 +1039,6 @@ object Napi {
 
     /** A map is a picture (Homes sends only SVG or PNG; `auftraege/Bild.kt`, the one place that draws an SVG, draws it). */
     const val KARTE_TYP = "image/"
-
-    val ENERGY = Endpoint(Method.GET, "/napi/portal/energy", reply = listOf(EnergyJson))
 
     /** The person's favorite devices, the start screen's first rows. */
     val FAVORITES = Endpoint(Method.GET, "/napi/portal/favorites", reply = listOf(FavoritesJson, CardJson))

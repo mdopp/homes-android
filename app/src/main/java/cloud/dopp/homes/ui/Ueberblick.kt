@@ -24,26 +24,18 @@ import cloud.dopp.homes.einrichtung.EinrichtungStore
 import cloud.dopp.homes.kann.Kann
 import cloud.dopp.homes.kann.KannBereich
 import cloud.dopp.homes.kann.KannStore
-import cloud.dopp.homes.kann.Liste
-import cloud.dopp.homes.kann.hat
 import cloud.dopp.homes.laufwerk.Laufwerk
 import cloud.dopp.homes.laufwerk.ZuhauseActivity
-import cloud.dopp.homes.teilen.AustauschActivity
+import cloud.dopp.homes.standort.StandortStore
 import cloud.dopp.homes.verbindung.Verbindung
 import cloud.dopp.homes.widget.HomesPages
 
 /**
- * „Alles auf einen Blick“ (the owner, 2026-11-27): one grid of tiles, three
- * in a row, for every area the person can open — the modules Homes lists
- * under „Öffnen“ (Dokumente, Zeitleiste, Musik, Rezepte, …, each with the
- * line Homes says where it stands), Energie (Homes' page, the house's power
- * and today's yield as its line, [EnergieKachel]), Auslöser and Dein Archiv as the box
- * offers them, the Aufträge on an admin's phone, „Kontakt teilen“ (the phone's own, always); Homes itself is the head's „Homes →“
- * (owner 2026-12-07, a tile before; no „Dokumente-Adresse“ tile: Homes' Dokumente page copies it, owner 2026-11-28). Each only while
- * it is there, as the rows were. Every tile is the same height and says a line: Homes' where it sends one, else a hint of
- * what is there ([hinweis], owner 2026-12-07). A small green dot
- * marks an area the person has never opened on this phone; the areas there
- * when the grid first drew count as opened.
+ * The start screen's tiles (owner 2026-12-23: „eine Startseite, überall gleich“): the areas Homes puts there (`ort` `kachel`), its
+ * names, pictures and order, three in a row; what is seldom needed are rows behind the gear (`ort` `zahnrad`, [EinstellungenActivity]).
+ * Every tile is the same height and says a line: Homes' where it sends one, else a hint of what is there ([hinweis], owner
+ * 2026-12-07). A small green dot marks an area the person has never opened on this phone; the areas there when the grid
+ * first drew count as opened.
  */
 object Ueberblick {
 
@@ -53,105 +45,57 @@ object Ueberblick {
     /** How many tiles a row holds. */
     private const val SPALTEN = 3
 
-    /** The areas, in the order the grid shows them: Homes' list where it sends one (homes ADR 0001 §13), else the app's own. */
-    private fun bereiche(a: Activity): List<Bereich> {
-        val kann = KannStore.kann(a)
-        return (kann?.bereiche?.let { katalog(a, kann, it) } ?: eigene(a, kann)) + listOfNotNull(zuhause(a, kann))
-    }
-
-    /** „Meine Dateien“ zu Hause (owner's field test 2026-12-22), the phone's own, while the box has the network drive; off, it leads to the switch. */
-    private fun zuhause(a: Activity, kann: Kann?): Bereich? {
-        if (!Laufwerk.angeboten(kann)) return null
-        val stand = a.getString(if (Laufwerk.an(a)) R.string.laufwerk_kachel_an else R.string.laufwerk_kachel_aus)
-        return Bereich("zuhause", R.drawable.ic_modul_netzlaufwerk, a.getString(R.string.laufwerk_kurz), stand) { ZuhauseActivity.oeffnen(a) }
-    }
-
-    /**
-     * The areas Homes lists for the app (`app`), in Homes' order and words: each opens its row's `ziel` or its page in
-     * Homes; Dein Archiv the archive itself; a screen of the app's own its activity, and one this app does not know is
-     * left out. The lines come from `/napi/einrichtung` by id — Energie's too, the web tile's (owner 2026-12-06: „Die
-     * Energie Kachel gerne zurück.“), under the key it had before. Sprechen is no tile (owner 2026-12-07: „so wenig
-     * dahinter“): it is the head's mic; Homes itself the head's link (owner 2026-12-07).
-     */
-    private fun katalog(a: Activity, kann: Kann, katalog: List<KannBereich>): List<Bereich> {
+    /** The areas Homes puts at [ort], in its order and words; none before it said what the box can do. */
+    fun bereiche(a: Activity, ort: String): List<Bereich> {
+        val kann = KannStore.kann(a) ?: return emptyList()
         val e = EinrichtungStore.einrichtung(a)
         val von = e?.bereiche.orEmpty()
         val zeilen = e?.module.orEmpty().associateBy { it.name }
-        return katalog.filter { it.app && it.id != SPRECHEN && it.id != HOMES }.mapNotNull { b ->
+        return kann.bereiche.orEmpty().filter { it.ort == ort }.mapNotNull { b ->
             val zeile = zeilen[b.id]
-            val stand = zeile?.stand ?: von[b.id]?.stand
-            val neu = zeile?.neu ?: von[b.id]?.neu
-            // the key the tile had in the app's own list, so no area opened before is „neu“ again
+            val stand = eigenerStand(a, kann, b.id) ?: zeile?.stand ?: von[b.id]?.stand
+            // the key the tile had before, so no area opened then is „neu“ again
             val key = when {
-                b.id == TEILEN_ID -> TEILEN
                 b.id == KannKey.ENERGIE -> b.id
                 zeile?.oeffnen == true -> MODUL + b.id
                 else -> b.id
             }
-            tippen(a, kann, b, zeile?.tippen)?.let { Bereich(key, Bilder.fuer(b.icon), b.name, stand, neu, it) }
+            tippen(a, kann, b, zeile?.tippen)?.let { Bereich(key, Bilder.fuer(b.icon), b.name, stand, zeile?.neu ?: von[b.id]?.neu, it) }
         }
+    }
+
+    /** What only this phone knows of an area: Dateien off here, the location not recorded here; null: Homes' line stands. */
+    private fun eigenerStand(a: Activity, kann: Kann, id: String): String? = when {
+        id == DATEIEN && Laufwerk.angeboten(kann) && !Laufwerk.an(a) -> a.getString(R.string.laufwerk_kachel_aus)
+        id == STANDORT && !StandortStore(a).an() -> a.getString(R.string.standort_kachel_aus)
+        else -> null
     }
 
     /** What a tap on [b] does: the app's own screen, the archive, the row's target [ziel] or its page in Homes; null: nothing to open. */
     private fun tippen(a: Activity, kann: Kann, b: KannBereich, ziel: String?): (() -> Unit)? {
         val base = ServerStore.baseUrl(a)
+        val seite = base?.let { b.pfad?.let { p -> HomesPages.url(it, p) } }
         val url = when {
-            b.nurTelefon -> return eigenerBildschirm(b.id)?.let { c -> { a.startActivity(Intent(a, c)) } }
+            b.id == DATEIEN && Laufwerk.angeboten(kann) -> return { ZuhauseActivity.oeffnen(a) } // the phone's own files app; else Homes' page
+            b.nurTelefon -> return eigenerBildschirm(a, b.id)
             b.id == KannKey.ARCHIV -> StartAngebot.archiv(kann, base)
-            b.id == KannKey.APPS -> kann.appsUrl ?: base?.let { b.pfad?.let { p -> HomesPages.url(it, p) } } // Laib's list itself; else Homes' /apps leads there
-            else -> ziel ?: base?.let { b.pfad?.let { p -> HomesPages.url(it, p) } }
+            b.id == KannKey.APPS -> kann.appsUrl ?: seite // Laib's list itself; else Homes' /apps leads there
+            else -> ziel ?: seite
         }
         return url?.let { { Abschnitte.oeffnen(a, it.toUri()) } }
     }
 
     /** The app's own screen for an area Homes marks `nur_telefon`; null for one this app does not have. */
-    private fun eigenerBildschirm(id: String): Class<out Activity>? = when (id) {
+    private fun eigenerBildschirm(a: Activity, id: String): (() -> Unit)? = when (id) {
         KannKey.AUSLOESER -> AusloeserActivity::class.java
         KannKey.AUFTRAEGE -> AuftraegeActivity::class.java
-        TEILEN_ID -> AustauschActivity::class.java
         else -> null
-    }
-
-    /** The areas as the app listed them before Homes sent its list: against an older Homes. */
-    private fun eigene(a: Activity, kann: Kann?): List<Bereich> {
-        val e = EinrichtungStore.einrichtung(a)
-        val base = ServerStore.baseUrl(a)
-        // each area's line and what is new, as Homes says them (`bereiche`, homes-android#290)
-        val von = e?.bereiche.orEmpty()
-        val module = e?.oeffnen.orEmpty().filter { it.name != SPRECHEN }.map { m ->
-            Bereich(MODUL + m.name, Bilder.fuer(m.icon), m.titel, m.stand ?: von[m.name]?.stand, m.neu ?: von[m.name]?.neu) {
-                m.tippen?.let { Abschnitte.oeffnen(a, it.toUri()) }
-            }
-        }
-        val au = von[KannKey.AUSLOESER]
-        val ausloeser = Bereich(KannKey.AUSLOESER, R.drawable.ic_ausloeser, a.getString(R.string.ausloeser_title), au?.stand, au?.neu) {
-            a.startActivity(Intent(a, AusloeserActivity::class.java))
-        }.takeIf { kann.hat(Liste.MEHR, KannKey.AUSLOESER) }
-        // the Aufträge (laib ADR 0038 §4): only on a phone Homes names them for, an admin's
-        val auftraege = Bereich(KannKey.AUFTRAEGE, R.drawable.ic_modul_werkstatt, a.getString(R.string.auftraege_titel), von[KannKey.AUFTRAEGE]?.stand) {
-            a.startActivity(Intent(a, AuftraegeActivity::class.java))
-        }.takeIf { kann?.nennt(Liste.MEHR, KannKey.AUFTRAEGE) == true }
-        val ar = von[KannKey.ARCHIV]
-        val archiv = StartAngebot.archiv(kann, base)?.let { url ->
-            Bereich(KannKey.ARCHIV, R.drawable.ic_archiv, a.getString(R.string.archiv_title), ar?.stand, ar?.neu) { Abschnitte.oeffnen(a, url.toUri()) }
-        }
-        // the energy as a link (owner 2026-11-28, the widget gone): Homes' Energie page, the widget's numbers as its
-        // line; only while the box says it has the energy (unknown: no link to a page that may not be there)
-        val energie = base?.takeIf { energie(kann) }?.let { HomesPages.url(it, HomesPages.ENERGIE) }?.let { url ->
-            Bereich(KannKey.ENERGIE, R.drawable.ic_bolt, a.getString(R.string.bereich_energie), EnergieKachel.gemerkt(a)) { Abschnitte.oeffnen(a, url.toUri()) }
-        }
-        // „Kontakt teilen“ (owner feedback 2026-11-28: the one entry, the list „Teilen“ gone; 2026-12-07 its short name): „Was teilen?“ at once
-        val teilen = Bereich(TEILEN, R.drawable.ic_modul_kontakte, a.getString(R.string.bereich_austausch), null) { a.startActivity(Intent(a, AustauschActivity::class.java)) }
-        return module + listOfNotNull(energie, ausloeser, auftraege, teilen, archiv)
-    }
-
-    /** The box has the energy (`widgets` `energie`, the energie module on); false while unknown. */
-    fun energie(kann: Kann?): Boolean = kann != null && kann.hat(Liste.WIDGETS, KannKey.ENERGIE)
+    }?.let { c -> { a.startActivity(Intent(a, c)) } }
 
     /** Draw the grid into [group], [section] gone without a tile; faint while what it shows is the last thing known. */
     fun zeichnen(a: Activity, section: View?, group: ViewGroup?) {
         group ?: return
-        val bereiche = bereiche(a)
+        val bereiche = bereiche(a, KACHEL)
         val gesehen = gesehen(a, bereiche.map { it.key })
         val neuGesehen = neuGesehen(a)
         group.removeAllViews()
@@ -167,27 +111,23 @@ object Ueberblick {
         }
         group.alpha = if (Verbindung.stand(a) != null) GRAU else 1f
         section?.isVisible = bereiche.isNotEmpty()
-        // „Homes →“: Homes' own start page in the browser, while the app knows Homes' address
-        val homes = ServerStore.baseUrl(a)?.let { HomesPages.url(it, HomesPages.START) }
-        section?.findViewById<View>(R.id.ueberblick_homes)?.apply {
-            isVisible = homes != null
-            setOnClickListener { homes?.let { Abschnitte.oeffnen(a, it.toUri()) } }
-        }
     }
 
     /** A tile's line while Homes says none (an older Homes, its backend silent): what is there, never an empty tile. */
     private fun hinweis(ctx: Context, key: String): String = ctx.getString(
         when (key.removePrefix(MODUL)) {
             KannKey.AUFTRAEGE -> R.string.hinweis_auftraege
-            TEILEN, TEILEN_ID -> R.string.hinweis_austausch
             KannKey.ARCHIV -> R.string.hinweis_archiv
-            KannKey.AUSLOESER -> R.string.hinweis_ausloeser
             KannKey.ENERGIE -> R.string.hinweis_energie
             "dokumente" -> R.string.hinweis_dokumente
-            KannKey.MUSIK -> R.string.hinweis_musik
-            "standort", KannKey.STANDORTVERLAUF -> R.string.hinweis_standort
-            "rezepte" -> R.string.hinweis_rezepte
-            KannKey.APPS -> R.string.hinweis_apps
+            STANDORT -> R.string.hinweis_standort
+            "kalender" -> R.string.hinweis_kalender
+            "einkauf" -> R.string.hinweis_einkauf
+            "notizen" -> R.string.hinweis_notizen
+            "kontakte" -> R.string.hinweis_kontakte
+            "fotos" -> R.string.hinweis_fotos
+            "hoeren" -> R.string.hinweis_hoeren
+            DATEIEN -> R.string.laufwerk_kachel_an
             else -> R.string.hinweis_seite
         },
     )
@@ -221,10 +161,9 @@ object Ueberblick {
     private const val PREFS = "start_bereiche"
     private const val ANGEFANGEN = "angefangen"
     private const val MODUL = "modul:"
-    private const val HOMES = "homes" // Homes itself: the head's „Homes →“, no tile (owner 2026-12-07)
-    private const val TEILEN = "teilen"
-    private const val TEILEN_ID = "austausch" // the contact exchange's id in Homes' list
-    private const val SPRECHEN = "sprechen" // no tile: the head's mic (owner 2026-12-07)
+    private const val DATEIEN = "netzlaufwerk"
+    private const val STANDORT = "standort"
+    private const val KACHEL = "kachel" // Homes' word for a tile of Start
     private const val NEU = "neu:"
     private const val GRAU = 0.45f
 

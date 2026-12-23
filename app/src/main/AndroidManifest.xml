@@ -335,6 +335,12 @@
         <!-- Dieses Telefon (owner 2026-11-27): what this phone backs up, is connected with and
              reports, and its pairing, in one place; each row opens the screen below. -->
         <activity
+            android:name=".ui.EinstellungenActivity"
+            android:exported="false"
+            android:label="@string/zahnrad_titel"
+            android:theme="@style/Theme.Homes" />
+
+        <activity
             android:name=".ui.TelefonActivity"
             android:exported="false"
             android:label="@string/telefon_titel"
@@ -455,10 +461,20 @@
             android:theme="@style/Theme.Homes" />
         <activity
             android:name=".teilen.AustauschActivity"
-            android:exported="false"
+            android:exported="true"
             android:excludeFromRecents="true"
             android:label="@string/austausch_titel"
-            android:theme="@style/Theme.Homes" />
+            android:theme="@style/Theme.Homes">
+            <!-- „Kontakt teilen“ on Homes' Kontakte (owner 2026-12-23); what is shared still waits for „Freigeben“. -->
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data
+                    android:scheme="cloud.dopp.homes"
+                    android:host="austausch" />
+            </intent-filter>
+        </activity>
         <activity
             android:name=".teilen.GastWlanActivity"
             android:exported="false"

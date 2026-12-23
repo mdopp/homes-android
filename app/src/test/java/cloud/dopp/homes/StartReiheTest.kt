@@ -58,7 +58,7 @@ class StartReiheTest {
 
     @Test
     fun withoutAnAnswerTheAppsOwnOrder() {
-        assertEquals(listOf("jetzt", "geraete", "aufgaben", "bereiche", "spuren"), StartReihe.reihe(ctx()))
+        assertEquals(listOf("jetzt", "aufgaben", "geraete", "bereiche"), StartReihe.reihe(ctx()))
     }
 
     @Test
@@ -66,12 +66,12 @@ class StartReiheTest {
         server.enqueue(antwort("bereiche", "zauberstab", "jetzt", "jetzt"))
         assertTrue("a new order changes the screen", KannLeser.abschnitte(ctx(), client()))
         assertEquals("/napi/start", server.takeRequest().path)
-        assertEquals(listOf("bereiche", "jetzt", "geraete", "aufgaben", "spuren"), StartReihe.reihe(ctx()))
+        assertEquals(listOf("bereiche", "jetzt", "aufgaben", "geraete"), StartReihe.reihe(ctx()))
     }
 
     @Test
     fun theSameOrderAgainOrNoAnswerChangesNothing() {
-        server.enqueue(antwort("jetzt", "geraete", "aufgaben", "bereiche", "spuren"))
+        server.enqueue(antwort("jetzt", "aufgaben", "geraete", "bereiche"))
         server.enqueue(MockResponse().setResponseCode(502))
         assertFalse("today's order is the app's own", KannLeser.abschnitte(ctx(), client()))
         assertFalse("no answer keeps the kept order", KannLeser.abschnitte(ctx(), client()))
@@ -79,7 +79,7 @@ class StartReiheTest {
 
     @Test
     fun anOlderHomesAnswers404AndTheAppKeepsItsOwn() {
-        server.enqueue(antwort("spuren", "jetzt"))
+        server.enqueue(antwort("bereiche", "jetzt"))
         server.enqueue(MockResponse().setResponseCode(404).setBody("""{"ok":false,"reason":"not_found"}"""))
         KannLeser.abschnitte(ctx(), client())
         assertTrue("forgetting changes the screen", KannLeser.abschnitte(ctx(), client()))
@@ -89,7 +89,7 @@ class StartReiheTest {
     private fun reihe(a: HomeActivity): List<Int> {
         val g = a.findViewById<ViewGroup>(R.id.connected_section)
         assertEquals("paired: the start screen shows its sections", android.view.View.VISIBLE, g.visibility)
-        val ids = listOf(R.id.jetzt_section, R.id.geraete_section, R.id.aufgaben_section, R.id.ueberblick_section, R.id.spuren_section)
+        val ids = listOf(R.id.jetzt_section, R.id.geraete_section, R.id.aufgaben_section, R.id.ueberblick_section)
         return (0 until g.childCount).map { g.getChildAt(it).id }.filter { it in ids }
     }
 
@@ -98,20 +98,16 @@ class StartReiheTest {
         val eigene = reihe(Robolectric.buildActivity(HomeActivity::class.java).setup().get())
         assertEquals(
             "the app's own order, as it was",
-            listOf(R.id.jetzt_section, R.id.geraete_section, R.id.aufgaben_section, R.id.ueberblick_section, R.id.spuren_section),
+            listOf(R.id.jetzt_section, R.id.aufgaben_section, R.id.geraete_section, R.id.ueberblick_section),
             eigene,
         )
-        StartReihe.neu(ctx(), listOf("aufgaben", "geraete"))
+        StartReihe.neu(ctx(), listOf("geraete", "aufgaben"))
         val a = Robolectric.buildActivity(HomeActivity::class.java).setup().get()
         assertEquals(
-            listOf(R.id.aufgaben_section, R.id.geraete_section, R.id.jetzt_section, R.id.ueberblick_section, R.id.spuren_section),
+            listOf(R.id.geraete_section, R.id.aufgaben_section, R.id.jetzt_section, R.id.ueberblick_section),
             reihe(a),
         )
         val g = a.findViewById<ViewGroup>(R.id.connected_section)
-        assertTrue(
-            "this phone's rows stay after the last section",
-            g.indexOfChild(a.findViewById(R.id.telefon_zeile)) > g.indexOfChild(a.findViewById(R.id.spuren_section)),
-        )
         assertEquals("the rows above stay first", 0, g.indexOfChild(a.findViewById(R.id.hochladen_zeile)))
     }
 }

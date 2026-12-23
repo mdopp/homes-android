@@ -99,21 +99,18 @@ versteckt; jeder Bereich spricht nur so laut, wie es gerade wichtig ist“), von
 oben: der Kopf (App-Icon, Name des Assistenten, Linie in Phosphorgrün auf
 `#0C120E`, der Claim); **Jetzt** — höchstens zwei Hinweise, nur wenn etwas
 Aufmerksamkeit will, je mit ×, sonst fehlt der Abschnitt (`ui/Jetzt.kt`);
-**Deine Geräte** — zuoberst leise „+ Gerät als Widget auf den
+**Für dich** in einer Zeile mit oranger Zahl, nur wenn etwas auf eine
+Entscheidung wartet; **Deine Geräte** — zuoberst leise „+ Gerät als Widget auf den
 Startbildschirm“ (eine Zeile, 48 dp, Akzent, keine Karte; Besitzer
-2026-11-28), dann was Aufmerksamkeit will, dann was an ist, dann der Rest; **Für dich** in einer Zeile,
-mit oranger Zahl nur, wenn etwas auf eine Entscheidung wartet; **Alles auf einen Blick** — jeder Bereich eine
-Kachel, drei je Reihe (Bild, Name, eine Zeile Stand von Homes, ein grüner Punkt
-und einmal „neu: …“ für Neues, bis die Kachel geöffnet ist,
-`item_bereich.xml`, `ui/Ueberblick.kt`; „Energie“ öffnet Homes' Energie-Seite,
-seine Zeile „Haus 260 W · heute 5,3 kWh erzeugt“, Besitzer 2026-11-28: kein
-Energie-Widget mehr), darunter leise die Spuren;
-**Dieses Telefon · <Name>** — eine Zeile (orange, wenn eine Sicherung
-überfällig ist) zu einer Seite mit „Sichert auf die Box“, „Ist verbunden
-mit“, „Meldet an die Box“ und „Kopplung“ (mit der Version,
-`ui/TelefonActivity.kt`); zuletzt **Widget hinzufügen** als Liste, nur für
-Werkzeug-Widgets, die Homes anbietet — ohne eines fehlt der Abschnitt (die Karte
-bleibt nur für „Zulassen“); darunter die Versionszeile als letzte Zeile. Ungekoppelt
+2026-11-28), dann was Aufmerksamkeit will, dann was an ist, dann der Rest;
+die **Kacheln** — dieselben wie auf Homes' Start im Browser, höchstens zwölf,
+drei je Reihe (Besitzer 2026-12-23; Bild, Name, eine Zeile Stand von Homes, ein
+grüner Punkt und einmal „neu: …“ für Neues, bis die Kachel geöffnet ist,
+`item_bereich.xml`, `ui/Ueberblick.kt`). Im Kopf rechts das Mikrofon und das
+**Zahnrad** (orange, wenn eine Sicherung überfällig ist) zu dem, was man selten
+braucht: Standort aufzeichnen, Dieses Telefon (`ui/TelefonActivity.kt`), was
+Homes dort listet, und leise, was die Box nicht hat
+(`ui/EinstellungenActivity.kt`). Die Karte „Zulassen“ nur, solange sie fehlt; darunter die Versionszeile als letzte Zeile. Ungekoppelt
 nur die Kopplung (Adresse, „Koppeln", QR-Code). Konsistente
 Radien/Abstände/Typo aus den Tokens; runde Karten `card_homes`, alle mit
 demselben Innenabstand `card_padding`. Karten sagen in **einer** Zeile, was

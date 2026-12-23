@@ -102,8 +102,7 @@ class WartetTest {
             LageLeser.neu(ctx, json, 1L)
             assertNull("no badge", badge())
             val a = start()
-            assertEquals("no number", View.GONE, a.findViewById<View>(R.id.fuer_dich_zahl).visibility)
-            assertEquals("Gerade ist nichts für dich zu tun.", a.findViewById<TextView>(R.id.fuer_dich_satz).text.toString())
+            assertEquals("nothing to decide: no row (owner 2026-12-23)", View.GONE, a.findViewById<View>(R.id.aufgaben_section).visibility)
             assertEquals(0, Was(ctx, requireNotNull(Lage.aus(json)), null).zahl)
         }
     }
@@ -114,10 +113,13 @@ class WartetTest {
         val stumm = "Das Auftragsbrett hat nicht geantwortet: was dort wartet, fehlt hier."
         LageLeser.neu(ctx, """{"gut":true,"zeilen":[],"wartet":{"anzahl":0,"satz":"$stumm","liste":"/fuer-dich","entscheidungen":0,"fragen":0}}""", 1L)
         assertNull(badge())
-        assertEquals(stumm, start().findViewById<TextView>(R.id.fuer_dich_satz).text.toString())
+        val a = start()
+        assertEquals(View.VISIBLE, a.findViewById<View>(R.id.aufgaben_section).visibility)
+        assertEquals("no number", View.GONE, a.findViewById<View>(R.id.fuer_dich_zahl).visibility)
+        assertEquals(stumm, a.findViewById<TextView>(R.id.fuer_dich_satz).text.toString())
         LageLeser.vergessen(ctx)
         EinrichtungStore.neu(ctx, """{"version":1,"offen":0,"module":[],"ziele":{}}""")
-        assertEquals(View.GONE, start().findViewById<View>(R.id.fuer_dich_satz).visibility)
+        assertEquals(View.GONE, start().findViewById<View>(R.id.aufgaben_section).visibility)
     }
 
     /** A Homes before the one count sends only entscheidungen and fragen: the sum, the old taps. */

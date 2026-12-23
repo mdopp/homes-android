@@ -13,6 +13,7 @@ import cloud.dopp.homes.data.TokenStore
 import cloud.dopp.homes.einrichtung.EinrichtungStore
 import cloud.dopp.homes.kann.KannStore
 import cloud.dopp.homes.sicherung.SicherungStore
+import cloud.dopp.homes.ui.EinstellungenActivity
 import cloud.dopp.homes.ui.HomeActivity
 import cloud.dopp.homes.ui.Jetzt
 import cloud.dopp.homes.ui.SicherungActivity
@@ -147,16 +148,23 @@ class StartNeuTest {
         assertEquals("WhatsApp: zuletzt vor 3 Tagen gesichert", h.findViewById<TextView>(R.id.hinweis_text).text.toString())
         h.performClick()
         assertEquals(SicherungActivity::class.java.name, shadowOf(a).nextStartedActivity?.component?.className)
-        val stand = a.findViewById<TextView>(R.id.telefon_zeile_stand)
+        assertTrue("the gear turns orange", a.findViewById<View>(R.id.zahnrad).isActivated)
+        val stand = telefonZeile().findViewById<TextView>(R.id.einr_unter)
         assertTrue(stand.text.toString(), stand.text.startsWith("gesichert "))
         assertEquals(a.getColor(R.color.gestaltung_accent), stand.currentTextColor)
     }
 
-    // --- „Alles auf einen Blick“ -----------------------------------------------------------------
+    /** „Dieses Telefon“ behind the gear. */
+    private fun telefonZeile(): View = Robolectric.buildActivity(EinstellungenActivity::class.java).setup().get()
+        .findViewById<ViewGroup>(R.id.einstellungen_group).getChildAt(1)
 
-    private fun antwort(vararg module: String, bereiche: String = "{}") = """{"version":1,"offen":0,"module":[${module.joinToString(",") {
-        """{"name":"$it","titel":"${it.replaceFirstChar(Char::uppercase)}","icon":"$it","oeffnen":true,"web":"https://homes.example/$it","nur_web":true}"""
-    }}],"bereiche":$bereiche}"""
+    // --- the tiles -------------------------------------------------------------------------------
+
+    /** Homes' answers with these tiles, and what it says of them. */
+    private fun kacheln(vararg ids: String, bereiche: String = "{}") {
+        KannStore.neu(ctx(), Bereiche.kann(ids.map { Bereiche.bereich(it, it.replaceFirstChar(Char::uppercase)) }), "\"k\"")
+        EinrichtungStore.neu(ctx(), """{"version":1,"offen":0,"module":[],"bereiche":$bereiche}""")
+    }
 
     private fun kacheln(a: HomeActivity): List<View> {
         val g = a.findViewById<ViewGroup>(R.id.ueberblick_group)
@@ -169,10 +177,10 @@ class StartNeuTest {
 
     @Test
     fun aNewAreaWearsTheDotUntilOpened() {
-        EinrichtungStore.neu(ctx(), antwort("dokumente", "musik"))
+        kacheln("dokumente", "musik")
         val erst = start()
         assertTrue("the areas there at the first draw count as opened", kacheln(erst).none { it.neu() })
-        EinrichtungStore.neu(ctx(), antwort("dokumente", "musik", "rezepte"))
+        kacheln("dokumente", "musik", "rezepte")
         val dann = start()
         val rezepte = kacheln(dann).single { it.name() == "Rezepte" }
         assertTrue(rezepte.neu())
@@ -185,15 +193,12 @@ class StartNeuTest {
 
     @Test
     fun aTileSaysHomesLineAndWhatIsNewOnceUntilOpened() {
-        EinrichtungStore.neu(ctx(), antwort("dokumente", "rezepte"))
+        kacheln("dokumente", "rezepte", "energie")
         start() // the first draw: all seen
-        EinrichtungStore.neu(
-            ctx(),
-            antwort(
-                "dokumente", "rezepte",
-                bereiche = """{"dokumente":{"stand":"3 diese Woche"},"rezepte":{"neu":"Rezepte an einem Ort"},
-                    "ausloeser":{"stand":"3 Tags · zuletzt heute 23:14","neu":"Tags benennen und mit Automationen verbinden"}}""",
-            ),
+        kacheln(
+            "dokumente", "rezepte", "energie",
+            bereiche = """{"dokumente":{"stand":"3 diese Woche"},"rezepte":{"neu":"Rezepte an einem Ort"},
+                "energie":{"stand":"Dach 3,4 kW","neu":"Der Speicher ist dabei"}}""",
         )
         val a = start()
         val dok = kacheln(a).single { it.name() == "Dokumente" }
@@ -202,20 +207,19 @@ class StartNeuTest {
         val rezepte = kacheln(a).single { it.name() == "Rezepte" }
         assertTrue("seen before, but Homes says something is new in it", rezepte.neu())
         assertEquals("neu: Rezepte an einem Ort", rezepte.findViewById<TextView>(R.id.bereich_stand).text.toString())
-        val ausloeser = kacheln(a).single { it.name() == a.getString(R.string.ausloeser_title) }
-        assertEquals("neu: Tags benennen und mit Automationen verbinden", ausloeser.findViewById<TextView>(R.id.bereich_stand).text.toString())
-        ausloeser.performClick()
-        val danach = kacheln(start()).single { it.name() == a.getString(R.string.ausloeser_title) }
+        val energie = kacheln(a).single { it.name() == "Energie" }
+        assertEquals("neu: Der Speicher ist dabei", energie.findViewById<TextView>(R.id.bereich_stand).text.toString())
+        energie.performClick()
+        val danach = kacheln(start()).single { it.name() == "Energie" }
         assertFalse("opened: what is new is seen", danach.neu())
-        assertEquals("then its line", "3 Tags · zuletzt heute 23:14", danach.findViewById<TextView>(R.id.bereich_stand).text.toString())
+        assertEquals("then its line", "Dach 3,4 kW", danach.findViewById<TextView>(R.id.bereich_stand).text.toString())
         assertTrue("the other still new", kacheln(start()).single { it.name() == "Rezepte" }.neu())
     }
 
     @Test
     fun threeTilesARowAndTheLastKeepsTheColumns() {
-        EinrichtungStore.neu(ctx(), antwort("dokumente", "musik", "rezepte", "fotos", "notizen"))
+        kacheln("dokumente", "musik", "rezepte", "fotos", "notizen", "kalender", "einkauf")
         val g = start().findViewById<ViewGroup>(R.id.ueberblick_group)
-        // five modules, Auslöser (what the box can do unknown: as before) and Teilen (Homes is the head's link): three rows of three
         assertEquals(3, g.childCount)
         assertEquals("one tile, two spaces", 3, (g.getChildAt(2) as ViewGroup).childCount)
     }
@@ -225,8 +229,10 @@ class StartNeuTest {
     @Test
     fun theTelefonRowNamesThePhone() {
         val a = start()
-        assertEquals("Dieses Telefon · " + Telefon.name(ctx()), a.findViewById<TextView>(R.id.telefon_zeile_titel).text.toString())
-        assertEquals("nothing set up: no line", View.GONE, a.findViewById<View>(R.id.telefon_zeile_stand).visibility)
+        assertFalse("no backup overdue", a.findViewById<View>(R.id.zahnrad).isActivated)
+        val z = telefonZeile()
+        assertEquals("Dieses Telefon · " + Telefon.name(ctx()), z.findViewById<TextView>(R.id.einr_titel).text.toString())
+        assertEquals("nothing set up: no line", View.GONE, z.findViewById<View>(R.id.einr_unter).visibility)
     }
 
     @Test

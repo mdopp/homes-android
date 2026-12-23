@@ -76,7 +76,6 @@ each row naming the Homes file and lines it came from.
 | the start screen's devices | `GET /napi/portal/favorites` (the person's ☆ things on Homes, as cards in their order; homes#213), `POST /napi/ha/call`, `GET /napi/portal/state` (a cover's or a lock's state before its toggle) |
 | one device (widget, restored 2026-11-03) | `GET /napi/portal/state`, `POST /napi/ha/call`; its picker `GET /napi/portal/start/addable` |
 | app-icon shortcuts | Garagentor, Einkaufsliste, Zeitleiste, Dokument scannen: see (i); the garage among the favourites, else `GET /napi/portal/start/addable` (without cameras: Homes draws no card for one), `POST /napi/ha/call` |
-| the start screen's „Energie“ tile (owner 2026-11-28: the energy widget went, „nur als Link zur Anzeige“) | `GET /napi/portal/energy`: the house's `draw` leg now and the sun's total `today` (else the grid's), as one line „Haus 260 W · heute 5,3 kWh erzeugt“; read when the start screen draws, at most every five minutes, with the screen on, only while `/napi/kann` lists `widgets` `energie` (no Homes since 2026-11-28; a Homes with `bereiche` brings the tile and its line itself, mdopp/homes#456); the tap opens `/energie` in a Custom Tab |
 | Daten sichern | `GET /napi/sicherung/stand`, `POST /napi/sicherung/fehlend`, `POST /napi/sicherung/uploads`, `HEAD`/`PATCH /napi/sicherung/uploads/{id}`, `GET /napi/sicherung/schluessel`, `POST /napi/kontakte`, `GET /napi/kontakte/korrekturen`, `POST /napi/kontakte/korrekturen/{id}`, `POST /napi/kontakte/korrekturen/{id}/frisch`, `POST /napi/kontakte/karte`, `GET /napi/sicherung/letzte`, `GET /napi/sicherung/letzte/{quelle}/{pfad...}`: see (e) |
 | Standortverlauf | `GET /napi/standort`, `POST /napi/standort`, `…/standort/import…`: see (f) |
 | Homes-Konto | `GET /napi/gemeinsam/kontakte`, `GET /napi/gemeinsam/kalender` (`?schreibbar=1`), `PUT\|DELETE /napi/gemeinsam/kalender/{kalender}/{uid}`, `PUT\|DELETE /napi/gemeinsam/kontakte/{uid}`: see (g) |
@@ -117,11 +116,6 @@ Fields the widgets read beyond a value to show:
   leer“, a printer's „Papier leer“. The start screen's „Jetzt“ says „<Name>:
   <achtung>“ and „Deine Geräte“ puts it first (`ui/Jetzt.kt`); the app reads
   no other word for it and guesses nothing from `state` or `text`.
-- `today` on every energy total: what it added since the house's midnight,
-  in kWh, by the Energie page's rule; absent when HA's history does not say,
-  and then the start screen's Energie tile leaves it out, never the lifetime
-  count. Homes also sends `charge` (the battery); since the energy widget
-  went (2026-11-28) the app reads only the `draw` leg and the totals.
 
 ## (c) The live stream
 
@@ -741,23 +735,21 @@ weg“), Homes' Dokumente page copies it.
 - **The areas, one list** (homes ADR 0001 §13, owner 2026-12-06; Homes' side
   mdopp/homes#451): `bereiche: [{id, name, icon, modul?, ort?, pfad?, app,
   nur_telefon}]`, the areas the device's person can open, in the one order
-  Homes' web uses for its bar and Mehr. „Alles auf einen Blick“ is the ones
-  with `app`, in that order, with Homes' `name` (the phone's language) and
-  the picture for `icon` (`einrichtung.Bilder`; an unknown key the generic
-  one). A tap opens the module row's `ziel` or `web` from `/napi/einrichtung`
+  Homes' web uses. The start screen's tiles are the ones with `ort`
+  `kachel` (owner 2026-12-23: one start page, the same everywhere), in that
+  order, with Homes' `name` (the phone's language) and the picture for
+  `icon` (`einrichtung.Bilder`; an unknown key the generic one); those with
+  `ort` `zahnrad` are rows behind the gear (`ui/EinstellungenActivity`).
+  `app` is for phones up to 4.1.41 and not read for the tiles any more. A
+  tap opens the module row's `ziel` or `web` from `/napi/einrichtung`
   (joined by `id`), else `pfad` under Homes' address; `archiv` opens the
-  person's archive itself; a `nur_telefon` area opens the app's own screen
-  for its id (`ausloeser`, `austausch`, `auftraege`), and one the app does
-  not know is left out. The tile's line is `/napi/einrichtung`'s for the
-  `id` (the row's `stand`, else `bereiche`'s) — Energie's too, the web
-  tile's line. Only while Homes sends no `bereiche` (an older Homes) does the
-  app keep its own list (`Ueberblick.eigene`). Homes' `app` areas are
-  exactly the tiles that list showed, in its order (owner 2026-12-06: the
-  app's overview is the reference; mdopp/homes#453), and Sprechen and
-  Energie (owner 2026-12-06: „Die Energie Kachel gerne zurück.“; the area
-  `energie`, there whenever the energie module is on; mdopp/homes#456).
-  The app draws no tile for `sprechen` (owner 2026-12-07: „so wenig
-  dahinter“): the area is the start screen's mic instead, (q).
+  person's archive itself; `netzlaufwerk` („Dateien“) the phone's own files
+  app where it can; a `nur_telefon` area opens the app's own screen for its
+  id (`ausloeser`, `auftraege`), and one the app does not know
+  is left out. The tile's line is `/napi/einrichtung`'s for the `id` (the
+  row's `stand`, else `bereiche`'s), but for what only the phone knows:
+  Dateien not switched on here, the location not recorded here. Without
+  `bereiche` there are no tiles. `sprechen` is the head's mic, (q).
 - **„Hier anfordern“:** `POST /napi/kann/anfordern {"modul": …}` → 200, the
   module's entry with its new state, which replaces the kept one. Pressed,
   the button says „Wird angefordert …“; it ends with the new state, Homes'
@@ -765,13 +757,13 @@ weg“), Homes' Dokumente page copies it.
   app's own words when Homes did not answer in time or cannot be reached.
 - **Start's order** (owner 2026-12-06: one Start for the web and the app, the
   order defined once in Homes, `modul.Start`): `GET /napi/start` →
-  `{"abschnitte": ["jetzt", "geraete", "aufgaben", "bereiche", "spuren"]}`,
+  `{"abschnitte": ["jetzt", "aufgaben", "geraete", "bereiche"]}`,
   read with `/napi/kann` (`KannLeser.abschnitte`), kept (`kann/StartReihe`)
-  and drawn by: the start screen's sections Jetzt, Deine Geräte, Deine
-  Aufgaben, Alles auf einen Blick and Gibt es hier noch nicht take Homes'
+  and drawn by: the start screen's sections Jetzt, Für dich, Deine
+  Geräte and the tiles take Homes'
   order in the places they hold. An id the app does not know is left out, a
   section the list lacks keeps its place after; the rows above (Hochladen,
-  the connection) and the app's own below (Dieses Telefon, the widgets, the
+  the connection) and the app's own below (the widgets, the
   version) stay where they are. A 404 from an older Homes, or no answer yet,
   is the app's own order, which is Homes' today.
 
@@ -810,8 +802,8 @@ einrichten}}], ziele: {einkauf, zeitleiste, scannen}, bereiche?: {<key>:
   an unknown or missing key gets the generic one.
 - **„Für dich“** (owner 2026-12-22, homes ADR 0010; it replaced „Wartet auf dich“ and „Deine Aufgaben“): one row, a
   tap to `liste` of `GET /napi/jetzt`'s `wartet` (section r), `/fuer-dich`, in a Custom Tab. While something waits for a
-  decision: `satz` and the number `anzahl` in the accent; else no number and „Nichts zu entscheiden“ (`offen` > 0) or
-  „Gerade ist nichts für dich zu tun.“; at 0 with a `satz`, that one: a source that did not answer.
+  decision: `satz` and the number `anzahl` in the accent; else no row (owner 2026-12-23); at 0 with a `satz`, that one
+  without a number: a source that did not answer.
 - **„Alles auf einen Blick“** (the start screen's tiles, homes-android#290):
   a tile's line is its entry's `stand`, else `bereiche[<key>].stand` (keys:
   a module's `name`, `ausloeser`, `archiv`, `energie` — the web tile's
@@ -819,11 +811,8 @@ einrichten}}], ziele: {einkauf, zeitleiste, scannen}, bereiche?: {<key>:
   admin's phone, „2 laufen · 1 wartet auf den Start“, „Gerade nichts in Arbeit“, mdopp/homes#465); `neu` (on the entry or in
   `bereiche`) shows the green dot and „neu: <neu>“ once, until the tile is
   opened; a changed `neu` shows it again. Absent, the tile says the area's
-  own hint (owner 2026-12-07: never an empty tile; „Kontakt teilen“ „QR-Code
-  oder Berührung“, Werkstatt „Was die Box für dich baut“, `Ueberblick.hinweis`).
-  Every tile is one height: the name one line, the line two. The area
-  `homes` is no tile: it is the head's „Homes →“, beside the title as
-  „Alle →“ beside „Deine Geräte“ (owner 2026-12-07).
+  own hint (owner 2026-12-07: never an empty tile; Werkstatt „Was die Box für dich baut“, `Ueberblick.hinweis`).
+  Every tile is one height: the name one line, the line two.
 - **The apps the phone has:** after a read, when the app of an open task
   is installed, `POST /napi/einrichtung/apps {"pakete": [...]}` with every
   module app installed; Homes ticks those tasks and answers as the GET.
@@ -1261,7 +1250,7 @@ contacts, `eingang`, `uebernehmen`), mdopp/homes#402,
 `internal/napi/teilen.go`, module `kontakte`; any paired person, a session
 is its person's alone, in Homes' memory only, 30 minutes at most.)
 
-- **Where it starts:** the start screen's tile „Kontakt austauschen“ (the
+- **Where it starts:** „Kontakt teilen“ on Homes' Kontakte (`cloud.dopp.homes://austausch`; owner 2026-12-23; the
   one entry since the owner's feedback of 2026-11-28) opens „Was teilen?“
   (`teilen/AustauschActivity`) at once, which starts it and arms its link
   for [NFC] ([QR] on the screen); or a touch: a reader asking while nothing

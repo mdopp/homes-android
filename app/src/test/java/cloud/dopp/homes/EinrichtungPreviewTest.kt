@@ -20,20 +20,19 @@ import cloud.dopp.homes.einrichtung.Abschnitte
 import cloud.dopp.homes.einrichtung.EinrichtungStore
 import cloud.dopp.homes.einrichtung.Kurz
 import cloud.dopp.homes.einrichtung.Verknuepfungen
+import cloud.dopp.homes.kann.KannStore
 import cloud.dopp.homes.ui.HomeActivity
 import cloud.dopp.homes.ui.StartDevices
 import cloud.dopp.homes.verbindung.Verbindung
 import cloud.dopp.homes.widget.AppShortcuts
 import cloud.dopp.homes.zeile.LageLeser
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.Robolectric
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
-import org.robolectric.Shadows.shadowOf
 import org.robolectric.shadows.ShadowLooper
 import java.io.File
 import java.net.ConnectException
@@ -123,6 +122,7 @@ class EinrichtungPreviewTest {
         Assistent.save(ctx(), "Homes")
         StartDevices.save(ctx(), FAVORITES)
         EinrichtungStore.neu(ctx(), ANTWORT)
+        KannStore.neu(ctx(), Bereiche.kann(Bereiche.START), "\"k\"")
         LageLeser.neu(ctx(), """{"gut":true,"zeilen":[]}""", 1L)
     }
 
@@ -146,52 +146,19 @@ class EinrichtungPreviewTest {
         val content = a.findViewById<ViewGroup>(R.id.home_root).getChildAt(0) as ViewGroup
         content.measure(View.MeasureSpec.makeMeasureSpec(w, View.MeasureSpec.EXACTLY), View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED))
         content.layout(0, 0, content.measuredWidth, content.measuredHeight)
-        // „Alles auf einen Blick“ (owner 2026-11-27): the three Homes lists, Auslöser (what the box can do is
-        // unknown here: offered as before), Kontakt teilen (owner feedback 2026-11-28: the one entry), three to a row;
-        // Homes itself is the head's „Homes →“ (owner 2026-12-07)
-        assertEquals(View.VISIBLE, a.findViewById<View>(R.id.ueberblick_section).visibility)
-        val raster = a.findViewById<ViewGroup>(R.id.ueberblick_group)
-        val kacheln = (0 until raster.childCount).flatMap { r -> (raster.getChildAt(r) as ViewGroup).let { z -> (0 until z.childCount).map { z.getChildAt(it) } } }
-            .filter { it.findViewById<TextView>(R.id.bereich_name) != null }
-        assertEquals("two rows of three", 2, raster.childCount)
+        // Homes' twelve tiles (owner 2026-12-23), three to a row
+        val kacheln = Bereiche.kacheln(a)
+        assertEquals("four rows of three", 4, a.findViewById<ViewGroup>(R.id.ueberblick_group).childCount)
         val namen = kacheln.map { it.findViewById<TextView>(R.id.bereich_name) }
-        assertEquals(listOf("Dokumente", "Zeitleiste", "Musik verwalten", "Auslöser", "Kontakt teilen"), namen.map { it.text.toString() })
-        // owner 2026-12-07: „Kontakt teilen“ whole on a 411 dp phone (no „Kontakt austa…“), every tile a line, all one height
-        // (the modules' names are Homes' words; the one this app names itself is „Kontakt teilen“)
-        assertEquals("Kontakt teilen is cut", 0, namen[4].layout.getEllipsisCount(0))
-        val unter = kacheln.map { it.findViewById<TextView>(R.id.bereich_stand) }
-        assertEquals(
-            "Homes' line where it says one, else the area's hint",
-            listOf("Briefe und Belege", "Zuletzt aufgezeichnet heute 08:40", "Deine Musik", "Tags fürs Zuhause", "QR-Code oder Berührung"),
-            unter.map { it.text.toString() },
-        )
-        assertTrue(unter.all { it.visibility == View.VISIBLE })
+        namen.forEach { assertEquals("${it.text} is cut on a 411 dp phone", 0, it.layout.getEllipsisCount(0)) }
         assertEquals("one height for every tile: ${kacheln.map { it.height }}", 1, kacheln.map { it.height }.distinct().size)
-        val kopf = a.findViewById<TextView>(R.id.ueberblick_homes)
-        assertEquals(View.VISIBLE, kopf.visibility)
-        assertEquals("Homes →", kopf.text.toString())
-        if (!offline) {
-            kacheln[1].performClick()
-            assertEquals("the timeline itself, not Homes' page about it", "https://reitti.example", shadowOf(a).nextStartedActivity?.dataString)
-            kopf.performClick()
-            assertEquals("Homes' start page", "https://homes.example/start", shadowOf(a).nextStartedActivity?.dataString)
-            kacheln[4].performClick()
-            assertEquals("„Was teilen?“ at once, no list between", "cloud.dopp.homes.teilen.AustauschActivity", shadowOf(a).nextStartedActivity?.component?.className)
-        }
-        // „Für dich“ in one row (owner 2026-12-22): nothing to decide, no number
-        assertEquals(View.VISIBLE, a.findViewById<View>(R.id.aufgaben_section).visibility)
-        assertEquals(View.GONE, a.findViewById<View>(R.id.fuer_dich_zahl).visibility)
-        assertEquals("Nichts zu entscheiden", a.findViewById<TextView>(R.id.fuer_dich_satz).text.toString())
-        if (!offline) {
-            a.findViewById<View>(R.id.aufgaben_section).performClick()
-            assertEquals("Homes' page of it", "https://homes.example/fuer-dich", shadowOf(a).nextStartedActivity?.dataString)
-        }
-        // from the line about the box (offline) or „Deine Geräte“ down to the end of the tasks
+        assertEquals("nothing to decide: no row", View.GONE, a.findViewById<View>(R.id.aufgaben_section).visibility)
+        // from the line about the box (offline) or „Deine Geräte“ down to the end of the tiles
         val top = top(content, if (offline) a.findViewById(R.id.verbindung) else a.findViewById<ViewGroup>(R.id.devices_group).let { g ->
             (g.parent as ViewGroup).getChildAt((g.parent as ViewGroup).indexOfChild(g) - 2)
         })
-        val aufgaben = a.findViewById<View>(R.id.aufgaben_section)
-        val bottom = top(content, aufgaben) + aufgaben.height
+        val raster = a.findViewById<View>(R.id.ueberblick_section)
+        val bottom = top(content, raster) + raster.height
         val margin = (20 * d).toInt()
         val bmp = Bitmap.createBitmap(w, bottom - top + 2 * margin, Bitmap.Config.ARGB_8888)
         bmp.eraseColor(a.getColor(R.color.gestaltung_bg)) // the start screen is dark on any phone

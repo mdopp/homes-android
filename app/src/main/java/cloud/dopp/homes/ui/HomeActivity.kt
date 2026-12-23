@@ -142,7 +142,7 @@ class HomeActivity : AppCompatActivity() {
         setContentView(R.layout.activity_home)
         findViewById<Button>(R.id.connect_btn).setOnClickListener { onConnect() }
         findViewById<Button>(R.id.qr_scan_btn).setOnClickListener { startScan() }
-        findViewById<View>(R.id.telefon_zeile).setOnClickListener { startActivity(Intent(this, TelefonActivity::class.java)) }
+        findViewById<View>(R.id.zahnrad).setOnClickListener { startActivity(Intent(this, EinstellungenActivity::class.java)) }
         // The live row (owner 2026-11-03; no switch since 2026-11-08): there while the exemption is missing, a tap asks for it.
         val onLiveRow = View.OnClickListener { requestExemption() }
         findViewById<View>(R.id.live_row).setOnClickListener(onLiveRow)
@@ -241,12 +241,14 @@ class HomeActivity : AppCompatActivity() {
         renderAssistent()
         renderVersion(connected)
         mikro()
+        val zahnrad = findViewById<View>(R.id.zahnrad)
+        zahnrad.isVisible = connected
         if (!connected) return
         // „Widgets aktuell halten“: the row and its card are there only while the battery exemption is missing.
         listOf(R.id.live_row, R.id.widgets_card).forEach { findViewById<View>(it).isVisible = !Live.exempt(this) }
         ordnen()
         renderDevices()
-        renderTelefon()
+        zahnrad.isActivated = Telefon.ueberfaellig(this).isNotEmpty() // orange: a backup is overdue
         renderWidgetTypes()
         refreshAssistent()
     }
@@ -255,7 +257,7 @@ class HomeActivity : AppCompatActivity() {
     private fun ordnen() {
         val ids = mapOf(
             "jetzt" to R.id.jetzt_section, "geraete" to R.id.geraete_section, "aufgaben" to R.id.aufgaben_section,
-            "bereiche" to R.id.ueberblick_section, "spuren" to R.id.spuren_section,
+            "bereiche" to R.id.ueberblick_section,
         )
         val group = findViewById<ViewGroup>(R.id.connected_section)
         val views = StartReihe.reihe(this).mapNotNull { ids[it]?.let { id -> findViewById<View>(id) } }
@@ -408,17 +410,10 @@ class HomeActivity : AppCompatActivity() {
         renderBereiche()
     }
 
-    /**
-     * „Alles auf einen Blick“ (owner 2026-11-27, [Ueberblick]) and below it, quiet, what the box
-     * lacks, each with „Hier anfordern“ (homes ADR 0001 §10). Daten sichern and Homes auf dem Handy
-     * are on „Dieses Telefon“.
-     */
+    /** The tiles ([Ueberblick]), and the head's mic: what the box can do changed. */
     private fun renderBereiche() {
         Ueberblick.zeichnen(this, findViewById(R.id.ueberblick_section), findViewById(R.id.ueberblick_group))
-        mikro() // what the box can do changed
-        if (Ueberblick.energie(KannStore.kann(this))) EnergieKachel.lesen(this, ::renderBereiche) // the Energie tile's line
-        val spuren = StartAngebot(this, KannStore.kann(this), ::renderWidgetTypes).spuren(findViewById(R.id.spuren_group))
-        findViewById<View>(R.id.spuren_section).visibility = if (spuren) View.VISIBLE else View.GONE
+        mikro()
     }
 
     /** The head's mic: only while paired with a Homes that offers Sprechen, never a dead button. */
@@ -452,16 +447,6 @@ class HomeActivity : AppCompatActivity() {
             renderJetzt()
         }
         return v
-    }
-
-    /** „Dieses Telefon · <name>“ and its one line, orange while a backup part is overdue. */
-    private fun renderTelefon() {
-        findViewById<TextView>(R.id.telefon_zeile_titel).text = getString(R.string.telefon_zeile, Telefon.name(this))
-        val zeile = Telefon.zeile(this)
-        val stand = findViewById<TextView>(R.id.telefon_zeile_stand)
-        stand.text = zeile
-        stand.visibility = if (zeile.isEmpty()) View.GONE else View.VISIBLE
-        stand.setTextColor(getColor(if (Telefon.ueberfaellig(this).isEmpty()) R.color.gestaltung_muted else R.color.gestaltung_accent))
     }
 
     /**

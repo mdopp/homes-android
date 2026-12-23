@@ -59,7 +59,6 @@
     <!-- „Meine Dateien zu Hause“ (owner 2026-12-22): the box's network drive in Android's file picker. -->
     <string name="laufwerk_titel">Meine Dateien zu Hause</string>
     <string name="laufwerk_schalter">Auf diesem Telefon öffnen</string>
-    <string name="laufwerk_kurz">Meine Dateien</string>
     <string name="laufwerk_kachel_an">zu Hause</string>
     <string name="laufwerk_kachel_aus">zu Hause, noch aus</string>
     <string name="laufwerk_oeffnen">Dateien öffnen</string>

@@ -18,8 +18,8 @@ import cloud.dopp.homes.ausloeser.AusloeserActivity
 import cloud.dopp.homes.data.ServerStore
 import cloud.dopp.homes.data.TokenStore
 import cloud.dopp.homes.sicherung.SicherungWorker
+import cloud.dopp.homes.ui.EinstellungenActivity
 import cloud.dopp.homes.ui.HomesKontoActivity
-import cloud.dopp.homes.ui.HomeActivity
 import cloud.dopp.homes.ui.SicherungActivity
 import cloud.dopp.homes.ui.StandortActivity
 import cloud.dopp.homes.ui.TelefonActivity
@@ -71,9 +71,9 @@ class SicherungScreenTest {
 
     @Test
     fun homeLeadsToIt() {
-        val a = Robolectric.buildActivity(HomeActivity::class.java).setup().get()
-        // the start screen (owner 2026-11-27): „Dieses Telefon“ holds Daten sichern, the Homes account and what it reports
-        a.findViewById<View>(R.id.telefon_zeile).performClick()
+        val a = Robolectric.buildActivity(EinstellungenActivity::class.java).setup().get()
+        // behind the gear: „Dieses Telefon“ holds Daten sichern, the Homes account and what it reports
+        a.findViewById<ViewGroup>(R.id.einstellungen_group).getChildAt(1).performClick()
         assertEquals(TelefonActivity::class.java.name, shadowOf(a).nextStartedActivity.component?.className)
         val t = Robolectric.buildActivity(TelefonActivity::class.java).setup().get()
         fun titel(g: ViewGroup) = (0 until g.childCount).map { g.getChildAt(it).findViewById<TextView>(R.id.einr_titel)?.text?.toString() }
@@ -91,12 +91,6 @@ class SicherungScreenTest {
         assertEquals(StandortActivity::class.java.name, shadowOf(t).nextStartedActivity.component?.className)
         meldet.getChildAt(1).performClick()
         assertEquals(AusloeserActivity::class.java.name, shadowOf(t).nextStartedActivity.component?.className)
-        // homes ADR 0004: with what the box can do unknown, Auslöser is offered: a tile of „Alles auf einen Blick“
-        val raster = a.findViewById<ViewGroup>(R.id.ueberblick_group)
-        val kacheln = (0 until raster.childCount).flatMap { r -> (raster.getChildAt(r) as ViewGroup).let { z -> (0 until z.childCount).map { z.getChildAt(it) } } }
-        val ausloeser = kacheln.first { it.findViewById<TextView>(R.id.bereich_name)?.text?.toString() == "Auslöser" }
-        ausloeser.performClick()
-        assertEquals(AusloeserActivity::class.java.name, shadowOf(a).nextStartedActivity.component?.className)
     }
 
     @Test

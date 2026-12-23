@@ -1,5 +1,6 @@
 package cloud.dopp.homes
 
+import android.app.Activity
 import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.Canvas
@@ -14,6 +15,7 @@ import cloud.dopp.homes.data.TokenStore
 import cloud.dopp.homes.kann.Anfordern
 import cloud.dopp.homes.kann.Anfrage
 import cloud.dopp.homes.kann.KannStore
+import cloud.dopp.homes.ui.EinstellungenActivity
 import cloud.dopp.homes.ui.HomeActivity
 import cloud.dopp.homes.ui.StartDevices
 import okhttp3.mockwebserver.Dispatcher
@@ -91,6 +93,10 @@ class KannPreviewTest {
         return a
     }
 
+    /** What the box lacks is behind the gear (owner 2026-12-23). */
+    private fun zahnrad(): EinstellungenActivity =
+        Robolectric.buildActivity(EinstellungenActivity::class.java).setup().get().also { shadowOf(Looper.getMainLooper()).idle() }
+
     private fun texts(v: View): List<String> = when (v) {
         is ViewGroup -> (0 until v.childCount).flatMap { texts(v.getChildAt(it)) }
         is TextView -> if (v.visibility == View.VISIBLE && v.isShown) listOf(v.text.toString()) else emptyList()
@@ -99,11 +105,9 @@ class KannPreviewTest {
 
     @Test
     fun drawTheTracesInEveryState() {
-        val a = paired()
-        // the start screen (owner 2026-11-27): no Mehr; the areas are tiles, the phone's own things on „Dieses Telefon“
-        val bereiche = texts(a.findViewById(R.id.ueberblick_group))
-        assertFalse("Standortverlauf's area gave way to its trace: $bereiche", "Standortverlauf" in bereiche)
-        assertTrue("„Dieses Telefon“ stays", texts(a.findViewById(R.id.telefon_zeile)).first().startsWith("Dieses Telefon · "))
+        val start = paired()
+        draw(start, "app-start-spuren", content(start))
+        val a = zahnrad()
         val section = a.findViewById<View>(R.id.spuren_section)
         assertEquals(View.VISIBLE, section.visibility)
         val spuren = texts(a.findViewById(R.id.spuren_group))
@@ -112,17 +116,17 @@ class KannPreviewTest {
             "wird eingerichtet", "Hier anfordern",
         ).forEach { assertTrue("$it missing in $spuren", it in spuren) }
         assertFalse("the admins' trace is on Homes' Box page", "Werkstatt" in spuren)
-        val widgets = texts(a.findViewById(R.id.geraet_widget_group))
+        val widgets = texts(start.findViewById(R.id.geraet_widget_group))
         assertFalse("the energy widget went (owner 2026-11-28): no entry: $widgets", widgets.any { it.startsWith("Energie") })
         // the tool widget went (owner 2026-11-27, 2026-11-28): no entry, not even a muted one
         assertFalse("a tool is no entry any more: $widgets", "Dokumente" in widgets || "Notizen" in widgets)
-        draw(a, "app-start-spuren", content(a))
         draw(a, "app-mehr-spuren", section)
     }
 
     @Test
     fun drawARequestRunningThenRefused() {
-        val a = paired()
+        paired()
+        val a = zahnrad()
         press(a, "Standortverlauf")
         assertEquals(Anfrage.Laeuft, Anfordern.stand("standort"))
         assertTrue("Wird angefordert …" in texts(a.findViewById(R.id.spuren_group)))
@@ -135,7 +139,8 @@ class KannPreviewTest {
 
     @Test
     fun drawARequestDone() {
-        val a = paired()
+        paired()
+        val a = zahnrad()
         press(a, "Podcasts")
         settle("podcasts")
         assertEquals(Anfrage.Fertig, Anfordern.stand("podcasts"))
@@ -144,7 +149,7 @@ class KannPreviewTest {
     }
 
     /** Press „Hier anfordern“ on the trace titled [titel]. */
-    private fun press(a: HomeActivity, titel: String) {
+    private fun press(a: Activity, titel: String) {
         val group = a.findViewById<ViewGroup>(R.id.spuren_group)
         val row = (0 until group.childCount).map { group.getChildAt(it) }
             .single { it.findViewById<TextView>(R.id.spur_titel).text == titel }
@@ -157,9 +162,9 @@ class KannPreviewTest {
         shadowOf(Looper.getMainLooper()).idle()
     }
 
-    private fun content(a: HomeActivity): View = a.findViewById<ViewGroup>(R.id.home_root).getChildAt(0)
+    private fun content(a: Activity): View = (a.findViewById<ViewGroup>(R.id.home_root) ?: a.findViewById(R.id.einstellungen_root)).getChildAt(0)
 
-    private fun draw(a: HomeActivity, name: String, view: View) {
+    private fun draw(a: Activity, name: String, view: View) {
         val root = content(a)
         val w = (411 * a.resources.displayMetrics.density).toInt()
         root.measure(View.MeasureSpec.makeMeasureSpec(w, View.MeasureSpec.EXACTLY), View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED))
