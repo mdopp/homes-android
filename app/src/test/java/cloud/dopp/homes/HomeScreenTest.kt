@@ -250,7 +250,7 @@ class HomeScreenTest {
 
     /**
      * The row asking for „Zulassen“ is the one row of its card, right under
-     * „Dieses Telefon“ (owner 2026-11-28: no „Widget hinzufügen“ any more, the
+     * the tiles (owner 2026-11-28: no „Widget hinzufügen“ any more, the
      * tool widget went) — no live switch (owner, 2026-11-08: live is the one
      * way). „Gekoppelt mit …“ and „Kopplung aufheben“ are on „Dieses Telefon“
      * since 2026-11-27.
@@ -267,8 +267,7 @@ class HomeScreenTest {
         assertEquals("Tippen und „Zulassen“ wählen", a.findViewById<TextView>(R.id.live_battery).text.toString())
         assertEquals("no paragraph of its own", -1, order.indexOf(a.findViewById(R.id.live_battery)))
         assertNull("the pairing is on „Dieses Telefon“", a.findViewById<View>(R.id.logout_btn))
-        val telefon = order.indexOf(a.findViewById(R.id.telefon_zeile))
-        assertEquals("„Dieses Telefon“ right above the card", telefon + 1, order.indexOf(card))
+        assertEquals("right under the tiles", order.indexOf(a.findViewById(R.id.ueberblick_section)) + 1, order.indexOf(card))
     }
 
     /**

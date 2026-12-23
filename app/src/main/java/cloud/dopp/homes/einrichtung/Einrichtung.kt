@@ -53,12 +53,6 @@ class Einrichtung(
     val bereiche: Map<String, Bereich> = emptyMap(),
 ) {
 
-    /**
-     * „Öffnen“ (owner, 2026-11-07: from the server): the modules Homes marks `oeffnen`, in the
-     * answer's order, each with an address. No list of the app's own any more (2026-11-08):
-     * every Homes marks them.
-     */
-    val oeffnen: List<Modul> get() = module.filter { it.oeffnen && it.web != null }
 
     /** The open setup tasks: a done one leaves the list, and then the phone's own app icon is the way in. */
     val aufgaben: List<Modul> get() = module.filter { it.aufgabe?.erledigt == false }

@@ -335,6 +335,12 @@
         <!-- Dieses Telefon (owner 2026-11-27): what this phone backs up, is connected with and
              reports, and its pairing, in one place; each row opens the screen below. -->
         <activity
+            android:name=".ui.EinstellungenActivity"
+            android:exported="false"
+            android:label="@string/zahnrad_titel"
+            android:theme="@style/Theme.Homes" />
+
+        <activity
             android:name=".ui.TelefonActivity"
             android:exported="false"
             android:label="@string/telefon_titel"

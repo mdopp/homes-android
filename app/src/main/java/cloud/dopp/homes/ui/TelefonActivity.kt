@@ -5,14 +5,11 @@ import android.content.Intent
 import android.os.Build
 import android.os.Bundle
 import android.provider.Settings
-import android.view.View
 import android.view.ViewGroup
 import android.widget.Button
-import android.widget.ImageView
 import android.widget.TextView
 import androidx.annotation.DrawableRes
 import androidx.appcompat.app.AppCompatActivity
-import androidx.core.view.isVisible
 import cloud.dopp.homes.R
 import cloud.dopp.homes.ausloeser.Ausloeser
 import cloud.dopp.homes.ausloeser.AusloeserActivity
@@ -36,7 +33,7 @@ import cloud.dopp.homes.verbindung.BoxWegActivity
 
 /**
  * What this phone does with the box, in one place (the owner, 2026-11-27):
- * the start screen's row „Dieses Telefon · <name>“ says it in one line —
+ * the gear's row „Dieses Telefon · <name>“ says it in one line —
  * „gesichert heute 03:11 · Kalender synchron“, orange while a backup part is
  * overdue — and its page groups it: what it backs up (Daten sichern), what
  * it is connected with (Homes auf dem Handy), what it reports (the
@@ -162,18 +159,6 @@ class TelefonActivity : AppCompatActivity() {
 
     private fun zeile(key: String, @DrawableRes bild: Int, titel: Int, ziel: Class<*>) =
         StartAngebot.Zeile(key, bild, getString(titel)) { startActivity(Intent(this, ziel)) }
-
-    /** One row in the look of „Für dich“: picture, name, where it stands. */
-    private fun reihe(g: ViewGroup, z: StartAngebot.Zeile, stand: String?): View =
-        layoutInflater.inflate(R.layout.item_einrichtung, g, false).apply {
-            findViewById<ImageView>(R.id.einr_bild).setImageResource(z.icon)
-            findViewById<TextView>(R.id.einr_titel).text = z.label
-            findViewById<TextView>(R.id.einr_unter).apply {
-                text = stand
-                isVisible = stand != null
-            }
-            setOnClickListener { z.tap() }
-        }
 
     private companion object {
         /** „Homes auf dem Handy“ is always there: no key of the box gates it. */

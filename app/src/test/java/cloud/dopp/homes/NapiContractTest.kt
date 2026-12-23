@@ -96,9 +96,6 @@ class NapiContractTest {
             "zuletzt", "naechstes", "fehler",
         )
 
-        /** One energy meter: internal/napi/energy.go:87-100, labelled at :145, :155, :183, :192. */
-        val METER = setOf("entity_id", "name", "state", "device_class", "unit", "label", "sense")
-
         /** One module of `/napi/kann`: `modul.KannEins`, internal/modul/modul.go:234-248, `Angebot` :41-47, `Wunsch` :181-184. */
         val KANN_MODUL = setOf(
             "name", "titel", "an", "backend", "standard", "warum", "grund", "bietet", "admins", "spur_id", "spur",
@@ -182,11 +179,6 @@ class NapiContractTest {
                 "GET", "/napi/geraet/karte",
                 "internal/napi/geraet.go:268-296, sauger.KarteSenden internal/sauger/karte.go:9-19 (SVG or PNG only), registered :57 (owner 2026-12-16, mdopp/homes#510, main at deda4a3): the bytes or {ok, error}",
                 query = mapOf("entity_id" to null, "v" to null), required = setOf("entity_id"), sends = setOf("ok", "error"),
-            ),
-            Route(
-                "GET", "/napi/portal/energy",
-                "internal/napi/energy.go:49-81, today :67 and :83-125 (homes#213); charge :73-76 and :89-107 (mdopp/homes#228 at b97b1c2, not merged yet)",
-                sends = setOf("ok", "error", "energy", "flow", "totals", "circuits", "today", "charge") + METER,
             ),
             Route(
                 "GET", "/napi/portal/entity-history", "internal/napi/home.go:219-252, ranges home.go:47",
@@ -623,7 +615,7 @@ class NapiContractTest {
         /** What the widgets and the pairing need: each must be declared. */
         val NEEDED = setOf(
             "GET /napi/assistent", "POST /napi/koppeln", "GET /napi/box/home",
-            "POST /napi/ha/call", "GET /napi/portal/state", "GET /napi/geraet", "GET /napi/geraet/karte", "GET /napi/portal/energy",
+            "POST /napi/ha/call", "GET /napi/portal/state", "GET /napi/geraet", "GET /napi/geraet/karte",
             "GET /napi/portal/favorites", "GET /napi/portal/start/addable",
             "POST /napi/portal/watch", "GET /napi/portal/events",
             "POST /napi/upload",
@@ -860,14 +852,13 @@ class NapiContractTest {
 
     /**
      * What Homes added for the app (#178, homes#30, homes#213) is read: the card's
-     * page, a favorite's page, and a total's today.
+     * page and a favorite's page.
      */
     @Test
     fun theAppReadsHomesNewFields() {
         val byName = declared.associateBy { it.name }
         assertTrue("a card's page is not read", "page" in byName.getValue("STATE").reads)
         assertTrue("a favorite's page is not read", "page" in byName.getValue("FAVORITES").reads)
-        assertTrue("a total's today is not read", "today" in byName.getValue("ENERGY").reads)
     }
 
     @Test

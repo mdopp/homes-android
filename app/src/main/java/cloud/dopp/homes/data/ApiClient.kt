@@ -4,7 +4,6 @@ import android.content.Context
 import cloud.dopp.homes.data.Napi.AddableJson
 import cloud.dopp.homes.data.Napi.CallJson
 import cloud.dopp.homes.data.Napi.CardJson
-import cloud.dopp.homes.data.Napi.EnergyJson
 import cloud.dopp.homes.data.Napi.FavoritesJson
 import cloud.dopp.homes.data.Napi.GeraetJson
 import cloud.dopp.homes.data.Napi.KoppelnJson
@@ -171,9 +170,6 @@ class ApiClient(private val ctx: Context) {
     } catch (e: Exception) {
         Upload.Unreachable
     }
-
-    /** The house energy picture via `/napi/portal/energy`, raw, for the start screen's Energie tile ([parseEnergy]); null on any failure. */
-    fun energyBody(): String? = getBody(Napi.ENERGY, Napi.ENERGY.path)
 
     /**
      * The person's favorite devices via `GET /napi/portal/favorites`: the
@@ -398,23 +394,6 @@ class ApiClient(private val ctx: Context) {
                 out.add(parseCardJson(o))
             }
             return out
-        }
-
-        /** `{ok, energy: {flow, totals}}` → [Energy], or null when Homes says it has none. */
-        internal fun parseEnergy(root: JSONObject): Energy? {
-            if (!root.optBoolean(EnergyJson.OK, false)) return null
-            val e = root.optJSONObject(EnergyJson.ENERGY) ?: return null
-            val flow = e.optJSONArray(EnergyJson.FLOW)
-            val house = (0 until (flow?.length() ?: 0)).mapNotNull { flow?.optJSONObject(it) }
-                .firstOrNull { it.optString(EnergyJson.SENSE) == "draw" }?.optString(EnergyJson.STATE)?.toDoubleOrNull()
-            val t = e.optJSONArray(EnergyJson.TOTALS)
-            val totals = (0 until (t?.length() ?: 0)).mapNotNull { t?.optJSONObject(it) }.map { o ->
-                EnergyTotal(
-                    words = listOf(o.optString(EnergyJson.ENTITY_ID), o.optString(EnergyJson.LABEL)).joinToString(" ").lowercase(),
-                    today = if (o.has(EnergyJson.TODAY)) o.optDouble(EnergyJson.TODAY).takeUnless { it.isNaN() } else null,
-                )
-            }
-            return Energy(house, totals)
         }
 
         /** A JSON string array (e.g. `supported_color_modes`) as a lower-case list. */

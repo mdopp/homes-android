@@ -1,21 +1,28 @@
 package cloud.dopp.homes
 
 import android.content.Context
+import android.content.Intent
 import android.view.View
 import android.view.ViewGroup
 import android.widget.TextView
 import androidx.test.core.app.ApplicationProvider
+import cloud.dopp.homes.Bereiche.START
+import cloud.dopp.homes.Bereiche.bereich
+import cloud.dopp.homes.Bereiche.kacheln
+import cloud.dopp.homes.Bereiche.kann
+import cloud.dopp.homes.Bereiche.name
+import cloud.dopp.homes.Bereiche.stand
 import cloud.dopp.homes.data.ServerStore
 import cloud.dopp.homes.data.TokenStore
 import cloud.dopp.homes.einrichtung.EinrichtungStore
 import cloud.dopp.homes.kann.Kann
 import cloud.dopp.homes.kann.KannBereich
 import cloud.dopp.homes.kann.KannStore
+import cloud.dopp.homes.standort.StandortStore
+import cloud.dopp.homes.ui.EinstellungenActivity
 import cloud.dopp.homes.ui.HomeActivity
 import cloud.dopp.homes.ui.StartDevices
 import org.junit.After
-import org.json.JSONArray
-import org.json.JSONObject
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
@@ -28,9 +35,9 @@ import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
 
 /**
- * „Alles auf einen Blick“ from Homes' one list of areas (homes ADR 0001 §13, owner 2026-12-06): the tiles are the
- * areas Homes marks `app`, in its order and words; a screen of the app's own it does not know is left out; against
- * a Homes that sends no list the app keeps its own.
+ * One start page for the app and the web (owner 2026-12-23): the tiles are the areas Homes puts there (`ort` `kachel`), in its
+ * order and words, what is seldom needed is behind the gear (`ort` `zahnrad`); a screen of the app's own it does not know is
+ * left out; before Homes said what the box can do there are no tiles.
  */
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [34])
@@ -55,165 +62,119 @@ class BereicheTest {
         ctx().getSharedPreferences("start_bereiche", Context.MODE_PRIVATE).edit().clear().commit()
     }
 
-    private fun bereich(id: String, name: String, app: Boolean, pfad: String? = "/$id", nurTelefon: Boolean = false) =
-        """{"id":"$id","name":"$name","icon":"$id"${pfad?.let { ",\"pfad\":\"$it\"" } ?: ""},"app":$app,"nur_telefon":$nurTelefon}"""
-
-    private val katalog = listOf(
-        bereich("start", "Start", false, "/start"),
-        bereich("zusammen", "So hängt alles zusammen", false), // the web's, no tile (owner 2026-12-06: the app's overview is the reference)
-        bereich("kalender", "Kalender", false),
-        bereich("dokumente", "Dokumente", true),
-        bereich("meine-daten", "Meine Daten", false),
-        bereich("ausloeser", "Auslöser", true, null, nurTelefon = true),
-        bereich("zauberstab", "Zauberstab", true, null, nurTelefon = true), // a newer Homes' screen this app lacks
-        bereich("homes", "Homes", true, "/start"),
-    )
-
-    private fun kann(bereiche: List<String>?) =
-        """{"version":1,"module":[],"app":{"widgets":[],"teilen":[],"konto":[],"sicherung":[],"mehr":["ausloeser"]}""" +
-            (bereiche?.let { ",\"bereiche\":[${it.joinToString(",")}]" } ?: "") + "}"
-
-    private fun kacheln(a: HomeActivity): List<View> {
-        val g = a.findViewById<ViewGroup>(R.id.ueberblick_group)
-        return (0 until g.childCount).map { g.getChildAt(it) as ViewGroup }.flatMap { z -> (0 until z.childCount).map { z.getChildAt(it) } }
-            .filter { it.findViewById<TextView>(R.id.bereich_name) != null }
-    }
-
-    private fun View.name() = findViewById<TextView>(R.id.bereich_name).text.toString()
-
     private fun start(): HomeActivity {
         val a = Robolectric.buildActivity(HomeActivity::class.java).setup().get()
         org.robolectric.shadows.ShadowLooper.idleMainLooper()
         return a
     }
 
-    @Test
-    fun theListIsReadAsHomesSendsIt() {
-        val k = Kann.lesen(kann(katalog))!!
-        assertEquals(8, k.bereiche!!.size)
-        assertEquals(
-            KannBereich("ausloeser", "Auslöser", "ausloeser", null, null, null, app = true, nurTelefon = true),
-            k.bereiche!!.first { it.id == "ausloeser" },
-        )
-        assertEquals("/dokumente", k.bereiche!!.first { it.id == "dokumente" }.pfad)
-        assertNull("an older Homes sends none: the app keeps its own", Kann.lesen(kann(null))!!.bereiche)
-        assertEquals("an entry without its id is left out", 0, Kann.lesen(kann(listOf("""{"name":"Ohne"}""")))!!.bereiche!!.size)
-    }
-
-    @Test
-    fun theTilesAreHomesAreasInItsOrderAndWords() {
-        KannStore.neu(ctx(), kann(katalog), "\"k\"")
-        EinrichtungStore.neu(
-            ctx(),
-            """{"version":1,"offen":0,"module":[{"name":"dokumente","titel":"Dokumente","icon":"dokumente","oeffnen":true,""" +
-                """"web":"https://homes.example/dokumente","stand":"3 neu","nur_web":true}],"bereiche":{}}""",
-        )
-        val a = start()
-        val k = kacheln(a)
-        assertEquals("Homes itself is the head's link, no tile (owner 2026-12-07)", listOf("Dokumente", "Auslöser"), k.map { it.name() })
-        assertEquals("3 neu", k[0].findViewById<TextView>(R.id.bereich_stand).text.toString())
-        k[0].performClick() // its page in Homes
-        val geoeffnet = shadowOf(a).nextStartedActivity
-        assertTrue("Dokumente opens its page: $geoeffnet", geoeffnet?.dataString.orEmpty().endsWith("/dokumente"))
-        k[1].performClick() // the app's own screen
-        assertEquals("cloud.dopp.homes.ausloeser.AusloeserActivity", shadowOf(a).nextStartedActivity?.component?.className)
-    }
-
-    @Test
-    fun withoutHomesListTheAppKeepsItsOwn() {
-        KannStore.neu(ctx(), kann(null), "\"k\"")
-        val namen = kacheln(start()).map { it.name() }
-        assertTrue("the app's own list, „Kontakt teilen“ always: $namen", "Kontakt teilen" in namen)
-        assertTrue("no tile „Homes“ (owner 2026-12-07): $namen", "Homes" !in namen)
-    }
-
-    /** Apps (owner 2026-12-09): the tile opens Laib's list (`apps_url`); a Homes that sends none, its own /apps. */
-    @Test
-    fun appsOpensLaibsList() {
-        val apps = listOf(bereich("dokumente", "Dokumente", true), bereich("apps", "Apps", true, "/apps"))
-        KannStore.neu(ctx(), kann(apps).dropLast(1) + ",\"apps_url\":\"https://apps.example/\"}", "\"k\"")
-        var a = start()
-        var k = kacheln(a)
-        assertEquals(listOf("Dokumente", "Apps"), k.map { it.name() })
-        assertEquals("Alle Seiten der Box", stand(k[1]).text.toString())
-        k[1].performClick()
-        assertEquals("https://apps.example/", shadowOf(a).nextStartedActivity?.dataString)
-        KannStore.neu(ctx(), kann(apps), "\"k2\"")
-        a = start()
-        kacheln(a)[1].performClick()
-        assertEquals("https://homes.example/apps", shadowOf(a).nextStartedActivity?.dataString)
-        assertEquals("not an https address: none", null, Kann.lesen(kann(apps).dropLast(1) + ",\"apps_url\":\"javascript:x\"}")!!.appsUrl)
-    }
-
-    private fun stand(k: View) = k.findViewById<TextView>(R.id.bereich_stand)
+    private fun geoeffnet(a: android.app.Activity): Intent? = shadowOf(a).nextStartedActivity
 
     private fun einrichtung(bereiche: String) =
         EinrichtungStore.neu(ctx(), """{"version":1,"offen":0,"module":[],"bereiche":{$bereiche}}""")
 
-    /** Owner field feedback 2026-12-07: „Homes →“ beside the title, as „Alle →“ beside „Deine Geräte“, opens Homes' start page. */
     @Test
-    fun homesIsTheHeadsLink() {
-        KannStore.neu(ctx(), kann(katalog), "\"k\"")
-        val a = start()
-        val link = a.findViewById<TextView>(R.id.ueberblick_homes)
-        val alle = a.findViewById<TextView>(R.id.devices_all)
-        assertEquals(View.VISIBLE, link.visibility)
-        assertEquals("Homes →", link.text.toString())
-        assertEquals("the same link as „Alle →“", alle.currentTextColor, link.currentTextColor)
-        assertEquals(alle.textSize, link.textSize, 0f)
-        assertEquals(alle.minHeight, link.minHeight)
-        link.performClick()
-        assertEquals("https://homes.example/start", shadowOf(a).nextStartedActivity?.dataString)
-    }
-
-    /** Every tile says a line (owner 2026-12-07): Werkstatt what runs there, Kontakt teilen its hint, never an empty tile. */
-    @Test
-    fun everyTileSaysALine() {
-        val ids = listOf(
-            bereich("dokumente", "Dokumente", true),
-            bereich("auftraege", "Werkstatt", true, null, nurTelefon = true),
-            bereich("austausch", "Kontakt teilen", true, null, nurTelefon = true),
-            bereich("archiv", "Dein Archiv", true, "/meine-daten/archiv"),
+    fun theListIsReadAsHomesSendsIt() {
+        val k = Kann.lesen(kann(START))!!
+        assertEquals(18, k.bereiche!!.size)
+        assertEquals(
+            KannBereich("ausloeser", "Auslöser", "ausloeser", null, "zahnrad", null, app = false, nurTelefon = true),
+            k.bereiche!!.first { it.id == "ausloeser" },
         )
-        KannStore.neu(ctx(), kann(ids), "\"k\"")
-        einrichtung(""""auftraege":{"stand":"2 laufen · 1 wartet auf den Start"},"dokumente":{"stand":"3 diese Woche"}""")
-        var k = kacheln(start())
-        assertEquals(listOf("Dokumente", "Werkstatt", "Kontakt teilen"), k.map { it.name() }) // no archive offered: no tile
-        assertEquals(listOf("3 diese Woche", "2 laufen · 1 wartet auf den Start", "QR-Code oder Berührung"), k.map { stand(it).text.toString() })
-        assertTrue(k.all { stand(it).visibility == View.VISIBLE })
-        // an older Homes says no line for the Aufträge, or the board is silent: the hint, never empty
-        einrichtung("")
-        k = kacheln(start())
-        assertEquals(listOf("Briefe und Belege", "Was die Box für dich baut", "QR-Code oder Berührung"), k.map { stand(it).text.toString() })
-        // and without Homes' list the app's own tiles too
-        KannStore.neu(ctx(), kann(null).replace("\"mehr\":[\"ausloeser\"]", "\"mehr\":[\"ausloeser\",\"auftraege\"]"), "\"k\"")
-        einrichtung(""""auftraege":{"stand":"Gerade nichts in Arbeit"}""")
-        val eigene = kacheln(start()).associate { it.name() to stand(it).text.toString() }
-        assertEquals("Gerade nichts in Arbeit", eigene["Werkstatt"])
-        assertEquals("QR-Code oder Berührung", eigene["Kontakt teilen"])
+        assertEquals("/dokumente", k.bereiche!!.first { it.id == "dokumente" }.pfad)
+        assertNull("none sent", Kann.lesen(kann(null))!!.bereiche)
+        assertEquals("an entry without its id is left out", 0, Kann.lesen(kann(listOf("""{"name":"Ohne"}""")))!!.bereiche!!.size)
     }
 
-    /** „Meine Dateien“ zu Hause (owner's field test 2026-12-22): last in the grid while the box has the network drive, switched on or not. */
     @Test
-    fun theFilesAtHomeAreATile() {
-        val ohne = kann(listOf(bereich("dokumente", "Dokumente", true)))
-        val mit = JSONObject(ohne).apply {
-            put("module", (optJSONArray("module") ?: JSONArray()).put(JSONObject("""{"name":"netzlaufwerk","titel":"Netzlaufwerk","an":true}""")))
-        }.toString()
-        KannStore.neu(ctx(), ohne, "\"k\"")
-        assertEquals(listOf("Dokumente"), kacheln(start()).map { it.name() })
-        KannStore.neu(ctx(), mit, "\"l\"")
+    fun theTwelveTilesAreHomesInItsOrderAndWords() {
+        KannStore.neu(ctx(), kann(START), "\"k\"")
+        einrichtung(""""dokumente":{"stand":"3 diese Woche"},"auftraege":{"stand":"1 läuft"}""")
         val a = start()
-        val k = kacheln(a).last()
-        assertEquals("Meine Dateien" to "zu Hause, noch aus", k.name() to stand(k).text.toString())
-        k.performClick()
-        assertEquals("cloud.dopp.homes.laufwerk.ZuhauseActivity", shadowOf(a).nextStartedActivity?.component?.className)
+        val k = kacheln(a)
+        assertEquals(
+            listOf("Kalender", "Einkauf", "Notizen", "Kontakte", "Fotos", "Dokumente", "Dateien", "Hören & Sehen", "Energie", "Archiv", "Standort", "Werkstatt"),
+            k.map { it.name() },
+        )
+        assertEquals("Homes' line", "3 diese Woche", k[5].stand())
+        assertEquals("1 läuft", k[11].stand())
+        assertTrue("never an empty tile: ${k.map { it.stand() }}", k.all { it.stand().isNotBlank() })
+        fun tippen(name: String): Intent? {
+            k.single { it.name() == name }.performClick()
+            return geoeffnet(a)
+        }
+        assertEquals("https://homes.example/einkauf", tippen("Einkauf")?.dataString)
+        assertEquals("https://homes.example/hoeren-sehen", tippen("Hören & Sehen")?.dataString)
+        assertEquals("cloud.dopp.homes.laufwerk.ZuhauseActivity", tippen("Dateien")?.component?.className)
+        assertEquals("cloud.dopp.homes.auftraege.AuftraegeActivity", tippen("Werkstatt")?.component?.className)
+        assertTrue("the archive itself", tippen("Archiv")?.dataString.orEmpty().startsWith("https://"))
+    }
+
+    @Test
+    fun anAreaTheAppHasNoScreenForAndNoListAreNoTiles() {
+        KannStore.neu(ctx(), kann(listOf(bereich("dokumente", "Dokumente"), bereich("zauberstab", "Zauberstab", pfad = null))), "\"k\"")
+        assertEquals(listOf("Dokumente"), kacheln(start()).map { it.name() })
+        KannStore.clear(ctx())
+        val a = start()
+        assertEquals("nothing known: no tiles, no head over nothing", View.GONE, a.findViewById<View>(R.id.ueberblick_section).visibility)
+    }
+
+    /** The phone knows better than Homes what it does itself: Dateien not switched on here, the location not recorded here. */
+    @Test
+    fun theTilesSayWhatThisPhoneDoesNot() {
+        KannStore.neu(ctx(), kann(START), "\"k\"")
+        einrichtung(""""standort":{"stand":"heute 08:40"}""")
+        val k = kacheln(start()).associate { it.name() to it.stand() }
+        assertEquals("zu Hause, noch aus", k["Dateien"])
+        assertEquals(false, StandortStore(ctx()).an())
+        assertEquals("Dieses Handy zeichnet nicht auf", k["Standort"])
+    }
+
+    private fun zeilen(a: EinstellungenActivity): List<View> =
+        a.findViewById<ViewGroup>(R.id.einstellungen_group).let { g -> (0 until g.childCount).map { g.getChildAt(it) } }
+
+    private fun View.titel() = findViewById<TextView>(R.id.einr_titel).text.toString()
+
+    /** Behind the gear: the phone's own first, Homes' areas there, then what has time; each opens its place. */
+    @Test
+    fun theGearHoldsWhatIsSeldomNeeded() {
+        KannStore.neu(ctx(), kann(START).dropLast(1) + ",\"apps_url\":\"https://apps.example/\"}", "\"k\"")
+        val start = start()
+        start.findViewById<View>(R.id.zahnrad).performClick()
+        assertEquals(EinstellungenActivity::class.java.name, geoeffnet(start)?.component?.className)
+        val a = Robolectric.buildActivity(EinstellungenActivity::class.java).setup().get()
+        val z = zeilen(a)
+        assertEquals("Standort aufzeichnen", z[0].titel())
+        assertEquals("aus", z[0].findViewById<TextView>(R.id.einr_unter).text.toString())
+        assertTrue(z[1].titel().startsWith("Dieses Telefon · "))
+        assertEquals(
+            listOf("Meine Daten", "Auslöser", "Kontakt teilen", "Apps", "Box", "Wenn du mal Zeit hast", "Homes im Browser öffnen"),
+            z.drop(2).map { it.titel() },
+        )
+        fun tippen(titel: String): Intent? {
+            z.single { it.titel() == titel }.performClick()
+            return geoeffnet(a)
+        }
+        assertEquals("cloud.dopp.homes.ui.StandortActivity", tippen("Standort aufzeichnen")?.component?.className)
+        assertEquals("cloud.dopp.homes.ausloeser.AusloeserActivity", tippen("Auslöser")?.component?.className)
+        assertEquals("cloud.dopp.homes.teilen.AustauschActivity", tippen("Kontakt teilen")?.component?.className)
+        assertEquals("Laib's list itself", "https://apps.example/", tippen("Apps")?.dataString)
+        assertEquals("https://homes.example/meine-daten", tippen("Meine Daten")?.dataString)
+        assertEquals("https://homes.example/fuer-dich", tippen("Wenn du mal Zeit hast")?.dataString)
+        assertEquals("https://homes.example/start", tippen("Homes im Browser öffnen")?.dataString)
+        assertEquals("not an https address: none", null, Kann.lesen(kann(START).dropLast(1) + ",\"apps_url\":\"javascript:x\"}")!!.appsUrl)
+    }
+
+    @Test
+    fun unpairedThereIsNoGear() {
+        TokenStore.clear(ctx())
+        assertEquals(View.GONE, start().findViewById<View>(R.id.zahnrad).visibility)
     }
 
     /** One height for every tile (owner 2026-12-07): a two-line line, a short one and the hint alike; a longer line is cut at two. */
     @Test
     fun everyTileIsTheSameHeight() {
-        KannStore.neu(ctx(), kann(listOf(bereich("dokumente", "Dokumente", true), bereich("musik", "Musik", true), bereich("standort", "Standortverlauf", true))), "\"k\"")
+        KannStore.neu(ctx(), kann(listOf(bereich("dokumente", "Dokumente"), bereich("musik", "Musik"), bereich("standort", "Standortverlauf"))), "\"k\"")
         einrichtung(
             """"dokumente":{"stand":"12 diese Woche, darunter drei Rechnungen und ein Brief vom Finanzamt, der eine Antwort will"},""" +
                 """"standort":{"stand":"heute"}""",
@@ -225,8 +186,8 @@ class BereicheTest {
         assertEquals("one height: $hoehen", 1, hoehen.distinct().size)
         assertTrue(hoehen[0] > 0)
         k.forEach {
-            assertEquals(2, stand(it).maxLines)
-            assertEquals(2, stand(it).minLines)
+            assertEquals(2, it.findViewById<TextView>(R.id.bereich_stand).maxLines)
+            assertEquals(2, it.findViewById<TextView>(R.id.bereich_stand).minLines)
             assertEquals(1, it.findViewById<TextView>(R.id.bereich_name).maxLines)
         }
     }
@@ -236,7 +197,7 @@ class BereicheTest {
     /** Sprechen (owner 2026-12-07: the tile goes, „so wenig dahinter“): no tile, the head's mic while Homes offers it. */
     @Test
     fun sprechenIsTheHeadsMicNotATile() {
-        KannStore.neu(ctx(), kann(listOf(bereich("standort", "Standortverlauf", true), bereich("sprechen", "Sprechen", true))), "\"k\"")
+        KannStore.neu(ctx(), kann(listOf(bereich("standort", "Standortverlauf"), bereich("sprechen", "Sprechen", null))), "\"k\"")
         val a = start()
         assertEquals("no Sprechen tile", listOf("Standortverlauf"), kacheln(a).map { it.name() })
         assertEquals(View.VISIBLE, mikro(a).visibility)
@@ -247,7 +208,7 @@ class BereicheTest {
     /** Never a dead button: no mic while Homes does not list Sprechen, against an older Homes, or unpaired. */
     @Test
     fun noMicWhereHomesOffersNoSprechen() {
-        KannStore.neu(ctx(), kann(listOf(bereich("standort", "Standortverlauf", true))), "\"k\"")
+        KannStore.neu(ctx(), kann(listOf(bereich("standort", "Standortverlauf"))), "\"k\"")
         assertEquals("the sprechen module off", View.GONE, mikro(start()).visibility)
         KannStore.neu(ctx(), kann(null), "\"k\"")
         EinrichtungStore.neu(
@@ -258,7 +219,7 @@ class BereicheTest {
         val alt = start()
         assertEquals("an older Homes, no list: no mic", View.GONE, mikro(alt).visibility)
         assertTrue("and no tile either", kacheln(alt).none { it.name() == "Sprechen" })
-        KannStore.neu(ctx(), kann(listOf(bereich("sprechen", "Sprechen", true))), "\"k\"")
+        KannStore.neu(ctx(), kann(listOf(bereich("sprechen", "Sprechen", null))), "\"k\"")
         TokenStore.clear(ctx())
         assertEquals("unpaired: no mic", View.GONE, mikro(start()).visibility)
     }

@@ -10,7 +10,7 @@ import androidx.core.content.edit
  */
 object StartReihe {
     /** The app's sections, in its own order. */
-    val EIGENE = listOf("jetzt", "geraete", "aufgaben", "bereiche", "spuren")
+    val EIGENE = listOf("jetzt", "aufgaben", "geraete", "bereiche")
 
     private const val PREFS = "homes_start"
     private const val KEY = "abschnitte"

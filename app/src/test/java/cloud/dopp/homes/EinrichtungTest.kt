@@ -88,7 +88,7 @@ class EinrichtungTest {
         )!!
         assertEquals(0, e.offen)
         assertEquals("a module without its name is none", listOf("dokumente", "standort", "musik"), e.module.map { it.name })
-        assertEquals("only https addresses", listOf("musik"), e.oeffnen.map { it.name })
+        assertEquals("only https addresses", listOf("musik"), e.module.filter { it.web != null }.map { it.name })
         assertNull("an http target", e.module[1].ziel)
         assertNull("a blank state", e.module[1].stand)
         assertEquals("https://reitti.example/x", e.module[2].ziel)
@@ -127,19 +127,7 @@ class EinrichtungTest {
                {"name":"kalender","titel":"Kalender","oeffnen":true,"nur_web":true},
                {"name":"standort","titel":"Zeitleiste","oeffnen":true,"web":"https://reitti.example","nur_web":true}]}""",
         )!!
-        assertEquals(
-            "Homes' order; not unmarked, not false, not without an address — and the old list does not count",
-            listOf("notizen", "standort"),
-            e.oeffnen.map { it.name },
-        )
         assertEquals(listOf(true, false, false, true, true), e.module.map { it.oeffnen })
-        val keins = Einrichtung.lesen(ANTWORT.replace("\"nur_web\":true", "\"oeffnen\":false,\"nur_web\":true"))!!
-        assertTrue("Homes marks none: „Öffnen“ is empty", keins.oeffnen.isEmpty())
-    }
-
-    /** No list of the app's own (2026-11-08): an answer without `oeffnen` lists nothing; every Homes marks them. */
-    @Test fun withoutOeffnenNothingIsListed() {
-        assertTrue(Einrichtung.lesen(ANTWORT)!!.oeffnen.isEmpty())
     }
 
     /** Drawables cannot come from Homes: a known `icon` key has its picture, an unknown or missing one the generic one. */
@@ -148,7 +136,7 @@ class EinrichtungTest {
         assertEquals(R.drawable.ic_services, Bilder.fuer("ein-icon-von-morgen"))
         assertEquals(R.drawable.ic_services, Bilder.fuer(null))
         val e = Einrichtung.lesen("""{"version":1,"module":[{"name":"neu","icon":"ein-icon-von-morgen","oeffnen":true,"web":"https://n.example"}]}""")!!
-        assertEquals(R.drawable.ic_services, Bilder.fuer(e.oeffnen.single().icon))
+        assertEquals(R.drawable.ic_services, Bilder.fuer(e.module.single().icon))
     }
 
     @Test fun aTaskShowsOnlyWhileItIsOpen() {

@@ -16,6 +16,7 @@ import cloud.dopp.homes.data.TokenStore
 import cloud.dopp.homes.einrichtung.Abschnitte
 import cloud.dopp.homes.einrichtung.EinrichtungStore
 import cloud.dopp.homes.kann.KannStore
+import cloud.dopp.homes.ui.EinstellungenActivity
 import cloud.dopp.homes.ui.HomeActivity
 import cloud.dopp.homes.ui.StartDevices
 import cloud.dopp.homes.verbindung.Verbindung
@@ -64,9 +65,9 @@ class FuerDichPreviewTest {
         LageLeser.lesen = { null }
         val wartet = satz?.let { ""","wartet":{"anzahl":$n,"satz":"$it","liste":"/fuer-dich","entscheidungen":0,"fragen":$n}""" }.orEmpty()
         LageLeser.neu(ctx(), """{"gut":true,"zeilen":[]$wartet}""", System.currentTimeMillis())
-        val bereich = if (admin) """"auftraege":{"stand":"1 läuft"}""" else ""
-        KannStore.neu(ctx(), """{"version":1,"module":[],"app":{"widgets":["geraet"],"teilen":[],"konto":[],"sicherung":[],"mehr":["ausloeser"${if (admin) ",\"auftraege\"" else ""}]},"bereiche":[${(if (admin) listOf(AUFTRAEGE) else emptyList<String>()).plus(BEREICHE).joinToString(",")}]}""", "\"k\"")
-        EinrichtungStore.neu(ctx(), """{"version":1,"offen":$offen,"module":[],"ziele":{},"bereiche":{$bereich}}""")
+        val bereich = if (admin) ""","auftraege":{"stand":"1 läuft"}""" else ""
+        KannStore.neu(ctx(), Bereiche.kann(if (admin) Bereiche.START else Bereiche.START.filterNot { "auftraege" in it || "\"box\"" in it }), "\"k\"")
+        EinrichtungStore.neu(ctx(), """{"version":1,"offen":$offen,"module":[],"ziele":{},"bereiche":{"dokumente":{"stand":"3 diese Woche"},"energie":{"stand":"Dach 3,4 kW · Haus 1,2 kW"}$bereich}}""")
         val a = Robolectric.buildActivity(HomeActivity::class.java).setup().visible().get()
         Thread.sleep(SETTLE_MS) // the screen's own reads of homes.example fail: let them end, then Homes answers
         ShadowLooper.idleMainLooper()
@@ -74,6 +75,8 @@ class FuerDichPreviewTest {
         HomeActivity::class.java.getDeclaredMethod("renderDevices").apply { isAccessible = true }.invoke(a)
         Abschnitte.zeichnen(a)
         ShadowLooper.idleMainLooper()
+        val gear = Robolectric.buildActivity(EinstellungenActivity::class.java).setup().visible().get()
+        male("einstellungen-$name", gear.findViewById<ViewGroup>(R.id.einstellungen_root).getChildAt(0), gear)
         male("fuer-dich-$name", (a.findViewById<ViewGroup>(R.id.home_root)).getChildAt(0), a)
     }
 
@@ -105,8 +108,6 @@ class FuerDichPreviewTest {
 
     private companion object {
         const val SETTLE_MS = 2500L
-        const val AUFTRAEGE = """{"id":"auftraege","name":"Werkstatt","icon":"auftraege","app":true,"nur_telefon":true}"""
-        val BEREICHE = listOf("einkauf" to "Einkauf", "dokumente" to "Dokumente").map { (id, n) -> """{"id":"$id","name":"$n","icon":"$id","pfad":"/$id","app":true}""" }
         const val GERAETE = """{"ok":true,"favorites":[
             {"entity_id":"light.kueche","name":"Küche","domain":"light","state":"on","brightness":153,"supported_color_modes":["brightness"],"page":"/raeume/light.kueche","text":"an · 60 %","wort":"an"},
             {"entity_id":"cover.garage","name":"Garage","domain":"cover","device_class":"garage","state":"closed","supported_features":3,"page":"/raeume/cover.garage","text":"zu","wort":"zu"}]}"""
