@@ -76,23 +76,24 @@ object Ueberblick {
     /** What a tap on [b] does: the app's own screen, the archive, the row's target [ziel] or its page in Homes; null: nothing to open. */
     private fun tippen(a: Activity, kann: Kann, b: KannBereich, ziel: String?): (() -> Unit)? {
         val base = ServerStore.baseUrl(a)
+        val seite = base?.let { b.pfad?.let { p -> HomesPages.url(it, p) } }
         val url = when {
             b.id == DATEIEN && Laufwerk.angeboten(kann) -> return { ZuhauseActivity.oeffnen(a) } // the phone's own files app; else Homes' page
-            b.nurTelefon -> return eigenerBildschirm(b.id)?.let { c -> { a.startActivity(Intent(a, c)) } }
+            b.nurTelefon -> return eigenerBildschirm(a, b.id)
             b.id == KannKey.ARCHIV -> StartAngebot.archiv(kann, base)
-            b.id == KannKey.APPS -> kann.appsUrl ?: base?.let { b.pfad?.let { p -> HomesPages.url(it, p) } } // Laib's list itself; else Homes' /apps leads there
-            else -> ziel ?: base?.let { b.pfad?.let { p -> HomesPages.url(it, p) } }
+            b.id == KannKey.APPS -> kann.appsUrl ?: seite // Laib's list itself; else Homes' /apps leads there
+            else -> ziel ?: seite
         }
         return url?.let { { Abschnitte.oeffnen(a, it.toUri()) } }
     }
 
     /** The app's own screen for an area Homes marks `nur_telefon`; null for one this app does not have. */
-    private fun eigenerBildschirm(id: String): Class<out Activity>? = when (id) {
+    private fun eigenerBildschirm(a: Activity, id: String): (() -> Unit)? = when (id) {
         KannKey.AUSLOESER -> AusloeserActivity::class.java
         KannKey.AUFTRAEGE -> AuftraegeActivity::class.java
         TEILEN_ID -> AustauschActivity::class.java
         else -> null
-    }
+    }?.let { c -> { a.startActivity(Intent(a, c)) } }
 
     /** Draw the grid into [group], [section] gone without a tile; faint while what it shows is the last thing known. */
     fun zeichnen(a: Activity, section: View?, group: ViewGroup?) {

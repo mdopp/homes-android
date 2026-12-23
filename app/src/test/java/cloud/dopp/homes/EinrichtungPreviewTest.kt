@@ -27,14 +27,12 @@ import cloud.dopp.homes.verbindung.Verbindung
 import cloud.dopp.homes.widget.AppShortcuts
 import cloud.dopp.homes.zeile.LageLeser
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.Robolectric
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
-import org.robolectric.Shadows.shadowOf
 import org.robolectric.shadows.ShadowLooper
 import java.io.File
 import java.net.ConnectException
