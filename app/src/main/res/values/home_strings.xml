@@ -76,7 +76,7 @@
     <string name="jetzt_x">×</string>
     <!-- a tile's line while Homes says none (an older Homes, its backend silent): never an empty tile (owner 2026-12-07) -->
     <string name="hinweis_auftraege">Was die Box für dich baut</string>
-    <string name="hinweis_archiv">Deine gesicherten Daten</string>
+    <string name="hinweis_archiv">Gut verwahrt</string>
     <string name="hinweis_energie">Strom im Haus</string>
     <string name="hinweis_dokumente">Briefe und Belege</string>
     <string name="hinweis_standort">Wo du warst</string>
@@ -86,7 +86,7 @@
     <string name="hinweis_kontakte">Menschen und Nummern</string>
     <string name="hinweis_fotos">Eure Bilder</string>
     <string name="hinweis_hoeren">Musik, Podcasts, Filme</string>
-    <string name="standort_kachel_aus">Dieses Handy zeichnet nicht auf</string>
+    <string name="standort_kachel_aus">Aufzeichnung ist aus</string>
     <!-- Behind the gear: what is seldom needed -->
     <string name="zahnrad_titel">Einstellungen</string>
     <string name="zahnrad_zeit">Wenn du mal Zeit hast</string>

@@ -120,7 +120,8 @@ object Bilder {
         "werkstatt" to R.drawable.ic_modul_werkstatt,
         "nutzung" to R.drawable.ic_modul_nutzung,
         "gesehen" to R.drawable.ic_modul_gesehen,
-        "hoeren" to R.drawable.ic_modul_musik, // Hören & Sehen
+        "hoeren" to R.drawable.ic_modul_hoeren,
+        "box" to R.drawable.ic_modul_box,
         "energie" to R.drawable.ic_bolt,
         "konto" to R.drawable.ic_konto,
         "sicherung" to R.drawable.ic_backup,

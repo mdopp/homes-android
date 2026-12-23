@@ -127,7 +127,7 @@ class BereicheTest {
         val k = kacheln(start()).associate { it.name() to it.stand() }
         assertEquals("zu Hause, noch aus", k["Dateien"])
         assertEquals(false, StandortStore(ctx()).an())
-        assertEquals("Dieses Handy zeichnet nicht auf", k["Standort"])
+        assertEquals("Aufzeichnung ist aus", k["Standort"])
     }
 
     private fun zeilen(a: EinstellungenActivity): List<View> =
