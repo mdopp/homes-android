@@ -588,7 +588,8 @@ class Homes(BaseHTTPRequestHandler):
         if url.path == "/ctl/kann":
             # the Aufträge named for this device, an admin's (homes ADR 0001 §2): Mehr's tile and the screen
             with lock:
-                REPLIES["/napi/kann"] = {"version": 1, "module": [], "app": {"mehr": ["ausloeser", "auftraege"]}}
+                REPLIES["/napi/kann"] = {"version": 1, "module": [], "app": {"mehr": ["ausloeser", "auftraege"]}, "bereiche": [
+                    {"id": "auftraege", "name": "Werkstatt", "icon": "auftraege", "ort": "kachel", "app": True, "nur_telefon": True}]}
             log("KANN auftraege")
             return self.reply(200, {"ok": True})
         if url.path == "/ctl/streams":
