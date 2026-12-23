@@ -148,7 +148,7 @@ class BereicheTest {
         assertEquals("aus", z[0].findViewById<TextView>(R.id.einr_unter).text.toString())
         assertTrue(z[1].titel().startsWith("Dieses Telefon · "))
         assertEquals(
-            listOf("Meine Daten", "Auslöser", "Kontakt teilen", "Apps", "Box", "Wenn du mal Zeit hast", "Homes im Browser öffnen"),
+            listOf("Meine Daten", "Auslöser", "Apps", "Box", "Wenn du mal Zeit hast", "Homes im Browser öffnen"),
             z.drop(2).map { it.titel() },
         )
         fun tippen(titel: String): Intent? {
@@ -157,12 +157,19 @@ class BereicheTest {
         }
         assertEquals("cloud.dopp.homes.ui.StandortActivity", tippen("Standort aufzeichnen")?.component?.className)
         assertEquals("cloud.dopp.homes.ausloeser.AusloeserActivity", tippen("Auslöser")?.component?.className)
-        assertEquals("cloud.dopp.homes.teilen.AustauschActivity", tippen("Kontakt teilen")?.component?.className)
         assertEquals("Laib's list itself", "https://apps.example/", tippen("Apps")?.dataString)
         assertEquals("https://homes.example/meine-daten", tippen("Meine Daten")?.dataString)
         assertEquals("https://homes.example/fuer-dich", tippen("Wenn du mal Zeit hast")?.dataString)
         assertEquals("https://homes.example/start", tippen("Homes im Browser öffnen")?.dataString)
         assertEquals("not an https address: none", null, Kann.lesen(kann(START).dropLast(1) + ",\"apps_url\":\"javascript:x\"}")!!.appsUrl)
+    }
+
+    /** „Kontakt teilen“ is on Homes' Kontakte (owner 2026-12-23): its link opens the app's own screen. */
+    @Test
+    fun homesKontakteOpensTheContactExchange() {
+        val i = Intent(Intent.ACTION_VIEW, android.net.Uri.parse("cloud.dopp.homes://austausch")).addCategory(Intent.CATEGORY_BROWSABLE)
+        val ziel = ctx().packageManager.resolveActivity(i, 0)?.activityInfo?.name
+        assertEquals("cloud.dopp.homes.teilen.AustauschActivity", ziel)
     }
 
     @Test

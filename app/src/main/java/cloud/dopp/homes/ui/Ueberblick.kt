@@ -27,7 +27,6 @@ import cloud.dopp.homes.kann.KannStore
 import cloud.dopp.homes.laufwerk.Laufwerk
 import cloud.dopp.homes.laufwerk.ZuhauseActivity
 import cloud.dopp.homes.standort.StandortStore
-import cloud.dopp.homes.teilen.AustauschActivity
 import cloud.dopp.homes.verbindung.Verbindung
 import cloud.dopp.homes.widget.HomesPages
 
@@ -57,7 +56,6 @@ object Ueberblick {
             val stand = eigenerStand(a, kann, b.id) ?: zeile?.stand ?: von[b.id]?.stand
             // the key the tile had before, so no area opened then is „neu“ again
             val key = when {
-                b.id == TEILEN_ID -> TEILEN
                 b.id == KannKey.ENERGIE -> b.id
                 zeile?.oeffnen == true -> MODUL + b.id
                 else -> b.id
@@ -91,7 +89,6 @@ object Ueberblick {
     private fun eigenerBildschirm(a: Activity, id: String): (() -> Unit)? = when (id) {
         KannKey.AUSLOESER -> AusloeserActivity::class.java
         KannKey.AUFTRAEGE -> AuftraegeActivity::class.java
-        TEILEN_ID -> AustauschActivity::class.java
         else -> null
     }?.let { c -> { a.startActivity(Intent(a, c)) } }
 
@@ -164,8 +161,6 @@ object Ueberblick {
     private const val PREFS = "start_bereiche"
     private const val ANGEFANGEN = "angefangen"
     private const val MODUL = "modul:"
-    private const val TEILEN = "teilen"
-    private const val TEILEN_ID = "austausch" // the contact exchange's id in Homes' list
     private const val DATEIEN = "netzlaufwerk"
     private const val STANDORT = "standort"
     private const val KACHEL = "kachel" // Homes' word for a tile of Start

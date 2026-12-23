@@ -129,7 +129,6 @@ object Bilder {
         // the areas' keys beside the modules' (homes ADR 0001 §13): the same key as the web's picture
         "ausloeser" to R.drawable.ic_ausloeser,
         "auftraege" to R.drawable.ic_modul_werkstatt,
-        "austausch" to R.drawable.ic_modul_kontakte,
         "archiv" to R.drawable.ic_archiv,
         "daten" to R.drawable.ic_backup,
         "homes" to R.drawable.ic_stat_homes,

@@ -745,7 +745,7 @@ weg“), Homes' Dokumente page copies it.
   (joined by `id`), else `pfad` under Homes' address; `archiv` opens the
   person's archive itself; `netzlaufwerk` („Dateien“) the phone's own files
   app where it can; a `nur_telefon` area opens the app's own screen for its
-  id (`ausloeser`, `austausch`, `auftraege`), and one the app does not know
+  id (`ausloeser`, `auftraege`), and one the app does not know
   is left out. The tile's line is `/napi/einrichtung`'s for the `id` (the
   row's `stand`, else `bereiche`'s), but for what only the phone knows:
   Dateien not switched on here, the location not recorded here. Without
@@ -1250,7 +1250,7 @@ contacts, `eingang`, `uebernehmen`), mdopp/homes#402,
 `internal/napi/teilen.go`, module `kontakte`; any paired person, a session
 is its person's alone, in Homes' memory only, 30 minutes at most.)
 
-- **Where it starts:** the start screen's tile „Kontakt austauschen“ (the
+- **Where it starts:** „Kontakt teilen“ on Homes' Kontakte (`cloud.dopp.homes://austausch`; owner 2026-12-23; the
   one entry since the owner's feedback of 2026-11-28) opens „Was teilen?“
   (`teilen/AustauschActivity`) at once, which starts it and arms its link
   for [NFC] ([QR] on the screen); or a touch: a reader asking while nothing

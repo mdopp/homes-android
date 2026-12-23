@@ -19,7 +19,7 @@ internal object Bereiche {
         bereich("netzlaufwerk", "Dateien"), bereich("hoeren", "Hören & Sehen", pfad = "/hoeren-sehen"), bereich("energie", "Energie"),
         bereich("archiv", "Archiv", pfad = "/meine-daten/archiv"), bereich("standort", "Standort"), bereich("auftraege", "Werkstatt", pfad = null),
         bereich("meine-daten", "Meine Daten", "zahnrad", icon = "daten"), bereich("ausloeser", "Auslöser", "zahnrad", null),
-        bereich("austausch", "Kontakt teilen", "zahnrad", null), bereich("apps", "Apps", "zahnrad"), bereich("box", "Box", "zahnrad"),
+        bereich("austausch", "Kontakt teilen", null, null), bereich("apps", "Apps", "zahnrad"), bereich("box", "Box", "zahnrad"),
     )
 
     /** `/napi/kann` with [bereiche]; the network drive on, the archive and the location offered. */
