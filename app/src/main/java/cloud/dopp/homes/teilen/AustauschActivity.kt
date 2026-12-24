@@ -110,6 +110,11 @@ class AustauschActivity : AppCompatActivity() {
             findViewById<View>(R.id.austausch_fragen_stand).isVisible = !KontaktWahl.starten(this)
         }
         findViewById<Button>(R.id.austausch_beenden).setOnClickListener { beenden() }
+        anfangen()
+    }
+
+    /** What it was opened for: a touch, a way to share, the session going on; else nothing starts. */
+    private fun anfangen() {
         Austausch.aufraeumen()
         val s = Austausch.jetzt
         val wie = intent.getStringExtra(WIE)
