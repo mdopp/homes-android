@@ -66,6 +66,36 @@ class AblageTest {
         assertEquals("heard again, from the start", 0.0, a.beginn(id), 0.0)
     }
 
+    /** Owner 2026-12-24: „bei Stop verschwindet es aus der Liste“. */
+    @Test
+    fun putAwayUntilItIsPlayedAgain() {
+        abonniert()
+        a.folgen(Podcast(FEED, "", listOf(folge("2", 2), folge("1", 1))))
+        val (neue, alte) = folge("2").id to folge("1").id
+        a.immerNeueste(FEED, true)
+        a.merken(alte, Stelle(60.0, 1800.0, false, 5))
+        a.spielt(alte)
+        a.wuenschen(alte, Wunsch.JETZT)
+        a.weglegen(neue)
+        val zurueck = a.weglegen(alte)
+        a.merken(alte, Stelle(61.0, 1800.0, false, 6, offen = true)) // the player's last word as it ends
+        val b = Ablage(ordner.root)
+        listOf(a, b).forEach {
+            assertEquals(emptyList<Stueck>(), it.begonnen())
+            assertFalse(it.neu(neue))
+            assertEquals("not loaded again by itself", emptyList<Stueck>(), it.neuesteFolgen())
+            assertNull(it.gewuenscht(alte))
+            assertNull("no headset brings it back", it.zuletzt)
+            assertEquals("its place is not lost", 61.0, it.beginn(alte), 0.0)
+        }
+        zurueck()
+        assertEquals(listOf(alte), a.begonnen().map { it.id })
+        assertEquals(Wunsch.JETZT, a.gewuenscht(alte))
+        assertEquals(alte, a.zuletzt)
+        b.spielt(alte)
+        assertEquals(listOf(alte), b.begonnen().map { it.id })
+    }
+
     @Test
     fun aBegunEpisodeStaysThoughTheFeedDroppedIt() {
         abonniert()

@@ -22,6 +22,9 @@ interface ListeTaten {
 
     /** Held down: a piece on the phone may go. */
     fun halten(s: Stueck)
+
+    /** Stop: out of „Weiter“. */
+    fun weglegen(s: Stueck)
     fun oeffnen(o: Ort)
     fun neu()
     fun sortieren()
@@ -85,13 +88,19 @@ class ListeAnsicht(private val taten: ListeTaten) : ListAdapter<Zeile, RecyclerV
     private fun reihe(v: View, z: Zeile.Reihe) {
         worte(v, z.stueck.titel, z.unten, z.bild, z.text)
         zeichen(v, z)
+        v.findViewById<ImageView>(R.id.hoeren_stopp).apply {
+            imageTintList = context.getColorStateList(R.color.gestaltung_muted)
+            isVisible = z.weglegen
+            contentDescription = context.getString(R.string.hoeren_knopf_fuer, context.getString(R.string.hoeren_weglegen), z.stueck.titel)
+            setOnClickListener { taten.weglegen(z.stueck) }
+        }
         v.alpha = if (z.blass) BLASS else 1f
         v.setOnClickListener { taten.spielen(z.stueck) }
         v.setOnLongClickListener { taten.halten(z.stueck).let { true } }
         v.isLongClickable = z.tat == Tat.DA
     }
 
-    /** The sign at the end: an arrow to load, a ring that fills while it loads, a tick when it is here. */
+    /** The sign at the end: an arrow to load, a ring that fills while it loads, play and pause when it is here. */
     private fun zeichen(v: View, z: Zeile.Reihe) {
         val laedt = z.tat == Tat.STOPPEN
         val prozent = z.prozent?.takeIf { it >= 0 }
@@ -99,12 +108,11 @@ class ListeAnsicht(private val taten: ListeTaten) : ListAdapter<Zeile, RecyclerV
             isVisible = true
             contentDescription = context.getString(R.string.hoeren_knopf_fuer, context.getString(z.tat.wort()), z.stueck.titel)
             setOnClickListener { taten.laden(z.stueck, z.tat) }
-            isClickable = z.tat != Tat.DA
         }
         v.findViewById<ImageView>(R.id.hoeren_zeichen).apply {
             isInvisible = laedt
             setImageResource(z.tat.zeichen())
-            imageTintList = context.getColorStateList(if (z.tat == Tat.DA) R.color.gestaltung_ok else R.color.gestaltung_muted)
+            imageTintList = context.getColorStateList(if (z.tat == Tat.DA || z.tat == Tat.SPIELT) R.color.gestaltung_accent else R.color.gestaltung_muted)
         }
         v.findViewById<ProgressBar>(R.id.hoeren_ring).apply {
             isVisible = laedt
@@ -120,11 +128,13 @@ class ListeAnsicht(private val taten: ListeTaten) : ListAdapter<Zeile, RecyclerV
         Tat.LADEN -> R.string.hoeren_laden
         Tat.NOCHMAL -> R.string.hoeren_nochmal
         Tat.STOPPEN -> R.string.hoeren_stoppen
-        Tat.DA -> R.string.hoeren_da
+        Tat.DA -> R.string.hoeren_abspielen
+        Tat.SPIELT -> R.string.hoeren_pause
     }
 
     private fun Tat.zeichen() = when (this) {
-        Tat.DA -> R.drawable.ic_check
+        Tat.DA -> R.drawable.ic_ctl_play
+        Tat.SPIELT -> R.drawable.ic_ctl_pause
         Tat.NOCHMAL -> R.drawable.ic_refresh
         else -> R.drawable.ic_laden
     }
@@ -132,6 +142,7 @@ class ListeAnsicht(private val taten: ListeTaten) : ListAdapter<Zeile, RecyclerV
     private fun gruppe(v: View, z: Zeile.Gruppe) {
         worte(v, z.titel, z.unten, z.bild)
         v.findViewById<View>(R.id.hoeren_knopf).isVisible = false
+        v.findViewById<View>(R.id.hoeren_stopp).isVisible = false
         v.alpha = 1f
         v.setOnClickListener { taten.oeffnen(z.ort) }
         v.isLongClickable = false

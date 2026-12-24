@@ -44,6 +44,9 @@ class Ablage internal constructor(private val ordner: File) {
     @get:Synchronized var auf: Pair<String, Box>? = null
         private set
     private val stellen = HashMap<String, Stelle>()
+
+    /** Put away by the person: not under „Weiter“ until it is played again. */
+    private val weg = HashSet<String>()
     private val wuensche = LinkedHashMap<String, Wunsch>()
     private val neueste = HashSet<String>()
 
@@ -66,6 +69,7 @@ class Ablage internal constructor(private val ordner: File) {
                 stellen[s.getString(ID)] = Stelle(s.getDouble(SEKUNDEN), s.getDouble(DAUER), s.getBoolean(FERTIG), s.getLong(AM), s.getBoolean(OFFEN))
             }
             o.optJSONArray(WUENSCHE).objekte().forEach { w -> wuensche[w.getString(ID)] = if (w.getBoolean(WLAN)) Wunsch.WLAN else Wunsch.JETZT }
+            o.optJSONArray(WEG)?.let { a -> (0 until a.length()).mapTo(weg) { a.getString(it) } }
             o.optJSONArray(NEUESTE)?.let { a -> (0 until a.length()).mapTo(neueste) { a.getString(it) } }
             tempo = o.optDouble(TEMPO, 1.0).toFloat()
             zuletzt = o.optString(ZULETZT).ifEmpty { null }
@@ -85,7 +89,26 @@ class Ablage internal constructor(private val ordner: File) {
 
     /** Begun and not heard to the end, last heard first. */
     @Synchronized
-    fun begonnen(): List<Stueck> = stellen.filterValues { !it.fertig && it.sekunden > 0 }.entries.sortedByDescending { it.value.am }.mapNotNull { stueck(it.key) }
+    fun begonnen(): List<Stueck> = stellen.filter { (id, s) -> !s.fertig && s.sekunden > 0 && id !in weg }.entries.sortedByDescending { it.value.am }.mapNotNull { stueck(it.key) }
+
+    /** Neither begun, heard nor put away. */
+    @Synchronized
+    fun neu(id: String): Boolean = id !in stellen && id !in weg
+
+    /** Out of „Weiter“; where it was left stays known, its sound need not stay here. The answer takes it back. */
+    fun weglegen(id: String): () -> Unit = aendern(STAND) {
+        val wunsch = wuensche.remove(id)
+        val letztes = zuletzt
+        weg += id
+        if (zuletzt == id) zuletzt = null
+        return@aendern {
+            aendern(STAND) {
+                weg -= id
+                wunsch?.let { wuensche[id] = it }
+                zuletzt = letztes
+            }
+        }
+    }
 
     /** What Homes does not have yet. */
     @Synchronized
@@ -155,7 +178,7 @@ class Ablage internal constructor(private val ordner: File) {
 
     /** The newest episode of every podcast whose switch is on, unless it was heard. */
     @Synchronized
-    fun neuesteFolgen(): List<Stueck> = podcasts.filter { it.feed in neueste }.mapNotNull { it.folgen.firstOrNull() }.filter { stellen[it.id]?.fertig != true }
+    fun neuesteFolgen(): List<Stueck> = podcasts.filter { it.feed in neueste }.mapNotNull { it.folgen.firstOrNull() }.filter { stellen[it.id]?.fertig != true && it.id !in weg }
 
     @Synchronized
     fun irgendeineNeueste(): Boolean = neueste.isNotEmpty()
@@ -172,7 +195,10 @@ class Ablage internal constructor(private val ordner: File) {
 
     fun nichtMehr(id: String) = aendern(STAND) { wuensche.remove(id) }
 
-    fun spielt(id: String) = aendern(STAND) { zuletzt = id }
+    fun spielt(id: String) = aendern(STAND) {
+        zuletzt = id
+        weg -= id
+    }
 
     fun ordnen(o: Ordnung) = aendern(STAND) { ordnung = o }
 
@@ -182,7 +208,7 @@ class Ablage internal constructor(private val ordner: File) {
     fun mitTempo(t: Float) = aendern(STAND) { tempo = t }
 
     /** No wish and no switch for what is not there any more. */
-    private fun aufraeumen() = aendern(STAND) { wuensche.keys.retainAll { stueck(it) != null } }
+    private fun aufraeumen() = aendern(STAND) { (wuensche.keys + weg).filter { stueck(it) == null }.forEach { wuensche.remove(it); weg.remove(it) } }
 
     @Synchronized
     private fun <T> aendern(datei: String, was: () -> T): T {
@@ -215,7 +241,7 @@ class Ablage internal constructor(private val ordner: File) {
             ),
         )
         .put(WUENSCHE, JSONArray(wuensche.map { (id, w) -> JSONObject().put(ID, id).put(WLAN, w == Wunsch.WLAN) }))
-        .put(NEUESTE, JSONArray(neueste.toList())).put(TEMPO, tempo.toDouble()).putOpt(ZULETZT, zuletzt).put(ORDNUNG, ordnung.name)
+        .put(NEUESTE, JSONArray(neueste.toList())).put(WEG, JSONArray(weg.toList())).put(TEMPO, tempo.toDouble()).putOpt(ZULETZT, zuletzt).put(ORDNUNG, ordnung.name)
         .putOpt(AUF, auf?.let { (id, b) -> JSONObject().put(ID, id).put(BOX, b.id).put(TITEL, b.name) })
 
     /** null: never written, or not readable: Homes and the feeds fill it again. */
@@ -267,6 +293,7 @@ class Ablage internal constructor(private val ordner: File) {
         private const val WUENSCHE = "wuensche"
         private const val WLAN = "wlan"
         private const val NEUESTE = "neueste"
+        private const val WEG = "weg"
         private const val TEMPO = "tempo"
         private const val ZULETZT = "zuletzt"
         private const val ORDNUNG = "ordnung"

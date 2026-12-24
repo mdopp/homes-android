@@ -109,6 +109,16 @@ class WiedergabeTest {
         }
     }
 
+    /** Stop in the list „Weiter“: the speaker is told, and the bar goes at once. */
+    @Test
+    fun stoppedItEndsOnTheSpeakerToo() {
+        auf()
+        w.aufhoeren(folge)
+        assertNull(w.laufendes())
+        assertNull(Ablage.von(app).auf)
+        bis("told") { gesagt.any { it.getString("was") == "pause" } }
+    }
+
     @Test
     fun whenSomethingElsePlaysThereItIsOver() {
         auf()

@@ -25,12 +25,13 @@ import java.util.concurrent.Executors
  * „Podcasts und Hörbücher“ (owner 2026-12-24): three parts, what one goes on with first, then the podcasts, then the
  * books by author; one field searches them all. With [FEED] one podcast and all its episodes, with [AUTOR] one author's
  * books. It stands at once from what the phone knows and asks Homes and the publishers behind it. A tap plays, the sign
- * beside it keeps the piece on the phone.
+ * beside it keeps the piece on the phone, then plays it right here; stop puts it out of „Weiter“.
  */
 class PlayerListeActivity : AppCompatActivity(), ListeTaten {
     private lateinit var ablage: Ablage
     private lateinit var stand: TextView
-    private lateinit var nochmal: View
+    private lateinit var nochmal: TextView
+    private lateinit var leiste: LaeuftGerade
     private lateinit var ziehen: SwipeRefreshLayout
     private val ansicht = ListeAnsicht(this)
     private val hinten = Executors.newSingleThreadExecutor()
@@ -48,7 +49,6 @@ class PlayerListeActivity : AppCompatActivity(), ListeTaten {
         ablage = Ablage.von(this)
         stand = findViewById(R.id.hoeren_stand)
         nochmal = findViewById(R.id.hoeren_nochmal)
-        nochmal.setOnClickListener { holen() }
         ziehen = findViewById(R.id.hoeren_ziehen)
         ziehen.setColorSchemeResources(R.color.gestaltung_accent)
         ziehen.setProgressBackgroundColorSchemeResource(R.color.gestaltung_card)
@@ -63,8 +63,8 @@ class PlayerListeActivity : AppCompatActivity(), ListeTaten {
         suche = findViewById(R.id.hoeren_suche)
         suche.doAfterTextChanged { zeichnen() }
         REITER_KNOEPFE.forEach { (id, r) -> findViewById<View>(id).setOnClickListener { zu(r) } }
+        leiste = LaeuftGerade(this) { zeichnen() }
         zu(ort.reiter)
-        LaeuftGerade(this)
         if (savedInstanceState == null && intent.getBooleanExtra(NEU, false)) {
             zu(Reiter.PODCASTS)
             neu()
@@ -93,6 +93,7 @@ class PlayerListeActivity : AppCompatActivity(), ListeTaten {
         super.onStop()
         ablage.hoeren.remove(geaendert)
         uhr.removeCallbacksAndMessages(null)
+        hinten.execute { Laden.aufraeumen(applicationContext) } // what was put away, once it can no longer be taken back
     }
 
     override fun onDestroy() {
@@ -127,10 +128,12 @@ class PlayerListeActivity : AppCompatActivity(), ListeTaten {
         gefragt = if (warum == null) SystemClock.elapsedRealtime() else 0
     }
 
-    private fun sagen(satz: String?, wieder: Boolean) {
+    private fun sagen(satz: String?, wieder: Boolean, knopf: Int = R.string.hoeren_noch_einmal, tat: () -> Unit = { holen() }) {
         stand.text = satz
         stand.isVisible = satz != null
         nochmal.isVisible = wieder
+        nochmal.setText(knopf)
+        nochmal.setOnClickListener { tat() }
     }
 
     /** Draws what the phone knows; again each second while something loads. */
@@ -139,8 +142,9 @@ class PlayerListeActivity : AppCompatActivity(), ListeTaten {
         val wo = ort
         val worte = suche.text.toString()
         findViewById<View>(R.id.hoeren_reiter).isVisible = wo.feed == null && wo.autor == null && worte.isBlank()
+        val spielt = leiste.spielt
         zeichner.execute {
-            val zeilen = Liste(applicationContext, ablage, Speicher.von(applicationContext), ohneNetz).zeilen(wo, worte)
+            val zeilen = Liste(applicationContext, ablage, Speicher.von(applicationContext), ohneNetz, spielt).zeilen(wo, worte)
             runOnUiThread {
                 val woanders = gezeigt != wo to worte
                 gezeigt = wo to worte
@@ -157,7 +161,16 @@ class PlayerListeActivity : AppCompatActivity(), ListeTaten {
         when (tat) {
             Tat.LADEN, Tat.NOCHMAL -> Laden.holen(applicationContext, s)
             Tat.STOPPEN -> hinten.execute { Laden.weg(applicationContext, s) }
-            Tat.DA -> Unit
+            Tat.DA, Tat.SPIELT -> leiste.tippen(s)
+        }
+    }
+
+    override fun weglegen(s: Stueck) {
+        val zurueck = ablage.weglegen(s.id)
+        leiste.aufhoeren(s)
+        sagen(getString(R.string.hoeren_weggelegt, s.titel), true, R.string.auftraege_rueckgaengig) {
+            zurueck()
+            sagen(null, false)
         }
     }
 

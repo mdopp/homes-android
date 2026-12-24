@@ -128,6 +128,11 @@ class HoerenDienst : MediaSessionService() {
             merken(amEnde = true)
         }
 
+        /** Taken off by the person: its sound may go. */
+        override fun onMediaItemTransition(mediaItem: MediaItem?, reason: Int) {
+            if (mediaItem == null) laeuftGerade = null
+        }
+
         override fun onPositionDiscontinuity(oldPosition: Player.PositionInfo, newPosition: Player.PositionInfo, reason: Int) {
             if (reason == Player.DISCONTINUITY_REASON_SEEK && !player.isPlaying && oldPosition.mediaItem == newPosition.mediaItem) merken()
         }

@@ -72,6 +72,11 @@ class Wiedergabe(private val ctx: Context, private val neu: () -> Unit) {
         }, ContextCompat.getMainExecutor(ctx))
     }
 
+    /** [dann] once it is connected, now or later. */
+    fun mit(dann: () -> Unit) {
+        verbindung?.addListener({ dann() }, ContextCompat.getMainExecutor(ctx)) ?: verbinden(dann)
+    }
+
     fun trennen() {
         uhr.removeCallbacksAndMessages(null)
         verbindung?.let(MediaController::releaseFuture)
@@ -130,6 +135,19 @@ class Wiedergabe(private val ctx: Context, private val neu: () -> Unit) {
             hier() != s.id -> spielen(s)
             p?.playWhenReady == true -> p.pause()
             else -> p?.play()
+        }
+        ticken()
+    }
+
+    /** Ends [s] where it plays or rests, here or on a speaker. */
+    fun aufhoeren(s: Stueck) {
+        if (dort(s) != null) {
+            steuern(Befehl.PAUSE)
+            vergessen()
+        }
+        if (hier() == s.id) {
+            player?.stop()
+            player?.clearMediaItems()
         }
         ticken()
     }

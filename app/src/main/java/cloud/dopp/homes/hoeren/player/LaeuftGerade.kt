@@ -13,11 +13,16 @@ import cloud.dopp.homes.R
 /**
  * The bar at the foot of a screen that includes `laeuft_gerade` (owner 2026-12-24: „ein overlay das man direkt sieht was
  * gerade gespielt wird“): what plays here or on a speaker, with pause; a tap opens the player. Gone when nothing plays.
+ * [anders]: another piece plays, or none ([spielt]).
  */
-class LaeuftGerade(private val activity: ComponentActivity) : DefaultLifecycleObserver {
+class LaeuftGerade(private val activity: ComponentActivity, private val anders: () -> Unit = {}) : DefaultLifecycleObserver {
     private val ablage = Ablage.von(activity)
     private val root = activity.findViewById<View>(R.id.laeuft)
     private val wiedergabe = Wiedergabe(activity) { zeichnen() }
+
+    /** What is to be heard right now. */
+    var spielt: String? = null
+        private set
 
     init {
         activity.lifecycle.addObserver(this)
@@ -32,9 +37,21 @@ class LaeuftGerade(private val activity: ComponentActivity) : DefaultLifecycleOb
 
     override fun onDestroy(owner: LifecycleOwner) = wiedergabe.ende()
 
+    /** Plays [s] without leaving the screen, or pauses it. */
+    fun tippen(s: Stueck) = wiedergabe.mit { wiedergabe.pause(s) }
+
+    fun aufhoeren(s: Stueck) {
+        if (HoerenDienst.laeuftGerade == s.id || wiedergabe.laufendes() == s.id) wiedergabe.mit { wiedergabe.aufhoeren(s) }
+    }
+
     private fun zeichnen() {
         val s = wiedergabe.laufendes()?.let(ablage::stueck)
         root.isVisible = s != null
+        val jetzt = s?.id?.takeIf { wiedergabe.stand(s).spielt }
+        if (jetzt != spielt) {
+            spielt = jetzt
+            anders()
+        }
         if (s == null) return
         zeigen(root, wiedergabe.stand(s))
         root.setOnClickListener { activity.startActivity(SpielerActivity.intent(activity, s.id)) }
