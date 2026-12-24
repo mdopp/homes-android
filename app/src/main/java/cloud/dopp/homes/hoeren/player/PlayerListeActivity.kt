@@ -46,6 +46,7 @@ class PlayerListeActivity : AppCompatActivity(), ListeTaten {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_hoeren)
         padForSystemBars(findViewById(R.id.hoeren_root))
+        PodcastsActivity.zeigen(this)
         ablage = Ablage.von(this)
         stand = findViewById(R.id.hoeren_stand)
         nochmal = findViewById(R.id.hoeren_nochmal)
