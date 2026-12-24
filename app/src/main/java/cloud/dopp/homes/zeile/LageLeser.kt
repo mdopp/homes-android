@@ -78,7 +78,7 @@ object LageLeser {
             }
             return
         }
-        if (!laeuft.compareAndSet(false, true)) return
+        if (!laeuft.compareAndSet(false, true)) return if (immer) spaeter(3_000L) { holen(app, immer = true) } else Unit // an older ask may hang
         zuletztMs = jetzt
         thread(name = "lage") {
             try {

@@ -312,7 +312,7 @@ class LiveService : Service() {
                 // a korrektur frame missed while the stream was down: what waits, at most every few minutes
                 KorrekturJetzt.anstossen(this@LiveService, KorrekturJetzt.Anlass.STROM)
                 MessungFrage.holen(this@LiveService) // a messung frame missed while the stream was down (homes ADR 0006)
-                LageLeser.holen(this@LiveService) // what matters now, for the line and the badge (owner 2026-12-07)
+                LageLeser.holen(this@LiveService, immer = true) // what matters now: an approval may just have restarted Homes (owner 2026-12-24)
             }
         }
 

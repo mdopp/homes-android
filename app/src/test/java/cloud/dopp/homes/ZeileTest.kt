@@ -44,6 +44,7 @@ class ZeileTest {
 
     @Before
     fun keinNetz() {
+        TokenStore.backend = ctx.getSharedPreferences("test_tokens", Context.MODE_PRIVATE) // no key store in a test
         LageLeser.lesen = { null }
     }
 
@@ -221,5 +222,27 @@ class ZeileTest {
         LageLeser.holen(ctx)
         assertEquals(1, asked)
         assertEquals("one waits for the minute's end", 1, waiting.size)
+    }
+
+    /** Owner, 2026-12-24: „So etwas bleibt übrigens zu lange stehen.“: an ask that must be now is not lost behind one that hangs. */
+    @Test
+    fun anAskThatMustBeNowComesAfterOneThatHangs() {
+        ServerStore.setBaseUrl(ctx, "https://homes.example")
+        TokenStore.save(ctx, "homes_device_TESTTOKEN123")
+        LageLeser.neu(ctx, petra, 1L)
+        val haengt = java.util.concurrent.CountDownLatch(1)
+        val gefragt = java.util.concurrent.atomic.AtomicInteger()
+        val spaeter = mutableListOf<Pair<Long, () -> Unit>>()
+        LageLeser.lesen = { if (gefragt.incrementAndGet() == 1) null.also { haengt.await() } else ruhig }
+        LageLeser.spaeter = { ms, f -> spaeter += ms to f }
+        fun bis(was: String, b: () -> Boolean) { repeat(200) { if (!b()) Thread.sleep(10) }; assertTrue(was, b()) }
+        LageLeser.holen(ctx, immer = true)
+        bis("the first hangs") { gefragt.get() == 1 }
+        LageLeser.holen(ctx, immer = true)
+        assertEquals("kept for shortly", 3_000L, spaeter.single().first)
+        haengt.countDown()
+        Thread.sleep(100)
+        spaeter.removeAt(0).second()
+        bis("gone") { Was(ctx, LageLeser.lage(ctx), null).zahl == 0 }
     }
 }
