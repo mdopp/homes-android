@@ -104,13 +104,14 @@ class AppShortcutsTest {
         assertFalse(i.toUri(Intent.URI_INTENT_SCHEME).contains("lock.open"))
     }
 
-    @Test fun theListAndTheTimelineOpenTheirAddress() {
-        for (k in listOf(Kurz.EINKAUF, Kurz.ZEITLEISTE)) {
-            val i = AppShortcuts.intentFor(ctx, Verknuepfung(k, alle.getValue(k.id)))
-            assertEquals(VerknuepfungActivity::class.java.name, i.component?.className)
-            assertEquals(Intent.ACTION_VIEW, i.action)
-            assertEquals(alle.getValue(k.id), i.dataString)
-        }
+    @Test fun theTimelineOpensItsAddressTheListTheAppsScreen() {
+        val i = AppShortcuts.intentFor(ctx, Verknuepfung(Kurz.ZEITLEISTE, alle.getValue(Kurz.ZEITLEISTE.id)))
+        assertEquals(VerknuepfungActivity::class.java.name, i.component?.className)
+        assertEquals(Intent.ACTION_VIEW, i.action)
+        assertEquals(alle.getValue(Kurz.ZEITLEISTE.id), i.dataString)
+        val e = AppShortcuts.intentFor(ctx, Verknuepfung(Kurz.EINKAUF, alle.getValue(Kurz.EINKAUF.id)))
+        assertEquals("without a net too (owner 2026-12-24)", "cloud.dopp.homes.einkauf.EinkaufActivity", e.component?.className)
+        assertEquals("a shortcut's intent has an action", Intent.ACTION_VIEW, e.action)
     }
 
     @Test fun scanningStartsTheCamerasWay() {

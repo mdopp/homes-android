@@ -25,7 +25,8 @@ budget() { # budget <package> <cap>  — "." is the files beside the packages
 }
 known=""
 # package    cap     size on 2026-11-03, and what it is
-budget widget    2498  # 2496 -> 2498 (the owner 2026-12-22: „Ich hätte es eher wie ein App-Icon gesehen, ähnlich wie Drive.“): the second icon's folders published with the app's own menu (AppShortcuts);
+budget widget    2504  # 2498 -> 2504 (the owner 2026-12-24: „Einkaufsliste bitte auch!“; ordered, the raise to be OK'd in the PR): the list's shortcut opens the app's own screen (AppShortcuts), Homes' page of the lists (HomesPages);
+                       # 2496 -> 2498 (the owner 2026-12-22: „Ich hätte es eher wie ein App-Icon gesehen, ähnlich wie Drive.“): the second icon's folders published with the app's own menu (AppShortcuts);
                        # 2426 -> 2496 (the owner's wish 2026-12-22, „Alle Geräte sollten nur aus dem VPN, WLAN oder 2nd Factor geschaltet werden dürfen.“, mdopp/homes#549; the raise decided while he was away, to be OK'd by him): the question „Im Browser schalten“ (Unterwegs) for a tap, a lock's choice and the sheet;
                        # 4,703: the home-screen widgets, their rendering and pinning;
                        # 2422 -> 2426 (caps lifted for the owner's wish 2026-12-16, Robert's tile: „Die Karte hier sollte Knöpfe haben damit man sieht was man auslöst.“ and „wenn er saugt ist er aktiv also farblich gehighlighted“, mdopp/homes#504; the request counts as his yes, as the raises before): DeviceLook.tint's vacuum, cleaning and returning on, stuck red
@@ -63,7 +64,8 @@ budget sicherung 4542  # 3,031: Daten sichern — backups, contacts, SMS and cal
                        # 4466 -> 4614 (owner 2026-11-30 (Namen: ein Modell für alle Stationen), owner approved 2026-12-01 „Ja“): the correction writes a name 1:1 (EinName: only the row it names, others of the same name, over the version or name seen, the display name left to Android), reports the row as it is when not written and the contact's card after the run (HandyKontakte.karte, Kontaktbuch.karte, FesteUid.dazu)
                        # 4614 -> 4486 (owner 2026-11-30 (Namen: ein Modell für alle Stationen), lowered): the folded name writer (GanzerName), the per-field names, Kennen's Zusatz and the old report (abweichend) gone
                        # 4486 -> 4542 (owner 2026-12-01 (frisch vor dem Schreiben, Sperre aufheben), owner approved 2026-12-01 „Ja“): before a correction is written the contact's card goes to Homes first and only what Homes still finds right is written (KorrekturenLauf.frisch); the stream's karte frame answered with that one card (KorrekturJetzt.karte, karteSenden)
-budget ui        5000  # 5050 -> 5000 (owner 2026-12-24, lowered): „Dieses Telefon“ is no page of its own, its rows are behind the gear;
+budget ui        5006  # 5000 -> 5006 (the owner 2026-12-24: „Einkaufsliste bitte auch!“; ordered, the raise to be OK'd in the PR): the tile opens the app's own screen (Ueberblick), the lists fetched and forgotten with the start screen (HomeActivity);
+                       # 5050 -> 5000 (owner 2026-12-24, lowered): „Dieses Telefon“ is no page of its own, its rows are behind the gear;
                        # 5125 -> 5050 (owner 2026-12-23, one start page for the app and the web, lowered): the app's own list of areas and its own reading of the energy gone, the gear's page in;
                        # 5111 -> 5125 (the owner 2026-12-22: his phone notices when the box is down; the raise to be OK'd by him): its switch under „Dieses Telefon“
                        # 5104 -> 5111 (the owner 2026-12-22: „einfach ein Widget, und beim Einschalten darauf hinweisen. Evtl. sollte es per Default an sein.“): its one notice on the start screen (Jetzt);
@@ -295,6 +297,8 @@ budget verbindung 417  # 391 -> 417 (owner 2026-12-23: „Es schaltet direkt sta
                        # 236 -> 391: the box-is-down notice of #377 (the owner 2026-12-22: his phone notices when the box is down), merged while this file was cut off after `data` and could not fail; set to the size it has, the raise to be OK'd by him;
                        #   235 on 2026-11-04: what the app says about its line to Homes, one answer for the
                        # notification, the start screen and the widgets (box not reachable, no network, paused)
+budget einkauf   566   #   new package 2026-12-24 (the owner: „Einkaufsliste bitte auch!“; ordered, the cap to be OK'd in the PR): the lists on the phone, also without a net —
+                       # the kept copy and the queue (EinkaufStore), the changes and what they do (Einkauf), the client, the sending with its job (Nachtrag), the screen
 budget .           46  # 45 -> 46: the box-is-down notice of #377 (the owner 2026-12-22: his phone notices when the box is down), merged while this file was cut off after `data` and could not fail; set to the size it has, the raise to be OK'd by him;
                        #    33: HomesConfig.kt
                        # 35 -> 45 (owner approved 2026-11-28 (Was teilen? vorne öffnen)): HomesApp, the Application that registers Vorne

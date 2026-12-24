@@ -253,6 +253,14 @@
             android:label="@string/laufwerk_titel"
             android:theme="@style/Theme.Homes" />
 
+        <!-- „Einkauf“ (owner 2026-12-24): the lists on the phone, also without a net. -->
+        <activity
+            android:name=".einkauf.EinkaufActivity"
+            android:exported="false"
+            android:label="@string/einkauf_titel"
+            android:theme="@style/Theme.Homes"
+            android:windowSoftInputMode="stateHidden|adjustResize" />
+
         <!-- „Melden, wenn die Box nicht erreichbar ist“: its switch. -->
         <activity
             android:name=".verbindung.BoxWegActivity"

@@ -18,6 +18,7 @@ import cloud.dopp.homes.auftraege.AuftraegeActivity
 import cloud.dopp.homes.ausloeser.AusloeserActivity
 import cloud.dopp.homes.data.Napi.KannKey
 import cloud.dopp.homes.data.ServerStore
+import cloud.dopp.homes.einkauf.EinkaufActivity
 import cloud.dopp.homes.einrichtung.Abschnitte
 import cloud.dopp.homes.einrichtung.Bilder
 import cloud.dopp.homes.einrichtung.EinrichtungStore
@@ -78,6 +79,7 @@ object Ueberblick {
         val seite = base?.let { b.pfad?.let { p -> HomesPages.url(it, p) } }
         val url = when {
             b.id == DATEIEN && Laufwerk.angeboten(kann) -> return { ZuhauseActivity.oeffnen(a) } // the phone's own files app; else Homes' page
+            b.id == KannKey.EINKAUF -> return { a.startActivity(Intent(a, EinkaufActivity::class.java)) }
             b.nurTelefon -> return eigenerBildschirm(a, b.id)
             b.id == KannKey.ARCHIV -> StartAngebot.archiv(kann, base)
             b.id == KannKey.APPS -> kann.appsUrl ?: seite // Laib's list itself; else Homes' /apps leads there
@@ -123,7 +125,7 @@ object Ueberblick {
             "dokumente" -> R.string.hinweis_dokumente
             STANDORT -> R.string.hinweis_standort
             "kalender" -> R.string.hinweis_kalender
-            "einkauf" -> R.string.hinweis_einkauf
+            KannKey.EINKAUF -> R.string.hinweis_einkauf
             "notizen" -> R.string.hinweis_notizen
             KONTAKTE -> R.string.hinweis_kontakte
             "fotos" -> R.string.hinweis_fotos

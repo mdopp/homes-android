@@ -81,6 +81,7 @@ each row naming the Homes file and lines it came from.
 | Homes-Konto | `GET /napi/gemeinsam/kontakte`, `GET /napi/gemeinsam/kalender` (`?schreibbar=1`), `PUT\|DELETE /napi/gemeinsam/kalender/{kalender}/{uid}`, `PUT\|DELETE /napi/gemeinsam/kontakte/{uid}`: see (g) |
 | what the box can do | `GET /napi/kann`, `POST /napi/kann/anfordern`, Start's order `GET /napi/start`: see (h) |
 | Öffnen, Für dich | `GET /napi/einrichtung`, `POST /napi/einrichtung/apps`: see (i) |
+| Einkauf | `GET /napi/einkauf`, `POST /napi/einkauf`: the lists, and the changes made on the phone: see (v) |
 | Share → Musik, Hochladen | `POST /napi/musik`, multipart, one `file` part a request, streamed from the app's copy: see (j) |
 | Share → Homes, photos | `POST /napi/upload`, multipart `filename` then `file`, one photo a request → `{ok, id}`: the camera app's photos (one or several, `image/*`) into the folder Paperless consumes (owner, 2026-11-02). JPEG, PNG, WebP and GIF of at most 25 MB go as they are; HEIC/HEIF or anything larger is made a JPEG on the phone (long edge ≤ 4096). At most 20 a share. Homes' refusals are codes; the app says them in German by status (404 no folder, 413, 415, 429 busy, 503, 507 full) |
 | Daten erfragen (Share, or „Kontakt fragen“'s picker) | `POST /napi/kontakte/fragen` `{name, telefon: [...], mail: [...], uid?}`: a contact's vCard, shared from the contacts app or picked, Homes answers the link that asks its person to check and complete: see (l) |
@@ -826,8 +827,8 @@ einrichten}}], ziele: {einkauf, zeitleiste, scannen}, bereiche?: {<key>:
   only where the box has it, built anew from each answer: **Garagentor**
   (the first cover of class garage or gate among the favourites, else the
   household's devices; its tap is the tile's tap, Homes' 403 puts the
-  confirm before an open), **Einkaufsliste** (`ziele.einkauf`) and
-  **Zeitleiste** (`ziele.zeitleiste`) in a Custom Tab, **Dokument
+  confirm before an open), **Einkaufsliste** (while `ziele.einkauf` is there; the
+  app's own screen since 2026-12-24, (v)), **Zeitleiste** (`ziele.zeitleiste`) in a Custom Tab, **Dokument
   scannen** (`ziele.scannen`): the camera app, then the photo goes the
   way a shared photo goes, `POST /napi/upload`. The camera app writes into
   the app's cache through the one file provider (`cache/scan/`); Android
@@ -1744,3 +1745,28 @@ to check (`verbindung/BoxWeg.kt`, channel `box`, low importance).
   told apart; the notification says so.
 - **Limit**: with the screen off and no part of the Homes account synced there is no contact; it is noticed once the
   phone is used.
+
+## (v) Einkauf: the lists, also without a net
+
+(The owner, 2026-12-24: „Einkaufsliste bitte auch!“; in the shop the net is often bad. Homes' side: mdopp/homes
+`docs/REFERENCE.md`, Einkauf, „In the app“.)
+
+- **`GET /napi/einkauf`** → `{listen: [{id, name, meine, zeilen: [{id, text, herkunft?, erledigt}]}], rezepte?}`: the
+  household's list first, then the others this person may see; `meine` is their own and nobody else's. `rezepte` is
+  Homes' page of the recipes, opened as a page of the app.
+- **`POST /napi/einkauf`** `{aenderungen: [{id, liste, was, zeile, text?, herkunft?}]}` → the same and `{getan?: [id],
+  abgelehnt?: [{id, fehler}]}`; `was` is `dazu`, `haken`, `offen`, `weg`. 503 `{fehler, getan?, abgelehnt?}`: what is
+  not named comes again. 404: a Homes without it; the app opens its page `/einkauf` instead.
+- **None lost.** A change is written to the app's preferences before the screen shows it and leaves only when an answer
+  names it in `getan` or `abgelehnt`, in the same write as the lists of that answer (`einkauf/EinkaufStore.kt`). A
+  refused one is said on the screen until it is tapped away. Unpairing drops what waits; pairing anew with the same
+  Homes keeps it.
+- **None twice.** The phone makes each change's `id` and each new line's `zeile`; Homes does an `id` once. A change
+  says what is wanted (`haken`, `offen`), never „the other way round“. So a lost answer is simply sent again.
+- **In order**, at most 50 a request, one request at a time for screen and job (`einkauf/Nachtrag.kt`).
+- **Two phones at one line**: the last to reach Homes holds; a deleted line stays deleted. What is shown is always
+  Homes' last lists with this phone's waiting changes on top.
+- **When**: the screen sends at each change and asks every 15 s while it is in front; the start screen fetches the lists
+  at most every ten minutes, so they are there for the shop. What did not get through goes by the third WorkManager job:
+  once, with a network, 15 s after the last change, then with growing pauses; also with the screen off. It says
+  nothing. „Ohne Netz – wird nachgetragen“ stands on the screen while something waits.

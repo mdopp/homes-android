@@ -17,7 +17,7 @@ import java.io.File
  * owner 2026-12-04), recorded into memory on a tap and written by the box's
  * Whisper, never by Android's recognizer.
  *
- * Two jobs, and only these two. The backup (the owner's call in #194, laib
+ * Three jobs, and only these three. The backup (the owner's call in #194, laib
  * ADR 0029): the daily pick-up of the phone's WhatsApp and Signal backups, a
  * WorkManager worker that never goes foreground and posts nothing. And
  * Hochladen (the owner's call of 2026-11-04: a large upload keeps going with
@@ -25,7 +25,9 @@ import java.io.File
  * and the Takeout ZIPs for the Standortverlauf. It runs in WorkManager's
  * foreground service, `dataSync`, only while it uploads, and its progress is
  * that service's notification — the app's second foreground service and its
- * second notification, beside the live widgets', and no other. The folders come through the
+ * second notification, beside the live widgets', and no other. And Einkauf (the
+ * owner's order of 2026-12-24): a change to the shopping list made without a net
+ * goes to Homes when there is one again; silent, never foreground. The folders come through the
  * system picker: no storage permission. Beside it, optional and each behind
  * its own switch and permission (laib ADR 0029): the contacts (READ_CONTACTS),
  * the SMS and the call log (READ_SMS, READ_CALL_LOG). Read only: never a
@@ -82,6 +84,9 @@ class ManifestTest {
 
     /** The Hochladen job (owner, 2026-11-04): its worker, its foreground and its notification, in one file. */
     private val hochladenFile = "app/src/main/java/cloud/dopp/homes/hochladen/Hochladen.kt"
+
+    /** The Einkauf job (the owner's order of 2026-12-24): changes to the shopping list made without a net; silent, never foreground. */
+    private val nachtragFile = "app/src/main/java/cloud/dopp/homes/einkauf/Nachtrag.kt"
 
     /** The source manifest's entries that take a library's entry out of the merged one. */
     private val removed = Regex("""<(service|receiver|provider|uses-permission)\b[^>]*tools:node="remove"[^>]*/>""")
@@ -400,7 +405,7 @@ class ManifestTest {
     @Test
     fun oneWorkerLibraryAndNoWebShellInTheBuild() {
         val work = Regex("""implementation\s+'(androidx\.work:[^:']+)""").findAll(gradle).map { it.groupValues[1] }.toList()
-        assertEquals("WorkManager for the backup and the Hochladen job only (#194, owner 2026-11-04)", listOf("androidx.work:work-runtime"), work)
+        assertEquals("WorkManager for the backup, the Hochladen and the Einkauf job only (#194, owner 2026-11-04, 2026-12-24)", listOf("androidx.work:work-runtime"), work)
         assertFalse("the Bubblewrap TWA block", gradle.contains("twaManifest"))
         assertFalse("android-browser-helper", gradle.contains("androidbrowserhelper"))
     }
@@ -454,9 +459,10 @@ class ManifestTest {
 
     /**
      * Nothing that runs the app later or keeps the CPU up — no job (JobScheduler),
-     * no alarm (AlarmManager), no wakelock (PowerManager) — but two workers, each
+     * no alarm (AlarmManager), no wakelock (PowerManager) — but three workers, each
      * in its one file: the backup (#194), which never goes foreground, and
-     * Hochladen (owner, 2026-11-04), in front only while it uploads. Asking
+     * Hochladen (owner, 2026-11-04), in front only while it uploads, and Einkauf
+     * (owner, 2026-12-24), only while a change waits. Asking
      * PowerManager whether the screen is on is fine; holding it awake is not.
      */
     @Test
@@ -467,12 +473,14 @@ class ManifestTest {
             "newWakeLock", "WakeLock", "PARTIAL_WAKE_LOCK", "acquire(",
             "CoroutineWorker",
         ) + noneSay("setForeground", "ForegroundInfo", except = setOf(hochladenFile)) +
-            noneSay("androidx.work", "WorkManager", "WorkRequest", except = setOf(workerFile, hochladenFile))
+            noneSay("androidx.work", "WorkManager", "WorkRequest", except = setOf(workerFile, hochladenFile, nachtragFile))
         assertTrue("left in the sources:\n" + hits.joinToString("\n"), hits.isEmpty())
         val worker = sources.getValue(workerFile)
-        assertEquals("two workers", 2, Regex(""": Worker\(""").findAll(sources.values.joinToString("\n")).count())
+        assertEquals("three workers", 3, Regex(""": Worker\(""").findAll(sources.values.joinToString("\n")).count())
         assertTrue(worker.contains("class SicherungWorker(") && worker.contains(": Worker("))
         assertTrue(sources.getValue(hochladenFile).contains("class HochladenWorker("))
+        assertTrue(sources.getValue(nachtragFile).contains("class EinkaufWorker("))
+        assertTrue("only with a net, once per change, never on a clock", sources.getValue(nachtragFile).run { contains("NetworkType.CONNECTED") && !contains("Periodic") })
         assertFalse("the backup never goes foreground", worker.contains("setForeground"))
     }
 

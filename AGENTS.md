@@ -32,6 +32,7 @@ and permission, mirrors the contacts and sends the SMS and call log
 age-encrypted. And Hochladen (the owner's call, 2026-11-04): songs and
 albums shared „Zur Musik hinzufügen“ and Google Takeout ZIPs for the
 Standortverlauf go up in a job of their own, also with the screen off.
+And Einkauf (the owner's order, 2026-12-24): the shopping list, there without a net.
 The seam with Homes is `docs/CONTRACT.md`.
 
 These rules apply to every session, human or agent.
@@ -88,7 +89,7 @@ These rules apply to every session, human or agent.
   then only makes it post that question. Recovery after a killed process rests
   on the battery-optimization exemption the person grants. `ManifestTest`
   holds this; `e2e/` proves it on emulators (`.github/workflows/live-e2e.yml`).
-- Two jobs, and only these. The backup pick-up (the owner's call in #194):
+- Three jobs, and only these. The backup pick-up (the owner's call in #194):
   `sicherung/SicherungWorker.kt`, a WorkManager worker — daily on an unmetered
   network while charging, and once on „Jetzt sichern“. It never goes
   foreground, posts nothing, reads the granted folders only (storage access
@@ -112,8 +113,11 @@ These rules apply to every session, human or agent.
   Standortverlauf's import in resumable pieces — in the foreground while it
   runs, its notification saying how far it got and what came of each. A
   stop (no network, the six hours used up) is said and retried; the app's
-  screen starts it again. `ManifestTest` holds each job to its one file; do
-  not add a third job, and do not reuse either for something else.
+  screen starts it again. `ManifestTest` holds each job to its one file. And Einkauf
+  (the owner's order of 2026-12-24: the list in the shop, where the net is often bad;
+  `einkauf/Nachtrag.kt`): the changes made to the shopping list that Homes does not have yet, sent
+  in order once there is a network, also after a kill or a reboot — enqueued only while one waits,
+  never on a clock, silent, never foreground. Do not add a fourth job, and do not reuse one for something else.
 - Auslöser (the owner's request, 2026-11-26; homes ADR 0004 §1;
   docs/CONTRACT.md (k)): the phone as a trigger for Home Assistant's
   automations, without HA's companion app. A touched NFC tag opens
@@ -373,6 +377,8 @@ app/src/main/java/cloud/dopp/homes/
   laufwerk/    „Meine Dateien zu Hause“ (owner 2026-12-22; docs/CONTRACT.md (t)): the box's network drive in Android's file
                picker — the documents provider, off in the manifest until the switch on „Dieses Telefon“; SMB 3.1.1,
                encrypted, straight to the box, at home or over the VPN; Android 8 and later
+  einkauf/     „Einkauf“ (owner 2026-12-24; docs/CONTRACT.md (v)): the household's list and the person's own, kept on the
+               phone, each change shown at once and queued until Homes has it (EinkaufStore, Nachtrag with the third job)
   hochladen/   the Hochladen job (WorkManager, dataSync while it uploads): music, Takeout ZIPs
   archiv/      Share → „Ins Archiv“: a Facebook or LinkedIn export told by its structure, its one
                file age-encrypted to the person's archive and uploaded while the share's dialog is open

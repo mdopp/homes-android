@@ -103,7 +103,7 @@ class BereicheTest {
             k.single { it.name() == name }.performClick()
             return geoeffnet(a)
         }
-        assertEquals("https://homes.example/einkauf", tippen("Einkauf")?.dataString)
+        assertEquals("cloud.dopp.homes.einkauf.EinkaufActivity", tippen("Einkauf")?.component?.className)
         assertEquals("https://homes.example/hoeren-sehen", tippen("Hören & Sehen")?.dataString)
         assertEquals("cloud.dopp.homes.laufwerk.ZuhauseActivity", tippen("Dateien")?.component?.className)
         assertEquals("cloud.dopp.homes.auftraege.AuftraegeActivity", tippen("Werkstatt")?.component?.className)

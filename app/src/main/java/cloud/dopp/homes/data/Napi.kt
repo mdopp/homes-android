@@ -908,6 +908,7 @@ object Napi {
         const val STANDORTVERLAUF = "standortverlauf"
         const val ARCHIV = "archiv"
         const val KONTAKT_FRAGEN = "kontakt-fragen" // „Daten erfragen“'s component key: on while the kontakte module is (kann/Teilen.kt)
+        const val EINKAUF = "einkauf" // the area whose tile is the app's own screen (owner 2026-12-24)
         const val AUSLOESER = "ausloeser" // the geraete module's Mehr row: NFC tags and the charger (homes ADR 0004)
         const val APPS = "apps" // the area „apps“: Laib's list of the box's pages at apps.<domain>/ (owner 2026-12-09)
         const val AUFTRAEGE = "auftraege" // the Aufträge, an admin's device only (laib ADR 0038 §4): the screen and „An die Werkstatt“
@@ -1644,4 +1645,38 @@ object Napi {
 
     /** Makes the account, or gives it a new password; at home or over the VPN only. */
     val LAUFWERK = Endpoint(Method.POST, "/napi/netzlaufwerk", reply = listOf(LaufwerkJson))
+
+    /** The shopping list and the other lists the person may see (owner 2026-12-24; docs/CONTRACT.md (v)). */
+    object EinkaufJson {
+        const val LISTEN = "listen"
+        const val REZEPTE = "rezepte"
+        const val ID = "id"
+        const val NAME = "name"
+        const val MEINE = "meine"
+        const val ZEILEN = "zeilen"
+        const val TEXT = "text"
+        const val HERKUNFT = "herkunft"
+        const val ERLEDIGT = "erledigt"
+    }
+
+    /** What came of each change sent, by its `id`. */
+    object EinkaufGetanJson {
+        const val GETAN = "getan"
+        const val ABGELEHNT = "abgelehnt"
+        const val FEHLER = StandJson.FEHLER
+    }
+
+    /** A change's own keys, beside `id`, `text` and `herkunft` of [EinkaufJson]. */
+    object EinkaufWunsch {
+        const val AENDERUNGEN = "aenderungen"
+        const val LISTE = "liste"
+        const val WAS = "was"
+        const val ZEILE = "zeile"
+    }
+
+    /** Every list with its lines, so the phone has them all without a net. */
+    val EINKAUF = Endpoint(Method.GET, "/napi/einkauf", reply = listOf(EinkaufJson))
+
+    /** The changes made on the phone, in order; Homes does each once, however often it is sent. */
+    val EINKAUF_AENDERN = Endpoint(Method.POST, "/napi/einkauf", body = listOf(EinkaufWunsch.AENDERUNGEN), reply = listOf(EinkaufJson, EinkaufGetanJson))
 }

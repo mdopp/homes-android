@@ -10,6 +10,7 @@ import cloud.dopp.homes.data.ApiClient
 import cloud.dopp.homes.data.Device
 import cloud.dopp.homes.data.ServerStore
 import cloud.dopp.homes.data.TokenStore
+import cloud.dopp.homes.einkauf.EinkaufActivity
 import cloud.dopp.homes.einrichtung.EinrichtungStore
 import cloud.dopp.homes.einrichtung.Kurz
 import cloud.dopp.homes.einrichtung.Verknuepfung
@@ -107,7 +108,7 @@ object AppShortcuts {
      * The intent behind one entry. **No shortcut carries a service**: the
      * garage's asks [WidgetActionReceiver] for the device's own tap — Homes'
      * 403 puts the confirm dialog before an open, as on the start screen —
-     * and the others land on [VerknuepfungActivity], which opens the address
+     * the list opens the app's own screen, and the others land on [VerknuepfungActivity], which opens the address
      * in a Custom Tab or the camera.
      */
     fun intentFor(ctx: Context, v: Verknuepfung): Intent = when (v.art) {
@@ -117,6 +118,7 @@ object AppShortcuts {
             .putExtra(WidgetActionActivity.EXTRA_SHORTCUT_TOGGLE, true)
             .putExtra(WidgetActionActivity.EXTRA_NAME, v.name) // for wording only
         Kurz.SCANNEN -> Intent(ctx, VerknuepfungActivity::class.java).setAction(VerknuepfungActivity.SCANNEN)
-        Kurz.EINKAUF, Kurz.ZEITLEISTE -> Intent(ctx, VerknuepfungActivity::class.java).setAction(Intent.ACTION_VIEW).setData(v.ziel.toUri())
+        Kurz.EINKAUF -> Intent(ctx, EinkaufActivity::class.java).setAction(Intent.ACTION_VIEW) // there without a net too
+        Kurz.ZEITLEISTE -> Intent(ctx, VerknuepfungActivity::class.java).setAction(Intent.ACTION_VIEW).setData(v.ziel.toUri())
     }.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK)
 }
