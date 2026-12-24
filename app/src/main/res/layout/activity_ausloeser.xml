@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Mehr → Auslöser (homes ADR 0004): HA's tags, „Neuen Tag beschreiben“, the
-     switch „Ladestation melden“. -->
+<!-- Automationen (homes ADR 0004; owner 2026-12-24): what runs by itself, what a held tag starts, „Neuen Tag
+     beschreiben“, the switch „Ladestation melden“, and last a new one in words. -->
 <ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools"
     android:id="@+id/ausloeser_root"
@@ -10,6 +10,7 @@
     android:scrollbars="none">
 
     <LinearLayout
+        android:focusableInTouchMode="true"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:orientation="vertical"
@@ -25,13 +26,30 @@
             android:layout_marginBottom="@dimen/space_sm"
             android:text="@string/ausloeser_title" />
 
-        <TextView
-            style="@style/Text.Homes.Body"
+        <LinearLayout
+            android:id="@+id/auto_haus"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="@string/ausloeser_intro" />
+            android:layout_marginTop="@dimen/space_sm"
+            android:background="@drawable/card_homes"
+            android:orientation="vertical"
+            android:padding="@dimen/card_padding">
+
+            <TextView
+                style="@style/Text.Homes.Title"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="@string/auto_haus_titel" />
+
+            <LinearLayout
+                android:id="@+id/auto_haus_liste"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical" />
+        </LinearLayout>
 
         <LinearLayout
+            android:id="@+id/ausloeser_karte"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="@dimen/space_md"
@@ -549,6 +567,65 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="@dimen/space_xs" />
+        </LinearLayout>
+
+        <!-- A new one in words, typed or spoken; there only while the box has the assistant. -->
+        <LinearLayout
+            android:id="@+id/auto_neu"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/space_md"
+            android:background="@drawable/card_homes"
+            android:orientation="vertical"
+            android:padding="@dimen/card_padding">
+
+            <TextView
+                style="@style/Text.Homes.Title"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="@dimen/space_xs"
+                android:text="@string/auto_neu_titel" />
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+
+                <EditText
+                    android:id="@+id/auto_neu_satz"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:hint="@string/auto_neu_hinweis"
+                    android:importantForAutofill="no"
+                    android:inputType="textCapSentences|textMultiLine"
+                    tools:targetApi="o" />
+
+                <ImageButton
+                    android:id="@+id/sprechen_mikro"
+                    android:layout_width="48dp"
+                    android:layout_height="48dp"
+                    android:background="@drawable/mikro_grund"
+                    android:contentDescription="@string/sprechen_mikro"
+                    android:src="@drawable/ic_mikro" />
+
+                <ImageButton
+                    android:id="@+id/auto_neu_senden"
+                    android:layout_width="48dp"
+                    android:layout_height="48dp"
+                    android:background="@drawable/mikro_grund"
+                    android:contentDescription="@string/auto_neu_senden"
+                    android:src="@drawable/ic_senden" />
+            </LinearLayout>
+
+            <TextView
+                android:id="@+id/sprechen_zeile"
+                style="@style/Text.Homes.Label"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:accessibilityLiveRegion="polite"
+                android:visibility="gone" />
         </LinearLayout>
     </LinearLayout>
 </ScrollView>

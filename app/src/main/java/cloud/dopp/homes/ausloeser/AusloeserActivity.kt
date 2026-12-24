@@ -8,6 +8,9 @@ import android.os.Handler
 import android.os.Looper
 import android.os.Parcelable
 import android.provider.Settings
+import android.text.SpannableString
+import android.text.style.ForegroundColorSpan
+import android.text.style.RelativeSizeSpan
 import android.view.View
 import android.view.ViewGroup
 import android.widget.Button
@@ -15,6 +18,7 @@ import android.widget.EditText
 import android.widget.LinearLayout
 import android.widget.RadioButton
 import android.widget.RadioGroup
+import android.widget.ScrollView
 import android.widget.TextView
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.annotation.VisibleForTesting
@@ -28,7 +32,9 @@ import cloud.dopp.homes.R
 import cloud.dopp.homes.ausloeser.AusloeserClient.Ausgang
 import cloud.dopp.homes.data.ServerStore
 import cloud.dopp.homes.data.TokenStore
+import cloud.dopp.homes.kann.KannStore
 import cloud.dopp.homes.realtime.Live
+import cloud.dopp.homes.sprechen.Sprechen
 import cloud.dopp.homes.teilen.Behalten
 import cloud.dopp.homes.teilen.Weitergabe
 import cloud.dopp.homes.sicherung.Anzeige
@@ -40,8 +46,9 @@ import cloud.dopp.homes.widget.ActionTone
 import kotlin.concurrent.thread
 
 /**
- * Mehr → Auslöser (homes ADR 0004 §1, §2, §4), shown while the box offers it
- * (`mehr` `ausloeser`, the geraete module): HA's tags; „Neuen Tag beschreiben“
+ * „Automationen“ (homes ADR 0004 §1, §2, §4; owner 2026-12-24: one place), from the Werkstatt
+ * and from „Alle Geräte“: what runs by itself ([HausAutomationen]), what a held tag starts, and a
+ * new one in words. HA's tags; „Neuen Tag beschreiben“
  * — a name (the house's rooms as suggestions), the tag made in HA, „Halte den
  * Tag ans Telefon …“, Homes' URI written onto it, done or why not; a tag
  * tapped in the list is renamed („Sichern“) or removed after one question,
@@ -86,6 +93,12 @@ class AusloeserActivity : AppCompatActivity() {
     /** The tag's automations, while one of HA's tags is changed (§8). */
     private lateinit var automationen: TagAutomationen
 
+    /** „Läuft von selbst“: the house's automations. */
+    private lateinit var haus: HausAutomationen
+
+    /** A new automation, typed or spoken: the assistant drafts it, the code from Signal puts it in. */
+    private val sprechen = Sprechen(this)
+
     /** What is on a written tag held to the phone. */
     private lateinit var inhalt: TagInhaltAnsicht
 
@@ -114,6 +127,8 @@ class AusloeserActivity : AppCompatActivity() {
         setContentView(R.layout.activity_ausloeser)
         padForSystemBars(findViewById(R.id.ausloeser_root))
         automationen = TagAutomationen(this, ::gekoppelt, ::ladeTags)
+        haus = HausAutomationen(this, ::gekoppelt)
+        neueAutomation()
         wlan = WlanFormular(this, { schreiber }, ::leserZurueck, ::zuklappen, ::stand)
         inhalt = TagInhaltAnsicht(this)
         findViewById<SwitchCompat>(R.id.ausloeser_laden).setOnCheckedChangeListener { _, an ->
@@ -144,6 +159,7 @@ class AusloeserActivity : AppCompatActivity() {
         super.onResume()
         renderLaden()
         ladeTags()
+        haus.laden()
         weitergeben()
         automationen.anfangen()
         // reader mode while in front: written while waiting, else a blank tag is offered (§2)
@@ -152,6 +168,7 @@ class AusloeserActivity : AppCompatActivity() {
 
     override fun onPause() {
         schreiber.aus(this)
+        sprechen.weg()
         automationen.aufhoeren() // a waiting wish is asked after only while the screen is open
         super.onPause()
     }
@@ -162,6 +179,22 @@ class AusloeserActivity : AppCompatActivity() {
     override fun onDestroy() {
         main.removeCallbacksAndMessages(null)
         super.onDestroy()
+    }
+
+    private fun neueAutomation() {
+        findViewById<View>(R.id.auto_neu).isVisible = Sprechen.angeboten(KannStore.kann(this))
+        sprechen.vorweg = getString(R.string.auto_neu_vorweg)
+        sprechen.binden(findViewById(R.id.sprechen_mikro), findViewById(R.id.sprechen_zeile))
+        val feld = findViewById<EditText>(R.id.auto_neu_satz)
+        findViewById<View>(R.id.auto_neu_senden).setOnClickListener {
+            val satz = feld.text.toString().trim()
+            if (satz.isEmpty()) {
+                feld.requestFocus()
+                return@setOnClickListener
+            }
+            sprechen.schreiben(satz)
+            feld.text.clear()
+        }
     }
 
     private fun gekoppelt(): Pair<String, String>? {
@@ -203,7 +236,7 @@ class AusloeserActivity : AppCompatActivity() {
         automationen.zeige(jetzt.takeIf { ausListe && jetzt.aktion.isEmpty() })
     }
 
-    private fun text(t: String, tippen: (() -> Unit)? = null) = TextView(this).apply {
+    private fun text(t: CharSequence, tippen: (() -> Unit)? = null) = TextView(this).apply {
         setTextAppearance(R.style.Text_Homes_Body)
         text = t
         layoutParams = LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT)
@@ -221,7 +254,9 @@ class AusloeserActivity : AppCompatActivity() {
         val wartend = Ausloeser.wartende(this).values.toSet()
         tags.forEach { t ->
             val name = t.name.ifEmpty { getString(R.string.ausloeser_ohne_namen) }
-            val zeile = unter(t, wartend).fold(name) { z, u -> getString(R.string.ausloeser_tag_mit_aktion, z, u) }
+            val zeile = SpannableString(unter(t, wartend).fold(name) { z, u -> getString(R.string.ausloeser_tag_mit_aktion, z, u) })
+            zeile.setSpan(ForegroundColorSpan(getColor(R.color.gestaltung_ink)), 0, name.length, 0) // as an automation's row: the name, quieter the rest
+            zeile.setSpan(RelativeSizeSpan(LEISE), name.length, zeile.length, 0)
             liste.addView(text(zeile) { bearbeite(t, true) })
         }
     }
@@ -323,6 +358,7 @@ class AusloeserActivity : AppCompatActivity() {
         if (an) wlan.auf(false) // one form at a time
         findViewById<View>(R.id.ausloeser_formular).isVisible = an
         findViewById<View>(R.id.ausloeser_neu_zeile).isVisible = !an
+        if (an) findViewById<ScrollView>(R.id.ausloeser_root).run { post { smoothScrollTo(0, this@AusloeserActivity.findViewById<View>(R.id.ausloeser_karte).top) } }
     }
 
     /** „+ Neuen Tag beschreiben“, or a blank tag held to the phone: the form open for a new tag, [titel] above it. */
@@ -701,6 +737,8 @@ class AusloeserActivity : AppCompatActivity() {
         @Volatile
         var schreiber: TagSchreiber = NfcSchreiber
 
+
+        private const val LEISE = 0.87f
 
         /** How long the screen waits for a tag before it says none came. */
         private const val WARTEN_MS = 60_000L

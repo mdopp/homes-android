@@ -150,7 +150,8 @@ class AusloeserKompaktTest {
         val liste = a.findViewById<View>(R.id.ausloeser_liste).parent as View
         val laden = generateSequence(a.findViewById<View>(R.id.ausloeser_laden)) { it.parent as? View }.first { it.parent === karten }
         assertTrue("the tags before the charger", karten.indexOfChild(liste) < karten.indexOfChild(laden))
-        assertTrue("the tags are the first card", (0 until karten.indexOfChild(liste)).none { karten.getChildAt(it) is LinearLayout })
+        // owner 2026-12-24: only what runs by itself stands above them
+        assertEquals(listOf(R.id.auto_haus), (0 until karten.indexOfChild(liste)).map { karten.getChildAt(it) }.filter { it is LinearLayout }.map { it.id })
     }
 
     @Test

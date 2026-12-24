@@ -309,8 +309,16 @@ class ApiClient(private val ctx: Context) {
         internal fun parseGeraet(body: String): Geraet? {
             val root = runCatching { JSONObject(body.trim()) }.getOrNull() ?: return null
             val card = root.optJSONObject(GeraetJson.CARD)?.takeIf { it.optString(CardJson.ENTITY_ID).isNotBlank() } ?: return null
-            val autos = root.optJSONArray(GeraetJson.AUTOMATIONEN)
-            val list = (0 until (autos?.length() ?: 0)).mapNotNull { i ->
+            return Geraet(
+                parseCardJson(card), parseAutomationen(root), HomesHttp.text(root, GeraetJson.AUTOMATIONEN_FEHLT), root.optJSONObject(GeraetJson.SAUGER)?.let(::parseSaugerblatt),
+                parseEinstellungen(root.optJSONArray(GeraetJson.EINSTELLUNGEN)),
+            )
+        }
+
+        /** The automations in [o], of a device's sheet or of the whole house: those with something to switch. */
+        internal fun parseAutomationen(o: JSONObject): List<Automation> {
+            val autos = o.optJSONArray(GeraetJson.AUTOMATIONEN)
+            return (0 until (autos?.length() ?: 0)).mapNotNull { i ->
                 val a = autos!!.optJSONObject(i) ?: return@mapNotNull null
                 val id = a.optString(GeraetJson.ENTITY_ID).takeIf { it.startsWith("automation.") } ?: return@mapNotNull null
                 Automation(
@@ -318,10 +326,6 @@ class ApiClient(private val ctx: Context) {
                     a.optLong(GeraetJson.ZULETZT_MS, 0).takeIf { it > 0 }, a.optBoolean(GeraetJson.WEG),
                 )
             }
-            return Geraet(
-                parseCardJson(card), list, HomesHttp.text(root, GeraetJson.AUTOMATIONEN_FEHLT), root.optJSONObject(GeraetJson.SAUGER)?.let(::parseSaugerblatt),
-                parseEinstellungen(root.optJSONArray(GeraetJson.EINSTELLUNGEN)),
-            )
         }
 
         private fun parseEinstellungen(a: org.json.JSONArray?): List<Einstellung> = (0 until (a?.length() ?: 0)).mapNotNull { i ->

@@ -1094,7 +1094,7 @@ filters nothing. The row Mehr → Auslöser is there while `/napi/kann`'s
   `[{"id","name"}]`: the row says „startet: Gute Nacht“. Tapping one of
   HA's tags (action `""`) shows them in a card, each with „Lösen“, and
   „Mit einer Automation verbinden“ (`GET /napi/automationen?q=` →
-  `{"ok":true,"automationen":[{"id","name","an"}]}`, searched as one types,
+  `{"ok":true,"automationen":[{"id"?,"entity_id","name","an","zuletzt_ms"?,"weg"?}]}`, also the list „Läuft von selbst“; searched as one types,
   the linked ones left out, an off one „(aus)“) and „Neue Automation“ (one
   sentence: „Was soll passieren, wenn jemand ‚Bürotür‘ berührt?“). Each is
   two steps: `POST /napi/ausloeser/tag/{tag}/verbinden|loesen

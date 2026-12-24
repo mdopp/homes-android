@@ -551,12 +551,22 @@
             android:label="@string/behalten_titel"
             android:theme="@style/Theme.Homes" />
 
-        <!-- Mehr → Auslöser (homes ADR 0004): HA's tags, a new tag written, „Ladestation melden“. -->
+        <!-- Automationen (homes ADR 0004): the house's, HA's tags, a new tag written, „Ladestation melden“. -->
         <activity
             android:name=".ausloeser.AusloeserActivity"
-            android:exported="false"
+            android:exported="true"
             android:label="@string/ausloeser_title"
-            android:theme="@style/Theme.Homes" />
+            android:theme="@style/Theme.Homes">
+            <!-- „Alle Automationen“ on Homes' Geräte (owner 2026-12-24). -->
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data
+                    android:scheme="cloud.dopp.homes"
+                    android:host="automationen" />
+            </intent-filter>
+        </activity>
 
         <!-- Mehr → Aufträge (laib ADR 0038 §4): the Auftragsbrett, an admin's phone only. Opened by
              cloud.dopp.homes://auftrag/<id> and by Homes' https://${homesHost}/auftraege/<id> (the

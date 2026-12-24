@@ -153,14 +153,13 @@ class BereicheTest {
         assertEquals(EinstellungenActivity::class.java.name, geoeffnet(start)?.component?.className)
         val a = Robolectric.buildActivity(EinstellungenActivity::class.java).setup().get()
         val z = zeilen(a)
-        assertEquals("Meine Daten is behind Daten sichern", listOf("Auslöser", "Apps", "Box", "Wenn du mal Zeit hast"), z.map { it.titel() })
+        assertEquals("Meine Daten is behind Daten sichern", listOf("Apps", "Box", "Wenn du mal Zeit hast"), z.map { it.titel() })
         val sichert = a.findViewById<ViewGroup>(R.id.zahnrad_sichert).let { g -> (0 until g.childCount).map { g.getChildAt(it) } }
         assertEquals("aus", sichert.single { it.titel() == "Standort aufzeichnen" }.findViewById<TextView>(R.id.einr_unter).text.toString())
         fun tippen(titel: String): Intent? {
             z.single { it.titel() == titel }.performClick()
             return geoeffnet(a)
         }
-        assertEquals("cloud.dopp.homes.ausloeser.AusloeserActivity", tippen("Auslöser")?.component?.className)
         assertEquals("Laib's list itself", "https://apps.example/", tippen("Apps")?.dataString)
         assertEquals("https://homes.example/fuer-dich", tippen("Wenn du mal Zeit hast")?.dataString)
         assertEquals("not an https address: none", null, Kann.lesen(kann(START).dropLast(1) + ",\"apps_url\":\"javascript:x\"}")!!.appsUrl)

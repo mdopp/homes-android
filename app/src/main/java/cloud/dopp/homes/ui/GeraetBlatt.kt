@@ -1,7 +1,6 @@
 package cloud.dopp.homes.ui
 
 import android.app.Activity
-import android.content.res.ColorStateList
 import android.view.ContextThemeWrapper
 import android.view.View
 import android.view.ViewGroup
@@ -9,7 +8,6 @@ import android.widget.Button
 import android.widget.LinearLayout
 import android.widget.ScrollView
 import android.widget.TextView
-import androidx.appcompat.widget.SwitchCompat
 import cloud.dopp.homes.R
 import cloud.dopp.homes.data.ApiClient
 import cloud.dopp.homes.data.Automation
@@ -370,27 +368,8 @@ class GeraetBlatt(
         titel(R.string.auto_titel)
         g.automationenFehlt?.let { text(it, R.style.Text_Homes_Body) }
         if (g.automationen.isEmpty() && g.automationenFehlt == null) text(ctx.getString(R.string.auto_keine), R.style.Text_Homes_Body)
-        g.automationen.forEach { automation(it) }
+        g.automationen.forEach { a -> add(AutomationZeile.zeile(ctx, a, a.entityId in schaltet) { an -> schalten(a, an) }) }
         fehler?.let { text(it, R.style.Text_Homes_Body).setTextColor(ctx.getColor(R.color.gestaltung_bad)) }
-    }
-
-    private fun automation(a: Automation) {
-        val row = LinearLayout(ctx).apply { orientation = LinearLayout.HORIZONTAL }
-        val worte = LinearLayout(ctx).apply { orientation = LinearLayout.VERTICAL }
-        worte.addView(TextView(ctx, null, 0, R.style.Text_Homes_Body).apply { text = a.name })
-        val detail = if (a.entityId in schaltet) ctx.getString(R.string.auto_schaltet) else GeraetWorte.detail(ctx, a, System.currentTimeMillis())
-        worte.addView(TextView(ctx, null, 0, R.style.Text_Homes_Label).apply { text = detail })
-        row.addView(worte, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
-        if (!a.weg) {
-            val sw = SwitchCompat(ctx)
-            sw.isChecked = a.an
-            sw.isEnabled = a.entityId !in schaltet
-            sw.contentDescription = a.name
-            sw.thumbTintList = ColorStateList.valueOf(ctx.getColor(R.color.gestaltung_ink))
-            sw.setOnCheckedChangeListener { _, an -> schalten(a, an) }
-            row.addView(sw)
-        }
-        add(row)
     }
 
     /**
@@ -429,7 +408,7 @@ class GeraetBlatt(
         fehler = null
         zeichnen()
         thread {
-            val ok = runCatching { rufen(a.entityId, if (an) "automation.turn_on" else "automation.turn_off") }.getOrDefault(false)
+            val ok = runCatching { rufen(a.entityId, AutomationZeile.dienst(an)) }.getOrDefault(false)
             activity.runOnUiThread {
                 schaltet -= a.entityId
                 if (!ok) fehler = ctx.getString(R.string.auto_fehlgeschlagen, a.name)
