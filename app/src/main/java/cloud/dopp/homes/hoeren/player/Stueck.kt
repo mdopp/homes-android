@@ -1,0 +1,60 @@
+package cloud.dopp.homes.hoeren.player
+
+import org.json.JSONArray
+import org.json.JSONObject
+
+/** One audio file: its [key] on the phone, where it is loaded from ([uri]), seconds, and its size (0: not known). */
+data class Teil(val key: String, val uri: String, val dauer: Double, val groesse: Long)
+
+/** Where somebody stopped, in seconds over the whole; [offen]: Homes does not have it yet. */
+data class Stelle(val sekunden: Double, val dauer: Double, val fertig: Boolean, val am: Long, val offen: Boolean = false)
+
+/**
+ * What one hears: an episode of [feed] by its own id [folge], or the book [buch] of the box. [von] is the podcast or
+ * the author, [am] when an episode came out. A book's files ([teile]) are asked for when it is first wanted.
+ */
+data class Stueck(
+    val id: String,
+    val titel: String,
+    val von: String,
+    val dauer: Double,
+    val am: Long,
+    val teile: List<Teil>,
+    val feed: String? = null,
+) {
+    val folge: String? get() = feed?.let { id.removePrefix(it + TRENNER) }
+    val buch: String? get() = if (feed == null) id.removePrefix(BUCH) else null
+
+    fun json(): JSONObject = JSONObject()
+        .put(ID, id).put(TITEL, titel).put(VON, von).put(DAUER, dauer).put(AM, am).putOpt(FEED, feed)
+        .put(TEILE, JSONArray(teile.map { JSONObject().put(ID, it.key).put(URI, it.uri).put(DAUER, it.dauer).put(GROESSE, it.groesse) }))
+
+    companion object {
+        private const val TRENNER = "\n"
+        private const val BUCH = "buch:"
+        private const val ID = "id"
+        private const val TITEL = "titel"
+        private const val VON = "von"
+        private const val DAUER = "dauer"
+        private const val AM = "am"
+        private const val FEED = "feed"
+        private const val TEILE = "teile"
+        private const val URI = "uri"
+        private const val GROESSE = "groesse"
+
+        fun folgeId(feed: String, folge: String) = feed + TRENNER + folge
+        fun buchId(buch: String) = BUCH + buch
+
+        fun aus(o: JSONObject) = Stueck(
+            o.getString(ID), o.getString(TITEL), o.getString(VON), o.getDouble(DAUER), o.getLong(AM),
+            o.getJSONArray(TEILE).objekte().map { Teil(it.getString(ID), it.getString(URI), it.getDouble(DAUER), it.getLong(GROESSE)) },
+            o.optString(FEED).ifEmpty { null },
+        )
+    }
+}
+
+/** The objects of an array; none of a missing one. */
+fun JSONArray?.objekte(): List<JSONObject> = if (this == null) emptyList() else (0 until length()).mapNotNull { optJSONObject(it) }
+
+/** One of the person's podcasts and the episodes its feed had when last read, newest first. */
+data class Podcast(val feed: String, val titel: String, val folgen: List<Stueck>)

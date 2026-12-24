@@ -1,0 +1,87 @@
+package cloud.dopp.homes.hoeren.player
+
+import android.annotation.SuppressLint
+import android.content.Context
+import androidx.annotation.OptIn
+import androidx.core.net.toUri
+import androidx.media3.common.C
+import androidx.media3.common.util.UnstableApi
+import androidx.media3.database.StandaloneDatabaseProvider
+import androidx.media3.datasource.DataSpec
+import androidx.media3.datasource.DefaultHttpDataSource
+import androidx.media3.datasource.ResolvingDataSource
+import androidx.media3.datasource.cache.CacheDataSource
+import androidx.media3.datasource.cache.CacheWriter
+import androidx.media3.datasource.cache.ContentMetadata
+import androidx.media3.datasource.cache.NoOpCacheEvictor
+import androidx.media3.datasource.cache.SimpleCache
+import cloud.dopp.homes.data.Napi
+import cloud.dopp.homes.data.ServerStore
+import cloud.dopp.homes.data.TokenStore
+import java.io.File
+import java.io.IOException
+
+/**
+ * The sound kept on the phone: one cache the download fills and the player reads. The player never writes into it, so
+ * the two do not wait for each other; what the download has not reached yet the player takes from the net, and goes
+ * over to the phone's as soon as it is there. A broken download goes on where it stopped (Range).
+ */
+@OptIn(UnstableApi::class)
+class Speicher private constructor(private val ctx: Context) {
+    private val cache = SimpleCache(File(Ablage.ordner(ctx), "ton"), NoOpCacheEvictor(), StandaloneDatabaseProvider(ctx))
+
+    /** The net: a publisher as itself, Homes' files with the phone's token, which goes nowhere else. */
+    private val netz = ResolvingDataSource.Factory(
+        DefaultHttpDataSource.Factory().setUserAgent(Feed.WER).setConnectTimeoutMs(WARTEN).setReadTimeoutMs(WARTEN),
+        ResolvingDataSource.Resolver { spec -> aufloesen(spec) },
+    )
+
+    @Throws(IOException::class)
+    private fun aufloesen(spec: DataSpec): DataSpec {
+        if (spec.uri.scheme != null) return spec
+        val base = ServerStore.baseUrl(ctx)?.trimEnd('/')
+        val token = TokenStore.get(ctx)
+        if (base == null || token == null) throw IOException("not paired")
+        return spec.withUri((base + spec.uri).toUri()).withAdditionalHeaders(mapOf(Napi.AUTH_HEADER to Napi.bearer(token)))
+    }
+
+    /** For the player: from the phone, else the net. */
+    fun zumHoeren(): CacheDataSource.Factory = CacheDataSource.Factory().setCache(cache).setUpstreamDataSourceFactory(netz).setCacheWriteDataSinkFactory(null)
+
+    /** Loads what of [t] is not here yet; [weiter] is asked with the bytes there are, false ends it. Blocking. */
+    @Throws(IOException::class)
+    fun laden(t: Teil, weiter: (Long) -> Boolean) {
+        val quelle = CacheDataSource.Factory().setCache(cache).setUpstreamDataSourceFactory(netz).createDataSource()
+        lateinit var schreiber: CacheWriter
+        schreiber = CacheWriter(quelle, DataSpec.Builder().setUri(t.uri.toUri()).setKey(t.key).build(), null) { _, da, _ -> if (!weiter(da)) schreiber.cancel() }
+        schreiber.cache()
+    }
+
+    /** All of [t] is on the phone. */
+    fun ganz(t: Teil): Boolean {
+        val laenge = ContentMetadata.getContentLength(cache.getContentMetadata(t.key))
+        return laenge > 0 && cache.isCached(t.key, 0, laenge)
+    }
+
+    /** All of [s] is on the phone. */
+    fun ganz(s: Stueck): Boolean = s.teile.isNotEmpty() && s.teile.all(::ganz)
+
+    /** How much of [s] is here, in percent. */
+    fun prozent(s: Stueck): Int {
+        val soll = s.teile.sumOf { t -> ContentMetadata.getContentLength(cache.getContentMetadata(t.key)).takeIf { it > 0 } ?: t.groesse }
+        val da = s.teile.sumOf { cache.getCachedBytes(it.key, 0, C.LENGTH_UNSET.toLong()) }
+        return if (soll <= 0) 0 else (da * 100 / soll).toInt().coerceIn(0, 99)
+    }
+
+    /** Takes away the sound of everything [bleibt] does not name. */
+    fun aufraeumen(bleibt: Set<String>) = cache.keys.filter { it !in bleibt }.forEach(cache::removeResource)
+
+    companion object {
+        private const val WARTEN = 20_000
+
+        @SuppressLint("StaticFieldLeak") // the application's context, which lives as long as the process
+        private var einer: Speicher? = null
+
+        fun von(ctx: Context): Speicher = synchronized(this) { einer?.takeIf { it.ctx == ctx.applicationContext } ?: Speicher(ctx.applicationContext).also { einer = it } }
+    }
+}

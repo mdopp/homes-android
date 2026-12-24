@@ -1,0 +1,137 @@
+package cloud.dopp.homes.hoeren.player
+
+import org.xmlpull.v1.XmlPullParser
+import org.xmlpull.v1.XmlPullParserException
+import org.xmlpull.v1.XmlPullParserFactory
+import java.io.FilterInputStream
+import java.io.IOException
+import java.io.InputStream
+import java.net.HttpURLConnection
+import java.net.URL
+import java.text.ParseException
+import java.text.SimpleDateFormat
+import java.util.Locale
+
+/**
+ * A podcast's feed, read by the phone from its publisher. It is a stranger's XML: no document type and no entity of
+ * its own is resolved, every text is cut, reading ends after [HOECHSTENS] episodes or [GRENZE] bytes, and
+ * nothing of its HTML is kept or shown.
+ */
+object Feed {
+    private const val HOECHSTENS = 300
+    private const val GRENZE = 30L * 1024 * 1024
+    private const val TEXT = 500
+    private const val ADRESSE = 2000
+    private const val WARTEN = 15_000
+    private const val ITEM = "item"
+    private const val OFFEN = "http://"
+
+    /** How the phone names itself to publishers: no word of its model or Android. */
+    const val WER = "Homes"
+
+    /** A publisher's address without a lock gets one: the app sends nothing in the clear. */
+    fun sicher(url: String): String = if (url.startsWith(OFFEN)) "https://" + url.substring(OFFEN.length) else url
+
+    /** The feed's episodes, newest first. Blocking. */
+    @Throws(IOException::class)
+    fun laden(feed: String, podcast: String): List<Stueck> {
+        val c = URL(sicher(feed)).openConnection() as? HttpURLConnection ?: throw IOException("no web address")
+        try {
+            c.connectTimeout = WARTEN
+            c.readTimeout = WARTEN
+            c.setRequestProperty("User-Agent", WER)
+            if (c.responseCode != HttpURLConnection.HTTP_OK) throw IOException("feed: ${c.responseCode}")
+            return lesen(Begrenzt(c.inputStream, GRENZE), feed, podcast)
+        } catch (e: XmlPullParserException) {
+            throw IOException("no feed", e)
+        } finally {
+            c.disconnect()
+        }
+    }
+
+    /** [ein] as a feed. */
+    fun lesen(ein: InputStream, feed: String, podcast: String): List<Stueck> {
+        val x = XmlPullParserFactory.newInstance().newPullParser()
+        x.setFeature(XmlPullParser.FEATURE_PROCESS_NAMESPACES, false)
+        x.setFeature(XmlPullParser.FEATURE_PROCESS_DOCDECL, false)
+        x.setInput(ein, null)
+        val folgen = LinkedHashMap<String, Stueck>()
+        while (folgen.size < HOECHSTENS && x.next() != XmlPullParser.END_DOCUMENT) {
+            if (x.eventType == XmlPullParser.START_TAG && x.name == ITEM) folge(x, feed, podcast)?.let { folgen.putIfFehlt(it) }
+        }
+        return folgen.values.sortedByDescending { it.am }
+    }
+
+    private fun LinkedHashMap<String, Stueck>.putIfFehlt(s: Stueck) {
+        if (s.id !in this) put(s.id, s)
+    }
+
+    /** One `<item>`; null without a sound file. */
+    private fun folge(x: XmlPullParser, feed: String, podcast: String): Stueck? {
+        val tiefe = x.depth
+        val worte = HashMap<String, String>()
+        var ton: Teil? = null
+        while (!(x.next() == XmlPullParser.END_TAG && x.depth == tiefe)) {
+            if (x.eventType == XmlPullParser.END_DOCUMENT) return null
+            if (x.eventType != XmlPullParser.START_TAG || x.depth != tiefe + 1) continue
+            when (val name = x.name) {
+                "enclosure" -> ton = ton ?: tonAus(x)
+                "title", "guid", "pubDate", "itunes:duration" -> if (name !in worte) worte[name] = text(x)
+            }
+        }
+        val t = ton ?: return null
+        val id = Stueck.folgeId(feed, worte["guid"].orEmpty().ifEmpty { t.uri })
+        val dauer = dauer(worte["itunes:duration"].orEmpty())
+        return Stueck(id, worte["title"].orEmpty().take(TEXT).ifEmpty { podcast }, podcast, dauer, zeit(worte["pubDate"].orEmpty()), listOf(t.copy(key = id, dauer = dauer)), feed)
+    }
+
+    /** An enclosure that is sound: by its type, or without one by its ending. */
+    private fun tonAus(x: XmlPullParser): Teil? {
+        val url = x.getAttributeValue(null, "url").orEmpty().trim()
+        val art = x.getAttributeValue(null, "type").orEmpty().trim().lowercase(Locale.ROOT)
+        val ton = if (art.isEmpty()) ENDUNG.containsMatchIn(url) else art.startsWith("audio/")
+        val adresse = sicher(url)
+        if (!ton || url.length > ADRESSE || !adresse.startsWith("https://")) return null
+        return Teil("", adresse, 0.0, x.getAttributeValue(null, "length").orEmpty().trim().toLongOrNull()?.coerceAtLeast(0) ?: 0)
+    }
+
+    private val ENDUNG = Regex("""\.(mp3|m4a|aac|ogg|opus)(\?|$)""", RegexOption.IGNORE_CASE)
+
+    /** The element's text, its children's left out. */
+    private fun text(x: XmlPullParser): String {
+        val tiefe = x.depth
+        val b = StringBuilder()
+        while (!(x.next() == XmlPullParser.END_TAG && x.depth == tiefe) && x.eventType != XmlPullParser.END_DOCUMENT) {
+            if (x.eventType == XmlPullParser.TEXT && x.depth == tiefe && b.length < ADRESSE) b.append(x.text)
+        }
+        return b.toString().trim().take(ADRESSE)
+    }
+
+    /** `3723`, `62:03` or `1:02:03` in seconds; 0 when it says none. */
+    fun dauer(s: String): Double {
+        val teile = s.trim().split(':').map { it.toDoubleOrNull() ?: return 0.0 }
+        return if (teile.size > 3) 0.0 else teile.fold(0.0) { summe, t -> summe * 60 + t }.coerceIn(0.0, 1e6)
+    }
+
+    /** An RFC 822 date in Unix milliseconds; 0 when it says none. */
+    fun zeit(s: String): Long {
+        for (muster in listOf("EEE, d MMM yyyy HH:mm:ss Z", "EEE, d MMM yyyy HH:mm:ss z", "d MMM yyyy HH:mm:ss Z", "EEE, d MMM yyyy HH:mm Z")) {
+            try {
+                return SimpleDateFormat(muster, Locale.US).parse(s.trim())?.time ?: 0
+            } catch (ignored: ParseException) {
+                continue
+            }
+        }
+        return 0
+    }
+
+    /** A stream that ends with an error after [rest] bytes. */
+    private class Begrenzt(ein: InputStream, private var rest: Long) : FilterInputStream(ein) {
+        override fun read(): Int = super.read().also { if (it >= 0) zaehlen(1) }
+        override fun read(b: ByteArray, off: Int, len: Int): Int = super.read(b, off, len).also { zaehlen(it) }
+        private fun zaehlen(n: Int) {
+            rest -= n.coerceAtLeast(0)
+            if (rest < 0) throw IOException("the feed is too large")
+        }
+    }
+}

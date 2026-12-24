@@ -21,6 +21,7 @@ import cloud.dopp.homes.einrichtung.EinrichtungStore
 import cloud.dopp.homes.hoeren.GesehenActivity
 import cloud.dopp.homes.hoeren.HoerenActivity
 import cloud.dopp.homes.hoeren.MusikActivity
+import cloud.dopp.homes.hoeren.player.PlayerListeActivity
 import cloud.dopp.homes.kann.KannStore
 import cloud.dopp.homes.ui.HomeActivity
 import okhttp3.mockwebserver.Dispatcher
@@ -31,7 +32,6 @@ import org.json.JSONObject
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
-import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
@@ -164,7 +164,8 @@ class HoerenTest {
         assertEquals(MusikActivity::class.java.name, shadowOf(a).nextStartedActivity.component?.className)
         reihe("Gesehen & Gehört")
         assertEquals(GesehenActivity::class.java.name, shadowOf(a).nextStartedActivity.component?.className)
-        assertNull("the player is not in yet: Homes' page", HoerenActivity.bildschirm("podcasts"))
+        reihe("Podcasts und Hörbücher")
+        assertEquals("the app's own player", PlayerListeActivity::class.java.name, shadowOf(a).nextStartedActivity.component?.className)
         malen(a, "liste")
 
         KannStore.neu(ctx(), kann(reihen.take(2)), "\"k2\"")

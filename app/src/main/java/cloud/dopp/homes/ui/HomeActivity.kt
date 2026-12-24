@@ -663,6 +663,7 @@ class HomeActivity : AppCompatActivity() {
         Assistent.clear(this)
         Pairing.cancel(this)
         Laufwerk.vergessen(applicationContext) // its account on the network drive; Homes ends it on the box
+        cloud.dopp.homes.hoeren.player.Laden.vergessen(applicationContext) // what this person heard, and the sound kept here
         HomesKonto.entfernen(applicationContext) // the household's contacts and calendars leave with the pairing (#206)
         KannStore.clear(this) // the next Homes says afresh what it can do
         cloud.dopp.homes.zeile.LageLeser.vergessen(this) // the live line and the badge forget the box

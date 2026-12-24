@@ -1,0 +1,211 @@
+package cloud.dopp.homes.hoeren.player
+
+import android.app.Application
+import android.content.Context
+import android.graphics.Bitmap
+import android.graphics.Canvas
+import android.view.LayoutInflater
+import android.view.View
+import android.view.ViewGroup
+import android.widget.Button
+import android.widget.TextView
+import androidx.appcompat.view.ContextThemeWrapper
+import androidx.core.view.isVisible
+import androidx.recyclerview.widget.LinearLayoutManager
+import androidx.recyclerview.widget.RecyclerView
+import androidx.test.core.app.ApplicationProvider
+import cloud.dopp.homes.R
+import cloud.dopp.homes.RepoFiles
+import org.junit.After
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
+import org.junit.Before
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.Shadows.shadowOf
+import org.robolectric.annotation.Config
+import org.robolectric.annotation.GraphicsMode
+import java.io.File
+
+/**
+ * „Podcasts und Hörbücher“ as it looks: the list, one podcast, an episode playing, a book, a speaker that could not
+ * seek, and no net; drawn into `build/widget-preview/hoeren-<name>.png` (and `$WIDGET_PREVIEW_DIR`).
+ */
+@RunWith(RobolectricTestRunner::class)
+@GraphicsMode(GraphicsMode.Mode.NATIVE)
+@Config(sdk = [34], qualifiers = "w411dp-h891dp-xxhdpi")
+class HoerenPreviewTest {
+    private val app: Application = ApplicationProvider.getApplicationContext()
+    private val ctx: Context = ContextThemeWrapper(app, R.style.Theme_Homes)
+    private val getippt = ArrayList<String>()
+
+    private val feed = "https://politik.example/rss"
+    private val wissen = "https://wissen.example/rss"
+
+    private fun folge(feed: String, von: String, n: Int, titel: String, dauer: Double, tag: Long): Stueck {
+        val id = Stueck.folgeId(feed, "$n")
+        return Stueck(id, titel, von, dauer, TAG0 - tag * 86_400_000, listOf(Teil(id, "https://cdn.example/$n.mp3", dauer, 0)), feed)
+    }
+
+    private val eins = folge(feed, "Politik der Woche", 1, "Folge 412: Was der Haushalt für die Städte bedeutet", 4510.0, 1)
+    private val zwei = folge(wissen, "Wissen am Morgen", 2, "Warum Schnee leise macht", 720.0, 0)
+    private val drei = folge(feed, "Politik der Woche", 3, "Folge 411: Die Bahn und ihre Brücken", 5120.0, 8)
+    private val wal = Stueck(Stueck.buchId("b1"), "Der weiße Wal", "Klassiker der See", 87_300.0, 0, listOf(Teil("b/1", "/napi/x", 87_300.0, 0)))
+    private val insel = Stueck(Stueck.buchId("b2"), "Die geheime Insel", "Abenteuer", 41_000.0, 0, emptyList())
+
+    @Before
+    fun setUp() {
+        Laden.fehler.clear()
+        Laden.laeuft.clear()
+        val a = Ablage.von(app)
+        a.podcastsVonHomes(Wissen(listOf(Podcast(feed, "Politik der Woche", emptyList()), Podcast(wissen, "Wissen am Morgen", emptyList())), emptyList(), emptyMap()))
+        a.folgen(feed, listOf(eins, drei))
+        a.folgen(wissen, listOf(zwei))
+        a.buecherVonHomes(Wissen(emptyList(), listOf(wal, insel), emptyMap()))
+        a.buch(wal)
+        a.merken(eins.id, Stelle(1840.0, 4510.0, false, 20))
+        a.merken(wal.id, Stelle(30_120.0, 87_300.0, false, 10))
+    }
+
+    @After
+    fun tearDown() {
+        Laden.fehler.clear()
+        Laden.laeuft.clear()
+    }
+
+    private val taten = object : ListeTaten {
+        override fun spielen(s: Stueck) { getippt += "spielen ${s.titel}" }
+        override fun knopf(s: Stueck, tat: Tat) { getippt += "$tat ${s.titel}" }
+        override fun podcast(p: Podcast) { getippt += "podcast ${p.titel}" }
+        override fun alleBuecher() { getippt += "alle" }
+        override fun abonnieren(link: String) { getippt += "abo $link" }
+        override fun immer(p: Podcast, an: Boolean) { getippt += "immer $an" }
+        override fun beenden(p: Podcast) { getippt += "ende ${p.titel}" }
+    }
+
+    private fun zeilen(ohneNetz: Boolean = false, p: Podcast? = null): List<Zeile> =
+        Liste(ctx, Ablage.von(app), Speicher.von(app), ohneNetz).run { if (p == null) alles(false) else podcast(p) }
+
+    private fun liste(zeilen: List<Zeile>, kopf: String? = null, satz: String? = null, name: String): View {
+        val v = LayoutInflater.from(ctx).inflate(R.layout.activity_hoeren, null)
+        kopf?.let { v.findViewById<TextView>(R.id.hoeren_kopf).text = it }
+        v.findViewById<TextView>(R.id.hoeren_stand).apply {
+            text = satz
+            isVisible = satz != null
+        }
+        v.findViewById<View>(R.id.hoeren_nochmal).isVisible = satz != null
+        v.findViewById<RecyclerView>(R.id.hoeren_liste).apply {
+            layoutManager = LinearLayoutManager(ctx)
+            adapter = ListeAnsicht(taten).also { it.submitList(zeilen) }
+        }
+        shadowOf(android.os.Looper.getMainLooper()).idle()
+        malen(v, name)
+        return v
+    }
+
+    private fun malen(v: View, name: String) {
+        val m = ctx.resources.displayMetrics
+        v.setBackgroundResource(R.color.gestaltung_bg)
+        v.measure(View.MeasureSpec.makeMeasureSpec(m.widthPixels, View.MeasureSpec.EXACTLY), View.MeasureSpec.makeMeasureSpec(m.heightPixels, View.MeasureSpec.EXACTLY))
+        v.layout(0, 0, m.widthPixels, m.heightPixels)
+        val out = Bitmap.createBitmap(m.widthPixels, m.heightPixels, Bitmap.Config.ARGB_8888)
+        v.draw(Canvas(out))
+        listOfNotNull(File(RepoFiles.root, "app/build/widget-preview"), System.getenv("WIDGET_PREVIEW_DIR")?.let(::File)).forEach { dir ->
+            dir.mkdirs()
+            File(dir, "hoeren-$name.png").outputStream().use { out.compress(Bitmap.CompressFormat.PNG, 100, it) }
+        }
+    }
+
+    private fun texte(v: View): List<String> = when (v) {
+        is ViewGroup -> (0 until v.childCount).flatMap { texte(v.getChildAt(it)) }
+        is TextView -> if (v.isVisible) listOf(v.text.toString()) else emptyList()
+        else -> emptyList()
+    }
+
+    @Test
+    fun theListBegunFirstThenNewThenBooks() {
+        Ablage.von(app).wuenschen(eins.id, Wunsch.JETZT)
+        Laden.laeuft[eins.id] = 43
+        Ablage.von(app).wuenschen(zwei.id, Wunsch.WLAN)
+        val z = zeilen()
+        val koepfe = z.filterIsInstance<Zeile.Kopf>().map { it.text }
+        assertEquals(listOf("Weiterhören", "Neue Folgen", "Deine Podcasts", "Hörbücher"), koepfe)
+        val reihen = z.filterIsInstance<Zeile.Reihe>()
+        assertEquals("a begun one is not new too", listOf(eins, wal, zwei, drei, insel), reihen.map { it.stueck })
+        assertEquals(listOf("43 %", "Laden", "Wartet auf WLAN", "Laden", "Laden"), reihen.map { it.knopf })
+        assertTrue(reihen[0].unten, reihen[0].unten.endsWith("noch 45 Min."))
+        assertTrue(reihen[1].unten, reihen[1].unten.endsWith("noch 15 Std. 53 Min."))
+        val v = liste(z, name = "liste")
+        val r = v.findViewById<RecyclerView>(R.id.hoeren_liste)
+        r.findViewHolderForAdapterPosition(1)!!.itemView.run {
+            performClick()
+            findViewById<Button>(R.id.hoeren_knopf).performClick()
+        }
+        assertEquals(listOf("spielen ${eins.titel}", "NICHT_LADEN ${eins.titel}"), getippt)
+    }
+
+    @Test
+    fun onePodcastWithItsSwitchAndWhyOneDidNotCome() {
+        Laden.fehler[drei.id] = app.getString(R.string.hoeren_laden_fehler)
+        val z = zeilen(p = Ablage.von(app).podcasts.first())
+        assertEquals(Tat.LADEN, (z.last() as Zeile.Reihe).tat)
+        val v = liste(z, kopf = "Politik der Woche", name = "podcast")
+        assertTrue(texte(v).containsAll(listOf("Die neueste Folge immer laden", "Abo beenden", "Nochmal")))
+    }
+
+    @Test
+    fun withoutANetWhatIsNotHereIsFaint() {
+        val z = zeilen(ohneNetz = true)
+        assertTrue(z.filterIsInstance<Zeile.Reihe>().all { it.blass })
+        liste(z, satz = app.getString(R.string.hoeren_kein_netz), name = "ohne-netz")
+    }
+
+    private fun spieler(z: Spielstand, name: String): View {
+        val v = LayoutInflater.from(ctx).inflate(R.layout.activity_spieler, null)
+        val gerufen = object : SpielerAnsicht.Taten {
+            override fun pause() { getippt += "pause" }
+            override fun springen(vor: Boolean) { getippt += "springen $vor" }
+            override fun suchen(sekunden: Double) { getippt += "suchen" }
+            override fun tempo(t: Float) { getippt += "tempo $t" }
+            override fun lautsprecher() { getippt += "lautsprecher" }
+        }
+        SpielerAnsicht(v, gerufen).zeigen(z)
+        malen(v, name)
+        return v
+    }
+
+    @Test
+    fun anEpisodePlaying() {
+        val v = spieler(Spielstand(eins, 1840.0, 4510.0, spielt = true, tempo = 1.2f), "folge")
+        assertTrue(texte(v).containsAll(listOf("30:40", "−44:30", "1,2", "Auf Lautsprecher")))
+        assertEquals("Pause", v.findViewById<View>(R.id.spieler_pause).contentDescription)
+        listOf(R.id.spieler_pause, R.id.spieler_zurueck, R.id.spieler_vor, R.id.spieler_tempo_5, R.id.spieler_lautsprecher).forEach { v.findViewById<View>(it).performClick() }
+        assertEquals(listOf("pause", "springen false", "springen true", "tempo 2.0", "lautsprecher"), getippt)
+    }
+
+    @Test
+    fun aBookHasOneBarOverTheWholeAndNoSpeaker() {
+        val v = spieler(Spielstand(wal, 30_120.0, 87_300.0, spielt = true), "buch")
+        assertTrue(texte(v).containsAll(listOf("8:22:00", "−15:53:00")))
+        assertFalse(v.findViewById<View>(R.id.spieler_lautsprecher).isVisible)
+    }
+
+    @Test
+    fun withoutANetThePlayerSaysWhy() {
+        val v = spieler(Spielstand(zwei, 0.0, 720.0, spielt = false, satz = app.getString(R.string.hoeren_nicht_hier)), "folge-ohne-netz")
+        assertEquals("Abspielen", v.findViewById<View>(R.id.spieler_pause).contentDescription)
+    }
+
+    @Test
+    fun aSpeakerThatDidNotSeekIsSaid() {
+        val satz = app.getString(R.string.hoeren_box_von_vorn, "Küche", "30:40")
+        val v = spieler(Spielstand(eins, 1840.0, 4510.0, spielt = false, satz = satz, box = Box("media_player.x", "Küche")), "lautsprecher")
+        assertTrue(texte(v).containsAll(listOf(satz, "Hier weiterhören")))
+    }
+
+    private companion object {
+        const val TAG0 = 1_798_000_000_000L
+    }
+}

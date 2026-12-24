@@ -334,7 +334,7 @@ class PairingTest {
         assertNotNull("no confirmation dialog", d)
         assertTrue(message(d!!).contains("other.example"))
         confirm()
-        settle { TokenStore.get(ctx()) != null }
+        settle { TokenStore.get(ctx()) != null && ServerStore.baseUrl(ctx()) != "https://homes.example" }
         assertEquals(listOf("https://other.example C1"), asked)
         assertEquals("a scanned code has no secret", listOf(""), secrets)
         assertEquals("https://other.example", ServerStore.baseUrl(ctx()))

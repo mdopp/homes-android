@@ -18,7 +18,7 @@ kt() { find "$@" -name '*.kt' -exec cat {} + 2>/dev/null | wc -l; }
 budget() { # budget <package> <cap>  — "." is the files beside the packages
   name=$1 cap=$2
   if [ "$name" = . ]; then prod=$(find $src -maxdepth 1 -name '*.kt' -exec cat {} + 2>/dev/null | wc -l)
-  else prod=$(kt "$src/$name"); fi
+  else prod=$(kt "$src/$name" -maxdepth 1); fi # a package inside another (hoeren/player) has its own line
   echo "$name: $prod of $cap"
   [ "$prod" -le "$cap" ] || { echo "error: $name over its cap of $cap lines (scripts/loc.sh)"; bad=1; }
   known="$known $name"
@@ -106,7 +106,8 @@ budget ui        5068  # 5006 -> 5068 (the owner 2026-12-24: „Das bisschen was
                        # 4246 -> 4375 (field bug 2026-11-30 (Namen halb übernommen), owner approved 2026-11-30 „Ja“): GanzerName, a whole name written into every name row in one batch or none, NFC-compared, what the phone has said back;
                        #   the export's name from the first writable raw contact's row, the one the correction writes; a refused batch reported as nothing written
                        # 4001 -> 4002 (owner 2026-12-03 (Telefon misst für die Werkstatt), owner approved 2026-12-03 „Ja“): HomeActivity's front fetches what the Werkstatt asked this phone to measure (MessungFrage.holen)
-budget data      3978  # 3932 -> 3978 (the owner 2026-12-24: „Das bisschen was da ist sollte in die App.“; ordered, the raise to be OK'd in the PR): Musik's and Gesehen's calls (Napi), the kept answers emptied for the next person (Vorrat);
+budget data      4078  # 3932 -> 4078 (the owner 2026-12-24: „Das bisschen was da ist sollte in die App.“; ordered, the raise to be OK'd in the PR): Musik's and Gesehen's calls (Napi), the kept answers emptied for the next person (Vorrat);
+                       # and the player's ten calls to Homes with their shapes ("Den Player mit allen vier Teilen bitte direkt.")
                        # 3930 -> 3932: an order says which skills it was given and opened (owner 2026-12-22: „Ja mach das“, laib Ablauf L-219, mdopp/homes#559; the need, the raise to be OK'd by him);
                        # 3918 -> 3930 (the security review the owner asked to have closed, 2026-12-22, homes ADR 0011; the raise to be OK'd by him): the pairing's secret, its fingerprint and the call that turns the link's code into the token (Pairing, ApiClient.koppeln), whoami gone;
                        # 3917 -> 3918 (the owner 2026-12-22: his phone notices when the box is down; the raise to be OK'd by him): the sync's client named for it
@@ -191,6 +192,9 @@ budget einrichtung 675 # 598 -> 675 (owner 2026-12-24: „Seite ohne Browser lei
                        # on the start screen, the launcher's four shortcuts and their trampoline
 budget hochladen  740  #   555 on 2026-11-04, a new package (owner): the Hochladen job — music and Takeout ZIPs, with the screen off;
                        # 583 -> 741 (owner, 2026-11-04: what shows as a notification shows in the open app): hochladen/Stand.kt, the row; 741 -> 740 (clean-up 2026-11-28, owner: „schau auch mal, ob wir nicht mal wieder Code aufräumen können“): lowered to its size
+budget hoeren/player 1900 #   new package 2026-12-24 (owner 2026-12-24: „Den Player mit allen vier Teilen bitte direkt.“; he approved about
+                       #   1,500 lines, the rest to be OK'd in the PR): „Podcasts und Hörbücher“ — the list, the player and its service (media3), the feeds, the sound kept
+                       #   on the phone, an episode on a speaker; hoeren/ itself is the other half of the tile
 budget archiv     247  #   new package 2026-11-11 (owner's call in its PR): Share → „Ins Archiv“, a Facebook or
                        # LinkedIn export told by its structure, encrypted on the phone to the archive, uploaded as `sozial`
 budget realtime   641  #   636 -> 641 (caps lifted for the owner's wish 2026-12-10 on the permanent notification, „Da sollte doch auch schon lange … etwas anderes stehen.“; the request counts as his yes, as the raises before, mdopp/homes#483): the jetzt frame read and answered by asking Homes; 664 -> 636 (lowered, 2026-12-07): the notification's words and channel moved to zeile/;   635: the live stream and its foreground service; 667 -> 617 (owner approved 2026-11-28 (Energie nur als Link)): no energy watch
@@ -303,13 +307,12 @@ budget verbindung 417  # 391 -> 417 (owner 2026-12-23: „Es schaltet direkt sta
 budget einkauf   544   # 569 -> 544 (2026-12-24, lowered): the bar with „Rückgängig“ is ui/Leiste.kt, shared with hoeren;
                        #   new package 2026-12-24 (the owner: „Einkaufsliste bitte auch!“; ordered, the cap to be OK'd in the PR): the lists on the phone, also without a net —
                        # the kept copy and the queue (EinkaufStore), the changes and what they do (Einkauf), the client, the sending with its job (Nachtrag), the screen
-budget hoeren    464  #   new package 2026-12-24 (the owner: „Musik braucht gerade sehr lange... Das bisschen was da ist sollte in die App.“, „Die Übersichtsseite gesehen & gehört auch in die App.“;
+budget hoeren    465  #   new package 2026-12-24 (the owner: „Musik braucht gerade sehr lange... Das bisschen was da ist sollte in die App.“, „Die Übersichtsseite gesehen & gehört auch in die App.“;
                        # ordered, the cap to be OK'd in the PR): the rows (HoerenActivity), the base of the two screens (Blatt), Musik, Gesehen & Gehört
 budget .           46  # 45 -> 46: the box-is-down notice of #377 (the owner 2026-12-22: his phone notices when the box is down), merged while this file was cut off after `data` and could not fail; set to the size it has, the raise to be OK'd by him;
                        #    33: HomesConfig.kt
                        # 35 -> 45 (owner approved 2026-11-28 (Was teilen? vorne öffnen)): HomesApp, the Application that registers Vorne
-for d in "$src"/*/; do
-  p=$(basename "$d")
+for p in $(find "$src" -mindepth 2 -name '*.kt' -printf '%P\n' | sed 's#/[^/]*$##' | sort -u); do
   case " $known " in *" $p "*) ;; *) echo "error: package $p has no cap in scripts/loc.sh"; bad=1 ;; esac
 done
 echo "total production: $(kt $src)  tests: $(kt app/src/test app/src/androidTest)"

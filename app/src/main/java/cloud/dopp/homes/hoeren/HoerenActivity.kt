@@ -9,6 +9,7 @@ import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.WindowCompat
 import androidx.core.view.isVisible
 import cloud.dopp.homes.R
+import cloud.dopp.homes.hoeren.player.PlayerListeActivity
 import cloud.dopp.homes.ui.Leiste
 import cloud.dopp.homes.ui.StartAngebot
 import cloud.dopp.homes.ui.Ueberblick
@@ -43,7 +44,7 @@ class HoerenActivity : AppCompatActivity() {
         fun bildschirm(id: String): Class<out Activity>? = when (id) {
             "musik" -> MusikActivity::class.java
             "gesehen" -> GesehenActivity::class.java
-            // "podcasts" -> cloud.dopp.homes.hoeren.player.PlayerListeActivity::class.java, once the player is in: only this line
+            "podcasts" -> PlayerListeActivity::class.java
             else -> null
         }
     }

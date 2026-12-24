@@ -96,12 +96,12 @@ object Pairing {
     fun store(ctx: Context, server: String, token: String): Outcome {
         if (!PairLinks.isDeviceToken(token)) return Outcome.REFUSED
         if (!TokenStore.save(ctx, token)) return Outcome.NOT_SAVED
+        if (ServerStore.baseUrl(ctx) != server) {
+            ServerStore.setBaseUrl(ctx, server) // at once: the new token is this server's only
+            Assistent.clear(ctx)
+        }
         EinkaufStore.neuGekoppelt(ctx)
         Vorrat.leeren(ctx)
-        if (ServerStore.baseUrl(ctx) != server) {
-            Assistent.clear(ctx)
-            ServerStore.setBaseUrl(ctx, server)
-        }
         return Outcome.PAIRED
     }
 }

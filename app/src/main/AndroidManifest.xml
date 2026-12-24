@@ -14,6 +14,8 @@
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE" />
     <!-- Hochladen (owner, 2026-11-04): WorkManager's foreground service while an upload runs. -->
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_DATA_SYNC" />
+    <!-- The player for podcasts and audiobooks (owner 2026-12-24): in the foreground only while it plays. -->
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK" />
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
     <!-- Exempt from battery optimization, the restart of the live service after its
@@ -245,6 +247,28 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity-alias>
+
+        <!-- „Podcasts und Hörbücher“ (owner 2026-12-24): the list, what plays, and the service that plays it.
+             The service is exported because Android's own controls (lock screen, headset) bind it;
+             it answers only them and this app (HoerenDienst.onGetSession). -->
+        <activity
+            android:name=".hoeren.player.PlayerListeActivity"
+            android:exported="false"
+            android:theme="@style/Theme.Homes" />
+        <activity
+            android:name=".hoeren.player.SpielerActivity"
+            android:exported="false"
+            android:launchMode="singleTop"
+            android:theme="@style/Theme.Homes" />
+        <service
+            android:name=".hoeren.player.HoerenDienst"
+            android:exported="true"
+            android:foregroundServiceType="mediaPlayback"
+            tools:ignore="ExportedService">
+            <intent-filter>
+                <action android:name="androidx.media3.session.MediaSessionService" />
+            </intent-filter>
+        </service>
 
         <!-- „Meine Dateien zu Hause“: its switch. -->
         <activity
