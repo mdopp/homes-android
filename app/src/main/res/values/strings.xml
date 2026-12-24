@@ -72,7 +72,7 @@
     <string name="laufwerk_homes_weg">Homes antwortet gerade nicht. Versuch es gleich noch einmal.</string>
     <string name="laufwerk_entkoppelt">Dieses Telefon ist nicht mehr mit Homes gekoppelt. Kopple es neu, dann geht es wieder.</string>
     <string name="laufwerk_noch_nicht">Deine Box kann das noch nicht. Es kommt mit einem Update.</string>
-    <string name="laufwerk_abgelehnt">Zu Hause wird dieses Telefon nicht mehr angenommen. Schalte „Meine Dateien zu Hause“ in Homes aus und wieder an.</string>
+    <string name="laufwerk_abgelehnt">Zu Hause wird dieses Telefon gerade nicht angenommen. Versuch es gleich noch einmal. Bleibt es so, kopple es in Homes neu.</string>
     <string name="laufwerk_fehlt">Diese Datei gibt es nicht mehr.</string>
     <string name="laufwerk_verboten">Das geht hier nicht. Vielleicht ist die Datei gerade woanders geöffnet.</string>
     <string name="laufwerk_voll">Zu Hause ist kein Platz mehr auf der Platte.</string>

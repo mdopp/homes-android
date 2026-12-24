@@ -5,7 +5,7 @@
          each named in scripts/farben-erlaubt.txt with its reason. -->
 
     <!-- The fixed look (owner, 2026-11-02): green phosphor on a dark ground,
-         the icon's two colours (art/icon.svg). The start screen wears them. -->
+         the icon's two colours (art/icon.svg). Every screen's own ground is gestaltung_bg (owner 2026-12-24). -->
     <color name="terminal_green">#3DDC84</color>
     <color name="terminal_ground">#0C120E</color>
 

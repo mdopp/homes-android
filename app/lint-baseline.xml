@@ -410,17 +410,6 @@
 
     <issue
         id="Overdraw"
-        message="Possible overdraw: Root element paints background `@color/terminal_ground` with a theme that also paints a background (inferred theme is `@style/Theme.Homes`)"
-        errorLine1="    android:background=&quot;@color/terminal_ground&quot;"
-        errorLine2="    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
-        <location
-            file="src/main/res/layout/activity_home.xml"
-            line="9"
-            column="5"/>
-    </issue>
-
-    <issue
-        id="Overdraw"
         message="Possible overdraw: Root element paints background `@color/gestaltung_bg` with a theme that also paints a background (inferred theme is `@style/Theme_Homes`)"
         errorLine1="    android:background=&quot;@color/gestaltung_bg&quot;"
         errorLine2="    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">

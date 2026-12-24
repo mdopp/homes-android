@@ -25,8 +25,6 @@ import cloud.dopp.homes.kann.KannLeser
 import cloud.dopp.homes.kann.KannStore
 import cloud.dopp.homes.kann.Liste
 import cloud.dopp.homes.kann.hat
-import cloud.dopp.homes.laufwerk.Laufwerk
-import cloud.dopp.homes.laufwerk.LaufwerkActivity
 import cloud.dopp.homes.standort.StandortStore
 import cloud.dopp.homes.teilen.Behalten
 import cloud.dopp.homes.teilen.BehalteneActivity
@@ -102,8 +100,6 @@ class EinstellungenActivity : AppCompatActivity() {
             zu(R.drawable.ic_backup, R.string.sicherung_title, Telefon.gesichert(this), SicherungActivity::class.java)
                 .takeIf { kann.hat(Liste.MEHR, KannKey.DATEN_SICHERN) },
             zu(R.drawable.ic_konto, R.string.konto_title, Telefon.synchron(this), HomesKontoActivity::class.java),
-            zu(R.drawable.ic_modul_netzlaufwerk, R.string.laufwerk_titel, anAus(Laufwerk.an(this)), LaufwerkActivity::class.java)
-                .takeIf { Laufwerk.moeglich() },
             zu(R.drawable.ic_standort, R.string.standort_aufzeichnen, standort(), StandortActivity::class.java)
                 .takeIf { kann.hat(Liste.MEHR, KannKey.STANDORTVERLAUF) },
         )

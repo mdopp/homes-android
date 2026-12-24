@@ -70,7 +70,7 @@ class SicherungScreenTest {
     @Test
     fun homeLeadsToIt() {
         val a = Robolectric.buildActivity(EinstellungenActivity::class.java).setup().get()
-        // behind the gear, on one level: Daten sichern, the Homes account, the files and the location
+        // behind the gear, on one level: Daten sichern, the Homes account and the location; the files are their tile's (owner 2026-12-24)
         val g = a.findViewById<ViewGroup>(R.id.zahnrad_sichert)
         val ziele = (0 until g.childCount).associate { i ->
             g.getChildAt(i).performClick()
@@ -80,7 +80,6 @@ class SicherungScreenTest {
             mapOf(
                 "Daten sichern" to SicherungActivity::class.java.name,
                 "Homes auf dem Handy" to HomesKontoActivity::class.java.name,
-                "Meine Dateien zu Hause" to "cloud.dopp.homes.laufwerk.LaufwerkActivity",
                 "Standort aufzeichnen" to StandortActivity::class.java.name,
             ),
             ziele,

@@ -87,15 +87,39 @@ class StartNeuTest {
         assertEquals("gone from the box: the start screen", HomeActivity::class.java.name, auf(i).first.component?.className)
     }
 
-    /** Owner, 2026-12-24: the tile Dateien „braucht man mit dem Icon ja nicht mehr“: there until it is set up. */
+    /** Owner, 2026-12-24: „Eines das direkt in die aktuellen Wiedergaben geht. Und ein generelles … beide anbieten“. */
     @Test
-    fun filesAreATileOnlyUntilTheyAreSetUp() {
+    fun hoerenHeldOffersWhatPlaysAndTheWhole() {
+        val manager = ctx().getSystemService(android.content.pm.ShortcutManager::class.java)
+        shadowOf(manager).setIsRequestPinShortcutSupported(true)
+        KannStore.neu(ctx(), Bereiche.kann(Bereiche.START + Bereiche.bereich("podcasts", "Podcasts", "hoeren") + Bereiche.bereich("gesehen", "Gesehen", "hoeren")), "\"h\"")
+        val a = Robolectric.buildActivity(HomeActivity::class.java).setup().get()
+        fun waehlen(n: Int) {
+            with(Bereiche) { kacheln(a).first { it.name() == "Hören & Sehen" } }.performLongClick()
+            val d = org.robolectric.shadows.ShadowAlertDialog.getLatestAlertDialog()
+            assertEquals(listOf("Weiterhören", "Hören & Sehen"), shadowOf(d).items.map { it.toString() })
+            shadowOf(d).clickOnItem(n)
+        }
+        waehlen(0)
+        waehlen(1)
+        assertEquals(setOf("Weiterhören", "Hören & Sehen"), manager.pinnedShortcuts.map { it.shortLabel.toString() }.toSet())
+        val i = manager.pinnedShortcuts.first { it.shortLabel == "Weiterhören" }.intent!!
+        val auf = Robolectric.buildActivity(cloud.dopp.homes.ui.KachelActivity::class.java, i).create().get()
+        assertEquals("cloud.dopp.homes.hoeren.player.SpielerActivity", shadowOf(auf).nextStartedActivity.component?.className)
+    }
+
+    /** Owner, 2026-12-24: „Dateien brauchen wir dann nicht mehr ausblenden. Damit das pattern einheitlich bleibt.“ */
+    @Test
+    fun filesStayATileAndHeldGiveTheirIcon() {
         cloud.dopp.homes.teilen.Tresor.schluessel = { javax.crypto.spec.SecretKeySpec(ByteArray(32) { 7 }, "AES") }
+        val manager = ctx().getSystemService(android.content.pm.ShortcutManager::class.java)
+        shadowOf(manager).setIsRequestPinShortcutSupported(true)
         KannStore.neu(ctx(), Bereiche.kann(Bereiche.START), "\"h\"")
-        fun namen() = with(Bereiche) { kacheln(Robolectric.buildActivity(HomeActivity::class.java).setup().get()).map { it.name() } }
-        assertTrue("Dateien" in namen())
         cloud.dopp.homes.laufwerk.Laufwerk.merken(ctx(), cloud.dopp.homes.laufwerk.Zugang("192.168.1.10", "geraet-0a1b2c3d4e5f", "geheim"))
-        assertFalse("Dateien" in namen())
+        fun dateien() = with(Bereiche) { kacheln(Robolectric.buildActivity(HomeActivity::class.java).setup().get()).first { it.name() == "Dateien" } }
+        dateien().performLongClick()
+        assertEquals("zuhause", manager.pinnedShortcuts.single().id)
+        dateien() // still there
         cloud.dopp.homes.laufwerk.Laufwerk.ausschalten(ctx())
     }
 
