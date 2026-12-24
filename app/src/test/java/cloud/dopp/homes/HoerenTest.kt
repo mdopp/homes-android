@@ -76,9 +76,11 @@ class HoerenHomes : Dispatcher() {
                 MockResponse().setBody("""{"dazu":[],"zeilen":[],"satz":$satz}""")
             }
             "GET /napi/gesehen" -> MockResponse().setBody(gesehen)
-            "POST /napi/gesehen" -> MockResponse().setBody(
-                """{"satz":"Auf der Wunschliste „Filme & Bücher“: „Momo“ (Buch).","wunschliste":{"titel":"Wunschliste Filme & Bücher","zeilen":[{"titel":"Momo (Buch)"}]}}""",
-            )
+            "POST /napi/gesehen" -> {
+                val liste = JSONObject("""{"titel":"Wunschliste Filme & Bücher","zeilen":[{"titel":"Momo (Buch)"}]}""")
+                gesehen = JSONObject(gesehen).put("wunschliste", liste).toString() // it stays on the list, as on Homes
+                MockResponse().setBody(JSONObject().put("satz", "Auf der Wunschliste „Filme & Bücher“: „Momo“ (Buch).").put("wunschliste", liste).toString())
+            }
             else -> MockResponse().setResponseCode(404).setBody("{}")
         }
     }
