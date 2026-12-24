@@ -115,10 +115,11 @@ class AustauschActivity : AppCompatActivity() {
         val wie = intent.getStringExtra(WIE)
         val beruehrt = intent.getBooleanExtra(BERUEHRT, false)
         val nicht = Austausch.gescheitert.takeIf { beruehrt }
+        laeuft(Austausch.startet || s != null || wie != null)
         when {
             Austausch.startet -> warten()
             nicht != null -> ende(satz(nicht))
-            s == null && wie == null -> laeuft(false)
+            s == null && wie == null -> Unit
             s == null -> starten(wie)
             wie == NFC -> nfc(s)
             wie == QR -> qr(s)

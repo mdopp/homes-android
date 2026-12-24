@@ -198,6 +198,16 @@ class AustauschTest {
         malen(a, "kontakte-teilt")
     }
 
+    /** Owner's screenshot, 2026-12-24: „Link bereit“ from before, and below it still all that belongs to not sharing. */
+    @Test
+    fun openedWhileALinkIsOutItShowsOnlyTheSharing() {
+        Austausch.jetzt = Austausch.Sitzung("s1", "https://www.box.test/t/tok", "2099-01-01T00:00:00Z")
+        val a = was(null)
+        assertEquals("Link bereit", a.stand())
+        assertTrue(!a.zu(R.id.austausch_freigeben) && !a.zu(R.id.austausch_beenden))
+        assertTrue(a.zu(R.id.austausch_mehr) && a.zu(R.id.austausch_beruehrung))
+    }
+
     @Test
     fun oneSaysOnceWhoOneIs() {
         Behalten.setzeVisitenkarte(ctx(), null)
