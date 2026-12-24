@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Einkauf's two halves (owner 2026-12-24): the list, and the recipes whose ingredients go on it. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/einkauf_reiter"
+    android:layout_width="match_parent"
+    android:layout_height="48dp"
+    android:layout_marginBottom="@dimen/space_sm"
+    android:background="@drawable/seg_homes"
+    android:orientation="horizontal">
+
+    <TextView
+        android:id="@+id/einkauf_reiter_liste"
+        style="@style/Text.Homes.Reiter"
+        android:text="@string/einkauf_liste" />
+
+    <TextView
+        android:id="@+id/einkauf_reiter_rezepte"
+        style="@style/Text.Homes.Reiter"
+        android:text="@string/einkauf_rezepte" />
+</LinearLayout>

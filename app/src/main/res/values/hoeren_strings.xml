@@ -23,9 +23,12 @@
     <string name="musik_loeschen_laeuft">Löscht …</string>
 
     <string name="gesehen_titel">Gesehen &amp; Gehört</string>
-    <string name="gesehen_naechstes">Was als Nächstes?</string>
-    <string name="gesehen_feld">Titel</string>
-    <string name="gesehen_wunsch">Wünschen</string>
+    <string name="wunsch_titel">Was wir uns wünschen</string>
+    <string name="wunsch_feld">Titel</string>
+    <string name="wunsch_los">Wünschen</string>
+    <string name="wunsch_weiter">›</string>
+    <string name="wunsch_wo">Wo gibt es „%1$s“?</string>
+    <string name="wunsch_abgehakt">„%1$s“ abgehakt</string>
     <string name="gesehen_wunsch_laeuft">Sucht …</string>
     <string name="gesehen_welcher">Welchen Titel wünschst du dir?</string>
     <string name="gesehen_stumm">Antwortet gerade nicht. Schau später noch einmal.</string>

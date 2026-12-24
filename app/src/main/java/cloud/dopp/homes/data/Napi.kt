@@ -617,7 +617,7 @@ object Napi {
 
     /** An `eingang`'s `stand`, exactly these (wire values, not keys). */
     object TeilenEingangStand {
-        const val OFFEN = TeilenWlan.OFFEN // the same word
+        const val OFFEN = EinrichtungJson.OFFEN // the same word
         const val WARTET = "wartet"
         const val FERTIG = TeilJson.FERTIG // the same word
         const val VERWORFEN = "verworfen"
@@ -1683,6 +1683,18 @@ object Napi {
     /** The changes made on the phone, in order; Homes does each once, however often it is sent. */
     val EINKAUF_AENDERN = Endpoint(Method.POST, "/napi/einkauf", body = listOf(EinkaufWunsch.AENDERUNGEN), reply = listOf(EinkaufJson, EinkaufGetanJson))
 
+    /** The household's recipes with their ingredients (owner 2026-12-24; docs/CONTRACT.md (v)); [PFAD] is a recipe's page. */
+    object RezeptJson {
+        const val REZEPTE = EinkaufJson.REZEPTE
+        const val TITEL = ModulJson.TITEL
+        const val PORTIONEN = "portionen"
+        const val ZUTATEN = "zutaten"
+        const val PFAD = "pfad"
+        const val FEHLER = StandJson.FEHLER
+    }
+
+    val REZEPTE = Endpoint(Method.GET, "/napi/rezepte", reply = listOf(RezeptJson))
+
     /** What „Musik“ and „Gesehen & Gehört“ share (owner 2026-12-24; docs/CONTRACT.md (w)): titled rows, what was done, why not. */
     object BlattJson {
         const val ZEILEN = EinkaufJson.ZEILEN
@@ -1718,7 +1730,27 @@ object Napi {
         const val WUNSCHLISTE = "wunschliste"
     }
 
-    val MUSIK_SEITE = Endpoint(Method.GET, "/napi/musik", reply = listOf(BlattJson, MusikSeiteJson))
+    /** The one wish list, music, films and books ([ARTEN]); [STUMM]: a part of it did not answer. */
+    object WunschJson {
+        const val WUENSCHE = "wuensche"
+        const val ARTEN = "arten"
+        const val ID = "id"
+        const val LISTE = EinkaufWunsch.LISTE
+        const val PFAD = "pfad"
+        const val STUMM = GesehenJson.STUMM
+    }
+
+    object WunschWort {
+        const val DAZU = "dazu"
+        const val HAKEN = "haken"
+        const val OFFEN = TeilenWlan.OFFEN
+    }
+
+    val WUENSCHE = Endpoint(
+        Method.POST, "/napi/wuensche", body = listOf("tun", ModulJson.TITEL, "art", WunschJson.LISTE, WunschJson.ID), reply = listOf(BlattJson, WunschJson),
+    )
+
+    val MUSIK_SEITE = Endpoint(Method.GET, "/napi/musik", reply = listOf(BlattJson, MusikSeiteJson, WunschJson))
 
     /** One file the box did not take: again, deleted, or brought back. */
     val MUSIK_DATEI = Endpoint(
@@ -1726,18 +1758,14 @@ object Napi {
         reply = listOf(BlattJson, MusikSeiteJson, MusikDateiJson),
     )
 
-    /** A card a service ([STUMM]: it did not answer), and the wish list as one more. */
+    /** A card a service ([STUMM]: it did not answer). */
     object GesehenJson {
         const val KARTEN = "karten"
         const val STUMM = "stumm"
-        const val ARTEN = "arten"
-        const val HINWEIS = ModellJson.HINWEIS
-        const val WUNSCHLISTE = MusikWort.WUNSCHLISTE
     }
 
     /** What the device's person watched and listened to last; never anybody else's. */
     val GESEHEN = Endpoint(Method.GET, "/napi/gesehen", reply = listOf(BlattJson, GesehenJson))
-    val GESEHEN_WUNSCH = Endpoint(Method.POST, "/napi/gesehen", body = listOf(ModulJson.TITEL, "art"), reply = listOf(BlattJson, GesehenJson))
 
     /** The device's person's own Discogs: connected as whom, and [WEITER], where the browser goes to say yes. */
     object DiscogsJson {

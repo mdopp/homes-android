@@ -55,12 +55,12 @@ class HoerenHomes : Dispatcher() {
         {"stand":"nicht","name":"kassette.rar","text":"nicht übernommen · heute 17:20: RAR kann die Box nicht auspacken","lauf":"2026-12-24_17-20-00","loeschen":true},
         {"stand":"nicht","name":"Hörspiel.zip","text":"nicht übernommen · gestern 09:02 · von ben: keine Musikdatei (12 Dateien)","lauf":"2026-12-23_09-02-00"},
         {"stand":"fertig","name":"Album.zip","text":"fertig: 2 Alben, 24 Titel in der Musik · heute 15:00"}],
-        "links":[{"art":"platte","titel":"Platte erfassen","pfad":"/platte"},{"art":"wunschliste","titel":"Wunschliste · 3","pfad":"/einkauf?liste=musik"}]}"""
+        "links":[{"art":"platte","titel":"Platte erfassen","pfad":"/platte"},{"art":"wunschliste","titel":"Wunschliste · 3","pfad":"/einkauf?liste=musik"}],
+        "wuensche":{"arten":["Musik","Film","Serie","Buch"],"zeilen":[{"id":"w1","liste":"liste-musik","titel":"Wanda – Amore","text":"Musik · von anna","pfad":"/einkauf?liste=liste-musik"},
+        {"id":"w2","liste":"liste-filme-buecher","titel":"Arrival","text":"Film · von ben"}]}}"""
 
     @Volatile var gesehen = """{"karten":[{"titel":"Geschaut","zeilen":[{"titel":"Dune","text":"Film · 2021 · gestern"},{"titel":"Dark","text":"Serie · S2E3 · vor 3 Tagen"}]},
-        {"titel":"Gehört","zeilen":[{"titel":"Krabat","text":"Hörbuch · 40 % · heute"}]}],"arten":["Film","Serie","Buch"],
-        "hinweis":"Ein Film, eine Serie oder ein Buch, das du als Nächstes willst.",
-        "wunschliste":{"titel":"Wunschliste Filme & Bücher","zeilen":[{"titel":"Arrival (Film)","text":"von anna"}]}}"""
+        {"titel":"Gehört","zeilen":[{"titel":"Krabat","text":"Hörbuch · 40 % · heute"}]}]}"""
 
     /** Not 0: every answer is this code, with a sentence. */
     @Volatile var code = 0
@@ -78,10 +78,17 @@ class HoerenHomes : Dispatcher() {
                 MockResponse().setBody("""{"dazu":[],"zeilen":[],"satz":$satz}""")
             }
             "GET /napi/gesehen" -> MockResponse().setBody(gesehen)
-            "POST /napi/gesehen" -> {
-                val liste = JSONObject("""{"titel":"Wunschliste Filme & Bücher","zeilen":[{"titel":"Momo (Buch)"}]}""")
-                gesehen = JSONObject(gesehen).put("wunschliste", liste).toString() // it stays on the list, as on Homes
-                MockResponse().setBody(JSONObject().put("satz", "Auf der Wunschliste „Filme & Bücher“: „Momo“ (Buch).").put("wunschliste", liste).toString())
+            "POST /napi/wuensche" -> {
+                val o = JSONObject(body)
+                val w = JSONObject(musik).getJSONObject("wuensche")
+                val zeilen = w.getJSONArray("zeilen")
+                val satz = when (o.getString("tun")) {
+                    "haken" -> null.also { (0 until zeilen.length()).first { zeilen.getJSONObject(it).getString("id") == o.getString("id") }.let(zeilen::remove) }
+                    "offen" -> null.also { zeilen.put(JSONObject("""{"id":"w2","liste":"liste-filme-buecher","titel":"Arrival","text":"Film · von ben"}""")) }
+                    else -> "Auf der Wunschliste: „Momo“.".also { zeilen.put(JSONObject().put("id", "w3").put("liste", "x").put("titel", o.getString("titel")).put("text", o.getString("art"))) }
+                }
+                musik = JSONObject(musik).put("wuensche", w).toString()
+                MockResponse().setBody(JSONObject().putOpt("satz", satz).put("wuensche", w).toString())
             }
             else -> MockResponse().setResponseCode(404).setBody("{}")
         }
@@ -160,7 +167,7 @@ class HoerenTest {
         val a = auf(HoerenActivity::class.java)
         assertEquals("no row „Musik“: what it was stands here", listOf("Hören & Sehen", "Podcasts und Hörbücher", "Gesehen & Gehört", "Hinzufügen", "Podcast"), worte(a).filterNot { it.startsWith("Homes ist gerade nicht") }.take(5))
         fun reihe(name: String) {
-            views(a.findViewById(R.id.blatt_inhalt)).first { it.isClickable && views(it).any { t -> (t as? TextView)?.text?.toString() == name } }.performClick()
+            views(a.findViewById(R.id.blatt_root)).first { it.isClickable && views(it).any { t -> (t as? TextView)?.text?.toString() == name } }.performClick()
         }
         reihe("Podcast")
         assertEquals("the question for the link", PlayerListeActivity::class.java.name, shadowOf(a).nextStartedActivity.component?.className)
@@ -179,7 +186,6 @@ class HoerenTest {
         val a = auf(HoerenActivity::class.java)
         bis("drawn") { "kassette.rar" in worte(a) }
         malen(a, "seite")
-        assertTrue("the wish list stays", "Wunschliste · 3" in worte(a))
         assertTrue("records are Homes' own row, not here again", "Platte erfassen" !in worte(a))
         server.shutdown()
         val b = auf(HoerenActivity::class.java)
@@ -237,7 +243,7 @@ class HoerenTest {
         KannStore.neu(ctx(), kann(reihen), "\"w\"")
         val a = auf(HoerenActivity::class.java)
         val mgr = AppWidgetManager.getInstance(a)
-        fun tippe() = views(a.findViewById(R.id.blatt_inhalt)).first { it.isClickable && views(it).any { t -> (t as? TextView)?.text?.toString() == "Widget für die Wiedergabe" } }.performClick()
+        fun tippe() = views(a.findViewById(R.id.blatt_root)).first { it.isClickable && views(it).any { t -> (t as? TextView)?.text?.toString() == "Widget für die Wiedergabe" } }.performClick()
         shadowOf(mgr).setRequestPinAppWidgetSupported(true)
         tippe()
         assertEquals("placed", 1, mgr.getAppWidgetIds(ComponentName(a, HoerenWidget::class.java)).size)
@@ -246,33 +252,47 @@ class HoerenTest {
         assertEquals(a.getString(R.string.home_add_widget_manual), leiste(a))
     }
 
+    private fun hoeren(): HoerenActivity {
+        KannStore.neu(ctx(), kann(reihen), "\"h\"")
+        return auf(HoerenActivity::class.java).also { a -> bis("drawn") { "Arrival" in worte(a) } }
+    }
+
+    /** Owner, 2026-12-24: wishes are not shopping; music, films and books stand on one list here. */
     @Test
     fun aWishIsSentAndTheListShowsIt() {
-        val a = auf(GesehenActivity::class.java)
-        bis("drawn") { "Dune" in worte(a) }
-        malen(a, "gesehen")
+        val a = hoeren()
+        assertTrue("one list, not a second way to it", "Wanda – Amore" in worte(a) && "Wunschliste · 3" !in worte(a))
         a.findViewById<View>(R.id.wunsch_los).performClick()
         assertEquals("Welchen Titel wünschst du dir?", leiste(a))
         a.findViewById<EditText>(R.id.wunsch_feld).setText("Momo")
-        a.findViewById<ViewGroup>(R.id.wunsch_arten).getChildAt(2).performClick()
+        a.findViewById<ViewGroup>(R.id.wunsch_arten).getChildAt(3).performClick()
         a.findViewById<View>(R.id.wunsch_los).performClick()
-        bis("on the list") { "Momo (Buch)" in worte(a) }
+        bis("on the list") { "Momo" in worte(a) }
         assertEquals("", a.findViewById<EditText>(R.id.wunsch_feld).text.toString())
-        assertTrue("what was watched stays", "Dune" in worte(a))
-        val wunsch = JSONObject(homes.gefragt.single { it.startsWith("POST") }.substringAfter("gesehen "))
+        assertEquals("Auf der Wunschliste: „Momo“.", leiste(a))
+        val wunsch = JSONObject(homes.gefragt.single { it.startsWith("POST") }.substringAfter("wuensche "))
         assertEquals("Momo" to "Buch", wunsch.getString("titel") to wunsch.getString("art"))
     }
 
     @Test
+    fun aTapTicksAWishOffAndItCanComeBack() {
+        val a = hoeren()
+        views(a.findViewById(R.id.blatt_unten)).first { it.isClickable && views(it).any { t -> (t as? TextView)?.text?.toString() == "Arrival" } }.performClick()
+        bis("gone") { "Arrival" !in worte(a) }
+        assertEquals("„Arrival“ abgehakt", leiste(a))
+        a.findViewById<View>(R.id.leiste_zurueck).performClick()
+        bis("back") { "Arrival" in worte(a) }
+    }
+
+    @Test
     fun aRefusedWishStaysInTheField() {
-        val a = auf(GesehenActivity::class.java)
-        bis("drawn") { "Dune" in worte(a) }
+        val a = hoeren()
         homes.code = 503
         a.findViewById<EditText>(R.id.wunsch_feld).setText("Momo")
         a.findViewById<View>(R.id.wunsch_los).performClick()
         bis("said") { leiste(a) == "Homes hat nicht geantwortet. Schau gleich noch einmal nach." }
         assertEquals("Momo", a.findViewById<EditText>(R.id.wunsch_feld).text.toString())
-        assertEquals("Wünschen", a.findViewById<TextView>(R.id.wunsch_los).text.toString())
+        assertTrue("the list stays", "Arrival" in worte(a))
     }
 
     @Test

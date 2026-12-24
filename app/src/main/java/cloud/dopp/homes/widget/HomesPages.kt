@@ -47,6 +47,9 @@ object HomesPages {
     const val GESEHEN = "/gesehen"
     const val PLATTE = "/platte"
 
+    /** The recipes, where Homes has no answer for the app's own screen yet (einkauf/RezepteActivity.kt). */
+    const val REZEPTE = "/rezepte"
+
     /** Meine Daten: every source with its last arrival (homes#342, Homes' internal/pages/meine_daten.go). */
     const val MEINE_DATEN = "/meine-daten"
 

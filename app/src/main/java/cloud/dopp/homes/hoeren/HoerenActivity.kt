@@ -17,6 +17,7 @@ import cloud.dopp.homes.data.Napi.KannKey
 import cloud.dopp.homes.data.Napi.MusikDateiJson
 import cloud.dopp.homes.data.Napi.MusikSeiteJson
 import cloud.dopp.homes.data.Napi.MusikWort
+import cloud.dopp.homes.data.Napi.WunschJson
 import cloud.dopp.homes.data.json
 import cloud.dopp.homes.einrichtung.Bilder
 import cloud.dopp.homes.hoeren.player.HoerenWidget
@@ -35,17 +36,19 @@ import org.json.JSONObject
 /**
  * „Hören & Sehen“ (owner 2026-12-23: „Podcasts, Musik, Gesehen & Gehört → Hören & Sehen“): the areas Homes puts under it;
  * then the music files sent to the box, each with where it stands, one not taken with „Noch einmal einsortieren“ and, where
- * the person may, „Löschen“ with „Rückgängig“; last how music, a podcast, a book and the widget get in. There is no page
+ * the person may, „Löschen“ with „Rückgängig“; the wishes ([Wuensche]); last how music, a podcast, a book and the widget get in. There is no page
  * „Musik“ below it (owner 2026-12-24: „Ist das überhaupt noch etwas in Musik? Oder ziehen wir das ein Level höher?“).
  * While a file is being sorted in the screen asks again every ten seconds.
  */
 class HoerenActivity : Blatt(R.string.hoeren_titel, HomesPages.MUSIK, Napi.MUSIK_SEITE) {
 
     override val ohne = JSONObject()
+    private lateinit var wuensche: Wuensche
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         LaeuftGerade(this)
+        wuensche = Wuensche(this, { body, warte, fertig -> tun(Napi.WUENSCHE, body, null, warte, fertig) }, { satz, zurueck -> leiste.sagen(satz, zurueck) }, ::oeffnen)
     }
 
     override fun wartet(o: JSONObject) = objekte(o, BlattJson.ZEILEN).any { it.optString(MusikSeiteJson.STAND) == MusikWort.WARTET }
@@ -59,12 +62,20 @@ class HoerenActivity : Blatt(R.string.hoeren_titel, HomesPages.MUSIK, Napi.MUSIK
             bereiche.forEach { b -> k.addView(reihe(k, StartAngebot.Zeile("", b.bild, b.name, b.tap), b.stand)) }
         }
         if (musik.isNotEmpty()) musik(o, inhalt)
-        dazu(o, inhalt, musik.isNotEmpty(), bereiche.any { it.id == KannKey.PODCASTS })
+        val w = o.optJSONObject(WunschJson.WUENSCHE) ?: JSONObject()
+        wuensche.zeichnen(worte(w, WunschJson.ARTEN), objekte(w, BlattJson.ZEILEN), w.optBoolean(WunschJson.STUMM), unten)
+        dazu(o, unten, musik.isNotEmpty(), bereiche.any { it.id == KannKey.PODCASTS })
+    }
+
+    /** A part of the wishes that did not answer: they stay as they were. */
+    override fun ergaenzen(neu: JSONObject, alt: JSONObject) {
+        val w = neu.optJSONObject(WunschJson.WUENSCHE) ?: return
+        if (w.optBoolean(WunschJson.STUMM)) alt.optJSONObject(WunschJson.WUENSCHE)?.optJSONArray(BlattJson.ZEILEN)?.let { w.put(BlattJson.ZEILEN, it) }
     }
 
     private fun musik(o: JSONObject, inhalt: ViewGroup) {
         val dateien = objekte(o, BlattJson.ZEILEN)
-        val wuensche = objekte(o, MusikSeiteJson.LINKS).filter { it.optString(MusikSeiteJson.ART) == MusikWort.WUNSCHLISTE }
+        val wuensche = objekte(o, MusikSeiteJson.LINKS).filter { !o.has(WunschJson.WUENSCHE) && it.optString(MusikSeiteJson.ART) == MusikWort.WUNSCHLISTE } // a Homes without the one wish list
         if (dateien.isEmpty() && wuensche.isEmpty()) return
         val k = karte(inhalt, getString(R.string.musik_titel))
         dateien.forEach { datei(k, it) }

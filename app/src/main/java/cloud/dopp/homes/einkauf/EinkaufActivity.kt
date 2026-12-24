@@ -10,15 +10,20 @@ import android.view.ViewGroup
 import android.widget.CheckBox
 import android.widget.EditText
 import android.widget.TextView
+import androidx.activity.OnBackPressedCallback
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.net.toUri
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowCompat
 import androidx.core.view.isVisible
 import cloud.dopp.homes.R
+import cloud.dopp.homes.data.Napi.KannKey
 import cloud.dopp.homes.data.ServerStore
 import cloud.dopp.homes.einrichtung.Abschnitte
+import cloud.dopp.homes.einrichtung.Bilder
 import cloud.dopp.homes.ui.Leiste
+import cloud.dopp.homes.ui.StartAngebot
+import cloud.dopp.homes.ui.reihe
 import cloud.dopp.homes.widget.HomesPages
 import kotlin.concurrent.thread
 
@@ -44,6 +49,11 @@ class EinkaufActivity : AppCompatActivity() {
     private var laeuft = false
     private var neues = false
 
+    /** Back from another list is the household's first. */
+    private val zurueck = object : OnBackPressedCallback(false) {
+        override fun handleOnBackPressed() = zu(null)
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         WindowCompat.setDecorFitsSystemWindows(window, false)
@@ -56,6 +66,9 @@ class EinkaufActivity : AppCompatActivity() {
         findViewById<View>(R.id.einkauf_dazu).setOnClickListener { dazu() }
         findViewById<View>(R.id.einkauf_verwalten).setOnClickListener { seite(HomesPages.EINKAUF) }
         findViewById<View>(R.id.einkauf_nein).setOnClickListener { EinkaufStore.neinGelesen(this); zeichnen() }
+        findViewById<View>(R.id.einkauf_reiter_liste).isSelected = true
+        findViewById<View>(R.id.einkauf_reiter_rezepte).setOnClickListener { RezepteActivity.oeffnen(this) }
+        onBackPressedDispatcher.addCallback(this, zurueck)
         zeichnen()
     }
 
@@ -67,6 +80,7 @@ class EinkaufActivity : AppCompatActivity() {
     override fun onResume() {
         super.onResume()
         vorn = true
+        zeichnen() // the recipes may have put something on it
         abgleichen()
     }
 
@@ -148,10 +162,10 @@ class EinkaufActivity : AppCompatActivity() {
         findViewById<View>(R.id.einkauf_eingabe).isVisible = z != null
         findViewById<View>(R.id.einkauf_verwalten).isVisible = z != null
         val rezepte = HomesPages.page(e?.rezepte)
-        findViewById<View>(R.id.einkauf_rezepte).apply {
-            isVisible = rezepte != null
-            setOnClickListener { rezepte?.let(::seite) }
-        }
+        val eigene = z != null && z != e.zettel.firstOrNull() // another list has its name above it, and the way back
+        findViewById<View>(R.id.einkauf_reiter).isVisible = rezepte != null && !eigene
+        findViewById<TextView>(R.id.einkauf_kopf).text = if (eigene) z?.name else getString(R.string.einkauf_titel)
+        zurueck.isEnabled = eigene
         val nein = EinkaufStore.nein(this)
         findViewById<TextView>(R.id.einkauf_nein).apply {
             isVisible = nein != null
@@ -181,21 +195,21 @@ class EinkaufActivity : AppCompatActivity() {
         }
     }
 
-    /** The lists to switch to, only where there are several; one's own says that nobody else sees it. */
+    /** The other lists, quiet below this one; one's own says that nobody else sees it. */
     private fun auswahl(alle: List<Zettel>, z: Zettel?) {
-        findViewById<View>(R.id.einkauf_wahl).isVisible = alle.size > 1
+        val andere = alle.filter { it.id != z?.id }
+        findViewById<View>(R.id.einkauf_wahl).isVisible = z != null && andere.isNotEmpty()
         val gruppe = findViewById<ViewGroup>(R.id.einkauf_wahl_gruppe)
         gruppe.removeAllViews()
-        alle.forEach { l ->
-            val v = layoutInflater.inflate(R.layout.item_einkauf_zettel, gruppe, false) as TextView
-            v.text = if (l.meine) getString(R.string.einkauf_nur_du, l.name) else l.name
-            v.isSelected = l.id == z?.id
-            v.setOnClickListener {
-                wahl = l.id
-                zeichnen()
-            }
-            gruppe.addView(v)
+        andere.forEach { l ->
+            val offen = l.zeilen.count { !it.erledigt }.let { resources.getQuantityString(R.plurals.einkauf_offen, it, it) }
+            gruppe.addView(reihe(gruppe, StartAngebot.Zeile("", Bilder.fuer(KannKey.EINKAUF), l.name) { zu(l.id) }, if (l.meine) getString(R.string.einkauf_nur_du, offen) else offen))
         }
+    }
+
+    private fun zu(liste: String?) {
+        wahl = liste
+        zeichnen()
     }
 
     private fun zeilen(z: Zettel) {

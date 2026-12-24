@@ -20,6 +20,7 @@ import cloud.dopp.homes.einkauf.EinkaufClient
 import cloud.dopp.homes.einkauf.EinkaufStore
 import cloud.dopp.homes.einkauf.EinkaufWorker
 import cloud.dopp.homes.einkauf.Nachtrag
+import cloud.dopp.homes.einkauf.RezepteActivity
 import cloud.dopp.homes.einkauf.Was
 import okhttp3.mockwebserver.Dispatcher
 import okhttp3.mockwebserver.MockResponse
@@ -53,6 +54,9 @@ class EinkaufHomes : Dispatcher() {
         "einkauf" to mutableListOf(Z("milch-0001", "Milch", null, false), Z("mehl-0002", "500 g Mehl", "Waffeln, Pizza", false), Z("salz-0003", "Salz", null, true)),
         "anna.geschenke" to mutableListOf<Z>(),
     )
+    val rezepte = """{"rezepte":[{"titel":"Waffeln","portionen":4,"zutaten":["500 g Mehl","10 Eier"],"pfad":"/notizen/n/rezepte/waffeln.md"},
+        {"titel":"Kürbissuppe","portionen":2,"zutaten":["1 Kürbis","2 Zwiebeln","200 ml Sahne"],"pfad":"/notizen/n/rezepte/suppe.md"},
+        {"titel":"Omas Trick","zutaten":[],"pfad":"/notizen/n/rezepte/oma.md"}]}"""
     private val getan = mutableSetOf<String>()
     val angewandt = mutableListOf<String>()
 
@@ -61,6 +65,7 @@ class EinkaufHomes : Dispatcher() {
 
     @Synchronized
     override fun dispatch(request: RecordedRequest): MockResponse {
+        if (request.path == "/napi/rezepte") return MockResponse().setBody(rezepte)
         if (request.path != "/napi/einkauf") return MockResponse().setResponseCode(404).setBody("{}")
         val aus = JSONObject()
         val art = if (request.method == "POST") naechste.removeFirstOrNull() else null
@@ -120,6 +125,8 @@ private fun bis(was: String, b: () -> Boolean) {
 private fun offen(a: EinkaufActivity): ViewGroup = a.findViewById(R.id.einkauf_offen)
 private fun erledigt(a: EinkaufActivity): ViewGroup = a.findViewById(R.id.einkauf_erledigt)
 private fun texte(g: ViewGroup): List<String> = (0 until g.childCount).map { g.getChildAt(it).findViewById<TextView>(R.id.zeile_text).text.toString() }
+private fun views(v: View): List<View> = listOf(v) + ((v as? ViewGroup)?.let { g -> (0 until g.childCount).flatMap { views(g.getChildAt(it)) } }.orEmpty())
+private fun worte(v: View): List<String> = views(v).filterIsInstance<TextView>().filter { it.visibility == View.VISIBLE && it.text.isNotEmpty() }.map { it.text.toString() }
 private fun stand(a: EinkaufActivity): String? = a.findViewById<TextView>(R.id.einkauf_stand).takeIf { it.visibility == View.VISIBLE }?.text?.toString()
 
 /**
@@ -262,14 +269,50 @@ class EinkaufTest {
         bis("sent") { homes.angewandt == listOf("haken milch-0001") }
         bis("settled") { EinkaufStore.wartet(ctx()).isEmpty() }
         val wahl = a.findViewById<ViewGroup>(R.id.einkauf_wahl_gruppe)
-        assertEquals(listOf("Einkauf", "Geschenke (nur du)"), (0 until wahl.childCount).map { (wahl.getChildAt(it) as TextView).text.toString() })
-        wahl.getChildAt(1).performClick()
+        assertEquals("the other one, quiet below", listOf("Geschenke", "nur du siehst sie · 0 offen"), worte(wahl))
+        assertEquals(View.VISIBLE, a.findViewById<View>(R.id.einkauf_reiter).visibility)
+        wahl.getChildAt(0).performClick()
+        assertEquals("Geschenke", a.findViewById<TextView>(R.id.einkauf_kopf).text.toString())
+        assertEquals("recipes are for the shopping", View.GONE, a.findViewById<View>(R.id.einkauf_reiter).visibility)
         assertEquals(0, offen(a).childCount)
         assertEquals(View.VISIBLE, a.findViewById<View>(R.id.einkauf_leer).visibility)
         a.findViewById<EditText>(R.id.einkauf_feld).setText("Buch")
         a.findViewById<View>(R.id.einkauf_dazu).performClick()
         bis("on the own list") { homes.listen.getValue("anna.geschenke").map { it.text } == listOf("Buch") }
-        assertEquals(View.VISIBLE, a.findViewById<View>(R.id.einkauf_rezepte).visibility)
+        a.onBackPressedDispatcher.onBackPressed()
+        assertEquals("back is the household's list, not out", "Einkauf", a.findViewById<TextView>(R.id.einkauf_kopf).text.toString())
+        assertFalse(a.isFinishing)
+    }
+
+    private fun rezept(a: RezepteActivity, titel: String): View =
+        views(a.findViewById(R.id.blatt_inhalt)).first { it.id == R.id.rezept_titel && (it as TextView).text.toString() == titel }.parent.parent as View
+
+    /** Owner, 2026-12-24: „Ja beides“ to recipes as Einkauf's second half. */
+    @Test
+    fun aRecipesIngredientsGoOnTheListAlsoWithoutANetAndComeBackOff() {
+        Nachtrag.abgleichen(ctx())
+        val liste = schirm()
+        liste.findViewById<View>(R.id.einkauf_reiter_rezepte).performClick()
+        assertEquals(RezepteActivity::class.java.name, shadowOf(liste).nextStartedActivity.component?.className)
+        val a = Robolectric.buildActivity(RezepteActivity::class.java).setup().visible().get()
+        bis("the recipes") { "Kürbissuppe" in worte(a.findViewById(R.id.blatt_inhalt)) }
+        assertEquals("some of it stands there", "Auf der Liste", rezept(a, "Waffeln").findViewById<TextView>(R.id.rezept_drauf).text.toString())
+        assertEquals("3 Zutaten · für 2", rezept(a, "Kürbissuppe").findViewById<TextView>(R.id.rezept_unter).text.toString())
+        assertEquals(View.GONE, rezept(a, "Omas Trick").findViewById<View>(R.id.rezept_drauf).visibility)
+        netzWeg()
+        rezept(a, "Kürbissuppe").findViewById<View>(R.id.rezept_drauf).performClick()
+        assertEquals(listOf("1 Kürbis", "2 Zwiebeln", "200 ml Sahne"), zeilen().filter { it.herkunft == "Kürbissuppe" }.map { it.text })
+        assertEquals("Auf der Liste", rezept(a, "Kürbissuppe").findViewById<TextView>(R.id.rezept_drauf).text.toString())
+        assertEquals("Zutaten für „Kürbissuppe“ stehen auf der Liste", a.findViewById<TextView>(R.id.leiste_text).text.toString())
+        a.findViewById<View>(R.id.leiste_zurueck).performClick()
+        assertTrue(zeilen().none { it.herkunft == "Kürbissuppe" })
+        assertEquals("Auf die Liste", rezept(a, "Kürbissuppe").findViewById<TextView>(R.id.rezept_drauf).text.toString())
+        a.findViewById<EditText>(R.id.rezepte_feld).setText("waff")
+        assertTrue("Kürbissuppe" !in worte(a.findViewById(R.id.blatt_inhalt)))
+        a.findViewById<EditText>(R.id.rezepte_feld).setText("Sushi")
+        assertTrue("Kein Rezept zu „Sushi“" in worte(a.findViewById(R.id.blatt_inhalt)))
+        a.findViewById<View>(R.id.einkauf_reiter_liste).performClick()
+        assertTrue(a.isFinishing)
     }
 
     @Test
@@ -339,6 +382,13 @@ class EinkaufPreviewTest {
     }
 
     @Test
+    fun drawTheRecipes() {
+        val a = Robolectric.buildActivity(RezepteActivity::class.java).setup().visible().get()
+        bis("drawn") { "Kürbissuppe" in worte(a.findViewById(R.id.blatt_inhalt)) }
+        malen(a, "rezepte", R.id.blatt_root)
+    }
+
+    @Test
     fun drawTheListWithoutANet() {
         server.shutdown()
         val a = Robolectric.buildActivity(EinkaufActivity::class.java).setup().visible().get()
@@ -349,11 +399,11 @@ class EinkaufPreviewTest {
         malen(a, "ohne-netz")
     }
 
-    private fun malen(a: EinkaufActivity, name: String) {
+    private fun malen(a: android.app.Activity, name: String, root: Int = R.id.einkauf_root) {
         val d = a.resources.displayMetrics.density
         val w = (a.resources.configuration.screenWidthDp * d).toInt()
         val h = (a.resources.configuration.screenHeightDp * d).toInt()
-        val v = a.findViewById<View>(R.id.einkauf_root)
+        val v = a.findViewById<View>(root)
         v.measure(View.MeasureSpec.makeMeasureSpec(w, View.MeasureSpec.EXACTLY), View.MeasureSpec.makeMeasureSpec(h, View.MeasureSpec.EXACTLY))
         v.layout(0, 0, w, h)
         val bmp = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888)
