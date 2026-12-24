@@ -261,7 +261,7 @@
             </intent-filter>
         </activity-alias>
 
-        <!-- „Podcasts“, an icon in the launcher as „Zuhause“ (owner 2026-12-24): off until the list was opened once
+        <!-- „Hören“, an icon in the launcher as „Zuhause“ (owner 2026-12-24): off until the list was opened once
              (hoeren/player/PodcastsActivity.kt). -->
         <activity
             android:name=".hoeren.player.PodcastsActivity"

@@ -367,9 +367,6 @@ class HoerenPreviewTest {
         val v = HoerenWidget.ansicht(app, eins, Bilder.holen(app, Bilder.quellen(a, eins))).apply(app, android.widget.FrameLayout(app))
         assertTrue(texte(v).any { it.startsWith("noch 45 Min.") })
         malen(v, "widget", 1050, 192)
-        val klein = HoerenWidget.klein(app).apply(app, android.widget.FrameLayout(app))
-        assertEquals(listOf("Podcasts"), texte(klein))
-        malen(klein, "widget-klein", 240, 270)
         malen(HoerenWidget.ansicht(app, null, null).apply(app, android.widget.FrameLayout(app)), "widget-leer", 1050, 192)
     }
 

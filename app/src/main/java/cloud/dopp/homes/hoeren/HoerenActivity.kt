@@ -20,12 +20,13 @@ import cloud.dopp.homes.data.Napi.MusikWort
 import cloud.dopp.homes.data.Napi.WunschJson
 import cloud.dopp.homes.data.json
 import cloud.dopp.homes.einrichtung.Bilder
-import cloud.dopp.homes.hoeren.player.HoerenWidget
 import cloud.dopp.homes.hoeren.player.LaeuftGerade
 import cloud.dopp.homes.hoeren.player.PlayerListeActivity
+import cloud.dopp.homes.hoeren.player.PodcastsActivity
 import cloud.dopp.homes.kann.KannStore
 import cloud.dopp.homes.laufwerk.Laufwerk
 import cloud.dopp.homes.laufwerk.ZuhauseActivity
+import cloud.dopp.homes.laufwerk.ZuhauseIcon
 import cloud.dopp.homes.ui.Blatt
 import cloud.dopp.homes.ui.StartAngebot
 import cloud.dopp.homes.ui.Ueberblick
@@ -33,7 +34,6 @@ import cloud.dopp.homes.ui.karte
 import cloud.dopp.homes.ui.reihe
 import cloud.dopp.homes.ui.zeile
 import cloud.dopp.homes.widget.HomesPages
-import cloud.dopp.homes.widget.WidgetPin
 import org.json.JSONObject
 
 /**
@@ -60,9 +60,15 @@ class HoerenActivity : Blatt(R.string.hoeren_titel, HomesPages.MUSIK, Napi.MUSIK
         val alle = Ueberblick.bereiche(this, Ueberblick.HOEREN)
         val (musik, rest) = alle.partition { it.id == KannKey.MUSIK }
         val bereiche = rest.filterNot { it.id == KannKey.DISCOGS && rest.any { r -> r.id == KannKey.PLATTE } } // connected where records are taken in
+        if (bereiche.any { it.id == KannKey.PODCASTS } && ZuhauseIcon.fehlt(this, PodcastsActivity.ID)) {
+            val v = layoutInflater.inflate(R.layout.item_startbildschirm, inhalt, false) as TextView
+            v.setText(R.string.hoeren_startbildschirm)
+            v.setOnClickListener { PodcastsActivity.anheften(this) }
+            inhalt.addView(v)
+        }
         if (bereiche.isNotEmpty()) {
             val k = karte(inhalt, null)
-            bereiche.forEach { b -> k.addView(reihe(k, StartAngebot.Zeile("", b.bild, b.name, b.tap), b.stand)) }
+            bereiche.forEach { b -> k.addView(reihe(k, StartAngebot.Zeile("", b.bild, if (b.id == KannKey.PODCASTS) getString(R.string.player_titel) else b.name, b.tap), b.stand)) }
         }
         if (musik.isNotEmpty()) musik(o, inhalt)
         val w = o.optJSONObject(WunschJson.WUENSCHE) ?: JSONObject()
@@ -83,7 +89,7 @@ class HoerenActivity : Blatt(R.string.hoeren_titel, HomesPages.MUSIK, Napi.MUSIK
         dateien.forEach { datei(k, it) }
     }
 
-    /** How something gets in, and the widget: what one may tap does it at once. */
+    /** How something gets in: what one may tap does it at once. */
     private fun dazu(o: JSONObject, inhalt: ViewGroup, musik: Boolean, podcasts: Boolean) {
         val wie = worte(o, MusikSeiteJson.DAZU)
         if (!podcasts && (!musik || wie.isEmpty())) return
@@ -99,12 +105,6 @@ class HoerenActivity : Blatt(R.string.hoeren_titel, HomesPages.MUSIK, Napi.MUSIK
             weg(R.drawable.ic_modul_netzlaufwerk, R.string.hoeren_dazu_buch, getString(R.string.hoeren_dazu_buch_wie), if (ordner) ({ ZuhauseActivity.oeffnen(this) }) else null)
         }
         if (musik && wie.isNotEmpty()) weg(Bilder.fuer(KannKey.MUSIK), R.string.musik_titel, wie.joinToString("\n"), null)
-        if (podcasts) weg(R.drawable.ic_ctl_play, R.string.hoeren_dazu_widget, getString(R.string.hoeren_dazu_widget_wie), ::widget)
-    }
-
-    /** Android asks where to put it; a launcher that takes none from an app: how by hand. */
-    private fun widget() {
-        if (!WidgetPin.request(this, HoerenWidget::class.java)) leiste.sagen(getString(R.string.home_add_widget_manual))
     }
 
     private fun datei(karte: ViewGroup, d: JSONObject) {

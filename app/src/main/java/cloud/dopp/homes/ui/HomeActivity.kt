@@ -464,8 +464,8 @@ class HomeActivity : AppCompatActivity() {
         group.removeAllViews()
         val zeilen = WidgetTypes.ALL.map { e -> StartAngebot.Zeile(e.key, e.icon, getString(e.label)) { pin(e.provider) } }
         StartAngebot(this, KannStore.kann(this), ::renderWidgetTypes).fuellen(group, Liste.WIDGETS, zeilen, { z ->
-            layoutInflater.inflate(R.layout.item_geraet_widget, group, false).also { v ->
-                v.findViewById<TextView>(R.id.geraet_widget_label).text = z.label
+            layoutInflater.inflate(R.layout.item_startbildschirm, group, false).also { v ->
+                v.findViewById<TextView>(R.id.startbildschirm).text = z.label
                 v.setOnClickListener { z.tap() }
             }
         })

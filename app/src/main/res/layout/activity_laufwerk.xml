@@ -23,6 +23,13 @@
             android:layout_marginBottom="@dimen/space_md"
             android:text="@string/laufwerk_titel" />
 
+        <include
+            android:id="@+id/laufwerk_anheften"
+            layout="@layout/item_startbildschirm"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:visibility="gone" />
+
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -53,14 +60,6 @@
                 android:layout_height="wrap_content"
                 android:layout_marginTop="@dimen/space_md"
                 android:text="@string/laufwerk_oeffnen" />
-
-            <Button
-                android:id="@+id/laufwerk_anheften"
-                style="@style/Widget.Homes.Button.Ghost"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="@dimen/space_xs"
-                android:text="@string/laufwerk_anheften" />
         </LinearLayout>
 
         <TextView
