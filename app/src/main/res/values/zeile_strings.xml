@@ -9,6 +9,7 @@
         <item quantity="one">%d wartet auf dich</item>
         <item quantity="other">%d warten auf dich</item>
     </plurals>
+    <string name="zeile_weg">Ausblenden</string>
     <string name="zeile_blick">Etwas braucht deinen Blick</string>
     <string name="zeile_zahl_kanal">Für dich</string>
     <string name="zeile_zahl_kanal_desc">Die Zahl am App-Symbol: was auf dein Ja wartet (Inbox, Aufträge, Anfragen), dieselbe Zahl wie in Homes unter „Für dich“. Leise, ohne Ton.</string>

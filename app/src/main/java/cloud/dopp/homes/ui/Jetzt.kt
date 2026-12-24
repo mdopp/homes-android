@@ -4,6 +4,7 @@ import android.content.Context
 import androidx.core.content.edit
 import cloud.dopp.homes.data.Card
 import cloud.dopp.homes.data.Napi.Quelle
+import cloud.dopp.homes.zeile.Weg
 
 /**
  * „Jetzt“ on the start screen (the owner, 2026-11-27: „nothing hidden; every
@@ -30,6 +31,9 @@ object Jetzt {
         object Zuhause : Ziel()
     }
 
+    /** A device's hints: put away by their words, for the notification too ([Weg]). */
+    private const val GERAET = "geraet:"
+
     /** How many hints at most. */
     private const val HOECHSTENS = 2
 
@@ -52,7 +56,7 @@ object Jetzt {
     fun geraet(card: Card): Hinweis? {
         if (!achtung(card)) return null
         val was = card.achtung ?: return null
-        return Hinweis("geraet:" + card.entityId, was, "${card.name}: $was", Ziel.Seite(card.page))
+        return Hinweis(GERAET + card.entityId, was, "${card.name}: $was", Ziel.Seite(card.page))
     }
 
     /** A backup part's hint: configured, last sent at [zuletzt], quiet for more than two days before [jetzt]. */
@@ -83,10 +87,10 @@ object Jetzt {
 
     private fun p(ctx: Context) = ctx.applicationContext.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
 
-    /** What was dismissed: each hint's id with what it said then. */
-    fun weg(ctx: Context): Map<String, String> = p(ctx).all.mapNotNull { (k, v) -> (v as? String)?.let { k to it } }.toMap()
+    /** What was dismissed: each hint's id with what it said then; the devices' are [Weg]'s. */
+    fun weg(ctx: Context): Map<String, String> = p(ctx).all.mapNotNull { (k, v) -> (v as? String)?.let { k to it } }.filterNot { it.first.startsWith(GERAET) }.toMap()
 
     /** × on [h]: gone until it says something else. */
-    fun wegtun(ctx: Context, h: Hinweis) = p(ctx).edit { putString(h.id, h.stand) }
+    fun wegtun(ctx: Context, h: Hinweis) = if (h.id.startsWith(GERAET)) Weg.tun(ctx, h.text) else p(ctx).edit { putString(h.id, h.stand) }
 
 }

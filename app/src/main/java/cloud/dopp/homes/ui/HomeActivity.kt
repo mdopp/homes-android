@@ -58,6 +58,7 @@ import cloud.dopp.homes.widget.HomesPages
 import cloud.dopp.homes.widget.WidgetActionReceiver
 import cloud.dopp.homes.widget.WidgetPin
 import cloud.dopp.homes.widget.WidgetTypes
+import cloud.dopp.homes.zeile.Weg
 import com.journeyapps.barcodescanner.ScanContract
 import com.journeyapps.barcodescanner.ScanOptions
 import kotlin.concurrent.thread
@@ -430,7 +431,8 @@ class HomeActivity : AppCompatActivity() {
         val group = findViewById<ViewGroup>(R.id.jetzt_group)
         val korrekturen = Jetzt.korrekturen(KorrekturJetzt.ohneErlaubnis(this), getString(R.string.korrektur_erlaubnis_zeile))
         val zuhause = Jetzt.zuhause(Laufwerk.neu(this), getString(R.string.laufwerk_neu))
-        val alle = listOfNotNull(zuhause, korrekturen) + devices.orEmpty().mapNotNull(Jetzt::geraet) + Telefon.ueberfaellig(this)
+        val weg = Weg.texte(this)
+        val alle = listOfNotNull(zuhause, korrekturen) + devices.orEmpty().mapNotNull(Jetzt::geraet).filter { it.text !in weg } + Telefon.ueberfaellig(this)
         val zeigen = Jetzt.zeigen(alle, Jetzt.weg(this))
         group.removeAllViews()
         zeigen.forEach { h -> group.addView(hinweis(group, h)) }
