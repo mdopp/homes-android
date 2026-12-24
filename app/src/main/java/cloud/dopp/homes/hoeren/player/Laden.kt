@@ -94,6 +94,7 @@ object Laden {
         ctx.stopService(HoerenDienst.intent(ctx))
         runCatching { listOf(JETZT, WLAN, NEUE).forEach { WorkManager.getInstance(ctx).cancelUniqueWork(it) } }
         Ablage.vergessen(ctx)
+        HoerenWidget.neu(ctx)
         thread {
             Speicher.von(ctx).aufraeumen(emptySet())
             Bilder.vergessen(ctx)

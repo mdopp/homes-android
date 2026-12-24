@@ -1786,6 +1786,7 @@ object Napi {
         const val ID = HoerbuchJson.ID
         const val DAUER = StelleJson.DAUER
         const val GROESSE = "groesse"
+        const val KAPITEL = "kapitel"
     }
 
     /** The speakers at home that take an address. */
@@ -1828,6 +1829,9 @@ object Napi {
     )
     val HOEREN_BUECHER = Endpoint(Method.GET, "/napi/hoeren/buecher", reply = listOf(HoerbuecherJson, HoerbuchJson))
     val HOEREN_BUCH = Endpoint(Method.GET, "/napi/hoeren/buecher/{id}", reply = listOf(HoerbuchJson, HoerbuchDateienJson))
+
+    /** A book's cover, a JPEG; 404 without one. */
+    val HOEREN_BILD = Endpoint(Method.GET, "/napi/hoeren/buecher/{id}/bild")
 
     /** A book's audio file, a part of it by [RANGE]: the player and the download read it, media3 sends the header. */
     val HOEREN_DATEI = Endpoint(Method.GET, "/napi/hoeren/buecher/{id}/datei/{datei}", headers = listOf(RANGE))

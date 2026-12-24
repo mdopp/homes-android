@@ -142,6 +142,8 @@ dependencies {
 
     // „Podcasts und Hörbücher“ (owner 2026-12-24): the player, its notification and its cache. No cast module,
     // which would bring Google Play services.
+    // Pull down to look for new episodes (owner 2026-12-24: „jetzt prüfen … durch pulldown“).
+    implementation 'androidx.swiperefreshlayout:swiperefreshlayout:1.1.0'
     implementation 'androidx.media3:media3-exoplayer:1.8.0'
     implementation 'androidx.media3:media3-session:1.8.0'
 

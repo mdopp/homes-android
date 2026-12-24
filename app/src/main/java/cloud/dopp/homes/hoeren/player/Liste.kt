@@ -63,7 +63,7 @@ class Liste(private val ctx: Context, private val ablage: Ablage, private val sp
             wunsch != null -> laedt(s, wunsch) to Tat.NICHT_LADEN
             else -> ctx.getString(R.string.hoeren_laden) to Tat.LADEN
         }
-        return Zeile.Reihe(s, fehler ?: unten(s), knopf, tat, ohneNetz && !da, Bilder.quellen(ablage, s))
+        return Zeile.Reihe(s, fehler ?: unten(ctx, ablage, s), knopf, tat, ohneNetz && !da, Bilder.quellen(ablage, s))
     }
 
     private fun laedt(s: Stueck, w: Wunsch): String {
@@ -75,24 +75,28 @@ class Liste(private val ctx: Context, private val ablage: Ablage, private val sp
         }
     }
 
-    /** Whose it is, when it came out, and how long: „noch 25 Min.“ of a begun one. */
-    private fun unten(s: Stueck): String {
-        val st = ablage.stelle(s.id)
-        val dauer = when {
-            st?.fertig == true -> ctx.getString(R.string.hoeren_gehoert)
-            st != null && st.dauer > 0 -> ctx.getString(R.string.hoeren_noch, lang(ctx, st.dauer - st.sekunden))
-            s.dauer > 0 -> lang(ctx, s.dauer)
-            else -> null
-        }
-        val tag = if (s.am > 0) DateFormat.getDateInstance(DateFormat.SHORT, Locale.GERMANY).format(Date(s.am)) else null
-        return listOfNotNull(s.von.ifEmpty { null }, tag, dauer).joinToString(" · ")
-    }
-
     companion object {
         private const val BEGONNEN = 5
         private const val NEUE = 10
         private const val BUECHER = 20
         private const val STUNDE = 3600
+
+        /** Whose it is, when it came out, and how long. */
+        fun unten(ctx: Context, ablage: Ablage, s: Stueck): String {
+            val tag = if (s.am > 0) DateFormat.getDateInstance(DateFormat.SHORT, Locale.GERMANY).format(Date(s.am)) else null
+            return listOfNotNull(s.von.ifEmpty { null }, tag, dauer(ctx, ablage, s)).joinToString(" · ")
+        }
+
+        /** How long it is, „noch 25 Min.“ of a begun one; null when nobody says. */
+        fun dauer(ctx: Context, ablage: Ablage, s: Stueck): String? {
+            val st = ablage.stelle(s.id)
+            return when {
+                st?.fertig == true -> ctx.getString(R.string.hoeren_gehoert)
+                st != null && st.dauer > 0 -> ctx.getString(R.string.hoeren_noch, lang(ctx, st.dauer - st.sekunden))
+                s.dauer > 0 -> lang(ctx, s.dauer)
+                else -> null
+            }
+        }
 
         /** „25 Min.“, „1 Std. 5 Min.“ */
         fun lang(ctx: Context, sekunden: Double): String {

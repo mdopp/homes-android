@@ -26,6 +26,7 @@ object Abgleich {
         if (buecher is Antwort.Ok) ablage.buecherVonHomes(buecher.wert)
         Laden.neueste(ctx)
         Laden.aufraeumen(ctx)
+        HoerenWidget.neu(ctx)
         return when {
             podcasts !is Antwort.Ok -> warum(ctx, podcasts)
             buecher !is Antwort.Ok -> warum(ctx, buecher)

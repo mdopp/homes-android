@@ -107,7 +107,7 @@ class Ablage internal constructor(private val ordner: File) {
         aendern(REGAL) {
             val bekannt = buecher.associateBy { it.id }
             // another length: the box's files changed, they are asked for afresh
-            buecher = w.buecher.map { b -> b.copy(teile = bekannt[b.id]?.takeIf { abs(it.dauer - b.dauer) < 1 }?.teile.orEmpty()) }
+            buecher = w.buecher.map { b -> bekannt[b.id]?.takeIf { abs(it.dauer - b.dauer) < 1 }?.let { b.copy(teile = it.teile, kapitel = it.kapitel) } ?: b }
         }
         w.stellen.forEach { (id, s) -> merken(id, s) }
         aufraeumen()
@@ -119,8 +119,20 @@ class Ablage internal constructor(private val ordner: File) {
             if (p.feed != frisch.feed) return@map p
             val da = frisch.folgen.map { it.id }.toSet()
             val bleibt = p.folgen.filter { it.id !in da && (it.id in wuensche || stellen[it.id]?.fertig == false) }
-            frisch.copy(titel = p.titel, folgen = (frisch.folgen + bleibt).sortedByDescending { it.am })
+            val kapitel = p.folgen.associate { it.id to it.kapitel }
+            frisch.copy(titel = p.titel, folgen = (frisch.folgen.map { it.copy(kapitel = kapitel[it.id]) } + bleibt).sortedByDescending { it.am })
         }
+    }
+
+    /** How many episodes came to the podcasts of [vorher]; one just subscribed to is not news. */
+    fun neuSeit(vorher: List<Podcast>): Int {
+        val bekannt = vorher.filter { it.folgen.isNotEmpty() }.associate { p -> p.feed to p.folgen.map { it.id }.toSet() }
+        return podcasts.sumOf { p -> bekannt[p.feed]?.let { b -> p.folgen.count { it.id !in b } } ?: 0 }
+    }
+
+    /** An episode's chapters, looked for once. */
+    fun kapitel(id: String, ks: List<Kapitel>) = aendern(REGAL) {
+        podcasts = podcasts.map { p -> if (p.folgen.none { it.id == id }) p else p.copy(folgen = p.folgen.map { if (it.id == id) it.copy(kapitel = ks) else it }) }
     }
 
     /** A book with its files. */
@@ -159,8 +171,9 @@ class Ablage internal constructor(private val ordner: File) {
 
     @Synchronized
     private fun <T> aendern(datei: String, was: () -> T): T {
+        val vorher = podcasts to buecher
         val t = was()
-        schreiben(datei, if (datei == REGAL) regal() else stand())
+        if (datei == STAND || vorher != podcasts to buecher) schreiben(datei, if (datei == REGAL) regal() else stand())
         MAIN.post { hoeren.forEach { it() } }
         return t
     }

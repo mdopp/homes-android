@@ -2,6 +2,7 @@ package cloud.dopp.homes.hoeren.player
 
 import android.app.Application
 import android.content.Context
+import android.content.res.Configuration
 import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.graphics.Color
@@ -41,6 +42,7 @@ import java.io.File
 class HoerenPreviewTest {
     private val app: Application = ApplicationProvider.getApplicationContext()
     private val ctx: Context = ContextThemeWrapper(app, R.style.Theme_Homes)
+    private val dunkel: Context = ContextThemeWrapper(app.createConfigurationContext(Configuration(app.resources.configuration).apply { uiMode = Configuration.UI_MODE_NIGHT_YES }), R.style.Theme_Homes)
     private val getippt = ArrayList<String>()
 
     private val feed = "https://politik.example/rss"
@@ -125,12 +127,11 @@ class HoerenPreviewTest {
         return v
     }
 
-    private fun malen(v: View, name: String) {
-        val m = ctx.resources.displayMetrics
-        v.setBackgroundResource(R.color.gestaltung_bg)
-        v.measure(View.MeasureSpec.makeMeasureSpec(m.widthPixels, View.MeasureSpec.EXACTLY), View.MeasureSpec.makeMeasureSpec(m.heightPixels, View.MeasureSpec.EXACTLY))
-        v.layout(0, 0, m.widthPixels, m.heightPixels)
-        val out = Bitmap.createBitmap(m.widthPixels, m.heightPixels, Bitmap.Config.ARGB_8888)
+    private fun malen(v: View, name: String, b: Int = ctx.resources.displayMetrics.widthPixels, h: Int = ctx.resources.displayMetrics.heightPixels) {
+        if (v.background == null) v.setBackgroundResource(R.color.gestaltung_bg)
+        v.measure(View.MeasureSpec.makeMeasureSpec(b, View.MeasureSpec.EXACTLY), View.MeasureSpec.makeMeasureSpec(h, View.MeasureSpec.EXACTLY))
+        v.layout(0, 0, b, h)
+        val out = Bitmap.createBitmap(b, h, Bitmap.Config.ARGB_8888)
         v.draw(Canvas(out))
         listOfNotNull(File(RepoFiles.root, "app/build/widget-preview"), System.getenv("WIDGET_PREVIEW_DIR")?.let(::File)).forEach { dir ->
             dir.mkdirs()
@@ -183,26 +184,31 @@ class HoerenPreviewTest {
     }
 
     private fun spieler(z: Spielstand, name: String): View {
-        val v = LayoutInflater.from(ctx).inflate(R.layout.activity_spieler, null)
+        val v = LayoutInflater.from(dunkel).inflate(R.layout.activity_spieler, null)
         val gerufen = object : SpielerAnsicht.Taten {
             override fun pause() { getippt += "pause" }
             override fun springen(vor: Boolean) { getippt += "springen $vor" }
             override fun suchen(sekunden: Double) { getippt += "suchen" }
             override fun tempo() { getippt += "tempo" }
             override fun lautsprecher() { getippt += "lautsprecher" }
+            override fun kapitel(vor: Boolean) { getippt += "kapitel $vor" }
         }
         SpielerAnsicht(v, gerufen).zeigen(z)
         malen(v, name)
+        if (z.stueck.kapitel != null) {
+            v.findViewById<View>(R.id.spieler_rolle).scrollTo(0, v.findViewById<View>(R.id.spieler_kapitel_liste).top)
+            malen(v, "$name-kapitel")
+        }
         return v
     }
 
     @Test
     fun anEpisodePlaying() {
-        val v = spieler(Spielstand(eins, 1840.0, 4510.0, spielt = true, tempo = 1.2f, bild = Bilder.quellen(Ablage.von(app), eins)), "folge")
-        assertTrue(texte(v).containsAll(listOf("30:40", "−44:30", "Tempo 1,2", "Auf Lautsprecher", WORUM)))
+        val v = spieler(Spielstand(eins.copy(kapitel = kapitel), 1840.0, 4510.0, spielt = true, tempo = 1.2f, bild = Bilder.quellen(Ablage.von(app), eins)), "folge")
+        assertTrue(texte(v).containsAll(listOf("30:40", "−44:30", "Tempo 1,2", "Lautsprecher", WORUM, "Die Zahlen", "28:05")))
         assertEquals("Pause", v.findViewById<View>(R.id.spieler_pause).contentDescription)
-        listOf(R.id.spieler_pause, R.id.spieler_zurueck, R.id.spieler_vor, R.id.spieler_tempo, R.id.spieler_lautsprecher).forEach { v.findViewById<View>(it).performClick() }
-        assertEquals(listOf("pause", "springen false", "springen true", "tempo", "lautsprecher"), getippt)
+        listOf(R.id.spieler_kapitel_zurueck, R.id.spieler_kapitel_vor, R.id.spieler_pause, R.id.spieler_zurueck, R.id.spieler_vor, R.id.spieler_tempo, R.id.spieler_lautsprecher).forEach { v.findViewById<View>(it).performClick() }
+        assertEquals(listOf("kapitel false", "kapitel true", "pause", "springen false", "springen true", "tempo", "lautsprecher"), getippt)
     }
 
     @Test
@@ -221,9 +227,30 @@ class HoerenPreviewTest {
     @Test
     fun aSpeakerThatDidNotSeekIsSaid() {
         val satz = app.getString(R.string.hoeren_box_von_vorn, "Küche", "30:40")
-        val v = spieler(Spielstand(eins, 1840.0, 4510.0, spielt = false, satz = satz, box = Box("media_player.x", "Küche")), "lautsprecher")
+        val v = spieler(Spielstand(eins, 1840.0, 4510.0, spielt = false, satz = satz, box = Box("media_player.x", "Küche"), bild = Bilder.quellen(Ablage.von(app), eins)), "lautsprecher")
         assertTrue(texte(v).containsAll(listOf(satz, "Hier weiterhören")))
     }
+
+    @Test
+    fun theWidgetGoesOnWithWhatWasHeard() {
+        val a = Ablage.von(app)
+        assertEquals("the last begun", eins, HoerenWidget.was(a))
+        a.spielt(wal.id)
+        assertEquals("what played last", wal.id, HoerenWidget.was(a)?.id)
+        a.merken(wal.id, Stelle(87_300.0, 87_300.0, true, 30))
+        a.merken(eins.id, Stelle(4510.0, 4510.0, true, 30))
+        assertEquals("all heard: the newest episode", zwei, HoerenWidget.was(a))
+        a.merken(eins.id, Stelle(1840.0, 4510.0, false, 40))
+        val v = HoerenWidget.ansicht(app, eins, Bilder.holen(app, Bilder.quellen(a, eins))).apply(app, android.widget.FrameLayout(app))
+        assertTrue(texte(v).any { it.startsWith("noch 45 Min.") })
+        malen(v, "widget", 1050, 192)
+        val klein = HoerenWidget.klein(app).apply(app, android.widget.FrameLayout(app))
+        assertEquals(listOf("Podcasts"), texte(klein))
+        malen(klein, "widget-klein", 240, 270)
+        malen(HoerenWidget.ansicht(app, null, null).apply(app, android.widget.FrameLayout(app)), "widget-leer", 1050, 192)
+    }
+
+    private val kapitel = listOf(Kapitel(0.0, "Begrüßung"), Kapitel(212.0, "Was ein Haushalt überhaupt ist"), Kapitel(1685.0, "Die Zahlen"), Kapitel(2700.0, "Gespräch mit der Kämmerin"), Kapitel(3900.0, "Eure Fragen"))
 
     private companion object {
         const val WORUM = "Der Haushalt steht, und viele Städte rechnen nach. Wir gehen durch, was bei Schulen, Schwimmbädern und Bussen ankommt.\nZu Gast: eine Kämmerin aus dem Ruhrgebiet, die erklärt, wo sie als Erstes spart.\nDazu: was die neuen Regeln für Vereine ändern, warum die Bäder im Süden besser dastehen, und eure Fragen zur letzten Folge."

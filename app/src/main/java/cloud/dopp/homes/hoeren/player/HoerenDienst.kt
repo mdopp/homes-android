@@ -119,6 +119,7 @@ class HoerenDienst : MediaSessionService() {
         override fun onIsPlayingChanged(isPlaying: Boolean) {
             if (!isPlaying && player.playbackState != Player.STATE_ENDED) merken()
             ticken()
+            HoerenWidget.neu(this@HoerenDienst)
         }
 
         override fun onPlaybackStateChanged(playbackState: Int) {

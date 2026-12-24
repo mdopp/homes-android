@@ -65,6 +65,19 @@ class FeedTest {
         assertTrue("a page is no feed", runCatching { lesen("<html><body>nein<br></body></html>") }.getOrNull().orEmpty().isEmpty())
     }
 
+    /** Where the chapters are, Podigee's way too, and those its words name, also when only the long text has them. */
+    @Test
+    fun chaptersTheFeedSpeaksOf() {
+        val worte = "<description>Kurz</description><content:encoded><![CDATA[<p>${"Wort ".repeat(900)}</p>(00:00) Intro<br>(02:17) Eins<br/>(05:56) Zwei]]></content:encoded>"
+        val f = lesen(
+            "<rss><channel>" + item("<guid>a</guid><podcast:chapters url='https://f.example/a.json' type='application/json+chapters'/>" + ton()) +
+                item("<guid>b</guid><podcast:chapters href='https://f.example/b.json'/>" + ton()) + item("<guid>c</guid>$worte" + ton()) + "</channel></rss>",
+        )
+        assertEquals(listOf("https://f.example/a.json", "https://f.example/b.json", null), f.map { it.kapitelVon })
+        assertEquals(listOf(Kapitel(0.0, "Intro"), Kapitel(137.0, "Eins"), Kapitel(356.0, "Zwei")), f[2].marken)
+        assertEquals("Kurz", f[2].text)
+    }
+
     @Test
     fun durationsAndDatesThatSayNothing() {
         assertEquals(listOf(0.0, 0.0, 3723.0, 65.0), listOf("", "bald", "1:02:03", "1:05").map(Feed::dauer))

@@ -24,6 +24,10 @@ object Feed {
     private const val TEXT = 500
     private const val ADRESSE = 2000
     private const val WORTE = 1200
+    private const val ROH = 50_000
+
+    /** Older episodes keep no description: the phone reads its record at every start. */
+    private const val MIT_WORTEN = 100
     private const val WARTEN = 15_000
     private const val ITEM = "item"
     private const val OFFEN = "http://"
@@ -37,18 +41,14 @@ object Feed {
 
     /** The feed as it is now. Blocking. */
     @Throws(IOException::class)
-    fun laden(feed: String, podcast: String): Podcast = holen(feed, GRENZE) { lesen(it, feed, podcast) }
-
-    /** [was] of what a publisher has at [url], at most [grenze] bytes. Blocking. */
-    @Throws(IOException::class)
-    fun <T> holen(url: String, grenze: Long, was: (InputStream) -> T): T {
-        val c = URL(sicher(url)).openConnection() as? HttpURLConnection ?: throw IOException("no web address")
+    fun laden(feed: String, podcast: String): Podcast {
+        val c = URL(sicher(feed)).openConnection() as? HttpURLConnection ?: throw IOException("no web address")
         try {
             c.connectTimeout = WARTEN
             c.readTimeout = WARTEN
             c.setRequestProperty("User-Agent", WER)
-            if (c.responseCode != HttpURLConnection.HTTP_OK) throw IOException("publisher: ${c.responseCode}")
-            return was(Begrenzt(c.inputStream, grenze))
+            if (c.responseCode != HttpURLConnection.HTTP_OK) throw IOException("feed: ${c.responseCode}")
+            return lesen(Begrenzt(c.inputStream, GRENZE), feed, podcast)
         } catch (e: XmlPullParserException) {
             throw IOException("no feed", e)
         } finally {
@@ -69,7 +69,8 @@ object Feed {
             if (x.name == ITEM) folge(x, feed, podcast)?.let { folgen.putIfFehlt(it) } else if (x.depth in KANAL) merken(x, worte)
         }
         val bild = adresse(worte[BILD]) ?: adresse(worte["url"])
-        return Podcast(feed, podcast, folgen.values.sortedByDescending { it.am }, bild, adresse(worte["link"]), worum(worte))
+        val sortiert = folgen.values.sortedByDescending { it.am }.mapIndexed { i, s -> if (i < MIT_WORTEN) s else s.copy(text = "", marken = emptyList()) }
+        return Podcast(feed, podcast, sortiert, bild, adresse(worte["link"]), worum(worte))
     }
 
     private fun LinkedHashMap<String, Stueck>.putIfFehlt(s: Stueck) {
@@ -79,6 +80,7 @@ object Feed {
     /** The channel's own elements, and those of its `<image>`. */
     private val KANAL = 3..4
     private const val BILD = "itunes:image"
+    private const val KAPITEL = "podcast:chapters"
     private val WORUM = listOf("description", "itunes:summary", "itunes:subtitle", "content:encoded")
     private val WORT = WORUM + listOf("title", "guid", "pubDate", "itunes:duration", "link", "url")
 
@@ -86,7 +88,13 @@ object Feed {
     private fun merken(x: XmlPullParser, worte: HashMap<String, String>) {
         val name = x.name
         if (name in worte) return
-        if (name == BILD) worte[name] = x.getAttributeValue(null, "href").orEmpty().trim() else if (name in WORT) worte[name] = text(x)
+        when (name) {
+            BILD -> worte[name] = x.getAttributeValue(null, "href").orEmpty().trim()
+            // the standard says url, Podigee writes href
+            KAPITEL -> worte[name] = (x.getAttributeValue(null, "url") ?: x.getAttributeValue(null, "href")).orEmpty().trim()
+            in WORUM -> worte[name] = text(x, ROH)
+            in WORT -> worte[name] = text(x)
+        }
     }
 
     /** A web address of the publisher's, never in the clear; null when it is none. */
@@ -94,10 +102,15 @@ object Feed {
 
     /** What it is about, in plain words: no tag, no link and no picture of its HTML. */
     private fun worum(worte: Map<String, String>): String {
-        val html = WORUM.firstNotNullOfOrNull { worte[it]?.ifBlank { null } } ?: return ""
-        val t = HtmlCompat.fromHtml(html, HtmlCompat.FROM_HTML_MODE_COMPACT).toString().replace("\uFFFC", "").replace(LEER, "\n").trim()
+        val t = WORUM.firstNotNullOfOrNull { worte[it]?.ifBlank { null } }?.let(::klar) ?: return ""
         return if (t.length <= WORTE) t else t.take(WORTE).substringBeforeLast(' ') + " …"
     }
+
+    private fun klar(html: String) = HtmlCompat.fromHtml(html, HtmlCompat.FROM_HTML_MODE_COMPACT).toString().replace("\uFFFC", "").replace(LEER, "\n").trim()
+
+    /** The time marks in any of its words. */
+    private fun marken(worte: Map<String, String>, dauer: Double): List<Kapitel> =
+        WORUM.mapNotNull { worte[it] }.distinct().firstNotNullOfOrNull { h -> if (':' in h) Kapitel.ausText(klar(h), dauer).ifEmpty { null } else null }.orEmpty()
 
     private val LEER = Regex("""\s*\n\s*""")
 
@@ -115,7 +128,7 @@ object Feed {
         val id = Stueck.folgeId(feed, worte["guid"].orEmpty().ifEmpty { t.uri })
         val dauer = dauer(worte["itunes:duration"].orEmpty())
         val titel = worte["title"].orEmpty().take(TEXT).ifEmpty { podcast }
-        return Stueck(id, titel, podcast, dauer, zeit(worte["pubDate"].orEmpty()), listOf(t.copy(key = id, dauer = dauer)), feed, adresse(worte[BILD]), worum(worte))
+        return Stueck(id, titel, podcast, dauer, zeit(worte["pubDate"].orEmpty()), listOf(t.copy(key = id, dauer = dauer)), feed, adresse(worte[BILD]), worum(worte), adresse(worte[KAPITEL]), null, marken(worte, dauer))
     }
 
     /** An enclosure that is sound: by its type, or without one by its ending. */
@@ -131,13 +144,13 @@ object Feed {
     private val ENDUNG = Regex("""\.(mp3|m4a|aac|ogg|opus)(\?|$)""", RegexOption.IGNORE_CASE)
 
     /** The element's text, its children's left out. */
-    private fun text(x: XmlPullParser): String {
+    private fun text(x: XmlPullParser, hoechstens: Int = ADRESSE): String {
         val tiefe = x.depth
         val b = StringBuilder()
         while (!(x.next() == XmlPullParser.END_TAG && x.depth == tiefe) && x.eventType != XmlPullParser.END_DOCUMENT) {
-            if (x.eventType == XmlPullParser.TEXT && x.depth == tiefe && b.length < ADRESSE) b.append(x.text)
+            if (x.eventType == XmlPullParser.TEXT && x.depth == tiefe && b.length < hoechstens) b.append(x.text)
         }
-        return b.toString().trim().take(ADRESSE)
+        return b.toString().trim().take(hoechstens)
     }
 
     /** `3723`, `62:03` or `1:02:03` in seconds; 0 when it says none. */
@@ -164,7 +177,7 @@ object Feed {
         override fun read(b: ByteArray, off: Int, len: Int): Int = super.read(b, off, len).also { zaehlen(it) }
         private fun zaehlen(n: Int) {
             rest -= n.coerceAtLeast(0)
-            if (rest < 0) throw IOException("too large")
+            if (rest < 0) throw IOException("the feed is too large")
         }
     }
 }

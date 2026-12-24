@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- A chapter: a tap jumps there; the one playing stands out. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:background="?attr/selectableItemBackground"
+    android:gravity="center_vertical"
+    android:minHeight="48dp"
+    android:orientation="horizontal"
+    android:paddingTop="6dp"
+    android:paddingBottom="6dp"
+    tools:ignore="Overdraw">
+
+    <TextView
+        android:id="@+id/kapitel_wann"
+        style="@style/Text.Homes.Label"
+        android:layout_width="64dp"
+        android:layout_height="wrap_content"
+        android:textColor="@color/kapitel_wort" />
+
+    <TextView
+        android:id="@+id/kapitel_titel"
+        style="@style/Text.Homes.Body"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_weight="1"
+        android:textColor="@color/kapitel_wort" />
+</LinearLayout>

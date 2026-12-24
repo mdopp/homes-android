@@ -1808,7 +1808,14 @@ player“, and ADR 0001 §17.
   `itunes:image`, else the podcast's, else the website's `apple-touch-icon.png` or `favicon.ico` (`Bilder.kt`). Loaded
   when first shown, at most 12 MB, on a metered net 1 MB (then the podcast's stands in), made small and kept in
   `filesDir/hoeren/bilder`; also shown in Android's media controls. What it is about is the publisher's description,
-  at most 1,200 characters. A book has neither: Homes does not send them.
+  at most 1,200 characters, of the newest 100 episodes. A book's cover is `GET /napi/hoeren/buecher/{id}/bild`.
+- **Chapters** (`Kapitel.kt`; the owner, 2026-12-24): an episode's from its sound file (ID3 `CHAP`), which fit the sound
+  also when a publisher puts advertising in; else from the list the feed names (`podcast:chapters`), else the time
+  marks written into its words, which advertising may shift. Looked for once,
+  when the episode is on the screen, and kept. A book's are `kapitel: [{start, titel}]` of `GET
+  /napi/hoeren/buecher/{id}`. Without any, or on a speaker, nothing of them is shown.
+- **The widget „Podcasts“** (`HoerenWidget.kt`): what one goes on with; a tap opens the list, the button plays on. Made
+  small it is an icon with its name, as „Zuhause“.
 - **A book** comes from Homes (`GET /napi/hoeren/buecher/{id}/datei/{datei}`) with the phone's token, at home and away.
   Its files are one piece: one bar and one position over the whole (`StueckQuelle`).
 - **Kept on the phone** (`filesDir/hoeren/ton`, one media3 cache): what the person began or tapped, at once and on any

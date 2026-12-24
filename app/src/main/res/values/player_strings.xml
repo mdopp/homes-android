@@ -3,6 +3,11 @@
 <resources xmlns:tools="http://schemas.android.com/tools">
     <string name="player_titel">Podcasts und Hörbücher</string>
     <string name="hoeren_holt">Schaut nach Neuem …</string>
+    <string name="hoeren_nichts_neues">Gerade nachgesehen: nichts Neues.</string>
+    <plurals name="hoeren_neu_da">
+        <item quantity="one">%1$d neue Folge.</item>
+        <item quantity="other">%1$d neue Folgen.</item>
+    </plurals>
     <string name="hoeren_noch_einmal">Noch einmal versuchen</string>
     <string name="hoeren_weiter">Weiterhören</string>
     <string name="hoeren_neue">Neue Folgen</string>
@@ -51,19 +56,25 @@
     <string name="hoeren_kanal">Podcasts und Hörbücher</string>
     <string name="hoeren_zurueck">30 Sekunden zurück</string>
     <string name="hoeren_vor">30 Sekunden vor</string>
-    <string name="hoeren_zurueck_kurz">−30</string>
-    <string name="hoeren_vor_kurz">+30</string>
     <string name="hoeren_pause">Pause</string>
     <string name="hoeren_abspielen">Abspielen</string>
     <string name="hoeren_tempo">Tempo %1$s</string>
     <string name="hoeren_stelle">%1$s von %2$s</string>
+    <string name="hoeren_tempo_wort">Tempo</string>
+    <string name="hoeren_kapitel">Kapitel</string>
+    <string name="hoeren_kapitel_zurueck">Ein Kapitel zurück</string>
+    <string name="hoeren_kapitel_vor">Ein Kapitel vor</string>
     <string name="hoeren_puffert">Lädt …</string>
     <string name="hoeren_holt_buch">Holt das Hörbuch …</string>
     <string name="hoeren_zu_ende">Zu Ende gehört.</string>
     <string name="hoeren_nicht_hier">Keine Verbindung, und hier ist es noch nicht geladen. Sobald du Netz hast, tippe auf Abspielen.</string>
     <string name="hoeren_spielt_nicht">Das lässt sich nicht abspielen. Versuch es noch einmal.</string>
 
-    <string name="hoeren_lautsprecher">Auf Lautsprecher</string>
+    <string name="hoeren_widget">Podcasts</string>
+    <string name="hoeren_widget_was">Weiterhören mit einem Tipp, und der Weg zu deinen Podcasts und Hörbüchern.</string>
+    <string name="hoeren_widget_leer">Tippe, um etwas auszusuchen</string>
+
+    <string name="hoeren_lautsprecher">Lautsprecher</string>
     <string name="hoeren_hier_weiter">Hier weiterhören</string>
     <string name="hoeren_sucht_boxen">Sucht Lautsprecher …</string>
     <string name="hoeren_keine_box">Gerade ist kein Lautsprecher da, der das spielen kann.</string>

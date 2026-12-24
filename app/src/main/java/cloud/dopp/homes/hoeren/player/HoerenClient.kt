@@ -65,7 +65,7 @@ class HoerenClient(private val base: String, private val token: String, private 
             val datei = d.optString(HoerbuchJson.ID)
             Teil(b.id + "/" + datei, Napi.HOEREN_DATEI.with(id, datei).path, d.optDouble(StelleJson.DAUER, 0.0), d.optLong(HoerbuchDateienJson.GROESSE))
         }
-        if (teile.isEmpty()) null else b.copy(teile = teile)
+        if (teile.isEmpty()) null else b.copy(teile = teile, kapitel = o.optJSONArray(HoerbuchDateienJson.KAPITEL).objekte().map(Kapitel::aus))
     }
 
     fun lautsprecher(): Antwort<List<Box>> = rufe(Napi.HOEREN_LAUTSPRECHER.request(base, token)) { o ->

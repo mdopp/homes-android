@@ -106,7 +106,8 @@ budget ui        5068  # 5006 -> 5068 (the owner 2026-12-24: „Das bisschen was
                        # 4246 -> 4375 (field bug 2026-11-30 (Namen halb übernommen), owner approved 2026-11-30 „Ja“): GanzerName, a whole name written into every name row in one batch or none, NFC-compared, what the phone has said back;
                        #   the export's name from the first writable raw contact's row, the one the correction writes; a refused batch reported as nothing written
                        # 4001 -> 4002 (owner 2026-12-03 (Telefon misst für die Werkstatt), owner approved 2026-12-03 „Ja“): HomeActivity's front fetches what the Werkstatt asked this phone to measure (MessungFrage.holen)
-budget data      4078  # 3932 -> 4078 (the owner 2026-12-24: „Das bisschen was da ist sollte in die App.“; ordered, the raise to be OK'd in the PR): Musik's and Gesehen's calls (Napi), the kept answers emptied for the next person (Vorrat);
+budget data      4082  # 4078 -> 4082 (owner 2026-12-24: „Und die Kapitel überhaupt“): a book's cover and chapters;
+                       # 3932 -> 4078 (the owner 2026-12-24: „Das bisschen was da ist sollte in die App.“; ordered, the raise to be OK'd in the PR): Musik's and Gesehen's calls (Napi), the kept answers emptied for the next person (Vorrat);
                        # and the player's ten calls to Homes with their shapes ("Den Player mit allen vier Teilen bitte direkt.")
                        # 3930 -> 3932: an order says which skills it was given and opened (owner 2026-12-22: „Ja mach das“, laib Ablauf L-219, mdopp/homes#559; the need, the raise to be OK'd by him);
                        # 3918 -> 3930 (the security review the owner asked to have closed, 2026-12-22, homes ADR 0011; the raise to be OK'd by him): the pairing's secret, its fingerprint and the call that turns the link's code into the token (Pairing, ApiClient.koppeln), whoami gone;
@@ -192,7 +193,8 @@ budget einrichtung 675 # 598 -> 675 (owner 2026-12-24: „Seite ohne Browser lei
                        # on the start screen, the launcher's four shortcuts and their trampoline
 budget hochladen  740  #   555 on 2026-11-04, a new package (owner): the Hochladen job — music and Takeout ZIPs, with the screen off;
                        # 583 -> 741 (owner, 2026-11-04: what shows as a notification shows in the open app): hochladen/Stand.kt, the row; 741 -> 740 (clean-up 2026-11-28, owner: „schau auch mal, ob wir nicht mal wieder Code aufräumen können“): lowered to its size
-budget hoeren/player 2107 # 1,900 -> 2,107 (owner 2026-12-24: „Und die meisten haben Bilder. … Versuch die zu erkennen und auf der Seite einzuarbeiten.“): Bilder.kt, and what it is about from the feed;
+budget hoeren/player 2462 # 2,107 -> 2,462 (owner 2026-12-24: „es fehlt skip Kapitel/ein Kapitel zurück. Und die Kapitel überhaupt“, „ein Podcasts Widget“, „"jetzt prüfen" zb. Durch pulldown“; told of more than 2,100 lines he said „Ja“): Kapitel.kt, HoerenWidget.kt;
+                       # 1,900 -> 2,107 (owner 2026-12-24: „Und die meisten haben Bilder. … Versuch die zu erkennen und auf der Seite einzuarbeiten.“): Bilder.kt, and what it is about from the feed;
                        #   new package 2026-12-24 (owner 2026-12-24: „Den Player mit allen vier Teilen bitte direkt.“; he approved about
                        #   1,500 lines, the rest to be OK'd in the PR): „Podcasts und Hörbücher“ — the list, the player and its service (media3), the feeds, the sound kept
                        #   on the phone, an episode on a speaker; hoeren/ itself is the other half of the tile

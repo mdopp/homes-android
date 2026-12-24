@@ -7,6 +7,7 @@ import androidx.core.net.toUri
 import androidx.media3.common.C
 import androidx.media3.common.util.UnstableApi
 import androidx.media3.database.StandaloneDatabaseProvider
+import androidx.media3.datasource.DataSourceInputStream
 import androidx.media3.datasource.DataSpec
 import androidx.media3.datasource.DefaultHttpDataSource
 import androidx.media3.datasource.ResolvingDataSource
@@ -18,8 +19,10 @@ import androidx.media3.datasource.cache.SimpleCache
 import cloud.dopp.homes.data.Napi
 import cloud.dopp.homes.data.ServerStore
 import cloud.dopp.homes.data.TokenStore
+import java.io.ByteArrayOutputStream
 import java.io.File
 import java.io.IOException
+import java.io.InputStream
 
 /**
  * The sound kept on the phone: one cache the download fills and the player reads. The player never writes into it, so
@@ -47,6 +50,23 @@ class Speicher private constructor(private val ctx: Context) {
 
     /** For the player: from the phone, else the net. */
     fun zumHoeren(): CacheDataSource.Factory = CacheDataSource.Factory().setCache(cache).setUpstreamDataSourceFactory(netz).setCacheWriteDataSinkFactory(null)
+
+    /** The first [hoechstens] bytes at [uri] (as [Teil.uri]), of what is kept under [key] from the phone. Blocking. */
+    @Throws(IOException::class)
+    fun bytes(uri: String, hoechstens: Long, key: String? = null): ByteArray {
+        val quelle = if (key == null) netz.createDataSource() else zumHoeren().createDataSource()
+        val ein = DataSourceInputStream(quelle, DataSpec.Builder().setUri(uri.toUri()).setKey(key).build())
+        return ein.use { ByteArrayOutputStream().also { aus -> kopieren(it, aus, hoechstens) }.toByteArray() }
+    }
+
+    private fun kopieren(ein: InputStream, aus: ByteArrayOutputStream, hoechstens: Long) {
+        val b = ByteArray(BLOCK)
+        while (aus.size() < hoechstens) {
+            val n = ein.read(b, 0, minOf(b.size.toLong(), hoechstens - aus.size()).toInt())
+            if (n < 0) return
+            aus.write(b, 0, n)
+        }
+    }
 
     /** Loads what of [t] is not here yet; [weiter] is asked with the bytes there are, false ends it. Blocking. */
     @Throws(IOException::class)
@@ -77,6 +97,7 @@ class Speicher private constructor(private val ctx: Context) {
     fun aufraeumen(bleibt: Set<String>) = cache.keys.filter { it !in bleibt }.forEach(cache::removeResource)
 
     companion object {
+        private const val BLOCK = 64 shl 10
         private const val WARTEN = 20_000
 
         @SuppressLint("StaticFieldLeak") // the application's context, which lives as long as the process

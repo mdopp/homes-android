@@ -9,6 +9,7 @@ import android.os.Looper
 import androidx.annotation.OptIn
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
+import androidx.appcompat.app.AppCompatDelegate
 import androidx.core.content.ContextCompat
 import androidx.media3.common.MediaItem
 import androidx.media3.common.PlaybackException
@@ -21,6 +22,7 @@ import cloud.dopp.homes.auftraege.AuftraegeClient.Antwort
 import cloud.dopp.homes.data.Napi
 import cloud.dopp.homes.ui.padForSystemBars
 import com.google.common.util.concurrent.ListenableFuture
+import java.io.IOException
 import java.util.concurrent.CancellationException
 import java.util.concurrent.ExecutionException
 import java.util.concurrent.Executors
@@ -45,8 +47,10 @@ class SpielerActivity : AppCompatActivity(), SpielerAnsicht.Taten {
     /** The piece on the screen, and what is said under it while it is not yet playing or could not. */
     private var stueck: Stueck? = null
     private var satz: String? = null
+    private var kapitelVon: String? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
+        delegate.localNightMode = AppCompatDelegate.MODE_NIGHT_YES // always dark, in the colour of the picture
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_spieler)
         padForSystemBars(findViewById(R.id.spieler_root))
@@ -129,8 +133,31 @@ class SpielerActivity : AppCompatActivity(), SpielerAnsicht.Taten {
 
     private fun ticken() {
         uhr.removeCallbacksAndMessages(null)
-        stueck?.let { ansicht.zeigen(stand(it)) }
+        stueck?.let {
+            ansicht.zeigen(stand(it))
+            kapitelHolen(it)
+        }
         uhr.postDelayed({ ticken() }, TAKT)
+    }
+
+    /** An episode's chapters are looked for once it is on the screen; without a net another time. */
+    private fun kapitelHolen(s: Stueck) {
+        if (s.kapitel != null || s.teile.isEmpty() || kapitelVon == s.id) return
+        kapitelVon = s.id
+        hinten.execute {
+            try {
+                ablage.kapitel(s.id, Kapitel.holen(applicationContext, s))
+            } catch (ignored: IOException) {
+                return@execute
+            }
+            runOnUiThread { if (stueck?.id == s.id) stueck = ablage.stueck(s.id) }
+        }
+    }
+
+    override fun kapitel(vor: Boolean) {
+        val s = stueck ?: return
+        Kapitel.ziel(s.kapitel.orEmpty(), stand(s).wo, vor)?.let(::suchen)
+        ticken()
     }
 
     private fun stand(s: Stueck): Spielstand {

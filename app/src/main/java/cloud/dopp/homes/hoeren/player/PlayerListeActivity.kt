@@ -13,6 +13,7 @@ import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.isVisible
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
+import androidx.swiperefreshlayout.widget.SwipeRefreshLayout
 import cloud.dopp.homes.R
 import cloud.dopp.homes.auftraege.AuftraegeClient.Antwort
 import cloud.dopp.homes.ui.padForSystemBars
@@ -27,6 +28,7 @@ class PlayerListeActivity : AppCompatActivity(), ListeTaten {
     private lateinit var ablage: Ablage
     private lateinit var stand: TextView
     private lateinit var nochmal: View
+    private lateinit var ziehen: SwipeRefreshLayout
     private val ansicht = ListeAnsicht(this)
     private val hinten = Executors.newSingleThreadExecutor()
     private val zeichner = Executors.newSingleThreadExecutor()
@@ -43,6 +45,10 @@ class PlayerListeActivity : AppCompatActivity(), ListeTaten {
         stand = findViewById(R.id.hoeren_stand)
         nochmal = findViewById(R.id.hoeren_nochmal)
         nochmal.setOnClickListener { holen() }
+        ziehen = findViewById(R.id.hoeren_ziehen)
+        ziehen.setColorSchemeResources(R.color.gestaltung_accent)
+        ziehen.setProgressBackgroundColorSchemeResource(R.color.gestaltung_card)
+        ziehen.setOnRefreshListener { holen(true) }
         findViewById<RecyclerView>(R.id.hoeren_liste).apply {
             layoutManager = LinearLayoutManager(context)
             adapter = ansicht
@@ -70,18 +76,26 @@ class PlayerListeActivity : AppCompatActivity(), ListeTaten {
         zeichner.shutdown()
     }
 
-    /** Asks Homes and the publishers; meanwhile and afterwards the line under the head says how it stands. */
-    private fun holen() {
+    /**
+     * Asks Homes and the publishers; meanwhile and afterwards the line under the head says how it stands, pulled down
+     * ([vonHand]) also what is new or that nothing is.
+     */
+    private fun holen(vonHand: Boolean = false) {
         sagen(getString(R.string.hoeren_holt), false)
         hinten.execute {
+            val vorher = ablage.podcasts
             val warum = Abgleich.holen(applicationContext)
             uhrzeit(warum)
+            val satz = warum ?: if (vonHand) neues(ablage.neuSeit(vorher)) else null
             runOnUiThread {
-                sagen(warum, warum != null)
+                ziehen.isRefreshing = false
+                sagen(satz, warum != null)
                 zeichnen()
             }
         }
     }
+
+    private fun neues(n: Int): String = if (n == 0) getString(R.string.hoeren_nichts_neues) else resources.getQuantityString(R.plurals.hoeren_neu_da, n, n)
 
     private fun uhrzeit(warum: String?) {
         ohneNetz = warum == getString(R.string.hoeren_kein_netz)
