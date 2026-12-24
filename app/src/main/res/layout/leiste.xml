@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- What was just done, with „Rückgängig“ where there is a way back (ui/Leiste.kt). -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/leiste"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:layout_marginStart="@dimen/space_md"
+    android:layout_marginTop="@dimen/space_xs"
+    android:layout_marginEnd="@dimen/space_md"
+    android:layout_marginBottom="@dimen/space_xs"
+    android:accessibilityLiveRegion="polite"
+    android:background="@drawable/weg_leiste"
+    android:gravity="center_vertical"
+    android:minHeight="48dp"
+    android:orientation="horizontal"
+    android:paddingStart="@dimen/space_md"
+    android:paddingEnd="@dimen/space_xs"
+    android:visibility="gone">
+
+    <TextView
+        android:id="@+id/leiste_text"
+        style="@style/Text.Homes.Body"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_weight="1"
+        android:ellipsize="end"
+        android:maxLines="2"
+        android:textColor="@color/gestaltung_ink" />
+
+    <TextView
+        android:id="@+id/leiste_zurueck"
+        style="@style/Text.Homes.KopfLink"
+        android:layout_marginEnd="0dp"
+        android:text="@string/leiste_zurueck" />
+</LinearLayout>

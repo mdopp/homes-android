@@ -14,6 +14,8 @@
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE" />
     <!-- Hochladen (owner, 2026-11-04): WorkManager's foreground service while an upload runs. -->
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_DATA_SYNC" />
+    <!-- The player for podcasts and audiobooks (owner 2026-12-24): in the foreground only while it plays. -->
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK" />
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
     <!-- Exempt from battery optimization, the restart of the live service after its
@@ -123,6 +125,19 @@
             <meta-data
                 android:name="android.appwidget.provider"
                 android:resource="@xml/device_widget_info" />
+        </receiver>
+
+        <!-- „Podcasts“ on the home screen (owner 2026-12-24). -->
+        <receiver
+            android:name=".hoeren.player.HoerenWidget"
+            android:exported="true"
+            android:label="@string/hoeren_widget">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/hoeren_widget_info" />
         </receiver>
 
         <!-- The device widget's picker, when it is placed and from „Einrichten“. -->
@@ -246,12 +261,60 @@
             </intent-filter>
         </activity-alias>
 
+        <!-- „Podcasts und Hörbücher“ (owner 2026-12-24): the list, what plays, and the service that plays it.
+             The service is exported because Android's own controls (lock screen, headset) bind it;
+             it answers only them and this app (HoerenDienst.onGetSession). -->
+        <activity
+            android:name=".hoeren.player.PlayerListeActivity"
+            android:exported="false"
+            android:theme="@style/Theme.Homes" />
+        <activity
+            android:name=".hoeren.player.SpielerActivity"
+            android:exported="false"
+            android:launchMode="singleTop"
+            android:theme="@style/Theme.Homes" />
+        <service
+            android:name=".hoeren.player.HoerenDienst"
+            android:exported="true"
+            android:foregroundServiceType="mediaPlayback"
+            tools:ignore="ExportedService">
+            <intent-filter>
+                <action android:name="androidx.media3.session.MediaSessionService" />
+            </intent-filter>
+        </service>
+
         <!-- „Meine Dateien zu Hause“: its switch. -->
         <activity
             android:name=".laufwerk.LaufwerkActivity"
             android:exported="false"
             android:label="@string/laufwerk_titel"
             android:theme="@style/Theme.Homes" />
+
+        <!-- „Einkauf“ (owner 2026-12-24): the lists on the phone, also without a net. -->
+        <activity
+            android:name=".einkauf.EinkaufActivity"
+            android:exported="false"
+            android:label="@string/einkauf_titel"
+            android:theme="@style/Theme.Homes"
+            android:windowSoftInputMode="stateHidden|adjustResize" />
+
+        <!-- „Hören & Sehen“ and its own screens (owner 2026-12-24). -->
+        <activity
+            android:name=".hoeren.HoerenActivity"
+            android:exported="false"
+            android:label="@string/hoeren_titel"
+            android:theme="@style/Theme.Homes" />
+        <activity
+            android:name=".hoeren.MusikActivity"
+            android:exported="false"
+            android:label="@string/musik_titel"
+            android:theme="@style/Theme.Homes" />
+        <activity
+            android:name=".hoeren.GesehenActivity"
+            android:exported="false"
+            android:label="@string/gesehen_titel"
+            android:theme="@style/Theme.Homes"
+            android:windowSoftInputMode="stateHidden|adjustResize" />
 
         <!-- „Melden, wenn die Box nicht erreichbar ist“: its switch. -->
         <activity

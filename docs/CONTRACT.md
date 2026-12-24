@@ -81,6 +81,8 @@ each row naming the Homes file and lines it came from.
 | Homes-Konto | `GET /napi/gemeinsam/kontakte`, `GET /napi/gemeinsam/kalender` (`?schreibbar=1`), `PUT\|DELETE /napi/gemeinsam/kalender/{kalender}/{uid}`, `PUT\|DELETE /napi/gemeinsam/kontakte/{uid}`: see (g) |
 | what the box can do | `GET /napi/kann`, `POST /napi/kann/anfordern`, Start's order `GET /napi/start`: see (h) |
 | Öffnen, Für dich | `GET /napi/einrichtung`, `POST /napi/einrichtung/apps`: see (i) |
+| Einkauf | `GET /napi/einkauf`, `POST /napi/einkauf`: the lists, and the changes made on the phone: see (v) |
+| Hören & Sehen | `GET /napi/musik`, `POST /napi/musik/datei`, `GET /napi/gesehen`, `POST /napi/gesehen`: see (w) |
 | Share → Musik, Hochladen | `POST /napi/musik`, multipart, one `file` part a request, streamed from the app's copy: see (j) |
 | Share → Homes, photos | `POST /napi/upload`, multipart `filename` then `file`, one photo a request → `{ok, id}`: the camera app's photos (one or several, `image/*`) into the folder Paperless consumes (owner, 2026-11-02). JPEG, PNG, WebP and GIF of at most 25 MB go as they are; HEIC/HEIF or anything larger is made a JPEG on the phone (long edge ≤ 4096). At most 20 a share. Homes' refusals are codes; the app says them in German by status (404 no folder, 413, 415, 429 busy, 503, 507 full) |
 | Daten erfragen (Share, or „Kontakt fragen“'s picker) | `POST /napi/kontakte/fragen` `{name, telefon: [...], mail: [...], uid?}`: a contact's vCard, shared from the contacts app or picked, Homes answers the link that asks its person to check and complete: see (l) |
@@ -826,8 +828,8 @@ einrichten}}], ziele: {einkauf, zeitleiste, scannen}, bereiche?: {<key>:
   only where the box has it, built anew from each answer: **Garagentor**
   (the first cover of class garage or gate among the favourites, else the
   household's devices; its tap is the tile's tap, Homes' 403 puts the
-  confirm before an open), **Einkaufsliste** (`ziele.einkauf`) and
-  **Zeitleiste** (`ziele.zeitleiste`) in a Custom Tab, **Dokument
+  confirm before an open), **Einkaufsliste** (while `ziele.einkauf` is there; the
+  app's own screen since 2026-12-24, (v)), **Zeitleiste** (`ziele.zeitleiste`) in a Custom Tab, **Dokument
   scannen** (`ziele.scannen`): the camera app, then the photo goes the
   way a shared photo goes, `POST /napi/upload`. The camera app writes into
   the app's cache through the one file provider (`cache/scan/`); Android
@@ -1744,3 +1746,89 @@ to check (`verbindung/BoxWeg.kt`, channel `box`, low importance).
   told apart; the notification says so.
 - **Limit**: with the screen off and no part of the Homes account synced there is no contact; it is noticed once the
   phone is used.
+
+## (v) Einkauf: the lists, also without a net
+
+(The owner, 2026-12-24: „Einkaufsliste bitte auch!“; in the shop the net is often bad. Homes' side: mdopp/homes
+`docs/REFERENCE.md`, Einkauf, „In the app“.)
+
+- **`GET /napi/einkauf`** → `{listen: [{id, name, meine, zeilen: [{id, text, herkunft?, erledigt}]}], rezepte?}`: the
+  household's list first, then the others this person may see; `meine` is their own and nobody else's. `rezepte` is
+  Homes' page of the recipes, opened as a page of the app.
+- **`POST /napi/einkauf`** `{aenderungen: [{id, liste, was, zeile, text?, herkunft?}]}` → the same and `{getan?: [id],
+  abgelehnt?: [{id, fehler}]}`; `was` is `dazu`, `haken`, `offen`, `weg`. 503 `{fehler, getan?, abgelehnt?}`: what is
+  not named comes again. 404: a Homes without it; the app opens its page `/einkauf` instead.
+- **None lost.** A change is written to the app's preferences before the screen shows it and leaves only when an answer
+  names it in `getan` or `abgelehnt`, in the same write as the lists of that answer (`einkauf/EinkaufStore.kt`). A
+  refused one is said on the screen until it is tapped away. Unpairing drops what waits; pairing anew with the same
+  Homes keeps it.
+- **None twice.** The phone makes each change's `id` and each new line's `zeile`; Homes does an `id` once. A change
+  says what is wanted (`haken`, `offen`), never „the other way round“. So a lost answer is simply sent again.
+- **In order**, at most 50 a request, one request at a time for screen and job (`einkauf/Nachtrag.kt`).
+- **Two phones at one line**: the last to reach Homes holds; a deleted line stays deleted. What is shown is always
+  Homes' last lists with this phone's waiting changes on top.
+- **When**: the screen sends at each change and asks every 15 s while it is in front; the start screen fetches the lists
+  at most every ten minutes, so they are there for the shop. What did not get through goes by the third WorkManager job:
+  once, with a network, 15 s after the last change, then with growing pauses; also with the screen off. It says
+  nothing. „Ohne Netz – wird nachgetragen“ stands on the screen while something waits.
+
+## (w) Hören & Sehen: Musik, Gesehen & Gehört
+
+(The owner, 2026-12-24: „Musik braucht gerade sehr lange... Das bisschen was da ist sollte in die App.“, „Die
+Übersichtsseite gesehen & gehört auch in die App.“ Homes' side: mdopp/homes `docs/REFERENCE.md`.)
+
+- **The tile** `hoeren` opens the areas `/napi/kann` puts at `ort` `hoeren` as rows; with only one, that one at once; a
+  Homes that names none, its page. Which row has a screen of the app's own is one place, `HoerenActivity.bildschirm`;
+  any other opens Homes' page.
+- **`GET /napi/musik`** → `{dazu: [sentence], zeilen: [{stand, name, text, lauf?, loeschen?}], links?: [{art, titel,
+  text?, pfad}]}`; `stand` is `wartet`, `nicht` or `fertig`. `loeschen` where Homes lets this person; the app never
+  works it out itself. **`POST /napi/musik/datei`** `{tun: nochmal | loeschen | zurueckholen, lauf?, name?, id?}` → the
+  same with `satz`, and `zurueck`, the id for `zurueckholen`. Asked again every 10 s while a file is `wartet`.
+- **`GET /napi/gesehen`** → `{karten: [{titel, zeilen: [{titel, text?}], satz?, stumm?}], arten?, hinweis?,
+  wunschliste?}`: the device's person's own. A card that is `stumm` keeps the entries the phone had. **`POST
+  /napi/gesehen`** `{titel, art}` → `{satz, wunschliste}`.
+- **Kept**: the last answer of each in the app's cache (`data/Vorrat.kt`), drawn at once, the new one in its place;
+  pairing and unpairing empty it, since the next person sees only their own. Nothing is queued: a button without an
+  answer says so.
+- **404 or 405** (a Homes from before): its page opens instead.
+
+## (x) Podcasts und Hörbücher: the app's own player
+
+(The owner, 2026-12-24: „Den Player mit allen vier Teilen bitte direkt.“; „Ich würde eine angefangene Folge immer Lokal
+halten wollen und einzelne auswählen wollen, vielleicht sogar immer die aktuellsten Lokal haben wollen.“; books „dann
+aber vom Server laden und auch Lokal speichern“.) `hoeren/player/`; Homes' side is homes `docs/REFERENCE.md`, „The app's
+player“, and ADR 0001 §17.
+
+- **The way in** is `PlayerListeActivity`, by explicit intent: the row `podcasts` under „Hören & Sehen“ (w).
+- **A podcast** the phone loads from its publisher, feed and sound (`Feed.kt`, `Speicher.kt`): the publisher sees the
+  phone's address as with any podcast app, the name „Homes“ and nothing else of it, never the token. A feed is a
+  stranger's XML: no document type, no entity, at most 30 MB and 300 episodes, of its HTML only the plain words.
+  `http://` becomes `https://`; a publisher without it cannot be heard.
+- **Its picture and what it is about** (the owner, 2026-12-24) come from the feed too: the episode's own
+  `itunes:image`, else the podcast's, else the website's `apple-touch-icon.png` or `favicon.ico` (`Bilder.kt`). Loaded
+  when first shown, at most 12 MB, on a metered net 1 MB (then the podcast's stands in), made small and kept in
+  `filesDir/hoeren/bilder`; also shown in Android's media controls. What it is about is the publisher's description,
+  at most 1,200 characters, of the newest 100 episodes. A book's cover is `GET /napi/hoeren/buecher/{id}/bild`.
+- **Chapters** (`Kapitel.kt`; the owner, 2026-12-24): an episode's from its sound file (ID3 `CHAP`), which fit the sound
+  also when a publisher puts advertising in; else from the list the feed names (`podcast:chapters`), else the time
+  marks written into its words, which advertising may shift. Looked for once,
+  when the episode is on the screen, and kept. A book's are `kapitel: [{start, titel}]` of `GET
+  /napi/hoeren/buecher/{id}`. Without any, or on a speaker, nothing of them is shown.
+- **The widget „Podcasts“** (`HoerenWidget.kt`): what one goes on with; a tap opens the list, the button plays on. Made
+  small it is an icon with its name, as „Zuhause“.
+- **A book** comes from Homes (`GET /napi/hoeren/buecher/{id}/datei/{datei}`) with the phone's token, at home and away.
+  Its files are one piece: one bar and one position over the whole (`StueckQuelle`).
+- **Kept on the phone** (`filesDir/hoeren/ton`, one media3 cache): what the person began or tapped, at once and on any
+  net; with „Die neueste Folge immer laden“ the newest one, on an unmetered net only. A broken download goes on by
+  Range. Only the download writes the cache, the player reads it. What is heard to the end (15 seconds before it), or
+  taken away, is deleted.
+- **Where one stopped** is kept here every 10 seconds, told to Homes every minute and at each pause and the end
+  (`POST /napi/hoeren/stelle`), and without a net told later. The later one stands, also another phone's; it is read
+  when the list opens.
+- **The service** (`HoerenDienst`) plays on with the screen locked, with Android's media notification: pause, 30 seconds
+  back and forth, the bar. It plays only a piece the phone's record names, and answers Android's controls and this app.
+- **On a speaker** (episodes only): `GET` and `POST /napi/hoeren/lautsprecher`, at home or over the VPN (homes ADR 0009;
+  from outside Homes' sentence is shown). `sprung` says whether it went to the position, read back by Homes: `ja`,
+  `nein` (the screen says it plays from the start), else „sagt er nicht“. „Hier weiterhören“ stops it and goes on here.
+  A book has no address a speaker could fetch, so the button is not there. No Google Cast, no Play services.
+- **The pairing ends**: the record, the sound and the jobs go.

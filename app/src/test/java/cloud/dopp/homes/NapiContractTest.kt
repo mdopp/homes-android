@@ -222,6 +222,54 @@ class NapiContractTest {
                 "POST", "/napi/netzlaufwerk", "internal/napi/laufwerk.go:29-53, the answer :52, {fehler} :37, :49; from outside {grund, fehler} draussen.go:33-48",
                 sends = setOf("ok", "server", "benutzer", "passwort", "grund", "fehler"),
             ),
+            // Einkauf on the phone (owner 2026-12-24; mdopp/homes#562): a change {id, liste, was, zeile, text?, herkunft?} internal/einkauf/nachtrag.go
+            Route(
+                "GET", "/napi/einkauf", "internal/napi/einkauf.go:63-67, a list :35-47, the answer :55-61, 503 {fehler} :103-112",
+                sends = setOf("listen", "id", "name", "meine", "zeilen", "text", "herkunft", "erledigt", "rezepte", "fehler"),
+            ),
+            Route(
+                "POST", "/napi/einkauf", "internal/napi/einkauf.go:72-100, getan and abgelehnt :49-61; 503 with what was done :95-97",
+                body = setOf("aenderungen"), required = setOf("aenderungen"),
+                sends = setOf("listen", "id", "name", "meine", "zeilen", "text", "herkunft", "erledigt", "rezepte", "getan", "abgelehnt", "fehler"),
+            ),
+            // Musik and Gesehen & Gehört on the phone (owner 2026-12-24; mdopp/homes#564)
+            Route(
+                "GET", "/napi/musik", "internal/napi/musik.go: antworten; a file and a link internal/musik/eingang.go (Zeile, Link)",
+                sends = setOf("dazu", "zeilen", "stand", "name", "text", "lauf", "loeschen", "links", "art", "titel", "pfad", "satz", "zurueck", "fehler"),
+            ),
+            Route(
+                "POST", "/napi/musik/datei", "internal/napi/musik.go: tun; {fehler} with 400, 403, 409, 500, 503",
+                body = setOf("tun", "lauf", "name", "id"), required = setOf("tun"),
+                sends = setOf("dazu", "zeilen", "stand", "name", "text", "lauf", "loeschen", "links", "art", "titel", "pfad", "satz", "zurueck", "fehler"),
+            ),
+            Route(
+                "GET", "/napi/gesehen", "internal/napi/gesehen.go: get; a card internal/gesehen/zuletzt.go (Karte, Eintrag)",
+                sends = setOf("karten", "titel", "zeilen", "text", "satz", "stumm", "arten", "hinweis", "wunschliste", "fehler"),
+            ),
+            Route(
+                "POST", "/napi/gesehen", "internal/napi/gesehen.go: wunsch",
+                body = setOf("titel", "art"), required = setOf("titel"),
+                sends = setOf("karten", "titel", "zeilen", "text", "satz", "stumm", "arten", "hinweis", "wunschliste", "fehler"),
+            ),
+            // the player (owner 2026-12-24; mdopp/homes#563): an episode's place, {feed, folge, …} internal/player/player.go:41-50; {fehler} hoeren.go:71-91
+            Route("GET", "/napi/hoeren/podcasts", "internal/napi/hoeren.go:102-124", sends = setOf("podcasts", "feed", "titel", "stellen", "folge", "sekunden", "dauer", "fertig", "am_ms", "fehler")),
+            Route("POST", "/napi/hoeren/podcasts", "internal/napi/hoeren.go:126-141", body = setOf("link"), required = setOf("link"), sends = setOf("titel", "satz", "schon", "fehler")),
+            Route("POST", "/napi/hoeren/podcasts/beenden", "internal/napi/hoeren.go:143-156", body = setOf("feed"), required = setOf("feed"), sends = setOf("satz", "fehler")),
+            Route(
+                "POST", "/napi/hoeren/stelle", "internal/napi/hoeren.go:160-170, the fields internal/player/player.go:41-50",
+                body = setOf("feed", "folge", "buch", "titel", "sekunden", "dauer", "fertig", "am_ms"), required = setOf("sekunden", "am_ms"),
+                sends = setOf("stelle", "feed", "folge", "buch", "titel", "sekunden", "dauer", "fertig", "am_ms", "fehler"),
+            ),
+            Route(
+                "GET", "/napi/hoeren/buecher", "internal/napi/hoeren.go:172-191",
+                sends = setOf("buecher", "id", "titel", "autor", "dauer", "groesse", "stelle", "buch", "sekunden", "fertig", "am_ms", "fehler"),
+            ),
+            Route("GET", "/napi/hoeren/buecher/{id}", "internal/napi/hoeren.go:193-208", sends = setOf("id", "titel", "autor", "dauer", "groesse", "dateien", "kapitel", "start", "fehler")),
+            Route("GET", "/napi/hoeren/buecher/{id}/bild", "internal/napi/hoeren.go, homes#565"),
+            Route("GET", "/napi/hoeren/buecher/{id}/datei/{datei}", "internal/napi/hoeren.go:212-235, Range :215", headers = setOf("Range")),
+            Route("GET", "/napi/hoeren/lautsprecher", "internal/napi/hoeren.go:240-254", sends = setOf("lautsprecher", "entity_id", "name", "raum", "spielt", "grund", "fehler")),
+            Route("POST", "/napi/hoeren/lautsprecher", "internal/napi/hoeren.go:256-277", body = setOf("entity_id", "url", "sekunden"), required = setOf("entity_id", "url"), sends = setOf("sprung", "grund", "fehler")),
+            Route("POST", "/napi/hoeren/lautsprecher/holen", "internal/napi/hoeren.go:281-302", body = setOf("entity_id", "url", "sekunden"), required = setOf("entity_id", "url"), sends = setOf("ok", "sekunden", "grund", "fehler")),
             // Das Telefon misst für die Werkstatt (homes ADR 0006 §6, owner 2026-12-03; mdopp/homes feat/telefon-misst, registered messen.go:43-50)
             Route(
                 "GET", "/napi/messen", "internal/napi/messen.go:66-73, a request messen.go:30-40",
@@ -610,7 +658,7 @@ class NapiContractTest {
          * and every path Homes does not serve land on Start (main.go:77), so a
          * wrong page would never fail loudly — only this list catches it.
          */
-        val PAGES = setOf("/start", "/raeume", "/energie", "/kalender", "/notizen", "/box", "/box/geraete", "/pair-device", "/standort", "/daten-sichern", "/meine-daten", "/fuer-dich")
+        val PAGES = setOf("/start", "/raeume", "/energie", "/kalender", "/notizen", "/box", "/box/geraete", "/pair-device", "/standort", "/daten-sichern", "/meine-daten", "/fuer-dich", "/einkauf", "/musik", "/gesehen")
 
         /** What the widgets and the pairing need: each must be declared. */
         val NEEDED = setOf(
@@ -637,13 +685,17 @@ class NapiContractTest {
             "DELETE /napi/ausloeser/tag/{tag}",
             "GET /napi/automationen", "POST /napi/ausloeser/tag/{tag}/verbinden", "POST /napi/ausloeser/tag/{tag}/loesen",
             "POST /napi/ausloeser/tag/{tag}/neu", "GET /napi/ausloeser/freigabe/{id}",
-            "POST /napi/netzlaufwerk",
+            "POST /napi/netzlaufwerk", "GET /napi/einkauf", "POST /napi/einkauf",
+            "GET /napi/musik", "POST /napi/musik/datei", "GET /napi/gesehen", "POST /napi/gesehen",
             "GET /napi/messen", "POST /napi/messen/{id}/antwort", "POST /napi/messen/{id}/ergebnis",
             "GET /napi/auftraege", "POST /napi/auftraege", "GET /napi/auftraege/{id}", "POST /napi/auftraege/{id}/nachricht",
             "POST /napi/auftraege/{id}/anhang", "GET /napi/auftraege/{id}/anhang/{aid}", "GET /napi/auftraege/modelle", "POST /napi/auftraege/{id}/modell",
             "POST /napi/auftraege/diktat", "POST /napi/auftraege/{id}/los", "POST /napi/auftraege/{id}/anhalten", "POST /napi/auftraege/{id}/brief",
             "DELETE /napi/auftraege/{id}",
             "POST /napi/sprechen/hoeren", "POST /napi/sprechen", "GET /napi/sprechen/zug/{id}",
+            "GET /napi/hoeren/podcasts", "POST /napi/hoeren/podcasts", "POST /napi/hoeren/podcasts/beenden", "POST /napi/hoeren/stelle",
+            "GET /napi/hoeren/buecher", "GET /napi/hoeren/buecher/{id}", "GET /napi/hoeren/buecher/{id}/datei/{datei}",
+            "GET /napi/hoeren/lautsprecher", "POST /napi/hoeren/lautsprecher", "POST /napi/hoeren/lautsprecher/holen",
             "GET /napi/skills", "POST /napi/skills/{name}/bearbeiten", "POST /napi/skills/{name}/ausprobieren", "POST /napi/skills/neu",
         )
 
@@ -680,9 +732,14 @@ class NapiContractTest {
             "app/src/main/java/cloud/dopp/homes/teilen/Austausch.kt",
             "app/src/main/java/cloud/dopp/homes/messen/MessenClient.kt",
             "app/src/main/java/cloud/dopp/homes/laufwerk/LaufwerkClient.kt",
+            "app/src/main/java/cloud/dopp/homes/einkauf/EinkaufClient.kt",
+            "app/src/main/java/cloud/dopp/homes/hoeren/Blatt.kt",
+            "app/src/main/java/cloud/dopp/homes/hoeren/MusikActivity.kt",
+            "app/src/main/java/cloud/dopp/homes/hoeren/GesehenActivity.kt",
             "app/src/main/java/cloud/dopp/homes/auftraege/AuftraegeClient.kt",
             "app/src/main/java/cloud/dopp/homes/auftraege/Skill.kt",
             "app/src/main/java/cloud/dopp/homes/sprechen/SprechenClient.kt",
+            "app/src/main/java/cloud/dopp/homes/hoeren/player/HoerenClient.kt",
         )
 
         private val literal = Regex(""""((?:[^"\\]|\\.)*)"""")

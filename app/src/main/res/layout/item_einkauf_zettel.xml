@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- One list to switch to, at the top of Einkauf (only where the person has more than one). -->
+<TextView xmlns:android="http://schemas.android.com/apk/res/android"
+    style="@style/Text.Homes.Body"
+    android:layout_width="wrap_content"
+    android:layout_height="wrap_content"
+    android:layout_marginEnd="@dimen/space_xs"
+    android:background="@drawable/einkauf_zettel"
+    android:foreground="?android:attr/selectableItemBackground"
+    android:gravity="center"
+    android:minHeight="48dp"
+    android:paddingStart="@dimen/space_md"
+    android:paddingEnd="@dimen/space_md"
+    android:textColor="@color/gestaltung_ink" />

@@ -121,4 +121,5 @@
     <string name="kurz_scannen">Dokument scannen</string>
     <string name="scannen_keine_kamera">Keine Kamera-App gefunden.</string>
     <string name="scannen_erlaubnis">Ohne Zugriff auf die Kamera lässt sich kein Dokument scannen.</string>
+    <string name="leiste_zurueck">Rückgängig</string>
 </resources>

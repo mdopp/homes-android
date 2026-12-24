@@ -1,0 +1,113 @@
+package cloud.dopp.homes.hoeren.player
+
+import android.content.Context
+import cloud.dopp.homes.auftraege.AuftraegeClient
+import cloud.dopp.homes.auftraege.AuftraegeClient.Antwort
+import cloud.dopp.homes.data.HomesHttp
+import cloud.dopp.homes.data.Napi
+import cloud.dopp.homes.data.Napi.GeholtJson
+import cloud.dopp.homes.data.Napi.HoerbuchDateienJson
+import cloud.dopp.homes.data.Napi.HoerbuchJson
+import cloud.dopp.homes.data.Napi.HoerbuecherJson
+import cloud.dopp.homes.data.Napi.HoerenPodcastsJson
+import cloud.dopp.homes.data.Napi.HoerenSatzJson
+import cloud.dopp.homes.data.Napi.LautsprecherJson
+import cloud.dopp.homes.data.Napi.SprungJson
+import cloud.dopp.homes.data.Napi.StelleJson
+import cloud.dopp.homes.data.ServerStore
+import cloud.dopp.homes.data.TokenStore
+import cloud.dopp.homes.data.asBody
+import cloud.dopp.homes.data.json
+import cloud.dopp.homes.data.request
+import okhttp3.OkHttpClient
+import okhttp3.Request
+import org.json.JSONObject
+
+/** One speaker at home. */
+data class Box(val id: String, val name: String)
+
+/** What Homes knows of the person's listening: their podcasts (without episodes) or books, and where they stopped. */
+class Wissen(val podcasts: List<Podcast>, val buecher: List<Stueck>, val stellen: Map<String, Stelle>)
+
+/** Homes' `/napi/hoeren/…` (docs/CONTRACT.md (x)). Blocking; call it off the main thread. */
+class HoerenClient(private val base: String, private val token: String, private val http: OkHttpClient = HTTP) {
+
+    fun podcasts(): Antwort<Wissen> = rufe(Napi.HOEREN_PODCASTS.request(base, token)) { o ->
+        val podcasts = o.optJSONArray(HoerenPodcastsJson.PODCASTS) ?: return@rufe null
+        val stellen = o.optJSONArray(HoerenPodcastsJson.STELLEN).objekte().associate { s ->
+            Stueck.folgeId(s.optString(StelleJson.FEED), s.optString(StelleJson.FOLGE)) to stelleAus(s)
+        }
+        Wissen(podcasts.objekte().map { Podcast(it.optString(StelleJson.FEED), it.optString(HoerbuchJson.TITEL), emptyList()) }, emptyList(), stellen)
+    }
+
+    /** Homes' sentence on what came of it. */
+    fun abonnieren(link: String): Antwort<String> = satz(Napi.HOEREN_ABONNIEREN.let { it.request(base, token, body = it.json(link).asBody()) })
+
+    fun beenden(feed: String): Antwort<String> = satz(Napi.HOEREN_BEENDEN.let { it.request(base, token, body = it.json(feed).asBody()) })
+
+    /** Tells Homes where [s] stopped; the answer is what stands, which may be a later one of another phone. */
+    fun stelle(s: Stueck, st: Stelle): Antwort<Stelle> {
+        val e = Napi.HOEREN_STELLE
+        val body = e.json(s.feed, s.folge, s.buch, s.titel, st.sekunden, st.dauer, st.fertig, st.am)
+        return rufe(e.request(base, token, body = body.asBody())) { o -> o.optJSONObject(StelleJson.STELLE)?.let(::stelleAus) }
+    }
+
+    fun buecher(): Antwort<Wissen> = rufe(Napi.HOEREN_BUECHER.request(base, token)) { o ->
+        val alle = o.optJSONArray(HoerbuecherJson.BUECHER)?.objekte() ?: return@rufe null
+        val stellen = alle.mapNotNull { b -> b.optJSONObject(StelleJson.STELLE)?.let { Stueck.buchId(b.optString(HoerbuchJson.ID)) to stelleAus(it) } }
+        Wissen(emptyList(), alle.map(::buchAus), stellen.toMap())
+    }
+
+    /** The book with its files. */
+    fun buch(id: String): Antwort<Stueck> = rufe(Napi.HOEREN_BUCH.with(id).request(base, token)) { o ->
+        val b = buchAus(o)
+        val teile = o.optJSONArray(HoerbuchDateienJson.DATEIEN).objekte().map { d ->
+            val datei = d.optString(HoerbuchJson.ID)
+            Teil(b.id + "/" + datei, Napi.HOEREN_DATEI.with(id, datei).path, d.optDouble(StelleJson.DAUER, 0.0), d.optLong(HoerbuchDateienJson.GROESSE))
+        }
+        if (teile.isEmpty()) null else b.copy(teile = teile, kapitel = o.optJSONArray(HoerbuchDateienJson.KAPITEL).objekte().map(Kapitel::aus))
+    }
+
+    fun lautsprecher(): Antwort<List<Box>> = rufe(Napi.HOEREN_LAUTSPRECHER.request(base, token)) { o ->
+        o.optJSONArray(LautsprecherJson.LAUTSPRECHER)?.objekte()?.map { b ->
+            val name = b.optString(LautsprecherJson.NAME)
+            val raum = b.optString(LautsprecherJson.RAUM)
+            Box(b.optString(LautsprecherJson.ENTITY_ID), if (raum.isEmpty() || name.contains(raum)) name else "$name ($raum)")
+        }
+    }
+
+    /** [url] on [box] from [sekunden] on: whether it went there ([Napi.SPRUNG_JA], [Napi.SPRUNG_NEIN] or that it does not say). */
+    fun aufLautsprecher(box: String, url: String, sekunden: Double): Antwort<String> {
+        val e = Napi.HOEREN_AUF
+        return rufe(e.request(base, token, body = e.json(box, url, sekunden).asBody())) { HomesHttp.text(it, SprungJson.SPRUNG) }
+    }
+
+    /** Stops [url] on [box]: how far it was, NaN when it does not say. */
+    fun holen(box: String, url: String): Antwort<Double> {
+        val e = Napi.HOEREN_HOLEN
+        return rufe(e.request(base, token, body = e.json(box, url).asBody())) { it.optDouble(GeholtJson.SEKUNDEN) }
+    }
+
+    private fun satz(r: Request): Antwort<String> = rufe(r) { HomesHttp.text(it, HoerenSatzJson.SATZ) }
+
+    private fun <T> rufe(r: Request, aus: (JSONObject) -> T?): Antwort<T> =
+        HomesHttp.rufe(http, r, Antwort.Zeit, Antwort.Offline) { code, body -> AuftraegeClient.antwortAus(code, body) { o -> o?.let(aus) } }
+
+    companion object {
+        /** A new podcast is read by Homes and Audiobookshelf first, a speaker asked until it plays: up to a minute. */
+        private val HTTP: OkHttpClient by lazy { HomesHttp.client(connect = 8, read = 65) }
+
+        /** The client of the paired Homes; null when the phone is not paired. */
+        fun fuer(ctx: Context): HoerenClient? {
+            val base = ServerStore.baseUrl(ctx) ?: return null
+            return TokenStore.get(ctx)?.let { HoerenClient(base, it) }
+        }
+
+        private fun stelleAus(o: JSONObject) =
+            Stelle(o.optDouble(StelleJson.SEKUNDEN, 0.0), o.optDouble(StelleJson.DAUER, 0.0), o.optBoolean(StelleJson.FERTIG), o.optLong(StelleJson.AM))
+
+        private fun buchAus(o: JSONObject) = Stueck(
+            Stueck.buchId(o.optString(HoerbuchJson.ID)), o.optString(HoerbuchJson.TITEL), o.optString(HoerbuchJson.AUTOR), o.optDouble(StelleJson.DAUER, 0.0), 0, emptyList(),
+        )
+    }
+}

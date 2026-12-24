@@ -18,9 +18,11 @@ import cloud.dopp.homes.auftraege.AuftraegeActivity
 import cloud.dopp.homes.ausloeser.AusloeserActivity
 import cloud.dopp.homes.data.Napi.KannKey
 import cloud.dopp.homes.data.ServerStore
+import cloud.dopp.homes.einkauf.EinkaufActivity
 import cloud.dopp.homes.einrichtung.Abschnitte
 import cloud.dopp.homes.einrichtung.Bilder
 import cloud.dopp.homes.einrichtung.EinrichtungStore
+import cloud.dopp.homes.hoeren.HoerenActivity
 import cloud.dopp.homes.kann.Kann
 import cloud.dopp.homes.kann.KannBereich
 import cloud.dopp.homes.kann.KannStore
@@ -42,6 +44,9 @@ object Ueberblick {
 
     /** One tile: its [key] (for „opened“), picture, name, the line of where it stands, what a tap does. */
     class Bereich(val key: String, @DrawableRes val bild: Int, val name: String, val stand: String?, val neu: String? = null, val tap: () -> Unit)
+
+    /** Homes' word for the tile „Hören & Sehen“, and for where its rows are. */
+    const val HOEREN = "hoeren"
 
     /** How many tiles a row holds. */
     private const val SPALTEN = 3
@@ -74,24 +79,37 @@ object Ueberblick {
 
     /** What a tap on [b] does: the app's own screen, the archive, the row's target [ziel] or its page in Homes; null: nothing to open. */
     private fun tippen(a: Activity, kann: Kann, b: KannBereich, ziel: String?): (() -> Unit)? {
+        eigenerBildschirm(a, kann, b)?.let { return it }
+        if (b.nurTelefon) return null // a screen this app does not have
         val base = ServerStore.baseUrl(a)
         val seite = base?.let { b.pfad?.let { p -> HomesPages.url(it, p) } }
         val url = when {
-            b.id == DATEIEN && Laufwerk.angeboten(kann) -> return { ZuhauseActivity.oeffnen(a) } // the phone's own files app; else Homes' page
-            b.nurTelefon -> return eigenerBildschirm(a, b.id)
             b.id == KannKey.ARCHIV -> StartAngebot.archiv(kann, base)
             b.id == KannKey.APPS -> kann.appsUrl ?: seite // Laib's list itself; else Homes' /apps leads there
+            b.ort == HOEREN -> seite // Homes' own page, not the service's
             else -> ziel ?: seite
         }
         return url?.let { { Abschnitte.oeffnen(a, it.toUri()) } }
     }
 
-    /** The app's own screen for an area Homes marks `nur_telefon`; null for one this app does not have. */
-    private fun eigenerBildschirm(a: Activity, id: String): (() -> Unit)? = when (id) {
-        KannKey.AUSLOESER -> AusloeserActivity::class.java
-        KannKey.AUFTRAEGE -> AuftraegeActivity::class.java
-        else -> null
-    }?.let { c -> { a.startActivity(Intent(a, c)) } }
+    /** The app's own screen for [b]; null where the app has none. */
+    private fun eigenerBildschirm(a: Activity, kann: Kann, b: KannBereich): (() -> Unit)? {
+        if (b.id == DATEIEN && Laufwerk.angeboten(kann)) return { ZuhauseActivity.oeffnen(a) } // the phone's own files app; else Homes' page
+        if (b.id == HOEREN) return hoeren(a)
+        val schirm: Class<out Activity>? = when (b.id) {
+            KannKey.EINKAUF -> EinkaufActivity::class.java
+            KannKey.AUSLOESER -> AusloeserActivity::class.java
+            KannKey.AUFTRAEGE -> AuftraegeActivity::class.java
+            else -> HoerenActivity.bildschirm(b.id)
+        }
+        return schirm?.let { c -> { a.startActivity(Intent(a, c)) } }
+    }
+
+    /** „Hören & Sehen“: its rows; with only one, that one at once; none (a Homes before them): its page. */
+    private fun hoeren(a: Activity): (() -> Unit)? {
+        val reihen = bereiche(a, HOEREN)
+        return if (reihen.size > 1) ({ a.startActivity(Intent(a, HoerenActivity::class.java)) }) else reihen.singleOrNull()?.tap
+    }
 
     /** Draw the grid into [group], [section] gone without a tile; faint while what it shows is the last thing known. */
     fun zeichnen(a: Activity, section: View?, group: ViewGroup?) {
@@ -123,11 +141,11 @@ object Ueberblick {
             "dokumente" -> R.string.hinweis_dokumente
             STANDORT -> R.string.hinweis_standort
             "kalender" -> R.string.hinweis_kalender
-            "einkauf" -> R.string.hinweis_einkauf
+            KannKey.EINKAUF -> R.string.hinweis_einkauf
             "notizen" -> R.string.hinweis_notizen
             KONTAKTE -> R.string.hinweis_kontakte
             "fotos" -> R.string.hinweis_fotos
-            "hoeren" -> R.string.hinweis_hoeren
+            HOEREN -> R.string.hinweis_hoeren
             DATEIEN -> R.string.laufwerk_kachel_an
             else -> R.string.hinweis_seite
         },

@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- A sentence between the rows, or „Alle Hörbücher zeigen“. -->
+<TextView xmlns:android="http://schemas.android.com/apk/res/android"
+    style="@style/Text.Homes.Body"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:gravity="center_vertical"
+    android:minHeight="48dp" />

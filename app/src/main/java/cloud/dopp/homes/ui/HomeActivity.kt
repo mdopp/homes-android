@@ -28,6 +28,9 @@ import cloud.dopp.homes.data.PairLinks
 import cloud.dopp.homes.data.Pairing
 import cloud.dopp.homes.data.ServerStore
 import cloud.dopp.homes.data.TokenStore
+import cloud.dopp.homes.data.Vorrat
+import cloud.dopp.homes.einkauf.EinkaufStore
+import cloud.dopp.homes.einkauf.Nachtrag
 import cloud.dopp.homes.einrichtung.Abschnitte
 import cloud.dopp.homes.einrichtung.EinrichtungStore
 import cloud.dopp.homes.kann.Anbieter
@@ -181,6 +184,8 @@ class HomeActivity : AppCompatActivity() {
         KannLeser.lesen(this) // what the box can do, at most once a minute
         claim()
         cloud.dopp.homes.hochladen.Hochladen.anstossen(applicationContext) // files wait: Android 15 gives the job new hours now
+        Nachtrag.anstossen(applicationContext) // changes to the list that wait
+        if (paired()) Nachtrag.vorholen(applicationContext) // the list, there later without a net
         // The app-icon long-press menu (#97): picks up a widget removed while away.
         if (paired()) AppShortcuts.refreshAsync(applicationContext)
         // The app's screen may start the live service (Android 12+): placed widgets, the switch, the pairing.
@@ -658,11 +663,14 @@ class HomeActivity : AppCompatActivity() {
         Assistent.clear(this)
         Pairing.cancel(this)
         Laufwerk.vergessen(applicationContext) // its account on the network drive; Homes ends it on the box
+        cloud.dopp.homes.hoeren.player.Laden.vergessen(applicationContext) // what this person heard, and the sound kept here
         HomesKonto.entfernen(applicationContext) // the household's contacts and calendars leave with the pairing (#206)
         KannStore.clear(this) // the next Homes says afresh what it can do
         cloud.dopp.homes.zeile.LageLeser.vergessen(this) // the live line and the badge forget the box
         cloud.dopp.homes.verbindung.BoxWeg.vergessen(this)
         StartReihe.clear(this)
+        EinkaufStore.clear(this) // the lists, and what still waited
+        Vorrat.leeren(this) // the screens' last answers
         EinrichtungStore.clear(this) // and its modules and tasks
         Teilen.schalten(this, null) // every share target and widget provider as before
         Anbieter.schalten(this, null)

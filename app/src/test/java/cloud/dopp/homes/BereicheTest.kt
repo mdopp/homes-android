@@ -103,7 +103,7 @@ class BereicheTest {
             k.single { it.name() == name }.performClick()
             return geoeffnet(a)
         }
-        assertEquals("https://homes.example/einkauf", tippen("Einkauf")?.dataString)
+        assertEquals("cloud.dopp.homes.einkauf.EinkaufActivity", tippen("Einkauf")?.component?.className)
         assertEquals("https://homes.example/hoeren-sehen", tippen("Hören & Sehen")?.dataString)
         assertEquals("cloud.dopp.homes.laufwerk.ZuhauseActivity", tippen("Dateien")?.component?.className)
         assertEquals("cloud.dopp.homes.auftraege.AuftraegeActivity", tippen("Werkstatt")?.component?.className)
@@ -117,6 +117,15 @@ class BereicheTest {
         KannStore.clear(ctx())
         val a = start()
         assertEquals("nothing known: no tiles, no head over nothing", View.GONE, a.findViewById<View>(R.id.ueberblick_section).visibility)
+    }
+
+    /** The area `podcasts` is the app's own player (owner 2026-12-24), also when Homes names its page; the tile „Hören & Sehen“ is not touched. */
+    @Test
+    fun podcastsOpensTheAppsPlayer() {
+        KannStore.neu(ctx(), kann(listOf(bereich("podcasts", "Podcasts"))), "\"k\"")
+        val a = start()
+        kacheln(a).single().performClick()
+        assertEquals("cloud.dopp.homes.hoeren.player.PlayerListeActivity", geoeffnet(a)?.component?.className)
     }
 
     /** The phone knows better than Homes what it does itself: Dateien not switched on here, the location not recorded here. */

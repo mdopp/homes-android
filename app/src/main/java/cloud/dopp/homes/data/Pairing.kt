@@ -5,6 +5,7 @@ import android.net.Uri
 import android.util.Base64
 import androidx.core.net.toUri
 import cloud.dopp.homes.HomesConfig
+import cloud.dopp.homes.einkauf.EinkaufStore
 import java.security.MessageDigest
 import java.security.SecureRandom
 
@@ -96,9 +97,11 @@ object Pairing {
         if (!PairLinks.isDeviceToken(token)) return Outcome.REFUSED
         if (!TokenStore.save(ctx, token)) return Outcome.NOT_SAVED
         if (ServerStore.baseUrl(ctx) != server) {
+            ServerStore.setBaseUrl(ctx, server) // at once: the new token is this server's only
             Assistent.clear(ctx)
-            ServerStore.setBaseUrl(ctx, server)
         }
+        EinkaufStore.neuGekoppelt(ctx)
+        Vorrat.leeren(ctx)
         return Outcome.PAIRED
     }
 }

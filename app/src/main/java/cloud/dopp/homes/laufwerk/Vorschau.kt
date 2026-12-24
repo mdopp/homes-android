@@ -25,7 +25,8 @@ class Vorschau private constructor(val jpeg: ByteArray, val gedreht: Int) {
             val gedreht = exif?.rotationDegrees ?: 0
             exif?.thumbnailBytes?.takeIf { exif.isThumbnailCompressed }?.let { return Vorschau(it, gedreht) }
             if (groesse > HOECHSTENS) return null
-            return kleiner(if (groesse <= KOPF) kopf else lesen(groesse, lies))?.let { Vorschau(it, gedreht) }
+            return kleiner(if (groesse <= KOPF) kopf else lesen(groesse, lies))
+                ?.let { b -> Vorschau(ByteArrayOutputStream().also { b.compress(Bitmap.CompressFormat.JPEG, QUALITAET, it) }.toByteArray(), gedreht) }
         }
 
         private fun lesen(laenge: Long, lies: (Long, ByteArray) -> Int): ByteArray {
@@ -39,14 +40,12 @@ class Vorschau private constructor(val jpeg: ByteArray, val gedreht: Int) {
             return alles.toByteArray()
         }
 
-        private fun kleiner(bild: ByteArray): ByteArray? {
+        /** [bild] scaled down towards [KANTE]; null when it is no picture Android knows. */
+        fun kleiner(bild: ByteArray): Bitmap? {
             val mass = BitmapFactory.Options().apply { inJustDecodeBounds = true }
             BitmapFactory.decodeByteArray(bild, 0, bild.size, mass)
-            val opt = BitmapFactory.Options().apply {
-                inSampleSize = generateSequence(1) { it * 2 }.first { maxOf(mass.outWidth, mass.outHeight) / (it * 2) < KANTE }
-            }
-            val b = BitmapFactory.decodeByteArray(bild, 0, bild.size, opt) ?: return null
-            return ByteArrayOutputStream().also { b.compress(Bitmap.CompressFormat.JPEG, QUALITAET, it) }.toByteArray()
+            val teiler = generateSequence(1) { it * 2 }.first { maxOf(mass.outWidth, mass.outHeight) / (it * 2) < KANTE }
+            return BitmapFactory.decodeByteArray(bild, 0, bild.size, BitmapFactory.Options().apply { inSampleSize = teiler })
         }
     }
 }

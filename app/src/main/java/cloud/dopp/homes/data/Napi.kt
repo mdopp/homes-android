@@ -908,6 +908,7 @@ object Napi {
         const val STANDORTVERLAUF = "standortverlauf"
         const val ARCHIV = "archiv"
         const val KONTAKT_FRAGEN = "kontakt-fragen" // „Daten erfragen“'s component key: on while the kontakte module is (kann/Teilen.kt)
+        const val EINKAUF = "einkauf" // the area whose tile is the app's own screen (owner 2026-12-24)
         const val AUSLOESER = "ausloeser" // the geraete module's Mehr row: NFC tags and the charger (homes ADR 0004)
         const val APPS = "apps" // the area „apps“: Laib's list of the box's pages at apps.<domain>/ (owner 2026-12-09)
         const val AUFTRAEGE = "auftraege" // the Aufträge, an admin's device only (laib ADR 0038 §4): the screen and „An die Werkstatt“
@@ -1644,4 +1645,199 @@ object Napi {
 
     /** Makes the account, or gives it a new password; at home or over the VPN only. */
     val LAUFWERK = Endpoint(Method.POST, "/napi/netzlaufwerk", reply = listOf(LaufwerkJson))
+
+    /** The shopping list and the other lists the person may see (owner 2026-12-24; docs/CONTRACT.md (v)). */
+    object EinkaufJson {
+        const val LISTEN = "listen"
+        const val REZEPTE = "rezepte"
+        const val ID = "id"
+        const val NAME = "name"
+        const val MEINE = "meine"
+        const val ZEILEN = "zeilen"
+        const val TEXT = "text"
+        const val HERKUNFT = "herkunft"
+        const val ERLEDIGT = EinrichtungModulJson.ERLEDIGT
+    }
+
+    /** What came of each change sent, by its `id`. */
+    object EinkaufGetanJson {
+        const val GETAN = "getan"
+        const val ABGELEHNT = "abgelehnt"
+        const val FEHLER = StandJson.FEHLER
+    }
+
+    /** A change's own keys, beside `id`, `text` and `herkunft` of [EinkaufJson]. */
+    object EinkaufWunsch {
+        const val AENDERUNGEN = "aenderungen"
+        const val LISTE = "liste"
+        const val WAS = "was"
+        const val ZEILE = ModellJson.ZEILE
+    }
+
+    /** Every list with its lines, so the phone has them all without a net. */
+    val EINKAUF = Endpoint(Method.GET, "/napi/einkauf", reply = listOf(EinkaufJson))
+
+    /** The changes made on the phone, in order; Homes does each once, however often it is sent. */
+    val EINKAUF_AENDERN = Endpoint(Method.POST, "/napi/einkauf", body = listOf(EinkaufWunsch.AENDERUNGEN), reply = listOf(EinkaufJson, EinkaufGetanJson))
+
+    /** What „Musik“ and „Gesehen & Gehört“ share (owner 2026-12-24; docs/CONTRACT.md (w)): titled rows, what was done, why not. */
+    object BlattJson {
+        const val ZEILEN = EinkaufJson.ZEILEN
+        const val TITEL = ModulJson.TITEL
+        const val TEXT = "text"
+        const val SATZ = "satz"
+        const val FEHLER = StandJson.FEHLER
+    }
+
+    /** The files ([STAND] wartet, nicht or fertig; [LOESCHEN]: this person may), how music gets in, the records' ways on. */
+    object MusikSeiteJson {
+        const val DAZU = "dazu"
+        const val NAME = "name"
+        const val STAND = ImportStandJson.STAND
+        const val LAUF = "lauf"
+        const val LOESCHEN = "loeschen"
+        const val LINKS = "links"
+        const val ART = "art"
+        const val PFAD = "pfad"
+    }
+
+    object MusikDateiJson {
+        const val ZURUECK = "zurueck" // the id that brings a deleted file back
+    }
+
+    /** The words in them: where a file stands, what is done with it (`tun`), the link that is a list. */
+    object MusikWort {
+        const val WARTET = TeilenEingangStand.WARTET
+        const val NICHT = "nicht"
+        const val NOCHMAL = "nochmal"
+        const val LOESCHEN = MusikSeiteJson.LOESCHEN
+        const val ZURUECKHOLEN = "zurueckholen"
+        const val WUNSCHLISTE = "wunschliste"
+    }
+
+    val MUSIK_SEITE = Endpoint(Method.GET, "/napi/musik", reply = listOf(BlattJson, MusikSeiteJson))
+
+    /** One file the box did not take: again, deleted, or brought back. */
+    val MUSIK_DATEI = Endpoint(
+        Method.POST, "/napi/musik/datei", body = listOf("tun", MusikSeiteJson.LAUF, MusikSeiteJson.NAME, "id"),
+        reply = listOf(BlattJson, MusikSeiteJson, MusikDateiJson),
+    )
+
+    /** A card a service ([STUMM]: it did not answer), and the wish list as one more. */
+    object GesehenJson {
+        const val KARTEN = "karten"
+        const val STUMM = "stumm"
+        const val ARTEN = "arten"
+        const val HINWEIS = ModellJson.HINWEIS
+        const val WUNSCHLISTE = MusikWort.WUNSCHLISTE
+    }
+
+    /** What the device's person watched and listened to last; never anybody else's. */
+    val GESEHEN = Endpoint(Method.GET, "/napi/gesehen", reply = listOf(BlattJson, GesehenJson))
+    val GESEHEN_WUNSCH = Endpoint(Method.POST, "/napi/gesehen", body = listOf(ModulJson.TITEL, "art"), reply = listOf(BlattJson, GesehenJson))
+
+    // --- the player: podcasts and audiobooks (owner 2026-12-24; docs/CONTRACT.md (x)) ---
+
+    /** Where the person stopped, in an episode ([FEED], [FOLGE]) or a book ([BUCH]): seconds over the whole, and when. */
+    object StelleJson {
+        const val STELLE = "stelle"
+        const val FEED = "feed"
+        const val FOLGE = "folge"
+        const val BUCH = "buch"
+        const val SEKUNDEN = SprechenZugJson.SEKUNDEN
+        const val DAUER = "dauer"
+        const val FERTIG = TeilJson.FERTIG
+        const val AM = "am_ms"
+        const val FEHLER = StandJson.FEHLER
+    }
+
+    /** `GET /napi/hoeren/podcasts`: the subscriptions, and the [StelleJson]s of their episodes. */
+    object HoerenPodcastsJson {
+        const val PODCASTS = "podcasts"
+        const val STELLEN = "stellen"
+        const val FEED = StelleJson.FEED
+        const val FOLGE = StelleJson.FOLGE
+        const val TITEL = MerkenJson.TITLE
+    }
+
+    /** What came of a subscription, in Homes' words. */
+    object HoerenSatzJson {
+        const val SATZ = "satz"
+        const val FEHLER = StandJson.FEHLER
+    }
+
+    /** A book of the box, its length in seconds; in the list with its [STELLE]. */
+    object HoerbuchJson {
+        const val ID = "id"
+        const val TITEL = HoerenPodcastsJson.TITEL
+        const val AUTOR = "autor"
+        const val DAUER = StelleJson.DAUER
+    }
+
+    /** `GET /napi/hoeren/buecher`: [HoerbuchJson]s. */
+    object HoerbuecherJson {
+        const val BUECHER = "buecher"
+        const val STELLE = StelleJson.STELLE
+    }
+
+    /** `GET /napi/hoeren/buecher/{id}`: the book's audio files in order. */
+    object HoerbuchDateienJson {
+        const val DATEIEN = StandJson.DATEIEN
+        const val ID = HoerbuchJson.ID
+        const val DAUER = StelleJson.DAUER
+        const val GROESSE = "groesse"
+        const val KAPITEL = "kapitel"
+    }
+
+    /** The speakers at home that take an address. */
+    object LautsprecherJson {
+        const val LAUTSPRECHER = "lautsprecher"
+        const val ENTITY_ID = "entity_id"
+        const val NAME = "name"
+        const val RAUM = "raum"
+        const val FEHLER = StandJson.FEHLER
+    }
+
+    /** What came of an episode on a speaker: whether it went to the position. */
+    object SprungJson {
+        const val SPRUNG = "sprung"
+        const val FEHLER = StandJson.FEHLER
+    }
+
+    /** Back from the speaker: how far it was; absent when it does not say. */
+    object GeholtJson {
+        const val SEKUNDEN = StelleJson.SEKUNDEN
+        const val FEHLER = StandJson.FEHLER
+    }
+
+    /** [SprungJson.SPRUNG]: the speaker went to the position; it did not. Anything else: it does not say. */
+    const val SPRUNG_JA = "ja"
+    const val SPRUNG_NEIN = "nein"
+
+    /** The person's podcasts and where they stopped in episodes. */
+    val HOEREN_PODCASTS = Endpoint(Method.GET, "/napi/hoeren/podcasts", reply = listOf(HoerenPodcastsJson))
+    val HOEREN_ABONNIEREN = Endpoint(Method.POST, "/napi/hoeren/podcasts", body = listOf("link"), reply = listOf(HoerenSatzJson))
+    val HOEREN_BEENDEN = Endpoint(Method.POST, "/napi/hoeren/podcasts/beenden", body = listOf(StelleJson.FEED), reply = listOf(HoerenSatzJson))
+
+    /** Where the person stopped, in an episode (`feed`, `folge`) or a book (`buch`): the later one stands and is answered. */
+    val HOEREN_STELLE = Endpoint(
+        Method.POST, "/napi/hoeren/stelle",
+        body = listOf(
+            StelleJson.FEED, StelleJson.FOLGE, StelleJson.BUCH, HoerenPodcastsJson.TITEL,
+            StelleJson.SEKUNDEN, StelleJson.DAUER, StelleJson.FERTIG, StelleJson.AM,
+        ), reply = listOf(StelleJson),
+    )
+    val HOEREN_BUECHER = Endpoint(Method.GET, "/napi/hoeren/buecher", reply = listOf(HoerbuecherJson, HoerbuchJson))
+    val HOEREN_BUCH = Endpoint(Method.GET, "/napi/hoeren/buecher/{id}", reply = listOf(HoerbuchJson, HoerbuchDateienJson))
+
+    /** A book's cover, a JPEG; 404 without one. */
+    val HOEREN_BILD = Endpoint(Method.GET, "/napi/hoeren/buecher/{id}/bild")
+
+    /** A book's audio file, a part of it by [RANGE]: the player and the download read it, media3 sends the header. */
+    val HOEREN_DATEI = Endpoint(Method.GET, "/napi/hoeren/buecher/{id}/datei/{datei}", headers = listOf(RANGE))
+
+    /** The speakers at home, an episode on one from a position, and back to the phone. */
+    val HOEREN_LAUTSPRECHER = Endpoint(Method.GET, "/napi/hoeren/lautsprecher", reply = listOf(LautsprecherJson))
+    val HOEREN_AUF = Endpoint(Method.POST, "/napi/hoeren/lautsprecher", body = listOf("entity_id", "url", StelleJson.SEKUNDEN), reply = listOf(SprungJson))
+    val HOEREN_HOLEN = Endpoint(Method.POST, "/napi/hoeren/lautsprecher/holen", body = listOf("entity_id", "url"), reply = listOf(GeholtJson))
 }

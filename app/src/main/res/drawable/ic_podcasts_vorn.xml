@@ -1,0 +1,9 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp" android:height="108dp"
+    android:viewportWidth="108" android:viewportHeight="108">
+    <!-- „Podcasts“: headphones in the launcher icon's green line. -->
+    <path android:strokeColor="@color/terminal_green" android:strokeWidth="4" android:strokeLineJoin="round" android:strokeLineCap="round"
+        android:pathData="M34,60 L34,55 A20,20 0 0 1 74,55 L74,60" />
+    <path android:strokeColor="@color/terminal_green" android:strokeWidth="4" android:strokeLineJoin="round" android:strokeLineCap="round"
+        android:pathData="M34,60 L39,60 Q42,60 42,63 L42,72 Q42,75 39,75 L37,75 Q34,75 34,72 Z M74,60 L69,60 Q66,60 66,63 L66,72 Q66,75 69,75 L71,75 Q74,75 74,72 Z" />
+</vector>

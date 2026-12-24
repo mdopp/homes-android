@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Einkauf (owner 2026-12-24): the lists on the phone, also without a net. -->
+<resources>
+    <string name="einkauf_titel">Einkauf</string>
+    <string name="einkauf_rezepte">Rezepte</string>
+    <string name="einkauf_feld">Was fehlt?</string>
+    <string name="einkauf_dazu">Auf die Liste setzen</string>
+    <string name="einkauf_nur_du">%1$s (nur du)</string>
+    <string name="einkauf_leer">Nichts auf der Liste.</string>
+    <string name="einkauf_laedt">Liste wird geladen …</string>
+    <string name="einkauf_noch_nie">Die Liste ist noch nicht auf diesem Handy. Sobald Homes einmal antwortet, ist sie hier – danach auch ohne Netz.</string>
+    <string name="einkauf_wartet">Ohne Netz – wird nachgetragen</string>
+    <string name="einkauf_kein_netz">Ohne Netz – so war die Liste zuletzt</string>
+    <string name="einkauf_stumm_wartet">Homes antwortet gerade nicht – wird nachgetragen</string>
+    <string name="einkauf_stumm">Homes antwortet gerade nicht – so war die Liste zuletzt</string>
+    <string name="einkauf_entkoppelt">Homes kennt dieses Handy nicht mehr. Öffne die Homes-App und kopple es neu.</string>
+    <string name="einkauf_abgehakt">Abgehakt</string>
+    <string name="einkauf_aufraeumen">Abgehakte entfernen</string>
+    <string name="einkauf_verwalten">Listen verwalten</string>
+    <string name="einkauf_ist_offen">offen</string>
+    <string name="einkauf_x">×</string>
+    <string name="einkauf_weg">%1$s löschen</string>
+    <string name="einkauf_geloescht">„%1$s“ gelöscht</string>
+    <plurals name="einkauf_geloescht_mehr">
+        <item quantity="one">%1$d gelöscht</item>
+        <item quantity="other">%1$d gelöscht</item>
+    </plurals>
+    <string name="einkauf_schon_da">„%1$s“ steht schon drauf</string>
+    <string name="einkauf_nein">„%1$s“ ging nicht: %2$s</string>
+</resources>

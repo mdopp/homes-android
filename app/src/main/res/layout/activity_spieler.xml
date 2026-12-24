@@ -1,0 +1,243 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The piece that plays (hoeren/player/SpielerActivity.kt), the same for an episode and a book: what it is on top and
+     to scroll, the controls always at the bottom, where the thumb is (owner 2026-12-24). -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/spieler_root"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical">
+
+    <ScrollView
+        android:id="@+id/spieler_rolle"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:clipToPadding="false"
+        android:paddingStart="@dimen/screen_gutter"
+        android:paddingEnd="@dimen/screen_gutter"
+        android:paddingTop="@dimen/space_lg"
+        android:paddingBottom="@dimen/space_md"
+        android:scrollbars="none">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical">
+
+            <ImageView
+                android:id="@+id/spieler_bild"
+                android:layout_width="312dp"
+                android:layout_height="312dp"
+                android:layout_gravity="center_horizontal"
+                android:background="@drawable/hoeren_bild_gross"
+                android:elevation="12dp"
+                android:importantForAccessibility="no"
+                android:scaleType="centerCrop" />
+
+            <TextView
+                android:id="@+id/spieler_titel"
+                style="@style/Text.Homes.Title"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/space_lg"
+                android:textSize="22sp" />
+
+            <TextView
+                android:id="@+id/spieler_von"
+                style="@style/Text.Homes.Body"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/space_xs" />
+
+            <TextView
+                android:id="@+id/spieler_text"
+                style="@style/Text.Homes.Body"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/space_md" />
+
+            <LinearLayout
+                android:id="@+id/spieler_kapitel_liste"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/space_md"
+                android:orientation="vertical" />
+        </LinearLayout>
+    </ScrollView>
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:paddingStart="@dimen/screen_gutter"
+        android:paddingEnd="@dimen/screen_gutter"
+        android:paddingTop="@dimen/space_xs"
+        android:paddingBottom="@dimen/space_md">
+
+        <TextView
+            android:id="@+id/spieler_satz"
+            style="@style/Text.Homes.Body"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:accessibilityLiveRegion="polite" />
+
+        <LinearLayout
+            android:id="@+id/spieler_hier"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical">
+
+            <TextView
+                android:id="@+id/spieler_kapitel_jetzt"
+                style="@style/Text.Homes.Body"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:ellipsize="end"
+                android:maxLines="1"
+                android:paddingStart="@dimen/space_md"
+                android:paddingEnd="@dimen/space_md"
+                android:textColor="@color/gestaltung_ink" />
+
+        <SeekBar
+            android:id="@+id/spieler_bar"
+            android:progressTint="@color/gestaltung_ink"
+            android:progressBackgroundTint="@color/gestaltung_muted"
+            android:thumbTint="@color/gestaltung_ink"
+            android:layout_width="match_parent"
+            android:layout_height="48dp" />
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal"
+            android:paddingStart="@dimen/space_md"
+            android:paddingEnd="@dimen/space_md">
+
+            <TextView
+                android:id="@+id/spieler_wo"
+                style="@style/Text.Homes.Label"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1" />
+
+            <TextView
+                android:id="@+id/spieler_rest"
+                style="@style/Text.Homes.Label"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/space_xs"
+            android:gravity="center"
+            android:orientation="horizontal">
+
+            <ImageButton
+                android:id="@+id/spieler_kapitel_zurueck"
+                android:layout_width="0dp"
+                android:layout_height="64dp"
+                android:layout_weight="1"
+                android:background="?attr/selectableItemBackgroundBorderless"
+                android:contentDescription="@string/hoeren_kapitel_zurueck"
+                android:padding="16dp"
+                android:scaleType="fitCenter"
+                android:src="@drawable/media3_icon_previous"
+                app:tint="@color/gestaltung_ink" />
+
+            <ImageButton
+                android:id="@+id/spieler_zurueck"
+                android:layout_width="0dp"
+                android:layout_height="64dp"
+                android:layout_weight="1"
+                android:background="?attr/selectableItemBackgroundBorderless"
+                android:contentDescription="@string/hoeren_zurueck"
+                android:padding="16dp"
+                android:scaleType="fitCenter"
+                android:src="@drawable/media3_icon_skip_back_30"
+                app:tint="@color/gestaltung_ink" />
+
+            <ImageButton
+                android:id="@+id/spieler_pause"
+                android:layout_width="84dp"
+                android:layout_height="84dp"
+                android:layout_marginStart="@dimen/space_xs"
+                android:layout_marginEnd="@dimen/space_xs"
+                android:background="@drawable/spieler_knopf"
+                android:contentDescription="@string/hoeren_abspielen"
+                android:padding="24dp"
+                android:scaleType="fitCenter"
+                android:src="@drawable/ic_ctl_play" />
+
+            <ImageButton
+                android:id="@+id/spieler_vor"
+                android:layout_width="0dp"
+                android:layout_height="64dp"
+                android:layout_weight="1"
+                android:background="?attr/selectableItemBackgroundBorderless"
+                android:contentDescription="@string/hoeren_vor"
+                android:padding="16dp"
+                android:scaleType="fitCenter"
+                android:src="@drawable/media3_icon_skip_forward_30"
+                app:tint="@color/gestaltung_ink" />
+
+            <ImageButton
+                android:id="@+id/spieler_kapitel_vor"
+                android:layout_width="0dp"
+                android:layout_height="64dp"
+                android:layout_weight="1"
+                android:background="?attr/selectableItemBackgroundBorderless"
+                android:contentDescription="@string/hoeren_kapitel_vor"
+                android:padding="16dp"
+                android:scaleType="fitCenter"
+                android:src="@drawable/media3_icon_next"
+                app:tint="@color/gestaltung_ink" />
+        </LinearLayout>
+        </LinearLayout>
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/space_md"
+            android:orientation="horizontal">
+
+            <Button
+                android:id="@+id/spieler_tempo"
+                style="@style/Widget.Homes.Button.Control"
+                android:layout_width="0dp"
+                android:layout_height="64dp"
+                android:layout_weight="1"
+                android:background="?attr/selectableItemBackgroundBorderless"
+                android:drawableTop="@drawable/media3_icon_playback_speed"
+                android:drawablePadding="4dp"
+                android:drawableTint="@color/gestaltung_ink"
+                android:text="@string/hoeren_tempo_wort" />
+
+            <Button
+                android:id="@+id/spieler_kapitel"
+                style="@style/Widget.Homes.Button.Control"
+                android:layout_width="0dp"
+                android:layout_height="64dp"
+                android:layout_weight="1"
+                android:background="?attr/selectableItemBackgroundBorderless"
+                android:drawableTop="@drawable/ic_kapitel"
+                android:drawablePadding="4dp"
+                android:drawableTint="@color/gestaltung_ink"
+                android:text="@string/hoeren_kapitel" />
+
+            <Button
+                android:id="@+id/spieler_lautsprecher"
+                style="@style/Widget.Homes.Button.Control"
+                android:layout_width="0dp"
+                android:layout_height="64dp"
+                android:layout_weight="1"
+                android:background="?attr/selectableItemBackgroundBorderless"
+                android:drawableTop="@drawable/ic_lautsprecher"
+                android:drawablePadding="4dp"
+                android:drawableTint="@color/gestaltung_ink"
+                android:text="@string/hoeren_lautsprecher" />
+        </LinearLayout>
+    </LinearLayout>
+</LinearLayout>

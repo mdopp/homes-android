@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Hören & Sehen, Musik, Gesehen & Gehört (owner 2026-12-24); Homes' own sentences come with its answers. -->
+<resources>
+    <string name="hoeren_titel">Hören &amp; Sehen</string>
+
+    <string name="blatt_laedt">Wird geladen …</string>
+    <string name="blatt_nichts">Homes antwortet gerade nicht. Sobald es antwortet, steht hier alles – danach auch ohne Netz.</string>
+    <string name="blatt_kein_netz">Homes ist gerade nicht erreichbar – so war es zuletzt</string>
+    <string name="blatt_stumm">Homes antwortet gerade nicht – so war es zuletzt</string>
+    <string name="blatt_moment">Einen Moment …</string>
+    <string name="blatt_ging_nicht">Homes hat nicht geantwortet. Schau gleich noch einmal nach.</string>
+
+    <string name="musik_dateien">Eure Dateien</string>
+    <string name="musik_dazu">Musik hinzufügen</string>
+    <string name="musik_platten">Platten</string>
+    <string name="musik_nochmal">Noch einmal einsortieren</string>
+    <string name="musik_nochmal_laeuft">Legt zurück …</string>
+    <string name="musik_loeschen">Löschen</string>
+    <string name="musik_loeschen_laeuft">Löscht …</string>
+
+    <string name="gesehen_titel">Gesehen &amp; Gehört</string>
+    <string name="gesehen_naechstes">Was als Nächstes?</string>
+    <string name="gesehen_feld">Titel</string>
+    <string name="gesehen_wunsch">Wünschen</string>
+    <string name="gesehen_wunsch_laeuft">Sucht …</string>
+    <string name="gesehen_welcher">Welchen Titel wünschst du dir?</string>
+    <string name="gesehen_stumm">Antwortet gerade nicht. Schau später noch einmal.</string>
+    <string name="gesehen_stumm_zuletzt">Antwortet gerade nicht – so war es zuletzt</string>
+</resources>

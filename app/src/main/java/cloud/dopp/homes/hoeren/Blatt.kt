@@ -1,0 +1,209 @@
+package cloud.dopp.homes.hoeren
+
+import android.os.Bundle
+import android.os.Handler
+import android.os.Looper
+import android.view.ViewGroup
+import android.widget.TextView
+import androidx.annotation.StringRes
+import androidx.appcompat.app.AppCompatActivity
+import androidx.core.net.toUri
+import androidx.core.view.WindowCompat
+import androidx.core.view.isVisible
+import cloud.dopp.homes.R
+import cloud.dopp.homes.data.HomesHttp
+import cloud.dopp.homes.data.Napi
+import cloud.dopp.homes.data.Napi.BlattJson
+import cloud.dopp.homes.data.ServerStore
+import cloud.dopp.homes.data.TokenStore
+import cloud.dopp.homes.data.Vorrat
+import cloud.dopp.homes.data.asBody
+import cloud.dopp.homes.data.request
+import cloud.dopp.homes.einrichtung.Abschnitte
+import cloud.dopp.homes.ui.Leiste
+import cloud.dopp.homes.widget.HomesPages
+import okhttp3.OkHttpClient
+import org.json.JSONArray
+import org.json.JSONObject
+import kotlin.concurrent.thread
+
+/**
+ * One of Homes' pages as a screen of the app (owner 2026-12-24: „Musik braucht gerade sehr lange… Das bisschen was da ist
+ * sollte in die App.“): the last answer there at once ([Vorrat]), the new one drawn in place behind it. A quiet line says
+ * when Homes does not answer. A Homes that has no such answer yet: its [seite] opens instead.
+ */
+abstract class Blatt(@StringRes private val titel: Int, private val seite: String, private val lesen: Napi.Endpoint) : AppCompatActivity() {
+
+    /** What Homes said, and how: [code] 0 when nobody answered in time. */
+    private class Antwort(val code: Int, val o: JSONObject?) {
+        val gut get() = code in 200..299 && o != null
+    }
+
+    protected lateinit var leiste: Leiste
+    private val haupt = Handler(Looper.getMainLooper())
+    private val nochmal = Runnable { holen() }
+    private val vorrat = seite.trim('/')
+    private var gezeigt: JSONObject? = null
+    private var gezeichnet: String? = null
+    private var antwort: Antwort? = null
+    private var vorn = false
+    private var laeuft = false
+
+    /** The question asked last; an older one's answer is not shown any more. */
+    private var frage = 0
+
+    /** [o] into [inhalt], and what stands below the screen's own part into [unten]; both are empty. */
+    protected abstract fun zeichnen(o: JSONObject, inhalt: ViewGroup, unten: ViewGroup)
+
+    /** Something in [o] is about to change: ask again in a moment. */
+    protected open fun wartet(o: JSONObject): Boolean = false
+
+    /** [neu] came: what it lacks because a service was silent, from the [alt] one. */
+    protected open fun ergaenzen(neu: JSONObject, alt: JSONObject) = Unit
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        WindowCompat.setDecorFitsSystemWindows(window, false)
+        setContentView(R.layout.activity_blatt)
+        Leiste.einruecken(findViewById(R.id.blatt_root))
+        findViewById<TextView>(R.id.blatt_titel).setText(titel)
+        leiste = Leiste(this)
+        gezeigt = HomesHttp.json(Vorrat.lies(this, vorrat))
+    }
+
+    override fun onResume() {
+        super.onResume()
+        vorn = true
+        neuZeichnen()
+        holen()
+    }
+
+    override fun onPause() {
+        vorn = false
+        haupt.removeCallbacks(nochmal)
+        super.onPause()
+    }
+
+    protected fun oeffnen(pfad: String) {
+        ServerStore.baseUrl(this)?.let { Abschnitte.oeffnen(this, HomesPages.url(it, pfad).toUri()) }
+    }
+
+    // --- with Homes -----------------------------------------------------------------
+
+    private fun holen() {
+        haupt.removeCallbacks(nochmal)
+        if (!laeuft) rufe(lesen, null, ::angekommen) // else what is being done brings the new state
+    }
+
+    private fun rufe(e: Napi.Endpoint, body: JSONObject?, fertig: (Antwort) -> Unit) {
+        val dies = ++frage
+        thread(name = "blatt") {
+            val base = ServerStore.baseUrl(this)
+            val token = TokenStore.get(this)
+            val a = if (base == null || token == null) {
+                Antwort(ENTKOPPELT, null)
+            } else {
+                HomesHttp.rufe(HTTP, e.request(base, token, body = body?.asBody()), Antwort(0, null), Antwort(0, null)) { c, b -> Antwort(c, HomesHttp.json(b)) }
+            }
+            runOnUiThread { if (!isDestroyed && dies == frage) fertig(a) }
+        }
+    }
+
+    private fun angekommen(a: Antwort) {
+        if (a.code in ALT) {
+            if (!vorn) return
+            oeffnen(seite)
+            return finish()
+        }
+        antwort = a
+        if (a.gut) a.o?.let(::merken)
+        neuZeichnen()
+        if (vorn && gezeigt?.let(::wartet) == true) haupt.postDelayed(nochmal, NOCHMAL_MS)
+    }
+
+    private fun merken(neu: JSONObject) {
+        gezeigt?.let { ergaenzen(neu, it) }
+        gezeigt = neu
+        Vorrat.merke(this, vorrat, neu.toString())
+    }
+
+    /**
+     * What a [knopf] does: it (none: the bar) says [warte] at once; then the new state is shown and [fertig] has the answer. Refused or
+     * not heard: Homes' sentence or ours, [fertig] has null, and the state is asked for again.
+     */
+    protected fun tun(e: Napi.Endpoint, body: JSONObject, knopf: TextView?, @StringRes warte: Int, fertig: (JSONObject?) -> Unit) {
+        if (laeuft) return leiste.sagen(getString(R.string.blatt_moment))
+        laeuft = true
+        knopf?.setText(warte) ?: leiste.sagen(getString(warte))
+        rufe(e, body) { a ->
+            laeuft = false
+            gezeichnet = null // the buttons back to their words
+            val o = a.o.takeIf { a.gut }
+            if (o != null) {
+                antwort = a
+                val neu = JSONObject(gezeigt?.toString() ?: "{}")
+                o.keys().forEach { neu.put(it, o.get(it)) }
+                merken(neu)
+            } else {
+                leiste.sagen(HomesHttp.text(a.o, BlattJson.FEHLER) ?: getString(R.string.blatt_ging_nicht))
+            }
+            neuZeichnen()
+            fertig(o)
+            if (vorn) holen()
+        }
+    }
+
+    // --- what the screen shows --------------------------------------------------------
+
+    private fun neuZeichnen() {
+        findViewById<TextView>(R.id.blatt_stand).apply {
+            text = stand()
+            isVisible = text.isNotEmpty()
+        }
+        val o = gezeigt ?: return
+        val jetzt = o.toString()
+        if (jetzt == gezeichnet) return
+        gezeichnet = jetzt
+        val inhalt = findViewById<ViewGroup>(R.id.blatt_inhalt)
+        val unten = findViewById<ViewGroup>(R.id.blatt_unten)
+        inhalt.removeAllViews()
+        unten.removeAllViews()
+        zeichnen(o, inhalt, unten)
+    }
+
+    private fun stand(): String {
+        val a = antwort
+        val leer = gezeigt == null
+        return when {
+            a == null -> if (leer) getString(R.string.blatt_laedt) else ""
+            a.gut -> ""
+            a.code == ENTKOPPELT -> getString(R.string.einkauf_entkoppelt)
+            else -> HomesHttp.text(a.o, BlattJson.FEHLER) ?: getString(
+                when {
+                    leer -> R.string.blatt_nichts
+                    a.code == 0 -> R.string.blatt_kein_netz
+                    else -> R.string.blatt_stumm
+                },
+            )
+        }
+    }
+
+    protected companion object {
+        private const val ENTKOPPELT = 401
+        private const val NOCHMAL_MS = 10_000L
+
+        /** A Homes from before the app's own screens: no such path, or only the upload under it. */
+        private val ALT = setOf(404, 405)
+
+        /** A wish asks what the box has first: up to 45 s. */
+        private val HTTP: OkHttpClient by lazy { HomesHttp.client(connect = 8, read = 50) }
+
+        /** The objects of [o]'s list [key]. */
+        fun objekte(o: JSONObject, key: String): List<JSONObject> = liste(o, key).let { a -> (0 until a.length()).mapNotNull { a.optJSONObject(it) } }
+
+        /** The words of [o]'s list [key]. */
+        fun worte(o: JSONObject, key: String): List<String> = liste(o, key).let { a -> (0 until a.length()).map { a.optString(it) } }
+
+        private fun liste(o: JSONObject, key: String) = o.optJSONArray(key) ?: JSONArray()
+    }
+}
