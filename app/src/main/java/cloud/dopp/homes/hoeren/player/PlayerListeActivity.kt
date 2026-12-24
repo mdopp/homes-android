@@ -65,6 +65,10 @@ class PlayerListeActivity : AppCompatActivity(), ListeTaten {
         REITER_KNOEPFE.forEach { (id, r) -> findViewById<View>(id).setOnClickListener { zu(r) } }
         zu(ort.reiter)
         LaeuftGerade(this)
+        if (savedInstanceState == null && intent.getBooleanExtra(NEU, false)) {
+            zu(Reiter.PODCASTS)
+            neu()
+        }
     }
 
     private fun zu(r: Reiter) {
@@ -217,6 +221,7 @@ class PlayerListeActivity : AppCompatActivity(), ListeTaten {
         private const val FEED = "feed"
         private const val AUTOR = "autor"
         private const val REITER = "reiter"
+        private const val NEU = "neu"
         private val REITER_KNOEPFE = mapOf(R.id.hoeren_reiter_weiter to Reiter.WEITER, R.id.hoeren_reiter_podcasts to Reiter.PODCASTS, R.id.hoeren_reiter_buecher to Reiter.BUECHER)
         private const val SEKUNDE = 1000L
         private const val FRISCH = 5 * 60 * 1000L
@@ -227,5 +232,8 @@ class PlayerListeActivity : AppCompatActivity(), ListeTaten {
         @Volatile private var ohneNetz = false
 
         fun intent(ctx: Context) = Intent(ctx, PlayerListeActivity::class.java)
+
+        /** At once with the question for a podcast's link. */
+        fun dazu(ctx: Context) = intent(ctx).putExtra(NEU, true)
     }
 }

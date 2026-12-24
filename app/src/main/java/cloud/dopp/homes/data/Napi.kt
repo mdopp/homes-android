@@ -904,6 +904,7 @@ object Napi {
         const val DOKUMENT = "dokument"
         const val STANDORT_IMPORT = "standort-import"
         const val MUSIK = "musik"
+        const val PODCASTS = "podcasts"
         const val DATEN_SICHERN = "daten-sichern"
         const val STANDORTVERLAUF = "standortverlauf"
         const val ARCHIV = "archiv"

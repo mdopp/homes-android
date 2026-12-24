@@ -1,6 +1,5 @@
 package cloud.dopp.homes.ui
 
-import android.appwidget.AppWidgetManager
 import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
@@ -474,12 +473,7 @@ class HomeActivity : AppCompatActivity() {
 
     /** Ask the launcher to place [provider]; without pinning (before Android 8, or a launcher that cannot) say how by hand. */
     private fun pin(provider: Class<*>) {
-        val mgr = getSystemService(AppWidgetManager::class.java)
-        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O || mgr == null || !mgr.isRequestPinAppWidgetSupported) {
-            toast(getString(R.string.home_add_widget_manual))
-            return
-        }
-        WidgetPin.request(this, mgr, provider)
+        if (!WidgetPin.request(this, provider)) toast(getString(R.string.home_add_widget_manual))
     }
 
     // --- pairing --------------------------------------------------------------

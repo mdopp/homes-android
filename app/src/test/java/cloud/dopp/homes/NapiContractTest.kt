@@ -735,7 +735,7 @@ class NapiContractTest {
             "app/src/main/java/cloud/dopp/homes/laufwerk/LaufwerkClient.kt",
             "app/src/main/java/cloud/dopp/homes/einkauf/EinkaufClient.kt",
             "app/src/main/java/cloud/dopp/homes/hoeren/Blatt.kt",
-            "app/src/main/java/cloud/dopp/homes/hoeren/MusikActivity.kt",
+            "app/src/main/java/cloud/dopp/homes/hoeren/HoerenActivity.kt",
             "app/src/main/java/cloud/dopp/homes/hoeren/GesehenActivity.kt",
             "app/src/main/java/cloud/dopp/homes/auftraege/AuftraegeClient.kt",
             "app/src/main/java/cloud/dopp/homes/auftraege/Skill.kt",

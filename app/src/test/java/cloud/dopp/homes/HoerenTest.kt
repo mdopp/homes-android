@@ -1,6 +1,8 @@
 package cloud.dopp.homes
 
 import android.app.Activity
+import android.appwidget.AppWidgetManager
+import android.content.ComponentName
 import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.Canvas
@@ -20,7 +22,7 @@ import cloud.dopp.homes.data.Vorrat
 import cloud.dopp.homes.einrichtung.EinrichtungStore
 import cloud.dopp.homes.hoeren.GesehenActivity
 import cloud.dopp.homes.hoeren.HoerenActivity
-import cloud.dopp.homes.hoeren.MusikActivity
+import cloud.dopp.homes.hoeren.player.HoerenWidget
 import cloud.dopp.homes.hoeren.player.PlayerListeActivity
 import cloud.dopp.homes.kann.KannStore
 import cloud.dopp.homes.ui.HomeActivity
@@ -156,29 +158,31 @@ class HoerenTest {
         }
         assertEquals(HoerenActivity::class.java.name, tippen())
         val a = auf(HoerenActivity::class.java)
-        assertEquals(listOf("Hören & Sehen", "Musik", "Podcasts und Hörbücher", "Gesehen & Gehört"), worte(a))
+        assertEquals("no row „Musik“: what it was stands here", listOf("Hören & Sehen", "Podcasts und Hörbücher", "Gesehen & Gehört", "Hinzufügen", "Podcast"), worte(a).filterNot { it.startsWith("Homes ist gerade nicht") }.take(5))
         fun reihe(name: String) {
             views(a.findViewById(R.id.blatt_inhalt)).first { it.isClickable && views(it).any { t -> (t as? TextView)?.text?.toString() == name } }.performClick()
         }
-        reihe("Musik")
-        assertEquals(MusikActivity::class.java.name, shadowOf(a).nextStartedActivity.component?.className)
+        reihe("Podcast")
+        assertEquals("the question for the link", PlayerListeActivity::class.java.name, shadowOf(a).nextStartedActivity.component?.className)
         reihe("Gesehen & Gehört")
         assertEquals(GesehenActivity::class.java.name, shadowOf(a).nextStartedActivity.component?.className)
         reihe("Podcasts und Hörbücher")
         assertEquals("the app's own player", PlayerListeActivity::class.java.name, shadowOf(a).nextStartedActivity.component?.className)
-        malen(a, "liste")
 
         KannStore.neu(ctx(), kann(reihen.take(2)), "\"k2\"")
-        assertEquals("a box with music only: no page between", MusikActivity::class.java.name, tippen())
+        assertEquals("a box with music only", HoerenActivity::class.java.name, tippen())
     }
 
     @Test
     fun musicStandsThereWithoutANetAsItWas() {
-        val a = auf(MusikActivity::class.java)
+        KannStore.neu(ctx(), kann(reihen), "\"k\"")
+        val a = auf(HoerenActivity::class.java)
         bis("drawn") { "kassette.rar" in worte(a) }
-        malen(a, "musik")
+        malen(a, "seite")
+        assertTrue("the wish list stays", "Wunschliste · 3" in worte(a))
+        assertTrue("records are Homes' own row, not here again", "Platte erfassen" !in worte(a))
         server.shutdown()
-        val b = auf(MusikActivity::class.java)
+        val b = auf(HoerenActivity::class.java)
         assertTrue("at once, before any answer", "kassette.rar" in worte(b))
         bis("said") { "Homes ist gerade nicht erreichbar – so war es zuletzt" in worte(b) }
         assertTrue("kassette.rar" in worte(b))
@@ -186,7 +190,8 @@ class HoerenTest {
 
     @Test
     fun oneDeletesOnlyWhatHomesLetsAndCanTakeItBack() {
-        val a = auf(MusikActivity::class.java)
+        KannStore.neu(ctx(), kann(reihen), "\"k\"")
+        val a = auf(HoerenActivity::class.java)
         bis("drawn") { "kassette.rar" in worte(a) }
         assertEquals("both not taken can go again", 2, knoepfe(a, R.id.zeile_nochmal).size)
         val weg = knoepfe(a, R.id.zeile_loeschen)
@@ -203,7 +208,8 @@ class HoerenTest {
 
     @Test
     fun aRefusalIsSaidAndTheButtonIsBack() {
-        val a = auf(MusikActivity::class.java)
+        KannStore.neu(ctx(), kann(reihen), "\"k\"")
+        val a = auf(HoerenActivity::class.java)
         bis("drawn") { "kassette.rar" in worte(a) }
         homes.code = 403
         knoepfe(a, R.id.zeile_loeschen).single().performClick()
@@ -211,12 +217,33 @@ class HoerenTest {
         assertEquals("Löschen", (knoepfe(a, R.id.zeile_loeschen).single() as TextView).text.toString())
     }
 
+    /** A box without music has no such answer: the page stands all the same. */
     @Test
-    fun aHomesBeforeItOpensItsPage() {
-        homes.code = 405 // only the upload is under /napi/musik there
-        val a = auf(MusikActivity::class.java)
-        bis("gone") { a.isFinishing }
-        assertTrue(shadowOf(a).nextStartedActivity?.dataString.orEmpty().endsWith("/musik"))
+    fun withoutMusicThePageStands() {
+        homes.code = 404
+        KannStore.neu(ctx(), kann(reihen.filter { "musik" !in it }), "\"o\"")
+        val a = auf(HoerenActivity::class.java)
+        bis("asked") { homes.gefragt.isNotEmpty() && "Wird geladen …" !in worte(a) }
+        assertTrue(!a.isFinishing)
+        assertTrue("Hinzufügen" in worte(a))
+    }
+
+    /** Owner, 2026-12-24: „Und das Widget kann ich nicht anlegen.“: it needed four free cells side by side, and the app offered none. */
+    @Test
+    fun theWidgetFitsOneCellAndThePageOffersIt() {
+        val info = java.io.File(RepoFiles.main, "res/xml/hoeren_widget_info.xml").readText()
+        listOf("minWidth", "minHeight").forEach { assertTrue(it, "android:$it=\"40dp\"" in info) }
+        listOf("targetCellWidth", "targetCellHeight").forEach { assertTrue(it, "android:$it=\"1\"" in info) }
+        KannStore.neu(ctx(), kann(reihen), "\"w\"")
+        val a = auf(HoerenActivity::class.java)
+        val mgr = AppWidgetManager.getInstance(a)
+        fun tippe() = views(a.findViewById(R.id.blatt_inhalt)).first { it.isClickable && views(it).any { t -> (t as? TextView)?.text?.toString() == "Widget für die Wiedergabe" } }.performClick()
+        shadowOf(mgr).setRequestPinAppWidgetSupported(true)
+        tippe()
+        assertEquals("placed", 1, mgr.getAppWidgetIds(ComponentName(a, HoerenWidget::class.java)).size)
+        shadowOf(mgr).setRequestPinAppWidgetSupported(false)
+        tippe()
+        assertEquals(a.getString(R.string.home_add_widget_manual), leiste(a))
     }
 
     @Test

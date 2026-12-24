@@ -196,7 +196,11 @@ fi
 
 # 6 --------------------------------------------------------------------------
 wake
-on dumpsys shortcut > "$OUT/shortcut-6.txt"
+for _ in $(seq 1 30); do # just rebooted: Android reads the shortcuts back in its own time
+  on dumpsys shortcut > "$OUT/shortcut-6.txt"
+  grep -q "share_assistent" "$OUT/shortcut-6.txt" && break
+  sleep 1
+done
 grep -q "share_assistent" "$OUT/shortcut-6.txt" && pass "6 the share target is published" || fail "6 no share target among the shortcuts"
 # a slow emulator may build the app list after the sheet's 1 s wait for direct
 # share and drop the answer (API 31): a second sheet comes up warm

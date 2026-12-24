@@ -58,6 +58,9 @@ abstract class Blatt(@StringRes private val titel: Int, private val seite: Strin
     /** Something in [o] is about to change: ask again in a moment. */
     protected open fun wartet(o: JSONObject): Boolean = false
 
+    /** What a screen with more than Homes' answer draws before one ever came; it stays when the box has no such answer. */
+    protected open val ohne: JSONObject? = null
+
     /** [neu] came: what it lacks because a service was silent, from the [alt] one. */
     protected open fun ergaenzen(neu: JSONObject, alt: JSONObject) = Unit
 
@@ -68,12 +71,13 @@ abstract class Blatt(@StringRes private val titel: Int, private val seite: Strin
         Leiste.einruecken(findViewById(R.id.blatt_root))
         findViewById<TextView>(R.id.blatt_titel).setText(titel)
         leiste = Leiste(this)
-        gezeigt = HomesHttp.json(Vorrat.lies(this, vorrat))
+        gezeigt = HomesHttp.json(Vorrat.lies(this, vorrat)) ?: ohne
     }
 
     override fun onResume() {
         super.onResume()
         vorn = true
+        gezeichnet = null // what the phone itself knows may have changed
         neuZeichnen()
         holen()
     }
@@ -111,7 +115,7 @@ abstract class Blatt(@StringRes private val titel: Int, private val seite: Strin
 
     private fun angekommen(a: Antwort) {
         if (a.code in ALT) {
-            if (!vorn) return
+            if (!vorn || ohne != null) return
             oeffnen(seite)
             return finish()
         }
