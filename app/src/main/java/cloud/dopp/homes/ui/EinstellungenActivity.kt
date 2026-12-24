@@ -10,11 +10,14 @@ import android.view.View
 import android.view.ViewGroup
 import android.widget.ImageView
 import android.widget.TextView
+import androidx.annotation.DrawableRes
+import androidx.annotation.StringRes
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
 import androidx.core.net.toUri
 import androidx.core.view.isVisible
 import cloud.dopp.homes.R
+import cloud.dopp.homes.ausloeser.Ausloeser
 import cloud.dopp.homes.data.Napi.KannKey
 import cloud.dopp.homes.data.ServerStore
 import cloud.dopp.homes.einrichtung.Abschnitte
@@ -22,12 +25,22 @@ import cloud.dopp.homes.kann.KannLeser
 import cloud.dopp.homes.kann.KannStore
 import cloud.dopp.homes.kann.Liste
 import cloud.dopp.homes.kann.hat
+import cloud.dopp.homes.laufwerk.Laufwerk
+import cloud.dopp.homes.laufwerk.LaufwerkActivity
 import cloud.dopp.homes.standort.StandortStore
+import cloud.dopp.homes.teilen.AustauschActivity
+import cloud.dopp.homes.teilen.Behalten
+import cloud.dopp.homes.teilen.BehalteneActivity
+import cloud.dopp.homes.teilen.GastWlanActivity
+import cloud.dopp.homes.teilen.VisitenkarteActivity
+import cloud.dopp.homes.verbindung.BoxWeg
+import cloud.dopp.homes.verbindung.BoxWegActivity
 import cloud.dopp.homes.widget.HomesPages
 
 /**
- * Behind the start screen's gear (owner 2026-12-23): what is seldom needed. The phone's own first — the location's switch,
- * „Dieses Telefon“ — then the areas Homes puts there (`ort` `zahnrad`), „Wenn du mal Zeit hast“ and Homes in the browser;
+ * Behind the start screen's gear: what is seldom needed, all on one level (owner 2026-12-24: „Dieses Telefon als unter Punkt
+ * macht auch wenig Sinn, die Punkte sollten in die Zahnrad Ebene eingearbeitet werden“). What the phone backs up and keeps in
+ * step, what it shares by a touch, the house (the areas Homes puts there, `ort` `zahnrad`), the pairing with the version;
  * below, quiet, what this box lacks, each with „Hier anfordern“ (homes ADR 0001 §10).
  */
 class EinstellungenActivity : AppCompatActivity() {
@@ -40,6 +53,18 @@ class EinstellungenActivity : AppCompatActivity() {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_einstellungen)
         padForSystemBars(findViewById(R.id.einstellungen_root))
+        findViewById<View>(R.id.logout_btn).setOnClickListener {
+            // the start screen unpairs as it always did, and shows the pairing
+            startActivity(
+                Intent(this, HomeActivity::class.java).putExtra(HomeActivity.EXTRA_ENTKOPPELN, true)
+                    .addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP),
+            )
+            finish()
+        }
+        findViewById<TextView>(R.id.app_version).text = getString(
+            R.string.app_version_fmt,
+            runCatching { packageManager.getPackageInfo(packageName, 0).versionName }.getOrNull() ?: "?",
+        )
     }
 
     override fun onResume() {
@@ -54,36 +79,76 @@ class EinstellungenActivity : AppCompatActivity() {
     }
 
     private fun render() {
-        val g = findViewById<ViewGroup>(R.id.einstellungen_group)
-        g.removeAllViews()
-        val kann = KannStore.kann(this)
-        fun zeile(bild: Int, titel: String, stand: String?, tap: () -> Unit) = reihe(g, StartAngebot.Zeile("", bild, titel, tap), stand).also(g::addView)
-        if (kann.hat(Liste.MEHR, KannKey.STANDORTVERLAUF)) {
-            zeile(R.drawable.ic_standort, getString(R.string.standort_aufzeichnen), getString(if (StandortStore(this).an()) R.string.telefon_an else R.string.telefon_aus)) {
-                startActivity(Intent(this, StandortActivity::class.java))
-            }
+        gruppe(R.id.zahnrad_sichert, sichert())
+        gruppe(R.id.zahnrad_teilt, teilt())
+        gruppe(R.id.zahnrad_haus, haus())
+        if (Telefon.ueberfaellig(this).isNotEmpty()) { // Daten sichern is the first row wherever a part is set up
+            findViewById<View>(R.id.zahnrad_sichert).findViewById<TextView>(R.id.einr_unter).setTextColor(getColor(R.color.gestaltung_accent))
         }
-        val telefon = zeile(R.drawable.ic_stat_homes, getString(R.string.telefon_zeile, Telefon.name(this)), Telefon.zeile(this).ifEmpty { null }) {
-            startActivity(Intent(this, TelefonActivity::class.java))
-        }
-        if (Telefon.ueberfaellig(this).isNotEmpty()) telefon.findViewById<TextView>(R.id.einr_unter).setTextColor(getColor(R.color.gestaltung_accent))
-        Ueberblick.bereiche(this, ZAHNRAD).forEach { b -> zeile(b.bild, b.name, b.stand, b.tap) }
-        zeile(R.drawable.ic_check, getString(R.string.zahnrad_zeit), null) { homes(HomesPages.FUER_DICH) }
-        zeile(R.drawable.ic_services, getString(R.string.zahnrad_browser), null) { homes(HomesPages.START) }
-        findViewById<View>(R.id.spuren_section).isVisible = StartAngebot(this, kann, ::render).spuren(findViewById(R.id.spuren_group))
+        findViewById<TextView>(R.id.status).text = getString(R.string.telefon_gekoppelt, Telefon.name(this), ServerStore.host(this) ?: "")
+        findViewById<View>(R.id.spuren_section).isVisible = StartAngebot(this, KannStore.kann(this), ::render).spuren(findViewById(R.id.spuren_group))
     }
 
-    private fun homes(seite: String) {
-        ServerStore.baseUrl(this)?.let { Abschnitte.oeffnen(this, HomesPages.url(it, seite).toUri()) }
+    /** One row: picture, name, where it stands, what a tap does. */
+    private class Reihe(@DrawableRes val bild: Int, val titel: String, val stand: String?, val tap: () -> Unit)
+
+    private fun gruppe(id: Int, reihen: List<Reihe>) {
+        val g = findViewById<ViewGroup>(id)
+        g.removeAllViews()
+        reihen.forEach { r -> g.addView(reihe(g, StartAngebot.Zeile("", r.bild, r.titel, r.tap), r.stand)) }
     }
+
+    private fun sichert(): List<Reihe> {
+        val kann = KannStore.kann(this)
+        return listOfNotNull(
+            zu(R.drawable.ic_backup, R.string.sicherung_title, Telefon.gesichert(this), SicherungActivity::class.java)
+                .takeIf { kann.hat(Liste.MEHR, KannKey.DATEN_SICHERN) },
+            zu(R.drawable.ic_konto, R.string.konto_title, Telefon.synchron(this), HomesKontoActivity::class.java),
+            zu(R.drawable.ic_modul_netzlaufwerk, R.string.laufwerk_titel, anAus(Laufwerk.an(this)), LaufwerkActivity::class.java)
+                .takeIf { Laufwerk.moeglich() },
+            zu(R.drawable.ic_standort, R.string.standort_aufzeichnen, standort(), StandortActivity::class.java)
+                .takeIf { kann.hat(Liste.MEHR, KannKey.STANDORTVERLAUF) },
+        )
+    }
+
+    private fun standort(): String {
+        val s = StandortStore(this)
+        val zuletzt = s.zuletztGesendet()?.first
+        return if (s.an() && zuletzt != null) getString(R.string.telefon_an_zuletzt, Ausloeser.wann(zuletzt)) else anAus(s.an())
+    }
+
+    private fun teilt(): List<Reihe> {
+        val behalten = Behalten.alle(this).size
+        return listOf(
+            zu(R.drawable.ic_modul_kontakte, R.string.austausch_titel, null, AustauschActivity::class.java),
+            zu(R.drawable.ic_modul_kontakte, R.string.karte_titel_visitenkarte, anAus(Behalten.visitenkarte(this) != null), VisitenkarteActivity::class.java),
+            zu(R.drawable.ic_ausloeser, R.string.gast_titel, Behalten.gastWlan(this)?.ssid ?: anAus(false), GastWlanActivity::class.java),
+            zu(R.drawable.ic_ausloeser, R.string.behalten_titel, resources.getQuantityString(R.plurals.behalten_anzahl, behalten, behalten), BehalteneActivity::class.java),
+        )
+    }
+
+    /** Homes' areas behind the gear, but Meine Daten: Daten sichern leads there. */
+    private fun haus(): List<Reihe> =
+        Ueberblick.bereiche(this, ZAHNRAD).filter { it.key != MEINE_DATEN }.map { Reihe(it.bild, it.name, it.stand, it.tap) } + listOfNotNull(
+            Reihe(R.drawable.ic_check, getString(R.string.zahnrad_zeit), null) {
+                ServerStore.baseUrl(this)?.let { Abschnitte.oeffnen(this, HomesPages.url(it, HomesPages.FUER_DICH).toUri()) }
+            },
+            zu(R.drawable.ic_stat_homes, R.string.box_weg_schalter, anAus(BoxWeg.an(this)), BoxWegActivity::class.java).takeIf { BoxWeg.moeglich(this) }, // an admin's
+        )
+
+    private fun anAus(an: Boolean) = getString(if (an) R.string.telefon_an else R.string.telefon_aus)
+
+    private fun zu(@DrawableRes bild: Int, @StringRes titel: Int, stand: String?, ziel: Class<*>) =
+        Reihe(bild, getString(titel), stand) { startActivity(Intent(this, ziel)) }
 
     private companion object {
         /** Homes' word for a row behind the gear. */
         const val ZAHNRAD = "zahnrad"
+        const val MEINE_DATEN = "meine-daten"
     }
 }
 
-/** One row, here and on „Dieses Telefon“: picture, name, where it stands. */
+/** One row behind the gear: picture, name, where it stands. */
 internal fun Activity.reihe(g: ViewGroup, z: StartAngebot.Zeile, stand: String?): View =
     layoutInflater.inflate(R.layout.item_einrichtung, g, false).apply {
         findViewById<ImageView>(R.id.einr_bild).setImageResource(z.icon)

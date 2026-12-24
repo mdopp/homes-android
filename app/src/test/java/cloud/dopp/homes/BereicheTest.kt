@@ -131,7 +131,7 @@ class BereicheTest {
     }
 
     private fun zeilen(a: EinstellungenActivity): List<View> =
-        a.findViewById<ViewGroup>(R.id.einstellungen_group).let { g -> (0 until g.childCount).map { g.getChildAt(it) } }
+        a.findViewById<ViewGroup>(R.id.zahnrad_haus).let { g -> (0 until g.childCount).map { g.getChildAt(it) } }
 
     private fun View.titel() = findViewById<TextView>(R.id.einr_titel).text.toString()
 
@@ -144,23 +144,16 @@ class BereicheTest {
         assertEquals(EinstellungenActivity::class.java.name, geoeffnet(start)?.component?.className)
         val a = Robolectric.buildActivity(EinstellungenActivity::class.java).setup().get()
         val z = zeilen(a)
-        assertEquals("Standort aufzeichnen", z[0].titel())
-        assertEquals("aus", z[0].findViewById<TextView>(R.id.einr_unter).text.toString())
-        assertTrue(z[1].titel().startsWith("Dieses Telefon · "))
-        assertEquals(
-            listOf("Meine Daten", "Auslöser", "Apps", "Box", "Wenn du mal Zeit hast", "Homes im Browser öffnen"),
-            z.drop(2).map { it.titel() },
-        )
+        assertEquals("Meine Daten is behind Daten sichern", listOf("Auslöser", "Apps", "Box", "Wenn du mal Zeit hast"), z.map { it.titel() })
+        val sichert = a.findViewById<ViewGroup>(R.id.zahnrad_sichert).let { g -> (0 until g.childCount).map { g.getChildAt(it) } }
+        assertEquals("aus", sichert.single { it.titel() == "Standort aufzeichnen" }.findViewById<TextView>(R.id.einr_unter).text.toString())
         fun tippen(titel: String): Intent? {
             z.single { it.titel() == titel }.performClick()
             return geoeffnet(a)
         }
-        assertEquals("cloud.dopp.homes.ui.StandortActivity", tippen("Standort aufzeichnen")?.component?.className)
         assertEquals("cloud.dopp.homes.ausloeser.AusloeserActivity", tippen("Auslöser")?.component?.className)
         assertEquals("Laib's list itself", "https://apps.example/", tippen("Apps")?.dataString)
-        assertEquals("https://homes.example/meine-daten", tippen("Meine Daten")?.dataString)
         assertEquals("https://homes.example/fuer-dich", tippen("Wenn du mal Zeit hast")?.dataString)
-        assertEquals("https://homes.example/start", tippen("Homes im Browser öffnen")?.dataString)
         assertEquals("not an https address: none", null, Kann.lesen(kann(START).dropLast(1) + ",\"apps_url\":\"javascript:x\"}")!!.appsUrl)
     }
 
@@ -170,6 +163,18 @@ class BereicheTest {
         val i = Intent(Intent.ACTION_VIEW, android.net.Uri.parse("cloud.dopp.homes://austausch")).addCategory(Intent.CATEGORY_BROWSABLE)
         val ziel = ctx().packageManager.resolveActivity(i, 0)?.activityInfo?.name
         assertEquals("cloud.dopp.homes.teilen.AustauschActivity", ziel)
+    }
+
+    /** „Kontakt teilen“ stays in the app (owner 2026-12-24): a long press on Kontakte, a tap opens Homes' page. */
+    @Test
+    fun aLongPressOnKontakteShares() {
+        KannStore.neu(ctx(), kann(listOf(bereich("kontakte", "Kontakte"), bereich("notizen", "Notizen"))), "\"k\"")
+        val a = start()
+        val zeile = a.findViewById<ViewGroup>(R.id.ueberblick_group).getChildAt(0) as ViewGroup
+        assertEquals("Lange drücken: teilen", zeile.getChildAt(0).findViewById<TextView>(R.id.bereich_stand).text.toString())
+        assertTrue(zeile.getChildAt(0).performLongClick())
+        assertEquals("cloud.dopp.homes.teilen.AustauschActivity", geoeffnet(a)?.component?.className)
+        assertEquals("only there", false, zeile.getChildAt(1).performLongClick())
     }
 
     @Test

@@ -19,7 +19,6 @@ import cloud.dopp.homes.ui.Jetzt
 import cloud.dopp.homes.ui.SicherungActivity
 import cloud.dopp.homes.ui.StartDevices
 import cloud.dopp.homes.ui.Telefon
-import cloud.dopp.homes.ui.TelefonActivity
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -139,7 +138,7 @@ class StartNeuTest {
     }
 
     @Test
-    fun anOverdueBackupIsAHintAndTheTelefonRowTurnsOrange() {
+    fun anOverdueBackupIsAHintAndItsRowTurnsOrange() {
         val s = SicherungStore(ctx())
         s.setzeOrdner(Quelle.WHATSAPP, Uri.parse("content://x/tree/primary%3AWhatsApp"))
         s.merkeUebertragen(Quelle.WHATSAPP, System.currentTimeMillis() - 3 * tag, 2)
@@ -149,14 +148,14 @@ class StartNeuTest {
         h.performClick()
         assertEquals(SicherungActivity::class.java.name, shadowOf(a).nextStartedActivity?.component?.className)
         assertTrue("the gear turns orange", a.findViewById<View>(R.id.zahnrad).isActivated)
-        val stand = telefonZeile().findViewById<TextView>(R.id.einr_unter)
-        assertTrue(stand.text.toString(), stand.text.startsWith("gesichert "))
+        val stand = sichernZeile().findViewById<TextView>(R.id.einr_unter)
+        assertTrue(stand.text.toString(), stand.text.startsWith("WhatsApp "))
         assertEquals(a.getColor(R.color.gestaltung_accent), stand.currentTextColor)
     }
 
-    /** „Dieses Telefon“ behind the gear. */
-    private fun telefonZeile(): View = Robolectric.buildActivity(EinstellungenActivity::class.java).setup().get()
-        .findViewById<ViewGroup>(R.id.einstellungen_group).getChildAt(1)
+    /** „Daten sichern“ behind the gear. */
+    private fun sichernZeile(): View = Robolectric.buildActivity(EinstellungenActivity::class.java).setup().get()
+        .findViewById<ViewGroup>(R.id.zahnrad_sichert).getChildAt(0)
 
     // --- the tiles -------------------------------------------------------------------------------
 
@@ -224,14 +223,14 @@ class StartNeuTest {
         assertEquals("one tile, two spaces", 3, (g.getChildAt(2) as ViewGroup).childCount)
     }
 
-    // --- „Dieses Telefon“ ------------------------------------------------------------------------
+    // --- behind the gear ------------------------------------------------------------------------
 
     @Test
-    fun theTelefonRowNamesThePhone() {
+    fun withNothingSetUpTheBackupSaysNothing() {
         val a = start()
         assertFalse("no backup overdue", a.findViewById<View>(R.id.zahnrad).isActivated)
-        val z = telefonZeile()
-        assertEquals("Dieses Telefon · " + Telefon.name(ctx()), z.findViewById<TextView>(R.id.einr_titel).text.toString())
+        val z = sichernZeile()
+        assertEquals("Daten sichern", z.findViewById<TextView>(R.id.einr_titel).text.toString())
         assertEquals("nothing set up: no line", View.GONE, z.findViewById<View>(R.id.einr_unter).visibility)
     }
 
@@ -247,9 +246,8 @@ class StartNeuTest {
 
     @Test
     fun thePagePairsAndShowsTheVersion() {
-        val t = Robolectric.buildActivity(TelefonActivity::class.java).setup().get()
-        assertEquals("Gekoppelt mit homes.example", t.findViewById<TextView>(R.id.status).text.toString())
+        val t = Robolectric.buildActivity(EinstellungenActivity::class.java).setup().get()
+        assertEquals(Telefon.name(ctx()) + " ist gekoppelt mit homes.example", t.findViewById<TextView>(R.id.status).text.toString())
         assertTrue(t.findViewById<TextView>(R.id.app_version).text.startsWith("Version "))
-        assertEquals(Telefon.name(ctx()), t.findViewById<TextView>(R.id.telefon_name).text.toString())
     }
 }

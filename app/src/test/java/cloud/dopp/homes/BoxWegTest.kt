@@ -13,7 +13,7 @@ import cloud.dopp.homes.data.GemeinsamClient
 import cloud.dopp.homes.data.ScreenGate
 import cloud.dopp.homes.data.ServerStore
 import cloud.dopp.homes.data.TokenStore
-import cloud.dopp.homes.ui.TelefonActivity
+import cloud.dopp.homes.ui.EinstellungenActivity
 import cloud.dopp.homes.verbindung.BoxWeg
 import cloud.dopp.homes.verbindung.BoxWegActivity
 import cloud.dopp.homes.verbindung.Verbindung
@@ -181,14 +181,14 @@ class BoxWegTest {
         LageLeser.neu(ctx, """{"gut":true,"zeilen":[]}""", 2L)
         verpasst(0.0, 8.0, 8.0)
         assertNull(gemeldet())
-        assertTrue("no switch either", schalter(Robolectric.buildActivity(TelefonActivity::class.java).setup().get()) == null)
+        assertTrue("no switch either", schalter(Robolectric.buildActivity(EinstellungenActivity::class.java).setup().get()) == null)
     }
 
     @Test
-    fun onByDefaultAndSwitchedUnderDiesesTelefon() {
+    fun onByDefaultAndSwitchedBehindTheGear() {
         verpasst(0.0, 8.0, 8.0)
         assertNotNull(gemeldet())
-        val telefon = Robolectric.buildActivity(TelefonActivity::class.java).setup()
+        val telefon = Robolectric.buildActivity(EinstellungenActivity::class.java).setup()
         val a = telefon.get()
         fun stand() = schalter(a)!!.findViewById<TextView>(R.id.einr_unter).text.toString()
         assertEquals("an", stand())
@@ -212,7 +212,7 @@ class BoxWegTest {
         assertEquals("an", stand())
     }
 
-    private fun schalter(a: TelefonActivity): ViewGroup? = a.findViewById<ViewGroup>(R.id.telefon_verbunden).let { g ->
+    private fun schalter(a: EinstellungenActivity): ViewGroup? = a.findViewById<ViewGroup>(R.id.zahnrad_haus).let { g ->
         (0 until g.childCount).map { g.getChildAt(it) as ViewGroup }
             .singleOrNull { it.findViewById<TextView>(R.id.einr_titel).text.toString() == "Melden, wenn die Box nicht erreichbar ist" }
     }

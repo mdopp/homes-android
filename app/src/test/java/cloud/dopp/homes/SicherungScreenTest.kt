@@ -14,7 +14,6 @@ import androidx.work.WorkInfo
 import androidx.work.WorkManager
 import androidx.work.testing.SynchronousExecutor
 import androidx.work.testing.WorkManagerTestInitHelper
-import cloud.dopp.homes.ausloeser.AusloeserActivity
 import cloud.dopp.homes.data.ServerStore
 import cloud.dopp.homes.data.TokenStore
 import cloud.dopp.homes.sicherung.SicherungWorker
@@ -22,7 +21,6 @@ import cloud.dopp.homes.ui.EinstellungenActivity
 import cloud.dopp.homes.ui.HomesKontoActivity
 import cloud.dopp.homes.ui.SicherungActivity
 import cloud.dopp.homes.ui.StandortActivity
-import cloud.dopp.homes.ui.TelefonActivity
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -72,25 +70,21 @@ class SicherungScreenTest {
     @Test
     fun homeLeadsToIt() {
         val a = Robolectric.buildActivity(EinstellungenActivity::class.java).setup().get()
-        // behind the gear: „Dieses Telefon“ holds Daten sichern, the Homes account and what it reports
-        a.findViewById<ViewGroup>(R.id.einstellungen_group).getChildAt(1).performClick()
-        assertEquals(TelefonActivity::class.java.name, shadowOf(a).nextStartedActivity.component?.className)
-        val t = Robolectric.buildActivity(TelefonActivity::class.java).setup().get()
-        fun titel(g: ViewGroup) = (0 until g.childCount).map { g.getChildAt(it).findViewById<TextView>(R.id.einr_titel)?.text?.toString() }
-        val sichert = t.findViewById<ViewGroup>(R.id.telefon_sichert)
-        assertEquals(listOf("Daten sichern"), titel(sichert))
-        sichert.getChildAt(0).performClick()
-        assertEquals(SicherungActivity::class.java.name, shadowOf(t).nextStartedActivity.component?.className)
-        val verbunden = t.findViewById<ViewGroup>(R.id.telefon_verbunden)
-        assertEquals(listOf("Homes auf dem Handy", "Meine Dateien zu Hause"), titel(verbunden))
-        verbunden.getChildAt(0).performClick()
-        assertEquals(HomesKontoActivity::class.java.name, shadowOf(t).nextStartedActivity.component?.className)
-        val meldet = t.findViewById<ViewGroup>(R.id.telefon_meldet)
-        assertEquals(listOf("Standortverlauf", "Ladestation melden"), titel(meldet))
-        meldet.getChildAt(0).performClick()
-        assertEquals(StandortActivity::class.java.name, shadowOf(t).nextStartedActivity.component?.className)
-        meldet.getChildAt(1).performClick()
-        assertEquals(AusloeserActivity::class.java.name, shadowOf(t).nextStartedActivity.component?.className)
+        // behind the gear, on one level: Daten sichern, the Homes account, the files and the location
+        val g = a.findViewById<ViewGroup>(R.id.zahnrad_sichert)
+        val ziele = (0 until g.childCount).associate { i ->
+            g.getChildAt(i).performClick()
+            g.getChildAt(i).findViewById<TextView>(R.id.einr_titel).text.toString() to shadowOf(a).nextStartedActivity.component?.className
+        }
+        assertEquals(
+            mapOf(
+                "Daten sichern" to SicherungActivity::class.java.name,
+                "Homes auf dem Handy" to HomesKontoActivity::class.java.name,
+                "Meine Dateien zu Hause" to "cloud.dopp.homes.laufwerk.LaufwerkActivity",
+                "Standort aufzeichnen" to StandortActivity::class.java.name,
+            ),
+            ziele,
+        )
     }
 
     @Test
