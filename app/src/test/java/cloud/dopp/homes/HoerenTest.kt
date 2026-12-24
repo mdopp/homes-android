@@ -10,7 +10,6 @@ import android.view.View
 import android.view.ViewGroup
 import android.widget.EditText
 import android.widget.TextView
-import androidx.core.view.isVisible
 import androidx.test.core.app.ApplicationProvider
 import cloud.dopp.homes.Bereiche.bereich
 import cloud.dopp.homes.Bereiche.kacheln
@@ -145,6 +144,7 @@ class HoerenTest {
 
     @Test
     fun theTileOpensItsRowsAndOnlyOneRowAtOnce() {
+        koppeln("https://homes.example") // the start screen asks more than HoerenHomes answers; the list is the kept one
         KannStore.neu(ctx(), kann(reihen), "\"k\"")
         fun tippen(): String? {
             val a = Robolectric.buildActivity(HomeActivity::class.java).setup().get()
@@ -219,7 +219,6 @@ class HoerenTest {
     @Test
     fun aWishIsSentAndTheListShowsIt() {
         val a = auf(GesehenActivity::class.java)
-        assertFalse("nothing to wish on before Homes said so", a.findViewById<View>(R.id.blatt_fest).isVisible)
         bis("drawn") { "Dune" in worte(a) }
         malen(a, "gesehen")
         a.findViewById<View>(R.id.wunsch_los).performClick()

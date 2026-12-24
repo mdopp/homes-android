@@ -1705,6 +1705,16 @@ object Napi {
         const val ZURUECK = "zurueck" // the id that brings a deleted file back
     }
 
+    /** The words in them: where a file stands, what is done with it (`tun`), the link that is a list. */
+    object MusikWort {
+        const val WARTET = "wartet"
+        const val NICHT = "nicht"
+        const val NOCHMAL = "nochmal"
+        const val LOESCHEN = MusikSeiteJson.LOESCHEN
+        const val ZURUECKHOLEN = "zurueckholen"
+        const val WUNSCHLISTE = "wunschliste"
+    }
+
     val MUSIK_SEITE = Endpoint(Method.GET, "/napi/musik", reply = listOf(BlattJson, MusikSeiteJson))
 
     /** One file the box did not take: again, deleted, or brought back. */
@@ -1719,7 +1729,7 @@ object Napi {
         const val STUMM = "stumm"
         const val ARTEN = "arten"
         const val HINWEIS = ModellJson.HINWEIS
-        const val WUNSCHLISTE = "wunschliste"
+        const val WUNSCHLISTE = MusikWort.WUNSCHLISTE
     }
 
     /** What the device's person watched and listened to last; never anybody else's. */

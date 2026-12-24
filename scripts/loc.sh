@@ -106,7 +106,7 @@ budget ui        5068  # 5006 -> 5068 (the owner 2026-12-24: „Das bisschen was
                        # 4246 -> 4375 (field bug 2026-11-30 (Namen halb übernommen), owner approved 2026-11-30 „Ja“): GanzerName, a whole name written into every name row in one batch or none, NFC-compared, what the phone has said back;
                        #   the export's name from the first writable raw contact's row, the one the correction writes; a refused batch reported as nothing written
                        # 4001 -> 4002 (owner 2026-12-03 (Telefon misst für die Werkstatt), owner approved 2026-12-03 „Ja“): HomeActivity's front fetches what the Werkstatt asked this phone to measure (MessungFrage.holen)
-budget data      3968  # 3932 -> 3968 (the owner 2026-12-24: „Das bisschen was da ist sollte in die App.“; ordered, the raise to be OK'd in the PR): Musik's and Gesehen's calls (Napi), the kept answers emptied for the next person (Vorrat);
+budget data      3978  # 3932 -> 3978 (the owner 2026-12-24: „Das bisschen was da ist sollte in die App.“; ordered, the raise to be OK'd in the PR): Musik's and Gesehen's calls (Napi), the kept answers emptied for the next person (Vorrat);
                        # 3930 -> 3932: an order says which skills it was given and opened (owner 2026-12-22: „Ja mach das“, laib Ablauf L-219, mdopp/homes#559; the need, the raise to be OK'd by him);
                        # 3918 -> 3930 (the security review the owner asked to have closed, 2026-12-22, homes ADR 0011; the raise to be OK'd by him): the pairing's secret, its fingerprint and the call that turns the link's code into the token (Pairing, ApiClient.koppeln), whoami gone;
                        # 3917 -> 3918 (the owner 2026-12-22: his phone notices when the box is down; the raise to be OK'd by him): the sync's client named for it
@@ -303,7 +303,7 @@ budget verbindung 417  # 391 -> 417 (owner 2026-12-23: „Es schaltet direkt sta
 budget einkauf   544   # 569 -> 544 (2026-12-24, lowered): the bar with „Rückgängig“ is ui/Leiste.kt, shared with hoeren;
                        #   new package 2026-12-24 (the owner: „Einkaufsliste bitte auch!“; ordered, the cap to be OK'd in the PR): the lists on the phone, also without a net —
                        # the kept copy and the queue (EinkaufStore), the changes and what they do (Einkauf), the client, the sending with its job (Nachtrag), the screen
-budget hoeren    469  #   new package 2026-12-24 (the owner: „Musik braucht gerade sehr lange... Das bisschen was da ist sollte in die App.“, „Die Übersichtsseite gesehen & gehört auch in die App.“;
+budget hoeren    464  #   new package 2026-12-24 (the owner: „Musik braucht gerade sehr lange... Das bisschen was da ist sollte in die App.“, „Die Übersichtsseite gesehen & gehört auch in die App.“;
                        # ordered, the cap to be OK'd in the PR): the rows (HoerenActivity), the base of the two screens (Blatt), Musik, Gesehen & Gehört
 budget .           46  # 45 -> 46: the box-is-down notice of #377 (the owner 2026-12-22: his phone notices when the box is down), merged while this file was cut off after `data` and could not fail; set to the size it has, the raise to be OK'd by him;
                        #    33: HomesConfig.kt

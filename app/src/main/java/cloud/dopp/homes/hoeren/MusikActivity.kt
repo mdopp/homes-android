@@ -12,6 +12,7 @@ import cloud.dopp.homes.data.Napi
 import cloud.dopp.homes.data.Napi.BlattJson
 import cloud.dopp.homes.data.Napi.MusikDateiJson
 import cloud.dopp.homes.data.Napi.MusikSeiteJson
+import cloud.dopp.homes.data.Napi.MusikWort
 import cloud.dopp.homes.data.json
 import cloud.dopp.homes.einrichtung.Bilder
 import cloud.dopp.homes.ui.StartAngebot
@@ -26,7 +27,7 @@ import org.json.JSONObject
  */
 class MusikActivity : Blatt(R.string.musik_titel, HomesPages.MUSIK, Napi.MUSIK_SEITE) {
 
-    override fun wartet(o: JSONObject) = objekte(o, BlattJson.ZEILEN).any { it.optString(MusikSeiteJson.STAND) == WARTET }
+    override fun wartet(o: JSONObject) = objekte(o, BlattJson.ZEILEN).any { it.optString(MusikSeiteJson.STAND) == MusikWort.WARTET }
 
     override fun zeichnen(o: JSONObject, inhalt: ViewGroup, unten: ViewGroup) {
         val dateien = objekte(o, BlattJson.ZEILEN)
@@ -40,7 +41,7 @@ class MusikActivity : Blatt(R.string.musik_titel, HomesPages.MUSIK, Napi.MUSIK_S
         if (links.isEmpty()) return
         val platten = karte(inhalt, getString(R.string.musik_platten))
         links.forEach { l ->
-            val bild = Bilder.fuer(if (l.optString(MusikSeiteJson.ART) == WUNSCHLISTE) "einkauf" else "musik")
+            val bild = Bilder.fuer(if (l.optString(MusikSeiteJson.ART) == MusikWort.WUNSCHLISTE) "einkauf" else "musik")
             val r = StartAngebot.Zeile("", bild, l.optString(BlattJson.TITEL)) { HomesPages.page(l.optString(MusikSeiteJson.PFAD))?.let(::oeffnen) }
             platten.addView(reihe(platten, r, HomesHttp.text(l, BlattJson.TEXT)))
         }
@@ -52,12 +53,12 @@ class MusikActivity : Blatt(R.string.musik_titel, HomesPages.MUSIK, Napi.MUSIK_S
         v.findViewById<View>(R.id.zeile_punkt).apply {
             isVisible = true
             backgroundTintList = ColorStateList.valueOf(
-                getColor(if (stand == NICHT) R.color.gestaltung_bad else if (stand == WARTET) R.color.gestaltung_warn else R.color.gestaltung_ok),
+                getColor(if (stand == MusikWort.NICHT) R.color.gestaltung_bad else if (stand == MusikWort.WARTET) R.color.gestaltung_warn else R.color.gestaltung_ok),
             )
         }
-        if (stand != NICHT) return
-        knopf(v, R.id.zeile_nochmal, R.string.musik_nochmal_laeuft, d, "nochmal")
-        if (d.optBoolean(MusikSeiteJson.LOESCHEN)) knopf(v, R.id.zeile_loeschen, R.string.musik_loeschen_laeuft, d, "loeschen")
+        if (stand != MusikWort.NICHT) return
+        knopf(v, R.id.zeile_nochmal, R.string.musik_nochmal_laeuft, d, MusikWort.NOCHMAL)
+        if (d.optBoolean(MusikSeiteJson.LOESCHEN)) knopf(v, R.id.zeile_loeschen, R.string.musik_loeschen_laeuft, d, MusikWort.LOESCHEN)
     }
 
     private fun knopf(v: View, id: Int, @StringRes warte: Int, d: JSONObject, was: String) {
@@ -75,13 +76,7 @@ class MusikActivity : Blatt(R.string.musik_titel, HomesPages.MUSIK, Napi.MUSIK_S
         tun(Napi.MUSIK_DATEI, body, knopf, warte) { a ->
             val satz = HomesHttp.text(a, BlattJson.SATZ) ?: return@tun
             val id = HomesHttp.text(a, MusikDateiJson.ZURUECK) ?: return@tun leiste.sagen(satz)
-            leiste.sagen(satz) { datei(Napi.MUSIK_DATEI.json("zurueckholen", null, null, id), null, R.string.blatt_moment) }
+            leiste.sagen(satz) { datei(Napi.MUSIK_DATEI.json(MusikWort.ZURUECKHOLEN, null, null, id), null, R.string.blatt_moment) }
         }
-    }
-
-    private companion object {
-        const val WARTET = "wartet"
-        const val NICHT = "nicht"
-        const val WUNSCHLISTE = "wunschliste"
     }
 }
