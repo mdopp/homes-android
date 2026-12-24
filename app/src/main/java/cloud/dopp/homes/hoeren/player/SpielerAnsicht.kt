@@ -20,6 +20,7 @@ data class Spielstand(
     val tempo: Float = 1f,
     val satz: String? = null,
     val box: Box? = null,
+    val bild: List<String> = emptyList(),
 )
 
 /** The player's screen, drawn from a [Spielstand]; its taps go to the caller. */
@@ -71,6 +72,9 @@ class SpielerAnsicht(private val root: View, private val taten: Taten) {
         gezeigt = z
         root.findViewById<TextView>(R.id.spieler_titel).text = z.stueck.titel
         root.findViewById<TextView>(R.id.spieler_von).text = z.stueck.von
+        Bilder.zeigen(root.findViewById(R.id.spieler_bild), z.bild)
+        root.findViewById<TextView>(R.id.spieler_text).text = z.stueck.text
+        root.findViewById<View>(R.id.spieler_worum).isVisible = z.stueck.text.isNotEmpty()
         root.findViewById<ImageButton>(R.id.spieler_pause).apply {
             setImageResource(if (z.spielt) R.drawable.ic_ctl_pause else R.drawable.ic_ctl_play)
             contentDescription = context.getString(if (z.spielt) R.string.hoeren_pause else R.string.hoeren_abspielen)

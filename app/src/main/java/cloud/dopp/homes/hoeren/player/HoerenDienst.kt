@@ -27,6 +27,7 @@ import androidx.media3.session.MediaSessionService
 import cloud.dopp.homes.R
 import com.google.common.util.concurrent.Futures
 import com.google.common.util.concurrent.ListenableFuture
+import java.io.File
 import java.util.concurrent.Executors
 import kotlin.math.max
 
@@ -162,7 +163,7 @@ class HoerenDienst : MediaSessionService() {
         ablage.spielt(s.id)
         player.playbackParameters = PlaybackParameters(ablage.tempo)
         val wo = if (ab == C.TIME_UNSET) (ablage.beginn(s.id) * 1000).toLong() else ab
-        return MediaItemsWithStartPosition(listOf(stueckAlsItem(s)), 0, wo)
+        return MediaItemsWithStartPosition(listOf(stueckAlsItem(s, Bilder.datei(this, Bilder.quellen(ablage, s)))), 0, wo)
     }
 
     companion object {
@@ -179,9 +180,10 @@ class HoerenDienst : MediaSessionService() {
 
         fun intent(ctx: Context) = Intent(ctx, HoerenDienst::class.java)
 
-        fun stueckAlsItem(s: Stueck): MediaItem = MediaItem.Builder().setMediaId(s.id)
+        /** [bild]: its picture on the phone, for Android's own controls. */
+        fun stueckAlsItem(s: Stueck, bild: File? = null): MediaItem = MediaItem.Builder().setMediaId(s.id)
             .setUri(s.teile.first().uri.toUri())
-            .setMediaMetadata(MediaMetadata.Builder().setTitle(s.titel).setArtist(s.von).setIsPlayable(true).setIsBrowsable(false).build())
+            .setMediaMetadata(MediaMetadata.Builder().setTitle(s.titel).setArtist(s.von).setArtworkUri(bild?.toUri()).setIsPlayable(true).setIsBrowsable(false).build())
             .build()
     }
 }

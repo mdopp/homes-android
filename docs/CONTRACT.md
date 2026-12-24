@@ -1802,8 +1802,13 @@ player“, and ADR 0001 §17.
 - **The way in** is `PlayerListeActivity`, by explicit intent: the row `podcasts` under „Hören & Sehen“ (w).
 - **A podcast** the phone loads from its publisher, feed and sound (`Feed.kt`, `Speicher.kt`): the publisher sees the
   phone's address as with any podcast app, the name „Homes“ and nothing else of it, never the token. A feed is a
-  stranger's XML: no document type, no entity, at most 30 MB and 300 episodes, its HTML neither kept nor shown.
+  stranger's XML: no document type, no entity, at most 30 MB and 300 episodes, of its HTML only the plain words.
   `http://` becomes `https://`; a publisher without it cannot be heard.
+- **Its picture and what it is about** (the owner, 2026-12-24) come from the feed too: the episode's own
+  `itunes:image`, else the podcast's, else the website's `apple-touch-icon.png` or `favicon.ico` (`Bilder.kt`). Loaded
+  when first shown, at most 12 MB, on a metered net 1 MB (then the podcast's stands in), made small and kept in
+  `filesDir/hoeren/bilder`; also shown in Android's media controls. What it is about is the publisher's description,
+  at most 1,200 characters. A book has neither: Homes does not send them.
 - **A book** comes from Homes (`GET /napi/hoeren/buecher/{id}/datei/{datei}`) with the phone's token, at home and away.
   Its files are one piece: one bar and one position over the whole (`StueckQuelle`).
 - **Kept on the phone** (`filesDir/hoeren/ton`, one media3 cache): what the person began or tapped, at once and on any

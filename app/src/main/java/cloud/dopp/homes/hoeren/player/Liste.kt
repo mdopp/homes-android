@@ -14,8 +14,11 @@ sealed class Zeile {
     data class Kopf(val text: String) : Zeile()
     data class Satz(val text: String) : Zeile()
 
-    /** A piece: a tap plays it; [knopf] is its button's word, [tat] what that does; [blass]: without a net not to be heard now. */
-    data class Reihe(val stueck: Stueck, val unten: String, val knopf: String, val tat: Tat, val blass: Boolean) : Zeile()
+    /**
+     * A piece: a tap plays it; [knopf] is its button's word, [tat] what that does; [blass]: without a net not to be heard now;
+     * [bild] where its picture may be, [text] what it is about (on its podcast's own page).
+     */
+    data class Reihe(val stueck: Stueck, val unten: String, val knopf: String, val tat: Tat, val blass: Boolean, val bild: List<String> = emptyList(), val text: String = "") : Zeile()
     data class PodcastReihe(val podcast: Podcast, val unten: String) : Zeile()
     data class AlleBuecher(val text: String) : Zeile()
 
@@ -46,7 +49,7 @@ class Liste(private val ctx: Context, private val ablage: Ablage, private val sp
 
     /** One podcast with all its episodes. */
     fun podcast(p: Podcast): List<Zeile> = listOf(Zeile.Abo(p, ablage.immerNeueste(p.feed))) +
-        p.folgen.map(::reihe).ifEmpty { listOf(Zeile.Satz(ctx.getString(R.string.hoeren_keine_folgen))) }
+        p.folgen.map { reihe(it).copy(text = it.text) }.ifEmpty { listOf(Zeile.Satz(ctx.getString(R.string.hoeren_keine_folgen))) }
 
     private fun abschnitt(kopf: Int, zeilen: List<Zeile>): List<Zeile> = if (zeilen.isEmpty()) emptyList() else listOf(Zeile.Kopf(ctx.getString(kopf))) + zeilen
 
@@ -60,7 +63,7 @@ class Liste(private val ctx: Context, private val ablage: Ablage, private val sp
             wunsch != null -> laedt(s, wunsch) to Tat.NICHT_LADEN
             else -> ctx.getString(R.string.hoeren_laden) to Tat.LADEN
         }
-        return Zeile.Reihe(s, fehler ?: unten(s), knopf, tat, ohneNetz && !da)
+        return Zeile.Reihe(s, fehler ?: unten(s), knopf, tat, ohneNetz && !da, Bilder.quellen(ablage, s))
     }
 
     private fun laedt(s: Stueck, w: Wunsch): String {

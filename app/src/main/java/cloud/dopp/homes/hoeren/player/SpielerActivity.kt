@@ -139,7 +139,7 @@ class SpielerActivity : AppCompatActivity(), SpielerAnsicht.Taten {
         val dauer = p?.duration?.takeIf { laeuft && it > 0 }?.div(1000.0) ?: s.dauer
         val wo = if (p != null && laeuft) p.currentPosition / 1000.0 else ablage.beginn(s.id)
         val b = aufBox?.takeIf { it.stueck.id == s.id }
-        return Spielstand(s, wo, dauer, p?.playWhenReady == true && laeuft && p.playbackState != Player.STATE_ENDED, ablage.tempo, b?.satz ?: satz ?: sagt(p), b?.box)
+        return Spielstand(s, wo, dauer, p?.playWhenReady == true && laeuft && p.playbackState != Player.STATE_ENDED, ablage.tempo, b?.satz ?: satz ?: sagt(p), b?.box, Bilder.quellen(ablage, s))
     }
 
     /** What the player itself has to say: it loads, or why it does not play. */

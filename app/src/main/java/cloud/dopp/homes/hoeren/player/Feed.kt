@@ -1,5 +1,6 @@
 package cloud.dopp.homes.hoeren.player
 
+import androidx.core.text.HtmlCompat
 import org.xmlpull.v1.XmlPullParser
 import org.xmlpull.v1.XmlPullParserException
 import org.xmlpull.v1.XmlPullParserFactory
@@ -15,33 +16,39 @@ import java.util.Locale
 /**
  * A podcast's feed, read by the phone from its publisher. It is a stranger's XML: no document type and no entity of
  * its own is resolved, every text is cut, reading ends after [HOECHSTENS] episodes or [GRENZE] bytes, and
- * nothing of its HTML is kept or shown.
+ * of its HTML only the plain words are kept.
  */
 object Feed {
     private const val HOECHSTENS = 300
     private const val GRENZE = 30L * 1024 * 1024
     private const val TEXT = 500
     private const val ADRESSE = 2000
+    private const val WORTE = 1200
     private const val WARTEN = 15_000
     private const val ITEM = "item"
     private const val OFFEN = "http://"
+    private const val SICHER = "https://"
 
     /** How the phone names itself to publishers: no word of its model or Android. */
     const val WER = "Homes"
 
     /** A publisher's address without a lock gets one: the app sends nothing in the clear. */
-    fun sicher(url: String): String = if (url.startsWith(OFFEN)) "https://" + url.substring(OFFEN.length) else url
+    fun sicher(url: String): String = if (url.startsWith(OFFEN)) SICHER + url.substring(OFFEN.length) else url
 
-    /** The feed's episodes, newest first. Blocking. */
+    /** The feed as it is now. Blocking. */
     @Throws(IOException::class)
-    fun laden(feed: String, podcast: String): List<Stueck> {
-        val c = URL(sicher(feed)).openConnection() as? HttpURLConnection ?: throw IOException("no web address")
+    fun laden(feed: String, podcast: String): Podcast = holen(feed, GRENZE) { lesen(it, feed, podcast) }
+
+    /** [was] of what a publisher has at [url], at most [grenze] bytes. Blocking. */
+    @Throws(IOException::class)
+    fun <T> holen(url: String, grenze: Long, was: (InputStream) -> T): T {
+        val c = URL(sicher(url)).openConnection() as? HttpURLConnection ?: throw IOException("no web address")
         try {
             c.connectTimeout = WARTEN
             c.readTimeout = WARTEN
             c.setRequestProperty("User-Agent", WER)
-            if (c.responseCode != HttpURLConnection.HTTP_OK) throw IOException("feed: ${c.responseCode}")
-            return lesen(Begrenzt(c.inputStream, GRENZE), feed, podcast)
+            if (c.responseCode != HttpURLConnection.HTTP_OK) throw IOException("publisher: ${c.responseCode}")
+            return was(Begrenzt(c.inputStream, grenze))
         } catch (e: XmlPullParserException) {
             throw IOException("no feed", e)
         } finally {
@@ -49,22 +56,50 @@ object Feed {
         }
     }
 
-    /** [ein] as a feed. */
-    fun lesen(ein: InputStream, feed: String, podcast: String): List<Stueck> {
+    /** [ein] as a feed: its episodes newest first, and the first word of the channel on itself. */
+    fun lesen(ein: InputStream, feed: String, podcast: String): Podcast {
         val x = XmlPullParserFactory.newInstance().newPullParser()
         x.setFeature(XmlPullParser.FEATURE_PROCESS_NAMESPACES, false)
         x.setFeature(XmlPullParser.FEATURE_PROCESS_DOCDECL, false)
         x.setInput(ein, null)
         val folgen = LinkedHashMap<String, Stueck>()
+        val worte = HashMap<String, String>()
         while (folgen.size < HOECHSTENS && x.next() != XmlPullParser.END_DOCUMENT) {
-            if (x.eventType == XmlPullParser.START_TAG && x.name == ITEM) folge(x, feed, podcast)?.let { folgen.putIfFehlt(it) }
+            if (x.eventType != XmlPullParser.START_TAG) continue
+            if (x.name == ITEM) folge(x, feed, podcast)?.let { folgen.putIfFehlt(it) } else if (x.depth in KANAL) merken(x, worte)
         }
-        return folgen.values.sortedByDescending { it.am }
+        val bild = adresse(worte[BILD]) ?: adresse(worte["url"])
+        return Podcast(feed, podcast, folgen.values.sortedByDescending { it.am }, bild, adresse(worte["link"]), worum(worte))
     }
 
     private fun LinkedHashMap<String, Stueck>.putIfFehlt(s: Stueck) {
         if (s.id !in this) put(s.id, s)
     }
+
+    /** The channel's own elements, and those of its `<image>`. */
+    private val KANAL = 3..4
+    private const val BILD = "itunes:image"
+    private val WORUM = listOf("description", "itunes:summary", "itunes:subtitle", "content:encoded")
+    private val WORT = WORUM + listOf("title", "guid", "pubDate", "itunes:duration", "link", "url")
+
+    /** Keeps the element [x] stands on in [worte], the first of its name. */
+    private fun merken(x: XmlPullParser, worte: HashMap<String, String>) {
+        val name = x.name
+        if (name in worte) return
+        if (name == BILD) worte[name] = x.getAttributeValue(null, "href").orEmpty().trim() else if (name in WORT) worte[name] = text(x)
+    }
+
+    /** A web address of the publisher's, never in the clear; null when it is none. */
+    private fun adresse(url: String?): String? = url?.takeIf { it.length < ADRESSE }?.let(::sicher)?.takeIf { it.startsWith(SICHER) }
+
+    /** What it is about, in plain words: no tag, no link and no picture of its HTML. */
+    private fun worum(worte: Map<String, String>): String {
+        val html = WORUM.firstNotNullOfOrNull { worte[it]?.ifBlank { null } } ?: return ""
+        val t = HtmlCompat.fromHtml(html, HtmlCompat.FROM_HTML_MODE_COMPACT).toString().replace("\uFFFC", "").replace(LEER, "\n").trim()
+        return if (t.length <= WORTE) t else t.take(WORTE).substringBeforeLast(' ') + " …"
+    }
+
+    private val LEER = Regex("""\s*\n\s*""")
 
     /** One `<item>`; null without a sound file. */
     private fun folge(x: XmlPullParser, feed: String, podcast: String): Stueck? {
@@ -74,15 +109,13 @@ object Feed {
         while (!(x.next() == XmlPullParser.END_TAG && x.depth == tiefe)) {
             if (x.eventType == XmlPullParser.END_DOCUMENT) return null
             if (x.eventType != XmlPullParser.START_TAG || x.depth != tiefe + 1) continue
-            when (val name = x.name) {
-                "enclosure" -> ton = ton ?: tonAus(x)
-                "title", "guid", "pubDate", "itunes:duration" -> if (name !in worte) worte[name] = text(x)
-            }
+            if (x.name == "enclosure") ton = ton ?: tonAus(x) else merken(x, worte)
         }
         val t = ton ?: return null
         val id = Stueck.folgeId(feed, worte["guid"].orEmpty().ifEmpty { t.uri })
         val dauer = dauer(worte["itunes:duration"].orEmpty())
-        return Stueck(id, worte["title"].orEmpty().take(TEXT).ifEmpty { podcast }, podcast, dauer, zeit(worte["pubDate"].orEmpty()), listOf(t.copy(key = id, dauer = dauer)), feed)
+        val titel = worte["title"].orEmpty().take(TEXT).ifEmpty { podcast }
+        return Stueck(id, titel, podcast, dauer, zeit(worte["pubDate"].orEmpty()), listOf(t.copy(key = id, dauer = dauer)), feed, adresse(worte[BILD]), worum(worte))
     }
 
     /** An enclosure that is sound: by its type, or without one by its ending. */
@@ -91,7 +124,7 @@ object Feed {
         val art = x.getAttributeValue(null, "type").orEmpty().trim().lowercase(Locale.ROOT)
         val ton = if (art.isEmpty()) ENDUNG.containsMatchIn(url) else art.startsWith("audio/")
         val adresse = sicher(url)
-        if (!ton || url.length > ADRESSE || !adresse.startsWith("https://")) return null
+        if (!ton || url.length > ADRESSE || !adresse.startsWith(SICHER)) return null
         return Teil("", adresse, 0.0, x.getAttributeValue(null, "length").orEmpty().trim().toLongOrNull()?.coerceAtLeast(0) ?: 0)
     }
 
@@ -131,7 +164,7 @@ object Feed {
         override fun read(b: ByteArray, off: Int, len: Int): Int = super.read(b, off, len).also { zaehlen(it) }
         private fun zaehlen(n: Int) {
             rest -= n.coerceAtLeast(0)
-            if (rest < 0) throw IOException("the feed is too large")
+            if (rest < 0) throw IOException("too large")
         }
     }
 }

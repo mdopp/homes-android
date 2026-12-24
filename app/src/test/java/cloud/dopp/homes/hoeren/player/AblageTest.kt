@@ -28,7 +28,7 @@ class AblageTest {
     @Test
     fun everythingIsThereAfterARestart() {
         abonniert()
-        a.folgen(FEED, listOf(folge("2", 2), folge("1", 1)))
+        a.folgen(Podcast(FEED, "", listOf(folge("2", 2), folge("1", 1))))
         a.buecherVonHomes(Wissen(emptyList(), listOf(Stueck(Stueck.buchId("b"), "Der Wal", "H. M.", 900.0, 0, emptyList())), emptyMap()))
         a.merken(folge("1").id, Stelle(60.0, 1800.0, false, 5, offen = true))
         a.immerNeueste(FEED, true)
@@ -65,17 +65,17 @@ class AblageTest {
     @Test
     fun aBegunEpisodeStaysThoughTheFeedDroppedIt() {
         abonniert()
-        a.folgen(FEED, listOf(folge("1", 1), folge("2", 2), folge("3", 3)))
+        a.folgen(Podcast(FEED, "", listOf(folge("1", 1), folge("2", 2), folge("3", 3))))
         a.merken(folge("1").id, Stelle(60.0, 1800.0, false, 5))
         a.wuenschen(folge("2").id, Wunsch.JETZT)
-        a.folgen(FEED, listOf(folge("4", 4)))
+        a.folgen(Podcast(FEED, "", listOf(folge("4", 4))))
         assertEquals(listOf("4", "2", "1"), a.podcasts.single().folgen.map { it.folge })
     }
 
     @Test
     fun aSubscriptionEndedLeavesNothingWanted() {
         abonniert()
-        a.folgen(FEED, listOf(folge("1", 1)))
+        a.folgen(Podcast(FEED, "", listOf(folge("1", 1))))
         a.wuenschen(folge("1").id, Wunsch.JETZT)
         a.immerNeueste(FEED, true)
         a.podcastsVonHomes(Wissen(emptyList(), emptyList(), emptyMap()))

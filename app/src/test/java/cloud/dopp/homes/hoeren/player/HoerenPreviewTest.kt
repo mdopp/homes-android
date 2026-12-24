@@ -4,6 +4,8 @@ import android.app.Application
 import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.Canvas
+import android.graphics.Color
+import android.graphics.Paint
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
@@ -44,14 +46,14 @@ class HoerenPreviewTest {
     private val feed = "https://politik.example/rss"
     private val wissen = "https://wissen.example/rss"
 
-    private fun folge(feed: String, von: String, n: Int, titel: String, dauer: Double, tag: Long): Stueck {
+    private fun folge(feed: String, von: String, n: Int, titel: String, dauer: Double, tag: Long, bild: String? = null, text: String = ""): Stueck {
         val id = Stueck.folgeId(feed, "$n")
-        return Stueck(id, titel, von, dauer, TAG0 - tag * 86_400_000, listOf(Teil(id, "https://cdn.example/$n.mp3", dauer, 0)), feed)
+        return Stueck(id, titel, von, dauer, TAG0 - tag * 86_400_000, listOf(Teil(id, "https://cdn.example/$n.mp3", dauer, 0)), feed, bild, text)
     }
 
-    private val eins = folge(feed, "Politik der Woche", 1, "Folge 412: Was der Haushalt für die Städte bedeutet", 4510.0, 1)
+    private val eins = folge(feed, "Politik der Woche", 1, "Folge 412: Was der Haushalt für die Städte bedeutet", 4510.0, 1, "https://politik.example/412.jpg", WORUM)
     private val zwei = folge(wissen, "Wissen am Morgen", 2, "Warum Schnee leise macht", 720.0, 0)
-    private val drei = folge(feed, "Politik der Woche", 3, "Folge 411: Die Bahn und ihre Brücken", 5120.0, 8)
+    private val drei = folge(feed, "Politik der Woche", 3, "Folge 411: Die Bahn und ihre Brücken", 5120.0, 8, text = "Jede achte Brücke ist älter als hundert Jahre. Was kostet es, sie zu erneuern, und wer entscheidet darüber?")
     private val wal = Stueck(Stueck.buchId("b1"), "Der weiße Wal", "Klassiker der See", 87_300.0, 0, listOf(Teil("b/1", "/napi/x", 87_300.0, 0)))
     private val insel = Stueck(Stueck.buchId("b2"), "Die geheime Insel", "Abenteuer", 41_000.0, 0, emptyList())
 
@@ -61,12 +63,30 @@ class HoerenPreviewTest {
         Laden.laeuft.clear()
         val a = Ablage.von(app)
         a.podcastsVonHomes(Wissen(listOf(Podcast(feed, "Politik der Woche", emptyList()), Podcast(wissen, "Wissen am Morgen", emptyList())), emptyList(), emptyMap()))
-        a.folgen(feed, listOf(eins, drei))
-        a.folgen(wissen, listOf(zwei))
+        a.folgen(Podcast(feed, "", listOf(eins, drei), "https://politik.example/podcast.jpg", null, "Zwei Stimmen, eine Woche: was in den Parlamenten geschah und was davon bei uns ankommt."))
+        malen("https://politik.example/412.jpg", Color.rgb(176, 84, 48), "412")
+        malen("https://politik.example/podcast.jpg", Color.rgb(44, 92, 132), "PdW")
+        a.folgen(Podcast(wissen, "", listOf(zwei)))
         a.buecherVonHomes(Wissen(emptyList(), listOf(wal, insel), emptyMap()))
         a.buch(wal)
         a.merken(eins.id, Stelle(1840.0, 4510.0, false, 20))
         a.merken(wal.id, Stelle(30_120.0, 87_300.0, false, 10))
+    }
+
+    /** A publisher's picture as it is once loaded. */
+    private fun malen(url: String, farbe: Int, wort: String) {
+        val b = Bitmap.createBitmap(512, 512, Bitmap.Config.ARGB_8888)
+        val stift = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            color = Color.WHITE
+            textSize = 190f
+            textAlign = Paint.Align.CENTER
+        }
+        Canvas(b).run {
+            drawColor(farbe)
+            drawText(wort, 256f, 320f, stift)
+        }
+        Bilder.behalten(app, url, b)
+        Bilder.holen(app, listOf(url))
     }
 
     @After
@@ -178,8 +198,8 @@ class HoerenPreviewTest {
 
     @Test
     fun anEpisodePlaying() {
-        val v = spieler(Spielstand(eins, 1840.0, 4510.0, spielt = true, tempo = 1.2f), "folge")
-        assertTrue(texte(v).containsAll(listOf("30:40", "−44:30", "1,2", "Auf Lautsprecher")))
+        val v = spieler(Spielstand(eins, 1840.0, 4510.0, spielt = true, tempo = 1.2f, bild = Bilder.quellen(Ablage.von(app), eins)), "folge")
+        assertTrue(texte(v).containsAll(listOf("30:40", "−44:30", "1,2", "Auf Lautsprecher", "Darum geht es", WORUM)))
         assertEquals("Pause", v.findViewById<View>(R.id.spieler_pause).contentDescription)
         listOf(R.id.spieler_pause, R.id.spieler_zurueck, R.id.spieler_vor, R.id.spieler_tempo_5, R.id.spieler_lautsprecher).forEach { v.findViewById<View>(it).performClick() }
         assertEquals(listOf("pause", "springen false", "springen true", "tempo 2.0", "lautsprecher"), getippt)
@@ -206,6 +226,7 @@ class HoerenPreviewTest {
     }
 
     private companion object {
+        const val WORUM = "Der Haushalt steht, und viele Städte rechnen nach. Wir gehen durch, was bei Schulen, Schwimmbädern und Bussen ankommt.\nZu Gast: eine Kämmerin aus dem Ruhrgebiet, die erklärt, wo sie als Erstes spart."
         const val TAG0 = 1_798_000_000_000L
     }
 }

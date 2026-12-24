@@ -113,7 +113,7 @@ class LadenTest {
         val id = Stueck.folgeId(feed, "1")
         val folge = Stueck(id, "Eins", "Lage", 60.0, 1, listOf(Teil(id, url, 60.0, 0)), feed)
         Ablage.von(app).podcastsVonHomes(Wissen(listOf(Podcast(feed, "Lage", emptyList())), emptyList(), emptyMap()))
-        Ablage.von(app).folgen(feed, listOf(folge))
+        Ablage.von(app).folgen(Podcast(feed, "", listOf(folge)))
         Ablage.von(app).wuenschen(id, Wunsch.JETZT)
         assertEquals(ListenableWorker.Result.success(), lauf())
         assertTrue(Speicher.von(app).ganz(folge))

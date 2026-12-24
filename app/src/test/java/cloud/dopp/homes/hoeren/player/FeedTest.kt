@@ -12,7 +12,7 @@ import org.robolectric.annotation.Config
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [34])
 class FeedTest {
-    private fun lesen(xml: String) = Feed.lesen(xml.byteInputStream(), "https://f.example/rss", "Lage")
+    private fun lesen(xml: String) = Feed.lesen(xml.byteInputStream(), "https://f.example/rss", "Lage").folgen
 
     private fun item(inhalt: String) = "<item>$inhalt</item>"
 
@@ -70,5 +70,33 @@ class FeedTest {
         assertEquals(listOf(0.0, 0.0, 3723.0, 65.0), listOf("", "bald", "1:02:03", "1:05").map(Feed::dauer))
         assertEquals(0L, Feed.zeit("gestern"))
         assertTrue(Feed.zeit("23 Dec 2026 06:00:00 +0000") > 0)
+    }
+
+    /** The episode's picture, else the podcast's, else the website's sign; and what it is about without its HTML. */
+    @Test
+    fun picturesAndWhatItIsAbout() {
+        val p = Feed.lesen(
+            """<rss><channel><title>Lage</title><link>http://lage.example/start</link><description>Politik, &lt;b&gt;jede&lt;/b&gt; Woche</description>
+            <image><url>https://lage.example/klein.png</url><link>https://lage.example</link></image><itunes:image href="http://lage.example/gross.png"/>
+            ${item("<title>A</title><guid>a</guid><itunes:image href='https://lage.example/a.jpg'/><description><![CDATA[<p>Der &amp; die</p><img src='https://zaehler.example/x.gif'><p><a href='https://x.example'>Links</a></p>]]></description>" + ton())}
+            ${item("<title>B</title><guid>b</guid><description> </description><itunes:summary>${"Wort ".repeat(390)}</itunes:summary><itunes:image href='file:///data/x'/>" + ton())}
+            </channel></rss>""".byteInputStream(),
+            "https://f.example/rss", "Lage",
+        )
+        assertEquals("Politik, jede Woche", p.text)
+        val (a, b) = p.folgen
+        assertEquals("Der & die\nLinks", a.text)
+        assertTrue(b.text.length <= 1202 && b.text.endsWith("Wort …"))
+        assertEquals(null, b.bild)
+        val vomPodcast = listOf("https://lage.example/gross.png", "https://lage.example/apple-touch-icon.png", "https://lage.example/favicon.ico")
+        assertEquals(vomPodcast, Bilder.quellen(p))
+        val ablage = Ablage(java.nio.file.Files.createTempDirectory("ablage").toFile())
+        ablage.podcastsVonHomes(Wissen(listOf(Podcast("https://f.example/rss", "Lage", emptyList())), emptyList(), emptyMap()))
+        ablage.folgen(p)
+        assertEquals(listOf("https://lage.example/a.jpg") + vomPodcast, Bilder.quellen(ablage, a))
+        assertEquals(vomPodcast, Bilder.quellen(ablage, b))
+        assertEquals("kept as read", a, Stueck.aus(a.json()))
+        val nurKlein = Feed.lesen("<rss><channel><image><url>https://l.example/k.png</url></image></channel></rss>".byteInputStream(), "f", "L")
+        assertEquals("https://l.example/k.png", nurKlein.bild)
     }
 }

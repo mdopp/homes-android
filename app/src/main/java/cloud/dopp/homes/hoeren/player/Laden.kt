@@ -61,6 +61,7 @@ object Laden {
     @OptIn(UnstableApi::class)
     fun aufraeumen(ctx: Context) {
         val ablage = Ablage.von(ctx)
+        Bilder.aufraeumen(ctx, ablage)
         val laufend = HoerenDienst.laeuftGerade // its sound stays until the player is done with it
         Speicher.von(ctx).aufraeumen((ablage.wuensche().keys + listOfNotNull(laufend)).mapNotNull(ablage::stueck).flatMap { it.teile }.map { it.key }.toSet())
     }
@@ -93,7 +94,10 @@ object Laden {
         ctx.stopService(HoerenDienst.intent(ctx))
         runCatching { listOf(JETZT, WLAN, NEUE).forEach { WorkManager.getInstance(ctx).cancelUniqueWork(it) } }
         Ablage.vergessen(ctx)
-        thread { Speicher.von(ctx).aufraeumen(emptySet()) }
+        thread {
+            Speicher.von(ctx).aufraeumen(emptySet())
+            Bilder.vergessen(ctx)
+        }
     }
 }
 

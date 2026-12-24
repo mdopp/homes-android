@@ -41,7 +41,7 @@ object Abgleich {
             val laufen = ablage.podcasts.map { p -> p to pool.submit(Callable { Feed.laden(p.feed, p.titel) }) }
             return laufen.mapNotNull { (p, f) ->
                 try {
-                    ablage.folgen(p.feed, f.get())
+                    ablage.folgen(f.get())
                     null
                 } catch (ignored: ExecutionException) {
                     p.titel

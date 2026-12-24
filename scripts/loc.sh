@@ -192,7 +192,8 @@ budget einrichtung 675 # 598 -> 675 (owner 2026-12-24: „Seite ohne Browser lei
                        # on the start screen, the launcher's four shortcuts and their trampoline
 budget hochladen  740  #   555 on 2026-11-04, a new package (owner): the Hochladen job — music and Takeout ZIPs, with the screen off;
                        # 583 -> 741 (owner, 2026-11-04: what shows as a notification shows in the open app): hochladen/Stand.kt, the row; 741 -> 740 (clean-up 2026-11-28, owner: „schau auch mal, ob wir nicht mal wieder Code aufräumen können“): lowered to its size
-budget hoeren/player 1900 #   new package 2026-12-24 (owner 2026-12-24: „Den Player mit allen vier Teilen bitte direkt.“; he approved about
+budget hoeren/player 2105 # 1,900 -> 2,105 (owner 2026-12-24: „Und die meisten haben Bilder. … Versuch die zu erkennen und auf der Seite einzuarbeiten.“): Bilder.kt, and what it is about from the feed;
+                       #   new package 2026-12-24 (owner 2026-12-24: „Den Player mit allen vier Teilen bitte direkt.“; he approved about
                        #   1,500 lines, the rest to be OK'd in the PR): „Podcasts und Hörbücher“ — the list, the player and its service (media3), the feeds, the sound kept
                        #   on the phone, an episode on a speaker; hoeren/ itself is the other half of the tile
 budget archiv     247  #   new package 2026-11-11 (owner's call in its PR): Share → „Ins Archiv“, a Facebook or

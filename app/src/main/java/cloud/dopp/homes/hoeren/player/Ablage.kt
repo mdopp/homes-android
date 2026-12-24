@@ -47,7 +47,10 @@ class Ablage internal constructor(private val ordner: File) {
 
     init {
         lesen(REGAL)?.let { o ->
-            podcasts = o.optJSONArray(PODCASTS).objekte().map { p -> Podcast(p.getString(FEED), p.getString(TITEL), p.optJSONArray(FOLGEN).objekte().map(Stueck::aus)) }
+            podcasts = o.optJSONArray(PODCASTS).objekte().map { p ->
+                val folgen = p.optJSONArray(FOLGEN).objekte().map(Stueck::aus)
+                Podcast(p.getString(FEED), p.getString(TITEL), folgen, p.optString(BILD).ifEmpty { null }, p.optString(SEITE).ifEmpty { null }, p.optString(TEXT))
+            }
             buecher = o.optJSONArray(BUECHER).objekte().map(Stueck::aus)
         }
         lesen(STAND)?.let { o ->
@@ -93,7 +96,7 @@ class Ablage internal constructor(private val ordner: File) {
     fun podcastsVonHomes(w: Wissen) {
         aendern(REGAL) {
             val bekannt = podcasts.associateBy { it.feed }
-            podcasts = w.podcasts.map { it.copy(folgen = bekannt[it.feed]?.folgen.orEmpty()) }
+            podcasts = w.podcasts.map { bekannt[it.feed]?.copy(titel = it.titel) ?: it }
             neueste.retainAll(podcasts.map { it.feed }.toSet())
         }
         w.stellen.forEach { (id, s) -> merken(id, s) }
@@ -111,12 +114,12 @@ class Ablage internal constructor(private val ordner: File) {
     }
 
     /** A feed as just read; the episodes begun or kept here stay although it no longer has them. */
-    fun folgen(feed: String, frisch: List<Stueck>) = aendern(REGAL) {
+    fun folgen(frisch: Podcast) = aendern(REGAL) {
         podcasts = podcasts.map { p ->
-            if (p.feed != feed) return@map p
-            val da = frisch.map { it.id }.toSet()
+            if (p.feed != frisch.feed) return@map p
+            val da = frisch.folgen.map { it.id }.toSet()
             val bleibt = p.folgen.filter { it.id !in da && (it.id in wuensche || stellen[it.id]?.fertig == false) }
-            p.copy(folgen = (frisch + bleibt).sortedByDescending { it.am })
+            frisch.copy(titel = p.titel, folgen = (frisch.folgen + bleibt).sortedByDescending { it.am })
         }
     }
 
@@ -163,7 +166,15 @@ class Ablage internal constructor(private val ordner: File) {
     }
 
     private fun regal() = JSONObject()
-        .put(PODCASTS, JSONArray(podcasts.map { p -> JSONObject().put(FEED, p.feed).put(TITEL, p.titel).put(FOLGEN, JSONArray(p.folgen.map { it.json() })) }))
+        .put(
+            PODCASTS,
+            JSONArray(
+                podcasts.map { p ->
+                    JSONObject().put(FEED, p.feed).put(TITEL, p.titel).put(FOLGEN, JSONArray(p.folgen.map { it.json() }))
+                        .putOpt(BILD, p.bild).putOpt(SEITE, p.seite).put(TEXT, p.text)
+                },
+            ),
+        )
         .put(BUECHER, JSONArray(buecher.map { it.json() }))
 
     private fun stand() = JSONObject()
@@ -214,6 +225,9 @@ class Ablage internal constructor(private val ordner: File) {
         private const val FOLGEN = "folgen"
         private const val FEED = "feed"
         private const val TITEL = "titel"
+        private const val BILD = "bild"
+        private const val SEITE = "seite"
+        private const val TEXT = "text"
         private const val STELLEN = "stellen"
         private const val ID = "id"
         private const val SEKUNDEN = "sekunden"

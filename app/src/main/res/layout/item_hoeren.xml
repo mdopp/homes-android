@@ -10,10 +10,19 @@
     android:gravity="center_vertical"
     android:minHeight="64dp"
     android:orientation="horizontal"
-    android:paddingStart="@dimen/space_md"
+    android:paddingStart="@dimen/space_xs"
     android:paddingEnd="@dimen/space_xs"
     android:paddingTop="@dimen/space_xs"
     android:paddingBottom="@dimen/space_xs">
+
+    <ImageView
+        android:id="@+id/hoeren_bild"
+        android:layout_width="56dp"
+        android:layout_height="56dp"
+        android:layout_marginEnd="@dimen/space_md"
+        android:background="@drawable/hoeren_bild"
+        android:importantForAccessibility="no"
+        android:scaleType="centerCrop" />
 
     <LinearLayout
         android:layout_width="0dp"
@@ -37,6 +46,16 @@
             android:layout_marginTop="2dp"
             android:ellipsize="end"
             android:maxLines="2" />
+
+        <TextView
+            android:id="@+id/hoeren_text"
+            style="@style/Text.Homes.Label"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="2dp"
+            android:ellipsize="end"
+            android:maxLines="2"
+            android:visibility="gone" />
     </LinearLayout>
 
     <Button

@@ -67,14 +67,22 @@ class ListeAnsicht(private val taten: ListeTaten) : ListAdapter<Zeile, RecyclerV
         v.isClickable = tap != null
     }
 
-    private fun worte(v: View, titel: String, unten: String): Button {
+    private fun worte(v: View, titel: String, unten: String, bild: List<String>, text: String = ""): Button {
+        Bilder.zeigen(v.findViewById(R.id.hoeren_bild), bild)
+        text(v, text)
         v.findViewById<TextView>(R.id.hoeren_titel).text = titel
         v.findViewById<TextView>(R.id.hoeren_unten).text = unten
         return v.findViewById(R.id.hoeren_knopf)
     }
 
+    /** What it is about; nothing when the publisher does not say. */
+    private fun text(v: View, text: String) = v.findViewById<TextView>(R.id.hoeren_text).run {
+        this.text = text
+        isVisible = text.isNotEmpty()
+    }
+
     private fun reihe(v: View, z: Zeile.Reihe) {
-        worte(v, z.stueck.titel, z.unten).apply {
+        worte(v, z.stueck.titel, z.unten, z.bild, z.text).apply {
             isVisible = true
             text = z.knopf
             contentDescription = context.getString(R.string.hoeren_knopf_fuer, z.knopf, z.stueck.titel)
@@ -85,7 +93,7 @@ class ListeAnsicht(private val taten: ListeTaten) : ListAdapter<Zeile, RecyclerV
     }
 
     private fun podcast(v: View, z: Zeile.PodcastReihe) {
-        worte(v, z.podcast.titel, z.unten).isVisible = false
+        worte(v, z.podcast.titel, z.unten, Bilder.quellen(z.podcast)).isVisible = false
         v.alpha = 1f
         v.setOnClickListener { taten.podcast(z.podcast) }
     }
@@ -108,6 +116,8 @@ class ListeAnsicht(private val taten: ListeTaten) : ListAdapter<Zeile, RecyclerV
     }
 
     private fun abo(v: View, z: Zeile.Abo) {
+        Bilder.zeigen(v.findViewById(R.id.hoeren_bild), Bilder.quellen(z.podcast))
+        text(v, z.podcast.text)
         v.findViewById<SwitchCompat>(R.id.hoeren_immer).apply {
             setOnCheckedChangeListener(null)
             isChecked = z.immer
