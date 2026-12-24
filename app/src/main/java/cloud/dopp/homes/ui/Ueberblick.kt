@@ -27,6 +27,7 @@ import cloud.dopp.homes.kann.KannStore
 import cloud.dopp.homes.laufwerk.Laufwerk
 import cloud.dopp.homes.laufwerk.ZuhauseActivity
 import cloud.dopp.homes.standort.StandortStore
+import cloud.dopp.homes.teilen.AustauschActivity
 import cloud.dopp.homes.verbindung.Verbindung
 import cloud.dopp.homes.widget.HomesPages
 
@@ -124,7 +125,7 @@ object Ueberblick {
             "kalender" -> R.string.hinweis_kalender
             "einkauf" -> R.string.hinweis_einkauf
             "notizen" -> R.string.hinweis_notizen
-            "kontakte" -> R.string.hinweis_kontakte
+            KONTAKTE -> R.string.hinweis_kontakte
             "fotos" -> R.string.hinweis_fotos
             "hoeren" -> R.string.hinweis_hoeren
             DATEIEN -> R.string.laufwerk_kachel_an
@@ -154,6 +155,12 @@ object Ueberblick {
                 geoeffnet(a, b.key, b.neu)
                 b.tap()
             }
+            if (b.key.removePrefix(MODUL) == KONTAKTE) { // owner 2026-12-24: sharing a contact stays in the app
+                setOnLongClickListener {
+                    a.startActivity(Intent(a, AustauschActivity::class.java))
+                    true
+                }
+            }
         }
 
     // --- opened on this phone -----------------------------------------------------------
@@ -163,6 +170,7 @@ object Ueberblick {
     private const val MODUL = "modul:"
     private const val DATEIEN = "netzlaufwerk"
     private const val STANDORT = "standort"
+    private const val KONTAKTE = "kontakte"
     private const val KACHEL = "kachel" // Homes' word for a tile of Start
     private const val NEU = "neu:"
     private const val GRAU = 0.45f

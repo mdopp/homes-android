@@ -9,7 +9,7 @@ import cloud.dopp.homes.data.Assistent
 import cloud.dopp.homes.data.ServerStore
 import cloud.dopp.homes.data.TokenStore
 import cloud.dopp.homes.ui.HomeActivity
-import cloud.dopp.homes.ui.TelefonActivity
+import cloud.dopp.homes.ui.EinstellungenActivity
 import cloud.dopp.homes.ui.StartDevices
 import cloud.dopp.homes.verbindung.Verbindung
 import cloud.dopp.homes.verbindung.Zustand
@@ -57,10 +57,10 @@ class HomeScreenTest {
 
     private fun open(): HomeActivity = Robolectric.buildActivity(HomeActivity::class.java).setup().get()
 
-    /** „Kopplung aufheben“ on „Dieses Telefon“ (owner 2026-11-27): it hands the unpairing to the start screen, which shows the pairing. */
+    /** „Kopplung aufheben“ behind the gear: it hands the unpairing to the start screen, which shows the pairing. */
     private fun aufheben(): HomeActivity {
-        val t = Robolectric.buildActivity(TelefonActivity::class.java).setup().get()
-        assertEquals("Gekoppelt mit 127.0.0.1", t.findViewById<TextView>(R.id.status).text.toString())
+        val t = Robolectric.buildActivity(EinstellungenActivity::class.java).setup().get()
+        assertEquals(cloud.dopp.homes.ui.Telefon.name(ctx()) + " ist gekoppelt mit 127.0.0.1", t.findViewById<TextView>(R.id.status).text.toString())
         t.findViewById<View>(R.id.logout_btn).performClick()
         val weiter = shadowOf(t).nextStartedActivity
         assertEquals(HomeActivity::class.java.name, weiter.component?.className)

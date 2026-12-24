@@ -83,8 +83,8 @@ import kotlin.concurrent.thread
  * ([FavoritenAnsicht]), what wants attention first, then what is on, „Alle →“
  * in the head. „Für dich“ in one row. „Alles auf einen Blick“: every
  * area as a tile ([Ueberblick]); what the box lacks, quiet, below it.
- * „Dieses Telefon · <name>“ ([TelefonActivity]): backups, the Homes account,
- * what the phone reports and the pairing, in one place. Last the row that
+ * Behind the gear ([EinstellungenActivity]): backups, the Homes account, what
+ * the phone reports and shares, the pairing. Last the row that
  * asks for the battery exemption, while it is missing.
  */
 class HomeActivity : AppCompatActivity() {

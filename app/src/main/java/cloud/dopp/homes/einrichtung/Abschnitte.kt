@@ -8,10 +8,8 @@ import android.content.IntentFilter
 import android.net.Uri
 import android.view.View
 import android.widget.TextView
-import android.widget.Toast
 import androidx.activity.ComponentActivity
 import androidx.annotation.DrawableRes
-import androidx.browser.customtabs.CustomTabsIntent
 import androidx.core.content.ContextCompat
 import androidx.core.net.toUri
 import androidx.core.view.isVisible
@@ -57,6 +55,7 @@ object Abschnitte {
                 ContextCompat.registerReceiver(a, empfaenger, filter, ContextCompat.RECEIVER_NOT_EXPORTED)
                 zeichnen(a)
                 EinrichtungLeser.lesen(a)
+                Seitenfenster.bereit(a)
             }
 
             override fun onPause(owner: LifecycleOwner) {
@@ -87,14 +86,8 @@ object Abschnitte {
         }
     }
 
-    /** [uri] in a Custom Tab (it shares the browser's login), else the browser; none: said in a toast. */
-    fun oeffnen(ctx: Context, uri: Uri) {
-        val tab = CustomTabsIntent.Builder().build()
-        if (ctx !is Activity) tab.intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-        if (runCatching { tab.launchUrl(ctx, uri) }.isSuccess) return
-        if (runCatching { ctx.startActivity(Intent(Intent.ACTION_VIEW, uri).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }.isSuccess) return
-        Toast.makeText(ctx, R.string.home_no_browser, Toast.LENGTH_LONG).show()
-    }
+    /** [uri] as a page of the app ([Seitenfenster]). */
+    fun oeffnen(ctx: Context, uri: Uri) = Seitenfenster.oeffnen(ctx, uri)
 
     /** How faint the sections are while what they show is the last thing known. */
     private const val GRAU = 0.45f

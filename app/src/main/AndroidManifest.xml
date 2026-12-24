@@ -332,18 +332,12 @@
             </intent-filter>
         </activity>
 
-        <!-- Dieses Telefon (owner 2026-11-27): what this phone backs up, is connected with and
-             reports, and its pairing, in one place; each row opens the screen below. -->
+        <!-- Behind the gear (owner 2026-12-24, one level): what this phone backs up, shares and is
+             paired with, and the house; each row opens its screen. -->
         <activity
             android:name=".ui.EinstellungenActivity"
             android:exported="false"
             android:label="@string/zahnrad_titel"
-            android:theme="@style/Theme.Homes" />
-
-        <activity
-            android:name=".ui.TelefonActivity"
-            android:exported="false"
-            android:label="@string/telefon_titel"
             android:theme="@style/Theme.Homes" />
 
         <!-- Mehr → Daten sichern (#194): the two folders, the state, „Jetzt

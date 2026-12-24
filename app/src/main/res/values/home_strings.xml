@@ -33,7 +33,6 @@
     <string name="pairing_action">Mit Homes koppeln</string>
 
     <!-- Paired. -->
-    <string name="home_connected">Gekoppelt mit %1$s</string>
     <string name="home_add_widget_manual">Widget über den Startbildschirm hinzufügen (lang drücken → Widgets).</string>
     <string name="home_logout">Kopplung aufheben</string>
     <string name="home_logged_out">Kopplung aufgehoben.</string>
@@ -83,14 +82,22 @@
     <string name="hinweis_kalender">Termine der Familie</string>
     <string name="hinweis_einkauf">Was ihr braucht</string>
     <string name="hinweis_notizen">Aufschreiben und finden</string>
-    <string name="hinweis_kontakte">Menschen und Nummern</string>
+    <string name="hinweis_kontakte">Lange drücken: teilen</string>
     <string name="hinweis_fotos">Eure Bilder</string>
     <string name="hinweis_hoeren">Musik, Podcasts, Filme</string>
     <string name="standort_kachel_aus">Aufzeichnung ist aus</string>
     <!-- Behind the gear: what is seldom needed -->
     <string name="zahnrad_titel">Einstellungen</string>
     <string name="zahnrad_zeit">Wenn du mal Zeit hast</string>
-    <string name="zahnrad_browser">Homes im Browser öffnen</string>
+    <string name="zahnrad_sichert">Sichern und verbinden</string>
+    <string name="zahnrad_teilt">Teilen</string>
+    <string name="zahnrad_haus">Zu Hause</string>
+    <string name="telefon_gekoppelt">%1$s ist gekoppelt mit %2$s</string>
+    <!-- a page of Homes, and no net -->
+    <string name="seite_kein_netz">Kein Netz</string>
+    <string name="seite_kein_netz_text">Diese Seite kommt von eurer Box. Sobald dein Handy wieder WLAN oder mobile Daten hat, öffnet sie sich.</string>
+    <string name="seite_noch_einmal">Noch einmal versuchen</string>
+    <string name="seite_zu">Schließen</string>
     <string name="standort_aufzeichnen">Standort aufzeichnen</string>
     <string name="hinweis_seite">Antippen zum Öffnen</string>
     <string name="bereich_neu">neu</string>
@@ -99,15 +106,7 @@
     <string name="bereich_punkt">●</string>
     <!-- Für dich: Homes' one count of what waits for his decision (the badge's), gone while nothing does -->
     <string name="fuer_dich">Für dich</string>
-    <!-- Dieses Telefon: its page and the start screen's row -->
-    <string name="telefon_titel">Dieses Telefon</string>
-    <string name="telefon_zeile">Dieses Telefon · %1$s</string>
-    <string name="telefon_sichert">Sichert auf die Box</string>
-    <string name="telefon_verbunden">Ist verbunden mit</string>
-    <string name="telefon_meldet">Meldet an die Box</string>
-    <string name="telefon_kopplung">Kopplung</string>
-    <string name="telefon_gesichert">gesichert %1$s</string>
-    <string name="telefon_nie">noch nicht gesichert</string>
+    <!-- what this phone does with the box, behind the gear -->
     <string name="telefon_nie_kurz">noch nie</string>
     <string name="telefon_synchron">%1$s synchron</string>
     <string name="telefon_kalender">Kalender</string>

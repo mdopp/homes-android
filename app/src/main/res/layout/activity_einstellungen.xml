@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Behind the start screen's gear (owner 2026-12-23): what is seldom needed, one row each, and quiet below what the box lacks. -->
+<!-- Behind the start screen's gear (owner 2026-12-24, one level): what the phone backs up, what it shares, the house, quiet what the box lacks, and the pairing. -->
 <ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
     android:id="@+id/einstellungen_root"
     android:layout_width="match_parent"
@@ -23,8 +23,46 @@
             android:layout_marginBottom="@dimen/space_md"
             android:text="@string/zahnrad_titel" />
 
+        <TextView
+            style="@style/Text.Homes.Title"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/space_md"
+            android:layout_marginBottom="@dimen/space_xs"
+            android:text="@string/zahnrad_sichert" />
+
         <LinearLayout
-            android:id="@+id/einstellungen_group"
+            android:id="@+id/zahnrad_sichert"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:background="@drawable/card_homes"
+            android:orientation="vertical" />
+
+        <TextView
+            style="@style/Text.Homes.Title"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/space_md"
+            android:layout_marginBottom="@dimen/space_xs"
+            android:text="@string/zahnrad_teilt" />
+
+        <LinearLayout
+            android:id="@+id/zahnrad_teilt"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:background="@drawable/card_homes"
+            android:orientation="vertical" />
+
+        <TextView
+            style="@style/Text.Homes.Title"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/space_md"
+            android:layout_marginBottom="@dimen/space_xs"
+            android:text="@string/zahnrad_haus" />
+
+        <LinearLayout
+            android:id="@+id/zahnrad_haus"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:background="@drawable/card_homes"
@@ -62,5 +100,28 @@
                 android:background="@drawable/card_homes"
                 android:orientation="vertical" />
         </LinearLayout>
+
+        <!-- Where the app is paired, beside the way to unpair, and the app's version. -->
+        <TextView
+            android:id="@+id/status"
+            style="@style/Text.Homes.Body"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/space_lg"
+            android:gravity="center_horizontal" />
+
+        <Button
+            android:id="@+id/logout_btn"
+            style="@style/Widget.Homes.Button.Ghost"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="@string/home_logout" />
+
+        <TextView
+            android:id="@+id/app_version"
+            style="@style/Text.Homes.Label"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center_horizontal" />
     </LinearLayout>
 </ScrollView>
