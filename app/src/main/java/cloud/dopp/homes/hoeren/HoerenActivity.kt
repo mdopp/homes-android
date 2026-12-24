@@ -52,7 +52,8 @@ class HoerenActivity : Blatt(R.string.hoeren_titel, HomesPages.MUSIK, Napi.MUSIK
 
     override fun zeichnen(o: JSONObject, inhalt: ViewGroup, unten: ViewGroup) {
         val alle = Ueberblick.bereiche(this, Ueberblick.HOEREN)
-        val (musik, bereiche) = alle.partition { it.id == KannKey.MUSIK }
+        val (musik, rest) = alle.partition { it.id == KannKey.MUSIK }
+        val bereiche = rest.filterNot { it.id == KannKey.DISCOGS && rest.any { r -> r.id == KannKey.PLATTE } } // connected where records are taken in
         if (bereiche.isNotEmpty()) {
             val k = karte(inhalt, null)
             bereiche.forEach { b -> k.addView(reihe(k, StartAngebot.Zeile("", b.bild, b.name, b.tap), b.stand)) }
@@ -135,6 +136,7 @@ class HoerenActivity : Blatt(R.string.hoeren_titel, HomesPages.MUSIK, Napi.MUSIK
         fun bildschirm(id: String): Class<out Activity>? = when (id) {
             KannKey.MUSIK -> HoerenActivity::class.java
             "gesehen" -> GesehenActivity::class.java
+            KannKey.PLATTE, KannKey.DISCOGS -> PlatteActivity::class.java
             KannKey.PODCASTS -> PlayerListeActivity::class.java
             else -> null
         }

@@ -1790,6 +1790,12 @@ to check (`verbindung/BoxWeg.kt`, channel `box`, low importance).
 - **`GET /napi/gesehen`** → `{karten: [{titel, zeilen: [{titel, text?}], satz?, stumm?}], arten?, hinweis?,
   wunschliste?}`: the device's person's own. A card that is `stumm` keeps the entries the phone had. **`POST
   /napi/gesehen`** `{titel, art}` → `{satz, wunschliste}`.
+- **Platte erfassen and Discogs are one screen** (the owner, 2026-12-24: „Ja“ to both in the app; mdopp/homes#567): the
+  rows `platte` and `discogs` both open it, and `discogs` is not drawn beside `platte`. **`GET /napi/discogs`** →
+  `{verbunden, name?, seit?}`; **`POST /napi/discogs`** `{tun: verbinden | trennen}` → the same with `weiter`, an https
+  address for the browser, or `satz`. **`POST /napi/platte`**, a form with `barcode`, `katalognummer` or `foto` →
+  `{notizen?, gelesen?, treffer: [{release, name, kuenstler, titel, text, grund}]}`; covers from **`GET
+  /napi/platte/bild?r=`**. **`POST /napi/platte/dazu`** `{release, kuenstler, titel}` → `{satz}`, only after „Das ist sie“.
 - **Kept**: the last answer of each in the app's cache (`data/Vorrat.kt`), drawn at once, the new one in its place;
   pairing and unpairing empty it, since the next person sees only their own. Nothing is queued: a button without an
   answer says so.

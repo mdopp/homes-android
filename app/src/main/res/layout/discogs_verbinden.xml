@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Platte erfassen without the person's Discogs: what it is for, and the way to connect it. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:layout_marginTop="@dimen/space_md"
+    android:orientation="vertical">
+
+    <TextView
+        style="@style/Text.Homes.Body"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="@string/discogs_wie" />
+
+    <Button
+        android:id="@+id/discogs_verbinden"
+        style="@style/Widget.Homes.Button"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/space_md"
+        android:minHeight="56dp"
+        android:text="@string/discogs_verbinden" />
+</LinearLayout>

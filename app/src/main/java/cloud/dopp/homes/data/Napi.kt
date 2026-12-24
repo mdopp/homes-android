@@ -905,6 +905,8 @@ object Napi {
         const val STANDORT_IMPORT = "standort-import"
         const val MUSIK = "musik"
         const val PODCASTS = "podcasts"
+        const val PLATTE = "platte"
+        const val DISCOGS = "discogs"
         const val DATEN_SICHERN = "daten-sichern"
         const val STANDORTVERLAUF = "standortverlauf"
         const val ARCHIV = "archiv"
@@ -1736,6 +1738,47 @@ object Napi {
     /** What the device's person watched and listened to last; never anybody else's. */
     val GESEHEN = Endpoint(Method.GET, "/napi/gesehen", reply = listOf(BlattJson, GesehenJson))
     val GESEHEN_WUNSCH = Endpoint(Method.POST, "/napi/gesehen", body = listOf(ModulJson.TITEL, "art"), reply = listOf(BlattJson, GesehenJson))
+
+    /** The device's person's own Discogs: connected as whom, and [WEITER], where the browser goes to say yes. */
+    object DiscogsJson {
+        const val VERBUNDEN = "verbunden"
+        const val NAME = "name"
+        const val SEIT = "seit"
+        const val WEITER = "weiter"
+    }
+
+    object DiscogsWort {
+        const val VERBINDEN = "verbinden"
+        const val TRENNEN = "trennen"
+    }
+
+    /** What a record's barcode, number or photo found; each pressing is added only when the person says it is the one. */
+    object PlatteJson {
+        const val NOTIZEN = "notizen"
+        const val GELESEN = "gelesen"
+        const val TREFFER = "treffer"
+        const val RELEASE = "release"
+        const val NAME = "name"
+        const val KUENSTLER = "kuenstler"
+        const val GRUND = "grund"
+        const val TITEL = BlattJson.TITEL
+        const val TEXT = BlattJson.TEXT
+        const val FEHLER = BlattJson.FEHLER
+    }
+
+    /** What was done, or why not, as a sentence. */
+    object SatzJson {
+        const val SATZ = BlattJson.SATZ
+        const val FEHLER = BlattJson.FEHLER
+    }
+
+    val DISCOGS = Endpoint(Method.GET, "/napi/discogs", reply = listOf(SatzJson, DiscogsJson))
+    val DISCOGS_TUN = Endpoint(Method.POST, "/napi/discogs", body = listOf("tun"), reply = DISCOGS.reply)
+
+    /** A form: the barcode, the catalogue number or photos; reading a photo takes up to a minute and a half. */
+    val PLATTE = Endpoint(Method.POST, "/napi/platte", body = listOf("barcode", "katalognummer", "foto"), reply = listOf(PlatteJson))
+    val PLATTE_DAZU = Endpoint(Method.POST, "/napi/platte/dazu", body = listOf(PlatteJson.RELEASE, PlatteJson.KUENSTLER, BlattJson.TITEL), reply = listOf(SatzJson))
+    val PLATTE_BILD = Endpoint(Method.GET, "/napi/platte/bild", query = listOf("r"))
 
     // --- the player: podcasts and audiobooks (owner 2026-12-24; docs/CONTRACT.md (x)) ---
 

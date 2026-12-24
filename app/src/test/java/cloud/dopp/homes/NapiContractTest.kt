@@ -251,6 +251,15 @@ class NapiContractTest {
                 body = setOf("titel", "art"), required = setOf("titel"),
                 sends = setOf("karten", "titel", "zeilen", "text", "satz", "stumm", "arten", "hinweis", "wunschliste", "fehler"),
             ),
+            // Platte erfassen and one's Discogs (owner 2026-12-24; mdopp/homes#567)
+            Route("GET", "/napi/discogs", "internal/napi/platte.go: stand", sends = setOf("verbunden", "name", "seit", "weiter", "satz", "fehler")),
+            Route("POST", "/napi/discogs", "internal/napi/platte.go: konto", body = setOf("tun"), required = setOf("tun"), sends = setOf("verbunden", "name", "seit", "weiter", "satz", "fehler")),
+            Route(
+                "POST", "/napi/platte", "internal/napi/platte.go: suchen; internal/platte (Gefunden, Treffer)", body = setOf("barcode", "katalognummer", "foto"),
+                sends = setOf("notizen", "gelesen", "treffer", "release", "name", "kuenstler", "titel", "text", "grund", "fehler"),
+            ),
+            Route("POST", "/napi/platte/dazu", "internal/napi/platte.go: dazu", body = setOf("release", "kuenstler", "titel"), required = setOf("release"), sends = setOf("satz", "fehler")),
+            Route("GET", "/napi/platte/bild", "internal/napi/platte.go: routes; internal/platte: Bild", query = mapOf("r" to null)),
             // the player (owner 2026-12-24; mdopp/homes#563): an episode's place, {feed, folge, …} internal/player/player.go:41-50; {fehler} hoeren.go:71-91
             Route("GET", "/napi/hoeren/podcasts", "internal/napi/hoeren.go:102-124", sends = setOf("podcasts", "feed", "titel", "stellen", "folge", "sekunden", "dauer", "fertig", "am_ms", "fehler")),
             Route("POST", "/napi/hoeren/podcasts", "internal/napi/hoeren.go:126-141", body = setOf("link"), required = setOf("link"), sends = setOf("titel", "satz", "schon", "fehler")),
@@ -659,7 +668,7 @@ class NapiContractTest {
          * and every path Homes does not serve land on Start (main.go:77), so a
          * wrong page would never fail loudly — only this list catches it.
          */
-        val PAGES = setOf("/start", "/raeume", "/energie", "/kalender", "/notizen", "/box", "/box/geraete", "/pair-device", "/standort", "/daten-sichern", "/meine-daten", "/fuer-dich", "/einkauf", "/musik", "/gesehen")
+        val PAGES = setOf("/start", "/raeume", "/energie", "/kalender", "/notizen", "/box", "/box/geraete", "/pair-device", "/standort", "/daten-sichern", "/meine-daten", "/fuer-dich", "/einkauf", "/musik", "/gesehen", "/platte")
 
         /** What the widgets and the pairing need: each must be declared. */
         val NEEDED = setOf(
@@ -688,6 +697,7 @@ class NapiContractTest {
             "POST /napi/ausloeser/tag/{tag}/neu", "GET /napi/ausloeser/freigabe/{id}",
             "POST /napi/netzlaufwerk", "GET /napi/einkauf", "POST /napi/einkauf",
             "GET /napi/musik", "POST /napi/musik/datei", "GET /napi/gesehen", "POST /napi/gesehen",
+            "GET /napi/discogs", "POST /napi/discogs", "POST /napi/platte", "POST /napi/platte/dazu", "GET /napi/platte/bild",
             "GET /napi/messen", "POST /napi/messen/{id}/antwort", "POST /napi/messen/{id}/ergebnis",
             "GET /napi/auftraege", "POST /napi/auftraege", "GET /napi/auftraege/{id}", "POST /napi/auftraege/{id}/nachricht",
             "POST /napi/auftraege/{id}/anhang", "GET /napi/auftraege/{id}/anhang/{aid}", "GET /napi/auftraege/modelle", "POST /napi/auftraege/{id}/modell",
@@ -737,6 +747,7 @@ class NapiContractTest {
             "app/src/main/java/cloud/dopp/homes/hoeren/Blatt.kt",
             "app/src/main/java/cloud/dopp/homes/hoeren/HoerenActivity.kt",
             "app/src/main/java/cloud/dopp/homes/hoeren/GesehenActivity.kt",
+            "app/src/main/java/cloud/dopp/homes/hoeren/PlatteActivity.kt",
             "app/src/main/java/cloud/dopp/homes/auftraege/AuftraegeClient.kt",
             "app/src/main/java/cloud/dopp/homes/auftraege/Skill.kt",
             "app/src/main/java/cloud/dopp/homes/sprechen/SprechenClient.kt",

@@ -310,6 +310,12 @@
             android:label="@string/gesehen_titel"
             android:theme="@style/Theme.Homes"
             android:windowSoftInputMode="stateHidden|adjustResize" />
+        <activity
+            android:name=".hoeren.PlatteActivity"
+            android:exported="false"
+            android:label="@string/platte_titel"
+            android:theme="@style/Theme.Homes"
+            android:windowSoftInputMode="stateHidden|adjustResize" />
 
         <!-- „Melden, wenn die Box nicht erreichbar ist“: its switch. -->
         <activity

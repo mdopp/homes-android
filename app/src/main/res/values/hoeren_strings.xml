@@ -30,4 +30,30 @@
     <string name="gesehen_welcher">Welchen Titel wünschst du dir?</string>
     <string name="gesehen_stumm">Antwortet gerade nicht. Schau später noch einmal.</string>
     <string name="gesehen_stumm_zuletzt">Antwortet gerade nicht – so war es zuletzt</string>
+
+    <string name="platte_titel">Platte erfassen</string>
+    <string name="platte_wie">Halte die Kamera auf den Strichcode hinten auf der Hülle. Homes sucht die Platte, du bestätigst sie.</string>
+    <string name="platte_scannen">Strichcode scannen</string>
+    <string name="platte_naechste">Nächste Platte scannen</string>
+    <string name="platte_scan_hinweis">Strichcode hinten auf der Hülle</string>
+    <string name="platte_foto">Kein Strichcode? Foto machen</string>
+    <string name="platte_feld">Oder Nummer eintippen, z. B. PB 011</string>
+    <string name="platte_suchen">Suchen</string>
+    <string name="platte_sucht">Sucht …</string>
+    <string name="platte_liest">Liest das Foto … bis zu einer Minute</string>
+    <string name="platte_nummer_fehlt">Welche Nummer steht auf der Hülle?</string>
+    <string name="platte_kein_foto">Das Foto ließ sich nicht öffnen. Versuch es noch einmal.</string>
+    <string name="platte_frage">Welche ist es?</string>
+    <string name="platte_keine">Nichts gefunden</string>
+    <string name="platte_keine_wie">Prüf die Nummer, oder mach ein Foto von der Rückseite.</string>
+    <string name="platte_ist_sie">Das ist sie</string>
+    <string name="platte_traegt_ein">Trägt ein …</string>
+    <string name="platte_drin">Eingetragen</string>
+    <string name="discogs_verbinden">Mit Discogs verbinden</string>
+    <string name="discogs_wie">Deine Platten stehen in deinem eigenen Discogs-Konto. Discogs fragt dich gleich im Browser, ob Homes es nutzen darf. Danach kommst du hierher zurück.</string>
+    <string name="discogs_oeffnet">Öffnet Discogs …</string>
+    <string name="discogs_verbunden">Discogs: verbunden mit „%1$s“ · Trennen</string>
+    <string name="discogs_trennen">Trennen</string>
+    <string name="discogs_trennt">Trennt …</string>
+    <string name="discogs_trennen_frage">Homes soll dein Discogs-Konto nicht mehr nutzen? Deine Sammlung bei Discogs bleibt, wie sie ist.</string>
 </resources>
