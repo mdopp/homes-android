@@ -102,6 +102,7 @@ class HoerenPreviewTest {
         override fun spielen(s: Stueck) { getippt += "spielen ${s.titel}" }
         override fun laden(s: Stueck, tat: Tat) { getippt += "$tat ${s.titel}" }
         override fun halten(s: Stueck) { getippt += "halten ${s.titel}" }
+        override fun weglegen(s: Stueck) { getippt += "weg ${s.titel}" }
         override fun oeffnen(o: Ort) { getippt += "oeffnen ${o.feed ?: o.autor}" }
         override fun neu() { getippt += "neu" }
         override fun sortieren() { getippt += "sortieren" }
@@ -193,6 +194,33 @@ class HoerenPreviewTest {
             findViewById<View>(R.id.hoeren_knopf).performClick()
         }
         assertEquals(listOf("spielen ${eins.titel}", "STOPPEN ${eins.titel}"), getippt)
+    }
+
+    /** Owner 2026-12-24: „Und statt einem grünen Haken eher ein Play / Stop Icon . Und bei Stop verschwindet es aus der Liste“. */
+    @Test
+    fun whatIsHerePlaysPausesAndStops() {
+        val z = zeilen().map { if (it is Zeile.Reihe) it.copy(tat = when (it.stueck.id) { eins.id -> Tat.SPIELT; wal.id -> Tat.DA; else -> it.tat }) else it }
+        assertEquals(Tat.SPIELT, (Liste(ctx, Ablage.von(app), Speicher.von(app), false, eins.id).zeilen(Ort())[1] as Zeile.Reihe).tat)
+        val v = liste(z, laeuft = Spielstand(eins, 1840.0, 4510.0, spielt = true, bild = Bilder.quellen(Ablage.von(app), eins)), name = "weiter")
+        fun knoepfe(i: Int) = v.findViewById<RecyclerView>(R.id.hoeren_liste).findViewHolderForAdapterPosition(i)!!.itemView.let { listOf(it.findViewById<View>(R.id.hoeren_knopf), it.findViewById(R.id.hoeren_stopp)) }
+        assertEquals("Pause: ${eins.titel}", knoepfe(1)[0].contentDescription)
+        assertEquals("Abspielen: ${wal.titel}", knoepfe(2)[0].contentDescription)
+        (knoepfe(1) + knoepfe(2)).forEach { it.performClick() }
+        assertEquals(listOf("SPIELT ${eins.titel}", "weg ${eins.titel}", "DA ${wal.titel}", "weg ${wal.titel}"), getippt)
+        assertTrue("stop only under Weiter", zeilen(Ort(feed = feed)).filterIsInstance<Zeile.Reihe>().none { it.weglegen })
+    }
+
+    @Test
+    fun aStopCanBeTakenBack() {
+        val a = Robolectric.buildActivity(PlayerListeActivity::class.java).setup().get()
+        a.weglegen(eins)
+        assertFalse(eins.id in Ablage.von(app).begonnen().map { it.id })
+        val knopf = a.findViewById<TextView>(R.id.hoeren_nochmal)
+        assertEquals("Rückgängig", knopf.text)
+        assertTrue(a.findViewById<TextView>(R.id.hoeren_stand).text.contains("steht nicht mehr unter „Weiter“"))
+        knopf.performClick()
+        assertTrue(eins.id in Ablage.von(app).begonnen().map { it.id })
+        assertFalse(knopf.isVisible)
     }
 
     @Test

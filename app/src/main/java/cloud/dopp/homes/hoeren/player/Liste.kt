@@ -8,8 +8,8 @@ import java.text.Normalizer
 import java.util.Date
 import java.util.Locale
 
-/** What a piece's sign says and does: [DA] is a tick and no button. */
-enum class Tat { LADEN, NOCHMAL, STOPPEN, DA }
+/** What a piece's sign says and does; one that is here ([DA]) plays, and pauses while it is heard ([SPIELT]). */
+enum class Tat { LADEN, NOCHMAL, STOPPEN, DA, SPIELT }
 
 /** The three parts of the screen; it opens with what the person probably wants now. */
 enum class Reiter { WEITER, PODCASTS, BUECHER }
@@ -27,9 +27,9 @@ sealed class Zeile {
 
     /**
      * A piece: a tap plays it; [prozent] while it loads; [blass]: without a net not to be heard now; [bild] where its
-     * picture may be, [text] what it is about (on its podcast's own page).
+     * picture may be, [text] what it is about (on its podcast's own page); [weglegen]: it can be put out of „Weiter“.
      */
-    data class Reihe(val stueck: Stueck, val unten: String, val tat: Tat, val prozent: Int?, val blass: Boolean, val bild: List<String> = emptyList(), val text: String = "") : Zeile()
+    data class Reihe(val stueck: Stueck, val unten: String, val tat: Tat, val prozent: Int?, val blass: Boolean, val bild: List<String> = emptyList(), val text: String = "", val weglegen: Boolean = false) : Zeile()
 
     /** A podcast or an author's books; a tap opens [ort]. */
     data class Gruppe(val titel: String, val unten: String, val bild: List<String>, val ort: Ort) : Zeile()
@@ -40,8 +40,8 @@ sealed class Zeile {
     data class Abo(val podcast: Podcast, val immer: Boolean) : Zeile()
 }
 
-/** The screen's lines from what the phone knows. Asks the cache, so not on the main thread. */
-class Liste(private val ctx: Context, private val ablage: Ablage, private val speicher: Speicher, private val ohneNetz: Boolean) {
+/** The screen's lines from what the phone knows; [spielt]: what is heard now. Asks the cache, so not on the main thread. */
+class Liste(private val ctx: Context, private val ablage: Ablage, private val speicher: Speicher, private val ohneNetz: Boolean, private val spielt: String? = null) {
 
     /** What is to be seen at [ort]; with words in [suche] only what has them all, anywhere or on the page one is on. */
     fun zeilen(ort: Ort, suche: String = ""): List<Zeile> {
@@ -59,10 +59,12 @@ class Liste(private val ctx: Context, private val ablage: Ablage, private val sp
 
     /** What is begun, then of every podcast its newest episode, one each. */
     private fun weiter(): List<Zeile> {
-        val neu = ablage.podcasts.mapNotNull { it.folgen.firstOrNull() }.filter { ablage.stelle(it.id) == null }.sortedByDescending { it.am }
-        return (abschnitt(R.string.hoeren_weiter, ablage.begonnen().take(BEGONNEN).map(::reihe)) + abschnitt(R.string.hoeren_neue, neu.map(::reihe)))
+        val neu = ablage.podcasts.mapNotNull { it.folgen.firstOrNull() }.filter { ablage.neu(it.id) }.sortedByDescending { it.am }
+        return (abschnitt(R.string.hoeren_weiter, ablage.begonnen().take(BEGONNEN).map(::weglegbar)) + abschnitt(R.string.hoeren_neue, neu.map(::weglegbar)))
             .ifEmpty { listOf(Zeile.Satz(ctx.getString(R.string.hoeren_nichts_begonnen))) }
     }
+
+    private fun weglegbar(s: Stueck) = reihe(s).copy(weglegen = true)
 
     private fun podcast(p: Podcast, worte: List<String>): List<Zeile> {
         val folgen = p.folgen.filter { passt(worte, it.titel, it.text) }.map { reihe(it, vonWem = false).copy(text = it.text) }
@@ -71,7 +73,7 @@ class Liste(private val ctx: Context, private val ablage: Ablage, private val sp
 
     private fun gruppe(p: Podcast): Zeile.Gruppe {
         val seit = System.currentTimeMillis() - NEU_MS
-        val neu = p.folgen.count { it.am > seit && ablage.stelle(it.id) == null }
+        val neu = p.folgen.count { it.am > seit && ablage.neu(it.id) }
         val unten = if (neu > 0) ctx.resources.getQuantityString(R.plurals.hoeren_neu, neu, neu) else p.folgen.firstOrNull()?.let { ctx.getString(R.string.hoeren_zuletzt, tag(it.am)) }.orEmpty()
         return Zeile.Gruppe(p.titel, unten, Bilder.quellen(p), Ort(feed = p.feed))
     }
@@ -115,6 +117,7 @@ class Liste(private val ctx: Context, private val ablage: Ablage, private val sp
         val fehler = Laden.fehler[s.id]
         val wunsch = ablage.gewuenscht(s.id)
         val tat = when {
+            s.id == spielt -> Tat.SPIELT
             speicher.ganz(s) -> Tat.DA
             fehler != null -> Tat.NOCHMAL
             wunsch != null -> Tat.STOPPEN
@@ -123,7 +126,7 @@ class Liste(private val ctx: Context, private val ablage: Ablage, private val sp
         val prozent = Laden.laeuft[s.id].takeIf { tat == Tat.STOPPEN }
         val wartet = if (tat == Tat.STOPPEN && prozent == null && wunsch == Wunsch.WLAN) ctx.getString(R.string.hoeren_wartet_wlan) else null
         val unten = fehler ?: listOfNotNull(wartet, unten(ctx, ablage, s, vonWem)).joinToString(" · ")
-        return Zeile.Reihe(s, unten, tat, prozent, ohneNetz && tat != Tat.DA, Bilder.quellen(ablage, s))
+        return Zeile.Reihe(s, unten, tat, prozent, ohneNetz && tat != Tat.DA && tat != Tat.SPIELT, Bilder.quellen(ablage, s))
     }
 
     companion object {

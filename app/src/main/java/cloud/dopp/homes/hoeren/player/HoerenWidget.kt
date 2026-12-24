@@ -51,7 +51,7 @@ class HoerenWidget : AppWidgetProvider() {
         /** What one goes on with: the last piece until it is heard, else the last begun, else the newest episode. */
         fun was(a: Ablage): Stueck? = a.zuletzt?.let(a::stueck)?.takeIf { a.stelle(it.id)?.fertig != true }
             ?: a.begonnen().firstOrNull()
-            ?: a.podcasts.flatMap { it.folgen }.filter { a.stelle(it.id) == null }.maxByOrNull { it.am }
+            ?: a.podcasts.flatMap { it.folgen }.filter { a.neu(it.id) }.maxByOrNull { it.am }
 
         /** Made small it looks as an app's icon. */
         fun klein(ctx: Context) = RemoteViews(ctx.packageName, R.layout.widget_hoeren_klein).apply { setOnClickPendingIntent(R.id.wh_root, oeffnen(ctx, 0, PlayerListeActivity.intent(ctx))) }

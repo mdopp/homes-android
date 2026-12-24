@@ -38,7 +38,8 @@
     <string name="hoeren_laden">Laden</string>
     <string name="hoeren_wartet_wlan">Wartet auf WLAN</string>
     <string name="hoeren_stoppen">Nicht mehr laden</string>
-    <string name="hoeren_da">Auf dem Handy</string>
+    <string name="hoeren_weglegen">Aus „Weiter“ nehmen</string>
+    <string name="hoeren_weggelegt">„%1$s“ steht nicht mehr unter „Weiter“.</string>
     <string name="hoeren_nochmal">Nochmal</string>
     <string name="hoeren_knopf_fuer">%1$s: %2$s</string>
     <string name="hoeren_weg_frage">„%1$s“ vom Handy löschen? Du kannst es jederzeit wieder laden.</string>

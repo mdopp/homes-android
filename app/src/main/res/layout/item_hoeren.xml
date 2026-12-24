@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- An episode, a book or a podcast: a tap plays or opens it; the sign keeps it on the phone. -->
+<!-- An episode, a book or a podcast: a tap plays or opens it; the sign keeps it on the phone, then plays it; stop (only under „Weiter“) puts it away. -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
@@ -88,4 +88,14 @@
             android:layout_gravity="center"
             android:textColor="@color/gestaltung_ink" />
     </FrameLayout>
+
+    <ImageView
+        android:id="@+id/hoeren_stopp"
+        android:layout_width="48dp"
+        android:layout_height="48dp"
+        android:background="?attr/selectableItemBackgroundBorderless"
+        android:contentDescription="@string/hoeren_weglegen"
+        android:scaleType="center"
+        android:src="@drawable/ic_ctl_stop"
+        android:visibility="gone" />
 </LinearLayout>
