@@ -10,6 +10,7 @@ import cloud.dopp.homes.R
 import cloud.dopp.homes.data.HomesHttp
 import cloud.dopp.homes.data.Napi
 import cloud.dopp.homes.data.Napi.BlattJson
+import cloud.dopp.homes.data.Napi.KannKey
 import cloud.dopp.homes.data.Napi.MusikDateiJson
 import cloud.dopp.homes.data.Napi.MusikSeiteJson
 import cloud.dopp.homes.data.Napi.MusikWort
@@ -41,7 +42,7 @@ class MusikActivity : Blatt(R.string.musik_titel, HomesPages.MUSIK, Napi.MUSIK_S
         if (links.isEmpty()) return
         val platten = karte(inhalt, getString(R.string.musik_platten))
         links.forEach { l ->
-            val bild = Bilder.fuer(if (l.optString(MusikSeiteJson.ART) == MusikWort.WUNSCHLISTE) "einkauf" else "musik")
+            val bild = Bilder.fuer(if (l.optString(MusikSeiteJson.ART) == MusikWort.WUNSCHLISTE) KannKey.EINKAUF else KannKey.MUSIK)
             val r = StartAngebot.Zeile("", bild, l.optString(BlattJson.TITEL)) { HomesPages.page(l.optString(MusikSeiteJson.PFAD))?.let(::oeffnen) }
             platten.addView(reihe(platten, r, HomesHttp.text(l, BlattJson.TEXT)))
         }
