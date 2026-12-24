@@ -49,7 +49,10 @@ class SpielerActivity : AppCompatActivity(), SpielerAnsicht.Taten {
             val gewollt = intent.getStringExtra(ID)?.let(ablage::stueck)
             intent.removeExtra(ID)
             id = gewollt?.id ?: id ?: wiedergabe.laufendes() ?: ablage.zuletzt
-            if (stueck == null) finish() else if (gewollt != null && gewollt.id != wiedergabe.laufendes()) wiedergabe.spielen(gewollt)
+            if (stueck == null) { // nothing heard yet: the list to choose from
+                startActivity(PlayerListeActivity.intent(this))
+                finish()
+            } else if (gewollt != null && gewollt.id != wiedergabe.laufendes()) wiedergabe.spielen(gewollt)
         }
     }
 

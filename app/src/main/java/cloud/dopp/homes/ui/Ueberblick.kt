@@ -27,6 +27,7 @@ import cloud.dopp.homes.kann.KannBereich
 import cloud.dopp.homes.kann.KannStore
 import cloud.dopp.homes.laufwerk.Laufwerk
 import cloud.dopp.homes.laufwerk.ZuhauseActivity
+import cloud.dopp.homes.laufwerk.ZuhauseIcon
 import cloud.dopp.homes.standort.StandortStore
 import cloud.dopp.homes.teilen.AustauschActivity
 import cloud.dopp.homes.verbindung.Verbindung
@@ -53,16 +54,13 @@ object Ueberblick {
     /** The tile or row [id] names, for its icon on the home screen. */
     fun fuer(a: Activity, id: String?): Bereich? = (bereiche(a, KACHEL) + bereiche(a, HOEREN)).find { it.id == id }
 
-    /**
-     * The areas Homes puts at [ort], in its order and words; none before it said what the box can do. Dateien only until it is
-     * set up here: then it is the icon „Zuhause“ (owner 2026-12-24: „braucht man mit dem Icon auf dem Homescreen ja nicht mehr“).
-     */
+    /** The areas Homes puts at [ort], in its order and words; none before it said what the box can do. */
     fun bereiche(a: Activity, ort: String): List<Bereich> {
         val kann = KannStore.kann(a) ?: return emptyList()
         val e = EinrichtungStore.einrichtung(a)
         val von = e?.bereiche.orEmpty()
         val zeilen = e?.module.orEmpty().associateBy { it.name }
-        return kann.bereiche.orEmpty().filter { it.ort == ort && !(it.id == DATEIEN && Laufwerk.an(a)) }.mapNotNull { b ->
+        return kann.bereiche.orEmpty().filter { it.ort == ort }.mapNotNull { b ->
             val zeile = zeilen[b.id]
             val stand = eigenerStand(a, kann, b.id) ?: zeile?.stand ?: von[b.id]?.stand
             // the key the tile had before, so no area opened then is „neu“ again
@@ -179,7 +177,11 @@ object Ueberblick {
                 geoeffnet(a, b.key, b.neu)
                 b.tap()
             }
-            if (b.id != DATEIEN) KachelIcon.halten(this, b) // its own icon comes with the switch
+            when {
+                b.id == DATEIEN && Laufwerk.an(a) -> KachelIcon.halten(this) { ZuhauseIcon.anheften(a) } // its own icon
+                b.id == HOEREN && bereiche(a, HOEREN).any { it.id == KannKey.PODCASTS } -> KachelIcon.halten(this) { KachelIcon.hoeren(a, b) }
+                else -> KachelIcon.halten(this, b)
+            }
         }
 
     // --- opened on this phone -----------------------------------------------------------
