@@ -40,11 +40,11 @@ class Vorschau private constructor(val jpeg: ByteArray, val gedreht: Int) {
             return alles.toByteArray()
         }
 
-        /** [bild] scaled down towards [KANTE]; null when it is no picture Android knows. */
-        fun kleiner(bild: ByteArray): Bitmap? {
+        /** [bild] scaled down towards [kante]; null when it is no picture Android knows. */
+        fun kleiner(bild: ByteArray, kante: Int = KANTE): Bitmap? {
             val mass = BitmapFactory.Options().apply { inJustDecodeBounds = true }
             BitmapFactory.decodeByteArray(bild, 0, bild.size, mass)
-            val teiler = generateSequence(1) { it * 2 }.first { maxOf(mass.outWidth, mass.outHeight) / (it * 2) < KANTE }
+            val teiler = generateSequence(1) { it * 2 }.first { maxOf(mass.outWidth, mass.outHeight) / (it * 2) < kante }
             return BitmapFactory.decodeByteArray(bild, 0, bild.size, BitmapFactory.Options().apply { inSampleSize = teiler })
         }
     }

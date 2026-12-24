@@ -23,6 +23,7 @@ import cloud.dopp.homes.einrichtung.Abschnitte
 import cloud.dopp.homes.ui.Leiste
 import cloud.dopp.homes.widget.HomesPages
 import okhttp3.OkHttpClient
+import okhttp3.RequestBody
 import org.json.JSONArray
 import org.json.JSONObject
 import kotlin.concurrent.thread
@@ -32,13 +33,15 @@ import kotlin.concurrent.thread
  * sollte in die App.“): the last answer there at once ([Vorrat]), the new one drawn in place behind it. A quiet line says
  * when Homes does not answer. A Homes that has no such answer yet: its [seite] opens instead.
  */
-abstract class Blatt(@StringRes private val titel: Int, private val seite: String, private val lesen: Napi.Endpoint) : AppCompatActivity() {
+abstract class Blatt(@StringRes private val titel: Int, private val seite: String, private val lesen: Napi.Endpoint, frist: Long = 50) : AppCompatActivity() {
 
     /** What Homes said, and how: [code] 0 when nobody answered in time. */
     private class Antwort(val code: Int, val o: JSONObject?) {
         val gut get() = code in 200..299 && o != null
     }
 
+    /** [frist]: how long an answer may take; a wish asks what the box has first, up to 45 s. */
+    private val http: OkHttpClient by lazy { HomesHttp.client(connect = 8, read = frist) }
     protected lateinit var leiste: Leiste
     private val haupt = Handler(Looper.getMainLooper())
     private val nochmal = Runnable { holen() }
@@ -99,7 +102,7 @@ abstract class Blatt(@StringRes private val titel: Int, private val seite: Strin
         if (!laeuft) rufe(lesen, null, ::angekommen) // else what is being done brings the new state
     }
 
-    private fun rufe(e: Napi.Endpoint, body: JSONObject?, fertig: (Antwort) -> Unit) {
+    private fun rufe(e: Napi.Endpoint, body: RequestBody?, fertig: (Antwort) -> Unit) {
         val dies = ++frage
         thread(name = "blatt") {
             val base = ServerStore.baseUrl(this)
@@ -107,7 +110,7 @@ abstract class Blatt(@StringRes private val titel: Int, private val seite: Strin
             val a = if (base == null || token == null) {
                 Antwort(ENTKOPPELT, null)
             } else {
-                HomesHttp.rufe(HTTP, e.request(base, token, body = body?.asBody()), Antwort(0, null), Antwort(0, null)) { c, b -> Antwort(c, HomesHttp.json(b)) }
+                HomesHttp.rufe(http, e.request(base, token, body = body), Antwort(0, null), Antwort(0, null)) { c, b -> Antwort(c, HomesHttp.json(b)) }
             }
             runOnUiThread { if (!isDestroyed && dies == frage) fertig(a) }
         }
@@ -135,7 +138,9 @@ abstract class Blatt(@StringRes private val titel: Int, private val seite: Strin
      * What a [knopf] does: it (none: the bar) says [warte] at once; then the new state is shown and [fertig] has the answer. Refused or
      * not heard: Homes' sentence or ours, [fertig] has null, and the state is asked for again.
      */
-    protected fun tun(e: Napi.Endpoint, body: JSONObject, knopf: TextView?, @StringRes warte: Int, fertig: (JSONObject?) -> Unit) {
+    protected fun tun(e: Napi.Endpoint, body: JSONObject, knopf: TextView?, @StringRes warte: Int, fertig: (JSONObject?) -> Unit) = tun(e, body.asBody(), knopf, warte, fertig)
+
+    protected fun tun(e: Napi.Endpoint, body: RequestBody, knopf: TextView?, @StringRes warte: Int, fertig: (JSONObject?) -> Unit) {
         if (laeuft) return leiste.sagen(getString(R.string.blatt_moment))
         laeuft = true
         knopf?.setText(warte) ?: leiste.sagen(getString(warte))
@@ -198,9 +203,6 @@ abstract class Blatt(@StringRes private val titel: Int, private val seite: Strin
 
         /** A Homes from before the app's own screens: no such path, or only the upload under it. */
         private val ALT = setOf(404, 405)
-
-        /** A wish asks what the box has first: up to 45 s. */
-        private val HTTP: OkHttpClient by lazy { HomesHttp.client(connect = 8, read = 50) }
 
         /** The objects of [o]'s list [key]. */
         fun objekte(o: JSONObject, key: String): List<JSONObject> = liste(o, key).let { a -> (0 until a.length()).mapNotNull { a.optJSONObject(it) } }

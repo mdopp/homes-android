@@ -1,0 +1,88 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Platte erfassen: what was found, then the ways to find the next one, the camera first. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical">
+
+    <LinearLayout
+        android:id="@+id/platte_gefunden"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:accessibilityLiveRegion="polite"
+        android:orientation="vertical" />
+
+    <TextView
+        android:id="@+id/platte_wie"
+        style="@style/Text.Homes.Label"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/space_md"
+        android:text="@string/platte_wie" />
+
+    <Button
+        android:id="@+id/platte_scannen"
+        style="@style/Widget.Homes.Button"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/space_md"
+        android:minHeight="56dp"
+        android:text="@string/platte_scannen" />
+
+    <Button
+        android:id="@+id/platte_foto"
+        style="@style/Widget.Homes.Button.Control"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/space_sm"
+        android:minHeight="52dp"
+        android:text="@string/platte_foto" />
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/space_sm"
+        android:gravity="center_vertical"
+        android:orientation="horizontal">
+
+        <EditText
+            android:id="@+id/platte_feld"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginEnd="@dimen/space_xs"
+            android:layout_weight="1"
+            android:background="@drawable/field_homes"
+            android:hint="@string/platte_feld"
+            android:imeOptions="actionSearch"
+            android:importantForAutofill="no"
+            android:inputType="textCapCharacters"
+            android:maxLength="60"
+            android:maxLines="1"
+            android:minHeight="52dp"
+            android:paddingStart="@dimen/space_md"
+            android:paddingEnd="@dimen/space_md"
+            android:textColor="@color/gestaltung_ink"
+            android:textColorHint="@color/gestaltung_muted"
+            android:textSize="@dimen/text_body" />
+
+        <Button
+            android:id="@+id/platte_suchen"
+            style="@style/Widget.Homes.Button.Control"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:minHeight="52dp"
+            android:paddingStart="@dimen/space_md"
+            android:paddingEnd="@dimen/space_md"
+            android:text="@string/platte_suchen" />
+    </LinearLayout>
+
+    <TextView
+        android:id="@+id/platte_konto"
+        style="@style/Text.Homes.Label"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/space_lg"
+        android:background="?attr/selectableItemBackground"
+        android:gravity="center"
+        android:minHeight="48dp" />
+</LinearLayout>
