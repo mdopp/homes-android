@@ -29,9 +29,9 @@ object ZuhauseIcon {
         }
     }
 
-    /** Whether to offer [id] for the home screen: this one takes shortcuts, and has none of it yet. */
-    fun fehlt(ctx: Context, id: String = PRAEFIX): Boolean = Laufwerk.moeglich() && ShortcutManagerCompat.isRequestPinShortcutSupported(ctx) &&
-        ShortcutManagerCompat.getShortcuts(ctx, ShortcutManagerCompat.FLAG_MATCH_PINNED).none { it.id == id }
+    /** Whether to offer it for the home screen: this one takes shortcuts, and has none of ours yet. */
+    fun fehlt(ctx: Context): Boolean = Laufwerk.moeglich() && ShortcutManagerCompat.isRequestPinShortcutSupported(ctx) &&
+        ShortcutManagerCompat.getShortcuts(ctx, ShortcutManagerCompat.FLAG_MATCH_PINNED).none { it.id == PRAEFIX }
 
     /** Android asks the person whether to put it on the home screen. */
     fun anheften(ctx: Context) {

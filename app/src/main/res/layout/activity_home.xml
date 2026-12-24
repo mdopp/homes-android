@@ -332,6 +332,16 @@
                     android:layout_marginStart="-4dp"
                     android:layout_marginEnd="-4dp"
                     android:orientation="vertical" />
+
+                <!-- The one place that says it (owner 2026-12-24, ui/KachelIcon). -->
+                <TextView
+                    android:id="@+id/ueberblick_halten"
+                    style="@style/Text.Homes.Label"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/space_xs"
+                    android:gravity="center"
+                    android:text="@string/kachel_halten" />
             </LinearLayout>
 
             <!-- „Widgets aktuell halten“ (owner, 2026-11-03), only while the battery

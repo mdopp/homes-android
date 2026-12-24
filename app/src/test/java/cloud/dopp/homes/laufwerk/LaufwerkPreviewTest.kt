@@ -52,22 +52,18 @@ class LaufwerkPreviewTest {
         }
         assertEquals(ctx.getString(R.string.laufwerk_entkoppelt), stand.text)
         assertFalse("off again", schalter.isChecked)
-        assertFalse(a.findViewById<View>(R.id.laufwerk_oeffnen).isShown || a.findViewById<View>(R.id.laufwerk_anheften).isShown)
         malen(a.findViewById(R.id.laufwerk_root), "laufwerk-nein")
     }
 
     @Test
-    fun switchedOnItLeadsToTheFilesAndOffersTheIcon() {
+    fun switchedOnItNamesTheIconThatOpensThem() {
         Tresor.schluessel = { SecretKeySpec(ByteArray(32) { 7 }, "AES") }
         shadowOf(ctx.getSystemService(ShortcutManager::class.java)).setIsRequestPinShortcutSupported(true)
         Laufwerk.merken(ctx, Zugang("192.168.1.10", "geraet-0a1b2c3d4e5f", "geheim"))
         val a = Robolectric.buildActivity(LaufwerkActivity::class.java).setup().get()
         malen(a.findViewById(R.id.laufwerk_root), "laufwerk-an")
-        a.findViewById<View>(R.id.laufwerk_oeffnen).performClick()
-        assertEquals(ZuhauseActivity::class.java.name, shadowOf(a).nextStartedActivity.component?.className)
-        val anheften = a.findViewById<View>(R.id.laufwerk_anheften)
-        assertTrue(anheften.isShown)
-        anheften.performClick()
+        assertTrue(a.findViewById<TextView>(R.id.laufwerk_stand).text.contains("„Zuhause“"))
+        ZuhauseIcon.anheften(ctx)
         assertFalse("there now", ZuhauseIcon.fehlt(ctx))
         Laufwerk.ausschalten(ctx)
     }

@@ -50,13 +50,19 @@ object Ueberblick {
     /** How many tiles a row holds. */
     private const val SPALTEN = 3
 
-    /** The areas Homes puts at [ort], in its order and words; none before it said what the box can do. */
+    /** The tile or row [id] names, for its icon on the home screen. */
+    fun fuer(a: Activity, id: String?): Bereich? = (bereiche(a, KACHEL) + bereiche(a, HOEREN)).find { it.id == id }
+
+    /**
+     * The areas Homes puts at [ort], in its order and words; none before it said what the box can do. Dateien only until it is
+     * set up here: then it is the icon „Zuhause“ (owner 2026-12-24: „braucht man mit dem Icon auf dem Homescreen ja nicht mehr“).
+     */
     fun bereiche(a: Activity, ort: String): List<Bereich> {
         val kann = KannStore.kann(a) ?: return emptyList()
         val e = EinrichtungStore.einrichtung(a)
         val von = e?.bereiche.orEmpty()
         val zeilen = e?.module.orEmpty().associateBy { it.name }
-        return kann.bereiche.orEmpty().filter { it.ort == ort }.mapNotNull { b ->
+        return kann.bereiche.orEmpty().filter { it.ort == ort && !(it.id == DATEIEN && Laufwerk.an(a)) }.mapNotNull { b ->
             val zeile = zeilen[b.id]
             val stand = eigenerStand(a, kann, b.id) ?: zeile?.stand ?: von[b.id]?.stand
             // the key the tile had before, so no area opened then is „neu“ again
@@ -129,6 +135,7 @@ object Ueberblick {
         }
         group.alpha = if (Verbindung.stand(a) != null) GRAU else 1f
         section?.isVisible = bereiche.isNotEmpty()
+        section?.findViewById<View>(R.id.ueberblick_halten)?.isVisible = KachelIcon.geht(a)
     }
 
     /** A tile's line while Homes says none (an older Homes, its backend silent): what is there, never an empty tile. */
@@ -172,6 +179,7 @@ object Ueberblick {
                 geoeffnet(a, b.key, b.neu)
                 b.tap()
             }
+            if (b.id != DATEIEN) KachelIcon.halten(this, b) // its own icon comes with the switch
         }
 
     // --- opened on this phone -----------------------------------------------------------
