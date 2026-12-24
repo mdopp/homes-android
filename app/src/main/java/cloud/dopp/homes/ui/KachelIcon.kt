@@ -23,7 +23,7 @@ import cloud.dopp.homes.R
 object KachelIcon {
     private const val ART = "kachel"
     private const val GANZ = 432 // an adaptive icon's 108 dp, at the densest screen
-    private const val RAND = 124 // the picture inside what every mask leaves
+    private const val RAND = 106 // the picture inside what every mask leaves, its line as thick as the launcher icon's
 
     /** Whether this home screen takes icons from an app. */
     fun geht(ctx: Context) = ShortcutManagerCompat.isRequestPinShortcutSupported(ctx)

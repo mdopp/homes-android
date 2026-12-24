@@ -2,7 +2,7 @@
     android:width="24dp" android:height="24dp"
     android:viewportWidth="24" android:viewportHeight="24"
     android:tint="#FFFFFFFF">
-    <!-- Podcasts und Hörbücher: headphones. -->
-    <path android:fillColor="#FFFFFFFF"
-        android:pathData="M12,1c-4.97,0 -9,4.03 -9,9v7c0,1.66 1.34,3 3,3h3v-8H5v-2c0,-3.87 3.13,-7 7,-7s7,3.13 7,7v2h-4v8h3c1.66,0 3,-1.34 3,-3v-7c0,-4.97 -4.03,-9 -9,-9z" />
+    <!-- the web's „podcasts“ (homes internal/pages/nav.go): one drawing for the tile, its icon and the web (owner 2026-12-24). -->
+    <path android:strokeColor="#FFFFFFFF" android:strokeWidth="1.8" android:strokeLineCap="round" android:strokeLineJoin="round"
+        android:pathData="M10,11a2,2 0 1 0 4,0a2,2 0 1 0 -4,0z M8.5 15a5 5 0 1 1 7 0M6 18a8.5 8.5 0 1 1 12 0M12 13v8" />
 </vector>
