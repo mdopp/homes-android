@@ -93,11 +93,9 @@
     <string name="zahnrad_teilt">Teilen</string>
     <string name="zahnrad_haus">Zu Hause</string>
     <string name="telefon_gekoppelt">%1$s ist gekoppelt mit %2$s</string>
-    <!-- a page of Homes with no way to the box -->
+    <!-- a page of Homes, and no net -->
     <string name="seite_kein_netz">Kein Netz</string>
     <string name="seite_kein_netz_text">Diese Seite kommt von eurer Box. Sobald dein Handy wieder WLAN oder mobile Daten hat, öffnet sie sich.</string>
-    <string name="seite_box_weg">Die Box antwortet nicht</string>
-    <string name="seite_box_weg_text">Dein Handy hat Netz, erreicht die Box aber gerade nicht. Vielleicht startet sie neu. Versuch es in ein paar Minuten noch einmal.</string>
     <string name="seite_noch_einmal">Noch einmal versuchen</string>
     <string name="seite_zu">Schließen</string>
     <string name="standort_aufzeichnen">Standort aufzeichnen</string>

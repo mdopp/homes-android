@@ -177,7 +177,8 @@ through their chat channel, not the app (laib ADR 0022 §3).
 A widget's body tap opens one of Homes' pages in the browser at the paired
 address: a device's own page for a device widget whose device a tap cannot
 switch (a lamp, a switch, a cover, a lock act on the tap instead). The app has
-no web shell of its own; its start
+no web shell of its own (Homes' pages open in the browser's window, without its bar where it
+can check the address, `einrichtung/Seitenfenster.kt`); its start
 screen opens Homes' pages in a Custom Tab: „Alle Geräte“ `/raeume`, a
 favorite's own page on a long press (or on a tap, for a device a tap cannot
 switch).

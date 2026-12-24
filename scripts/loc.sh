@@ -178,7 +178,7 @@ budget kann      560  # 558 -> 560 (the owner 2026-12-22: „einfach ein Widget,
                        # 467 -> 472 (owner's request 2026-11-28 (Kontakte fragen), owner approved 2026-11-28 „Ja zu allen“): „Daten erfragen“ on while the kontakte module is
                        # 472 -> 463 (owner 2026-11-28: „Alles alte kann weg. Keine Rückwärtskompatibilität notwendig.“): the energy provider's switch and Kann.dokumenteAdresse gone
                        # 463 -> 452 (owner 2026-11-28: „Ein leeres Widget kann weg.“): Anbieter.werkzeug, the tool provider's switch
-budget einrichtung 685 # 598 -> 685 (owner 2026-12-24: „Seite ohne Browser leiste auch und einen Hinweis wenn mal kein Netz da ist!“): Homes' pages without the browser's bar, and what is wrong said by the app (Seitenfenster);
+budget einrichtung 675 # 598 -> 675 (owner 2026-12-24: „Seite ohne Browser leiste auch und einen Hinweis wenn mal kein Netz da ist!“): Homes' pages without the browser's bar, and what is wrong said by the app (Seitenfenster);
                        # 609 -> 598 (owner 2026-12-23, lowered): „Für dich“ only while something waits;
                        # 641 -> 609 (owner 2026-12-22, „Für dich“ is one row for the two, lowered);
                        # 607 -> 641 (owner 2026-12-11, „Ein Frontend muss immer konsistent sein!“; the request counts as his yes, as the raises before, mdopp/homes#484): Start's row „Wartet auf dich“ from the kept /napi/jetzt, the Aufgaben number in words;   599 -> 607 (owner 2026-12-06 („alle parallel“: the list of areas defined once, from Homes), owner approved the raises for this whole action 2026-12-04 („Ja darfst du für die ganze Aktion“)): the areas' picture keys beside the modules' (Bilder);

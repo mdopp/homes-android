@@ -442,8 +442,9 @@ class ManifestTest {
         val hits = noneSay(
             "NotificationCompat", "NotificationManager", "NotificationChannel",
             except = setOf(serviceFile, zeileFile, hochladenFile, teilenFile, messungFile, boxWegFile),
-        ) + noneSay("startForeground", except = setOf(serviceFile)) + noneSay(
-            "TrustedWebActivity", "androidx.browser.trusted", "RecognizerIntent", "SpeechRecognizer",
+        ) + noneSay("startForeground", except = setOf(serviceFile)) + noneSay("RecognizerIntent", "SpeechRecognizer") + noneSay(
+            // Homes' pages without the browser's bar (owner 2026-12-24), from the one place that opens them
+            "TrustedWebActivity", "androidx.browser.trusted", except = setOf("app/src/main/java/cloud/dopp/homes/einrichtung/Seitenfenster.kt"),
         ) + noneSay("DATA_SYNC", "dataSync", except = setOf(hochladenFile))
         assertTrue("left in the sources:\n" + hits.joinToString("\n"), hits.isEmpty())
         val boxWeg = requireNotNull(sources[boxWegFile])

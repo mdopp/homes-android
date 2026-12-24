@@ -17,14 +17,12 @@ import androidx.browser.customtabs.CustomTabsSession
 import androidx.browser.trusted.TrustedWebActivityIntentBuilder
 import cloud.dopp.homes.R
 import cloud.dopp.homes.data.ServerStore
-import cloud.dopp.homes.verbindung.Verbindung
-import cloud.dopp.homes.verbindung.Zustand
 
 /**
  * Homes' pages as a part of the app (owner 2026-12-24: „Seite ohne Browser leiste … und einen Hinweis wenn mal kein Netz da
  * ist!“). The browser shows them in its own process with its login, without its bar where it can check that Homes' address
  * belongs to this app (a Trusted Web Activity against `/.well-known/assetlinks.json`); where it cannot, or for another
- * address, the same page comes with the bar. With no way to the box the app says so instead of the browser's error page.
+ * address, the same page comes with the bar. Without a net the app says so instead of the browser's error page.
  */
 internal object Seitenfenster {
 
@@ -51,30 +49,20 @@ internal object Seitenfenster {
         gebunden = runCatching { CustomTabsClient.bindCustomTabsService(app, browser, leitung) }.getOrDefault(false)
     }
 
-    /** [uri] in the browser's window; without a way to the box, what is wrong and „Noch einmal versuchen“. */
+    /** [uri] in the browser's window; without a net the app says so, with „Noch einmal versuchen“. */
     fun oeffnen(ctx: Context, uri: Uri) {
         // a screen that stays can ask; a link passing through (a tag, a shortcut) goes to the browser as before
-        val fehlt = if (ctx is AppCompatActivity && eigene(ctx, uri)) fehlt(ctx) else null
-        if (fehlt != null) sagen(ctx as Activity, fehlt, uri) else starten(ctx, uri)
-    }
-
-    /** What stands between the phone and the box: no network at all, or the box silent at the last request; null: nothing known. */
-    fun fehlt(ctx: Context): Zustand? = when {
-        ctx.getSystemService(ConnectivityManager::class.java)?.activeNetwork == null -> Zustand.KEIN_NETZ
-        Verbindung.zustand(ctx) == Zustand.BOX_WEG -> Zustand.BOX_WEG
-        else -> null
-    }
-
-    private fun sagen(a: Activity, was: Zustand, uri: Uri) {
-        val netz = was == Zustand.KEIN_NETZ
-        AlertDialog.Builder(a)
-            .setTitle(if (netz) R.string.seite_kein_netz else R.string.seite_box_weg)
-            .setMessage(if (netz) R.string.seite_kein_netz_text else R.string.seite_box_weg_text)
-            // what the app knows of the box may be minutes old: the second try goes there
-            .setPositiveButton(R.string.seite_noch_einmal) { _, _ -> if (fehlt(a) == Zustand.KEIN_NETZ) sagen(a, Zustand.KEIN_NETZ, uri) else starten(a, uri) }
+        if (ctx !is AppCompatActivity || !ohneNetz(ctx)) return starten(ctx, uri)
+        AlertDialog.Builder(ctx)
+            .setTitle(R.string.seite_kein_netz)
+            .setMessage(R.string.seite_kein_netz_text)
+            .setPositiveButton(R.string.seite_noch_einmal) { _, _ -> oeffnen(ctx, uri) }
             .setNegativeButton(R.string.seite_zu, null)
             .show()
     }
+
+    /** No network at all. A box that is silent is the start screen's line (verbindung/Verbindung.kt): one missed answer is no reason to keep a page shut. */
+    private fun ohneNetz(ctx: Context) = ctx.getSystemService(ConnectivityManager::class.java)?.activeNetwork == null
 
     private fun eigene(ctx: Context, uri: Uri) = uri.scheme == "https" && uri.host == ServerStore.host(ctx)
 
