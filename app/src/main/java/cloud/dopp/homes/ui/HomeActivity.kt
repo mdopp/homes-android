@@ -196,7 +196,7 @@ class HomeActivity : AppCompatActivity() {
         if (paired()) KorrekturJetzt.anstossen(this, KorrekturJetzt.Anlass.VORNE)
         if (paired()) cloud.dopp.homes.messen.MessungFrage.holen(this) // a measurement for the Werkstatt waits (homes ADR 0006)
         if (paired() && Sprechen.angeboten(KannStore.kann(this))) sprechen.fortsetzen() // a question still running, or its answer once
-        cloud.dopp.homes.zeile.LageLeser.holen(this) // what matters now, for the live line and the badge (owner 2026-12-07)
+        cloud.dopp.homes.zeile.LageLeser.holen(this, immer = true) // back from Laib's page a decision is gone at once (owner 2026-12-24)
     }
 
     /** Away from the screen, the mic stops listening: nothing records behind his back. */
