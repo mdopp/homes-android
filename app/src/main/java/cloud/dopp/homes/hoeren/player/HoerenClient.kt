@@ -5,6 +5,7 @@ import cloud.dopp.homes.auftraege.AuftraegeClient
 import cloud.dopp.homes.auftraege.AuftraegeClient.Antwort
 import cloud.dopp.homes.data.HomesHttp
 import cloud.dopp.homes.data.Napi
+import cloud.dopp.homes.data.Napi.DortJson
 import cloud.dopp.homes.data.Napi.GeholtJson
 import cloud.dopp.homes.data.Napi.HoerbuchDateienJson
 import cloud.dopp.homes.data.Napi.HoerbuchJson
@@ -22,6 +23,7 @@ import cloud.dopp.homes.data.request
 import okhttp3.OkHttpClient
 import okhttp3.Request
 import org.json.JSONObject
+import java.util.Locale
 
 /** One speaker at home. */
 data class Box(val id: String, val name: String)
@@ -88,6 +90,15 @@ class HoerenClient(private val base: String, private val token: String, private 
         return rufe(e.request(base, token, body = e.json(box, url).asBody())) { it.optDouble(GeholtJson.SEKUNDEN) }
     }
 
+    /** One order ([was], [wert]) to what Homes started on [box], and how it stands there then. */
+    fun steuern(box: String, url: String, was: Befehl, wert: Double): Antwort<Dort> {
+        val e = Napi.HOEREN_STEUERN
+        return rufe(e.request(base, token, body = e.json(box, url, was.name.lowercase(Locale.ROOT), wert).asBody())) { o ->
+            val zahl = { k: String -> o.optDouble(k).takeUnless { it.isNaN() } }
+            if (!o.has(DortJson.DA)) null else Dort(o.optBoolean(DortJson.DA), o.optBoolean(DortJson.SPIELT), o.optBoolean(DortJson.SPRINGT), zahl(DortJson.SEKUNDEN), zahl(DortJson.LAUT))
+        }
+    }
+
     private fun satz(r: Request): Antwort<String> = rufe(r) { HomesHttp.text(it, HoerenSatzJson.SATZ) }
 
     private fun <T> rufe(r: Request, aus: (JSONObject) -> T?): Antwort<T> =
@@ -107,7 +118,7 @@ class HoerenClient(private val base: String, private val token: String, private 
             Stelle(o.optDouble(StelleJson.SEKUNDEN, 0.0), o.optDouble(StelleJson.DAUER, 0.0), o.optBoolean(StelleJson.FERTIG), o.optLong(StelleJson.AM))
 
         private fun buchAus(o: JSONObject) = Stueck(
-            Stueck.buchId(o.optString(HoerbuchJson.ID)), o.optString(HoerbuchJson.TITEL), o.optString(HoerbuchJson.AUTOR), o.optDouble(StelleJson.DAUER, 0.0), 0, emptyList(),
+            Stueck.buchId(o.optString(HoerbuchJson.ID)), o.optString(HoerbuchJson.TITEL), o.optString(HoerbuchJson.AUTOR), o.optDouble(StelleJson.DAUER, 0.0), o.optLong(HoerbuchJson.DAZU), emptyList(),
         )
     }
 }

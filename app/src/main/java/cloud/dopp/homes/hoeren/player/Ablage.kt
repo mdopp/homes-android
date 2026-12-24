@@ -35,6 +35,14 @@ class Ablage internal constructor(private val ordner: File) {
     /** What was played last: the player's screen and a headset's button go on with it. */
     @get:Synchronized var zuletzt: String? = null
         private set
+
+    /** How the person wants the books sorted. */
+    @get:Synchronized var ordnung: Ordnung = Ordnung.NAME
+        private set
+
+    /** What plays on which speaker, so that it can be steered after the app was closed. */
+    @get:Synchronized var auf: Pair<String, Box>? = null
+        private set
     private val stellen = HashMap<String, Stelle>()
     private val wuensche = LinkedHashMap<String, Wunsch>()
     private val neueste = HashSet<String>()
@@ -61,6 +69,8 @@ class Ablage internal constructor(private val ordner: File) {
             o.optJSONArray(NEUESTE)?.let { a -> (0 until a.length()).mapTo(neueste) { a.getString(it) } }
             tempo = o.optDouble(TEMPO, 1.0).toFloat()
             zuletzt = o.optString(ZULETZT).ifEmpty { null }
+            ordnung = Ordnung.entries.firstOrNull { it.name == o.optString(ORDNUNG) } ?: Ordnung.NAME
+            auf = o.optJSONObject(AUF)?.let { it.getString(ID) to Box(it.getString(BOX), it.getString(TITEL)) }
         }
     }
 
@@ -164,6 +174,11 @@ class Ablage internal constructor(private val ordner: File) {
 
     fun spielt(id: String) = aendern(STAND) { zuletzt = id }
 
+    fun ordnen(o: Ordnung) = aendern(STAND) { ordnung = o }
+
+    /** Which piece plays on which speaker; null: none. */
+    fun aufBox(wo: Pair<String, Box>?) = aendern(STAND) { auf = wo }
+
     fun mitTempo(t: Float) = aendern(STAND) { tempo = t }
 
     /** No wish and no switch for what is not there any more. */
@@ -200,7 +215,8 @@ class Ablage internal constructor(private val ordner: File) {
             ),
         )
         .put(WUENSCHE, JSONArray(wuensche.map { (id, w) -> JSONObject().put(ID, id).put(WLAN, w == Wunsch.WLAN) }))
-        .put(NEUESTE, JSONArray(neueste.toList())).put(TEMPO, tempo.toDouble()).putOpt(ZULETZT, zuletzt)
+        .put(NEUESTE, JSONArray(neueste.toList())).put(TEMPO, tempo.toDouble()).putOpt(ZULETZT, zuletzt).put(ORDNUNG, ordnung.name)
+        .putOpt(AUF, auf?.let { (id, b) -> JSONObject().put(ID, id).put(BOX, b.id).put(TITEL, b.name) })
 
     /** null: never written, or not readable: Homes and the feeds fill it again. */
     private fun lesen(name: String): JSONObject? = try {
@@ -253,6 +269,9 @@ class Ablage internal constructor(private val ordner: File) {
         private const val NEUESTE = "neueste"
         private const val TEMPO = "tempo"
         private const val ZULETZT = "zuletzt"
+        private const val ORDNUNG = "ordnung"
+        private const val AUF = "auf"
+        private const val BOX = "box"
         private val MAIN = Handler(Looper.getMainLooper())
 
         /** The app's folder of the player: its record and the sound kept here. */

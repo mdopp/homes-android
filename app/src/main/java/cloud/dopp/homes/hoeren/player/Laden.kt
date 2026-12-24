@@ -36,10 +36,11 @@ object Laden {
     private const val WLAN = "hoeren-wlan"
     private const val NEUE = "hoeren-neue"
     const val NACHSEHEN = "nachsehen"
+    const val UNBEKANNT = -1
     private const val STUNDEN = 6L
     private const val WIEDER = 15L
 
-    /** How far a piece is, in percent, while it loads; and why it did not come, until it is tried again. */
+    /** How far a piece is, in percent ([UNBEKANNT]: its size is not known), while it loads; and why it did not come, until it is tried again. */
     val laeuft = ConcurrentHashMap<String, Int>()
     val fehler = ConcurrentHashMap<String, String>()
 
@@ -94,6 +95,7 @@ object Laden {
         ctx.stopService(HoerenDienst.intent(ctx))
         runCatching { listOf(JETZT, WLAN, NEUE).forEach { WorkManager.getInstance(ctx).cancelUniqueWork(it) } }
         Ablage.vergessen(ctx)
+        Wiedergabe.abmelden()
         HoerenWidget.neu(ctx)
         thread {
             Speicher.von(ctx).aufraeumen(emptySet())
@@ -136,7 +138,7 @@ class LadeWorker(ctx: Context, params: WorkerParameters) : Worker(ctx, params) {
             Laden.fehler.remove(s.id)
             s.teile.forEach { t ->
                 repeat(NACHFASSEN) {
-                    if (!speicher.ganz(t)) speicher.laden(t) { weiter(speicher, s) }
+                    if (!speicher.ganz(t)) speicher.laden(s, t) { weiter(s, it) }
                 }
             }
             return speicher.ganz(s)
@@ -152,8 +154,8 @@ class LadeWorker(ctx: Context, params: WorkerParameters) : Worker(ctx, params) {
         }
     }
 
-    private fun weiter(speicher: Speicher, s: Stueck): Boolean {
-        Laden.laeuft[s.id] = speicher.prozent(s)
+    private fun weiter(s: Stueck, prozent: Int?): Boolean {
+        Laden.laeuft[s.id] = prozent ?: Laden.UNBEKANNT
         return !isStopped && ablage.gewuenscht(s.id) != null
     }
 

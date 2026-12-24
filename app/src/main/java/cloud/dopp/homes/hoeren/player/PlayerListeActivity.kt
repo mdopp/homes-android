@@ -7,10 +7,12 @@ import android.os.Handler
 import android.os.Looper
 import android.os.SystemClock
 import android.view.View
+import android.widget.EditText
 import android.widget.TextView
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.isVisible
+import androidx.core.widget.doAfterTextChanged
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import androidx.swiperefreshlayout.widget.SwipeRefreshLayout
@@ -20,9 +22,10 @@ import cloud.dopp.homes.ui.padForSystemBars
 import java.util.concurrent.Executors
 
 /**
- * „Podcasts und Hörbücher“ (owner 2026-12-24): what is begun on top, then the newest episodes, the podcasts, the books
- * of the box; with [FEED] one podcast and all its episodes. It stands at once from what the phone knows and asks Homes
- * and the publishers behind it. A tap plays, the button beside it keeps the piece on the phone.
+ * „Podcasts und Hörbücher“ (owner 2026-12-24): three parts, what one goes on with first, then the podcasts, then the
+ * books by author; one field searches them all. With [FEED] one podcast and all its episodes, with [AUTOR] one author's
+ * books. It stands at once from what the phone knows and asks Homes and the publishers behind it. A tap plays, the sign
+ * beside it keeps the piece on the phone.
  */
 class PlayerListeActivity : AppCompatActivity(), ListeTaten {
     private lateinit var ablage: Ablage
@@ -34,8 +37,9 @@ class PlayerListeActivity : AppCompatActivity(), ListeTaten {
     private val zeichner = Executors.newSingleThreadExecutor()
     private val uhr = Handler(Looper.getMainLooper())
     private val geaendert: () -> Unit = { zeichnen() }
-    private val feed: String? by lazy { intent.getStringExtra(FEED) }
-    private var alle = false
+    private lateinit var suche: EditText
+    private lateinit var ort: Ort
+    private var gezeigt: Pair<Ort, String>? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -54,7 +58,28 @@ class PlayerListeActivity : AppCompatActivity(), ListeTaten {
             adapter = ansicht
             itemAnimator = null
         }
-        feed?.let { f -> findViewById<TextView>(R.id.hoeren_kopf).text = ablage.podcasts.firstOrNull { it.feed == f }?.titel.orEmpty() }
+        ort = Ort(Reiter.entries[savedInstanceState?.getInt(REITER) ?: 0], intent.getStringExtra(FEED), intent.getStringExtra(AUTOR))
+        (ort.autor ?: ablage.podcasts.firstOrNull { it.feed == ort.feed }?.titel)?.let { findViewById<TextView>(R.id.hoeren_kopf).text = it }
+        suche = findViewById(R.id.hoeren_suche)
+        suche.doAfterTextChanged { zeichnen() }
+        REITER_KNOEPFE.forEach { (id, r) -> findViewById<View>(id).setOnClickListener { zu(r) } }
+        zu(ort.reiter)
+        LaeuftGerade(this)
+        if (savedInstanceState == null && intent.getBooleanExtra(NEU, false)) {
+            zu(Reiter.PODCASTS)
+            neu()
+        }
+    }
+
+    private fun zu(r: Reiter) {
+        ort = ort.copy(reiter = r)
+        REITER_KNOEPFE.forEach { (id, seiner) -> findViewById<View>(id).isSelected = seiner == r }
+        zeichnen()
+    }
+
+    override fun onSaveInstanceState(outState: Bundle) {
+        super.onSaveInstanceState(outState)
+        outState.putInt(REITER, ort.reiter.ordinal)
     }
 
     override fun onStart() {
@@ -111,12 +136,15 @@ class PlayerListeActivity : AppCompatActivity(), ListeTaten {
     /** Draws what the phone knows; again each second while something loads. */
     private fun zeichnen() {
         if (zeichner.isShutdown) return
+        val wo = ort
+        val worte = suche.text.toString()
+        findViewById<View>(R.id.hoeren_reiter).isVisible = wo.feed == null && wo.autor == null && worte.isBlank()
         zeichner.execute {
-            val liste = Liste(applicationContext, ablage, Speicher.von(applicationContext), ohneNetz)
-            val p = ablage.podcasts.firstOrNull { it.feed == feed }
-            val zeilen = if (p == null) liste.alles(alle) else liste.podcast(p)
+            val zeilen = Liste(applicationContext, ablage, Speicher.von(applicationContext), ohneNetz).zeilen(wo, worte)
             runOnUiThread {
-                ansicht.submitList(zeilen)
+                val woanders = gezeigt != wo to worte
+                gezeigt = wo to worte
+                ansicht.submitList(zeilen) { if (woanders) findViewById<RecyclerView>(R.id.hoeren_liste).scrollToPosition(0) }
                 uhr.removeCallbacksAndMessages(null)
                 if (Laden.laeuft.isNotEmpty() || ablage.wuensche().containsValue(Wunsch.JETZT)) uhr.postDelayed({ zeichnen() }, SEKUNDE)
             }
@@ -125,13 +153,15 @@ class PlayerListeActivity : AppCompatActivity(), ListeTaten {
 
     override fun spielen(s: Stueck) = startActivity(SpielerActivity.intent(this, s.id))
 
-    override fun knopf(s: Stueck, tat: Tat) {
+    override fun laden(s: Stueck, tat: Tat) {
         when (tat) {
-            Tat.LADEN -> Laden.holen(applicationContext, s)
-            Tat.NICHT_LADEN -> hinten.execute { Laden.weg(applicationContext, s) }
-            Tat.ENTFERNEN -> fragen(getString(R.string.hoeren_weg_frage, s.titel), R.string.hoeren_weg) { hinten.execute { Laden.weg(applicationContext, s) } }
+            Tat.LADEN, Tat.NOCHMAL -> Laden.holen(applicationContext, s)
+            Tat.STOPPEN -> hinten.execute { Laden.weg(applicationContext, s) }
+            Tat.DA -> Unit
         }
     }
+
+    override fun halten(s: Stueck) = fragen(getString(R.string.hoeren_weg_frage, s.titel), R.string.hoeren_weg) { hinten.execute { Laden.weg(applicationContext, s) } }
 
     private fun fragen(satz: String, ja: Int, dann: () -> Unit) {
         AlertDialog.Builder(this).setMessage(satz)
@@ -139,21 +169,29 @@ class PlayerListeActivity : AppCompatActivity(), ListeTaten {
             .setNegativeButton(R.string.hoeren_nein, null).show()
     }
 
-    override fun podcast(p: Podcast) = startActivity(Intent(this, PlayerListeActivity::class.java).putExtra(FEED, p.feed))
+    override fun oeffnen(o: Ort) = startActivity(Intent(this, PlayerListeActivity::class.java).putExtra(FEED, o.feed).putExtra(AUTOR, o.autor))
 
-    override fun alleBuecher() {
-        alle = true
-        zeichnen()
+    override fun sortieren() {
+        val worte = Ordnung.entries.map { getString(it.wort) }.toTypedArray()
+        AlertDialog.Builder(this).setSingleChoiceItems(worte, ablage.ordnung.ordinal) { d, i ->
+            ablage.ordnen(Ordnung.entries[i])
+            d.dismiss()
+        }.show()
     }
 
-    override fun abonnieren(link: String) {
-        ansicht.abonniert = true
+    override fun neu() {
+        val v = layoutInflater.inflate(R.layout.dialog_podcast, null)
+        AlertDialog.Builder(this).setTitle(R.string.hoeren_dazu).setView(v)
+            .setPositiveButton(R.string.hoeren_abonnieren) { _, _ -> v.findViewById<EditText>(R.id.hoeren_link).text.toString().trim().ifEmpty { null }?.let(::abonnieren) }
+            .setNegativeButton(R.string.hoeren_nein, null).show()
+    }
+
+    private fun abonnieren(link: String) {
         sagen(getString(R.string.hoeren_abonniert_gerade), false)
         hinten.execute {
             val a = HoerenClient.fuer(this)?.abonnieren(link)
             if (a is Antwort.Ok) Abgleich.holen(applicationContext)
             runOnUiThread {
-                ansicht.abonniert = false
                 sagen(antwort(a), false)
             }
         }
@@ -181,6 +219,10 @@ class PlayerListeActivity : AppCompatActivity(), ListeTaten {
 
     companion object {
         private const val FEED = "feed"
+        private const val AUTOR = "autor"
+        private const val REITER = "reiter"
+        private const val NEU = "neu"
+        private val REITER_KNOEPFE = mapOf(R.id.hoeren_reiter_weiter to Reiter.WEITER, R.id.hoeren_reiter_podcasts to Reiter.PODCASTS, R.id.hoeren_reiter_buecher to Reiter.BUECHER)
         private const val SEKUNDE = 1000L
         private const val FRISCH = 5 * 60 * 1000L
 
@@ -190,5 +232,8 @@ class PlayerListeActivity : AppCompatActivity(), ListeTaten {
         @Volatile private var ohneNetz = false
 
         fun intent(ctx: Context) = Intent(ctx, PlayerListeActivity::class.java)
+
+        /** At once with the question for a podcast's link. */
+        fun dazu(ctx: Context) = intent(ctx).putExtra(NEU, true)
     }
 }

@@ -305,11 +305,6 @@
             android:label="@string/hoeren_titel"
             android:theme="@style/Theme.Homes" />
         <activity
-            android:name=".hoeren.MusikActivity"
-            android:exported="false"
-            android:label="@string/musik_titel"
-            android:theme="@style/Theme.Homes" />
-        <activity
             android:name=".hoeren.GesehenActivity"
             android:exported="false"
             android:label="@string/gesehen_titel"

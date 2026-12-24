@@ -68,12 +68,21 @@ class Speicher private constructor(private val ctx: Context) {
         }
     }
 
-    /** Loads what of [t] is not here yet; [weiter] is asked with the bytes there are, false ends it. Blocking. */
+    /**
+     * Loads what of [s]'s [t] is not here yet; [weiter] is asked with how much of [s] is here in percent (null: its size
+     * is not known), false ends it. Blocking. In fragments: one that breaks off, also with the app, keeps what came.
+     */
     @Throws(IOException::class)
-    fun laden(t: Teil, weiter: (Long) -> Boolean) {
+    fun laden(s: Stueck, t: Teil, weiter: (Int?) -> Boolean) {
+        val andere = s.teile.filter { it.key != t.key }
+        val schon = andere.sumOf { cache.getCachedBytes(it.key, 0, C.LENGTH_UNSET.toLong()) }
+        val dazu = andere.map(::laenge)
         val quelle = CacheDataSource.Factory().setCache(cache).setUpstreamDataSourceFactory(netz).createDataSource()
         lateinit var schreiber: CacheWriter
-        schreiber = CacheWriter(quelle, DataSpec.Builder().setUri(t.uri.toUri()).setKey(t.key).build(), null) { _, da, _ -> if (!weiter(da)) schreiber.cancel() }
+        schreiber = CacheWriter(quelle, DataSpec.Builder().setUri(t.uri.toUri()).setKey(t.key).setFlags(DataSpec.FLAG_ALLOW_CACHE_FRAGMENTATION).build(), null) { laenge, da, _ ->
+            val alle = dazu + if (laenge > 0) laenge else laenge(t)
+            if (!weiter(if (alle.any { it <= 0 }) null else ((schon + da) * 100 / alle.sum()).toInt().coerceIn(0, 99))) schreiber.cancel()
+        }
         schreiber.cache()
     }
 
@@ -86,12 +95,8 @@ class Speicher private constructor(private val ctx: Context) {
     /** All of [s] is on the phone. */
     fun ganz(s: Stueck): Boolean = s.teile.isNotEmpty() && s.teile.all(::ganz)
 
-    /** How much of [s] is here, in percent. */
-    fun prozent(s: Stueck): Int {
-        val soll = s.teile.sumOf { t -> ContentMetadata.getContentLength(cache.getContentMetadata(t.key)).takeIf { it > 0 } ?: t.groesse }
-        val da = s.teile.sumOf { cache.getCachedBytes(it.key, 0, C.LENGTH_UNSET.toLong()) }
-        return if (soll <= 0) 0 else (da * 100 / soll).toInt().coerceIn(0, 99)
-    }
+    /** How long [t] is in bytes, as its server said, else as listed; 0 or less: nobody says. */
+    private fun laenge(t: Teil): Long = ContentMetadata.getContentLength(cache.getContentMetadata(t.key)).takeIf { it > 0 } ?: t.groesse
 
     /** Takes away the sound of everything [bleibt] does not name. */
     fun aufraeumen(bleibt: Set<String>) = cache.keys.filter { it !in bleibt }.forEach(cache::removeResource)

@@ -29,9 +29,10 @@ object WidgetPin {
     private const val ACTION_PINNED = "cloud.dopp.homes.widget.PINNED"
     const val EXTRA_PROVIDER = "cloud.dopp.homes.widget.PIN_PROVIDER"
 
-    /** Ask the host to place [provider], with the callback that finishes the job. */
-    fun request(ctx: Context, mgr: AppWidgetManager, provider: Class<*>): Boolean {
-        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) return false // pinning came with Android 8
+    /** Ask the host to place [provider], with the callback that finishes the job; false: before Android 8, or a host that cannot. */
+    fun request(ctx: Context, provider: Class<*>): Boolean {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) return false
+        val mgr = AppWidgetManager.getInstance(ctx)?.takeIf { it.isRequestPinAppWidgetSupported } ?: return false
         val component = ComponentName(ctx, provider)
         return mgr.requestPinAppWidget(component, null, callback(ctx, component))
     }

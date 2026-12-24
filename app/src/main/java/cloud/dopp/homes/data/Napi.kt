@@ -904,6 +904,7 @@ object Napi {
         const val DOKUMENT = "dokument"
         const val STANDORT_IMPORT = "standort-import"
         const val MUSIK = "musik"
+        const val PODCASTS = "podcasts"
         const val DATEN_SICHERN = "daten-sichern"
         const val STANDORTVERLAUF = "standortverlauf"
         const val ARCHIV = "archiv"
@@ -1772,6 +1773,9 @@ object Napi {
         const val TITEL = HoerenPodcastsJson.TITEL
         const val AUTOR = "autor"
         const val DAUER = StelleJson.DAUER
+
+        /** When it came to the box. */
+        const val DAZU = "dazu_ms"
     }
 
     /** `GET /napi/hoeren/buecher`: [HoerbuchJson]s. */
@@ -1810,6 +1814,16 @@ object Napi {
         const val FEHLER = StandJson.FEHLER
     }
 
+    /** How an episode stands on a speaker; [SEKUNDEN] and [LAUT] (0 to 1) absent when it does not say or cannot. */
+    object DortJson {
+        const val DA = "da"
+        const val SPIELT = "spielt"
+        const val SPRINGT = "springt"
+        const val SEKUNDEN = StelleJson.SEKUNDEN
+        const val LAUT = "laut"
+        const val FEHLER = StandJson.FEHLER
+    }
+
     /** [SprungJson.SPRUNG]: the speaker went to the position; it did not. Anything else: it does not say. */
     const val SPRUNG_JA = "ja"
     const val SPRUNG_NEIN = "nein"
@@ -1840,4 +1854,5 @@ object Napi {
     val HOEREN_LAUTSPRECHER = Endpoint(Method.GET, "/napi/hoeren/lautsprecher", reply = listOf(LautsprecherJson))
     val HOEREN_AUF = Endpoint(Method.POST, "/napi/hoeren/lautsprecher", body = listOf("entity_id", "url", StelleJson.SEKUNDEN), reply = listOf(SprungJson))
     val HOEREN_HOLEN = Endpoint(Method.POST, "/napi/hoeren/lautsprecher/holen", body = listOf("entity_id", "url"), reply = listOf(GeholtJson))
+    val HOEREN_STEUERN = Endpoint(Method.POST, "/napi/hoeren/lautsprecher/steuern", body = listOf("entity_id", "url", "was", "wert"), reply = listOf(DortJson))
 }

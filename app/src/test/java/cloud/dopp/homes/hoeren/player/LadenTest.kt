@@ -126,6 +126,22 @@ class LadenTest {
         assertFalse(Speicher.von(app).ganz(folge))
     }
 
+    /** Owner's phone, 2026-12-24: a podcast stood at 0 % until it was all there. */
+    @Test
+    fun howFarItIsMovesWhileOneFileLoads() {
+        val id = Stueck.folgeId("https://f.example/rss", "1")
+        val s = Stueck(id, "Eins", "Lage", 60.0, 1, listOf(Teil(id, server.url("/folge.mp3").toString(), 60.0, 0)), "https://f.example/rss")
+        val wie = ArrayList<Int?>()
+        Speicher.von(app).laden(s, s.teile.single()) { wie.add(it) }
+        assertTrue("in between: $wie", wie.filterNotNull().filter { it in 1..98 }.distinct().size > 1)
+        assertEquals("it only grows", wie.map { it ?: -1 }.sorted(), wie.map { it ?: -1 })
+        // of a book's second file: the first counts
+        val b = buch.copy(teile = listOf(Teil(id, s.teile[0].uri, 600.0, 600_000), Teil("b1/d2", server.url("/napi/hoeren/buecher/b1/datei/d2").toString(), 300.0, 600_000)))
+        wie.clear()
+        Speicher.von(app).laden(b, b.teile[1]) { wie.add(it) }
+        assertTrue("$wie", wie.all { it!! in 50..99 })
+    }
+
     @Test
     fun whatComesByItselfWaitsForWifi() {
         val netz = app.getSystemService(ConnectivityManager::class.java)

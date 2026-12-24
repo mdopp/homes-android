@@ -43,7 +43,7 @@ import cloud.dopp.homes.widget.HomesPages
 object Ueberblick {
 
     /** One tile: its [key] (for „opened“), picture, name, the line of where it stands, what a tap does. */
-    class Bereich(val key: String, @DrawableRes val bild: Int, val name: String, val stand: String?, val neu: String? = null, val tap: () -> Unit)
+    class Bereich(val id: String, val key: String, @DrawableRes val bild: Int, val name: String, val stand: String?, val neu: String? = null, val tap: () -> Unit)
 
     /** Homes' word for the tile „Hören & Sehen“, and for where its rows are. */
     const val HOEREN = "hoeren"
@@ -66,7 +66,7 @@ object Ueberblick {
                 zeile?.oeffnen == true -> MODUL + b.id
                 else -> b.id
             }
-            tippen(a, kann, b, zeile?.tippen)?.let { Bereich(key, Bilder.fuer(b.icon), b.name, stand, zeile?.neu ?: von[b.id]?.neu, it) }
+            tippen(a, kann, b, zeile?.tippen)?.let { Bereich(b.id, key, Bilder.fuer(b.icon), b.name, stand, zeile?.neu ?: von[b.id]?.neu, it) }
         }
     }
 

@@ -262,14 +262,15 @@ class NapiContractTest {
             ),
             Route(
                 "GET", "/napi/hoeren/buecher", "internal/napi/hoeren.go:172-191",
-                sends = setOf("buecher", "id", "titel", "autor", "dauer", "groesse", "stelle", "buch", "sekunden", "fertig", "am_ms", "fehler"),
+                sends = setOf("buecher", "id", "titel", "autor", "dauer", "groesse", "dazu_ms", "stelle", "buch", "sekunden", "fertig", "am_ms", "fehler"),
             ),
-            Route("GET", "/napi/hoeren/buecher/{id}", "internal/napi/hoeren.go:193-208", sends = setOf("id", "titel", "autor", "dauer", "groesse", "dateien", "kapitel", "start", "fehler")),
+            Route("GET", "/napi/hoeren/buecher/{id}", "internal/napi/hoeren.go:193-208", sends = setOf("id", "titel", "autor", "dauer", "groesse", "dazu_ms", "dateien", "kapitel", "start", "fehler")),
             Route("GET", "/napi/hoeren/buecher/{id}/bild", "internal/napi/hoeren.go, homes#565"),
             Route("GET", "/napi/hoeren/buecher/{id}/datei/{datei}", "internal/napi/hoeren.go:212-235, Range :215", headers = setOf("Range")),
             Route("GET", "/napi/hoeren/lautsprecher", "internal/napi/hoeren.go:240-254", sends = setOf("lautsprecher", "entity_id", "name", "raum", "spielt", "grund", "fehler")),
             Route("POST", "/napi/hoeren/lautsprecher", "internal/napi/hoeren.go:256-277", body = setOf("entity_id", "url", "sekunden"), required = setOf("entity_id", "url"), sends = setOf("sprung", "grund", "fehler")),
             Route("POST", "/napi/hoeren/lautsprecher/holen", "internal/napi/hoeren.go:281-302", body = setOf("entity_id", "url", "sekunden"), required = setOf("entity_id", "url"), sends = setOf("ok", "sekunden", "grund", "fehler")),
+            Route("POST", "/napi/hoeren/lautsprecher/steuern", "internal/napi/hoeren.go: steuern, homes#566", body = setOf("entity_id", "url", "was", "wert"), required = setOf("entity_id", "url", "was"), sends = setOf("da", "spielt", "springt", "sekunden", "laut", "grund", "fehler")),
             // Das Telefon misst für die Werkstatt (homes ADR 0006 §6, owner 2026-12-03; mdopp/homes feat/telefon-misst, registered messen.go:43-50)
             Route(
                 "GET", "/napi/messen", "internal/napi/messen.go:66-73, a request messen.go:30-40",
@@ -695,7 +696,7 @@ class NapiContractTest {
             "POST /napi/sprechen/hoeren", "POST /napi/sprechen", "GET /napi/sprechen/zug/{id}",
             "GET /napi/hoeren/podcasts", "POST /napi/hoeren/podcasts", "POST /napi/hoeren/podcasts/beenden", "POST /napi/hoeren/stelle",
             "GET /napi/hoeren/buecher", "GET /napi/hoeren/buecher/{id}", "GET /napi/hoeren/buecher/{id}/datei/{datei}",
-            "GET /napi/hoeren/lautsprecher", "POST /napi/hoeren/lautsprecher", "POST /napi/hoeren/lautsprecher/holen",
+            "GET /napi/hoeren/lautsprecher", "POST /napi/hoeren/lautsprecher", "POST /napi/hoeren/lautsprecher/holen", "POST /napi/hoeren/lautsprecher/steuern",
             "GET /napi/skills", "POST /napi/skills/{name}/bearbeiten", "POST /napi/skills/{name}/ausprobieren", "POST /napi/skills/neu",
         )
 
@@ -734,7 +735,7 @@ class NapiContractTest {
             "app/src/main/java/cloud/dopp/homes/laufwerk/LaufwerkClient.kt",
             "app/src/main/java/cloud/dopp/homes/einkauf/EinkaufClient.kt",
             "app/src/main/java/cloud/dopp/homes/hoeren/Blatt.kt",
-            "app/src/main/java/cloud/dopp/homes/hoeren/MusikActivity.kt",
+            "app/src/main/java/cloud/dopp/homes/hoeren/HoerenActivity.kt",
             "app/src/main/java/cloud/dopp/homes/hoeren/GesehenActivity.kt",
             "app/src/main/java/cloud/dopp/homes/auftraege/AuftraegeClient.kt",
             "app/src/main/java/cloud/dopp/homes/auftraege/Skill.kt",

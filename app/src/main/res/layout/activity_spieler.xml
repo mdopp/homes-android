@@ -83,7 +83,6 @@
             android:accessibilityLiveRegion="polite" />
 
         <LinearLayout
-            android:id="@+id/spieler_hier"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:orientation="vertical">
@@ -195,6 +194,35 @@
                 android:src="@drawable/media3_icon_next"
                 app:tint="@color/gestaltung_ink" />
         </LinearLayout>
+        </LinearLayout>
+
+        <LinearLayout
+            android:id="@+id/spieler_laut_reihe"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:paddingStart="@dimen/space_md"
+            android:paddingEnd="0dp"
+            android:visibility="gone">
+
+            <ImageView
+                android:layout_width="24dp"
+                android:layout_height="24dp"
+                android:importantForAccessibility="no"
+                android:src="@drawable/ic_lautsprecher"
+                app:tint="@color/gestaltung_ink" />
+
+            <SeekBar
+                android:id="@+id/spieler_laut"
+                android:layout_width="0dp"
+                android:layout_height="48dp"
+                android:layout_weight="1"
+                android:contentDescription="@string/hoeren_laut"
+                android:max="100"
+                android:progressBackgroundTint="@color/gestaltung_muted"
+                android:progressTint="@color/gestaltung_ink"
+                android:thumbTint="@color/gestaltung_ink" />
         </LinearLayout>
 
         <LinearLayout

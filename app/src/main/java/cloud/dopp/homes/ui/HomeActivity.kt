@@ -1,6 +1,5 @@
 package cloud.dopp.homes.ui
 
-import android.appwidget.AppWidgetManager
 import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
@@ -33,6 +32,7 @@ import cloud.dopp.homes.einkauf.EinkaufStore
 import cloud.dopp.homes.einkauf.Nachtrag
 import cloud.dopp.homes.einrichtung.Abschnitte
 import cloud.dopp.homes.einrichtung.EinrichtungStore
+import cloud.dopp.homes.hoeren.player.LaeuftGerade
 import cloud.dopp.homes.kann.Anbieter
 import cloud.dopp.homes.kann.Anfordern
 import cloud.dopp.homes.kann.KannLeser
@@ -155,6 +155,7 @@ class HomeActivity : AppCompatActivity() {
         Abschnitte.zeigen(this) // Öffnen and Für dich, from /napi/einrichtung (owner, 2026-11-04)
         cloud.dopp.homes.hochladen.Stand.zeigen(this, findViewById(R.id.hochladen_zeile)) // uploads, as their notification says
         padForSystemBars(findViewById(R.id.home_root))
+        LaeuftGerade(this)
         handleDeepLink(intent)
         entkoppeln(intent)
         render()
@@ -472,12 +473,7 @@ class HomeActivity : AppCompatActivity() {
 
     /** Ask the launcher to place [provider]; without pinning (before Android 8, or a launcher that cannot) say how by hand. */
     private fun pin(provider: Class<*>) {
-        val mgr = getSystemService(AppWidgetManager::class.java)
-        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O || mgr == null || !mgr.isRequestPinAppWidgetSupported) {
-            toast(getString(R.string.home_add_widget_manual))
-            return
-        }
-        WidgetPin.request(this, mgr, provider)
+        if (!WidgetPin.request(this, provider)) toast(getString(R.string.home_add_widget_manual))
     }
 
     // --- pairing --------------------------------------------------------------
