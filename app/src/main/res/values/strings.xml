@@ -62,7 +62,7 @@
     <string name="laufwerk_kachel_an">zu Hause</string>
     <string name="laufwerk_kachel_aus">zu Hause, noch aus</string>
     <string name="laufwerk_oeffnen">Dateien öffnen</string>
-    <string name="laufwerk_anheften">Auf den Startbildschirm</string>
+    <string name="laufwerk_anheften">„Zuhause“ auf den Startbildschirm</string>
     <string name="laufwerk_neu">Neu bei deinen Apps: „Zuhause“ öffnet deine Dateien von zu Hause. Antippen, um es auf den Startbildschirm zu legen oder auszuschalten.</string>
     <string name="laufwerk_keine_app">Auf diesem Telefon ist keine App, die diese Datei öffnet.</string>
     <string name="laufwerk_zuhause">Zuhause</string>

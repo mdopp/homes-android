@@ -1,8 +1,6 @@
 package cloud.dopp.homes
 
 import android.app.Activity
-import android.appwidget.AppWidgetManager
-import android.content.ComponentName
 import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.Canvas
@@ -22,7 +20,6 @@ import cloud.dopp.homes.data.Vorrat
 import cloud.dopp.homes.einrichtung.EinrichtungStore
 import cloud.dopp.homes.hoeren.GesehenActivity
 import cloud.dopp.homes.hoeren.HoerenActivity
-import cloud.dopp.homes.hoeren.player.HoerenWidget
 import cloud.dopp.homes.hoeren.player.PlayerListeActivity
 import cloud.dopp.homes.kann.KannStore
 import cloud.dopp.homes.ui.HomeActivity
@@ -165,7 +162,7 @@ class HoerenTest {
         }
         assertEquals(HoerenActivity::class.java.name, tippen())
         val a = auf(HoerenActivity::class.java)
-        assertEquals("no row „Musik“: what it was stands here", listOf("Hören & Sehen", "Podcasts und Hörbücher", "Gesehen & Gehört", "Hinzufügen", "Podcast"), worte(a).filterNot { it.startsWith("Homes ist gerade nicht") }.take(5))
+        assertEquals("no row „Musik“: what it was stands here", listOf("Hören & Sehen", "„Hören“ auf den Startbildschirm", "Podcasts und Hörbücher", "Gesehen & Gehört", "Hinzufügen", "Podcast"), worte(a).filterNot { it.startsWith("Homes ist gerade nicht") }.take(6))
         fun reihe(name: String) {
             views(a.findViewById(R.id.blatt_root)).first { it.isClickable && views(it).any { t -> (t as? TextView)?.text?.toString() == name } }.performClick()
         }
@@ -234,22 +231,19 @@ class HoerenTest {
         assertTrue("Hinzufügen" in worte(a))
     }
 
-    /** Owner, 2026-12-24: „Und das Widget kann ich nicht anlegen.“: it needed four free cells side by side, and the app offered none. */
+    /** Owner, 2026-12-24: „Hinzufügen auf den Heimscreen ist sehr uneinheitlich“, „Hier ist das Original“: one row on top, as for a device. */
     @Test
-    fun theWidgetFitsOneCellAndThePageOffersIt() {
-        val info = java.io.File(RepoFiles.main, "res/xml/hoeren_widget_info.xml").readText()
-        listOf("minWidth", "minHeight").forEach { assertTrue(it, "android:$it=\"40dp\"" in info) }
-        listOf("targetCellWidth", "targetCellHeight").forEach { assertTrue(it, "android:$it=\"1\"" in info) }
+    fun oneRowOnTopPutsHoerenOnTheHomeScreen() {
         KannStore.neu(ctx(), kann(reihen), "\"w\"")
-        val a = auf(HoerenActivity::class.java)
-        val mgr = AppWidgetManager.getInstance(a)
-        fun tippe() = views(a.findViewById(R.id.blatt_root)).first { it.isClickable && views(it).any { t -> (t as? TextView)?.text?.toString() == "Widget für die Wiedergabe" } }.performClick()
-        shadowOf(mgr).setRequestPinAppWidgetSupported(true)
-        tippe()
-        assertEquals("placed", 1, mgr.getAppWidgetIds(ComponentName(a, HoerenWidget::class.java)).size)
-        shadowOf(mgr).setRequestPinAppWidgetSupported(false)
-        tippe()
-        assertEquals(a.getString(R.string.home_add_widget_manual), leiste(a))
+        val manager = ctx().getSystemService(android.content.pm.ShortcutManager::class.java)
+        shadowOf(manager).setIsRequestPinShortcutSupported(true)
+        val inhalt = auf(HoerenActivity::class.java).findViewById<ViewGroup>(R.id.blatt_inhalt)
+        val v = inhalt.getChildAt(0) as TextView
+        assertEquals("„Hören“ auf den Startbildschirm", v.text.toString())
+        v.performClick()
+        assertEquals("hoeren", manager.pinnedShortcuts.single().id)
+        val danach = auf(HoerenActivity::class.java).findViewById<ViewGroup>(R.id.blatt_inhalt)
+        assertFalse("there: offered no more", views(danach).any { (it as? TextView)?.text?.toString() == "„Hören“ auf den Startbildschirm" })
     }
 
     /** Owner, 2026-12-24: „Die sehen auch sehr unterschiedlich aus. Und Podcasts?“: an app's icon, there once the list was opened. */

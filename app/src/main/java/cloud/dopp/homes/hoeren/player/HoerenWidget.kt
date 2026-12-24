@@ -7,7 +7,6 @@ import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
 import android.graphics.Bitmap
-import android.os.Bundle
 import android.view.View
 import android.widget.RemoteViews
 import androidx.core.graphics.scale
@@ -21,11 +20,8 @@ import kotlin.concurrent.thread
 class HoerenWidget : AppWidgetProvider() {
     override fun onUpdate(context: Context, mgr: AppWidgetManager, ids: IntArray) = malen(context, goAsync())
 
-    override fun onAppWidgetOptionsChanged(context: Context, mgr: AppWidgetManager, id: Int, newOptions: Bundle?) = malen(context, goAsync())
-
     companion object {
         private const val KANTE = 256
-        private const val SCHMAL = 170
 
         /** What there is to hear changed. */
         fun neu(ctx: Context) = malen(ctx.applicationContext, null)
@@ -41,7 +37,7 @@ class HoerenWidget : AppWidgetProvider() {
                     val quellen = s?.let { Bilder.quellen(ablage, it) }.orEmpty()
                     // Android waits for a broadcast only seconds: then no picture is fetched
                     val bild = if (warten == null) Bilder.holen(ctx, quellen) else Bilder.vonHier(ctx, quellen)
-                    ids.forEach { mgr.updateAppWidget(it, if (mgr.getAppWidgetOptions(it).getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH, KANTE) < SCHMAL) klein(ctx) else ansicht(ctx, s, bild)) }
+                    ids.forEach { mgr.updateAppWidget(it, ansicht(ctx, s, bild)) }
                 } finally {
                     warten?.finish()
                 }
@@ -52,9 +48,6 @@ class HoerenWidget : AppWidgetProvider() {
         fun was(a: Ablage): Stueck? = a.zuletzt?.let(a::stueck)?.takeIf { a.stelle(it.id)?.fertig != true }
             ?: a.begonnen().firstOrNull()
             ?: a.podcasts.flatMap { it.folgen }.filter { a.neu(it.id) }.maxByOrNull { it.am }
-
-        /** Made small it looks as an app's icon. */
-        fun klein(ctx: Context) = RemoteViews(ctx.packageName, R.layout.widget_hoeren_klein).apply { setOnClickPendingIntent(R.id.wh_root, oeffnen(ctx, 0, PlayerListeActivity.intent(ctx))) }
 
         fun ansicht(ctx: Context, s: Stueck?, bild: Bitmap?): RemoteViews = RemoteViews(ctx.packageName, R.layout.widget_hoeren).apply {
             if (bild == null) setImageViewResource(R.id.wh_bild, R.drawable.widget_hoeren_zeichen) else setImageViewBitmap(R.id.wh_bild, bild.scale(KANTE, KANTE * bild.height / bild.width))

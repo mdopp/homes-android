@@ -110,15 +110,21 @@ class AustauschActivity : AppCompatActivity() {
             findViewById<View>(R.id.austausch_fragen_stand).isVisible = !KontaktWahl.starten(this)
         }
         findViewById<Button>(R.id.austausch_beenden).setOnClickListener { beenden() }
+        anfangen()
+    }
+
+    /** What it was opened for: a touch, a way to share, the session going on; else nothing starts. */
+    private fun anfangen() {
         Austausch.aufraeumen()
         val s = Austausch.jetzt
         val wie = intent.getStringExtra(WIE)
         val beruehrt = intent.getBooleanExtra(BERUEHRT, false)
         val nicht = Austausch.gescheitert.takeIf { beruehrt }
+        laeuft(Austausch.startet || s != null || wie != null)
         when {
             Austausch.startet -> warten()
             nicht != null -> ende(satz(nicht))
-            s == null && wie == null -> laeuft(false)
+            s == null && wie == null -> Unit
             s == null -> starten(wie)
             wie == NFC -> nfc(s)
             wie == QR -> qr(s)
