@@ -42,15 +42,18 @@ object Nachtrag {
             val a = if (stapel.isEmpty()) client.lesen() else client.senden(stapel)
             if (ServerStore.baseUrl(ctx) != base) return Ende.ENTKOPPELT // unpaired meanwhile: nothing of it is kept
             EinkaufStore.angekommen(ctx, a)
-            val ende = when {
-                a.code == 0 -> Ende.KEIN_NETZ
-                a.code == ENTKOPPELT -> Ende.ENTKOPPELT
-                a.code == FEHLT -> Ende.ALT
-                a.body == null || (stapel.isNotEmpty() && a.getan.isEmpty() && a.abgelehnt.isEmpty()) -> Ende.STUMM
-                else -> Ende.GUT
-            }
+            val ende = ende(a, stapel)
             if (ende != Ende.GUT || EinkaufStore.wartet(ctx).isEmpty()) return ende
         }
+    }
+
+    /** How [a] ended it, [stapel] sent; an answer that names none of them moved nothing. */
+    private fun ende(a: EinkaufClient.Antwort, stapel: List<Aenderung>): Ende = when {
+        a.code == 0 -> Ende.KEIN_NETZ
+        a.code == ENTKOPPELT -> Ende.ENTKOPPELT
+        a.code == FEHLT -> Ende.ALT
+        a.body == null || (stapel.isNotEmpty() && a.getan.isEmpty() && a.abgelehnt.isEmpty()) -> Ende.STUMM
+        else -> Ende.GUT
     }
 
     /** The job, while something waits; each change starts its time anew, so the screen's own try comes first. */

@@ -1656,7 +1656,7 @@ object Napi {
         const val ZEILEN = "zeilen"
         const val TEXT = "text"
         const val HERKUNFT = "herkunft"
-        const val ERLEDIGT = "erledigt"
+        const val ERLEDIGT = EinrichtungModulJson.ERLEDIGT
     }
 
     /** What came of each change sent, by its `id`. */
@@ -1671,7 +1671,7 @@ object Napi {
         const val AENDERUNGEN = "aenderungen"
         const val LISTE = "liste"
         const val WAS = "was"
-        const val ZEILE = "zeile"
+        const val ZEILE = ModellJson.ZEILE
     }
 
     /** Every list with its lines, so the phone has them all without a net. */

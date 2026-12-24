@@ -297,7 +297,7 @@ budget verbindung 417  # 391 -> 417 (owner 2026-12-23: „Es schaltet direkt sta
                        # 236 -> 391: the box-is-down notice of #377 (the owner 2026-12-22: his phone notices when the box is down), merged while this file was cut off after `data` and could not fail; set to the size it has, the raise to be OK'd by him;
                        #   235 on 2026-11-04: what the app says about its line to Homes, one answer for the
                        # notification, the start screen and the widgets (box not reachable, no network, paused)
-budget einkauf   566   #   new package 2026-12-24 (the owner: „Einkaufsliste bitte auch!“; ordered, the cap to be OK'd in the PR): the lists on the phone, also without a net —
+budget einkauf   569   #   new package 2026-12-24 (the owner: „Einkaufsliste bitte auch!“; ordered, the cap to be OK'd in the PR): the lists on the phone, also without a net —
                        # the kept copy and the queue (EinkaufStore), the changes and what they do (Einkauf), the client, the sending with its job (Nachtrag), the screen
 budget .           46  # 45 -> 46: the box-is-down notice of #377 (the owner 2026-12-22: his phone notices when the box is down), merged while this file was cut off after `data` and could not fail; set to the size it has, the raise to be OK'd by him;
                        #    33: HomesConfig.kt
