@@ -37,7 +37,10 @@ data class Lage(
         /** Before Homes answered once: nothing known, nothing claimed. */
         val LEER = Lage(gut = false, zeilen = emptyList(), wartet = null, bekannt = false)
 
-        private val WICHTIG = setOf("geraet", "offen", "box")
+        /** Homes' word for a line about a device that needs a look. */
+        const val GERAET = "geraet"
+
+        private val WICHTIG = setOf(GERAET, "offen", "box")
 
         /** At most this many lines, as Homes sends them. */
         private const val HOECHSTENS = 3
@@ -96,6 +99,9 @@ class Was(private val ctx: Context, private val lage: Lage, private val zustand:
             !lage.bekannt -> ctx.getString(R.string.home_claim)
             else -> lage.zeilen.firstOrNull()?.text ?: ctx.getString(R.string.zeile_ruhig)
         }
+
+    /** The title when it is a device's message, which one may put away ([Weg]). */
+    val wegbar: String? get() = lage.zeilen.firstOrNull()?.takeIf { leitung == null && it.art == Lage.GERAET }?.text
 
     /** The lines under the title: Homes' others; all of them while the line to Homes is the title. */
     val zeilen: List<String>

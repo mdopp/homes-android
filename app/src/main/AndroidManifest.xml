@@ -305,6 +305,11 @@
             </intent-filter>
         </service>
 
+        <!-- „Ausblenden“ on the live notification (zeile/Weg.kt). -->
+        <receiver
+            android:name=".zeile.Weg"
+            android:exported="false" />
+
         <!-- „Meine Dateien zu Hause“: its switch. -->
         <activity
             android:name=".laufwerk.LaufwerkActivity"
