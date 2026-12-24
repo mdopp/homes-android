@@ -108,7 +108,7 @@ drei je Reihe (Besitzer 2026-12-23; Bild, Name, eine Zeile Stand von Homes, ein
 grüner Punkt und einmal „neu: …“ für Neues, bis die Kachel geöffnet ist,
 `item_bereich.xml`, `ui/Ueberblick.kt`). Im Kopf rechts das Mikrofon und das
 **Zahnrad** (orange, wenn eine Sicherung überfällig ist) zu dem, was man selten
-braucht: Standort aufzeichnen, Dieses Telefon (`ui/TelefonActivity.kt`), was
+braucht: Standort aufzeichnen, was dieses Handy sichert, teilt und wie es gekoppelt ist (eine Ebene, `ui/EinstellungenActivity.kt`), was
 Homes dort listet, und leise, was die Box nicht hat
 (`ui/EinstellungenActivity.kt`). Die Karte „Zulassen“ nur, solange sie fehlt; darunter die Versionszeile als letzte Zeile. Ungekoppelt
 nur die Kopplung (Adresse, „Koppeln", QR-Code). Konsistente
