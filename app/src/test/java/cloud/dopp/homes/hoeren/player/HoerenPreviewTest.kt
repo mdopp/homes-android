@@ -188,7 +188,7 @@ class HoerenPreviewTest {
             override fun pause() { getippt += "pause" }
             override fun springen(vor: Boolean) { getippt += "springen $vor" }
             override fun suchen(sekunden: Double) { getippt += "suchen" }
-            override fun tempo(t: Float) { getippt += "tempo $t" }
+            override fun tempo() { getippt += "tempo" }
             override fun lautsprecher() { getippt += "lautsprecher" }
         }
         SpielerAnsicht(v, gerufen).zeigen(z)
@@ -199,10 +199,10 @@ class HoerenPreviewTest {
     @Test
     fun anEpisodePlaying() {
         val v = spieler(Spielstand(eins, 1840.0, 4510.0, spielt = true, tempo = 1.2f, bild = Bilder.quellen(Ablage.von(app), eins)), "folge")
-        assertTrue(texte(v).containsAll(listOf("30:40", "−44:30", "1,2", "Auf Lautsprecher", "Darum geht es", WORUM)))
+        assertTrue(texte(v).containsAll(listOf("30:40", "−44:30", "Tempo 1,2", "Auf Lautsprecher", WORUM)))
         assertEquals("Pause", v.findViewById<View>(R.id.spieler_pause).contentDescription)
-        listOf(R.id.spieler_pause, R.id.spieler_zurueck, R.id.spieler_vor, R.id.spieler_tempo_5, R.id.spieler_lautsprecher).forEach { v.findViewById<View>(it).performClick() }
-        assertEquals(listOf("pause", "springen false", "springen true", "tempo 2.0", "lautsprecher"), getippt)
+        listOf(R.id.spieler_pause, R.id.spieler_zurueck, R.id.spieler_vor, R.id.spieler_tempo, R.id.spieler_lautsprecher).forEach { v.findViewById<View>(it).performClick() }
+        assertEquals(listOf("pause", "springen false", "springen true", "tempo", "lautsprecher"), getippt)
     }
 
     @Test
@@ -226,7 +226,7 @@ class HoerenPreviewTest {
     }
 
     private companion object {
-        const val WORUM = "Der Haushalt steht, und viele Städte rechnen nach. Wir gehen durch, was bei Schulen, Schwimmbädern und Bussen ankommt.\nZu Gast: eine Kämmerin aus dem Ruhrgebiet, die erklärt, wo sie als Erstes spart."
+        const val WORUM = "Der Haushalt steht, und viele Städte rechnen nach. Wir gehen durch, was bei Schulen, Schwimmbädern und Bussen ankommt.\nZu Gast: eine Kämmerin aus dem Ruhrgebiet, die erklärt, wo sie als Erstes spart.\nDazu: was die neuen Regeln für Vereine ändern, warum die Bäder im Süden besser dastehen, und eure Fragen zur letzten Folge."
         const val TAG0 = 1_798_000_000_000L
     }
 }

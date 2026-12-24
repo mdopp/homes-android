@@ -180,10 +180,14 @@ class SpielerActivity : AppCompatActivity(), SpielerAnsicht.Taten {
         if (laufendes() == s.id) player?.seekTo((sekunden * 1000).toLong()) else spielen(s, sekunden)
     }
 
-    override fun tempo(t: Float) {
-        ablage.mitTempo(t)
-        player?.setPlaybackSpeed(t)
-        ticken()
+    override fun tempo() {
+        val worte = SpielerAnsicht.TEMPI.map { SpielerAnsicht.tempoWort(this, it) }.toTypedArray()
+        AlertDialog.Builder(this).setSingleChoiceItems(worte, SpielerAnsicht.TEMPI.indexOf(ablage.tempo)) { d, i ->
+            ablage.mitTempo(SpielerAnsicht.TEMPI[i])
+            player?.setPlaybackSpeed(ablage.tempo)
+            d.dismiss()
+            ticken()
+        }.show()
     }
 
     // --- a speaker at home ---

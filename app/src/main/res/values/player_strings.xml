@@ -56,9 +56,7 @@
     <string name="hoeren_pause">Pause</string>
     <string name="hoeren_abspielen">Abspielen</string>
     <string name="hoeren_tempo">Tempo %1$s</string>
-    <string name="hoeren_tempo_wort">Tempo</string>
     <string name="hoeren_stelle">%1$s von %2$s</string>
-    <string name="hoeren_worum">Darum geht es</string>
     <string name="hoeren_puffert">Lädt …</string>
     <string name="hoeren_holt_buch">Holt das Hörbuch …</string>
     <string name="hoeren_zu_ende">Zu Ende gehört.</string>
