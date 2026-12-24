@@ -82,10 +82,11 @@ class DeviceWidgetProvider : FedWidgetProvider(ACTION_REFRESH, 900_000) {
             val minW = opts.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH, 0)
             val minH = opts.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_HEIGHT, 0)
             val wide = wide(minW, minH)
-            val v = RemoteViews(ctx.packageName, if (wide) R.layout.widget_device_wide else R.layout.widget_device)
+            val roomy = wide || minH >= TALL
+            val v = RemoteViews(ctx.packageName, layout(wide, roomy))
             val domain = card?.domain ?: WidgetStore.domain(ctx, appWidgetId)
             val deviceClass = card?.deviceClass ?: WidgetStore.deviceClass(ctx, appWidgetId)
-            val name = DeviceLook.shortName(WidgetStore.name(ctx, appWidgetId).ifBlank { card?.name.orEmpty() })
+            val name = DeviceLook.shortName(card?.name.orEmpty().ifBlank { WidgetStore.name(ctx, appWidgetId) })
             // Homes cannot be reached: the card read last, greyed, and since when instead of its words
             val stand = card?.let { Verbindung.stand(ctx) }
             val tint = if (stand != null) DeviceLook.Ton.MUTED else DeviceLook.tint(domain, deviceClass, card)
@@ -93,7 +94,6 @@ class DeviceWidgetProvider : FedWidgetProvider(ACTION_REFRESH, 900_000) {
             v.setInt(R.id.d_icon, "setColorFilter", ctx.getColor(tint.dunkel))
             v.setTextViewText(R.id.d_name, name)
             val words = card?.let { StartDevices.stateText(it) } ?: "…"
-            val roomy = wide || minH >= TALL
             val (line, shown) = stateLine(card, words, roomy, stand)
             v.setTextViewText(R.id.d_state, line)
             // „Stand 08:14“ in one small cell: a little smaller than the state's words
@@ -119,6 +119,13 @@ class DeviceWidgetProvider : FedWidgetProvider(ACTION_REFRESH, 900_000) {
             stand != null -> stand to true
             roomy || card == null -> words to (roomy || DeviceLook.needsWords(card))
             else -> DeviceLook.compactWords(card, words) to DeviceLook.needsWords(card)
+        }
+
+        /** One cell looks as an app's icon; what has more room says more. */
+        private fun layout(wide: Boolean, roomy: Boolean): Int = when {
+            wide -> R.layout.widget_device_wide
+            roomy -> R.layout.widget_device
+            else -> R.layout.widget_device_klein
         }
 
         /** Two cells wide and no more than about one high: the picture beside the words. Pure. */
@@ -150,7 +157,7 @@ class DeviceWidgetProvider : FedWidgetProvider(ACTION_REFRESH, 900_000) {
 
         /** Not bound yet (the picker was left): the tap opens the picker. */
         private fun unbound(ctx: Context, appWidgetId: Int): RemoteViews {
-            val v = RemoteViews(ctx.packageName, R.layout.widget_device)
+            val v = RemoteViews(ctx.packageName, R.layout.widget_device_klein)
             v.setInt(R.id.d_icon, "setColorFilter", ctx.getColor(DeviceLook.Ton.MUTED.dunkel))
             v.setTextViewText(R.id.d_name, ctx.getString(R.string.widget_device_label))
             v.setTextViewText(R.id.d_state, ctx.getString(R.string.widget_device_setup))

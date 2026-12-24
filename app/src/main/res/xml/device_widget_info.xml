@@ -11,6 +11,6 @@
     android:widgetCategory="home_screen"
     android:configure="cloud.dopp.homes.widget.WidgetConfigActivity"
     android:widgetFeatures="reconfigurable"
-    android:initialLayout="@layout/widget_device"
-    android:previewLayout="@layout/widget_device"
+    android:initialLayout="@layout/widget_device_klein"
+    android:previewLayout="@layout/widget_device_klein"
     android:updatePeriodMillis="0" />

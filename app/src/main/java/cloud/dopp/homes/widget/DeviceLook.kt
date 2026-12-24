@@ -16,12 +16,13 @@ import cloud.dopp.homes.data.Card
  *
  * The colours are gestaltung's tokens as Homes' tiles use them (kacheln.go `farben`): warn on, playing or open,
  * ok shut and locked, the accent a latch pulled, bad jammed, muted off and on its way, faint nothing known.
- * Pure → JVM-testable: [Ton.farbe] in the app's theme, [Ton.dunkel] on the widgets' black ground.
+ * Pure → JVM-testable: [Ton.farbe] in the app's theme, [Ton.dunkel] on the widgets' dark ground,
+ * its green the launcher icons' own (owner 2026-12-24: „schau dir aber auch noch einmal die Farben an“).
  */
 object DeviceLook {
     enum class Ton(@ColorRes val farbe: Int, @ColorRes val dunkel: Int) {
         WARN(R.color.gestaltung_warn, R.color.gestaltung_dunkel_warn),
-        OK(R.color.gestaltung_ok, R.color.gestaltung_dunkel_ok),
+        OK(R.color.gestaltung_ok, R.color.terminal_green),
         ACCENT(R.color.gestaltung_accent, R.color.gestaltung_dunkel_accent),
         BAD(R.color.gestaltung_bad, R.color.gestaltung_dunkel_bad),
         MUTED(R.color.gestaltung_muted, R.color.gestaltung_dunkel_muted),
@@ -30,6 +31,9 @@ object DeviceLook {
 
     /** A garage or a gate ([DeviceIcons.isGarage]): a cover whose open is worth noticing. */
     private fun isGarage(domain: String?, deviceClass: String?): Boolean = domain == "cover" && DeviceIcons.isGarage(deviceClass)
+
+    /** Home Assistant's word for a device that does not answer. */
+    private const val WEG = "unavailable"
 
     private fun norm(state: String?) = state?.trim()?.lowercase()
 
@@ -49,7 +53,7 @@ object DeviceLook {
     fun tint(domain: String?, deviceClass: String?, card: Card?): Ton {
         if (card == null) return Ton.FAINT
         val s = norm(card.state)
-        if (s == null || s == "unavailable" || s == "unknown") return Ton.FAINT
+        if (s == null || s == WEG || s == "unknown") return Ton.FAINT
         return when {
             domain == "lock" -> when (s) {
                 "locked" -> Ton.OK
@@ -82,7 +86,7 @@ object DeviceLook {
     fun needsWords(card: Card?): Boolean {
         if (card == null) return true
         val s = norm(card.state)
-        if (s == null || s == "unavailable" || s == "unknown" || s == "jammed") return true
+        if (s == null || s == WEG || s == "unknown" || s == "jammed") return true
         return when (card.domain) {
             "light", "switch", "lock", "fan", "input_boolean" -> false
             "cover" -> card.position?.let { it in 1..99 } == true
@@ -112,6 +116,7 @@ object DeviceLook {
      * else [full], the start screen's words.
      */
     fun compactWords(card: Card, full: String): String = when {
+        norm(card.state) == WEG -> "offline" // „nicht erreichbar“ is cut off in one cell
         card.domain == "climate" && card.temperature != null -> String.format(java.util.Locale.GERMANY, "%.1f °C", card.temperature)
         card.domain == "cover" && card.position in 1..99 -> "${card.position} %"
         else -> full
