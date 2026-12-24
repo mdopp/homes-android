@@ -261,6 +261,28 @@
             </intent-filter>
         </activity-alias>
 
+        <!-- „Podcasts“, an icon in the launcher as „Zuhause“ (owner 2026-12-24): off until the list was opened once
+             (hoeren/player/PodcastsActivity.kt). -->
+        <activity
+            android:name=".hoeren.player.PodcastsActivity"
+            android:exported="false"
+            android:taskAffinity=""
+            android:excludeFromRecents="true"
+            android:theme="@android:style/Theme.Translucent.NoTitleBar" />
+        <activity-alias
+            android:name=".hoeren.player.Podcasts"
+            android:targetActivity=".hoeren.player.PodcastsActivity"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@drawable/ic_podcasts"
+            android:label="@string/hoeren_widget"
+            android:roundIcon="@drawable/ic_podcasts">
+            <intent-filter android:priority="-2">
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+
         <!-- „Podcasts und Hörbücher“ (owner 2026-12-24): the list, what plays, and the service that plays it.
              The service is exported because Android's own controls (lock screen, headset) bind it;
              it answers only them and this app (HoerenDienst.onGetSession). -->

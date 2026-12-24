@@ -252,6 +252,19 @@ class HoerenTest {
         assertEquals(a.getString(R.string.home_add_widget_manual), leiste(a))
     }
 
+    /** Owner, 2026-12-24: „Die sehen auch sehr unterschiedlich aus. Und Podcasts?“: an app's icon, there once the list was opened. */
+    @Test
+    fun theListOpenedOncePutsItsIconAmongTheApps() {
+        val symbol = cloud.dopp.homes.hoeren.player.PodcastsActivity.symbol(ctx())
+        fun an() = ctx().packageManager.getComponentEnabledSetting(symbol) == android.content.pm.PackageManager.COMPONENT_ENABLED_STATE_ENABLED
+        assertFalse(an())
+        auf(cloud.dopp.homes.hoeren.player.PlayerListeActivity::class.java)
+        assertTrue(an())
+        val a = auf(cloud.dopp.homes.hoeren.player.PodcastsActivity::class.java)
+        assertEquals("cloud.dopp.homes.hoeren.player.PlayerListeActivity", shadowOf(a).nextStartedActivity.component?.className)
+        assertTrue("nothing left behind", a.isFinishing)
+    }
+
     private fun hoeren(): HoerenActivity {
         KannStore.neu(ctx(), kann(reihen), "\"h\"")
         return auf(HoerenActivity::class.java).also { a -> bis("drawn") { "Arrival" in worte(a) } }

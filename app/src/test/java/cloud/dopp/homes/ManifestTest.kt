@@ -625,7 +625,9 @@ class ManifestTest {
         val alias = manifest.substringAfter("<activity-alias\n            android:name=\".laufwerk.Zuhause\"").substringBefore("</activity-alias>")
         assertTrue(alias, alias.contains("""android:enabled="false"""") && alias.contains("""android:targetActivity=".laufwerk.ZuhauseActivity""""))
         assertTrue("after the app's own icon", alias.contains("""<intent-filter android:priority="-1">"""))
-        assertEquals("the app's icon and this one", 2, Regex("""android\.intent\.category\.LAUNCHER""").findAll(manifest).count())
+        val podcasts = manifest.substringAfter("android:name=\".hoeren.player.Podcasts\"").substringBefore("</activity-alias>")
+        assertTrue(podcasts, podcasts.contains("""android:enabled="false"""") && podcasts.contains("""android:priority="-2""""))
+        assertEquals("the app's icon, this one and „Podcasts“", 3, Regex("""android\.intent\.category\.LAUNCHER""").findAll(manifest).count())
     }
 
     @Test
