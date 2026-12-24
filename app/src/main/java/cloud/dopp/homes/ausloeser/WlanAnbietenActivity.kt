@@ -17,8 +17,8 @@ import android.widget.TextView
 import androidx.annotation.VisibleForTesting
 import androidx.appcompat.app.AppCompatActivity
 import cloud.dopp.homes.R
+import cloud.dopp.homes.ui.GeraetWorte
 import cloud.dopp.homes.ui.padForSystemBars
-import java.util.Locale
 
 /**
  * „WLAN anbieten“ (owner 2026-11-27: „Bau alles“): while this screen is in
@@ -42,7 +42,7 @@ class WlanAnbietenActivity : AppCompatActivity() {
         override fun run() {
             val rest = WlanAngebot.bis - SystemClock.elapsedRealtime()
             if (rest <= 0) return ende(getString(if (karte) R.string.anbieten_vorbei_karte else R.string.anbieten_vorbei))
-            stand.text = getString(R.string.anbieten_noch, dauer(rest))
+            stand.text = getString(R.string.anbieten_noch, GeraetWorte.rest(rest))
             main.postDelayed(this, minOf(SEKUNDE, rest))
         }
     }
@@ -95,14 +95,8 @@ class WlanAnbietenActivity : AppCompatActivity() {
         knopf.text = getString(R.string.inhalt_zu)
     }
 
-    private fun dauer(ms: Long): String {
-        val s = (ms + SEKUNDE - 1) / SEKUNDE
-        return String.format(Locale.GERMANY, "%d:%02d", s / MINUTE, s % MINUTE)
-    }
-
     companion object {
         private const val SEKUNDE = 1_000L
-        private const val MINUTE = 60
 
         /** Why this phone cannot offer now, one German sentence; null when it can. Replaced in tests. */
         @VisibleForTesting

@@ -121,13 +121,4 @@ class WartetTest {
         EinrichtungStore.neu(ctx, """{"version":1,"offen":0,"module":[],"ziele":{}}""")
         assertEquals(View.GONE, start().findViewById<View>(R.id.aufgaben_section).visibility)
     }
-
-    /** A Homes before the one count sends only entscheidungen and fragen: the sum, the old taps. */
-    @Test
-    fun anOlderHomesStillSums() {
-        val alt = requireNotNull(Lage.aus("""{"gut":true,"zeilen":[],"wartet":{"entscheidungen":2,"fragen":1,"inbox":"https://laib.example/inbox"}}"""))
-        val was = Was(ctx, alt, null)
-        assertEquals(3, was.zahl)
-        assertEquals(Was.Ziel.Inbox("https://laib.example/inbox"), was.zahlZiel)
-    }
 }

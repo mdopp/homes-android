@@ -29,18 +29,9 @@ data class Lage(
     /**
      * What waits for an admin, Homes' one count (homes internal/warten; owner 2026-12-11: „Ein Frontend muss immer
      * konsistent sein!“): [anzahl] the badge's number, [satz] its parts in words, [liste] Homes' page with exactly those
-     * items. A Homes before it sends only [entscheidungen] and [fragen]: their sum is the number then.
+     * items.
      */
-    data class Wartet(
-        val entscheidungen: Int,
-        val fragen: Int,
-        val inbox: String?,
-        val anzahl: Int? = null,
-        val satz: String? = null,
-        val liste: String? = null,
-    ) {
-        val zahl: Int get() = anzahl ?: (entscheidungen + fragen)
-    }
+    data class Wartet(val anzahl: Int, val satz: String?, val liste: String?)
 
     companion object {
         /** Before Homes answered once: nothing known, nothing claimed. */
@@ -51,7 +42,7 @@ data class Lage(
         /** At most this many lines, as Homes sends them. */
         private const val HOECHSTENS = 3
 
-        /** Homes' answer, or null for one that is no answer (an older Homes' shape without zeilen too). Never throws. */
+        /** Homes' answer, or null for one that is no answer. Never throws. */
         @Suppress("SwallowedException", "TooGenericExceptionCaught") // a broken answer is none
         fun aus(json: String?): Lage? = try {
             val o = JSONObject(json.orEmpty())
@@ -60,8 +51,7 @@ data class Lage(
                 zeilen = zeilen(o.getJSONArray(LageJson.ZEILEN)),
                 wartet = o.optJSONObject(LageJson.WARTET)?.let {
                     Wartet(
-                        it.optInt(LageJson.ENTSCHEIDUNGEN), it.optInt(LageJson.FRAGEN), it.optString(LageJson.INBOX).ifBlank { null },
-                        anzahl = if (it.has(LageJson.ANZAHL)) it.optInt(LageJson.ANZAHL) else null,
+                        anzahl = it.optInt(LageJson.ANZAHL),
                         satz = it.optString(LageJson.SATZ).ifBlank { null },
                         liste = it.optString(LageJson.LISTE).takeIf { l -> l.startsWith("/") },
                     )
@@ -98,7 +88,7 @@ class Was(private val ctx: Context, private val lage: Lage, private val zustand:
     private val leitung: Zustand? = zustand?.takeIf { it.alt }
 
     /** The badge's number: what waits for him; 0 hides it. */
-    val zahl: Int get() = lage.wartet?.zahl ?: 0
+    val zahl: Int get() = lage.wartet?.anzahl ?: 0
 
     val titel: String
         get() = when {
@@ -131,17 +121,9 @@ class Was(private val ctx: Context, private val lage: Lage, private val zustand:
             }
         }
 
-    /** The badge's tap: Homes' list of exactly what it counts; from a Homes before it, the Inbox or the Aufträge. */
+    /** The badge's tap: Homes' list of exactly what it counts. */
     val zahlZiel: Ziel
-        get() {
-            val w = lage.wartet
-            val inbox = w?.inbox
-            return when {
-                w?.liste != null -> Ziel.Seite(w.liste)
-                w != null && w.entscheidungen > 0 && inbox != null -> Ziel.Inbox(inbox)
-                else -> Ziel.Auftraege(null)
-            }
-        }
+        get() = lage.wartet?.liste?.let { Ziel.Seite(it) } ?: Ziel.App
 
     /** The lock screen's line, nothing private: that something needs a look, how many wait, else calm. */
     val oeffentlich: String

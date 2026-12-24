@@ -32,7 +32,6 @@ import org.json.JSONObject
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
-import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Before
@@ -313,16 +312,6 @@ class EinkaufTest {
         assertTrue("Kein Rezept zu „Sushi“" in worte(a.findViewById(R.id.blatt_inhalt)))
         a.findViewById<View>(R.id.einkauf_reiter_liste).performClick()
         assertTrue(a.isFinishing)
-    }
-
-    @Test
-    fun anOlderHomesOpensItsPage() {
-        server.dispatcher = object : Dispatcher() {
-            override fun dispatch(request: RecordedRequest) = MockResponse().setResponseCode(404).setBody("""{"fehler":"nicht hier"}""")
-        }
-        val a = schirm()
-        bis("the page instead") { a.isFinishing }
-        assertNotNull(shadowOf(a).nextStartedActivity)
     }
 
     @Test

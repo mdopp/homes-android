@@ -24,8 +24,8 @@ import kotlin.concurrent.thread
  * The job runs only while something waits, says nothing and never goes foreground.
  */
 object Nachtrag {
-    /** How it ended; STUMM: somebody answered, but not as Homes does; ALT: a Homes without the lists for the app. */
-    enum class Ende { GUT, KEIN_NETZ, STUMM, ENTKOPPELT, ALT }
+    /** How it ended; STUMM: somebody answered, but not as Homes does. */
+    enum class Ende { GUT, KEIN_NETZ, STUMM, ENTKOPPELT }
 
     private const val ARBEIT = "einkauf"
     private const val STAPEL = 50
@@ -51,7 +51,6 @@ object Nachtrag {
     private fun ende(a: EinkaufClient.Antwort, stapel: List<Aenderung>): Ende = when {
         a.code == 0 -> Ende.KEIN_NETZ
         a.code == ENTKOPPELT -> Ende.ENTKOPPELT
-        a.code == FEHLT -> Ende.ALT
         a.body == null || (stapel.isNotEmpty() && a.getan.isEmpty() && a.abgelehnt.isEmpty()) -> Ende.STUMM
         else -> Ende.GUT
     }
@@ -80,7 +79,6 @@ object Nachtrag {
     }
 
     private const val ENTKOPPELT = 401
-    private const val FEHLT = 404
 }
 
 /** The Einkauf job's one run: what waits goes to Homes; no net or no Homes, and WorkManager tries again later. */

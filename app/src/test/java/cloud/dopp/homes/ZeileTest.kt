@@ -54,7 +54,7 @@ class ZeileTest {
         LageLeser.spaeter = spaeterBefore
     }
 
-    private val wartet = """{"entscheidungen":2,"fragen":1,"inbox":"https://laib.example/inbox"}"""
+    private val wartet = """{"anzahl":3,"liste":"/fuer-dich","entscheidungen":2,"fragen":1,"inbox":"https://laib.example/inbox"}"""
 
     /** The owner's: his printer gone, two decisions and a card asking, the kitchen lamp on (Homes' three). */
     private val owner = """{"gut":false,"zeilen":[
@@ -73,7 +73,7 @@ class ZeileTest {
         {"art":"an","text":"An: Küche"}]}"""
 
     /** Nothing matters. */
-    private val ruhig = """{"gut":true,"zeilen":[],"wartet":{"entscheidungen":0,"fragen":0}}"""
+    private val ruhig = """{"gut":true,"zeilen":[],"wartet":{"anzahl":0,"entscheidungen":0,"fragen":0}}"""
 
     private fun was(json: String, zustand: Zustand? = Zustand.LIVE) = Was(ctx, requireNotNull(Lage.aus(json)) { json }, zustand)
 
@@ -95,7 +95,7 @@ class ZeileTest {
         assertEquals(Was.Ziel.Inbox("https://laib.example/inbox"), w.ziel)
         val karte = was(petra.replaceFirst(Regex("""\{"art":"wartet"[^}]*\},"""), ""))
         assertEquals("a running card first: its card", Was.Ziel.Auftraege("t_ecb2a712"), karte.ziel)
-        val fragen = was("""{"gut":true,"zeilen":[{"art":"wartet","text":"Wartet auf dich: 2 Fragen"}],"wartet":{"entscheidungen":0,"fragen":2}}""")
+        val fragen = was("""{"gut":true,"zeilen":[{"art":"wartet","text":"Wartet auf dich: 2 Fragen"}],"wartet":{"anzahl":2,"entscheidungen":0,"fragen":2}}""")
         assertEquals("only cards ask: the Aufträge", Was.Ziel.Auftraege(null), fragen.ziel)
     }
 
@@ -115,7 +115,7 @@ class ZeileTest {
         assertNull(w.text)
         assertEquals(Was.Ziel.App, w.ziel)
         assertEquals("before Homes answered once: no claim of calm", ctx.getString(R.string.home_claim), Was(ctx, Lage.LEER, Zustand.LIVE).titel)
-        assertNull("an older Homes' shape is no answer", Lage.aus("""{"gut":true,"kaputt":[],"fakten":[]}"""))
+        assertNull("another shape is no answer", Lage.aus("""{"gut":true,"kaputt":[],"fakten":[]}"""))
         val vier = was("""{"gut":true,"zeilen":[{"text":"a"},{"text":"b"},{"text":"c"},{"text":"d"}]}""")
         assertEquals("at most three lines", listOf("b", "c"), vier.zeilen)
     }
@@ -137,6 +137,7 @@ class ZeileTest {
 
     @Test
     fun theBadgeCountsWhatWaitsAndIsGoneAtZero() {
+        ServerStore.setBaseUrl(ctx, "https://homes.example")
         LageLeser.neu(ctx, owner, 1L)
         val n = requireNotNull(badge()) { "no badge notification" }
         assertEquals(3, n.number)
@@ -145,7 +146,7 @@ class ZeileTest {
         assertTrue("quiet", channel.importance <= NotificationManager.IMPORTANCE_LOW && channel.sound == null)
         assertEquals(Notification.VISIBILITY_PRIVATE, n.visibility)
         assertEquals("3 warten auf dich", n.publicVersion.extras.getCharSequence(Notification.EXTRA_TEXT).toString())
-        assertEquals("its tap: the Inbox", "https://laib.example/inbox", shadowOf(n.contentIntent).savedIntent.dataString)
+        assertEquals("its tap: Homes' list of what it counts", "/fuer-dich", shadowOf(n.contentIntent).savedIntent.data?.path)
 
         LageLeser.neu(ctx, ruhig, 2L)
         assertNull("0: no badge", badge())

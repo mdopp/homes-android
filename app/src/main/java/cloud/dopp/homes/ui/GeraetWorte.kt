@@ -56,6 +56,12 @@ object GeraetWorte {
         }
     }
 
+    /** What is left of an offer, counting down: „1:30“. */
+    fun rest(ms: Long): String {
+        val s = (ms + 999) / 1_000
+        return String.format(Locale.GERMANY, "%d:%02d", s / 60, s % 60)
+    }
+
     /** How long until the next of [cards] turns silent at [now]; null when none will. */
     fun naechsteStille(cards: List<Card>, now: Long): Long? =
         cards.filter { it.domain == VACUUM && !stumm(it, now) }.mapNotNull { it.saugerStummAbMs?.minus(now) }.minOrNull()

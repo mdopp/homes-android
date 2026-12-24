@@ -98,16 +98,6 @@ class EinrichtungTest {
 
     // --- an older Homes --------------------------------------------------------
 
-    @Test fun anOlderHomesAnswers404AndTheKeptAnswerGoes() {
-        EinrichtungStore.neu(ctx(), ANTWORT)
-        server.enqueue(MockResponse().setResponseCode(404).setBody("""{"ok":false,"reason":"not_found"}"""))
-        assertEquals(EinrichtungClient.Antwort.Fehlt, client().lesen())
-        server.enqueue(MockResponse().setResponseCode(404).setBody("""{"ok":false,"error":"no_such_path"}"""))
-        assertTrue("forgetting is a change", EinrichtungLeser.einmal(ctx(), client()) { false })
-        assertNull(EinrichtungStore.einrichtung(ctx()))
-        assertEquals("one GET each, no report", 2, server.requestCount)
-    }
-
     @Test fun noAnswerKeepsWhatWasRead() {
         EinrichtungStore.neu(ctx(), ANTWORT)
         server.enqueue(MockResponse().setResponseCode(502))

@@ -6,6 +6,9 @@ import cloud.dopp.homes.data.HomesHttp
 import cloud.dopp.homes.data.Napi
 import cloud.dopp.homes.data.Napi.BlattJson
 import cloud.dopp.homes.data.Napi.GesehenJson
+import cloud.dopp.homes.ui.Blatt
+import cloud.dopp.homes.ui.karte
+import cloud.dopp.homes.ui.zeile
 import cloud.dopp.homes.widget.HomesPages
 import org.json.JSONObject
 

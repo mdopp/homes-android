@@ -880,9 +880,6 @@ object Napi {
         const val TEXT = CardJson.TEXT
         const val SEITE = "seite"
         const val ID = "id"
-        const val ENTSCHEIDUNGEN = "entscheidungen"
-        const val FRAGEN = "fragen"
-        const val INBOX = "inbox"
         const val ANZAHL = "anzahl"
         const val SATZ = "satz"
         const val LISTE = "liste"
@@ -1704,30 +1701,26 @@ object Napi {
         const val FEHLER = StandJson.FEHLER
     }
 
-    /** The files ([STAND] wartet, nicht or fertig; [LOESCHEN]: this person may), how music gets in, the records' ways on. */
+    /** The files ([STAND] wartet, nicht or fertig; [LOESCHEN]: this person may), how music gets in. */
     object MusikSeiteJson {
         const val DAZU = "dazu"
         const val NAME = "name"
         const val STAND = ImportStandJson.STAND
         const val LAUF = "lauf"
         const val LOESCHEN = "loeschen"
-        const val LINKS = "links"
-        const val ART = "art"
-        const val PFAD = "pfad"
     }
 
     object MusikDateiJson {
         const val ZURUECK = "zurueck" // the id that brings a deleted file back
     }
 
-    /** The words in them: where a file stands, what is done with it (`tun`), the link that is a list. */
+    /** The words in them: where a file stands, what is done with it (`tun`). */
     object MusikWort {
         const val WARTET = TeilenEingangStand.WARTET
         const val NICHT = "nicht"
         const val NOCHMAL = "nochmal"
         const val LOESCHEN = MusikSeiteJson.LOESCHEN
         const val ZURUECKHOLEN = "zurueckholen"
-        const val WUNSCHLISTE = "wunschliste"
     }
 
     /** The one wish list, music, films and books ([ARTEN]); [STUMM]: a part of it did not answer. */

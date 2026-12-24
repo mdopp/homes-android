@@ -29,16 +29,19 @@ import cloud.dopp.homes.data.json
 import cloud.dopp.homes.einrichtung.Abschnitte
 import cloud.dopp.homes.hoeren.player.Bilder
 import cloud.dopp.homes.laufwerk.Vorschau
+import cloud.dopp.homes.ui.Blatt
+import cloud.dopp.homes.ui.karte
+import cloud.dopp.homes.ui.zeile
 import cloud.dopp.homes.widget.HomesPages
 import com.journeyapps.barcodescanner.ScanContract
 import com.journeyapps.barcodescanner.ScanOptions
+import java.io.ByteArrayOutputStream
+import java.io.File
+import kotlin.concurrent.thread
 import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.MultipartBody
 import okhttp3.RequestBody.Companion.toRequestBody
 import org.json.JSONObject
-import java.io.ByteArrayOutputStream
-import java.io.File
-import kotlin.concurrent.thread
 
 /**
  * „Platte erfassen“ and one's own Discogs on one screen (owner 2026-12-24: „Ja“ to both in the app itself): the camera

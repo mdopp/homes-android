@@ -26,9 +26,12 @@ import cloud.dopp.homes.hoeren.player.PlayerListeActivity
 import cloud.dopp.homes.kann.KannStore
 import cloud.dopp.homes.laufwerk.Laufwerk
 import cloud.dopp.homes.laufwerk.ZuhauseActivity
+import cloud.dopp.homes.ui.Blatt
 import cloud.dopp.homes.ui.StartAngebot
 import cloud.dopp.homes.ui.Ueberblick
+import cloud.dopp.homes.ui.karte
 import cloud.dopp.homes.ui.reihe
+import cloud.dopp.homes.ui.zeile
 import cloud.dopp.homes.widget.HomesPages
 import cloud.dopp.homes.widget.WidgetPin
 import org.json.JSONObject
@@ -75,14 +78,9 @@ class HoerenActivity : Blatt(R.string.hoeren_titel, HomesPages.MUSIK, Napi.MUSIK
 
     private fun musik(o: JSONObject, inhalt: ViewGroup) {
         val dateien = objekte(o, BlattJson.ZEILEN)
-        val wuensche = objekte(o, MusikSeiteJson.LINKS).filter { !o.has(WunschJson.WUENSCHE) && it.optString(MusikSeiteJson.ART) == MusikWort.WUNSCHLISTE } // a Homes without the one wish list
-        if (dateien.isEmpty() && wuensche.isEmpty()) return
+        if (dateien.isEmpty()) return
         val k = karte(inhalt, getString(R.string.musik_titel))
         dateien.forEach { datei(k, it) }
-        wuensche.forEach { l ->
-            val r = StartAngebot.Zeile("", Bilder.fuer(KannKey.EINKAUF), l.optString(BlattJson.TITEL)) { HomesPages.page(l.optString(MusikSeiteJson.PFAD))?.let(::oeffnen) }
-            k.addView(reihe(k, r, HomesHttp.text(l, BlattJson.TEXT)))
-        }
     }
 
     /** How something gets in, and the widget: what one may tap does it at once. */
@@ -152,28 +150,4 @@ class HoerenActivity : Blatt(R.string.hoeren_titel, HomesPages.MUSIK, Napi.MUSIK
             else -> null
         }
     }
-}
-
-/** A card in [ziel] under [titel]; what is returned takes its rows. */
-internal fun Activity.karte(ziel: ViewGroup, titel: String?): ViewGroup {
-    val v = layoutInflater.inflate(R.layout.blatt_karte, ziel, false)
-    v.findViewById<TextView>(R.id.karte_titel).apply {
-        text = titel
-        isVisible = titel != null
-    }
-    ziel.addView(v)
-    return v.findViewById(R.id.karte_zeilen)
-}
-
-/** A row in [karte]: [titel], and quieter [text]; either may be missing. */
-internal fun Activity.zeile(karte: ViewGroup, titel: String?, text: String?): View {
-    val v = layoutInflater.inflate(R.layout.item_blatt_zeile, karte, false)
-    listOf(R.id.zeile_titel to titel, R.id.zeile_unter to text).forEach { (id, was) ->
-        v.findViewById<TextView>(id).apply {
-            this.text = was
-            isVisible = was != null
-        }
-    }
-    karte.addView(v)
-    return v
 }

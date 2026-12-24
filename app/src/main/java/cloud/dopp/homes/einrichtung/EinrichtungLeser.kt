@@ -24,10 +24,9 @@ import kotlin.concurrent.thread
  */
 class EinrichtungClient(private val base: String, private val token: String, private val http: OkHttpClient) {
 
-    /** What a call came to: a new answer, 404 from an older Homes, or nothing to go by. */
+    /** What a call came to: a new answer, or nothing to go by. */
     sealed class Antwort {
         data class Neu(val body: String) : Antwort()
-        object Fehlt : Antwort()
         object Nichts : Antwort()
     }
 
@@ -41,11 +40,7 @@ class EinrichtungClient(private val base: String, private val token: String, pri
     @Suppress("SwallowedException")
     private fun rufe(req: okhttp3.Request): Antwort = try {
         http.newCall(req).execute().use { resp ->
-            when {
-                resp.code == 404 -> Antwort.Fehlt
-                resp.isSuccessful -> Antwort.Neu(resp.body?.string().orEmpty())
-                else -> Antwort.Nichts
-            }
+            if (resp.isSuccessful) Antwort.Neu(resp.body?.string().orEmpty()) else Antwort.Nichts
         }
     } catch (e: IOException) {
         Antwort.Nichts
@@ -89,7 +84,6 @@ object EinrichtungLeser {
         )
         var changed = when (val a = c.lesen()) {
             is EinrichtungClient.Antwort.Neu -> EinrichtungStore.neu(ctx, a.body)
-            EinrichtungClient.Antwort.Fehlt -> return EinrichtungStore.fehlt(ctx)
             EinrichtungClient.Antwort.Nichts -> return false
         }
         val pakete = EinrichtungStore.einrichtung(ctx)?.installiert(hat).orEmpty()

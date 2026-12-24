@@ -132,7 +132,8 @@ REPLIES = {
     "/napi/jetzt": {"gut": True, "zeilen": [
         {"art": "wartet", "text": "Wartet auf dich: 2 Entscheidungen · 1 Frage", "seite": "https://laib.homes.example/inbox"},
         {"art": "an", "text": "An: Küche, Wohnzimmer", "seite": "/raeume"}],
-        "wartet": {"entscheidungen": 2, "fragen": 1, "inbox": "https://laib.homes.example/inbox"}},
+        "wartet": {"anzahl": 3, "satz": "2 Freigaben · 1 Auftrag fragt dich", "liste": "/fuer-dich",
+                   "entscheidungen": 2, "fragen": 1, "inbox": "https://laib.homes.example/inbox"}},
 }
 
 

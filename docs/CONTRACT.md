@@ -707,8 +707,8 @@ weg“), Homes' Dokumente page copies it.
   (`kann/KannStore.kt`) and used offline.
 - **How it reads it:** an unknown key or field is ignored; a known key
   missing from a list Homes sent means the box lacks that feature; a list
-  Homes did not send says nothing. A 404 (an older Homes) forgets what was
-  kept, and with nothing kept the app offers everything, as before.
+  Homes did not send says nothing. With nothing
+  kept the app offers everything.
 - **Nothing is hidden (§10):** a feature the box lacks leaves a quiet trace
   — grey, no red, no warning sign. The widget list shows a missing type as
   a muted entry that cannot be placed; the start screen's tiles and „Dieses Telefon“ show the app's own areas by `mehr` (no Mehr list since 2026-11-27)
@@ -767,7 +767,7 @@ weg“), Homes' Dokumente page copies it.
   order in the places they hold. An id the app does not know is left out, a
   section the list lacks keeps its place after; the rows above (Hochladen,
   the connection) and the app's own below (the widgets, the
-  version) stay where they are. A 404 from an older Homes, or no answer yet,
+  version) stay where they are. No answer yet
   is the app's own order, which is Homes' today.
 
 ## (i) Öffnen, Für dich, the launcher's shortcuts
@@ -782,8 +782,7 @@ einrichten}}], ziele: {einkauf, zeitleiste, scannen}, bereiche?: {<key>:
 - **When the app reads:** at start and resume, at most every five minutes,
   and when the answer of `/napi/kann` changed (so also right after the
   pairing); never while the screen is off. The answer is kept
-  (`einrichtung/EinrichtungStore.kt`) and used offline. An older Homes
-  answers 404: the app forgets what it kept, and „Öffnen“ and the shortcuts that need it are gone, quietly.
+  (`einrichtung/EinrichtungStore.kt`) and used offline.
 - **„Öffnen“** below „Deine Geräte“: Homes decides it (owner, 2026-11-07;
   mdopp/homes#300). `oeffnen` (bool) per module marks the ones the app lists,
   in the answer's order, each only with a `web`; a missing `oeffnen` counts as
