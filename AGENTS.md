@@ -54,7 +54,8 @@ These rules apply to every session, human or agent.
   are „Haushalts-Kontakte“ and „Haushalts-Kalender“ (the owner's call,
   2026-11-05), and asking for a module is an „Anfrage“, not a „Wunsch“.
 - Messages to people go through their chat channel (laib ADR 0022 §3), not the
-  app. Six notifications, and only these: that the box is down, for an admin, once per outage (owner 2026-12-22,
+  app. Six notifications, and only these beside the player's
+  media notification, Android's own (owner 2026-12-24, docs/CONTRACT.md (v)): that the box is down, for an admin, once per outage (owner 2026-12-22,
   `verbindung/BoxWeg.kt`, channel `box`; it adds no job, alarm, service or request of its own: the contacts the app
   has anyway are the signs of life, docs/CONTRACT.md (u)), and five more: the Werkstatt's measurement — its
   question and what came of it (owner 2026-12-03, homes ADR 0006; channel
@@ -66,14 +67,16 @@ These rules apply to every session, human or agent.
   when another phone reads this one (owner approved 2026-11-28; at most every
   30 s, `teilen/Teilen.kt`; for a touch's „Kontakt austauschen“ only when
   „Was teilen?“ could not be opened, then on channel `teilen-frage`, no
-  timeout, until answered or the session is over). Two
+  timeout, until answered or the session is over). Three
   foreground services, and only these: the live widgets' (`specialUse`),
-  always there while wanted, and WorkManager's for the Hochladen job
-  (`dataSync`), only while it uploads. Why the second: the owner decided on
+  always there while wanted, WorkManager's for the Hochladen job
+  (`dataSync`), only while it uploads, and the player's (`mediaPlayback`,
+  `hoeren/player/HoerenDienst.kt`), only while something plays (owner
+  2026-12-24: „Den Player mit allen vier Teilen bitte direkt.“). Why the second: the owner decided on
   2026-11-04 that a large upload keeps going with the screen off, with its
   own notification; Android 15 allows `dataSync` six hours a day, and when
   they run out the job says in German that it goes on later — never a
-  silent stop. Do not add a third, a poll (widget update periods stay 0), an
+  silent stop. Do not add a fourth, a poll (widget update periods stay 0), an
   alarm, a wakelock or a rescue worker. Beside them, and not one of them, one
   bound service that is no foreground service (owner approved 2026-11-27):
   „WLAN anbieten“'s host-card-emulation service
@@ -88,7 +91,11 @@ These rules apply to every session, human or agent.
   then only makes it post that question. Recovery after a killed process rests
   on the battery-optimization exemption the person grants. `ManifestTest`
   holds this; `e2e/` proves it on emulators (`.github/workflows/live-e2e.yml`).
-- Two jobs, and only these. The backup pick-up (the owner's call in #194):
+- Three jobs, and only these. The player's download (owner 2026-12-24,
+  `hoeren/player/Laden.kt`, docs/CONTRACT.md (v)): what the person tapped or
+  began, on any net; the newest episode of a podcast whose switch is on, looked
+  for four times a day, on an unmetered net only. It never goes foreground and
+  posts nothing. The backup pick-up (the owner's call in #194):
   `sicherung/SicherungWorker.kt`, a WorkManager worker — daily on an unmetered
   network while charging, and once on „Jetzt sichern“. It never goes
   foreground, posts nothing, reads the granted folders only (storage access
@@ -113,7 +120,7 @@ These rules apply to every session, human or agent.
   runs, its notification saying how far it got and what came of each. A
   stop (no network, the six hours used up) is said and retried; the app's
   screen starts it again. `ManifestTest` holds each job to its one file; do
-  not add a third job, and do not reuse either for something else.
+  not add a fourth job, and do not reuse one for something else.
 - Auslöser (the owner's request, 2026-11-26; homes ADR 0004 §1;
   docs/CONTRACT.md (k)): the phone as a trigger for Home Assistant's
   automations, without HA's companion app. A touched NFC tag opens
@@ -373,6 +380,8 @@ app/src/main/java/cloud/dopp/homes/
   laufwerk/    „Meine Dateien zu Hause“ (owner 2026-12-22; docs/CONTRACT.md (t)): the box's network drive in Android's file
                picker — the documents provider, off in the manifest until the switch on „Dieses Telefon“; SMB 3.1.1,
                encrypted, straight to the box, at home or over the VPN; Android 8 and later
+  hoeren/player/ „Podcasts und Hörbücher“ (owner 2026-12-24; docs/CONTRACT.md (v)): the list, the player (media3) and its
+               service, the feeds read by the phone, the sound kept here
   hochladen/   the Hochladen job (WorkManager, dataSync while it uploads): music, Takeout ZIPs
   archiv/      Share → „Ins Archiv“: a Facebook or LinkedIn export told by its structure, its one
                file age-encrypted to the person's archive and uploaded while the share's dialog is open

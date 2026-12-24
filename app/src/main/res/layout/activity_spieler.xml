@@ -1,0 +1,197 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The piece that plays (hoeren/player/SpielerActivity.kt): the same for an episode and a book. -->
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/spieler_root"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:fillViewport="true"
+    android:scrollbars="none">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:gravity="center_vertical"
+        android:orientation="vertical"
+        android:paddingStart="@dimen/screen_gutter"
+        android:paddingEnd="@dimen/screen_gutter"
+        android:paddingTop="@dimen/space_lg"
+        android:paddingBottom="@dimen/space_xl">
+
+        <TextView
+            android:id="@+id/spieler_titel"
+            style="@style/Text.Homes.Headline"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:ellipsize="end"
+            android:gravity="center"
+            android:maxLines="5" />
+
+        <TextView
+            android:id="@+id/spieler_von"
+            style="@style/Text.Homes.Body"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/space_xs"
+            android:gravity="center" />
+
+        <LinearLayout
+            android:id="@+id/spieler_hier"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/space_xl"
+            android:orientation="vertical">
+
+        <SeekBar
+            android:id="@+id/spieler_bar"
+            android:layout_width="match_parent"
+            android:layout_height="48dp" />
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal"
+            android:paddingStart="@dimen/space_md"
+            android:paddingEnd="@dimen/space_md">
+
+            <TextView
+                android:id="@+id/spieler_wo"
+                style="@style/Text.Homes.Label"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1" />
+
+            <TextView
+                android:id="@+id/spieler_rest"
+                style="@style/Text.Homes.Label"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/space_lg"
+            android:gravity="center"
+            android:orientation="horizontal">
+
+            <Button
+                android:id="@+id/spieler_zurueck"
+                style="@style/Widget.Homes.Button.Ghost"
+                android:layout_width="80dp"
+                android:layout_height="64dp"
+                android:contentDescription="@string/hoeren_zurueck"
+                android:paddingStart="0dp"
+                android:paddingEnd="0dp"
+                android:text="@string/hoeren_zurueck_kurz" />
+
+            <ImageButton
+                android:id="@+id/spieler_pause"
+                android:layout_width="88dp"
+                android:layout_height="88dp"
+                android:layout_marginStart="@dimen/space_md"
+                android:layout_marginEnd="@dimen/space_md"
+                android:background="@drawable/spieler_knopf"
+                android:contentDescription="@string/hoeren_abspielen"
+                android:padding="24dp"
+                android:scaleType="fitCenter"
+                android:src="@drawable/ic_ctl_play"
+                app:tint="@color/gestaltung_accent_ink" />
+
+            <Button
+                android:id="@+id/spieler_vor"
+                style="@style/Widget.Homes.Button.Ghost"
+                android:layout_width="80dp"
+                android:layout_height="64dp"
+                android:contentDescription="@string/hoeren_vor"
+                android:paddingStart="0dp"
+                android:paddingEnd="0dp"
+                android:text="@string/hoeren_vor_kurz" />
+
+        </LinearLayout>
+
+        <TextView
+            style="@style/Text.Homes.Label"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/space_lg"
+            android:gravity="center"
+            android:text="@string/hoeren_tempo_wort" />
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/space_xs"
+            android:orientation="horizontal">
+
+            <Button
+                android:id="@+id/spieler_tempo_1"
+                style="@style/Widget.Homes.Button.Control"
+                android:layout_width="0dp"
+                android:layout_height="48dp"
+                android:layout_marginEnd="4dp"
+                android:layout_weight="1"
+                android:background="@drawable/tempo_homes"
+                android:textColor="@color/tempo_wort" />
+
+            <Button
+                android:id="@+id/spieler_tempo_2"
+                style="@style/Widget.Homes.Button.Control"
+                android:layout_width="0dp"
+                android:layout_height="48dp"
+                android:layout_marginEnd="4dp"
+                android:layout_weight="1"
+                android:background="@drawable/tempo_homes"
+                android:textColor="@color/tempo_wort" />
+
+            <Button
+                android:id="@+id/spieler_tempo_3"
+                style="@style/Widget.Homes.Button.Control"
+                android:layout_width="0dp"
+                android:layout_height="48dp"
+                android:layout_marginEnd="4dp"
+                android:layout_weight="1"
+                android:background="@drawable/tempo_homes"
+                android:textColor="@color/tempo_wort" />
+
+            <Button
+                android:id="@+id/spieler_tempo_4"
+                style="@style/Widget.Homes.Button.Control"
+                android:layout_width="0dp"
+                android:layout_height="48dp"
+                android:layout_marginEnd="4dp"
+                android:layout_weight="1"
+                android:background="@drawable/tempo_homes"
+                android:textColor="@color/tempo_wort" />
+
+            <Button
+                android:id="@+id/spieler_tempo_5"
+                style="@style/Widget.Homes.Button.Control"
+                android:layout_width="0dp"
+                android:layout_height="48dp"
+                android:layout_marginEnd="4dp"
+                android:layout_weight="1"
+                android:background="@drawable/tempo_homes"
+                android:textColor="@color/tempo_wort" />
+
+        </LinearLayout>
+        </LinearLayout>
+
+        <TextView
+            android:id="@+id/spieler_satz"
+            style="@style/Text.Homes.Body"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/space_md"
+            android:accessibilityLiveRegion="polite"
+            android:gravity="center" />
+
+        <Button
+            android:id="@+id/spieler_lautsprecher"
+            style="@style/Widget.Homes.Button.Ghost"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/space_lg"
+            android:text="@string/hoeren_lautsprecher" />
+    </LinearLayout>
+</ScrollView>

@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- One podcast's switch and its end, above its episodes. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:layout_marginTop="@dimen/space_sm"
+    android:layout_marginBottom="@dimen/space_md"
+    android:background="@drawable/card_homes"
+    android:orientation="vertical"
+    android:padding="@dimen/space_md">
+
+    <androidx.appcompat.widget.SwitchCompat
+        android:id="@+id/hoeren_immer"
+        style="@style/Text.Homes.Title"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:minHeight="48dp"
+        android:text="@string/hoeren_immer" />
+
+    <TextView
+        style="@style/Text.Homes.Label"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="@string/hoeren_immer_was" />
+
+    <Button
+        android:id="@+id/hoeren_beenden"
+        style="@style/Widget.Homes.Button.Control"
+        android:layout_width="wrap_content"
+        android:layout_height="48dp"
+        android:layout_marginTop="@dimen/space_xs"
+        android:paddingStart="@dimen/space_md"
+        android:paddingEnd="@dimen/space_md"
+        android:text="@string/hoeren_beenden" />
+</LinearLayout>

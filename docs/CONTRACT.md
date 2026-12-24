@@ -1744,3 +1744,33 @@ to check (`verbindung/BoxWeg.kt`, channel `box`, low importance).
   told apart; the notification says so.
 - **Limit**: with the screen off and no part of the Homes account synced there is no contact; it is noticed once the
   phone is used.
+
+## (v) Podcasts und Hörbücher: the app's own player
+
+(The owner, 2026-12-24: „Den Player mit allen vier Teilen bitte direkt.“; „Ich würde eine angefangene Folge immer Lokal
+halten wollen und einzelne auswählen wollen, vielleicht sogar immer die aktuellsten Lokal haben wollen.“; books „dann
+aber vom Server laden und auch Lokal speichern“.) `hoeren/player/`; Homes' side is homes `docs/REFERENCE.md`, „The app's
+player“, and ADR 0001 §17.
+
+- **The way in** is `PlayerListeActivity`, by explicit intent; the area `podcasts` opens it. Homes' start page has no such area
+  today, only „Hören & Sehen“ (`hoeren`), whose tile still opens Homes' page: its own screen in the app leads here.
+- **A podcast** the phone loads from its publisher, feed and sound (`Feed.kt`, `Speicher.kt`): the publisher sees the
+  phone's address as with any podcast app, the name „Homes“ and nothing else of it, never the token. A feed is a
+  stranger's XML: no document type, no entity, at most 30 MB and 300 episodes, its HTML neither kept nor shown.
+  `http://` becomes `https://`; a publisher without it cannot be heard.
+- **A book** comes from Homes (`GET /napi/hoeren/buecher/{id}/datei/{datei}`) with the phone's token, at home and away.
+  Its files are one piece: one bar and one position over the whole (`StueckQuelle`).
+- **Kept on the phone** (`filesDir/hoeren/ton`, one media3 cache): what the person began or tapped, at once and on any
+  net; with „Die neueste Folge immer laden“ the newest one, on an unmetered net only. A broken download goes on by
+  Range. Only the download writes the cache, the player reads it. What is heard to the end (15 seconds before it), or
+  taken away, is deleted.
+- **Where one stopped** is kept here every 10 seconds, told to Homes every minute and at each pause and the end
+  (`POST /napi/hoeren/stelle`), and without a net told later. The later one stands, also another phone's; it is read
+  when the list opens.
+- **The service** (`HoerenDienst`) plays on with the screen locked, with Android's media notification: pause, 30 seconds
+  back and forth, the bar. It plays only a piece the phone's record names, and answers Android's controls and this app.
+- **On a speaker** (episodes only): `GET` and `POST /napi/hoeren/lautsprecher`, at home or over the VPN (homes ADR 0009;
+  from outside Homes' sentence is shown). `sprung` says whether it went to the position, read back by Homes: `ja`,
+  `nein` (the screen says it plays from the start), else „sagt er nicht“. „Hier weiterhören“ stops it and goes on here.
+  A book has no address a speaker could fetch, so the button is not there. No Google Cast, no Play services.
+- **The pairing ends**: the record, the sound and the jobs go.

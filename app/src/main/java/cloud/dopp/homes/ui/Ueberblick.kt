@@ -21,6 +21,7 @@ import cloud.dopp.homes.data.ServerStore
 import cloud.dopp.homes.einrichtung.Abschnitte
 import cloud.dopp.homes.einrichtung.Bilder
 import cloud.dopp.homes.einrichtung.EinrichtungStore
+import cloud.dopp.homes.hoeren.player.PlayerListeActivity
 import cloud.dopp.homes.kann.Kann
 import cloud.dopp.homes.kann.KannBereich
 import cloud.dopp.homes.kann.KannStore
@@ -78,6 +79,7 @@ object Ueberblick {
         val seite = base?.let { b.pfad?.let { p -> HomesPages.url(it, p) } }
         val url = when {
             b.id == DATEIEN && Laufwerk.angeboten(kann) -> return { ZuhauseActivity.oeffnen(a) } // the phone's own files app; else Homes' page
+            b.id == PODCASTS -> return { a.startActivity(PlayerListeActivity.intent(a)) } // the app's own player (owner 2026-12-24)
             b.nurTelefon -> return eigenerBildschirm(a, b.id)
             b.id == KannKey.ARCHIV -> StartAngebot.archiv(kann, base)
             b.id == KannKey.APPS -> kann.appsUrl ?: seite // Laib's list itself; else Homes' /apps leads there
@@ -170,6 +172,7 @@ object Ueberblick {
     private const val MODUL = "modul:"
     private const val DATEIEN = "netzlaufwerk"
     private const val STANDORT = "standort"
+    private const val PODCASTS = "podcasts"
     private const val KONTAKTE = "kontakte"
     private const val KACHEL = "kachel" // Homes' word for a tile of Start
     private const val NEU = "neu:"

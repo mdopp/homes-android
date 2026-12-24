@@ -37,6 +37,10 @@ import java.io.File
  * no job, no alarm and no wakelock: the points go to Homes while a delivery
  * has the phone awake anyway.
  *
+ * The player for podcasts and audiobooks (owner 2026-12-24: „Den Player mit allen vier Teilen bitte direkt.“): the
+ * third foreground service, `mediaPlayback`, only while something plays, its media notification Android's own; and
+ * the third job, the download of what the person wants on the phone, never in front and silent.
+ *
  * No Google Play services, anywhere (the owner's decision, 2026-11-02): no
  * `com.google.android.gms` library, class or permission.
  *
@@ -83,6 +87,9 @@ class ManifestTest {
     /** The Hochladen job (owner, 2026-11-04): its worker, its foreground and its notification, in one file. */
     private val hochladenFile = "app/src/main/java/cloud/dopp/homes/hochladen/Hochladen.kt"
 
+    /** The player's download job (owner 2026-12-24): never in front, no notification. */
+    private val ladenFile = "app/src/main/java/cloud/dopp/homes/hoeren/player/Laden.kt"
+
     /** The source manifest's entries that take a library's entry out of the merged one. */
     private val removed = Regex("""<(service|receiver|provider|uses-permission)\b[^>]*tools:node="remove"[^>]*/>""")
 
@@ -107,6 +114,7 @@ class ManifestTest {
         "INTERNET",
         "FOREGROUND_SERVICE", "FOREGROUND_SERVICE_SPECIAL_USE", // the live service
         "FOREGROUND_SERVICE_DATA_SYNC", // the Hochladen job while it uploads (owner, 2026-11-04)
+        "FOREGROUND_SERVICE_MEDIA_PLAYBACK", // the player while it plays (owner 2026-12-24)
         "RECEIVE_BOOT_COMPLETED", // its restart after boot
         "POST_NOTIFICATIONS", // its notification, shown on Android 13+
         // its restart after the process died: on the exemption list a restart may go foreground
@@ -152,26 +160,34 @@ class ManifestTest {
             assertFalse("a storage permission: $word", permissions(merged).any { it.contains(word) })
         }
         val foreground = Regex("""android:foregroundServiceType="([^"]+)"""").findAll(merged).map { it.groupValues[1] }.toList()
-        assertEquals("two foreground services, the live one and the uploads'", 2, foreground.size)
-        assertEquals(setOf("specialUse", "dataSync"), foreground.toSet())
+        assertEquals("three foreground services, the live one, the uploads' and the player's", 3, foreground.size)
+        assertEquals(setOf("specialUse", "dataSync", "mediaPlayback"), foreground.toSet())
         val wm = merged.substringAfter("androidx.work.impl.foreground.SystemForegroundService").substringBefore("/>")
         assertTrue("WorkManager's foreground service runs the uploads as a data sync: $wm", wm.contains("""android:foregroundServiceType="dataSync""""))
         assertTrue("the job runs through JobScheduler", merged.contains("androidx.work.impl.background.systemjob.SystemJobService"))
     }
 
     /**
-     * Two foreground services: the live widgets', `specialUse`, with the reason
-     * Play asks for, always there; and WorkManager's, `dataSync`, for the
-     * Hochladen job only while it uploads (owner, 2026-11-04).
+     * Three foreground services: the live widgets', `specialUse`, with the reason
+     * Play asks for, always there; WorkManager's, `dataSync`, for the
+     * Hochladen job only while it uploads (owner, 2026-11-04); and the player's, `mediaPlayback`,
+     * only while it plays (owner 2026-12-24): exported, as Android's own controls bind it, and
+     * answering only them and this app.
      */
     @Test
     fun theLiveForegroundServiceAndTheUploadsAndTheWidgetLists() {
         val services = Regex("""<service\b[^>]*>""").findAll(manifest.replace(removed, "")).map { it.value }.toList()
         val foreground = services.filter { it.contains("foregroundServiceType") }
-        assertEquals("foreground services: $foreground", 2, foreground.size)
+        assertEquals("foreground services: $foreground", 3, foreground.size)
+        val spieler = foreground.single { it.contains("mediaPlayback") }
+        assertTrue(spieler, spieler.contains("""android:name=".hoeren.player.HoerenDienst"""") && spieler.contains("""android:exported="true""""))
+        assertTrue(
+            "the player answers no other app",
+            sources.getValue("app/src/main/java/cloud/dopp/homes/hoeren/player/HoerenDienst.kt").contains("controllerInfo.packageName == packageName || controllerInfo.isTrusted"),
+        )
         val upload = foreground.single { it.contains("androidx.work.impl.foreground.SystemForegroundService") }
         assertTrue(upload, upload.contains("""android:foregroundServiceType="dataSync""""))
-        val fgs = foreground.single { it != upload }
+        val fgs = foreground.single { it != upload && it != spieler }
         assertTrue(fgs, fgs.contains("""android:name=".realtime.LiveService""""))
         assertTrue(fgs, fgs.contains("""android:foregroundServiceType="specialUse""""))
         assertTrue(fgs, fgs.contains("""android:exported="false""""))
@@ -187,7 +203,7 @@ class ManifestTest {
         val hce = services.filter { it.contains(".ausloeser.") }
         assertEquals("one bound HCE service, „WLAN anbieten“'s", listOf(".ausloeser.WlanAnbietenDienst"), hce.map { Regex("""android:name="([^"]+)"""").find(it)!!.groupValues[1] })
         // the tool widget's list service went with it (owner 2026-11-28): no service beyond these
-        assertEquals(emptyList<String>(), services - fgs - upload - konto.toSet() - hce.toSet())
+        assertEquals(emptyList<String>(), services - fgs - upload - spieler - konto.toSet() - hce.toSet())
         // dataSync is capped at 6 h a day (Android 15): never the live widgets', only the uploads' (the job says when it runs out)
         assertEquals("dataSync only for the uploads", 1, Regex("""foregroundServiceType="dataSync"""").findAll(manifest).count())
     }
@@ -400,7 +416,7 @@ class ManifestTest {
     @Test
     fun oneWorkerLibraryAndNoWebShellInTheBuild() {
         val work = Regex("""implementation\s+'(androidx\.work:[^:']+)""").findAll(gradle).map { it.groupValues[1] }.toList()
-        assertEquals("WorkManager for the backup and the Hochladen job only (#194, owner 2026-11-04)", listOf("androidx.work:work-runtime"), work)
+        assertEquals("WorkManager for the backup, the Hochladen job and the player's download only (#194, owner 2026-11-04, 2026-12-24)", listOf("androidx.work:work-runtime"), work)
         assertFalse("the Bubblewrap TWA block", gradle.contains("twaManifest"))
         assertFalse("android-browser-helper", gradle.contains("androidbrowserhelper"))
     }
@@ -454,9 +470,11 @@ class ManifestTest {
 
     /**
      * Nothing that runs the app later or keeps the CPU up — no job (JobScheduler),
-     * no alarm (AlarmManager), no wakelock (PowerManager) — but two workers, each
-     * in its one file: the backup (#194), which never goes foreground, and
-     * Hochladen (owner, 2026-11-04), in front only while it uploads. Asking
+     * no alarm (AlarmManager), no wakelock (PowerManager) — but three workers, each
+     * in its one file: the backup (#194), which never goes foreground,
+     * Hochladen (owner, 2026-11-04), in front only while it uploads, and the player's
+     * download (owner 2026-12-24), never in front. The player's own service keeps the phone
+     * awake only while it plays, by media3's wake mode. Asking
      * PowerManager whether the screen is on is fine; holding it awake is not.
      */
     @Test
@@ -467,12 +485,15 @@ class ManifestTest {
             "newWakeLock", "WakeLock", "PARTIAL_WAKE_LOCK", "acquire(",
             "CoroutineWorker",
         ) + noneSay("setForeground", "ForegroundInfo", except = setOf(hochladenFile)) +
-            noneSay("androidx.work", "WorkManager", "WorkRequest", except = setOf(workerFile, hochladenFile))
+            noneSay("androidx.work", "WorkManager", "WorkRequest", except = setOf(workerFile, hochladenFile, ladenFile))
         assertTrue("left in the sources:\n" + hits.joinToString("\n"), hits.isEmpty())
         val worker = sources.getValue(workerFile)
-        assertEquals("two workers", 2, Regex(""": Worker\(""").findAll(sources.values.joinToString("\n")).count())
+        assertEquals("three workers", 3, Regex(""": Worker\(""").findAll(sources.values.joinToString("\n")).count())
         assertTrue(worker.contains("class SicherungWorker(") && worker.contains(": Worker("))
         assertTrue(sources.getValue(hochladenFile).contains("class HochladenWorker("))
+        val laden = sources.getValue(ladenFile)
+        assertTrue(laden.contains("class LadeWorker(") && !laden.contains("setForeground"))
+        assertTrue("what loads by itself waits for an unmetered net", laden.contains("anstossen(ctx, WLAN, NetworkType.UNMETERED)"))
         assertFalse("the backup never goes foreground", worker.contains("setForeground"))
     }
 
@@ -509,6 +530,7 @@ class ManifestTest {
             .map { RepoFiles.relative(it) }
         assertTrue("Google Play services in the build: $inBuild", inBuild.isEmpty())
         assertFalse("Google Play services in the merged manifest", merged.contains("com.google.android.gms"))
+        assertFalse("no cast module: it would bring them", gradles.any { it.readText().contains("media3-cast") })
         val inSources = noneSay("com.google.android.gms", "com.google.firebase")
         assertTrue("left in the sources:\n" + inSources.joinToString("\n"), inSources.isEmpty())
     }

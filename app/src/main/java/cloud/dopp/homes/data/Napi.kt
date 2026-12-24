@@ -1644,4 +1644,105 @@ object Napi {
 
     /** Makes the account, or gives it a new password; at home or over the VPN only. */
     val LAUFWERK = Endpoint(Method.POST, "/napi/netzlaufwerk", reply = listOf(LaufwerkJson))
+
+    // --- the player: podcasts and audiobooks (owner 2026-12-24; docs/CONTRACT.md (v)) ---
+
+    /** Where the person stopped, in an episode ([FEED], [FOLGE]) or a book ([BUCH]): seconds over the whole, and when. */
+    object StelleJson {
+        const val STELLE = "stelle"
+        const val FEED = "feed"
+        const val FOLGE = "folge"
+        const val BUCH = "buch"
+        const val SEKUNDEN = SprechenZugJson.SEKUNDEN
+        const val DAUER = "dauer"
+        const val FERTIG = TeilJson.FERTIG
+        const val AM = "am_ms"
+        const val FEHLER = StandJson.FEHLER
+    }
+
+    /** `GET /napi/hoeren/podcasts`: the subscriptions, and the [StelleJson]s of their episodes. */
+    object HoerenPodcastsJson {
+        const val PODCASTS = "podcasts"
+        const val STELLEN = "stellen"
+        const val FEED = StelleJson.FEED
+        const val FOLGE = StelleJson.FOLGE
+        const val TITEL = MerkenJson.TITLE
+    }
+
+    /** What came of a subscription, in Homes' words. */
+    object HoerenSatzJson {
+        const val SATZ = "satz"
+        const val FEHLER = StandJson.FEHLER
+    }
+
+    /** A book of the box, its length in seconds; in the list with its [STELLE]. */
+    object HoerbuchJson {
+        const val ID = "id"
+        const val TITEL = HoerenPodcastsJson.TITEL
+        const val AUTOR = "autor"
+        const val DAUER = StelleJson.DAUER
+    }
+
+    /** `GET /napi/hoeren/buecher`: [HoerbuchJson]s. */
+    object HoerbuecherJson {
+        const val BUECHER = "buecher"
+        const val STELLE = StelleJson.STELLE
+    }
+
+    /** `GET /napi/hoeren/buecher/{id}`: the book's audio files in order. */
+    object HoerbuchDateienJson {
+        const val DATEIEN = StandJson.DATEIEN
+        const val ID = HoerbuchJson.ID
+        const val DAUER = StelleJson.DAUER
+        const val GROESSE = "groesse"
+    }
+
+    /** The speakers at home that take an address. */
+    object LautsprecherJson {
+        const val LAUTSPRECHER = "lautsprecher"
+        const val ENTITY_ID = "entity_id"
+        const val NAME = "name"
+        const val RAUM = "raum"
+        const val FEHLER = StandJson.FEHLER
+    }
+
+    /** What came of an episode on a speaker: whether it went to the position. */
+    object SprungJson {
+        const val SPRUNG = "sprung"
+        const val FEHLER = StandJson.FEHLER
+    }
+
+    /** Back from the speaker: how far it was; absent when it does not say. */
+    object GeholtJson {
+        const val SEKUNDEN = StelleJson.SEKUNDEN
+        const val FEHLER = StandJson.FEHLER
+    }
+
+    /** [SprungJson.SPRUNG]: the speaker went to the position; it did not. Anything else: it does not say. */
+    const val SPRUNG_JA = "ja"
+    const val SPRUNG_NEIN = "nein"
+
+    /** The person's podcasts and where they stopped in episodes. */
+    val HOEREN_PODCASTS = Endpoint(Method.GET, "/napi/hoeren/podcasts", reply = listOf(HoerenPodcastsJson))
+    val HOEREN_ABONNIEREN = Endpoint(Method.POST, "/napi/hoeren/podcasts", body = listOf("link"), reply = listOf(HoerenSatzJson))
+    val HOEREN_BEENDEN = Endpoint(Method.POST, "/napi/hoeren/podcasts/beenden", body = listOf(StelleJson.FEED), reply = listOf(HoerenSatzJson))
+
+    /** Where the person stopped, in an episode (`feed`, `folge`) or a book (`buch`): the later one stands and is answered. */
+    val HOEREN_STELLE = Endpoint(
+        Method.POST, "/napi/hoeren/stelle",
+        body = listOf(
+            StelleJson.FEED, StelleJson.FOLGE, StelleJson.BUCH, HoerenPodcastsJson.TITEL,
+            StelleJson.SEKUNDEN, StelleJson.DAUER, StelleJson.FERTIG, StelleJson.AM,
+        ), reply = listOf(StelleJson),
+    )
+    val HOEREN_BUECHER = Endpoint(Method.GET, "/napi/hoeren/buecher", reply = listOf(HoerbuecherJson, HoerbuchJson))
+    val HOEREN_BUCH = Endpoint(Method.GET, "/napi/hoeren/buecher/{id}", reply = listOf(HoerbuchJson, HoerbuchDateienJson))
+
+    /** A book's audio file, a part of it by [RANGE]: the player and the download read it, media3 sends the header. */
+    val HOEREN_DATEI = Endpoint(Method.GET, "/napi/hoeren/buecher/{id}/datei/{datei}", headers = listOf(RANGE))
+
+    /** The speakers at home, an episode on one from a position, and back to the phone. */
+    val HOEREN_LAUTSPRECHER = Endpoint(Method.GET, "/napi/hoeren/lautsprecher", reply = listOf(LautsprecherJson))
+    val HOEREN_AUF = Endpoint(Method.POST, "/napi/hoeren/lautsprecher", body = listOf("entity_id", "url", StelleJson.SEKUNDEN), reply = listOf(SprungJson))
+    val HOEREN_HOLEN = Endpoint(Method.POST, "/napi/hoeren/lautsprecher/holen", body = listOf("entity_id", "url"), reply = listOf(GeholtJson))
 }

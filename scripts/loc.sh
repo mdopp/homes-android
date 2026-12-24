@@ -18,7 +18,7 @@ kt() { find "$@" -name '*.kt' -exec cat {} + 2>/dev/null | wc -l; }
 budget() { # budget <package> <cap>  — "." is the files beside the packages
   name=$1 cap=$2
   if [ "$name" = . ]; then prod=$(find $src -maxdepth 1 -name '*.kt' -exec cat {} + 2>/dev/null | wc -l)
-  else prod=$(kt "$src/$name"); fi
+  else prod=$(kt "$src/$name" -maxdepth 1); fi # a package inside another (hoeren/player) has its own line
   echo "$name: $prod of $cap"
   [ "$prod" -le "$cap" ] || { echo "error: $name over its cap of $cap lines (scripts/loc.sh)"; bad=1; }
   known="$known $name"
@@ -63,7 +63,8 @@ budget sicherung 4542  # 3,031: Daten sichern — backups, contacts, SMS and cal
                        # 4466 -> 4614 (owner 2026-11-30 (Namen: ein Modell für alle Stationen), owner approved 2026-12-01 „Ja“): the correction writes a name 1:1 (EinName: only the row it names, others of the same name, over the version or name seen, the display name left to Android), reports the row as it is when not written and the contact's card after the run (HandyKontakte.karte, Kontaktbuch.karte, FesteUid.dazu)
                        # 4614 -> 4486 (owner 2026-11-30 (Namen: ein Modell für alle Stationen), lowered): the folded name writer (GanzerName), the per-field names, Kennen's Zusatz and the old report (abweichend) gone
                        # 4486 -> 4542 (owner 2026-12-01 (frisch vor dem Schreiben, Sperre aufheben), owner approved 2026-12-01 „Ja“): before a correction is written the contact's card goes to Homes first and only what Homes still finds right is written (KorrekturenLauf.frisch); the stream's karte frame answered with that one card (KorrekturJetzt.karte, karteSenden)
-budget ui        5000  # 5050 -> 5000 (owner 2026-12-24, lowered): „Dieses Telefon“ is no page of its own, its rows are behind the gear;
+budget ui        5002  # 5000 -> 5002 (the player, owner 2026-12-24: „Den Player mit allen vier Teilen bitte direkt.“): the area podcasts opens it;
+                       # 5050 -> 5000 (owner 2026-12-24, lowered): „Dieses Telefon“ is no page of its own, its rows are behind the gear;
                        # 5125 -> 5050 (owner 2026-12-23, one start page for the app and the web, lowered): the app's own list of areas and its own reading of the energy gone, the gear's page in;
                        # 5111 -> 5125 (the owner 2026-12-22: his phone notices when the box is down; the raise to be OK'd by him): its switch under „Dieses Telefon“
                        # 5104 -> 5111 (the owner 2026-12-22: „einfach ein Widget, und beim Einschalten darauf hinweisen. Evtl. sollte es per Default an sein.“): its one notice on the start screen (Jetzt);
@@ -102,7 +103,8 @@ budget ui        5000  # 5050 -> 5000 (owner 2026-12-24, lowered): „Dieses Tel
                        # 4246 -> 4375 (field bug 2026-11-30 (Namen halb übernommen), owner approved 2026-11-30 „Ja“): GanzerName, a whole name written into every name row in one batch or none, NFC-compared, what the phone has said back;
                        #   the export's name from the first writable raw contact's row, the one the correction writes; a refused batch reported as nothing written
                        # 4001 -> 4002 (owner 2026-12-03 (Telefon misst für die Werkstatt), owner approved 2026-12-03 „Ja“): HomeActivity's front fetches what the Werkstatt asked this phone to measure (MessungFrage.holen)
-budget data      3932  # 3930 -> 3932: an order says which skills it was given and opened (owner 2026-12-22: „Ja mach das“, laib Ablauf L-219, mdopp/homes#559; the need, the raise to be OK'd by him);
+budget data      3979  # 3932 -> 3979 (the player, owner 2026-12-24: „Den Player mit allen vier Teilen bitte direkt.“): its ten calls to Homes and their shapes;
+                       # 3930 -> 3932: an order says which skills it was given and opened (owner 2026-12-22: „Ja mach das“, laib Ablauf L-219, mdopp/homes#559; the need, the raise to be OK'd by him);
                        # 3918 -> 3930 (the security review the owner asked to have closed, 2026-12-22, homes ADR 0011; the raise to be OK'd by him): the pairing's secret, its fingerprint and the call that turns the link's code into the token (Pairing, ApiClient.koppeln), whoami gone;
                        # 3917 -> 3918 (the owner 2026-12-22: his phone notices when the box is down; the raise to be OK'd by him): the sync's client named for it
                        # 3914 -> 3917 (owner 2026-12-22, „Für dich … Passt“, mdopp/homes#556): a card's `ruht`;
@@ -186,6 +188,9 @@ budget einrichtung 675 # 598 -> 675 (owner 2026-12-24: „Seite ohne Browser lei
                        # on the start screen, the launcher's four shortcuts and their trampoline
 budget hochladen  740  #   555 on 2026-11-04, a new package (owner): the Hochladen job — music and Takeout ZIPs, with the screen off;
                        # 583 -> 741 (owner, 2026-11-04: what shows as a notification shows in the open app): hochladen/Stand.kt, the row; 741 -> 740 (clean-up 2026-11-28, owner: „schau auch mal, ob wir nicht mal wieder Code aufräumen können“): lowered to its size
+budget hoeren/player 1900 #   new package 2026-12-24 (owner 2026-12-24: „Den Player mit allen vier Teilen bitte direkt.“; he approved about
+                       #   1,500 lines, the rest to be OK'd in the PR): „Podcasts und Hörbücher“ — the list, the player and its service (media3), the feeds, the sound kept
+                       #   on the phone, an episode on a speaker; hoeren/ itself is the other half of the tile
 budget archiv     247  #   new package 2026-11-11 (owner's call in its PR): Share → „Ins Archiv“, a Facebook or
                        # LinkedIn export told by its structure, encrypted on the phone to the archive, uploaded as `sozial`
 budget realtime   641  #   636 -> 641 (caps lifted for the owner's wish 2026-12-10 on the permanent notification, „Da sollte doch auch schon lange … etwas anderes stehen.“; the request counts as his yes, as the raises before, mdopp/homes#483): the jetzt frame read and answered by asking Homes; 664 -> 636 (lowered, 2026-12-07): the notification's words and channel moved to zeile/;   635: the live stream and its foreground service; 667 -> 617 (owner approved 2026-11-28 (Energie nur als Link)): no energy watch
@@ -298,8 +303,7 @@ budget verbindung 417  # 391 -> 417 (owner 2026-12-23: „Es schaltet direkt sta
 budget .           46  # 45 -> 46: the box-is-down notice of #377 (the owner 2026-12-22: his phone notices when the box is down), merged while this file was cut off after `data` and could not fail; set to the size it has, the raise to be OK'd by him;
                        #    33: HomesConfig.kt
                        # 35 -> 45 (owner approved 2026-11-28 (Was teilen? vorne öffnen)): HomesApp, the Application that registers Vorne
-for d in "$src"/*/; do
-  p=$(basename "$d")
+for p in $(find "$src" -mindepth 2 -name '*.kt' -printf '%P\n' | sed 's#/[^/]*$##' | sort -u); do
   case " $known " in *" $p "*) ;; *) echo "error: package $p has no cap in scripts/loc.sh"; bad=1 ;; esac
 done
 echo "total production: $(kt $src)  tests: $(kt app/src/test app/src/androidTest)"
