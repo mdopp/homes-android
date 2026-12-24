@@ -98,6 +98,7 @@ object Ueberblick {
         val schirm: Class<out Activity>? = when (b.id) {
             KannKey.EINKAUF -> EinkaufActivity::class.java
             KannKey.AUFTRAEGE -> AuftraegeActivity::class.java
+            KONTAKTE -> AustauschActivity::class.java
             else -> HoerenActivity.bildschirm(b.id)
         }
         return schirm?.let { c -> { a.startActivity(Intent(a, c)) } }
@@ -170,12 +171,6 @@ object Ueberblick {
             setOnClickListener {
                 geoeffnet(a, b.key, b.neu)
                 b.tap()
-            }
-            if (b.key.removePrefix(MODUL) == KONTAKTE) { // owner 2026-12-24: sharing a contact stays in the app
-                setOnLongClickListener {
-                    a.startActivity(Intent(a, AustauschActivity::class.java))
-                    true
-                }
             }
         }
 

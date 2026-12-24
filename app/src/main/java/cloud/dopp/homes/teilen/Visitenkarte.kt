@@ -22,9 +22,6 @@ object Visitenkarte {
 
     enum class Feld { NAME, MOBIL, TELEFON, MAIL, ADRESSE, GEBURTSTAG, FIRMA, SPITZNAMEN, PROFILE }
 
-    /** The fields a card need not have: no „Visitenkarte bearbeiten“ for them. */
-    val FREIWILLIG = setOf(Feld.SPITZNAMEN, Feld.PROFILE)
-
     /**
      * What a contact has, each field one value or none; its nicknames and gamer tags (owner 2026-11-29)
      * all, as one value each: one a line, a tag `<platform>\t<name>` ([anzeige] says them as text).
