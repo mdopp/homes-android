@@ -232,6 +232,25 @@ class NapiContractTest {
                 body = setOf("aenderungen"), required = setOf("aenderungen"),
                 sends = setOf("listen", "id", "name", "meine", "zeilen", "text", "herkunft", "erledigt", "rezepte", "getan", "abgelehnt", "fehler"),
             ),
+            // Musik and Gesehen & Gehört on the phone (owner 2026-12-24; mdopp/homes#564)
+            Route(
+                "GET", "/napi/musik", "internal/napi/musik.go: antworten; a file and a link internal/musik/eingang.go (Zeile, Link)",
+                sends = setOf("dazu", "zeilen", "stand", "name", "text", "lauf", "loeschen", "links", "art", "titel", "pfad", "satz", "zurueck", "fehler"),
+            ),
+            Route(
+                "POST", "/napi/musik/datei", "internal/napi/musik.go: tun; {fehler} with 400, 403, 409, 500, 503",
+                body = setOf("tun", "lauf", "name", "id"), required = setOf("tun"),
+                sends = setOf("dazu", "zeilen", "stand", "name", "text", "lauf", "loeschen", "links", "art", "titel", "pfad", "satz", "zurueck", "fehler"),
+            ),
+            Route(
+                "GET", "/napi/gesehen", "internal/napi/gesehen.go: get; a card internal/gesehen/zuletzt.go (Karte, Eintrag)",
+                sends = setOf("karten", "titel", "zeilen", "text", "satz", "stumm", "arten", "hinweis", "wunschliste", "fehler"),
+            ),
+            Route(
+                "POST", "/napi/gesehen", "internal/napi/gesehen.go: wunsch",
+                body = setOf("titel", "art"), required = setOf("titel"),
+                sends = setOf("karten", "titel", "zeilen", "text", "satz", "stumm", "arten", "hinweis", "wunschliste", "fehler"),
+            ),
             // Das Telefon misst für die Werkstatt (homes ADR 0006 §6, owner 2026-12-03; mdopp/homes feat/telefon-misst, registered messen.go:43-50)
             Route(
                 "GET", "/napi/messen", "internal/napi/messen.go:66-73, a request messen.go:30-40",
@@ -620,7 +639,7 @@ class NapiContractTest {
          * and every path Homes does not serve land on Start (main.go:77), so a
          * wrong page would never fail loudly — only this list catches it.
          */
-        val PAGES = setOf("/start", "/raeume", "/energie", "/kalender", "/notizen", "/box", "/box/geraete", "/pair-device", "/standort", "/daten-sichern", "/meine-daten", "/fuer-dich", "/einkauf")
+        val PAGES = setOf("/start", "/raeume", "/energie", "/kalender", "/notizen", "/box", "/box/geraete", "/pair-device", "/standort", "/daten-sichern", "/meine-daten", "/fuer-dich", "/einkauf", "/musik", "/gesehen")
 
         /** What the widgets and the pairing need: each must be declared. */
         val NEEDED = setOf(
@@ -648,6 +667,7 @@ class NapiContractTest {
             "GET /napi/automationen", "POST /napi/ausloeser/tag/{tag}/verbinden", "POST /napi/ausloeser/tag/{tag}/loesen",
             "POST /napi/ausloeser/tag/{tag}/neu", "GET /napi/ausloeser/freigabe/{id}",
             "POST /napi/netzlaufwerk", "GET /napi/einkauf", "POST /napi/einkauf",
+            "GET /napi/musik", "POST /napi/musik/datei", "GET /napi/gesehen", "POST /napi/gesehen",
             "GET /napi/messen", "POST /napi/messen/{id}/antwort", "POST /napi/messen/{id}/ergebnis",
             "GET /napi/auftraege", "POST /napi/auftraege", "GET /napi/auftraege/{id}", "POST /napi/auftraege/{id}/nachricht",
             "POST /napi/auftraege/{id}/anhang", "GET /napi/auftraege/{id}/anhang/{aid}", "GET /napi/auftraege/modelle", "POST /napi/auftraege/{id}/modell",
@@ -691,6 +711,9 @@ class NapiContractTest {
             "app/src/main/java/cloud/dopp/homes/messen/MessenClient.kt",
             "app/src/main/java/cloud/dopp/homes/laufwerk/LaufwerkClient.kt",
             "app/src/main/java/cloud/dopp/homes/einkauf/EinkaufClient.kt",
+            "app/src/main/java/cloud/dopp/homes/hoeren/Blatt.kt",
+            "app/src/main/java/cloud/dopp/homes/hoeren/MusikActivity.kt",
+            "app/src/main/java/cloud/dopp/homes/hoeren/GesehenActivity.kt",
             "app/src/main/java/cloud/dopp/homes/auftraege/AuftraegeClient.kt",
             "app/src/main/java/cloud/dopp/homes/auftraege/Skill.kt",
             "app/src/main/java/cloud/dopp/homes/sprechen/SprechenClient.kt",

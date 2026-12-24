@@ -28,6 +28,7 @@ import cloud.dopp.homes.data.PairLinks
 import cloud.dopp.homes.data.Pairing
 import cloud.dopp.homes.data.ServerStore
 import cloud.dopp.homes.data.TokenStore
+import cloud.dopp.homes.data.Vorrat
 import cloud.dopp.homes.einkauf.EinkaufStore
 import cloud.dopp.homes.einkauf.Nachtrag
 import cloud.dopp.homes.einrichtung.Abschnitte
@@ -668,6 +669,7 @@ class HomeActivity : AppCompatActivity() {
         cloud.dopp.homes.verbindung.BoxWeg.vergessen(this)
         StartReihe.clear(this)
         EinkaufStore.clear(this) // the lists, and what still waited
+        Vorrat.leeren(this) // the screens' last answers
         EinrichtungStore.clear(this) // and its modules and tasks
         Teilen.schalten(this, null) // every share target and widget provider as before
         Anbieter.schalten(this, null)

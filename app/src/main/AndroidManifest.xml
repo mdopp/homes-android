@@ -261,6 +261,24 @@
             android:theme="@style/Theme.Homes"
             android:windowSoftInputMode="stateHidden|adjustResize" />
 
+        <!-- „Hören & Sehen“ and its own screens (owner 2026-12-24). -->
+        <activity
+            android:name=".hoeren.HoerenActivity"
+            android:exported="false"
+            android:label="@string/hoeren_titel"
+            android:theme="@style/Theme.Homes" />
+        <activity
+            android:name=".hoeren.MusikActivity"
+            android:exported="false"
+            android:label="@string/musik_titel"
+            android:theme="@style/Theme.Homes" />
+        <activity
+            android:name=".hoeren.GesehenActivity"
+            android:exported="false"
+            android:label="@string/gesehen_titel"
+            android:theme="@style/Theme.Homes"
+            android:windowSoftInputMode="stateHidden|adjustResize" />
+
         <!-- „Melden, wenn die Box nicht erreichbar ist“: its switch. -->
         <activity
             android:name=".verbindung.BoxWegActivity"

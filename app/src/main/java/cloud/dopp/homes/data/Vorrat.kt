@@ -22,6 +22,11 @@ object Vorrat {
     /** The kept answer for [name], or null. Read it off the main thread when it can be large. */
     fun lies(ctx: Context, name: String): String? = runCatching { datei(ctx, name)?.takeIf { it.isFile }?.readText() }.getOrNull()
 
+    /** Another person may hold the phone now: nothing kept is theirs to see. */
+    fun leeren(ctx: Context) {
+        runCatching { File(ctx.cacheDir, ORDNER).deleteRecursively() }
+    }
+
     /** Keeps [body] as [name]'s answer; a failure to write only means the next open asks Homes first. */
     fun merke(ctx: Context, name: String, body: String) {
         runCatching {

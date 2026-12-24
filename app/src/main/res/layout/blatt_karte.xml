@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- A titled card of rows (hoeren/). -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:layout_marginTop="@dimen/space_md"
+    android:orientation="vertical">
+
+    <TextView
+        android:id="@+id/karte_titel"
+        style="@style/Text.Homes.Title"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginBottom="@dimen/space_xs" />
+
+    <LinearLayout
+        android:id="@+id/karte_zeilen"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:background="@drawable/card_homes"
+        android:orientation="vertical"
+        android:paddingTop="@dimen/bereich_abstand"
+        android:paddingBottom="@dimen/bereich_abstand" />
+</LinearLayout>

@@ -379,6 +379,8 @@ app/src/main/java/cloud/dopp/homes/
                encrypted, straight to the box, at home or over the VPN; Android 8 and later
   einkauf/     „Einkauf“ (owner 2026-12-24; docs/CONTRACT.md (v)): the household's list and the person's own, kept on the
                phone, each change shown at once and queued until Homes has it (EinkaufStore, Nachtrag with the third job)
+  hoeren/      „Hören & Sehen“ (owner 2026-12-24; docs/CONTRACT.md (w)): its rows, and Musik and Gesehen & Gehört as the
+               app's own screens on one base (Blatt: the last answer at once, the new one behind it)
   hochladen/   the Hochladen job (WorkManager, dataSync while it uploads): music, Takeout ZIPs
   archiv/      Share → „Ins Archiv“: a Facebook or LinkedIn export told by its structure, its one
                file age-encrypted to the person's archive and uploaded while the share's dialog is open

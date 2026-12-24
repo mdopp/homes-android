@@ -14,11 +14,11 @@ import androidx.appcompat.app.AppCompatActivity
 import androidx.core.net.toUri
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowCompat
-import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.isVisible
 import cloud.dopp.homes.R
 import cloud.dopp.homes.data.ServerStore
 import cloud.dopp.homes.einrichtung.Abschnitte
+import cloud.dopp.homes.ui.Leiste
 import cloud.dopp.homes.widget.HomesPages
 import kotlin.concurrent.thread
 
@@ -32,10 +32,9 @@ import kotlin.concurrent.thread
 class EinkaufActivity : AppCompatActivity() {
 
     private lateinit var feld: EditText
-    private lateinit var leiste: View
+    private lateinit var leiste: Leiste
     private val haupt = Handler(Looper.getMainLooper())
     private val nochmal = Runnable { abgleichen() }
-    private val leisteWeg = Runnable { leiste.isVisible = false }
 
     /** The list shown; the household's until the person picks another. */
     private var wahl: String? = null
@@ -49,9 +48,9 @@ class EinkaufActivity : AppCompatActivity() {
         super.onCreate(savedInstanceState)
         WindowCompat.setDecorFitsSystemWindows(window, false)
         setContentView(R.layout.activity_einkauf)
-        einruecken()
+        Leiste.einruecken(findViewById(R.id.einkauf_root))
         wahl = savedInstanceState?.getString(WAHL)
-        leiste = findViewById(R.id.einkauf_leiste)
+        leiste = Leiste(this)
         feld = findViewById(R.id.einkauf_feld)
         feld.setOnEditorActionListener { _, _, _ -> dazu(); true } // the keyboard stays for the next one
         findViewById<View>(R.id.einkauf_dazu).setOnClickListener { dazu() }
@@ -75,13 +74,6 @@ class EinkaufActivity : AppCompatActivity() {
         vorn = false
         haupt.removeCallbacks(nochmal)
         super.onPause()
-    }
-
-    /** Edge to edge: padded by the system bars, and by the keyboard while it is open, so the undo stands above it. */
-    private fun einruecken() = ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.einkauf_root)) { v, insets ->
-        val bars = insets.getInsets(WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout())
-        v.setPadding(bars.left, bars.top, bars.right, maxOf(bars.bottom, insets.getInsets(WindowInsetsCompat.Type.ime()).bottom))
-        WindowInsetsCompat.CONSUMED
     }
 
     private fun seite(pfad: String) {
@@ -134,7 +126,7 @@ class EinkaufActivity : AppCompatActivity() {
         if (text.isEmpty()) return
         feld.setText("")
         val da = z.zeilen.firstOrNull { !it.erledigt && it.text.equals(text, ignoreCase = true) }
-        if (da != null) return sagen(getString(R.string.einkauf_schon_da, da.text), null)
+        if (da != null) return leiste.sagen(getString(R.string.einkauf_schon_da, da.text))
         val neu = Aenderung(z.id, Was.DAZU, Aenderung.kennung(), text)
         aendern(listOf(neu))
         zeigen(neu.zeile)
@@ -144,22 +136,7 @@ class EinkaufActivity : AppCompatActivity() {
         aendern(zeilen.map { Aenderung(liste, Was.WEG, it.id) })
         val satz = zeilen.singleOrNull()?.let { getString(R.string.einkauf_geloescht, it.text) }
             ?: resources.getQuantityString(R.plurals.einkauf_geloescht_mehr, zeilen.size, zeilen.size)
-        sagen(satz) { aendern(zeilen.flatMap { Aenderung.zurueck(liste, it) }) }
-    }
-
-    /** The bar below, for a few seconds; with „Rückgängig“ when there is a way [zurueck]. */
-    private fun sagen(satz: String, zurueck: (() -> Unit)?) {
-        haupt.removeCallbacks(leisteWeg)
-        findViewById<TextView>(R.id.einkauf_leiste_text).text = satz
-        findViewById<View>(R.id.einkauf_rueckgaengig).apply {
-            isVisible = zurueck != null
-            setOnClickListener {
-                leiste.isVisible = false
-                zurueck?.invoke()
-            }
-        }
-        leiste.isVisible = true
-        haupt.postDelayed(leisteWeg, if (zurueck != null) RUECK_MS else SATZ_MS)
+        leiste.sagen(satz) { aendern(zeilen.flatMap { Aenderung.zurueck(liste, it) }) }
     }
 
     // --- what the screen shows --------------------------------------------------------
@@ -266,7 +243,5 @@ class EinkaufActivity : AppCompatActivity() {
     companion object {
         private const val WAHL = "wahl"
         private const val NOCHMAL_MS = 15_000L
-        private const val RUECK_MS = 10_000L
-        private const val SATZ_MS = 3_000L
     }
 }

@@ -97,6 +97,7 @@ object Pairing {
         if (!PairLinks.isDeviceToken(token)) return Outcome.REFUSED
         if (!TokenStore.save(ctx, token)) return Outcome.NOT_SAVED
         EinkaufStore.neuGekoppelt(ctx)
+        Vorrat.leeren(ctx)
         if (ServerStore.baseUrl(ctx) != server) {
             Assistent.clear(ctx)
             ServerStore.setBaseUrl(ctx, server)

@@ -196,37 +196,5 @@
         </LinearLayout>
     </ScrollView>
 
-    <LinearLayout
-        android:id="@+id/einkauf_leiste"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginStart="@dimen/space_md"
-        android:layout_marginTop="@dimen/space_xs"
-        android:layout_marginEnd="@dimen/space_md"
-        android:layout_marginBottom="@dimen/space_xs"
-        android:accessibilityLiveRegion="polite"
-        android:background="@drawable/weg_leiste"
-        android:gravity="center_vertical"
-        android:minHeight="48dp"
-        android:orientation="horizontal"
-        android:paddingStart="@dimen/space_md"
-        android:paddingEnd="@dimen/space_xs"
-        android:visibility="gone">
-
-        <TextView
-            android:id="@+id/einkauf_leiste_text"
-            style="@style/Text.Homes.Body"
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_weight="1"
-            android:ellipsize="end"
-            android:maxLines="2"
-            android:textColor="@color/gestaltung_ink" />
-
-        <TextView
-            android:id="@+id/einkauf_rueckgaengig"
-            style="@style/Text.Homes.KopfLink"
-            android:layout_marginEnd="0dp"
-            android:text="@string/einkauf_rueckgaengig" />
-    </LinearLayout>
+    <include layout="@layout/leiste" />
 </LinearLayout>

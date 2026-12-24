@@ -242,11 +242,11 @@ class EinkaufTest {
         feld.setText("brot")
         a.findViewById<View>(R.id.einkauf_dazu).performClick()
         assertEquals("not twice", 3, offen(a).childCount)
-        assertEquals("„Brot“ steht schon drauf", a.findViewById<TextView>(R.id.einkauf_leiste_text).text.toString())
+        assertEquals("„Brot“ steht schon drauf", a.findViewById<TextView>(R.id.leiste_text).text.toString())
 
         offen(a).getChildAt(1).findViewById<View>(R.id.zeile_weg).performClick()
         assertEquals(listOf("Milch", "Brot"), texte(offen(a)))
-        a.findViewById<View>(R.id.einkauf_rueckgaengig).performClick()
+        a.findViewById<View>(R.id.leiste_zurueck).performClick()
         assertEquals("back with where it came from", "Waffeln, Pizza", zeilen().single { it.text == "500 g Mehl" }.herkunft)
         a.findViewById<View>(R.id.einkauf_aufraeumen).performClick()
         assertEquals(0, erledigt(a).childCount)

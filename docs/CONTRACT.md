@@ -82,6 +82,7 @@ each row naming the Homes file and lines it came from.
 | what the box can do | `GET /napi/kann`, `POST /napi/kann/anfordern`, Start's order `GET /napi/start`: see (h) |
 | Öffnen, Für dich | `GET /napi/einrichtung`, `POST /napi/einrichtung/apps`: see (i) |
 | Einkauf | `GET /napi/einkauf`, `POST /napi/einkauf`: the lists, and the changes made on the phone: see (v) |
+| Hören & Sehen | `GET /napi/musik`, `POST /napi/musik/datei`, `GET /napi/gesehen`, `POST /napi/gesehen`: see (w) |
 | Share → Musik, Hochladen | `POST /napi/musik`, multipart, one `file` part a request, streamed from the app's copy: see (j) |
 | Share → Homes, photos | `POST /napi/upload`, multipart `filename` then `file`, one photo a request → `{ok, id}`: the camera app's photos (one or several, `image/*`) into the folder Paperless consumes (owner, 2026-11-02). JPEG, PNG, WebP and GIF of at most 25 MB go as they are; HEIC/HEIF or anything larger is made a JPEG on the phone (long edge ≤ 4096). At most 20 a share. Homes' refusals are codes; the app says them in German by status (404 no folder, 413, 415, 429 busy, 503, 507 full) |
 | Daten erfragen (Share, or „Kontakt fragen“'s picker) | `POST /napi/kontakte/fragen` `{name, telefon: [...], mail: [...], uid?}`: a contact's vCard, shared from the contacts app or picked, Homes answers the link that asks its person to check and complete: see (l) |
@@ -1770,3 +1771,23 @@ to check (`verbindung/BoxWeg.kt`, channel `box`, low importance).
   at most every ten minutes, so they are there for the shop. What did not get through goes by the third WorkManager job:
   once, with a network, 15 s after the last change, then with growing pauses; also with the screen off. It says
   nothing. „Ohne Netz – wird nachgetragen“ stands on the screen while something waits.
+
+## (w) Hören & Sehen: Musik, Gesehen & Gehört
+
+(The owner, 2026-12-24: „Musik braucht gerade sehr lange... Das bisschen was da ist sollte in die App.“, „Die
+Übersichtsseite gesehen & gehört auch in die App.“ Homes' side: mdopp/homes `docs/REFERENCE.md`.)
+
+- **The tile** `hoeren` opens the areas `/napi/kann` puts at `ort` `hoeren` as rows; with only one, that one at once; a
+  Homes that names none, its page. Which row has a screen of the app's own is one place, `HoerenActivity.bildschirm`;
+  the others (Podcasts und Hörbücher for now) open Homes' page.
+- **`GET /napi/musik`** → `{dazu: [sentence], zeilen: [{stand, name, text, lauf?, loeschen?}], links?: [{art, titel,
+  text?, pfad}]}`; `stand` is `wartet`, `nicht` or `fertig`. `loeschen` where Homes lets this person; the app never
+  works it out itself. **`POST /napi/musik/datei`** `{tun: nochmal | loeschen | zurueckholen, lauf?, name?, id?}` → the
+  same with `satz`, and `zurueck`, the id for `zurueckholen`. Asked again every 10 s while a file is `wartet`.
+- **`GET /napi/gesehen`** → `{karten: [{titel, zeilen: [{titel, text?}], satz?, stumm?}], arten?, hinweis?,
+  wunschliste?}`: the device's person's own. A card that is `stumm` keeps the entries the phone had. **`POST
+  /napi/gesehen`** `{titel, art}` → `{satz, wunschliste}`.
+- **Kept**: the last answer of each in the app's cache (`data/Vorrat.kt`), drawn at once, the new one in its place;
+  pairing and unpairing empty it, since the next person sees only their own. Nothing is queued: a button without an
+  answer says so.
+- **404 or 405** (a Homes from before): its page opens instead.

@@ -42,6 +42,10 @@ object HomesPages {
     /** The lists on Homes: making and deleting one; and the shopping list where Homes has none for the app yet. */
     const val EINKAUF = "/einkauf"
 
+    /** Musik and Gesehen & Gehört, where Homes has no answer for the app's own screens yet (hoeren/Blatt.kt). */
+    const val MUSIK = "/musik"
+    const val GESEHEN = "/gesehen"
+
     /** Meine Daten: every source with its last arrival (homes#342, Homes' internal/pages/meine_daten.go). */
     const val MEINE_DATEN = "/meine-daten"
 

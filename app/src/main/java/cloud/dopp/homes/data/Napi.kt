@@ -1679,4 +1679,50 @@ object Napi {
 
     /** The changes made on the phone, in order; Homes does each once, however often it is sent. */
     val EINKAUF_AENDERN = Endpoint(Method.POST, "/napi/einkauf", body = listOf(EinkaufWunsch.AENDERUNGEN), reply = listOf(EinkaufJson, EinkaufGetanJson))
+
+    /** What „Musik“ and „Gesehen & Gehört“ share (owner 2026-12-24; docs/CONTRACT.md (w)): titled rows, what was done, why not. */
+    object BlattJson {
+        const val ZEILEN = EinkaufJson.ZEILEN
+        const val TITEL = ModulJson.TITEL
+        const val TEXT = "text"
+        const val SATZ = "satz"
+        const val FEHLER = StandJson.FEHLER
+    }
+
+    /** The files ([STAND] wartet, nicht or fertig; [LOESCHEN]: this person may), how music gets in, the records' ways on. */
+    object MusikSeiteJson {
+        const val DAZU = "dazu"
+        const val NAME = "name"
+        const val STAND = ImportStandJson.STAND
+        const val LAUF = "lauf"
+        const val LOESCHEN = "loeschen"
+        const val LINKS = "links"
+        const val ART = "art"
+        const val PFAD = "pfad"
+    }
+
+    object MusikDateiJson {
+        const val ZURUECK = "zurueck" // the id that brings a deleted file back
+    }
+
+    val MUSIK_SEITE = Endpoint(Method.GET, "/napi/musik", reply = listOf(BlattJson, MusikSeiteJson))
+
+    /** One file the box did not take: again, deleted, or brought back. */
+    val MUSIK_DATEI = Endpoint(
+        Method.POST, "/napi/musik/datei", body = listOf("tun", MusikSeiteJson.LAUF, MusikSeiteJson.NAME, "id"),
+        reply = listOf(BlattJson, MusikSeiteJson, MusikDateiJson),
+    )
+
+    /** A card a service ([STUMM]: it did not answer), and the wish list as one more. */
+    object GesehenJson {
+        const val KARTEN = "karten"
+        const val STUMM = "stumm"
+        const val ARTEN = "arten"
+        const val HINWEIS = ModellJson.HINWEIS
+        const val WUNSCHLISTE = "wunschliste"
+    }
+
+    /** What the device's person watched and listened to last; never anybody else's. */
+    val GESEHEN = Endpoint(Method.GET, "/napi/gesehen", reply = listOf(BlattJson, GesehenJson))
+    val GESEHEN_WUNSCH = Endpoint(Method.POST, "/napi/gesehen", body = listOf(ModulJson.TITEL, "art"), reply = listOf(BlattJson, GesehenJson))
 }
