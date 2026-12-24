@@ -36,6 +36,9 @@ class Sprechen(private val a: ComponentActivity, private val client: () -> Sprec
         ERKENNT(R.color.gestaltung_muted, R.string.sprechen_erkennt, false),
     }
 
+    /** Said before the first words, so the assistant knows what they are for („Neue Automation: …“). */
+    var vorweg = ""
+
     var stand = Stand.BEREIT
         private set
     private var knopf: ImageButton? = null
@@ -83,6 +86,9 @@ class Sprechen(private val a: ComponentActivity, private val client: () -> Sprec
         }
     }
 
+    /** Typed instead of spoken, or what was heard: the first sentence to the assistant. */
+    fun schreiben(text: String) = fragen(vorweg + text, SprechenBlatt(a, this))
+
     /** Another sentence from the sheet („Antworten“ or a tapped choice): straight to the assistant. */
     fun weiter(text: String, blatt: SprechenBlatt) = fragen(text, blatt)
 
@@ -116,7 +122,7 @@ class Sprechen(private val a: ComponentActivity, private val client: () -> Sprec
                 when (r) {
                     is Antwort.Ok -> {
                         fertig(null)
-                        fragen(r.wert, SprechenBlatt(a, this))
+                        schreiben(r.wert)
                     }
                     else -> fertig(AuftraegeActivity.satz(a, r)) // an older Homes' 404: „kommt mit dem nächsten Homes-Update“
                 }

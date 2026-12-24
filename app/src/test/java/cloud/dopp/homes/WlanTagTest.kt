@@ -286,7 +286,7 @@ class WlanTagTest {
         shadowOf(Looper.getMainLooper()).idle()
         Thread.sleep(200)
         assertTrue("no request carries it: ${homes.anfragen}", homes.anfragen.none { it.contains(PASSWORT) })
-        assertTrue("only the list was asked for", homes.anfragen.all { it.startsWith("GET /napi/ausloeser/tags") })
+        assertTrue("only the lists were asked for", homes.anfragen.all { it.startsWith("GET /napi/ausloeser/tags") || it.startsWith("GET /napi/automationen") })
         val prefs = File(ctx().applicationInfo.dataDir, "shared_prefs").listFiles().orEmpty()
         prefs.forEach { f -> assertFalse("${f.name} holds it", f.readText().contains(PASSWORT)) }
         ctx().getSharedPreferences("ausloeser", Context.MODE_PRIVATE).all.values.forEach { assertFalse(it.toString().contains(PASSWORT)) }

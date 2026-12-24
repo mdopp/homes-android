@@ -15,7 +15,6 @@ import androidx.core.net.toUri
 import androidx.core.view.isVisible
 import cloud.dopp.homes.R
 import cloud.dopp.homes.auftraege.AuftraegeActivity
-import cloud.dopp.homes.ausloeser.AusloeserActivity
 import cloud.dopp.homes.data.Napi.KannKey
 import cloud.dopp.homes.data.ServerStore
 import cloud.dopp.homes.einkauf.EinkaufActivity
@@ -98,7 +97,6 @@ object Ueberblick {
         if (b.id == HOEREN) return hoeren(a)
         val schirm: Class<out Activity>? = when (b.id) {
             KannKey.EINKAUF -> EinkaufActivity::class.java
-            KannKey.AUSLOESER -> AusloeserActivity::class.java
             KannKey.AUFTRAEGE -> AuftraegeActivity::class.java
             else -> HoerenActivity.bildschirm(b.id)
         }

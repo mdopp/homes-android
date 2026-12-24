@@ -20,10 +20,14 @@ import androidx.core.view.WindowInsetsCompat
 import cloud.dopp.homes.HomesConfig
 import cloud.dopp.homes.R
 import cloud.dopp.homes.auftraege.AuftraegeClient.Antwort
+import cloud.dopp.homes.ausloeser.AusloeserActivity
 import cloud.dopp.homes.data.HomesHttp
+import cloud.dopp.homes.data.Napi.KannKey
 import cloud.dopp.homes.data.ServerStore
 import cloud.dopp.homes.data.TokenStore
 import cloud.dopp.homes.data.Vorrat
+import cloud.dopp.homes.kann.KannStore
+import cloud.dopp.homes.kann.Liste
 import java.util.concurrent.Callable
 import java.util.concurrent.FutureTask
 import kotlin.concurrent.thread
@@ -109,6 +113,10 @@ class AuftraegeActivity : ComponentActivity() {
         findViewById<View>(R.id.auftraege_zurueck).setOnClickListener { oeffne(null) }
         findViewById<View>(R.id.auftraege_tab_auftraege).setOnClickListener { zeigeTab(TAB_AUFTRAEGE) }
         findViewById<View>(R.id.auftraege_tab_skills).setOnClickListener { zeigeTab(TAB_SKILLS) }
+        findViewById<View>(R.id.auftraege_tab_automationen).run {
+            visibility = if (KannStore.kann(context)?.hat(Liste.MEHR, KannKey.AUSLOESER) == true) View.VISIBLE else View.GONE
+            setOnClickListener { startActivity(Intent(context, AusloeserActivity::class.java)) } // the family's own screen, the same for all
+        }
         if (client == null) findViewById<TextView>(R.id.auftraege_liste_status).setText(R.string.auftraege_nicht_gekoppelt)
         onBackPressedDispatcher.addCallback(this, zurListe)
         anordnen()

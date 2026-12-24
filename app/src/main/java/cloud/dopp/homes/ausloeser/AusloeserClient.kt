@@ -1,5 +1,6 @@
 package cloud.dopp.homes.ausloeser
 
+import cloud.dopp.homes.data.ApiClient
 import cloud.dopp.homes.data.HomesHttp
 import cloud.dopp.homes.data.Napi
 import cloud.dopp.homes.data.Napi.AenderungJson
@@ -84,6 +85,9 @@ class AusloeserClient(
         /** HA's automations to link a tag to, by name. */
         data class Automationen(val automationen: List<Automation>) : Ausgang()
 
+        /** Every automation of the house, with its switch and when it last ran. */
+        data class Haus(val automationen: List<cloud.dopp.homes.data.Automation>) : Ausgang()
+
         /**
          * A change to a tag's automations (§8): [satz] what it would do or did; [bestaetigen] asks for the yes (and
          * [freigabeNoetig]: the admins decide); [wartet] with the wish's id [freigabe]; [bote] the Bote's reply.
@@ -145,6 +149,9 @@ class AusloeserClient(
             val a = o.optJSONArray(AutomationenJson.AUTOMATIONEN) ?: return@rufe null
             Ausgang.Automationen(automationenAus(a, AutomationenJson.AN))
         }
+
+    /** The house's automations, for „Läuft von selbst“. */
+    fun haus(): Ausgang = rufe(Napi.AUTOMATIONEN.request(base, token)) { o -> Ausgang.Haus(ApiClient.parseAutomationen(o)) }
 
     /**
      * [art] for [tag]: [automation] for verbinden and lösen, [satz] for a new one. Without [bestaetigt] Homes only

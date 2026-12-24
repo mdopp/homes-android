@@ -15,7 +15,7 @@
     <string name="teilen_abgelaufen">Abgelaufen.</string>
 
     <string name="behalten_titel">Behaltene Tags</string>
-    <string name="behalten_keine">Noch keiner. Halte einen Tag an den Auslöser-Bildschirm und tippe „Im Telefon behalten“.</string>
+    <string name="behalten_keine">Noch keiner. Öffne „Automationen“, halte einen Tag ans Handy und tippe „Im Telefon behalten“.</string>
     <string name="behalten_hinweis">Antippen zum Entfernen.</string>
     <string name="behalten_weg_titel">„%1$s“ entfernen?</string>
     <string name="behalten_weg_hinweis">Er ist dann nur noch auf dem Tag selbst.</string>

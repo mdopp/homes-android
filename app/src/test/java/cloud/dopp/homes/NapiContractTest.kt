@@ -638,8 +638,9 @@ class NapiContractTest {
             ),
             // A tag's automations (§8): internal/napi/ausloeser_automationen.go; the sentence first, then bestaetigt.
             Route(
-                "GET", "/napi/automationen", "internal/napi/ausloeser_automationen.go:33-44",
-                query = mapOf("q" to null), sends = setOf("ok", "automationen", "id", "name", "an", "error", "reason"),
+                "GET", "/napi/automationen", "internal/napi/ausloeser_automationen.go:36-53",
+                query = mapOf("q" to null),
+                sends = setOf("ok", "automationen", "id", "entity_id", "name", "an", "zuletzt_ms", "weg", "error", "reason"),
             ),
             Route(
                 "POST", "/napi/ausloeser/tag/{tag}/verbinden", "internal/napi/ausloeser_automationen.go:51-83",

@@ -48,6 +48,19 @@
                 android:paddingStart="8dp"
                 android:paddingEnd="8dp"
                 android:text="@string/skills_titel" />
+
+            <TextView
+                android:id="@+id/auftraege_tab_automationen"
+                style="@style/Text.Homes.Title"
+                android:layout_width="wrap_content"
+                android:layout_height="match_parent"
+                android:layout_marginStart="@dimen/space_sm"
+                android:background="?android:attr/selectableItemBackground"
+                android:gravity="center_vertical"
+                android:paddingStart="8dp"
+                android:paddingEnd="8dp"
+                android:text="@string/ausloeser_title"
+                android:textColor="@color/gestaltung_faint" />
         </LinearLayout>
 
         <!-- the Skills tab (auftraege/SkillsAnsicht.kt): the search, the groups, „Neuer Skill“ at the end -->
