@@ -1720,7 +1720,7 @@ Homes' side: mdopp/homes#498 (owner 2026-12-15), `internal/napi/geraet.go`.
 - Removed in Homes, 90 days without Homes, or the person gone: the box ends the account and its open connections. An
   account the box refuses is asked for once more, so a phone still paired goes on by itself.
 - The way in is the app's own (owner's field test 2026-12-22: Samsung's „Eigene Dateien“ does not show it): the start
-  screen's tile „Meine Dateien“, „Dateien öffnen“ under the switch and the app's second launcher icon „Zuhause“ (`laufwerk/ZuhauseIcon.kt`: there while it is on, the folders on a long press, offered for the home screen right after the switch), all through
+  screen's tile „Meine Dateien“, „Dateien öffnen“ under the switch and the icon „Zuhause“ on the home screen (`laufwerk/ZuhauseIcon.kt`: the tile held, offered right after the switch), all through
   `laufwerk/ZuhauseActivity.kt`: Android's file browser (DocumentsUI) at „Zuhause“, else its picker there.
 - It reads only when an app asks: no service, job, poll or notification of its own.
 

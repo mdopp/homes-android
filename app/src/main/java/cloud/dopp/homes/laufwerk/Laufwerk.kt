@@ -17,7 +17,6 @@ import cloud.dopp.homes.data.ServerStore
 import cloud.dopp.homes.data.TokenStore
 import cloud.dopp.homes.kann.Kann
 import cloud.dopp.homes.teilen.Tresor
-import cloud.dopp.homes.widget.AppShortcuts
 import org.json.JSONObject
 
 /**
@@ -31,7 +30,6 @@ object Laufwerk {
 
     /** The box's module that brings it (`/napi/kann`). */
     private const val MODUL = "netzlaufwerk"
-    private const val ORDNER = "ordner"
     private const val AUS = "aus"
     private const val VERSUCHT = "versucht"
     private const val NEU = "neu"
@@ -47,15 +45,6 @@ object Laufwerk {
     fun an(ctx: Context): Boolean = Tresor.lesen(ctx, NAME) != null
 
     private fun p(ctx: Context) = ctx.applicationContext.getSharedPreferences(NAME, Context.MODE_PRIVATE)
-
-    /** The folders at home the person has, as listed last; before the first look the two everybody has. */
-    fun ordner(ctx: Context): List<String> = p(ctx).getString(ORDNER, null)?.split("\n") ?: Pfad.SHARES.take(2)
-
-    fun ordner(ctx: Context, neu: List<String>) {
-        if (neu == ordner(ctx)) return
-        p(ctx).edit { putString(ORDNER, neu.joinToString("\n")) }
-        AppShortcuts.refreshAsync(ctx)
-    }
 
     /** Whether this phone and the box can do it. */
     fun angeboten(kann: Kann?): Boolean = moeglich() && kann?.module.orEmpty().any { it.name == MODUL && it.an }
@@ -101,7 +90,7 @@ object Laufwerk {
 
     /** Asks Homes for the account, tries it, and shows „Zuhause“; the sentence when it did not come. Blocking. */
     fun einschalten(ctx: Context): String? {
-        val fehler = erneuern(ctx) ?: runCatching { ordner(ctx, nutzen(ctx) { v -> Pfad.SHARES.filter(v::hat) }) }.exceptionOrNull()?.let { satz(ctx, it) }
+        val fehler = erneuern(ctx) ?: runCatching { nutzen(ctx) { v -> Pfad.SHARES.filter(v::hat) } }.exceptionOrNull()?.let { satz(ctx, it) }
         if (fehler != null) {
             ausschalten(ctx)
         } else {
@@ -167,12 +156,11 @@ object Laufwerk {
         if (!moeglich()) return
         val wie = if (an) PackageManager.COMPONENT_ENABLED_STATE_ENABLED else PackageManager.COMPONENT_ENABLED_STATE_DEFAULT
         val pm = ctx.packageManager
-        val teile = listOf(ComponentName(ctx, ZuhauseProvider::class.java), ZuhauseIcon.alias(ctx)).filter { pm.getComponentEnabledSetting(it) != wie }
-        if (teile.isEmpty()) return
+        val teil = ComponentName(ctx, ZuhauseProvider::class.java)
+        if (pm.getComponentEnabledSetting(teil) == wie) return
         // the running app stays; Android keeps it over restarts and updates
-        teile.forEach { pm.setComponentEnabledSetting(it, wie, PackageManager.DONT_KILL_APP) }
+        pm.setComponentEnabledSetting(teil, wie, PackageManager.DONT_KILL_APP)
         ctx.contentResolver.notifyChange(DocumentsContract.buildRootsUri(autoritaet(ctx)), null)
-        AppShortcuts.refreshAsync(ctx)
     }
 
     fun autoritaet(ctx: Context) = ctx.packageName + ".zuhause"

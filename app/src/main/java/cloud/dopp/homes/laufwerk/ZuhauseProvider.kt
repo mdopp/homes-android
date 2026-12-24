@@ -65,7 +65,7 @@ class ZuhauseProvider : DocumentsProvider() {
         c.setNotificationUri(ctx.contentResolver, DocumentsContract.buildChildDocumentsUri(Laufwerk.autoritaet(ctx), parentDocumentId))
         try {
             if (parentDocumentId == Pfad.WURZEL) {
-                Laufwerk.nutzen(ctx) { v -> Pfad.SHARES.filter(v::hat) }.also { Laufwerk.ordner(ctx, it) }.forEach { fest(c, Pfad(it, emptyList())) }
+                Laufwerk.nutzen(ctx) { v -> Pfad.SHARES.filter(v::hat) }.forEach { fest(c, Pfad(it, emptyList())) }
             } else {
                 val p = pfad(parentDocumentId)
                 Laufwerk.nutzen(ctx) { it.liste(p.share, p.smb) }.forEach { f ->

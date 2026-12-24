@@ -17,20 +17,18 @@ adb logcat -c
 step arbeiten
 bilder() { mkdir -p bilder; adb pull /sdcard/Android/data/cloud.dopp.homes/files/ bilder/ || true; }
 step oeffnen || { bilder; exit 1; }
-step icon || { bilder; exit 1; }
 bilder
 adb shell input keyevent KEYCODE_HOME
-# the app drawer with both icons, as this Android's launcher draws them (looked at, not judged)
-sleep 2; adb shell input swipe 160 600 160 60 300; sleep 3; adb exec-out screencap -p > bilder/launcher.png || true
-zuhause() { adb shell cmd package query-activities --brief -a android.intent.action.MAIN -c android.intent.category.LAUNCHER | tr -d '\r' | grep -q 'cloud.dopp.homes/.laufwerk.Zuhause$'; }
-zuhause || { echo "FAIL no icon"; exit 1; }
+# the drive stays switched on over an update and a restart: Android keeps the component on
+zuhause() { adb shell dumpsys package cloud.dopp.homes | tr -d '\r' | grep -A20 'enabledComponents:' | grep 'laufwerk.ZuhauseProvider' >/dev/null; }
+zuhause || { echo "FAIL not on"; exit 1; }
 adb install -r -t app/build/outputs/apk/debug/app-debug.apk
-zuhause || { echo "FAIL the icon went with an update"; exit 1; }
+zuhause || { echo "FAIL an update switched it off"; exit 1; }
 adb reboot; adb wait-for-device
 for _ in $(seq 90); do [ "$(adb shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')" = 1 ] && break; sleep 2; done
 sleep 10
-zuhause || { echo "FAIL the icon went with a restart"; exit 1; }
-echo "ok the icon stays over an update and a restart"
+zuhause || { echo "FAIL a restart switched it off"; exit 1; }
+echo "ok it stays on over an update and a restart"
 adb shell input keyevent KEYCODE_HOME
 touch weg
 for _ in $(seq 40); do [ -e weg ] || break; sleep 0.5; done
