@@ -59,10 +59,16 @@ android {
         }
     }
     buildTypes {
+        debug {
+            // The e2e workflows build with -Pklein, so the emulators run libraries cut as in a release.
+            minifyEnabled project.hasProperty('klein')
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro', 'proguard-e2e.pro'
+        }
         release {
-            // Disabled during native development so R8 doesn't strip
-            // reflection-referenced classes. Re-enable with keep rules before Play.
-            minifyEnabled false
+            // Unused code and pictures stay out: 13.5 MB became about half (owner 2026-12-24).
+            minifyEnabled true
+            shrinkResources true
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
             if (System.getenv("ANDROID_KEYSTORE_FILE")) {
                 signingConfig signingConfigs.release
             }
