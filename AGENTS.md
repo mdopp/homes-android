@@ -307,6 +307,9 @@ before the gate, so the old findings pass while nothing new joins them.
   file — Kotlin, XML, manifest, e2e, workflows — names. Nothing names it:
   delete it; only its own file does: make it private. Baseline:
   `scripts/deadcode-baseline.txt`.
+- **Unused code stays out of the release** (R8, `app/proguard-rules.pro`; owner 2026-12-24). A library that looks
+  classes up by name needs a `-keep` line there. The emulator workflows build with `-Pklein`, so they run libraries
+  cut the same way; the app's own classes are kept only for them (`app/proguard-e2e.pro`).
 - **Line caps** (`sh scripts/loc.sh`): each package's production lines
   under its cap, set at its size on 2026-11-03 plus 5 %; tests are counted,
   not capped. Raising a cap is the owner's call, in the same PR, with its

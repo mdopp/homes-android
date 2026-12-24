@@ -64,7 +64,7 @@ jobs:
         run: bash e2e/make_ca.sh e2e/out
 
       - name: Build the app and its e2e setup
-        run: ./gradlew :app:assembleDebug :app:assembleDebugAndroidTest --stacktrace
+        run: ./gradlew :app:assembleDebug :app:assembleDebugAndroidTest -Pklein --stacktrace
 
       - name: Start the fake Homes
         run: |
@@ -177,7 +177,7 @@ jobs:
         run: bash e2e/make_ca.sh e2e/out
 
       - name: Build the app and its e2e setup
-        run: ./gradlew :app:assembleDebug :app:assembleDebugAndroidTest --stacktrace
+        run: ./gradlew :app:assembleDebug :app:assembleDebugAndroidTest -Pklein --stacktrace
 
       - name: AVD cache
         uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
