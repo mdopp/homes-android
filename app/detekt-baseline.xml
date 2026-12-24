@@ -2,7 +2,7 @@
 <SmellBaseline>
   <ManuallySuppressedIssues/>
   <CurrentIssues>
-    <ID>ComplexCondition:DeviceLook.kt$DeviceLook$s == null || s == "unavailable" || s == "unknown" || s == "jammed"</ID>
+    <ID>ComplexCondition:DeviceLook.kt$DeviceLook$s == null || s == WEG || s == "unknown" || s == "jammed"</ID>
     <ID>ComplexCondition:Rueckholung.kt$Rueckholung$ab &gt; 0 &amp;&amp; unser != null &amp;&amp; unser.second.isNotEmpty() &amp;&amp; etag.isNotEmpty() &amp;&amp; etag != unser.second</ID>
     <ID>CyclomaticComplexMethod:ConfirmVerb.kt$ConfirmVerb.Companion$fun of(service: String?): ConfirmVerb</ID>
     <ID>CyclomaticComplexMethod:DeviceLook.kt$DeviceLook$fun tint(domain: String?, deviceClass: String?, card: Card?): Ton</ID>

@@ -87,6 +87,18 @@ class DeviceWidgetTest {
         assertEquals(DeviceLook.Ton.FAINT, DeviceLook.tint("cover", "garage", card("unavailable")))
     }
 
+    /** Owner, 2026-12-24: „Die Icons auch noch“: one cell stands as an app's icon does, in the icons' green; a new name is taken over. */
+    @Test
+    fun oneCellLooksAsAnIcon() {
+        val id = placed("lock.tuer", "Alt")
+        val v = tile(id, Card("lock.tuer", "Haustür", "lock", null, "locked", null, text = "abgeschlossen", wort = "abgeschlossen"))
+        assertEquals("the wallpaper behind the name", null, v.background)
+        assertEquals("Haustür", v.text(R.id.d_name))
+        assertEquals(R.color.terminal_green, DeviceLook.Ton.OK.dunkel)
+        val weg = tile(id, Card("lock.tuer", "Haustür", "lock", null, "unavailable", null, text = "nicht erreichbar", wort = "nicht erreichbar"))
+        assertEquals("offline", weg.text(R.id.d_state))
+    }
+
     /** Pictures that differ by silhouette, not only by colour (#91). */
     @Test
     fun theStatesHaveTheirOwnPictures() {
