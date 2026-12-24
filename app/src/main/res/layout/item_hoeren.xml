@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- An episode, a book or a podcast: a tap plays or opens it; the button keeps it on the phone. -->
+<!-- An episode, a book or a podcast: a tap plays or opens it; the sign keeps it on the phone. -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
@@ -58,12 +58,34 @@
             android:visibility="gone" />
     </LinearLayout>
 
-    <Button
+    <FrameLayout
         android:id="@+id/hoeren_knopf"
-        style="@style/Widget.Homes.Button.Control"
-        android:layout_width="wrap_content"
+        android:layout_width="48dp"
         android:layout_height="48dp"
-        android:layout_marginStart="@dimen/space_xs"
-        android:maxWidth="110dp"
-        android:minWidth="76dp" />
+        android:background="?attr/selectableItemBackgroundBorderless">
+
+        <ImageView
+            android:id="@+id/hoeren_zeichen"
+            android:layout_width="24dp"
+            android:layout_height="24dp"
+            android:layout_gravity="center"
+            android:importantForAccessibility="no" />
+
+        <ProgressBar
+            android:id="@+id/hoeren_ring"
+            style="?android:attr/progressBarStyleHorizontal"
+            android:layout_width="38dp"
+            android:layout_height="38dp"
+            android:layout_gravity="center"
+            android:max="100"
+            android:progressDrawable="@drawable/hoeren_ring" />
+
+        <TextView
+            android:id="@+id/hoeren_prozent"
+            style="@style/Text.Homes.Label"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="center"
+            android:textColor="@color/gestaltung_ink" />
+    </FrameLayout>
 </LinearLayout>

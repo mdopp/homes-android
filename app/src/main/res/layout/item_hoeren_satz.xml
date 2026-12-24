@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- A sentence between the rows, or „Alle Hörbücher zeigen“. -->
+<!-- A sentence between the rows, or a quiet thing to do: sort, add a podcast. -->
 <TextView xmlns:android="http://schemas.android.com/apk/res/android"
     style="@style/Text.Homes.Body"
     android:layout_width="match_parent"

@@ -13,13 +13,18 @@ import android.widget.SeekBar
 import android.widget.TextView
 import androidx.core.content.ContextCompat
 import androidx.core.view.children
+import androidx.core.view.isInvisible
 import androidx.core.view.isVisible
 import cloud.dopp.homes.R
 import java.text.DecimalFormat
 import java.text.DecimalFormatSymbols
 import java.util.Locale
+import kotlin.math.roundToInt
 
-/** What the player's screen shows: [satz] is how it stands in words, [box] the speaker it plays on. */
+/**
+ * What the player's screen shows: [satz] is how it stands in words, [box] the speaker it plays on, [laut] that one's
+ * volume (0 to 1; null: not to be set from here); [springt] false: it cannot go to another place.
+ */
 data class Spielstand(
     val stueck: Stueck,
     val wo: Double,
@@ -29,6 +34,8 @@ data class Spielstand(
     val satz: String? = null,
     val box: Box? = null,
     val bild: List<String> = emptyList(),
+    val springt: Boolean = true,
+    val laut: Double? = null,
 )
 
 /** The player's screen, drawn from a [Spielstand]; its taps go to the caller. */
@@ -40,12 +47,14 @@ class SpielerAnsicht(private val root: View, private val taten: Taten) {
         fun tempo()
         fun lautsprecher()
         fun kapitel(vor: Boolean)
+        fun laut(wert: Double)
     }
 
     private val bar = root.findViewById<SeekBar>(R.id.spieler_bar)
     private val rolle = root.findViewById<ScrollView>(R.id.spieler_rolle)
     private val liste = root.findViewById<LinearLayout>(R.id.spieler_kapitel_liste)
     private var gelistet: List<Kapitel> = emptyList()
+    private val laut = root.findViewById<SeekBar>(R.id.spieler_laut)
     private var zieht = false
     private var gezeigt: Spielstand? = null
 
@@ -59,20 +68,24 @@ class SpielerAnsicht(private val root: View, private val taten: Taten) {
         root.findViewById<View>(R.id.spieler_kapitel).setOnClickListener { rolle.smoothScrollTo(0, liste.top) }
         root.findViewById<View>(R.id.spieler_lautsprecher).setOnClickListener { taten.lautsprecher() }
         root.findViewById<View>(R.id.spieler_tempo).setOnClickListener { taten.tempo() }
-        bar.setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
-            override fun onProgressChanged(b: SeekBar, wo: Int, vomMenschen: Boolean) {
-                if (vomMenschen) zeiten(wo.toDouble(), b.max.toDouble())
-            }
+        bar.setOnSeekBarChangeListener(Zug({ zeiten(it, bar.max.toDouble()) }, taten::suchen))
+        laut.setOnSeekBarChangeListener(Zug({}, { taten.laut(it / laut.max) }))
+    }
 
-            override fun onStartTrackingTouch(b: SeekBar) {
-                zieht = true
-            }
+    /** A bar under a finger: [dabei] while it moves, [dann] when it is let go; nothing else moves it meanwhile. */
+    private inner class Zug(private val dabei: (Double) -> Unit, private val dann: (Double) -> Unit) : SeekBar.OnSeekBarChangeListener {
+        override fun onProgressChanged(b: SeekBar, wo: Int, vomMenschen: Boolean) {
+            if (vomMenschen) dabei(wo.toDouble())
+        }
 
-            override fun onStopTrackingTouch(b: SeekBar) {
-                zieht = false
-                taten.suchen(b.progress.toDouble())
-            }
-        })
+        override fun onStartTrackingTouch(b: SeekBar) {
+            zieht = true
+        }
+
+        override fun onStopTrackingTouch(b: SeekBar) {
+            zieht = false
+            dann(b.progress.toDouble())
+        }
     }
 
     fun zeigen(z: Spielstand) {
@@ -83,12 +96,12 @@ class SpielerAnsicht(private val root: View, private val taten: Taten) {
         Bilder.zeigen(root.findViewById(R.id.spieler_bild), z.bild, ::faerben)
         root.findViewById<TextView>(R.id.spieler_text).text = z.stueck.text
         kapitel(z)
-        root.findViewById<ImageButton>(R.id.spieler_pause).apply {
-            setImageResource(if (z.spielt) R.drawable.ic_ctl_pause else R.drawable.ic_ctl_play)
-            contentDescription = context.getString(if (z.spielt) R.string.hoeren_pause else R.string.hoeren_abspielen)
-        }
-        root.findViewById<View>(R.id.spieler_hier).isVisible = z.box == null
+        pause(root.findViewById(R.id.spieler_pause), z.spielt)
+        listOf(R.id.spieler_zurueck, R.id.spieler_vor).forEach { root.findViewById<View>(it).isInvisible = !z.springt }
+        bar.isEnabled = z.springt
+        root.findViewById<View>(R.id.spieler_laut_reihe).isVisible = z.laut != null
         if (!zieht) {
+            z.laut?.let { laut.progress = (it * laut.max).roundToInt() }
             bar.max = z.dauer.toInt().coerceAtLeast(1)
             bar.progress = z.wo.toInt()
             zeiten(z.wo, z.dauer)
@@ -114,9 +127,9 @@ class SpielerAnsicht(private val root: View, private val taten: Taten) {
         root.background = GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM, intArrayOf(oben, unten))
     }
 
-    /** The chapters to jump to, the one playing marked; nothing of it without chapters or on a speaker. */
+    /** The chapters to jump to, the one playing marked; nothing of it without chapters or where it cannot jump. */
     private fun kapitel(z: Spielstand) {
-        val ks = z.stueck.kapitel.orEmpty().takeIf { z.box == null }.orEmpty()
+        val ks = z.stueck.kapitel.orEmpty().takeIf { z.springt }.orEmpty()
         listOf(R.id.spieler_kapitel_zurueck, R.id.spieler_kapitel_vor, R.id.spieler_kapitel, R.id.spieler_kapitel_jetzt).forEach { root.findViewById<View>(it).isVisible = ks.isNotEmpty() }
         if (ks != gelistet) {
             gelistet = ks
@@ -142,6 +155,11 @@ class SpielerAnsicht(private val root: View, private val taten: Taten) {
 
     companion object {
         val TEMPI = listOf(1f, 1.2f, 1.5f, 1.8f, 2f)
+
+        fun pause(v: ImageButton, spielt: Boolean) {
+            v.setImageResource(if (spielt) R.drawable.ic_ctl_pause else R.drawable.ic_ctl_play)
+            v.contentDescription = v.context.getString(if (spielt) R.string.hoeren_pause else R.string.hoeren_abspielen)
+        }
 
         /** „Tempo 1,2“ */
         fun tempoWort(ctx: Context, t: Float): String = ctx.getString(R.string.hoeren_tempo, ZAHL.format(t))

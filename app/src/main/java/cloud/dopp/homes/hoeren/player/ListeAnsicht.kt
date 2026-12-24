@@ -3,12 +3,12 @@ package cloud.dopp.homes.hoeren.player
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
-import android.view.inputmethod.EditorInfo
-import android.widget.Button
-import android.widget.EditText
+import android.widget.ImageView
+import android.widget.ProgressBar
 import android.widget.TextView
 import androidx.annotation.LayoutRes
 import androidx.appcompat.widget.SwitchCompat
+import androidx.core.view.isInvisible
 import androidx.core.view.isVisible
 import androidx.recyclerview.widget.DiffUtil
 import androidx.recyclerview.widget.ListAdapter
@@ -18,30 +18,25 @@ import cloud.dopp.homes.R
 /** What the lines do when tapped. */
 interface ListeTaten {
     fun spielen(s: Stueck)
-    fun knopf(s: Stueck, tat: Tat)
-    fun podcast(p: Podcast)
-    fun alleBuecher()
-    fun abonnieren(link: String)
+    fun laden(s: Stueck, tat: Tat)
+
+    /** Held down: a piece on the phone may go. */
+    fun halten(s: Stueck)
+    fun oeffnen(o: Ort)
+    fun neu()
+    fun sortieren()
     fun immer(p: Podcast, an: Boolean)
     fun beenden(p: Podcast)
 }
 
-/** Draws [Zeile]s; a line whose words did not change is left alone, also the field one is typing in. */
+/** Draws [Zeile]s. */
 class ListeAnsicht(private val taten: ListeTaten) : ListAdapter<Zeile, RecyclerView.ViewHolder>(Vergleich) {
-
-    /** A subscription is being asked for: the button says so and takes no second tap. */
-    var abonniert = false
-        set(value) {
-            field = value
-            currentList.indexOf(Zeile.Neu).takeIf { it >= 0 }?.let(::notifyItemChanged)
-        }
 
     @LayoutRes
     override fun getItemViewType(position: Int): Int = when (getItem(position)) {
         is Zeile.Kopf -> R.layout.item_room_header
-        is Zeile.Satz, is Zeile.AlleBuecher -> R.layout.item_hoeren_satz
-        is Zeile.Reihe, is Zeile.PodcastReihe -> R.layout.item_hoeren
-        Zeile.Neu -> R.layout.item_hoeren_neu
+        is Zeile.Satz, is Zeile.Sortiert, Zeile.Neu -> R.layout.item_hoeren_satz
+        is Zeile.Reihe, is Zeile.Gruppe -> R.layout.item_hoeren
         is Zeile.Abo -> R.layout.item_hoeren_abo
     }
 
@@ -53,26 +48,32 @@ class ListeAnsicht(private val taten: ListeTaten) : ListAdapter<Zeile, RecyclerV
         when (val z = getItem(position)) {
             is Zeile.Kopf -> (v as TextView).text = z.text
             is Zeile.Satz -> satz(v, z.text, null)
-            is Zeile.AlleBuecher -> satz(v, z.text, taten::alleBuecher)
+            is Zeile.Sortiert -> satz(v, v.context.getString(R.string.hoeren_sortiert, v.context.getString(z.nach.wort)), taten::sortieren)
+            Zeile.Neu -> satz(v, v.context.getString(R.string.hoeren_dazu), taten::neu)
             is Zeile.Reihe -> reihe(v, z)
-            is Zeile.PodcastReihe -> podcast(v, z)
-            Zeile.Neu -> neu(v)
+            is Zeile.Gruppe -> gruppe(v, z)
             is Zeile.Abo -> abo(v, z)
         }
     }
 
     private fun satz(v: View, text: String, tap: (() -> Unit)?) {
         (v as TextView).text = text
+        v.setTextColor(v.context.getColorStateList(if (tap == null) R.color.gestaltung_muted else R.color.gestaltung_accent))
         v.setOnClickListener(tap?.let { { it() } })
         v.isClickable = tap != null
     }
 
-    private fun worte(v: View, titel: String, unten: String, bild: List<String>, text: String = ""): Button {
+    private fun worte(v: View, titel: String, unten: String, bild: List<String>, text: String = "") {
         Bilder.zeigen(v.findViewById(R.id.hoeren_bild), bild)
         text(v, text)
         v.findViewById<TextView>(R.id.hoeren_titel).text = titel
-        v.findViewById<TextView>(R.id.hoeren_unten).text = unten
-        return v.findViewById(R.id.hoeren_knopf)
+        v.findViewById<TextView>(R.id.hoeren_unten).text = zusammen(unten)
+    }
+
+    /** „noch 45 Min.“, the last of several, is not torn apart at the line's end. */
+    private fun zusammen(unten: String): String {
+        val i = unten.lastIndexOf(" · ")
+        return if (i < 0) unten else unten.substring(0, i) + "\u00a0· " + unten.substring(i + 3).replace(' ', '\u00a0')
     }
 
     /** What it is about; nothing when the publisher does not say. */
@@ -82,37 +83,58 @@ class ListeAnsicht(private val taten: ListeTaten) : ListAdapter<Zeile, RecyclerV
     }
 
     private fun reihe(v: View, z: Zeile.Reihe) {
-        worte(v, z.stueck.titel, z.unten, z.bild, z.text).apply {
-            isVisible = true
-            text = z.knopf
-            contentDescription = context.getString(R.string.hoeren_knopf_fuer, z.knopf, z.stueck.titel)
-            setOnClickListener { taten.knopf(z.stueck, z.tat) }
-        }
+        worte(v, z.stueck.titel, z.unten, z.bild, z.text)
+        zeichen(v, z)
         v.alpha = if (z.blass) BLASS else 1f
         v.setOnClickListener { taten.spielen(z.stueck) }
+        v.setOnLongClickListener { taten.halten(z.stueck).let { true } }
+        v.isLongClickable = z.tat == Tat.DA
     }
 
-    private fun podcast(v: View, z: Zeile.PodcastReihe) {
-        worte(v, z.podcast.titel, z.unten, Bilder.quellen(z.podcast)).isVisible = false
+    /** The sign at the end: an arrow to load, a ring that fills while it loads, a tick when it is here. */
+    private fun zeichen(v: View, z: Zeile.Reihe) {
+        val laedt = z.tat == Tat.STOPPEN
+        val prozent = z.prozent?.takeIf { it >= 0 }
+        v.findViewById<View>(R.id.hoeren_knopf).apply {
+            isVisible = true
+            contentDescription = context.getString(R.string.hoeren_knopf_fuer, context.getString(z.tat.wort()), z.stueck.titel)
+            setOnClickListener { taten.laden(z.stueck, z.tat) }
+            isClickable = z.tat != Tat.DA
+        }
+        v.findViewById<ImageView>(R.id.hoeren_zeichen).apply {
+            isInvisible = laedt
+            setImageResource(z.tat.zeichen())
+            imageTintList = context.getColorStateList(if (z.tat == Tat.DA) R.color.gestaltung_ok else R.color.gestaltung_muted)
+        }
+        v.findViewById<ProgressBar>(R.id.hoeren_ring).apply {
+            isVisible = laedt
+            progress = prozent ?: 0
+        }
+        v.findViewById<TextView>(R.id.hoeren_prozent).apply {
+            isVisible = laedt
+            text = prozent?.toString() ?: "…"
+        }
+    }
+
+    private fun Tat.wort() = when (this) {
+        Tat.LADEN -> R.string.hoeren_laden
+        Tat.NOCHMAL -> R.string.hoeren_nochmal
+        Tat.STOPPEN -> R.string.hoeren_stoppen
+        Tat.DA -> R.string.hoeren_da
+    }
+
+    private fun Tat.zeichen() = when (this) {
+        Tat.DA -> R.drawable.ic_check
+        Tat.NOCHMAL -> R.drawable.ic_refresh
+        else -> R.drawable.ic_laden
+    }
+
+    private fun gruppe(v: View, z: Zeile.Gruppe) {
+        worte(v, z.titel, z.unten, z.bild)
+        v.findViewById<View>(R.id.hoeren_knopf).isVisible = false
         v.alpha = 1f
-        v.setOnClickListener { taten.podcast(z.podcast) }
-    }
-
-    private fun neu(v: View) {
-        val feld = v.findViewById<EditText>(R.id.hoeren_link)
-        val los = {
-            val link = feld.text.toString().trim()
-            if (link.isNotEmpty() && !abonniert) {
-                feld.setText("")
-                taten.abonnieren(link)
-            }
-        }
-        feld.setOnEditorActionListener { _, was, _ -> (was == EditorInfo.IME_ACTION_DONE).also { if (it) los() } }
-        v.findViewById<Button>(R.id.hoeren_abonnieren).apply {
-            isEnabled = !abonniert
-            setText(if (abonniert) R.string.hoeren_abonniert_gerade else R.string.hoeren_abonnieren)
-            setOnClickListener { los() }
-        }
+        v.setOnClickListener { taten.oeffnen(z.ort) }
+        v.isLongClickable = false
     }
 
     private fun abo(v: View, z: Zeile.Abo) {
@@ -129,7 +151,7 @@ class ListeAnsicht(private val taten: ListeTaten) : ListAdapter<Zeile, RecyclerV
     private object Vergleich : DiffUtil.ItemCallback<Zeile>() {
         override fun areItemsTheSame(a: Zeile, b: Zeile): Boolean = when {
             a is Zeile.Reihe && b is Zeile.Reihe -> a.stueck.id == b.stueck.id
-            a is Zeile.PodcastReihe && b is Zeile.PodcastReihe -> a.podcast.feed == b.podcast.feed
+            a is Zeile.Gruppe && b is Zeile.Gruppe -> a.ort == b.ort
             a is Zeile.Abo && b is Zeile.Abo -> true
             else -> a == b
         }

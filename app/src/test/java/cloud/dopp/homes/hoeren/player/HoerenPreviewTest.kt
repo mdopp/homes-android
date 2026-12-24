@@ -10,7 +10,6 @@ import android.graphics.Paint
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
-import android.widget.Button
 import android.widget.TextView
 import androidx.appcompat.view.ContextThemeWrapper
 import androidx.core.view.isVisible
@@ -26,10 +25,12 @@ import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
+import org.robolectric.Robolectric
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
+import org.robolectric.shadows.ShadowDialog
 import java.io.File
 
 /**
@@ -99,25 +100,33 @@ class HoerenPreviewTest {
 
     private val taten = object : ListeTaten {
         override fun spielen(s: Stueck) { getippt += "spielen ${s.titel}" }
-        override fun knopf(s: Stueck, tat: Tat) { getippt += "$tat ${s.titel}" }
-        override fun podcast(p: Podcast) { getippt += "podcast ${p.titel}" }
-        override fun alleBuecher() { getippt += "alle" }
-        override fun abonnieren(link: String) { getippt += "abo $link" }
+        override fun laden(s: Stueck, tat: Tat) { getippt += "$tat ${s.titel}" }
+        override fun halten(s: Stueck) { getippt += "halten ${s.titel}" }
+        override fun oeffnen(o: Ort) { getippt += "oeffnen ${o.feed ?: o.autor}" }
+        override fun neu() { getippt += "neu" }
+        override fun sortieren() { getippt += "sortieren" }
         override fun immer(p: Podcast, an: Boolean) { getippt += "immer $an" }
         override fun beenden(p: Podcast) { getippt += "ende ${p.titel}" }
     }
 
-    private fun zeilen(ohneNetz: Boolean = false, p: Podcast? = null): List<Zeile> =
-        Liste(ctx, Ablage.von(app), Speicher.von(app), ohneNetz).run { if (p == null) alles(false) else podcast(p) }
+    private fun zeilen(ort: Ort = Ort(), suche: String = "", ohneNetz: Boolean = false): List<Zeile> = Liste(ctx, Ablage.von(app), Speicher.von(app), ohneNetz).zeilen(ort, suche)
 
-    private fun liste(zeilen: List<Zeile>, kopf: String? = null, satz: String? = null, name: String): View {
-        val v = LayoutInflater.from(ctx).inflate(R.layout.activity_hoeren, null)
+    private fun liste(zeilen: List<Zeile>, kopf: String? = null, satz: String? = null, reiter: Int? = R.id.hoeren_reiter_weiter, suche: String = "", laeuft: Spielstand? = null, name: String): View {
+        val v = LayoutInflater.from(dunkel).inflate(R.layout.activity_hoeren, null)
+        v.layoutDirection = View.LAYOUT_DIRECTION_LTR
         kopf?.let { v.findViewById<TextView>(R.id.hoeren_kopf).text = it }
         v.findViewById<TextView>(R.id.hoeren_stand).apply {
             text = satz
             isVisible = satz != null
         }
         v.findViewById<View>(R.id.hoeren_nochmal).isVisible = satz != null
+        v.findViewById<View>(R.id.hoeren_reiter).isVisible = reiter != null
+        reiter?.let { v.findViewById<View>(it).isSelected = true }
+        v.findViewById<TextView>(R.id.hoeren_suche).text = suche
+        laeuft?.let {
+            v.findViewById<View>(R.id.laeuft).isVisible = true
+            LaeuftGerade.zeigen(v, it)
+        }
         v.findViewById<RecyclerView>(R.id.hoeren_liste).apply {
             layoutManager = LinearLayoutManager(ctx)
             adapter = ListeAnsicht(taten).also { it.submitList(zeilen) }
@@ -128,7 +137,7 @@ class HoerenPreviewTest {
     }
 
     private fun malen(v: View, name: String, b: Int = ctx.resources.displayMetrics.widthPixels, h: Int = ctx.resources.displayMetrics.heightPixels) {
-        if (v.background == null) v.setBackgroundResource(R.color.gestaltung_bg)
+        if (v.background == null) v.setBackgroundColor(androidx.core.content.ContextCompat.getColor(v.context, R.color.gestaltung_bg))
         v.measure(View.MeasureSpec.makeMeasureSpec(b, View.MeasureSpec.EXACTLY), View.MeasureSpec.makeMeasureSpec(h, View.MeasureSpec.EXACTLY))
         v.layout(0, 0, b, h)
         val out = Bitmap.createBitmap(b, h, Bitmap.Config.ARGB_8888)
@@ -145,35 +154,108 @@ class HoerenPreviewTest {
         else -> emptyList()
     }
 
+    /** Several books of one author, in the order a shelf has them. */
+    private fun regal() = Ablage.von(app).run {
+        val baende = listOf(10 to 3L, 2 to 9L, 1 to 5L).map { (n, dazu) -> Stueck(Stueck.buchId("s$n"), "Die Sternwarte, Band $n", "Ida Falk", 4000.0 + n, dazu, emptyList()) }
+        buecherVonHomes(Wissen(emptyList(), listOf(insel.copy(am = 7), wal) + baende, emptyMap()))
+        buch(wal)
+    }
+
+    private fun titel(z: List<Zeile>) = z.map {
+        when (it) {
+            is Zeile.Kopf -> "# " + it.text
+            is Zeile.Reihe -> it.stueck.titel
+            is Zeile.Gruppe -> it.titel + ": " + it.unten
+            is Zeile.Satz -> it.text
+            is Zeile.Sortiert -> "sortiert"
+            is Zeile.Abo -> "abo"
+            Zeile.Neu -> "neu"
+        }
+    }
+
     @Test
-    fun theListBegunFirstThenNewThenBooks() {
+    fun itOpensWithWhatOneProbablyWants() {
         Ablage.von(app).wuenschen(eins.id, Wunsch.JETZT)
         Laden.laeuft[eins.id] = 43
         Ablage.von(app).wuenschen(zwei.id, Wunsch.WLAN)
         val z = zeilen()
-        val koepfe = z.filterIsInstance<Zeile.Kopf>().map { it.text }
-        assertEquals(listOf("Weiterhören", "Neue Folgen", "Deine Podcasts", "Hörbücher"), koepfe)
+        assertEquals("one new episode of each podcast at most", listOf("# Weiterhören", eins.titel, wal.titel, "# Neu für dich", zwei.titel), titel(z))
         val reihen = z.filterIsInstance<Zeile.Reihe>()
-        assertEquals("a begun one is not new too", listOf(eins, wal, zwei, drei, insel), reihen.map { it.stueck })
-        assertEquals(listOf("43 %", "Laden", "Wartet auf WLAN", "Laden", "Laden"), reihen.map { it.knopf })
+        assertEquals(listOf(Tat.STOPPEN, Tat.LADEN, Tat.STOPPEN), reihen.map { it.tat })
+        assertEquals(43, reihen[0].prozent)
         assertTrue(reihen[0].unten, reihen[0].unten.endsWith("noch 45 Min."))
         assertTrue(reihen[1].unten, reihen[1].unten.endsWith("noch 15 Std. 53 Min."))
-        val v = liste(z, name = "liste")
-        val r = v.findViewById<RecyclerView>(R.id.hoeren_liste)
-        r.findViewHolderForAdapterPosition(1)!!.itemView.run {
+        assertTrue(reihen[2].unten, reihen[2].unten.startsWith("Wartet auf WLAN"))
+        val v = liste(z, laeuft = Spielstand(eins, 1840.0, 4510.0, spielt = true, box = Box("x", "Küche"), bild = Bilder.quellen(Ablage.von(app), eins)), name = "liste")
+        assertTrue(texte(v).containsAll(listOf("43", "Küche · noch 45 Min.")))
+        v.findViewById<RecyclerView>(R.id.hoeren_liste).findViewHolderForAdapterPosition(1)!!.itemView.run {
             performClick()
-            findViewById<Button>(R.id.hoeren_knopf).performClick()
+            findViewById<View>(R.id.hoeren_knopf).performClick()
         }
-        assertEquals(listOf("spielen ${eins.titel}", "NICHT_LADEN ${eins.titel}"), getippt)
+        assertEquals(listOf("spielen ${eins.titel}", "STOPPEN ${eins.titel}"), getippt)
+    }
+
+    @Test
+    fun thePodcastsAndAWayToAddOne() {
+        val z = zeilen(Ort(Reiter.PODCASTS))
+        assertEquals(listOf("Politik der Woche", "Wissen am Morgen"), z.filterIsInstance<Zeile.Gruppe>().map { it.titel })
+        assertEquals(Zeile.Neu, z.last())
+        val v = liste(z, reiter = R.id.hoeren_reiter_podcasts, name = "podcasts")
+        v.findViewById<RecyclerView>(R.id.hoeren_liste).run { listOf(0, 2).forEach { findViewHolderForAdapterPosition(it)!!.itemView.performClick() } }
+        assertEquals(listOf("oeffnen $feed", "neu"), getippt)
+    }
+
+    @Test
+    fun theBooksByAuthorAndSorted() {
+        regal()
+        val a = Ablage.von(app)
+        val z = zeilen(Ort(Reiter.BUECHER))
+        assertEquals(listOf("sortiert", "Ida Falk: 3 Hörbücher", "# Einzelne Hörbücher", "Der weiße Wal", "Die geheime Insel"), titel(z))
+        liste(z, reiter = R.id.hoeren_reiter_buecher, name = "buecher")
+        val falk = zeilen(Ort(autor = "Ida Falk"))
+        assertEquals("as one counts", listOf(1, 2, 10).map { "Die Sternwarte, Band $it" }, titel(falk))
+        liste(falk, kopf = "Ida Falk", reiter = null, name = "autor")
+        a.ordnen(Ordnung.DAZU)
+        assertEquals(listOf(2, 1, 10).map { "Die Sternwarte, Band $it" }, titel(zeilen(Ort(autor = "Ida Falk"))))
+        a.ordnen(Ordnung.GEHOERT)
+        assertEquals("Der weiße Wal", titel(zeilen(Ort(Reiter.BUECHER)))[3])
+    }
+
+    /** Owner's phone, 2026-12-24: „Abbrechen“ and „Löschen“ stood black on grey. */
+    @Test
+    @Config(qualifiers = "w411dp-h891dp-night-xxhdpi")
+    fun aQuestionCanBeRead() {
+        val a = Robolectric.buildActivity(PlayerListeActivity::class.java).setup().get()
+        a.halten(eins)
+        val d = ShadowDialog.getLatestDialog() as androidx.appcompat.app.AlertDialog
+        listOf(android.content.DialogInterface.BUTTON_POSITIVE, android.content.DialogInterface.BUTTON_NEGATIVE).forEach {
+            assertEquals(a.getColor(R.color.gestaltung_accent), d.getButton(it).currentTextColor)
+        }
+        malen(d.window!!.decorView, "frage", h = 700)
+        a.neu()
+        malen(ShadowDialog.getLatestDialog().window!!.decorView, "dazu", h = 700)
+    }
+
+    @Test
+    fun oneFieldFindsEverything() {
+        regal()
+        assertEquals(listOf("# Folgen", drei.titel), titel(zeilen(suche = "BRÜCKE bahn")))
+        assertEquals("without the dots too", listOf("# Folgen", drei.titel), titel(zeilen(suche = "brucken")))
+        val z = zeilen(Ort(Reiter.PODCASTS), "die")
+        assertEquals(listOf("# Hörbücher", "Die geheime Insel", "Die Sternwarte, Band 1"), titel(z).take(3))
+        assertEquals(listOf("# Hörbücher", "Ida Falk: 3 Hörbücher"), titel(zeilen(suche = "falk")))
+        assertEquals("only on the page one is on", listOf("Die Sternwarte, Band 10"), titel(zeilen(Ort(autor = "Ida Falk"), "10")))
+        assertEquals(listOf(app.getString(R.string.hoeren_nichts_gefunden)), titel(zeilen(suche = "gibt es nicht")))
+        liste(zeilen(suche = "stern"), reiter = null, suche = "stern", name = "suche")
     }
 
     @Test
     fun onePodcastWithItsSwitchAndWhyOneDidNotCome() {
         Laden.fehler[drei.id] = app.getString(R.string.hoeren_laden_fehler)
-        val z = zeilen(p = Ablage.von(app).podcasts.first())
-        assertEquals(Tat.LADEN, (z.last() as Zeile.Reihe).tat)
-        val v = liste(z, kopf = "Politik der Woche", name = "podcast")
-        assertTrue(texte(v).containsAll(listOf("Die neueste Folge immer laden", "Abo beenden", "Nochmal")))
+        val z = zeilen(Ort(feed = feed))
+        assertEquals(Tat.NOCHMAL, (z.last() as Zeile.Reihe).tat)
+        val v = liste(z, kopf = "Politik der Woche", reiter = null, name = "podcast")
+        assertTrue(texte(v).containsAll(listOf("Die neueste Folge immer laden", "Abo beenden")))
     }
 
     @Test
@@ -192,6 +274,7 @@ class HoerenPreviewTest {
             override fun tempo() { getippt += "tempo" }
             override fun lautsprecher() { getippt += "lautsprecher" }
             override fun kapitel(vor: Boolean) { getippt += "kapitel $vor" }
+            override fun laut(wert: Double) { getippt += "laut $wert" }
         }
         SpielerAnsicht(v, gerufen).zeigen(z)
         malen(v, name)
@@ -225,10 +308,22 @@ class HoerenPreviewTest {
     }
 
     @Test
-    fun aSpeakerThatDidNotSeekIsSaid() {
+    fun aSpeakerIsSteeredAsThePhone() {
+        val v = spieler(Spielstand(eins.copy(kapitel = kapitel), 1840.0, 4510.0, spielt = true, satz = app.getString(R.string.hoeren_box_spielt, "Küche"), box = Box("media_player.x", "Küche"), bild = Bilder.quellen(Ablage.von(app), eins), laut = 0.35), "lautsprecher")
+        assertTrue(texte(v).containsAll(listOf("Läuft auf „Küche“.", "Hier weiterhören", "30:40", "Die Zahlen")))
+        assertFalse("no speed there", v.findViewById<View>(R.id.spieler_tempo).isVisible)
+        assertEquals(35, v.findViewById<android.widget.SeekBar>(R.id.spieler_laut).progress)
+        listOf(R.id.spieler_pause, R.id.spieler_vor, R.id.spieler_kapitel_vor).forEach { v.findViewById<View>(it).performClick() }
+        assertEquals(listOf("pause", "springen true", "kapitel true"), getippt)
+    }
+
+    @Test
+    fun aSpeakerThatCannotSeekIsSaid() {
         val satz = app.getString(R.string.hoeren_box_von_vorn, "Küche", "30:40")
-        val v = spieler(Spielstand(eins, 1840.0, 4510.0, spielt = false, satz = satz, box = Box("media_player.x", "Küche"), bild = Bilder.quellen(Ablage.von(app), eins)), "lautsprecher")
-        assertTrue(texte(v).containsAll(listOf(satz, "Hier weiterhören")))
+        val v = spieler(Spielstand(eins.copy(kapitel = kapitel), 12.0, 4510.0, spielt = true, satz = satz, box = Box("media_player.x", "Küche"), springt = false), "lautsprecher-stur")
+        assertTrue(texte(v).contains(satz))
+        assertFalse(v.findViewById<View>(R.id.spieler_bar).isEnabled)
+        assertFalse(v.findViewById<View>(R.id.spieler_kapitel_vor).isVisible)
     }
 
     @Test

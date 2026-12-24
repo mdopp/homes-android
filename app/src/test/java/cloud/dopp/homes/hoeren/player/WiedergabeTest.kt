@@ -1,0 +1,139 @@
+package cloud.dopp.homes.hoeren.player
+
+import android.app.Application
+import android.content.Context
+import android.os.Looper
+import androidx.test.core.app.ApplicationProvider
+import cloud.dopp.homes.data.ServerStore
+import cloud.dopp.homes.data.TokenStore
+import okhttp3.mockwebserver.Dispatcher
+import okhttp3.mockwebserver.MockResponse
+import okhttp3.mockwebserver.MockWebServer
+import okhttp3.mockwebserver.RecordedRequest
+import org.json.JSONObject
+import org.junit.After
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
+import org.junit.Before
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.Shadows.shadowOf
+import org.robolectric.annotation.Config
+import java.util.Collections
+
+/** The phone steers an episode on a speaker, against a fake Homes (owner 2026-12-24: „Cast: lässt mich nicht das Gerät Steuern“). */
+@RunWith(RobolectricTestRunner::class)
+@Config(sdk = [34])
+class WiedergabeTest {
+    private val app: Application = ApplicationProvider.getApplicationContext()
+    private val feed = "https://f.example/rss"
+    private val id = Stueck.folgeId(feed, "1")
+    private val folge = Stueck(id, "Eins", "Lage", 3600.0, 1, listOf(Teil(id, "https://cdn.example/1.mp3", 3600.0, 0)), feed)
+    private val kueche = Box("media_player.kueche", "Küche")
+    private val gesagt: MutableList<JSONObject> = Collections.synchronizedList(ArrayList())
+
+    @Volatile private var dort = """{"da":true,"spielt":true,"springt":true,"sekunden":600,"laut":0.3}"""
+
+    @Volatile private var sprung = "ja"
+    private val server = MockWebServer().also {
+        it.dispatcher = object : Dispatcher() {
+            override fun dispatch(request: RecordedRequest): MockResponse = when (request.path) {
+                "/napi/hoeren/lautsprecher" -> MockResponse().setBody("""{"sprung":"$sprung"}""")
+                "/napi/hoeren/lautsprecher/steuern" -> {
+                    gesagt += JSONObject(request.body.readUtf8())
+                    MockResponse().setBody(dort)
+                }
+                else -> MockResponse().setResponseCode(404)
+            }
+        }
+    }
+    private val w by lazy { Wiedergabe(app) {} }
+
+    @Before
+    fun setUp() {
+        TokenStore.backend = app.getSharedPreferences("test_tokens", Context.MODE_PRIVATE)
+        TokenStore.save(app, "homes_device_T")
+        app.getSharedPreferences("homes_server", Context.MODE_PRIVATE).edit().putString("base_url", server.url("/").toString().trimEnd('/')).commit()
+        Wiedergabe.abmelden()
+        Ablage.von(app).run {
+            podcastsVonHomes(Wissen(listOf(Podcast(feed, "Lage", emptyList())), emptyList(), emptyMap()))
+            folgen(Podcast(feed, "", listOf(folge)))
+            merken(id, Stelle(600.0, 3600.0, false, 1))
+        }
+    }
+
+    @After
+    fun tearDown() {
+        w.ende()
+        Wiedergabe.abmelden()
+        server.shutdown()
+        TokenStore.clear(app)
+        ServerStore.clear(app)
+    }
+
+    /** Lets Homes answer until [so]. */
+    private fun bis(was: String, so: () -> Boolean) {
+        val ende = System.nanoTime() + 5_000_000_000
+        while (!so()) {
+            assertTrue(was, System.nanoTime() < ende)
+            Thread.sleep(10)
+            shadowOf(Looper.getMainLooper()).idle()
+        }
+    }
+
+    private fun auf() {
+        w.auf(folge, kueche, 600.0)
+        bis("on the speaker") { w.laufendes() == id }
+    }
+
+    @Test
+    fun aTapShowsAtOnceAndTheSpeakersWordStands() {
+        auf()
+        assertEquals(id to kueche, Ablage.von(app).auf)
+        dort = """{"da":true,"spielt":false,"springt":true,"sekunden":612,"laut":0.3}"""
+        w.pause(folge)
+        assertFalse("at once", w.stand(folge).spielt)
+        bis("read back") { w.stand(folge).laut == 0.3 }
+        assertEquals(612.0, w.stand(folge).wo, 0.0)
+        assertEquals("kept as heard here", 612.0, Ablage.von(app).beginn(id), 0.0)
+        dort = """{"da":true,"spielt":true,"springt":true,"sekunden":642,"laut":0.3}"""
+        w.springen(folge, true)
+        bis("jumped") { gesagt.any { it.getString("was") == "springen" } }
+        gesagt.first { it.getString("was") == "springen" }.run {
+            assertEquals(642.0, getDouble("wert"), 0.0)
+            assertEquals("https://cdn.example/1.mp3", getString("url"))
+            assertEquals("media_player.kueche", getString("entity_id"))
+        }
+    }
+
+    @Test
+    fun whenSomethingElsePlaysThereItIsOver() {
+        auf()
+        dort = """{"da":false,"spielt":false,"springt":false}"""
+        w.pause(folge)
+        bis("over") { w.laufendes() == null }
+        assertNull(Ablage.von(app).auf)
+        assertEquals("Auf „Küche“ läuft es nicht mehr.", w.stand(folge).satz)
+    }
+
+    @Test
+    fun oneThatBeganAnewLosesNoPlace() {
+        sprung = "nein"
+        dort = """{"da":true,"spielt":false,"springt":false,"sekunden":5}"""
+        auf()
+        w.pause(folge)
+        bis("read") { w.stand(folge).wo == 5.0 }
+        assertFalse(w.stand(folge).springt)
+        assertEquals(600.0, Ablage.von(app).beginn(id), 0.0)
+    }
+
+    @Test
+    fun theAppWasClosedMeanwhile() {
+        Ablage.von(app).aufBox(id to kueche)
+        assertEquals(id, w.laufendes())
+        assertEquals("Küche", w.stand(folge).box?.name)
+    }
+}

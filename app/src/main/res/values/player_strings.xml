@@ -10,22 +10,35 @@
     </plurals>
     <string name="hoeren_noch_einmal">Noch einmal versuchen</string>
     <string name="hoeren_weiter">Weiterhören</string>
-    <string name="hoeren_neue">Neue Folgen</string>
-    <string name="hoeren_podcasts">Deine Podcasts</string>
+    <string name="hoeren_neue">Neu für dich</string>
+    <string name="hoeren_podcasts">Podcasts</string>
     <string name="hoeren_buecher">Hörbücher</string>
-    <!-- shown for more than a handful only -->
-    <string name="hoeren_alle_buecher" tools:ignore="PluralsCandidate">Alle %1$d Hörbücher zeigen</string>
-    <plurals name="hoeren_folgen">
-        <item quantity="one">%1$d Folge</item>
-        <item quantity="other">%1$d Folgen</item>
+    <string name="hoeren_folgen">Folgen</string>
+    <plurals name="hoeren_buecher_zahl">
+        <item quantity="one">%1$d Hörbuch</item>
+        <item quantity="other">%1$d Hörbücher</item>
     </plurals>
+    <plurals name="hoeren_neu">
+        <item quantity="one">%1$d neue Folge</item>
+        <item quantity="other">%1$d neue Folgen</item>
+    </plurals>
+    <string name="hoeren_zuletzt">zuletzt am %1$s</string>
+    <string name="hoeren_reiter_weiter">Weiter</string>
+    <string name="hoeren_suche">Suchen</string>
+    <string name="hoeren_nichts_gefunden">Nichts gefunden. Versuch es mit einem Wort weniger.</string>
+    <string name="hoeren_nichts_begonnen">Noch nichts angefangen. Such dir unter „Podcasts“ oder „Hörbücher“ etwas aus.</string>
+    <string name="hoeren_keine_buecher">Auf der Box sind noch keine Hörbücher.</string>
+    <string name="hoeren_einzelne">Einzelne Hörbücher</string>
+    <string name="hoeren_sortiert">Sortiert: %1$s</string>
+    <string name="hoeren_nach_name">Nach Name</string>
+    <string name="hoeren_nach_gehoert">Zuletzt gehört</string>
+    <string name="hoeren_nach_dazu">Neu dazugekommen</string>
     <string name="hoeren_keine_folgen">Hier ist noch keine Folge angekommen.</string>
 
     <string name="hoeren_laden">Laden</string>
-    <string name="hoeren_wartet">Gleich …</string>
     <string name="hoeren_wartet_wlan">Wartet auf WLAN</string>
-    <string name="hoeren_prozent">%1$d %%</string>
-    <string name="hoeren_da">Geladen</string>
+    <string name="hoeren_stoppen">Nicht mehr laden</string>
+    <string name="hoeren_da">Auf dem Handy</string>
     <string name="hoeren_nochmal">Nochmal</string>
     <string name="hoeren_knopf_fuer">%1$s: %2$s</string>
     <string name="hoeren_weg_frage">„%1$s“ vom Handy löschen? Du kannst es jederzeit wieder laden.</string>
@@ -37,6 +50,7 @@
     <string name="hoeren_noch">noch %1$s</string>
     <string name="hoeren_gehoert">gehört</string>
 
+    <string name="hoeren_dazu">Podcast hinzufügen</string>
     <string name="hoeren_link">Link zu einem Podcast</string>
     <string name="hoeren_abonnieren">Abonnieren</string>
     <string name="hoeren_abonniert_gerade">Abonniert …</string>
@@ -51,7 +65,7 @@
     <string name="hoeren_feed_stumm">Keine neuen Folgen, der Anbieter antwortet nicht: %1$s</string>
     <string name="hoeren_laden_fehler">Nicht geladen, die Verbindung brach ab. Es geht dort weiter, wo es aufhörte.</string>
     <string name="hoeren_gibt_es_nicht">Der Anbieter hat das nicht mehr.</string>
-    <string name="hoeren_kein_platz">Kein Platz mehr auf dem Handy. Lösche etwas, dann tippe auf „Nochmal“.</string>
+    <string name="hoeren_kein_platz">Kein Platz mehr auf dem Handy. Lösche etwas, dann versuch es noch einmal.</string>
 
     <string name="hoeren_kanal">Podcasts und Hörbücher</string>
     <string name="hoeren_zurueck">30 Sekunden zurück</string>
@@ -83,4 +97,6 @@
     <string name="hoeren_box_von_vorn">„%1$s“ spielt von vorn: Er kann nicht zu %2$s springen.</string>
     <string name="hoeren_box_unklar">Läuft auf „%1$s“. Ob an deiner Stelle, sagt er nicht.</string>
     <string name="hoeren_box_holt">Holt es von „%1$s“ zurück …</string>
+    <string name="hoeren_box_vorbei">Auf „%1$s“ läuft es nicht mehr.</string>
+    <string name="hoeren_laut">Lautstärke</string>
 </resources>

@@ -1800,6 +1800,13 @@ aber vom Server laden und auch Lokal speichern“.) `hoeren/player/`; Homes' sid
 player“, and ADR 0001 §17.
 
 - **The way in** is `PlayerListeActivity`, by explicit intent: the row `podcasts` under „Hören & Sehen“ (w).
+- **The list** (`Liste.kt`; the owner, 2026-12-24: „Schnell auffindbar und sofort übersichtlich für das, was ich
+  wahrscheinlich gerade möchte“) has three parts: „Weiter“, what is begun and of every podcast its newest episode, one
+  each; the podcasts; the books, an author with several as one line, sorted by name, last heard or `dazu_ms`. One field
+  searches titles, authors and what it is about, on a podcast's or an author's page only that. The sign beside a piece
+  loads it, fills as a ring while it comes, and is a tick when it is here; holding the line down offers to delete it.
+- **What plays** (`LaeuftGerade.kt`), here or on a speaker, stands with a pause button on the start page, „Hören &
+  Sehen“ and the list; a tap opens the player.
 - **A podcast** the phone loads from its publisher, feed and sound (`Feed.kt`, `Speicher.kt`): the publisher sees the
   phone's address as with any podcast app, the name „Homes“ and nothing else of it, never the token. A feed is a
   stranger's XML: no document type, no entity, at most 30 MB and 300 episodes, of its HTML only the plain words.
@@ -1813,7 +1820,8 @@ player“, and ADR 0001 §17.
   also when a publisher puts advertising in; else from the list the feed names (`podcast:chapters`), else the time
   marks written into its words, which advertising may shift. Looked for once,
   when the episode is on the screen, and kept. A book's are `kapitel: [{start, titel}]` of `GET
-  /napi/hoeren/buecher/{id}`. Without any, or on a speaker, nothing of them is shown.
+  /napi/hoeren/buecher/{id}`. Without any, or on a speaker that cannot jump,
+  nothing of them is shown.
 - **The widget „Podcasts“** (`HoerenWidget.kt`): what one goes on with; a tap opens the list, the button plays on. Made
   small it is an icon with its name, as „Zuhause“.
 - **A book** comes from Homes (`GET /napi/hoeren/buecher/{id}/datei/{datei}`) with the phone's token, at home and away.
@@ -1830,5 +1838,8 @@ player“, and ADR 0001 §17.
 - **On a speaker** (episodes only): `GET` and `POST /napi/hoeren/lautsprecher`, at home or over the VPN (homes ADR 0009;
   from outside Homes' sentence is shown). `sprung` says whether it went to the position, read back by Homes: `ja`,
   `nein` (the screen says it plays from the start), else „sagt er nicht“. „Hier weiterhören“ stops it and goes on here.
-  A book has no address a speaker could fetch, so the button is not there. No Google Cast, no Play services.
+  Meanwhile the player steers it (`Wiedergabe.kt`, `POST /napi/hoeren/lautsprecher/steuern` with `was` `stand`, `pause`,
+  `weiter`, `springen` or `laut`): a tap shows at once, what Homes reads back stands, asked every 2 seconds while a
+  screen shows it, and where it is counts as heard here. `da: false`: something else plays there by now, and it is let
+  go. An episode tapped meanwhile plays on that speaker. A book has no address a speaker could fetch, so the button is not there. No Google Cast, no Play services.
 - **The pairing ends**: the record, the sound and the jobs go.

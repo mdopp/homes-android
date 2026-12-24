@@ -1,9 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- „Podcasts und Hörbücher“ (hoeren/player/PlayerListeActivity.kt); one podcast's episodes look the same. -->
+<!-- „Podcasts und Hörbücher“ (hoeren/player/PlayerListeActivity.kt); one podcast's episodes and one author's books look the same, without the parts. -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:id="@+id/hoeren_root"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
+    android:focusableInTouchMode="true"
     android:orientation="vertical"
     android:paddingStart="@dimen/screen_gutter"
     android:paddingEnd="@dimen/screen_gutter"
@@ -36,6 +37,49 @@
         android:text="@string/hoeren_noch_einmal"
         android:visibility="gone" />
 
+    <EditText
+        android:id="@+id/hoeren_suche"
+        android:layout_width="match_parent"
+        android:layout_height="48dp"
+        android:layout_marginTop="@dimen/space_md"
+        android:background="@drawable/field_homes"
+        android:drawableStart="@drawable/ic_suche"
+        android:drawablePadding="@dimen/space_xs"
+        android:drawableTint="@color/gestaltung_muted"
+        android:hint="@string/hoeren_suche"
+        android:imeOptions="actionSearch"
+        android:importantForAutofill="no"
+        android:inputType="text"
+        android:maxLines="1"
+        android:paddingStart="@dimen/space_sm"
+        android:paddingEnd="@dimen/space_sm"
+        android:textColor="@color/gestaltung_ink"
+        android:textColorHint="@color/gestaltung_muted" />
+
+    <LinearLayout
+        android:id="@+id/hoeren_reiter"
+        android:layout_width="match_parent"
+        android:layout_height="48dp"
+        android:layout_marginTop="@dimen/space_sm"
+        android:background="@drawable/seg_homes"
+        android:orientation="horizontal">
+
+        <TextView
+            android:id="@+id/hoeren_reiter_weiter"
+            style="@style/Text.Homes.Reiter"
+            android:text="@string/hoeren_reiter_weiter" />
+
+        <TextView
+            android:id="@+id/hoeren_reiter_podcasts"
+            style="@style/Text.Homes.Reiter"
+            android:text="@string/hoeren_podcasts" />
+
+        <TextView
+            android:id="@+id/hoeren_reiter_buecher"
+            style="@style/Text.Homes.Reiter"
+            android:text="@string/hoeren_buecher" />
+    </LinearLayout>
+
     <androidx.swiperefreshlayout.widget.SwipeRefreshLayout
         android:id="@+id/hoeren_ziehen"
         android:layout_width="match_parent"
@@ -47,6 +91,9 @@
             android:layout_width="match_parent"
             android:layout_height="match_parent"
             android:clipToPadding="false"
+            android:paddingTop="@dimen/space_sm"
             android:paddingBottom="@dimen/space_xl" />
     </androidx.swiperefreshlayout.widget.SwipeRefreshLayout>
+
+    <include layout="@layout/laeuft_gerade" />
 </LinearLayout>

@@ -102,6 +102,13 @@
             </LinearLayout>
         </FrameLayout>
 
+        <!-- What is being heard, here or on a speaker (owner 2026-12-24); gone when nothing is. -->
+        <include
+            layout="@layout/laeuft_gerade"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="@dimen/space_md" />
+
         <!-- Unpaired: Homes' address, then /pair-device. -->
         <LinearLayout
             android:id="@+id/connect_section"

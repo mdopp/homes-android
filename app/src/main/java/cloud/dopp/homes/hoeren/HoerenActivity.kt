@@ -9,6 +9,7 @@ import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.WindowCompat
 import androidx.core.view.isVisible
 import cloud.dopp.homes.R
+import cloud.dopp.homes.hoeren.player.LaeuftGerade
 import cloud.dopp.homes.hoeren.player.PlayerListeActivity
 import cloud.dopp.homes.ui.Leiste
 import cloud.dopp.homes.ui.StartAngebot
@@ -27,6 +28,7 @@ class HoerenActivity : AppCompatActivity() {
         setContentView(R.layout.activity_blatt)
         Leiste.einruecken(findViewById(R.id.blatt_root))
         findViewById<TextView>(R.id.blatt_titel).setText(R.string.hoeren_titel)
+        LaeuftGerade(this)
     }
 
     override fun onResume() {

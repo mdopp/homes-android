@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- A dialog's ground: the house's panel, round. -->
+<inset xmlns:android="http://schemas.android.com/apk/res/android" android:inset="@dimen/space_md">
+    <shape android:shape="rectangle">
+        <solid android:color="@color/gestaltung_card" />
+        <corners android:radius="22dp" />
+        <stroke android:width="1dp" android:color="@color/gestaltung_edge" />
+    </shape>
+</inset>

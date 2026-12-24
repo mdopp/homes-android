@@ -33,6 +33,7 @@ import cloud.dopp.homes.einkauf.EinkaufStore
 import cloud.dopp.homes.einkauf.Nachtrag
 import cloud.dopp.homes.einrichtung.Abschnitte
 import cloud.dopp.homes.einrichtung.EinrichtungStore
+import cloud.dopp.homes.hoeren.player.LaeuftGerade
 import cloud.dopp.homes.kann.Anbieter
 import cloud.dopp.homes.kann.Anfordern
 import cloud.dopp.homes.kann.KannLeser
@@ -155,6 +156,7 @@ class HomeActivity : AppCompatActivity() {
         Abschnitte.zeigen(this) // Öffnen and Für dich, from /napi/einrichtung (owner, 2026-11-04)
         cloud.dopp.homes.hochladen.Stand.zeigen(this, findViewById(R.id.hochladen_zeile)) // uploads, as their notification says
         padForSystemBars(findViewById(R.id.home_root))
+        LaeuftGerade(this)
         handleDeepLink(intent)
         entkoppeln(intent)
         render()

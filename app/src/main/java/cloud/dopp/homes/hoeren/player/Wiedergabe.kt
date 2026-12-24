@@ -1,0 +1,324 @@
+package cloud.dopp.homes.hoeren.player
+
+import android.content.ComponentName
+import android.content.Context
+import android.os.Handler
+import android.os.Looper
+import android.os.SystemClock
+import androidx.annotation.OptIn
+import androidx.core.content.ContextCompat
+import androidx.media3.common.MediaItem
+import androidx.media3.common.PlaybackException
+import androidx.media3.common.Player
+import androidx.media3.common.util.UnstableApi
+import androidx.media3.session.MediaController
+import androidx.media3.session.SessionToken
+import cloud.dopp.homes.R
+import cloud.dopp.homes.auftraege.AuftraegeClient.Antwort
+import cloud.dopp.homes.data.Napi
+import com.google.common.util.concurrent.ListenableFuture
+import java.util.concurrent.CancellationException
+import java.util.concurrent.ExecutionException
+import java.util.concurrent.Executors
+import kotlin.math.max
+
+/** What one may ask of a speaker: only a look, or an order; jumping takes seconds, the volume 0 to 1. */
+enum class Befehl { STAND, PAUSE, WEITER, SPRINGEN, LAUT }
+
+/** How an episode stands on a speaker, as Homes read it: [da] false when something else plays there, or nothing. */
+data class Dort(val da: Boolean, val spielt: Boolean, val springt: Boolean, val sekunden: Double?, val laut: Double?)
+
+/** The episode [stueck] on [box], as last read at [am]; [vonVorn]: it did not go to where the person was. */
+private data class Fern(val box: Box, val stueck: String, val dort: Dort, val satz: String, val vonVorn: Boolean, val am: Long) {
+    fun wo(): Double? = dort.sekunden?.let { if (dort.spielt) it + (SystemClock.elapsedRealtime() - am) / 1000.0 else it }
+}
+
+/**
+ * What plays, on the phone or on a speaker at home, and its steering: one for the player's screen and one for the bar
+ * under the lists. On the main thread; Homes is asked behind it, and [neu] told when something changed.
+ */
+@OptIn(UnstableApi::class)
+class Wiedergabe(private val ctx: Context, private val neu: () -> Unit) {
+    private val ablage = Ablage.von(ctx)
+    private val hinten = Executors.newSingleThreadExecutor()
+    private val uhr = Handler(Looper.getMainLooper())
+    private var verbindung: ListenableFuture<MediaController>? = null
+    private var player: MediaController? = null
+    private var gefragt = 0L
+    private var schaut = false
+
+    /** What is said while it is not yet playing, or why it does not. */
+    private var satz: String? = null
+
+    init {
+        // the app was closed meanwhile, the speaker played on: how it stands is read next
+        if (fern == null) fern = ablage.auf?.let { (id, box) -> Fern(box, id, Dort(da = true, spielt = true, springt = false, sekunden = null, laut = null), ctx.getString(R.string.hoeren_box_spielt, box.name), vonVorn = true, am = 0) }
+    }
+
+    /** From here on it knows what plays, and [neu] comes twice a second. */
+    fun verbinden(dann: () -> Unit = {}) {
+        val f = MediaController.Builder(ctx, SessionToken(ctx, ComponentName(ctx, HoerenDienst::class.java))).buildAsync()
+        verbindung = f
+        f.addListener({
+            player = try {
+                f.get()
+            } catch (ignored: ExecutionException) {
+                null
+            } catch (ignored: CancellationException) {
+                return@addListener // the screen was left
+            }
+            dann()
+            ticken()
+        }, ContextCompat.getMainExecutor(ctx))
+    }
+
+    fun trennen() {
+        uhr.removeCallbacksAndMessages(null)
+        verbindung?.let(MediaController::releaseFuture)
+        verbindung = null
+        player = null
+    }
+
+    fun ende() = hinten.shutdown()
+
+    fun ticken() {
+        uhr.removeCallbacksAndMessages(null)
+        if (fern != null && !schaut && SystemClock.elapsedRealtime() - gefragt > NACHFRAGEN) steuern(Befehl.STAND)
+        neu()
+        uhr.postDelayed({ ticken() }, TAKT)
+    }
+
+    /** What is loud or paused, on a speaker or here. */
+    fun laufendes(): String? = fern?.stueck ?: hier()
+
+    /** What this phone's player holds and did not fail on or finish. */
+    private fun hier(): String? = player?.takeIf { it.playbackState != Player.STATE_IDLE && it.playbackState != Player.STATE_ENDED }?.currentMediaItem?.mediaId
+
+    private fun dort(s: Stueck): Fern? = fern?.takeIf { it.stueck == s.id }
+
+    /**
+     * Plays [s] from where it was left, or from [ab] seconds; what is begun is kept on the phone, on any net. Where a
+     * speaker plays, an episode goes on there; a book, which no speaker may fetch, plays here and the speaker stops.
+     */
+    fun spielen(s: Stueck, ab: Double? = null) {
+        if (s.teile.isEmpty()) return dateienHolen(s)
+        satz = null
+        fern?.let { f ->
+            if (s.feed != null) return auf(s, f.box, ab ?: ablage.beginn(s.id))
+            steuern(Befehl.PAUSE)
+            vergessen()
+        }
+        Laden.holen(ctx.applicationContext, s)
+        player?.run {
+            val item = MediaItem.Builder().setMediaId(s.id).build()
+            if (ab == null) setMediaItem(item) else setMediaItem(item, (ab * 1000).toLong())
+            prepare()
+            play()
+        }
+    }
+
+    private fun dateienHolen(s: Stueck) {
+        satz = ctx.getString(R.string.hoeren_holt_buch)
+        hinten({ Abgleich.dateien(ctx.applicationContext, s) }) { a -> if (a is Antwort.Ok) spielen(a.wert) else satz = Abgleich.warum(ctx, a) }
+    }
+
+    fun pause(s: Stueck) {
+        val p = player
+        val f = dort(s)
+        when {
+            f != null -> steuern(if (f.dort.spielt) Befehl.PAUSE else Befehl.WEITER)
+            hier() != s.id -> spielen(s)
+            p?.playWhenReady == true -> p.pause()
+            else -> p?.play()
+        }
+        ticken()
+    }
+
+    fun springen(s: Stueck, vor: Boolean) {
+        val f = dort(s)
+        if (f != null) f.wo()?.let { suchen(s, it + if (vor) SPRUNG else -SPRUNG) } else player?.run { if (vor) seekForward() else seekBack() }
+        ticken()
+    }
+
+    fun suchen(s: Stueck, sekunden: Double) {
+        when {
+            dort(s) != null -> steuern(Befehl.SPRINGEN, max(0.0, sekunden))
+            hier() == s.id -> player?.seekTo((sekunden * 1000).toLong())
+            else -> spielen(s, sekunden)
+        }
+        ticken()
+    }
+
+    fun laut(wert: Double) = steuern(Befehl.LAUT, wert)
+
+    fun tempo(t: Float) {
+        ablage.mitTempo(t)
+        player?.setPlaybackSpeed(t)
+        ticken()
+    }
+
+    fun stand(s: Stueck): Spielstand {
+        val bild = Bilder.quellen(ablage, s)
+        dort(s)?.let { f -> return Spielstand(s, f.wo() ?: ablage.beginn(s.id), s.dauer, f.dort.spielt, satz = satz ?: f.satz, box = f.box, bild = bild, springt = f.dort.springt && f.dort.sekunden != null, laut = f.dort.laut) }
+        val p = player?.takeIf { it.currentMediaItem?.mediaId == s.id }
+        val laeuft = p != null && p.playbackState != Player.STATE_IDLE
+        val dauer = p?.duration?.takeIf { laeuft && it > 0 }?.div(1000.0) ?: s.dauer
+        val wo = if (p != null && laeuft) p.currentPosition / 1000.0 else ablage.beginn(s.id)
+        return Spielstand(s, wo, dauer, p?.playWhenReady == true && laeuft && p.playbackState != Player.STATE_ENDED, ablage.tempo, satz ?: sagt(p), bild = bild)
+    }
+
+    /** What the player itself has to say: it loads, or why it does not play. */
+    private fun sagt(p: Player?): String? = when {
+        p == null -> null
+        p.playerError != null -> warum(p.playerError?.errorCode)
+        p.playbackState == Player.STATE_BUFFERING -> ctx.getString(R.string.hoeren_puffert)
+        p.playbackState == Player.STATE_ENDED -> ctx.getString(R.string.hoeren_zu_ende)
+        else -> null
+    }
+
+    private fun warum(code: Int?): String = ctx.getString(
+        when (code) {
+            PlaybackException.ERROR_CODE_IO_NETWORK_CONNECTION_FAILED, PlaybackException.ERROR_CODE_IO_NETWORK_CONNECTION_TIMEOUT -> R.string.hoeren_nicht_hier
+            PlaybackException.ERROR_CODE_IO_BAD_HTTP_STATUS -> R.string.hoeren_gibt_es_nicht
+            else -> R.string.hoeren_spielt_nicht
+        },
+    )
+
+    // --- a speaker at home ---
+
+    fun boxen(dann: (List<Box>) -> Unit) {
+        satz = ctx.getString(R.string.hoeren_sucht_boxen)
+        fragen({ it.lautsprecher() }) { boxen ->
+            satz = if (boxen.isEmpty()) ctx.getString(R.string.hoeren_keine_box) else null
+            if (boxen.isNotEmpty()) dann(boxen)
+        }
+    }
+
+    fun auf(s: Stueck, box: Box, wo: Double = stand(s).wo) {
+        player?.pause()
+        satz = ctx.getString(R.string.hoeren_box_startet, box.name)
+        befehl++
+        fragen({ it.aufLautsprecher(box.id, s.teile.first().uri, wo) }) { sprung ->
+            satz = null
+            val ab = if (sprung == Napi.SPRUNG_NEIN) 0.0 else wo
+            fern = Fern(box, s.id, Dort(da = true, spielt = true, springt = false, sekunden = ab, laut = null), sprungSatz(sprung, box, wo), sprung != Napi.SPRUNG_JA, SystemClock.elapsedRealtime())
+            ablage.aufBox(s.id to box)
+            ablage.spielt(s.id)
+        }
+    }
+
+    /** Honest about the seek: Homes read back where the speaker really is. */
+    private fun sprungSatz(sprung: String, box: Box, wo: Double): String = when (sprung) {
+        Napi.SPRUNG_JA -> ctx.getString(R.string.hoeren_box_spielt, box.name)
+        Napi.SPRUNG_NEIN -> ctx.getString(R.string.hoeren_box_von_vorn, box.name, Liste.uhr(wo))
+        else -> ctx.getString(R.string.hoeren_box_unklar, box.name)
+    }
+
+    /** Back to the phone: from where the speaker is, or where the phone was when it does not say. */
+    fun hierWeiter(s: Stueck) {
+        val f = dort(s) ?: return
+        satz = ctx.getString(R.string.hoeren_box_holt, f.box.name)
+        befehl++
+        fragen({ it.holen(f.box.id, s.teile.first().uri) }) { wo ->
+            vergessen()
+            spielen(s, wo.takeUnless { it.isNaN() })
+        }
+    }
+
+    private fun vergessen() {
+        fern = null
+        ablage.aufBox(null)
+    }
+
+    /**
+     * One order to the speaker, or only a look ([Befehl.STAND]). What was tapped shows at once; what the speaker
+     * then says stands. A look sent before a tap must not undo it.
+     */
+    private fun steuern(was: Befehl, wert: Double = 0.0) {
+        val f = fern ?: return
+        val s = ablage.stueck(f.stueck) ?: return vergessen()
+        gefragt = SystemClock.elapsedRealtime()
+        schaut = true
+        if (was != Befehl.STAND) {
+            befehl++
+            fern = f.copy(dort = gleich(f, was, wert), am = gefragt, vonVorn = f.vonVorn && was != Befehl.SPRINGEN)
+        }
+        val meiner = befehl
+        hinten({
+            val a = HoerenClient.fuer(ctx.applicationContext)?.steuern(f.box.id, s.teile.first().uri, was, wert) ?: Antwort.Nein(0, ctx.getString(R.string.share_not_paired))
+            if (a is Antwort.Ok && meiner == befehl) merken(s, f, a.wert)
+            a
+        }) { a ->
+            schaut = false
+            if (meiner != befehl) return@hinten
+            satz = if (a is Antwort.Ok) null else Abgleich.warum(ctx, a)
+            if (a !is Antwort.Ok) return@hinten
+            if (a.wert.da) {
+                fern = fern?.copy(dort = a.wert, am = SystemClock.elapsedRealtime())
+            } else {
+                vergessen()
+                satz = ctx.getString(R.string.hoeren_box_vorbei, f.box.name)
+            }
+        }
+    }
+
+    private fun gleich(f: Fern, was: Befehl, wert: Double): Dort {
+        val jetzt = f.dort.copy(sekunden = f.wo())
+        return when (was) {
+            Befehl.PAUSE -> jetzt.copy(spielt = false)
+            Befehl.WEITER -> jetzt.copy(spielt = true)
+            Befehl.SPRINGEN -> jetzt.copy(sekunden = wert)
+            else -> jetzt.copy(laut = wert)
+        }
+    }
+
+    /** Where it is there counts as heard here; one that began anew loses nothing of where the person was. Blocking. */
+    private fun merken(s: Stueck, f: Fern, d: Dort) {
+        val amEnde = !d.da && s.dauer > 0 && (f.wo() ?: 0.0) > s.dauer - REST
+        val wo = if (amEnde) s.dauer else d.sekunden ?: return
+        val alt = ablage.stelle(s.id)
+        val verloere = f.vonVorn && wo < ablage.beginn(s.id)
+        val eben = d.spielt && alt != null && System.currentTimeMillis() - alt.am < MERKEN
+        if (!amEnde && (verloere || eben)) return
+        ablage.merken(s.id, Stelle(wo, s.dauer, amEnde, System.currentTimeMillis(), offen = true))
+        Abgleich.senden(ctx.applicationContext, s.id)
+    }
+
+    /** Asks Homes; a refusal is said under the player. */
+    private fun <T> fragen(was: (HoerenClient) -> Antwort<T>, dann: (T) -> Unit) {
+        hinten({ HoerenClient.fuer(ctx.applicationContext)?.let(was) ?: Antwort.Nein(0, ctx.getString(R.string.share_not_paired)) }) { a ->
+            if (a is Antwort.Ok) dann(a.wert) else satz = Abgleich.warum(ctx, a)
+        }
+        ticken()
+    }
+
+    private fun <T> hinten(was: () -> T, dann: (T) -> Unit) {
+        if (hinten.isShutdown) return
+        hinten.execute {
+            val t = was()
+            MAIN.post {
+                dann(t)
+                neu()
+            }
+        }
+    }
+
+    companion object {
+        private const val TAKT = 500L
+        private const val NACHFRAGEN = 2000L
+        private const val MERKEN = 20_000L
+        private const val SPRUNG = 30.0
+        private const val REST = 30.0
+        private val MAIN = Handler(Looper.getMainLooper())
+
+        /** One speaker at a time; both screens see the same. */
+        private var fern: Fern? = null
+
+        /** The pairing ends. */
+        fun abmelden() {
+            fern = null
+        }
+
+        @Volatile private var befehl = 0
+    }
+}
