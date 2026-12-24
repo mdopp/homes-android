@@ -28,11 +28,9 @@ import cloud.dopp.homes.kann.hat
 import cloud.dopp.homes.laufwerk.Laufwerk
 import cloud.dopp.homes.laufwerk.LaufwerkActivity
 import cloud.dopp.homes.standort.StandortStore
-import cloud.dopp.homes.teilen.AustauschActivity
 import cloud.dopp.homes.teilen.Behalten
 import cloud.dopp.homes.teilen.BehalteneActivity
 import cloud.dopp.homes.teilen.GastWlanActivity
-import cloud.dopp.homes.teilen.VisitenkarteActivity
 import cloud.dopp.homes.verbindung.BoxWeg
 import cloud.dopp.homes.verbindung.BoxWegActivity
 import cloud.dopp.homes.widget.HomesPages
@@ -120,8 +118,6 @@ class EinstellungenActivity : AppCompatActivity() {
     private fun teilt(): List<Reihe> {
         val behalten = Behalten.alle(this).size
         return listOf(
-            zu(R.drawable.ic_modul_kontakte, R.string.austausch_titel, null, AustauschActivity::class.java),
-            zu(R.drawable.ic_modul_kontakte, R.string.karte_titel_visitenkarte, anAus(Behalten.visitenkarte(this) != null), VisitenkarteActivity::class.java),
             zu(R.drawable.ic_ausloeser, R.string.gast_titel, Behalten.gastWlan(this)?.ssid ?: anAus(false), GastWlanActivity::class.java),
             zu(R.drawable.ic_ausloeser, R.string.behalten_titel, resources.getQuantityString(R.plurals.behalten_anzahl, behalten, behalten), BehalteneActivity::class.java),
         )

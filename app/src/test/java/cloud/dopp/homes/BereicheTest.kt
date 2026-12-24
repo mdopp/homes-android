@@ -173,16 +173,15 @@ class BereicheTest {
         assertEquals("cloud.dopp.homes.teilen.AustauschActivity", ziel)
     }
 
-    /** „Kontakt teilen“ stays in the app (owner 2026-12-24): a long press on Kontakte, a tap opens Homes' page. */
+    /** The tile is the one place for contacts (owner 2026-12-24): its screen is the app's own. */
     @Test
-    fun aLongPressOnKontakteShares() {
+    fun theTileKontakteOpensTheAppsOwnScreen() {
         KannStore.neu(ctx(), kann(listOf(bereich("kontakte", "Kontakte"), bereich("notizen", "Notizen"))), "\"k\"")
         val a = start()
         val zeile = a.findViewById<ViewGroup>(R.id.ueberblick_group).getChildAt(0) as ViewGroup
-        assertEquals("Lange drücken: teilen", zeile.getChildAt(0).findViewById<TextView>(R.id.bereich_stand).text.toString())
-        assertTrue(zeile.getChildAt(0).performLongClick())
+        assertEquals("Teilen, erfragen, nachsehen", zeile.getChildAt(0).findViewById<TextView>(R.id.bereich_stand).text.toString())
+        assertTrue(zeile.getChildAt(0).performClick())
         assertEquals("cloud.dopp.homes.teilen.AustauschActivity", geoeffnet(a)?.component?.className)
-        assertEquals("only there", false, zeile.getChildAt(1).performLongClick())
     }
 
     @Test

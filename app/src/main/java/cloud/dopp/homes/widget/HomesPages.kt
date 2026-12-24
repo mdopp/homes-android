@@ -41,13 +41,12 @@ object HomesPages {
 
     /** The lists on Homes: making and deleting one; and the shopping list where Homes has none for the app yet. */
     const val EINKAUF = "/einkauf"
+    const val KONTAKTE = "/kontakte" // the household's address book
 
-    /** Musik and Gesehen & Gehört, where Homes has no answer for the app's own screens yet (ui/Blatt.kt). */
+    /** Musik, Gesehen & Gehört and the recipes, where Homes has no answer for the app's own screens yet (ui/Blatt.kt). */
     const val MUSIK = "/musik"
     const val GESEHEN = "/gesehen"
     const val PLATTE = "/platte"
-
-    /** The recipes, where Homes has no answer for the app's own screen yet (einkauf/RezepteActivity.kt). */
     const val REZEPTE = "/rezepte"
 
     /** Meine Daten: every source with its last arrival (homes#342, Homes' internal/pages/meine_daten.go). */

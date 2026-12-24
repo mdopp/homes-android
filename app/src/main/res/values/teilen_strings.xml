@@ -31,9 +31,7 @@
     <string name="inhalt_behalten_fertig">„%1$s“ ist im Telefon behalten.</string>
     <string name="karte_nachspielen">Diese Karte kann ein Telefon nicht nachspielen.</string>
 
-    <string name="karte_titel_visitenkarte">Meine Visitenkarte</string>
-    <string name="karte_hinweis">Wähle dich selbst aus deinen Kontakten und hake an, was du teilen willst. Die Karte bleibt auf diesem Telefon.</string>
-    <string name="karte_waehlen">Kontakt wählen</string>
+    <string name="karte_waehlen">Welcher Kontakt bist du?</string>
     <string name="karte_feld_name">Name: %1$s</string>
     <string name="karte_feld_mobil">Mobil: %1$s</string>
     <string name="karte_feld_geburtstag">Geburtstag: %1$s</string>
@@ -43,25 +41,12 @@
     <string name="karte_feld_firma">Firma: %1$s</string>
     <string name="karte_feld_spitznamen">Spitznamen: %1$s</string>
     <string name="karte_feld_profile">Gamer-Tags &amp; Profile: %1$s</string>
-    <string name="karte_feld_name_leer">Name</string>
-    <string name="karte_feld_mobil_leer">Mobil</string>
-    <string name="karte_feld_geburtstag_leer">Geburtstag</string>
-    <string name="karte_feld_telefon_leer">Telefon</string>
-    <string name="karte_feld_mail_leer">Mail</string>
-    <string name="karte_feld_adresse_leer">Adresse</string>
-    <string name="karte_feld_firma_leer">Firma</string>
-    <string name="karte_feld_spitznamen_leer">Spitznamen</string>
-    <string name="karte_feld_profile_leer">Gamer-Tags &amp; Profile</string>
     <string name="karte_sichern">Sichern</string>
-    <string name="karte_entfernen">Visitenkarte entfernen</string>
-    <string name="karte_entfernt">Entfernt.</string>
-    <string name="karte_gesetzt">Deine Visitenkarte ist festgelegt.</string>
-    <string name="karte_gesichert">Gesichert. „Kontakt austauschen“ zeigt nur, was du freigibst.</string>
+    <string name="karte_wer">%1$s · ändern</string>
+    <string name="karte_andere">Anderen Kontakt wählen</string>
+    <string name="karte_entfernen">Diesen entfernen</string>
     <string name="karte_ohne_recht">Ohne Zugriff auf die Kontakte kann Homes die Felder nicht lesen.</string>
     <string name="karte_nicht_lesbar">Dieser Kontakt ließ sich nicht lesen.</string>
-    <string name="karte_ohne_namen">ohne Namen</string>
-    <string name="karte_erst_waehlen">Wähle erst einen Kontakt.</string>
-    <string name="karte_nichts_gewaehlt">Hake mindestens ein Feld an.</string>
 
     <string name="gast_titel">Gast-WLAN</string>
     <string name="gast_festlegen">Gast-WLAN festlegen</string>
@@ -80,13 +65,14 @@
     <string name="einladen_offline">Homes ist gerade nicht erreichbar. Bitte später noch einmal, im WLAN zu Hause oder mit Netz.</string>
     <string name="einladen_unlesbar">Homes hat nicht lesbar geantwortet (%1$d). Bitte später noch einmal.</string>
 
-    <string name="austausch_titel">Kontakt austauschen</string>
-    <string name="austausch_beruehrung">Bei Berührung Kontakt austauschen</string>
-    <string name="austausch_frage">Was teilen?</string>
+    <string name="austausch_kopf">Kontakte</string>
+    <string name="austausch_fragen_titel">Daten erfragen</string>
+    <string name="austausch_buch">Adressbuch des Haushalts ›</string>
+    <string name="austausch_titel">Kontakt teilen</string>
+    <string name="austausch_beruehrung">Beim Dranhalten sofort teilen</string>
     <string name="austausch_startet">Homes macht den Link …</string>
     <string name="austausch_vorname">Dein Vorname steht immer da: %1$s</string>
     <string name="austausch_vorname_login">Dein Vorname steht immer da.</string>
-    <string name="austausch_karte">Meine Kontaktkarte</string>
     <string name="austausch_eintragen">Seine Kontaktdaten eintragen lassen</string>
     <string name="austausch_freigeben">Freigeben</string>
     <string name="austausch_gibt_frei">Gibt frei …</string>
@@ -97,9 +83,8 @@
     <string name="austausch_geteilt">Link geteilt</string>
     <string name="austausch_geoeffnet">Seite geöffnet</string>
     <string name="austausch_eingetragen">hat eingetragen</string>
-    <string name="austausch_nfc_nochmal">Per NFC</string>
+    <string name="austausch_nfc_nochmal">Handy dranhalten</string>
     <string name="austausch_qr_nochmal">QR-Code zeigen</string>
-    <string name="austausch_karte_festlegen">Visitenkarte bearbeiten</string>
     <string name="austausch_nachname">Nachname: %1$s</string>
     <string name="austausch_wlan">Gast-WLAN „%1$s“</string>
     <!-- Released (owner feedback 2026-11-28): one line per state. -->
@@ -131,7 +116,7 @@
     <string name="ankunft_erlaubnis">Ohne Zugriff auf Kontakte geht es nicht. Liegt in deinen Aufgaben.</string>
     <string name="ankunft_nicht_geschrieben">Nicht gespeichert. Bitte noch einmal tippen.</string>
     <string name="ankunft_verworfen">Auf Homes verworfen.</string>
-    <string name="austausch_beruehrt">Kontakt austauschen: Was teilen?</string>
+    <string name="austausch_beruehrt">Kontakt teilen: Was darf er sehen?</string>
     <!-- „Link schicken“ and the launcher's „Kontaktdaten erfragen“ (owner 2026-11-28): Homes' form by any app. -->
     <string name="link_schicken">Link schicken</string>
     <string name="link_unterzeile">Wer nicht neben dir steht, trägt sich selbst ein.</string>

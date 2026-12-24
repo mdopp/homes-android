@@ -516,18 +516,12 @@
                 android:resource="@xml/apduservice" />
         </service>
 
-        <!-- „Teilen per Berührung“ (owner approved 2026-11-28): the person's own card for „Kontakt austauschen“.
-             The list „Teilen“ went (owner feedback 2026-11-28): „Kontakt austauschen“ is the one entry. -->
-        <activity
-            android:name=".teilen.VisitenkarteActivity"
-            android:exported="false"
-            android:label="@string/karte_titel_visitenkarte"
-            android:theme="@style/Theme.Homes" />
+        <!-- „Kontakte“ (owner 2026-12-24): the one screen for sharing one's own, asking for others' and the address book. -->
         <activity
             android:name=".teilen.AustauschActivity"
             android:exported="true"
             android:excludeFromRecents="true"
-            android:label="@string/austausch_titel"
+            android:label="@string/austausch_kopf"
             android:theme="@style/Theme.Homes">
             <!-- „Kontakt teilen“ on Homes' Kontakte (owner 2026-12-23); what is shared still waits for „Freigeben“. -->
             <intent-filter>

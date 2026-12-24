@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- „Kontakt austauschen“ → „Was teilen?“ (owner 2026-11-28): where it stands, the link again, the card's fields,
-     the guest Wi-Fi, the form; Freigeben, Beenden. Once released (owner feedback 2026-11-28) the switches give way
-     to the live state: what the page shows, waiting for the guest's data, and the card of what arrived. -->
+<!-- „Kontakte“ (owner 2026-12-24), the tile's screen: one's own contact and what of it to share, asking others for
+     theirs, the address book. Shared on a tap: where it stands, Freigeben, Beenden; once released (owner feedback
+     2026-11-28) the switches give way to the live state, and the card of what arrived. -->
 <ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:id="@+id/austausch_root"
@@ -24,141 +24,133 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginBottom="@dimen/space_xs"
-            android:text="@string/austausch_frage" />
-
-        <TextView
-            android:id="@+id/austausch_stand"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:textColor="@color/gestaltung_accent"
-            android:textSize="15sp" />
+            android:text="@string/austausch_kopf" />
 
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="@dimen/space_xs"
-            android:orientation="horizontal">
-
-            <Button
-                android:id="@+id/austausch_nfc"
-                style="@style/Widget.Homes.Button.Control"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="@string/austausch_nfc_nochmal" />
-
-            <Button
-                android:id="@+id/austausch_qr"
-                style="@style/Widget.Homes.Button.Control"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginStart="8dp"
-                android:text="@string/austausch_qr_nochmal" />
-        </LinearLayout>
-
-        <!-- The second way (owner 2026-11-28): Homes' form by any app, for someone who is not here. -->
-        <Button
-            android:id="@+id/austausch_link"
-            style="@style/Widget.Homes.Button.Ghost"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
             android:layout_marginTop="@dimen/space_md"
-            android:text="@string/link_schicken"
-            android:textColor="@color/gestaltung_ink"
-            android:textStyle="bold" />
-
-        <TextView
-            style="@style/Text.Homes.Body"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="@dimen/space_xs"
-            android:text="@string/link_unterzeile" />
-
-        <TextView
-            android:id="@+id/austausch_link_stand"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="@dimen/space_xs"
-            android:textColor="@color/gestaltung_accent"
-            android:textSize="15sp"
-            android:visibility="gone" />
-
-        <!-- The third way (owner field test 2026-11-29): a contact one has, asked to check and complete its data —
-             Android's contact picker, then Daten erfragen (fragen/KontaktFragenActivity). -->
-        <Button
-            android:id="@+id/austausch_fragen"
-            style="@style/Widget.Homes.Button.Ghost"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="@dimen/space_md"
-            android:text="@string/fragen_kontakt"
-            android:textColor="@color/gestaltung_ink"
-            android:textStyle="bold" />
-
-        <TextView
-            style="@style/Text.Homes.Body"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="@dimen/space_xs"
-            android:text="@string/fragen_kontakt_unterzeile" />
-
-        <TextView
-            android:id="@+id/austausch_fragen_stand"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="@dimen/space_xs"
-            android:text="@string/link_aus"
-            android:textColor="@color/gestaltung_accent"
-            android:textSize="15sp"
-            android:visibility="gone" />
-
-        <LinearLayout
-            android:id="@+id/austausch_wahl"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:orientation="vertical">
+            android:background="@drawable/card_homes"
+            android:orientation="vertical"
+            android:padding="@dimen/card_padding">
 
             <TextView
                 style="@style/Text.Homes.Title"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="@dimen/space_md"
-                android:text="@string/austausch_karte" />
+                android:text="@string/austausch_titel" />
 
             <TextView
-                android:id="@+id/austausch_vorname"
-                style="@style/Text.Homes.Body"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content" />
-
-            <LinearLayout
-                android:id="@+id/austausch_felder"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:orientation="vertical" />
-
-            <Button
-                android:id="@+id/austausch_karte_festlegen"
-                style="@style/Widget.Homes.Button.Ghost"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="@string/austausch_karte_festlegen"
-                android:visibility="gone" />
-
-            <androidx.appcompat.widget.SwitchCompat
-                android:id="@+id/austausch_wlan"
-                style="@style/Text.Homes.Body"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="@dimen/space_md"
-                android:visibility="gone" />
-
-            <androidx.appcompat.widget.SwitchCompat
-                android:id="@+id/austausch_eintragen"
-                style="@style/Text.Homes.Body"
+                android:id="@+id/austausch_stand"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="@dimen/space_xs"
-                android:text="@string/austausch_eintragen" />
+                android:textColor="@color/gestaltung_accent"
+                android:textSize="15sp" />
+
+            <LinearLayout
+                android:id="@+id/austausch_wahl"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical">
+
+                <!-- Who one is: the picked contact's name; a tap picks another or none. -->
+                <TextView
+                    android:id="@+id/austausch_wer"
+                    style="@style/Text.Homes.Body"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:background="?attr/selectableItemBackground"
+                    android:gravity="center_vertical"
+                    android:minHeight="48dp"
+                    android:textColor="@color/gestaltung_accent"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:id="@+id/austausch_vorname"
+                    style="@style/Text.Homes.Body"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content" />
+
+                <LinearLayout
+                    android:id="@+id/austausch_felder"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical" />
+
+                <androidx.appcompat.widget.SwitchCompat
+                    android:id="@+id/austausch_wlan"
+                    style="@style/Text.Homes.Body"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/space_md"
+                    android:visibility="gone" />
+
+                <androidx.appcompat.widget.SwitchCompat
+                    android:id="@+id/austausch_eintragen"
+                    style="@style/Text.Homes.Body"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/space_xs"
+                    android:text="@string/austausch_eintragen" />
+
+            </LinearLayout>
+
+            <!-- Released (owner feedback 2026-11-28): one line per state, never quiet. -->
+            <LinearLayout
+                android:id="@+id/austausch_live"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/space_md"
+                android:orientation="vertical"
+                android:visibility="gone">
+
+                <TextView
+                    android:id="@+id/austausch_sieht"
+                    style="@style/Text.Homes.Title"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content" />
+
+                <TextView
+                    android:id="@+id/austausch_wartet"
+                    style="@style/Text.Homes.Body"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/space_sm"
+                    android:text="@string/austausch_wartet" />
+
+                <com.google.android.material.progressindicator.LinearProgressIndicator
+                    android:id="@+id/austausch_fortschritt"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/space_xs"
+                    android:indeterminate="true"
+                    android:theme="@style/ThemeOverlay.Homes.Material"
+                    app:indicatorColor="@color/gestaltung_accent"
+                    app:trackColor="@color/gestaltung_edge"
+                    app:trackCornerRadius="2dp" />
+
+                <include
+                    android:id="@+id/austausch_ankunft"
+                    layout="@layout/austausch_ankunft"
+                    android:visibility="gone" />
+
+                <Button
+                    android:id="@+id/austausch_aendern"
+                    style="@style/Widget.Homes.Button.Ghost"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/space_sm"
+                    android:text="@string/austausch_aendern" />
+            </LinearLayout>
+
+            <TextView
+                android:id="@+id/austausch_meldung"
+                style="@style/Text.Homes.Body"
+                android:visibility="gone"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/space_xs" />
 
             <Button
                 android:id="@+id/austausch_freigeben"
@@ -166,78 +158,141 @@
                 android:layout_height="wrap_content"
                 android:layout_marginTop="@dimen/space_md"
                 android:text="@string/austausch_freigeben" />
-        </LinearLayout>
 
-        <!-- Released (owner feedback 2026-11-28): one line per state, never quiet. -->
-        <LinearLayout
-            android:id="@+id/austausch_live"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="@dimen/space_md"
-            android:orientation="vertical"
-            android:visibility="gone">
-
-            <TextView
-                android:id="@+id/austausch_sieht"
-                style="@style/Text.Homes.Title"
+            <LinearLayout
                 android:layout_width="match_parent"
-                android:layout_height="wrap_content" />
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/space_md"
+                android:orientation="horizontal">
 
-            <TextView
-                android:id="@+id/austausch_wartet"
+                <Button
+                    android:id="@+id/austausch_nfc"
+                    style="@style/Widget.Homes.Button.Ghost"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:text="@string/austausch_nfc_nochmal"
+                    android:textColor="@color/gestaltung_ink"
+                    android:textStyle="bold" />
+
+                <Button
+                    android:id="@+id/austausch_qr"
+                    style="@style/Widget.Homes.Button.Ghost"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:layout_marginStart="8dp"
+                    android:text="@string/austausch_qr_nochmal"
+                    android:textColor="@color/gestaltung_ink"
+                    android:textStyle="bold" />
+            </LinearLayout>
+
+            <Button
+                android:id="@+id/austausch_beenden"
+                style="@style/Widget.Homes.Button.Ghost"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/space_sm"
+                android:text="@string/austausch_beenden" />
+
+            <!-- „Kontakt teilen“ on a touch (owner 2026-11-28, on by default: the link alone shows the first name). -->
+            <androidx.appcompat.widget.SwitchCompat
+                android:id="@+id/austausch_beruehrung"
                 style="@style/Text.Homes.Body"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="@dimen/space_sm"
-                android:text="@string/austausch_wartet" />
-
-            <com.google.android.material.progressindicator.LinearProgressIndicator
-                android:id="@+id/austausch_fortschritt"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="@dimen/space_xs"
-                android:indeterminate="true"
-                android:theme="@style/ThemeOverlay.Homes.Material"
-                app:indicatorColor="@color/gestaltung_accent"
-                app:trackColor="@color/gestaltung_edge"
-                app:trackCornerRadius="2dp" />
-
-            <include
-                android:id="@+id/austausch_ankunft"
-                layout="@layout/austausch_ankunft"
-                android:visibility="gone" />
-
-            <Button
-                android:id="@+id/austausch_aendern"
-                style="@style/Widget.Homes.Button.Ghost"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="@dimen/space_sm"
-                android:text="@string/austausch_aendern" />
+                android:layout_marginTop="@dimen/space_md"
+                android:text="@string/austausch_beruehrung" />
         </LinearLayout>
 
-        <!-- „Kontakt austauschen“ on a touch (owner 2026-11-28, on by default: the link alone shows the first name). -->
-        <androidx.appcompat.widget.SwitchCompat
-            android:id="@+id/austausch_beruehrung"
-            style="@style/Text.Homes.Body"
+        <LinearLayout
+            android:id="@+id/austausch_mehr"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="@dimen/space_md"
-            android:text="@string/austausch_beruehrung" />
+            android:orientation="vertical">
 
-        <TextView
-            android:id="@+id/austausch_meldung"
-            style="@style/Text.Homes.Body"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="@dimen/space_xs" />
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/space_md"
+                android:background="@drawable/card_homes"
+                android:orientation="vertical"
+                android:padding="@dimen/card_padding">
 
-        <Button
-            android:id="@+id/austausch_beenden"
-            style="@style/Widget.Homes.Button.Ghost"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="@dimen/space_sm"
-            android:text="@string/austausch_beenden" />
+                <TextView
+                    style="@style/Text.Homes.Title"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="@string/austausch_fragen_titel" />
+
+                <!-- The second way (owner 2026-11-28): Homes' form by any app, for someone who is not here. -->
+                <Button
+                    android:id="@+id/austausch_link"
+                    style="@style/Widget.Homes.Button.Ghost"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/space_md"
+                    android:text="@string/link_schicken"
+                    android:textColor="@color/gestaltung_ink"
+                    android:textStyle="bold" />
+
+                <TextView
+                    style="@style/Text.Homes.Body"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/space_xs"
+                    android:text="@string/link_unterzeile" />
+
+                <TextView
+                    android:id="@+id/austausch_link_stand"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/space_xs"
+                    android:textColor="@color/gestaltung_accent"
+                    android:textSize="15sp"
+                    android:visibility="gone" />
+
+                <!-- The third way (owner field test 2026-11-29): a contact one has, asked to check and complete its data —
+                     Android's contact picker, then Daten erfragen (fragen/KontaktFragenActivity). -->
+                <Button
+                    android:id="@+id/austausch_fragen"
+                    style="@style/Widget.Homes.Button.Ghost"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/space_md"
+                    android:text="@string/fragen_kontakt"
+                    android:textColor="@color/gestaltung_ink"
+                    android:textStyle="bold" />
+
+                <TextView
+                    style="@style/Text.Homes.Body"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/space_xs"
+                    android:text="@string/fragen_kontakt_unterzeile" />
+
+                <TextView
+                    android:id="@+id/austausch_fragen_stand"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/space_xs"
+                    android:text="@string/link_aus"
+                    android:textColor="@color/gestaltung_accent"
+                    android:textSize="15sp"
+                    android:visibility="gone" />
+            </LinearLayout>
+
+            <TextView
+                android:id="@+id/austausch_buch"
+                style="@style/Text.Homes.Title"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/space_md"
+                android:background="@drawable/card_homes"
+                android:clickable="true"
+                android:focusable="true"
+                android:padding="@dimen/card_padding"
+                android:text="@string/austausch_buch" />
+        </LinearLayout>
     </LinearLayout>
 </ScrollView>

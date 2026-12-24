@@ -112,7 +112,7 @@ class LinkSchickenTest {
     }
 
     private fun austausch(): AustauschActivity {
-        val i = Intent(ctx(), AustauschActivity::class.java).putExtra(AustauschActivity.WIE, AustauschActivity.QR)
+        val i = Intent(ctx(), AustauschActivity::class.java)
         return Robolectric.buildActivity(AustauschActivity::class.java, i).setup().get()
     }
 
@@ -136,13 +136,11 @@ class LinkSchickenTest {
     }
 
     @Test
-    fun idleTheButtonIsAboveTheSwitchesWithItsSubline() {
+    fun idleTheButtonStandsWithItsSubline() {
         val a = austausch()
         assertEquals("Link schicken", a.knopf().text.toString())
         assertTrue(a.knopf().isEnabled)
         assertEquals(View.GONE, a.zeile().visibility)
-        val root = a.findViewById<android.view.ViewGroup>(R.id.austausch_wahl).parent as android.view.ViewGroup
-        assertTrue("before the switches", root.indexOfChild(a.knopf()) < root.indexOfChild(a.findViewById(R.id.austausch_wahl)))
         val unter = ArrayList<View>().also { a.window.decorView.findViewsWithText(it, "Wer nicht neben dir steht, trägt sich selbst ein.", View.FIND_VIEWS_WITH_TEXT) }
         assertEquals("the subline", 1, unter.size)
         assertFalse("nothing asked before the tap", homes.anfragen.contains("POST /napi/kontakte/einladen"))

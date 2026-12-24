@@ -11,6 +11,8 @@ import android.content.Context
 import android.content.ContextWrapper
 import android.content.Intent
 import android.content.pm.PackageManager
+import android.graphics.Bitmap
+import android.graphics.Canvas
 import android.nfc.NdefMessage
 import android.os.Looper
 import android.os.PowerManager
@@ -37,7 +39,6 @@ import cloud.dopp.homes.teilen.AustauschClient
 import cloud.dopp.homes.teilen.Behalten
 import cloud.dopp.homes.teilen.GastWlanActivity
 import cloud.dopp.homes.teilen.Teilen
-import cloud.dopp.homes.teilen.VisitenkarteActivity
 import cloud.dopp.homes.teilen.Tresor
 import cloud.dopp.homes.teilen.Visitenkarte
 import cloud.dopp.homes.teilen.Vorne
@@ -61,7 +62,9 @@ import org.robolectric.Robolectric
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
+import org.robolectric.annotation.GraphicsMode
 import org.robolectric.shadows.ShadowDialog
+import java.io.File
 import java.text.SimpleDateFormat
 import java.time.Duration
 import java.util.Date
@@ -79,7 +82,8 @@ import javax.crypto.KeyGenerator
  * ended, timed out.
  */
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [34])
+@GraphicsMode(GraphicsMode.Mode.NATIVE)
+@Config(sdk = [34], qualifiers = "w411dp-h891dp-xxhdpi")
 class AustauschTest {
 
     private fun ctx(): Context = ApplicationProvider.getApplicationContext()
@@ -169,20 +173,61 @@ class AustauschTest {
     fun theTouchSwitchIsOnWasTeilenOnByDefault() {
         val a = was(AustauschActivity.QR)
         val schalter = a.findViewById<SwitchCompat>(R.id.austausch_beruehrung)
-        assertEquals("Bei Berührung Kontakt austauschen", schalter.text.toString())
+        assertEquals("Beim Dranhalten sofort teilen", schalter.text.toString())
         assertTrue("on by default", schalter.isChecked)
         schalter.isChecked = false
         assertFalse(Austausch.beiBeruehrung(ctx()))
     }
 
+    /** Owner 2026-12-24: one place for one's card and its exchange; „Geteilt wird erst, wenn du auf „Teilen“ tippst.“ */
     @Test
-    fun aFieldMissingOnTheCardOffersToEditItThere() {
-        val a = was(AustauschActivity.QR)
-        val bearbeiten = a.findViewById<Button>(R.id.austausch_karte_festlegen)
-        assertEquals("Firma is empty", View.VISIBLE, bearbeiten.visibility)
-        assertEquals("Visitenkarte bearbeiten", bearbeiten.text.toString())
-        bearbeiten.performClick()
-        assertEquals(VisitenkarteActivity::class.java.name, shadowOf(a).nextStartedActivity.component?.className)
+    fun openedItOnlyOffersAndSharesOnATap() {
+        val a = was(null)
+        shadowOf(Looper.getMainLooper()).idleFor(Duration.ofSeconds(4))
+        assertTrue("nothing asked of Homes", homes.anfragen.isEmpty())
+        assertNull(Austausch.jetzt)
+        assertEquals("Anna Muster · ändern", a.text(R.id.austausch_wer))
+        assertEquals("the card's switches", 6, a.schalter().size)
+        assertTrue(a.zu(R.id.austausch_freigeben) && a.zu(R.id.austausch_beenden) && !a.zu(R.id.austausch_mehr))
+        malen(a, "kontakte")
+        a.findViewById<View>(R.id.austausch_nfc).performClick()
+        warte { Austausch.jetzt != null }
+        assertEquals("https://www.box.test/t/tok", NdefMessage(WlanAngebot.nachricht()!!).records.single().toUri().toString())
+        assertTrue("still nothing but the first name", puts().isEmpty())
+        assertTrue(!a.zu(R.id.austausch_freigeben) && !a.zu(R.id.austausch_beenden) && a.zu(R.id.austausch_mehr))
+        malen(a, "kontakte-teilt")
+    }
+
+    @Test
+    fun oneSaysOnceWhoOneIs() {
+        Behalten.setzeVisitenkarte(ctx(), null)
+        val a = was(null)
+        assertEquals("Welcher Kontakt bist du?", a.text(R.id.austausch_wer))
+        malen(a, "kontakte-neu")
+        a.findViewById<View>(R.id.austausch_wer).performClick()
+        assertEquals(Intent.ACTION_PICK, shadowOf(a).nextStartedActivity.action)
+        Behalten.setzeVisitenkarte(ctx(), Visitenkarte.vcard(Visitenkarte.Kontakt("Ben Beispiel", null, null, null, null), Visitenkarte.Feld.entries.toSet()))
+        val b = was(null)
+        b.findViewById<View>(R.id.austausch_wer).performClick()
+        (ShadowDialog.getLatestDialog() as androidx.appcompat.app.AlertDialog).listView.run { performItemClick(null, 1, 1) }
+        assertNull("removed", Behalten.visitenkarte(ctx()))
+        assertEquals("Welcher Kontakt bist du?", b.text(R.id.austausch_wer))
+    }
+
+    private fun malen(a: AustauschActivity, name: String) {
+        val v = a.findViewById<ViewGroup>(R.id.austausch_root).getChildAt(0)
+        val b = a.resources.displayMetrics.widthPixels
+        v.measure(View.MeasureSpec.makeMeasureSpec(b, View.MeasureSpec.EXACTLY), View.MeasureSpec.UNSPECIFIED)
+        v.layout(0, 0, b, v.measuredHeight)
+        val bild = Bitmap.createBitmap(b, v.measuredHeight, Bitmap.Config.ARGB_8888)
+        Canvas(bild).run {
+            drawColor(a.getColor(R.color.gestaltung_bg))
+            v.draw(this)
+        }
+        File(RepoFiles.root, "app/build/widget-preview").run {
+            mkdirs()
+            File(this, "$name.png").outputStream().use { bild.compress(Bitmap.CompressFormat.PNG, 100, it) }
+        }
     }
 
     @Test
@@ -206,7 +251,7 @@ class AustauschTest {
         was(AustauschActivity.QR)
         warte { ShadowDialog.getLatestDialog()?.isShowing == true }
         val d = ShadowDialog.getLatestDialog() as Dialog
-        assertEquals("Kontakt austauschen", d.findViewById<TextView>(R.id.qr_titel).text.toString())
+        assertEquals("Kontakt teilen", d.findViewById<TextView>(R.id.qr_titel).text.toString())
         assertEquals(1f, d.window!!.attributes.screenBrightness)
         assertNull("QR: nothing armed", WlanAngebot.nachricht())
     }
@@ -375,7 +420,7 @@ class AustauschTest {
         Teilen.zuletzt = 0
         Teilen.anfrage(verweigert, 94_000_000)
         val n = nm().allNotifications.single()
-        assertEquals("Kontakt austauschen: Was teilen?", shadowOf(n).contentTitle.toString())
+        assertEquals("Kontakt teilen: Was darf er sehen?", shadowOf(n).contentTitle.toString())
         assertEquals("teilen-frage", n.channelId)
         assertEquals(Notification.CATEGORY_MESSAGE, n.category)
         assertEquals("no timeout", 0L, n.timeoutAfter)
@@ -398,7 +443,7 @@ class AustauschTest {
         warte { Austausch.jetzt != null && !Austausch.startet }
         assertTrue("not yet", nm().allNotifications.isEmpty())
         shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(Teilen.ERSCHEINT_MS + 100))
-        assertEquals("Kontakt austauschen: Was teilen?", shadowOf(nm().allNotifications.single()).contentTitle.toString())
+        assertEquals("Kontakt teilen: Was darf er sehen?", shadowOf(nm().allNotifications.single()).contentTitle.toString())
         val a = Robolectric.buildActivity(AustauschActivity::class.java, i).setup().get()
         assertTrue("answered: gone", nm().allNotifications.isEmpty())
         WlanAngebot.gelesen()
