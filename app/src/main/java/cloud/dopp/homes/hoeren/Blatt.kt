@@ -80,8 +80,7 @@ abstract class Blatt(@StringRes private val titel: Int, private val seite: Strin
     override fun onResume() {
         super.onResume()
         vorn = true
-        gezeichnet = null // what the phone itself knows may have changed
-        neuZeichnen()
+        nochmalZeichnen()
         holen()
     }
 
@@ -89,6 +88,12 @@ abstract class Blatt(@StringRes private val titel: Int, private val seite: Strin
         vorn = false
         haupt.removeCallbacks(nochmal)
         super.onPause()
+    }
+
+    /** What the phone itself knows changed: drawn anew. */
+    protected fun nochmalZeichnen() {
+        gezeichnet = null
+        neuZeichnen()
     }
 
     protected fun oeffnen(pfad: String) {

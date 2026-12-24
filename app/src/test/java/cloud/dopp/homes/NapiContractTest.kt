@@ -232,10 +232,16 @@ class NapiContractTest {
                 body = setOf("aenderungen"), required = setOf("aenderungen"),
                 sends = setOf("listen", "id", "name", "meine", "zeilen", "text", "herkunft", "erledigt", "rezepte", "getan", "abgelehnt", "fehler"),
             ),
+            Route("GET", "/napi/rezepte", "internal/napi/rezepte.go", sends = setOf("rezepte", "titel", "portionen", "zutaten", "pfad", "fehler")),
+            Route(
+                "POST", "/napi/wuensche", "internal/napi/wuensche.go: post; the list: lesen",
+                body = setOf("tun", "titel", "art", "liste", "id"), required = setOf("tun"),
+                sends = setOf("satz", "wuensche", "arten", "zeilen", "id", "liste", "titel", "text", "pfad", "stumm", "fehler"),
+            ),
             // Musik and Gesehen & Gehört on the phone (owner 2026-12-24; mdopp/homes#564)
             Route(
                 "GET", "/napi/musik", "internal/napi/musik.go: antworten; a file and a link internal/musik/eingang.go (Zeile, Link)",
-                sends = setOf("dazu", "zeilen", "stand", "name", "text", "lauf", "loeschen", "links", "art", "titel", "pfad", "satz", "zurueck", "fehler"),
+                sends = setOf("dazu", "zeilen", "stand", "name", "text", "lauf", "loeschen", "links", "art", "titel", "pfad", "satz", "zurueck", "fehler", "wuensche", "arten", "id", "liste", "stumm"),
             ),
             Route(
                 "POST", "/napi/musik/datei", "internal/napi/musik.go: tun; {fehler} with 400, 403, 409, 500, 503",
@@ -668,7 +674,7 @@ class NapiContractTest {
          * and every path Homes does not serve land on Start (main.go:77), so a
          * wrong page would never fail loudly — only this list catches it.
          */
-        val PAGES = setOf("/start", "/raeume", "/energie", "/kalender", "/notizen", "/box", "/box/geraete", "/pair-device", "/standort", "/daten-sichern", "/meine-daten", "/fuer-dich", "/einkauf", "/musik", "/gesehen", "/platte")
+        val PAGES = setOf("/start", "/raeume", "/energie", "/kalender", "/notizen", "/box", "/box/geraete", "/pair-device", "/standort", "/daten-sichern", "/meine-daten", "/fuer-dich", "/einkauf", "/musik", "/gesehen", "/platte", "/rezepte")
 
         /** What the widgets and the pairing need: each must be declared. */
         val NEEDED = setOf(
@@ -696,7 +702,7 @@ class NapiContractTest {
             "GET /napi/automationen", "POST /napi/ausloeser/tag/{tag}/verbinden", "POST /napi/ausloeser/tag/{tag}/loesen",
             "POST /napi/ausloeser/tag/{tag}/neu", "GET /napi/ausloeser/freigabe/{id}",
             "POST /napi/netzlaufwerk", "GET /napi/einkauf", "POST /napi/einkauf",
-            "GET /napi/musik", "POST /napi/musik/datei", "GET /napi/gesehen", "POST /napi/gesehen",
+            "GET /napi/musik", "POST /napi/musik/datei", "GET /napi/gesehen", "GET /napi/rezepte", "POST /napi/wuensche",
             "GET /napi/discogs", "POST /napi/discogs", "POST /napi/platte", "POST /napi/platte/dazu", "GET /napi/platte/bild",
             "GET /napi/messen", "POST /napi/messen/{id}/antwort", "POST /napi/messen/{id}/ergebnis",
             "GET /napi/auftraege", "POST /napi/auftraege", "GET /napi/auftraege/{id}", "POST /napi/auftraege/{id}/nachricht",

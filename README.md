@@ -57,8 +57,8 @@ contacts and calendar are on the phone.
   tap Erlauben or Ablehnen each time (or allow ten minutes), and see what
   it found.
 - **Without Google:** no Google Play services, no Firebase, no ads. The
-  app talks to your box and nothing else, but for a measurement you
-  allowed. Contacts, SMS, calls and
+  app talks to your box and nothing else, but for podcasts, which it loads
+  from their publishers, and a measurement you allowed. Contacts, SMS, calls and
   location are asked for only when you switch on the part that needs
   them.
 
@@ -77,7 +77,8 @@ flowchart LR
   laib -.-> svc
 ```
 
-The app talks only to Homes. Homes talks to the household's services, and
+The app talks to Homes; only podcasts come straight from their publishers, and
+the network drive at home straight from the box. Homes talks to the household's services, and
 Laib runs all of them on the box. The exact seam is
 [`docs/CONTRACT.md`](docs/CONTRACT.md).
 

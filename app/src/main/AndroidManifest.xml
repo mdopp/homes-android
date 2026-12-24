@@ -305,6 +305,12 @@
             android:label="@string/hoeren_titel"
             android:theme="@style/Theme.Homes" />
         <activity
+            android:name=".einkauf.RezepteActivity"
+            android:exported="false"
+            android:label="@string/einkauf_titel"
+            android:theme="@style/Theme.Homes"
+            android:windowSoftInputMode="stateHidden|adjustResize" />
+        <activity
             android:name=".hoeren.GesehenActivity"
             android:exported="false"
             android:label="@string/gesehen_titel"

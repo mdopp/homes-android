@@ -5,7 +5,25 @@
     <string name="einkauf_rezepte">Rezepte</string>
     <string name="einkauf_feld">Was fehlt?</string>
     <string name="einkauf_dazu">Auf die Liste setzen</string>
-    <string name="einkauf_nur_du">%1$s (nur du)</string>
+    <string name="einkauf_liste">Liste</string>
+    <string name="einkauf_andere">Andere Listen</string>
+    <string name="einkauf_nur_du">nur du siehst sie · %1$s</string>
+    <plurals name="einkauf_offen">
+        <item quantity="one">%1$d offen</item>
+        <item quantity="other">%1$d offen</item>
+    </plurals>
+    <string name="rezepte_feld">Was kochen wir?</string>
+    <string name="rezepte_drauf">Auf die Liste</string>
+    <string name="rezepte_steht">Auf der Liste</string>
+    <string name="rezepte_gesetzt">Zutaten für „%1$s“ stehen auf der Liste</string>
+    <plurals name="rezepte_zutaten">
+        <item quantity="one">%1$d Zutat</item>
+        <item quantity="other">%1$d Zutaten</item>
+    </plurals>
+    <string name="rezepte_fuer">%1$s · für %2$d</string>
+    <string name="rezepte_ohne">Keine Zutatenliste</string>
+    <string name="rezepte_keine">Noch kein Rezept. Teile eine Rezeptseite mit Homes, dann steht sie hier.</string>
+    <string name="rezepte_nichts">Kein Rezept zu „%1$s“</string>
     <string name="einkauf_leer">Nichts auf der Liste.</string>
     <string name="einkauf_laedt">Liste wird geladen …</string>
     <string name="einkauf_noch_nie">Die Liste ist noch nicht auf diesem Handy. Sobald Homes einmal antwortet, ist sie hier – danach auch ohne Netz.</string>

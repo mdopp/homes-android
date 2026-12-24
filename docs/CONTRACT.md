@@ -81,8 +81,8 @@ each row naming the Homes file and lines it came from.
 | Homes-Konto | `GET /napi/gemeinsam/kontakte`, `GET /napi/gemeinsam/kalender` (`?schreibbar=1`), `PUT\|DELETE /napi/gemeinsam/kalender/{kalender}/{uid}`, `PUT\|DELETE /napi/gemeinsam/kontakte/{uid}`: see (g) |
 | what the box can do | `GET /napi/kann`, `POST /napi/kann/anfordern`, Start's order `GET /napi/start`: see (h) |
 | Öffnen, Für dich | `GET /napi/einrichtung`, `POST /napi/einrichtung/apps`: see (i) |
-| Einkauf | `GET /napi/einkauf`, `POST /napi/einkauf`: the lists, and the changes made on the phone: see (v) |
-| Hören & Sehen | `GET /napi/musik`, `POST /napi/musik/datei`, `GET /napi/gesehen`, `POST /napi/gesehen`: see (w) |
+| Einkauf | `GET /napi/einkauf`, `POST /napi/einkauf`, `GET /napi/rezepte`: the lists, and the changes made on the phone: see (v) |
+| Hören & Sehen | `GET /napi/musik`, `POST /napi/musik/datei`, `GET /napi/gesehen`, `POST /napi/wuensche`: see (w) |
 | Share → Musik, Hochladen | `POST /napi/musik`, multipart, one `file` part a request, streamed from the app's copy: see (j) |
 | Share → Homes, photos | `POST /napi/upload`, multipart `filename` then `file`, one photo a request → `{ok, id}`: the camera app's photos (one or several, `image/*`) into the folder Paperless consumes (owner, 2026-11-02). JPEG, PNG, WebP and GIF of at most 25 MB go as they are; HEIC/HEIF or anything larger is made a JPEG on the phone (long edge ≤ 4096). At most 20 a share. Homes' refusals are codes; the app says them in German by status (404 no folder, 413, 415, 429 busy, 503, 507 full) |
 | Daten erfragen (Share, or „Kontakt fragen“'s picker) | `POST /napi/kontakte/fragen` `{name, telefon: [...], mail: [...], uid?}`: a contact's vCard, shared from the contacts app or picked, Homes answers the link that asks its person to check and complete: see (l) |
@@ -1753,8 +1753,12 @@ to check (`verbindung/BoxWeg.kt`, channel `box`, low importance).
 `docs/REFERENCE.md`, Einkauf, „In the app“.)
 
 - **`GET /napi/einkauf`** → `{listen: [{id, name, meine, zeilen: [{id, text, herkunft?, erledigt}]}], rezepte?}`: the
-  household's list first, then the others this person may see; `meine` is their own and nobody else's. `rezepte` is
-  Homes' page of the recipes, opened as a page of the app.
+  household's list first, then the others this person may see; `meine` is their own and nobody else's. `rezepte`
+  says that the box has recipes: then Einkauf has two tabs, Liste and Rezepte. The wish lists are not among them (w).
+- **`GET /napi/rezepte`** → `{rezepte: [{titel, portionen?, zutaten: [text], pfad}]}` (the owner, 2026-12-24:
+  „Einkaufen und Musik und Rezepte passen für mich noch nicht intuitiv zusammen“, „Ja beides“; mdopp/homes#568). „Auf
+  die Liste“ is one `dazu` an ingredient with the recipe's `titel` as `herkunft`, in the queue below, so it works without
+  a net; like things are not added up. 404: Homes' page `/rezepte`.
 - **`POST /napi/einkauf`** `{aenderungen: [{id, liste, was, zeile, text?, herkunft?}]}` → the same and `{getan?: [id],
   abgelehnt?: [{id, fehler}]}`; `was` is `dazu`, `haken`, `offen`, `weg`. 503 `{fehler, getan?, abgelehnt?}`: what is
   not named comes again. 404: a Homes without it; the app opens its page `/einkauf` instead.
@@ -1781,15 +1785,16 @@ to check (`verbindung/BoxWeg.kt`, channel `box`, low importance).
   Homes that names none, its page. Which row has a screen of the app's own is one place, `HoerenActivity.bildschirm`;
   any other opens Homes' page.
 - **There is no page „Musik“** (the owner, 2026-12-24: „Oder ziehen wir das ein Level höher?“): the row `musik` is not
-  drawn; its files and its wish list stand on „Hören & Sehen“ itself, and of `links` only `wunschliste`, since records and
-  Discogs are rows there already. Under „Hinzufügen“ stands how a podcast, a book and music get in, and the widget.
+  drawn; its files stand on „Hören & Sehen“ itself; of `links` only `wunschliste`, and only from a Homes without `wuensche`. Under „Hinzufügen“ stands how a podcast, a book and music get in, and the widget.
 - **`GET /napi/musik`** → `{dazu: [sentence], zeilen: [{stand, name, text, lauf?, loeschen?}], links?: [{art, titel,
   text?, pfad}]}`; `stand` is `wartet`, `nicht` or `fertig`. `loeschen` where Homes lets this person; the app never
   works it out itself. **`POST /napi/musik/datei`** `{tun: nochmal | loeschen | zurueckholen, lauf?, name?, id?}` → the
   same with `satz`, and `zurueck`, the id for `zurueckholen`. Asked again every 10 s while a file is `wartet`.
-- **`GET /napi/gesehen`** → `{karten: [{titel, zeilen: [{titel, text?}], satz?, stumm?}], arten?, hinweis?,
-  wunschliste?}`: the device's person's own. A card that is `stumm` keeps the entries the phone had. **`POST
-  /napi/gesehen`** `{titel, art}` → `{satz, wunschliste}`.
+- **One wish list**, the household's, on „Hören & Sehen“: `GET /napi/musik` has `wuensche: {arten, zeilen: [{id, liste,
+  titel, text, pfad?}], stumm?}`, music, films, series and books together. **`POST /napi/wuensche`** `{tun: dazu, titel,
+  art}` or `{tun: haken | offen, liste, id}` → `{satz?, wuensche}`. `pfad`: Homes' page of where to get it.
+- **`GET /napi/gesehen`** → `{karten: [{titel, zeilen: [{titel, text?}], satz?, stumm?}]}`: the device's person's own. A
+  card that is `stumm` keeps the entries the phone had.
 - **Platte erfassen and Discogs are one screen** (the owner, 2026-12-24: „Ja“ to both in the app; mdopp/homes#567): the
   rows `platte` and `discogs` both open it, and `discogs` is not drawn beside `platte`. **`GET /napi/discogs`** →
   `{verbunden, name?, seit?}`; **`POST /napi/discogs`** `{tun: verbinden | trennen}` → the same with `weiter`, an https

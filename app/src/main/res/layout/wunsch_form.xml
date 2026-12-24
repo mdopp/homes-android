@@ -1,23 +1,18 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- „Was als Nächstes?“ of Gesehen & Gehört: the title, what it is, the button. -->
+<!-- „Was wir uns wünschen“ of Hören & Sehen: what it is, the title, +. -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:layout_marginTop="@dimen/space_md"
+    android:layout_marginTop="@dimen/space_lg"
     android:orientation="vertical">
 
     <TextView
         style="@style/Text.Homes.Title"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:text="@string/gesehen_naechstes" />
-
-    <TextView
-        android:id="@+id/wunsch_hinweis"
-        style="@style/Text.Homes.Label"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginBottom="@dimen/space_xs" />
+        android:layout_marginBottom="@dimen/space_xs"
+        android:text="@string/wunsch_titel" />
 
     <LinearLayout
         android:id="@+id/wunsch_arten"
@@ -29,6 +24,7 @@
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
+        android:background="@drawable/field_homes"
         android:gravity="center_vertical"
         android:orientation="horizontal">
 
@@ -36,10 +32,9 @@
             android:id="@+id/wunsch_feld"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
-            android:layout_marginEnd="@dimen/space_xs"
             android:layout_weight="1"
-            android:background="@drawable/field_homes"
-            android:hint="@string/gesehen_feld"
+            android:background="@null"
+            android:hint="@string/wunsch_feld"
             android:imeOptions="actionDone"
             android:importantForAutofill="no"
             android:inputType="textCapSentences"
@@ -47,16 +42,18 @@
             android:maxLines="1"
             android:minHeight="52dp"
             android:paddingStart="@dimen/space_md"
-            android:paddingEnd="@dimen/space_md"
+            android:paddingEnd="@dimen/space_xs"
             android:textColor="@color/gestaltung_ink"
             android:textColorHint="@color/gestaltung_muted"
             android:textSize="@dimen/text_title" />
 
-        <Button
+        <ImageButton
             android:id="@+id/wunsch_los"
-            style="@style/Widget.Homes.Button"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="@string/gesehen_wunsch" />
+            android:layout_width="52dp"
+            android:layout_height="52dp"
+            android:background="?android:attr/selectableItemBackgroundBorderless"
+            android:contentDescription="@string/wunsch_los"
+            android:src="@drawable/ic_ctl_plus"
+            app:tint="@color/gestaltung_accent" />
     </LinearLayout>
 </LinearLayout>

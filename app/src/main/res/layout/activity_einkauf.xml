@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Einkauf (owner 2026-12-24, einkauf/EinkaufActivity.kt): the field, the lines, the ticked ones below; the lists to
-     switch to only where there are several, the quiet line only while Homes does not answer. -->
+<!-- Einkauf (owner 2026-12-24, einkauf/EinkaufActivity.kt): the field, the lines, the ticked ones below, then the
+     other lists where there are any; the quiet line only while Homes does not answer. -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:id="@+id/einkauf_root"
@@ -8,48 +8,26 @@
     android:layout_height="match_parent"
     android:orientation="vertical">
 
-    <LinearLayout
+    <TextView
+        android:id="@+id/einkauf_kopf"
+        style="@style/Text.Homes.Headline"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/space_md"
         android:gravity="center_vertical"
-        android:orientation="horizontal"
-        android:paddingStart="@dimen/screen_gutter"
-        android:paddingTop="@dimen/space_md"
-        android:paddingEnd="@dimen/screen_gutter">
-
-        <TextView
-            style="@style/Text.Homes.Headline"
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_weight="1"
-            android:minHeight="48dp"
-            android:gravity="center_vertical"
-            android:text="@string/einkauf_titel" />
-
-        <TextView
-            android:id="@+id/einkauf_rezepte"
-            style="@style/Text.Homes.KopfLink"
-            android:text="@string/einkauf_rezepte"
-            android:visibility="gone" />
-    </LinearLayout>
-
-    <HorizontalScrollView
-        android:id="@+id/einkauf_wahl"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginBottom="@dimen/space_sm"
-        android:clipToPadding="false"
+        android:minHeight="48dp"
         android:paddingStart="@dimen/screen_gutter"
         android:paddingEnd="@dimen/screen_gutter"
-        android:scrollbars="none"
-        android:visibility="gone">
+        android:text="@string/einkauf_titel" />
 
-        <LinearLayout
-            android:id="@+id/einkauf_wahl_gruppe"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:orientation="horizontal" />
-    </HorizontalScrollView>
+    <include
+        layout="@layout/einkauf_reiter"
+        android:layout_width="match_parent"
+        android:layout_height="48dp"
+        android:layout_marginStart="@dimen/screen_gutter"
+        android:layout_marginEnd="@dimen/screen_gutter"
+        android:layout_marginBottom="@dimen/space_sm"
+        android:visibility="gone" />
 
     <LinearLayout
         android:id="@+id/einkauf_eingabe"
@@ -176,6 +154,28 @@
 
                 <LinearLayout
                     android:id="@+id/einkauf_erledigt"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical" />
+            </LinearLayout>
+
+            <!-- the other lists, only where there are any -->
+            <LinearLayout
+                android:id="@+id/einkauf_wahl"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/space_lg"
+                android:orientation="vertical"
+                android:visibility="gone">
+
+                <TextView
+                    style="@style/Text.Homes.Label"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="@string/einkauf_andere" />
+
+                <LinearLayout
+                    android:id="@+id/einkauf_wahl_gruppe"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:orientation="vertical" />
