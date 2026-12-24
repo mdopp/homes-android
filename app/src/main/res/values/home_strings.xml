@@ -33,7 +33,6 @@
     <string name="pairing_action">Mit Homes koppeln</string>
 
     <!-- Paired. -->
-    <string name="home_connected">Gekoppelt mit %1$s</string>
     <string name="home_add_widget_manual">Widget über den Startbildschirm hinzufügen (lang drücken → Widgets).</string>
     <string name="home_logout">Kopplung aufheben</string>
     <string name="home_logged_out">Kopplung aufgehoben.</string>
