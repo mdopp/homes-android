@@ -1707,7 +1707,7 @@ object Napi {
 
     /** The words in them: where a file stands, what is done with it (`tun`), the link that is a list. */
     object MusikWort {
-        const val WARTET = "wartet"
+        const val WARTET = TeilenEingangStand.WARTET
         const val NICHT = "nicht"
         const val NOCHMAL = "nochmal"
         const val LOESCHEN = MusikSeiteJson.LOESCHEN

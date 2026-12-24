@@ -12,21 +12,21 @@ import cloud.dopp.homes.R
 
 /** The bar at the foot of a screen (`leiste.xml`): what was just done, for a few seconds, with „Rückgängig“ where there is a way back. */
 class Leiste(a: Activity) {
-    private val leiste: View = a.findViewById(R.id.leiste)
+    private val balken: View = a.findViewById(R.id.leiste)
     private val haupt = Handler(Looper.getMainLooper())
-    private val weg = Runnable { leiste.isVisible = false }
+    private val weg = Runnable { balken.isVisible = false }
 
     fun sagen(satz: String, zurueck: (() -> Unit)? = null) {
         haupt.removeCallbacks(weg)
-        leiste.findViewById<TextView>(R.id.leiste_text).text = satz
-        leiste.findViewById<View>(R.id.leiste_zurueck).apply {
+        balken.findViewById<TextView>(R.id.leiste_text).text = satz
+        balken.findViewById<View>(R.id.leiste_zurueck).apply {
             isVisible = zurueck != null
             setOnClickListener {
-                leiste.isVisible = false
+                balken.isVisible = false
                 zurueck?.invoke()
             }
         }
-        leiste.isVisible = true
+        balken.isVisible = true
         haupt.postDelayed(weg, if (zurueck != null) RUECK_MS else SATZ_MS)
     }
 
