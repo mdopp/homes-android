@@ -15,7 +15,7 @@ import androidx.core.graphics.drawable.toDrawable
 import cloud.dopp.homes.R
 import cloud.dopp.homes.ausloeser.WlanAnbietenActivity
 import cloud.dopp.homes.ausloeser.WlanAngebot
-import java.util.Locale
+import cloud.dopp.homes.ui.GeraetWorte
 
 /**
  * One answer for the next reader, armed from a screen of „Teilen“ (owner 2026-11-28): two minutes at most, one
@@ -38,7 +38,7 @@ internal class Anbieten(private val a: Activity, private val sagen: (String) -> 
             if (WlanAngebot.geteilt) return ende(true)
             val rest = WlanAngebot.bis - SystemClock.elapsedRealtime()
             if (rest <= 0 || WlanAngebot.ssid == null) return ende(false)
-            sagen(a.getString(R.string.teilen_halte, dauer(rest)))
+            sagen(a.getString(R.string.teilen_halte, GeraetWorte.rest(rest)))
             main.postDelayed(this, minOf(SEKUNDE, rest))
         }
     }
@@ -106,14 +106,8 @@ internal class Anbieten(private val a: Activity, private val sagen: (String) -> 
         fertig(geteilt)
     }
 
-    private fun dauer(ms: Long): String {
-        val s = (ms + SEKUNDE - 1) / SEKUNDE
-        return String.format(Locale.GERMANY, "%d:%02d", s / MINUTE, s % MINUTE)
-    }
-
     companion object {
         private const val SEKUNDE = 1_000L
-        private const val MINUTE = 60
 
         /** [text] as a QR code over the whole screen, at full brightness, until „Schließen“; [zu] once closed. */
         fun qr(a: Activity, titel: String, text: String, zu: () -> Unit = {}) {

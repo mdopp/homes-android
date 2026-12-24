@@ -142,17 +142,6 @@ class KannTest {
     }
 
     @Test
-    fun anOlderHomesAnswers404AndTheAppForgets() {
-        server.enqueue(MockResponse().setBody(FULLSITE).setHeader("ETag", "\"a1\""))
-        server.enqueue(MockResponse().setResponseCode(404).setBody("""{"ok":false,"reason":"not_found"}"""))
-        KannLeser.einmal(ctx(), client())
-        assertTrue("forgetting changes what the app shows", KannLeser.einmal(ctx(), client()))
-        assertNull(KannStore.kann(ctx()))
-        assertNull(KannStore.etag(ctx()))
-        assertTrue(KannStore.kann(ctx()).hat(Liste.MEHR, Napi.KannKey.STANDORTVERLAUF))
-    }
-
-    @Test
     fun offlineOrAnErrorKeepsTheKeptAnswer() {
         server.enqueue(MockResponse().setBody(FULLSITE).setHeader("ETag", "\"a1\""))
         server.enqueue(MockResponse().setResponseCode(502))

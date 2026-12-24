@@ -1,8 +1,10 @@
-package cloud.dopp.homes.hoeren
+package cloud.dopp.homes.ui
 
+import android.app.Activity
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
+import android.view.View
 import android.view.ViewGroup
 import android.widget.TextView
 import androidx.annotation.StringRes
@@ -20,7 +22,6 @@ import cloud.dopp.homes.data.Vorrat
 import cloud.dopp.homes.data.asBody
 import cloud.dopp.homes.data.request
 import cloud.dopp.homes.einrichtung.Abschnitte
-import cloud.dopp.homes.ui.Leiste
 import cloud.dopp.homes.widget.HomesPages
 import okhttp3.OkHttpClient
 import okhttp3.RequestBody
@@ -217,4 +218,28 @@ abstract class Blatt(@StringRes private val titel: Int, private val seite: Strin
 
         private fun liste(o: JSONObject, key: String) = o.optJSONArray(key) ?: JSONArray()
     }
+}
+
+/** A card in [ziel] under [titel]; what is returned takes its rows. */
+internal fun Activity.karte(ziel: ViewGroup, titel: String?): ViewGroup {
+    val v = layoutInflater.inflate(R.layout.blatt_karte, ziel, false)
+    v.findViewById<TextView>(R.id.karte_titel).apply {
+        text = titel
+        isVisible = titel != null
+    }
+    ziel.addView(v)
+    return v.findViewById(R.id.karte_zeilen)
+}
+
+/** A row in [karte]: [titel], and quieter [text]; either may be missing. */
+internal fun Activity.zeile(karte: ViewGroup, titel: String?, text: String?): View {
+    val v = layoutInflater.inflate(R.layout.item_blatt_zeile, karte, false)
+    listOf(R.id.zeile_titel to titel, R.id.zeile_unter to text).forEach { (id, was) ->
+        v.findViewById<TextView>(id).apply {
+            this.text = was
+            isVisible = was != null
+        }
+    }
+    karte.addView(v)
+    return v
 }

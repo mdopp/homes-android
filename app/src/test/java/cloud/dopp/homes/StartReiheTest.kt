@@ -77,15 +77,6 @@ class StartReiheTest {
         assertFalse("no answer keeps the kept order", KannLeser.abschnitte(ctx(), client()))
     }
 
-    @Test
-    fun anOlderHomesAnswers404AndTheAppKeepsItsOwn() {
-        server.enqueue(antwort("bereiche", "jetzt"))
-        server.enqueue(MockResponse().setResponseCode(404).setBody("""{"ok":false,"reason":"not_found"}"""))
-        KannLeser.abschnitte(ctx(), client())
-        assertTrue("forgetting changes the screen", KannLeser.abschnitte(ctx(), client()))
-        assertEquals(StartReihe.EIGENE, StartReihe.reihe(ctx()))
-    }
-
     private fun reihe(a: HomeActivity): List<Int> {
         val g = a.findViewById<ViewGroup>(R.id.connected_section)
         assertEquals("paired: the start screen shows its sections", android.view.View.VISIBLE, g.visibility)

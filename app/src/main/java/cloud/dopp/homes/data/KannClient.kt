@@ -23,9 +23,6 @@ class KannClient(
         /** 304: the app has this answer already. */
         object Gleich : Antwort()
 
-        /** 404: an older Homes without `/napi/kann`; the app shows everything, as before. */
-        object Fehlt : Antwort()
-
         /** Anything else, or no answer: the kept answer stays. */
         object Nichts : Antwort()
     }
@@ -52,7 +49,6 @@ class KannClient(
         http.newCall(req).execute().use { resp ->
             when {
                 resp.code == 304 -> Antwort.Gleich
-                resp.code == 404 -> Antwort.Fehlt
                 resp.isSuccessful -> Antwort.Neu(resp.body?.string().orEmpty(), resp.replyHeader(Napi.KANN, Napi.ETAG))
                 else -> Antwort.Nichts
             }
@@ -62,17 +58,13 @@ class KannClient(
     }
 
     /**
-     * Start's sections in Homes' order (`GET /napi/start`, owner 2026-12-06); empty from an older Homes (404), whose
-     * order the app keeps as its own; null without an answer: the kept order stays.
+     * Start's sections in Homes' order (`GET /napi/start`, owner 2026-12-06); null
+     * without an answer: the kept order stays.
      */
     @Suppress("SwallowedException")
     fun abschnitte(): List<String>? = try {
         http.newCall(Napi.START.request(base, token)).execute().use { resp ->
-            when {
-                resp.code == 404 -> emptyList()
-                !resp.isSuccessful -> null
-                else -> ids(resp.body?.string())
-            }
+            if (resp.isSuccessful) ids(resp.body?.string()) else null
         }
     } catch (e: IOException) {
         null

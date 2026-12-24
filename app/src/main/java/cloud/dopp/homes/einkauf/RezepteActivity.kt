@@ -12,8 +12,8 @@ import cloud.dopp.homes.R
 import cloud.dopp.homes.data.HomesHttp
 import cloud.dopp.homes.data.Napi
 import cloud.dopp.homes.data.Napi.RezeptJson
-import cloud.dopp.homes.hoeren.Blatt
-import cloud.dopp.homes.hoeren.karte
+import cloud.dopp.homes.ui.Blatt
+import cloud.dopp.homes.ui.karte
 import cloud.dopp.homes.widget.HomesPages
 import org.json.JSONObject
 import kotlin.concurrent.thread

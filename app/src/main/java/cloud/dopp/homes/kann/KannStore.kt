@@ -10,8 +10,7 @@ import org.json.JSONObject
 /**
  * The last answer of `/napi/kann` (homes ADR 0001 §3), kept so the app works
  * from it offline and asks again with its ETag. No answer kept: [kann] is
- * null and the app offers everything, as before — also after a 404 from an
- * older Homes, which forgets what was kept.
+ * null and the app offers everything.
  */
 object KannStore {
     private const val PREFS = "homes_kann"
@@ -41,14 +40,6 @@ object KannStore {
         val old = p(ctx).getString(KEY_BODY, null)
         p(ctx).edit { putString(KEY_BODY, body).putString(KEY_ETAG, etag) }
         return old != body
-    }
-
-    /** An older Homes without `/napi/kann`: forget; true when something was kept. */
-    @Synchronized
-    fun fehlt(ctx: Context): Boolean {
-        val had = p(ctx).contains(KEY_BODY)
-        p(ctx).edit { remove(KEY_BODY).remove(KEY_ETAG) }
-        return had
     }
 
     /**

@@ -113,10 +113,6 @@ class EinkaufActivity : AppCompatActivity() {
 
     private fun abgeglichen(e: Nachtrag.Ende) {
         ende = e
-        if (e == Nachtrag.Ende.ALT) { // a Homes that has no lists for the app yet: its page
-            seite(HomesPages.EINKAUF)
-            return finish()
-        }
         zeichnen()
         if (neues) abgleichen() else if (vorn) haupt.postDelayed(nochmal, NOCHMAL_MS)
     }

@@ -5,8 +5,7 @@ import androidx.core.content.edit
 
 /**
  * The last answer of `/napi/einrichtung`, kept so the start screen and the
- * launcher's shortcuts work from it offline. None kept — never read, or an
- * older Homes without the path (404) — is no [Einrichtung]: the sections and
+ * launcher's shortcuts work from it offline. None kept is no [Einrichtung]: the sections and
  * the shortcuts that need it stay away, quietly.
  */
 object EinrichtungStore {
@@ -36,14 +35,6 @@ object EinrichtungStore {
         val old = p(ctx).getString(KEY_BODY, null)
         p(ctx).edit { putString(KEY_BODY, body) }
         return old != body
-    }
-
-    /** An older Homes without the path: forget; true when something was kept. */
-    @Synchronized
-    fun fehlt(ctx: Context): Boolean {
-        val had = p(ctx).contains(KEY_BODY)
-        p(ctx).edit { remove(KEY_BODY) }
-        return had
     }
 
     /** Is a read due at [now] (ms)? A due read is marked asked, so two screens at once ask once. */

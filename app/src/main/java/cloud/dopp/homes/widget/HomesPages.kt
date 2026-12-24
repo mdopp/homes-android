@@ -42,7 +42,7 @@ object HomesPages {
     /** The lists on Homes: making and deleting one; and the shopping list where Homes has none for the app yet. */
     const val EINKAUF = "/einkauf"
 
-    /** Musik and Gesehen & Gehört, where Homes has no answer for the app's own screens yet (hoeren/Blatt.kt). */
+    /** Musik and Gesehen & Gehört, where Homes has no answer for the app's own screens yet (ui/Blatt.kt). */
     const val MUSIK = "/musik"
     const val GESEHEN = "/gesehen"
     const val PLATTE = "/platte"

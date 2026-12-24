@@ -54,7 +54,6 @@ object KannLeser {
         val c = client ?: KannClient(ServerStore.baseUrl(ctx) ?: return false, TokenStore.get(ctx) ?: return false)
         val changed = when (val a = c.lesen(KannStore.etag(ctx))) {
             is KannClient.Antwort.Neu -> KannStore.neu(ctx, a.body, a.etag)
-            KannClient.Antwort.Fehlt -> KannStore.fehlt(ctx)
             else -> return false
         }
         // the share targets, the account's parts and the widget providers follow every answer
