@@ -1,0 +1,8 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp" android:height="24dp"
+    android:viewportWidth="24" android:viewportHeight="24"
+    android:tint="#FFFFFFFF">
+    <!-- the web's „platte“ (homes internal/pages/nav.go): one drawing for the tile, its icon and the web (owner 2026-12-24). -->
+    <path android:strokeColor="#FFFFFFFF" android:strokeWidth="1.8" android:strokeLineCap="round" android:strokeLineJoin="round"
+        android:pathData="M3,12a9,9 0 1 0 18,0a9,9 0 1 0 -18,0z M9.5,12a2.5,2.5 0 1 0 5,0a2.5,2.5 0 1 0 -5,0z" />
+</vector>

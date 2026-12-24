@@ -2,7 +2,7 @@
     android:width="24dp" android:height="24dp"
     android:viewportWidth="24" android:viewportHeight="24"
     android:tint="#FFFFFFFF">
-    <!-- Kontakte: a person. -->
-    <path android:fillColor="#FFFFFFFF"
-        android:pathData="M12,12c2.21,0 4,-1.79 4,-4s-1.79,-4 -4,-4 -4,1.79 -4,4 1.79,4 4,4zM12,14c-2.67,0 -8,1.34 -8,4v2h16v-2c0,-2.66 -5.33,-4 -8,-4z" />
+    <!-- the web's „kontakte“ (homes internal/pages/nav.go): one drawing for the tile, its icon and the web (owner 2026-12-24). -->
+    <path android:strokeColor="#FFFFFFFF" android:strokeWidth="1.8" android:strokeLineCap="round" android:strokeLineJoin="round"
+        android:pathData="M8,8a4,4 0 1 0 8,0a4,4 0 1 0 -8,0z M4 20a8 6 0 0 1 16 0z" />
 </vector>

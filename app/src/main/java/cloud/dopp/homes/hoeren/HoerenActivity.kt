@@ -22,12 +22,11 @@ import cloud.dopp.homes.data.json
 import cloud.dopp.homes.einrichtung.Bilder
 import cloud.dopp.homes.hoeren.player.LaeuftGerade
 import cloud.dopp.homes.hoeren.player.PlayerListeActivity
-import cloud.dopp.homes.hoeren.player.PodcastsActivity
 import cloud.dopp.homes.kann.KannStore
 import cloud.dopp.homes.laufwerk.Laufwerk
 import cloud.dopp.homes.laufwerk.ZuhauseActivity
-import cloud.dopp.homes.laufwerk.ZuhauseIcon
 import cloud.dopp.homes.ui.Blatt
+import cloud.dopp.homes.ui.KachelIcon
 import cloud.dopp.homes.ui.StartAngebot
 import cloud.dopp.homes.ui.Ueberblick
 import cloud.dopp.homes.ui.karte
@@ -60,15 +59,14 @@ class HoerenActivity : Blatt(R.string.hoeren_titel, HomesPages.MUSIK, Napi.MUSIK
         val alle = Ueberblick.bereiche(this, Ueberblick.HOEREN)
         val (musik, rest) = alle.partition { it.id == KannKey.MUSIK }
         val bereiche = rest.filterNot { it.id == KannKey.DISCOGS && rest.any { r -> r.id == KannKey.PLATTE } } // connected where records are taken in
-        if (bereiche.any { it.id == KannKey.PODCASTS } && ZuhauseIcon.fehlt(this, PodcastsActivity.ID)) {
-            val v = layoutInflater.inflate(R.layout.item_startbildschirm, inhalt, false) as TextView
-            v.setText(R.string.hoeren_startbildschirm)
-            v.setOnClickListener { PodcastsActivity.anheften(this) }
-            inhalt.addView(v)
-        }
         if (bereiche.isNotEmpty()) {
             val k = karte(inhalt, null)
-            bereiche.forEach { b -> k.addView(reihe(k, StartAngebot.Zeile("", b.bild, if (b.id == KannKey.PODCASTS) getString(R.string.player_titel) else b.name, b.tap), b.stand)) }
+            bereiche.forEach { b ->
+                val hoeren = b.id == KannKey.PODCASTS
+                val v = reihe(k, StartAngebot.Zeile("", b.bild, if (hoeren) getString(R.string.player_titel) else b.name, b.tap), b.stand)
+                KachelIcon.halten(v, b, if (hoeren) getString(R.string.hoeren_widget) else b.name)
+                k.addView(v)
+            }
         }
         if (musik.isNotEmpty()) musik(o, inhalt)
         val w = o.optJSONObject(WunschJson.WUENSCHE) ?: JSONObject()

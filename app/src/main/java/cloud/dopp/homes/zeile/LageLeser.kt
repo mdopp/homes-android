@@ -55,8 +55,11 @@ object LageLeser {
 
     private fun p(ctx: Context) = ctx.applicationContext.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
 
-    /** The kept answer; [Lage.LEER] before the first. */
-    fun lage(ctx: Context): Lage = Lage.aus(p(ctx).getString(KEY_BODY, null)) ?: Lage.LEER
+    /** The kept answer without what the person put away ([Weg]); [Lage.LEER] before the first. */
+    fun lage(ctx: Context): Lage = (Lage.aus(p(ctx).getString(KEY_BODY, null)) ?: Lage.LEER).let { l ->
+        val weg = Weg.texte(ctx)
+        l.copy(zeilen = l.zeilen.filterNot { it.art == Lage.GERAET && it.text in weg })
+    }
 
     /** When the kept answer came, ms since the epoch; 0 for none. */
     fun am(ctx: Context): Long = p(ctx).getLong(KEY_AM, 0L)
@@ -104,7 +107,8 @@ object LageLeser {
         gesagt(ctx)
     }
 
-    private fun gesagt(ctx: Context) {
+    /** Both notifications draw the kept answer again. */
+    fun gesagt(ctx: Context) {
         Zeile.zahl(ctx, lage(ctx))
         runCatching { ctx.sendBroadcast(Intent(GEAENDERT).setPackage(ctx.packageName)) }
     }

@@ -6,10 +6,6 @@ import android.content.Intent
 import android.content.pm.PackageManager
 import android.os.Bundle
 import androidx.activity.ComponentActivity
-import androidx.core.content.pm.ShortcutInfoCompat
-import androidx.core.content.pm.ShortcutManagerCompat
-import androidx.core.graphics.drawable.IconCompat
-import cloud.dopp.homes.R
 
 /**
  * „Hören“, the podcasts and audiobooks, as an app's icon beside Homes and „Zuhause“ (owner 2026-12-24: „Die sehen auch
@@ -24,17 +20,6 @@ class PodcastsActivity : ComponentActivity() {
     }
 
     companion object {
-        /** Its shortcut on the home screen. */
-        const val ID = "hoeren"
-
-        /** Android asks the person whether to put it on the home screen, as for „Zuhause“. */
-        fun anheften(ctx: Context) = ShortcutManagerCompat.requestPinShortcut(
-            ctx,
-            ShortcutInfoCompat.Builder(ctx, ID).setShortLabel(ctx.getString(R.string.hoeren_widget)).setIcon(IconCompat.createWithResource(ctx, R.drawable.ic_podcasts))
-                .setIntent(PlayerListeActivity.intent(ctx).setAction(Intent.ACTION_VIEW)).build(),
-            null,
-        )
-
         /** The icon's component; its name is part of every home screen that holds it, so it stays. */
         fun symbol(ctx: Context) = ComponentName(ctx.packageName, "cloud.dopp.homes.hoeren.player.Podcasts")
 

@@ -38,6 +38,7 @@
     <string name="home_logged_out">Kopplung aufgehoben.</string>
 
     <!-- The widget types the app offers (#34). -->
+    <string name="kachel_halten">Kachel gedrückt halten: als Symbol auf den Startbildschirm</string>
     <string name="widget_type_device">Gerät als Widget auf den Startbildschirm</string>
 
     <!-- The start screen's devices (owner, 2026-11-02). -->

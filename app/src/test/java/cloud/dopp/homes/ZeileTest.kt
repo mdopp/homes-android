@@ -129,6 +129,27 @@ class ZeileTest {
         assertEquals(ctx.getString(Zustand.PAUSE_BILDSCHIRM.text), Was(ctx, Lage.LEER, Zustand.PAUSE_BILDSCHIRM).text)
     }
 
+    /** Owner, 2026-12-24: „Schwarz ist fast leer“ wegdrücken, for the hint and the notification at once, and nothing in between brings it back. */
+    @Test
+    fun aDevicesMessageCanBePutAway() {
+        val leer = """{"gut":true,"zeilen":[{"art":"geraet","text":"Drucker: Schwarz fast leer"},{"art":"an","text":"An: Küche"}]}"""
+        LageLeser.neu(ctx, leer, 1L)
+        val knopf = Zeile.live(ctx, Zustand.LIVE).actions.single()
+        assertEquals("Ausblenden", knopf.title.toString())
+        cloud.dopp.homes.zeile.Weg().onReceive(ctx, shadowOf(knopf.actionIntent).savedIntent)
+        assertEquals("An: Küche", Was(ctx, LageLeser.lage(ctx), Zustand.LIVE).titel)
+        assertNull("a lamp is no message to put away", Zeile.live(ctx, Zustand.LIVE).actions)
+        LageLeser.neu(ctx, leer.replace("Schwarz fast leer", "nicht erreichbar"), 2L)
+        assertEquals("another message is said", "Drucker: nicht erreichbar", LageLeser.lage(ctx).zeilen.first().text)
+        LageLeser.neu(ctx, leer, 3L)
+        assertEquals("and the first stays away", listOf("An: Küche"), LageLeser.lage(ctx).zeilen.map { it.text })
+        val tag = 24 * 60 * 60 * 1000L
+        val jetzt = System.currentTimeMillis()
+        assertTrue("a month", "Drucker: Schwarz fast leer" in cloud.dopp.homes.zeile.Weg.texte(ctx, jetzt + 29 * tag))
+        assertFalse("then again", "Drucker: Schwarz fast leer" in cloud.dopp.homes.zeile.Weg.texte(ctx, jetzt + 31 * tag))
+        ctx.getSharedPreferences("weggedrueckt", Context.MODE_PRIVATE).edit().clear().commit()
+    }
+
     // --- the notifications --------------------------------------------------------------------------------------
 
     private fun nm() = shadowOf(ctx.getSystemService(NotificationManager::class.java))
@@ -167,7 +188,7 @@ class ZeileTest {
         assertEquals("Drucker: nicht erreichbar", e.getCharSequence(Notification.EXTRA_TITLE).toString())
         assertEquals("Wartet auf dich: 2 Entscheidungen · 1 Frage · An: Küche, Wohnzimmer", e.getCharSequence(Notification.EXTRA_TEXT).toString())
         assertEquals("expanded: one under the other", 2, e.getCharSequenceArray(Notification.EXTRA_TEXT_LINES)?.size)
-        assertEquals("no buttons", 0, n.actions?.size ?: 0)
+        assertEquals("one button, for the device's message (owner 2026-12-24)", listOf("Ausblenden"), n.actions.map { it.title.toString() })
         assertTrue("ongoing", n.flags and Notification.FLAG_ONGOING_EVENT != 0)
         assertTrue("alerts once", n.flags and Notification.FLAG_ONLY_ALERT_ONCE != 0)
         val channel = ctx.getSystemService(NotificationManager::class.java).getNotificationChannel(n.channelId)

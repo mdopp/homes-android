@@ -261,6 +261,13 @@
             </intent-filter>
         </activity-alias>
 
+        <!-- A tile's icon on the home screen (owner 2026-12-24, ui/KachelIcon.kt): it does what the tile does. -->
+        <activity
+            android:name=".ui.KachelActivity"
+            android:exported="false"
+            android:taskAffinity=""
+            android:theme="@android:style/Theme.Translucent.NoTitleBar" />
+
         <!-- „Hören“, an icon in the launcher as „Zuhause“ (owner 2026-12-24): off until the list was opened once
              (hoeren/player/PodcastsActivity.kt). -->
         <activity
@@ -304,6 +311,11 @@
                 <action android:name="androidx.media3.session.MediaSessionService" />
             </intent-filter>
         </service>
+
+        <!-- „Ausblenden“ on the live notification (zeile/Weg.kt). -->
+        <receiver
+            android:name=".zeile.Weg"
+            android:exported="false" />
 
         <!-- „Meine Dateien zu Hause“: its switch. -->
         <activity

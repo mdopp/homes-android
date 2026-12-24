@@ -64,6 +64,7 @@ object Zeile {
             .setPublicVersion(oeffentlich(ctx, LIVE, name, was.oeffentlich).setOngoing(true).build())
             .setShowWhen(am > 0)
             .setWhen(if (am > 0) am else System.currentTimeMillis())
+        was.wegbar?.let { b.addAction(0, ctx.getString(R.string.zeile_weg), Weg.intent(ctx, it)) }
         if (was.zeilen.size > 1) {
             b.setStyle(NotificationCompat.InboxStyle().also { s -> was.zeilen.forEach { s.addLine(it) } })
         }

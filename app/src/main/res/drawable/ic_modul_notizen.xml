@@ -2,7 +2,7 @@
     android:width="24dp" android:height="24dp"
     android:viewportWidth="24" android:viewportHeight="24"
     android:tint="#FFFFFFFF">
-    <!-- Notizen: lines of text. -->
-    <path android:fillColor="#FFFFFFFF"
-        android:pathData="M3,18h12v-2H3v2zM3,6v2h18V6H3zM3,13h18v-2H3v2z" />
+    <!-- the web's „notizen“ (homes internal/pages/nav.go): one drawing for the tile, its icon and the web (owner 2026-12-24). -->
+    <path android:strokeColor="#FFFFFFFF" android:strokeWidth="1.8" android:strokeLineCap="round" android:strokeLineJoin="round"
+        android:pathData="M4 7h16M4 12h16M4 17h10" />
 </vector>

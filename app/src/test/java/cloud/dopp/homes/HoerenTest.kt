@@ -162,7 +162,7 @@ class HoerenTest {
         }
         assertEquals(HoerenActivity::class.java.name, tippen())
         val a = auf(HoerenActivity::class.java)
-        assertEquals("no row „Musik“: what it was stands here", listOf("Hören & Sehen", "„Hören“ auf den Startbildschirm", "Podcasts und Hörbücher", "Gesehen & Gehört", "Hinzufügen", "Podcast"), worte(a).filterNot { it.startsWith("Homes ist gerade nicht") }.take(6))
+        assertEquals("no row „Musik“: what it was stands here", listOf("Hören & Sehen", "Podcasts und Hörbücher", "Gesehen & Gehört", "Hinzufügen", "Podcast"), worte(a).filterNot { it.startsWith("Homes ist gerade nicht") }.take(5))
         fun reihe(name: String) {
             views(a.findViewById(R.id.blatt_root)).first { it.isClickable && views(it).any { t -> (t as? TextView)?.text?.toString() == name } }.performClick()
         }
@@ -231,19 +231,16 @@ class HoerenTest {
         assertTrue("Hinzufügen" in worte(a))
     }
 
-    /** Owner, 2026-12-24: „Hinzufügen auf den Heimscreen ist sehr uneinheitlich“, „Hier ist das Original“: one row on top, as for a device. */
+    /** Owner, 2026-12-24: „jede Kachel kann zu einem Icon werden, indem man es lange drückt“: a row here too, by its short name. */
     @Test
-    fun oneRowOnTopPutsHoerenOnTheHomeScreen() {
+    fun aRowHeldBecomesAnIcon() {
         KannStore.neu(ctx(), kann(reihen), "\"w\"")
         val manager = ctx().getSystemService(android.content.pm.ShortcutManager::class.java)
         shadowOf(manager).setIsRequestPinShortcutSupported(true)
-        val inhalt = auf(HoerenActivity::class.java).findViewById<ViewGroup>(R.id.blatt_inhalt)
-        val v = inhalt.getChildAt(0) as TextView
-        assertEquals("„Hören“ auf den Startbildschirm", v.text.toString())
-        v.performClick()
-        assertEquals("hoeren", manager.pinnedShortcuts.single().id)
-        val danach = auf(HoerenActivity::class.java).findViewById<ViewGroup>(R.id.blatt_inhalt)
-        assertFalse("there: offered no more", views(danach).any { (it as? TextView)?.text?.toString() == "„Hören“ auf den Startbildschirm" })
+        val a = auf(HoerenActivity::class.java)
+        views(a.findViewById(R.id.blatt_root)).first { it.isLongClickable && views(it).any { t -> (t as? TextView)?.text?.toString() == "Podcasts und Hörbücher" } }.performLongClick()
+        assertEquals("kachel:podcasts", manager.pinnedShortcuts.single().id)
+        assertEquals("Hören", manager.pinnedShortcuts.single().shortLabel)
     }
 
     /** Owner, 2026-12-24: „Die sehen auch sehr unterschiedlich aus. Und Podcasts?“: an app's icon, there once the list was opened. */

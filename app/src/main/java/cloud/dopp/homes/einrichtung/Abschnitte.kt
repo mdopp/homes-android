@@ -101,6 +101,8 @@ object Bilder {
         "kalender" to R.drawable.ic_modul_kalender,
         "musik" to R.drawable.ic_modul_musik,
         "podcasts" to R.drawable.ic_modul_podcasts,
+        "platte" to R.drawable.ic_modul_platte,
+        "discogs" to R.drawable.ic_modul_discogs,
         "filme" to R.drawable.ic_modul_filme,
         "fotos" to R.drawable.ic_modul_fotos,
         "passwoerter" to R.drawable.ic_modul_passwoerter,
