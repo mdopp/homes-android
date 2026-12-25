@@ -133,8 +133,8 @@ class Seiten(private val ctx: Context, private val s: Sammlung, private val spie
     }
 
     private fun band(name: String): List<MZeile> {
-        val lieder = s.lieder.filter { it.band == name }
-        val alben = s.alben(lieder).sortedByDescending { it.jahr }
+        val lieder = s.lieder(MOrt(Art.BAND, name))
+        val alben = Inhalt.alben(lieder).sortedByDescending { it.jahr }
         val id = lieder.firstOrNull()?.bandId?.ifEmpty { null }
         val kopf = gross(name, alben.flatMap { it.lieder }, zahl(R.plurals.musik_alben_zahl, alben.size)).map { it.copy(herzId = id, herz = id != null && s.herz(id)) }
         return kopf +
@@ -165,7 +165,7 @@ class Seiten(private val ctx: Context, private val s: Sammlung, private val spie
     private fun sammlung(t: Teilung): List<MZeile> = (if (t == Teilung.GENRES) emptyList() else listOf(MZeile.Sortiert(s.ordnung))) + when (t) {
         Teilung.BAENDER -> geordnet(s.baender().map { b -> b to s.lieder(MOrt(Art.BAND, b)) }).map(::bandEintrag)
         Teilung.ALBEN -> geordnet(s.alben().sortedBy { Sammlung.sortiert(it.name) }.map { it to it.lieder }).map(::eintrag)
-        Teilung.GENRES -> s.genres().map { g -> s.lieder.filter { it.genre == g }.let { MZeile.Eintrag(g, zahl(R.plurals.musik_lieder_zahl, it.size), Lieder.bild(it.first().albumId), MOrt(Art.GENRE, g)) } }
+        Teilung.GENRES -> s.genres().map { g -> s.lieder(MOrt(Art.GENRE, g)).let { MZeile.Eintrag(g, zahl(R.plurals.musik_lieder_zahl, it.size), Lieder.bild(it.first().albumId), MOrt(Art.GENRE, g)) } }
     }
 
     /** Both stand by name already; [Ordnung.NAME] leaves them. */
@@ -190,7 +190,7 @@ class Seiten(private val ctx: Context, private val s: Sammlung, private val spie
     private fun eintrag(a: Album) = MZeile.Eintrag(a.name, a.band, Lieder.bild(a.id), MOrt(Art.ALBUM, a.id))
 
     private fun bandEintrag(b: String): MZeile.Eintrag {
-        val alben = s.alben(s.lieder.filter { it.band == b })
+        val alben = Inhalt.alben(s.lieder(MOrt(Art.BAND, b)))
         return MZeile.Eintrag(b, zahl(R.plurals.musik_alben_zahl, alben.size), alben.maxByOrNull { it.jahr }?.let { Lieder.bild(it.id) }, MOrt(Art.BAND, b))
     }
 

@@ -114,7 +114,7 @@ class MusikActivity : AppCompatActivity(), MTaten {
 
     /** What was done without a net goes to Homes first, then its list comes. */
     private fun holen() {
-        if (sammlung.lieder.isEmpty()) sagen(getString(R.string.musik_holt))
+        if (!sammlung.hat) sagen(getString(R.string.musik_holt))
         bitten({ it.nachreichen(sammlung); it.holen(sammlung) }) { a ->
             findViewById<SwipeRefreshLayout>(R.id.musik_ziehen).isRefreshing = false
             ohneNetz = a == Antwort.Offline
@@ -177,7 +177,11 @@ class MusikActivity : AppCompatActivity(), MTaten {
         ServerStore.baseUrl(this)?.let { Abschnitte.oeffnen(this, HomesPages.url(it, HomesPages.MUSIK_FUER_DICH).toUri()) }
     }
 
-    override fun spielen(ids: List<String>, index: Int, gemischt: Boolean) = leiste.mit { it.reihe(if (gemischt) ids.shuffled() else ids, index) }
+    override fun spielen(ids: List<String>, index: Int, gemischt: Boolean) = leiste.mit {
+        val alle = if (gemischt) ids.shuffled() else ids
+        val ab = if (alle.size > AM_STUECK) index else 0 // a genre may have thousands
+        it.reihe(alle.drop(ab).take(AM_STUECK), index - ab)
+    }
 
     override fun halten(l: Lied) {
         LiedBlatt(this, l.titel, listOf(l.von, l.album).filter { it.isNotEmpty() }.joinToString(" · "), Lieder.bild(l.albumId), sammlung.herz(l.id)) { herz(l.id) }
@@ -307,6 +311,7 @@ class MusikActivity : AppCompatActivity(), MTaten {
         private const val ART = "art"
         private const val WAS = "was"
         private const val VIELE = 30
+        private const val AM_STUECK = 1000
 
         /** Homes did not answer last. */
         @Volatile private var ohneNetz = false

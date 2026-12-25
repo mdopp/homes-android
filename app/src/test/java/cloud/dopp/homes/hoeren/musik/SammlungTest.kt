@@ -3,7 +3,6 @@ package cloud.dopp.homes.hoeren.musik
 import cloud.dopp.homes.auftraege.AuftraegeClient.Antwort
 import okhttp3.mockwebserver.MockResponse
 import okhttp3.mockwebserver.MockWebServer
-import org.json.JSONObject
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
@@ -13,6 +12,7 @@ import org.junit.Test
 import org.junit.rules.TemporaryFolder
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
+import org.robolectric.RuntimeEnvironment
 import org.robolectric.annotation.Config
 
 /** The collection on the phone: found, sorted, and what was done without a net sent later, once. */
@@ -21,7 +21,7 @@ import org.robolectric.annotation.Config
 class SammlungTest {
     @get:Rule val tmp = TemporaryFolder()
 
-    private fun voll() = Sammlung(tmp.root).apply { vonHomes(JSONObject(LISTE), "\"a\"") }
+    private fun voll() = Sammlung(tmp.root).apply { vonHomes(LISTE.byteInputStream(), "\"a\"") }
 
     @Test
     fun aWordFindsSongsBandsAndAlbumsWithoutAccents() {
@@ -41,6 +41,31 @@ class SammlungTest {
         assertEquals(listOf("a2", "a1"), s.zuletzt(3).map { it.id })
         s.gehoert("l1", 900)
         assertEquals("a1", s.zuletzt(3).first().id)
+    }
+
+    /** The household's own has 26,000 songs (its first phone, 2026-12-25): each page of it, and a word, without a wait. */
+    @Test(timeout = 60_000)
+    fun aHouseholdHasTensOfThousands() {
+        val lieder = (0 until VIELE).joinToString(",") { i ->
+            """{"id":"id$i","titel":"Lied $i","von":"Band ${i / 13}","band":"Band ${i / 13}","album":"Album ${i / 13}","album_id":"a${i / 13}","genre":"G${i % 9}","dauer":200.5,"mal":${i % 5}}"""
+        }
+        val s = Sammlung(tmp.root)
+        assertTrue(s.vonHomes("""{"lieder":[$lieder],"herz_alben":[],"playlists":[]}""".byteInputStream(), "m"))
+        val seiten = Seiten(RuntimeEnvironment.getApplication(), Sammlung(tmp.root), null)
+        val ab = System.nanoTime()
+        Teilung.entries.forEach { assertTrue(seiten.zeilen(MOrt(Art.SAMMLUNG, it.name)).size >= 9) }
+        repeat(20) { assertTrue(seiten.zeilen(MOrt(Art.START), "band 17").size > 20) }
+        val ms = (System.nanoTime() - ab) / 1_000_000
+        println("26,000 songs: every list and 20 searches in $ms ms")
+        assertTrue("$ms ms", ms < 10_000)
+    }
+
+    @Test
+    fun whatIsNoCollectionLeavesTheOneBefore() {
+        val s = voll()
+        assertFalse(s.vonHomes("""{"lieder":[{"id":"x","titel":"halb"""".byteInputStream(), "b"))
+        assertFalse(s.vonHomes("<html>".byteInputStream(), "b"))
+        assertEquals("3 \"a\"", "${Sammlung(tmp.root).lieder.size} ${s.marke}")
     }
 
     @Test
@@ -99,6 +124,7 @@ class SammlungTest {
     }
 
     private companion object {
+        const val VIELE = 26_000
         const val LISTE = """{"lieder":[
             {"id":"l1","titel":"Eis","von":"The Björns","band":"The Björns","album":"Nordlicht","album_id":"a1","nr":2,"jahr":2001,"dauer":200,"mal":1,"zuletzt_ms":100},
             {"id":"l2","titel":"Schnee","von":"The Björns","band":"The Björns","album":"Nordlicht","album_id":"a1","nr":1,"jahr":2001,"dauer":180,"mal":4},

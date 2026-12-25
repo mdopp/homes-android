@@ -34,13 +34,8 @@ class MusikClient(private val base: String, private val token: String, private v
     /** Brings [s] up to date; Ok also when nothing changed. */
     fun holen(s: Sammlung): Antwort<Boolean> = try {
         http.newCall(Napi.SAMMLUNG.request(base, token, headers = mapOf(Napi.IF_NONE_MATCH to s.marke.orEmpty()))).execute().use { r ->
-            if (r.code == HttpURLConnection.HTTP_NOT_MODIFIED) return Antwort.Ok(true)
-            AuftraegeClient.antwortAus(r.code, r.body?.string()) { o ->
-                o?.takeIf { it.has(Napi.SammlungJson.LIEDER) }?.let {
-                    s.vonHomes(it, r.headers[Napi.ETAG])
-                    true
-                }
-            }
+            val da = r.code == HttpURLConnection.HTTP_NOT_MODIFIED || r.isSuccessful && s.vonHomes(r.body!!.byteStream(), r.headers[Napi.ETAG])
+            if (da) Antwort.Ok(true) else AuftraegeClient.antwortAus(r.code, r.takeUnless { it.isSuccessful }?.body?.string()) { null }
         }
     } catch (ignored: InterruptedIOException) {
         Antwort.Zeit

@@ -15,7 +15,9 @@ import org.json.JSONException
 import org.json.JSONObject
 import java.io.File
 import java.io.IOException
+import java.io.InputStream
 import java.util.concurrent.CopyOnWriteArraySet
+import java.util.concurrent.FutureTask
 
 /** A song of the household's collection as this person has it; [am] when they last heard it, [mal] how often. */
 data class Lied(
@@ -48,21 +50,26 @@ data class Treffer(val lieder: List<Lied>, val baender: List<String>, val alben:
  * One per process; a change is written before the call returns and told to [hoeren].
  */
 class Sammlung internal constructor(private val ordner: File) {
-    @get:Synchronized var lieder: List<Lied> = emptyList()
-        private set
+    /** What the phone kept, read beside the rest: it is large, and most who open the app want something else. */
+    private val erst = FutureTask { File(ordner, LISTE).takeIf(File::exists)?.let { f -> f.inputStream().use(Inhalt::lesen) } }
+    private var neuer: Inhalt? = null
 
-    @get:Synchronized var playlists: List<Playlist> = emptyList()
-        private set
+    /** Waits for [erst]: not on the main thread, unless a page of it is shown already. */
+    private val da: Inhalt get() = neuer ?: (erst.get() ?: Inhalt.LEER).also { neuer = it }
+
+    val lieder: List<Lied> @Synchronized get() = da.lieder
+    val playlists: List<Playlist> @Synchronized get() = da.playlists
 
     /** The playlist „Dein Mix“, when the person has one. */
-    @get:Synchronized var mix: String? = null
-        private set
+    val mix: String? @Synchronized get() = da.mix
+
+    /** Whether a list ever came. */
+    val hat: Boolean get() = File(ordner, LISTE).exists()
 
     /** What Homes called the list it sent last; asked with it, it sends only a changed one. */
-    @get:Synchronized var marke: String? = null
+    var marke: String? = null
+        @Synchronized get() = field.takeIf { da !== Inhalt.LEER }
         private set
-    private var nachId: Map<String, Lied> = emptyMap()
-    private val herzAlben = HashSet<String>()
 
     /** Heard and not yet counted by Homes: the song and when. */
     private val gehoert = ArrayList<Pair<String, Long>>()
@@ -97,65 +104,63 @@ class Sammlung internal constructor(private val ordner: File) {
             grenze = o.optInt(PLATZ, GRENZE)
             ordnung = Ordnung.entries[o.optInt(ORDNUNG)]
         }
-        lesen(LISTE)?.let(::aufnehmen) ?: run { marke = null }
+        Thread(erst, "musik-liste").start()
     }
 
-    /** The list as Homes sent it, called [wie]. */
-    @Synchronized
-    fun vonHomes(o: JSONObject, wie: String?) {
-        aufnehmen(o)
-        marke = wie.takeIf { schreiben(LISTE, o) }
-        merken()
-    }
-
-    private fun aufnehmen(o: JSONObject) {
-        lieder = o.optJSONArray(SammlungJson.LIEDER).objekte().map(::lied)
-        nachId = lieder.associateBy { it.id }
-        playlists = o.optJSONArray(SammlungJson.PLAYLISTS).objekte().map { Playlist(it.getString(LiedJson.ID), it.optString(SammlungJson.NAME), it.optJSONArray(SammlungJson.LIEDER).worte(), it.optBoolean(SammlungJson.EIGEN)) }
-        mix = o.optString(SammlungJson.MIX).ifEmpty { null }
-        herzAlben.clear()
-        herzAlben += o.optJSONArray(SammlungJson.HERZ_ALBEN).worte()
+    /** The list as Homes sent it, called [wie], kept as it comes; false: it was none, and the one before stands. */
+    fun vonHomes(aus: InputStream, wie: String?): Boolean {
+        val kommt = File(ordner.apply { mkdirs() }, "$LISTE.neu")
+        kommt.outputStream().use(aus::copyTo)
+        val i = kommt.inputStream().use(Inhalt::lesen)
+        synchronized(this) {
+            if (i == null || zu) return false.also { kommt.delete() }
+            neuer = i
+            marke = wie.takeIf { kommt.renameTo(File(ordner, LISTE)) }
+            merken()
+        }
+        return true
     }
 
     @Synchronized
-    fun lied(id: String): Lied? = nachId[id]
+    fun lied(id: String): Lied? = da.lied(id)
 
     @Synchronized
     fun playlist(id: String?): Playlist? = playlists.firstOrNull { it.id == id }
 
     /** The songs of [ids] that are still in the collection. */
     @Synchronized
-    fun lieder(ids: List<String>): List<Lied> = ids.mapNotNull(nachId::get)
+    fun lieder(ids: List<String>): List<Lied> = ids.mapNotNull(da::lied)
 
     /** What the person did here stands before what Homes said. */
     @Synchronized
-    fun herz(id: String): Boolean = herzen[id] ?: (nachId[id]?.herz == true || id in herzAlben)
+    fun herz(id: String): Boolean = herzen[id] ?: (da.lied(id)?.herz == true || id in da.herzAlben)
 
     @Synchronized
     fun lieblinge(): List<Lied> = lieder.filter { herz(it.id) }
 
-    /** One album per id; a song without one stands in none. */
-    fun alben(aus: List<Lied> = lieder): List<Album> = aus.filter { it.albumId.isNotEmpty() }.groupBy { it.albumId }.map { (id, ls) ->
-        val erst = ls.first()
-        Album(id, erst.album, erst.band, ls.maxOf { it.jahr }, ls.sortedWith(compareBy({ it.cd }, { it.nr }, { it.titel })))
-    }
+    @Synchronized
+    fun alben(): List<Album> = da.alben
 
-    fun album(id: String): Album? = alben(lieder.filter { it.albumId == id }).firstOrNull()
+    @Synchronized
+    fun album(id: String): Album? = da.album(id)
 
     /** The songs [o] is about; of a page without songs of its own, none. */
+    @Synchronized
     fun lieder(o: MOrt): List<Lied> = when (o.art) {
         Art.ALBUM -> album(o.was)?.lieder.orEmpty()
-        Art.BAND -> lieder.filter { it.band == o.was }
-        Art.GENRE -> lieder.filter { it.genre == o.was }
+        Art.BAND -> da.band(o.was)
+        Art.GENRE -> da.genre(o.was)
         Art.PLAYLIST -> lieder(playlist(o.was)?.lieder.orEmpty())
         Art.LIEBLINGE -> lieblinge()
         Art.LIED -> listOfNotNull(lied(o.was))
         else -> emptyList()
     }
 
-    fun baender(): List<String> = lieder.map { it.band }.filter { it.isNotEmpty() }.distinct().sortedBy(::sortiert)
+    @Synchronized
+    fun baender(): List<String> = da.baender
 
-    fun genres(): List<String> = lieder.map { it.genre }.filter { it.isNotEmpty() }.distinct().sortedBy(::sortiert)
+    @Synchronized
+    fun genres(): List<String> = da.genres
 
     /** The albums heard last, the latest first; a play not yet counted by Homes counts here at once. */
     @Synchronized
@@ -171,7 +176,7 @@ class Sammlung internal constructor(private val ordner: File) {
         fun passt(text: String) = Liste.flach(text).let { t -> worte.all { it in t } }
         fun vorn(text: String) = if (Liste.flach(text).startsWith(worte[0])) 0 else 1
         return Treffer(
-            lieder.filter { passt("${it.titel} ${it.von} ${it.album}") }.sortedWith(compareBy<Lied> { vorn(it.titel) }.thenByDescending { it.mal }).take(HOECHSTENS),
+            synchronized(this) { da.worte }.filter { (_, t) -> worte.all { it in t } }.map { it.first }.sortedWith(compareBy<Lied> { vorn(it.titel) }.thenByDescending { it.mal }).take(HOECHSTENS),
             baender().filter(::passt).sortedBy(::vorn).take(HOECHSTENS),
             alben().filter { passt("${it.name} ${it.band}") }.sortedBy { vorn(it.name) }.take(HOECHSTENS),
         )
@@ -211,14 +216,7 @@ class Sammlung internal constructor(private val ordner: File) {
     fun herzDa(id: String, an: Boolean) {
         if (herzen[id] != an) return
         herzen.remove(id)
-        if (id in nachId) {
-            lieder = lieder.map { if (it.id == id) it.copy(herz = an) else it }
-            nachId = lieder.associateBy { it.id }
-        } else if (an) {
-            herzAlben += id
-        } else {
-            herzAlben -= id
-        }
+        neuer = if (da.lied(id) == null) da.mit(herzAlben = if (an) da.herzAlben + id else da.herzAlben - id) else da.mit(lieder = da.lieder.map { if (it.id == id) it.copy(herz = an) else it })
         marke = null // the list on the phone is older than this: asked for whole next time
         merken()
     }
@@ -229,7 +227,7 @@ class Sammlung internal constructor(private val ordner: File) {
     /** The songs of [id] as the person just put them; Homes' next list stands again. */
     @Synchronized
     fun mitPlaylist(id: String, neu: List<String>) {
-        playlists = playlists.map { if (it.id == id) it.copy(lieder = neu) else it }
+        neuer = da.mit(playlists = da.playlists.map { if (it.id == id) it.copy(lieder = neu) else it })
         merken()
     }
 
@@ -322,12 +320,6 @@ class Sammlung internal constructor(private val ordner: File) {
         fun sortiert(s: String): String = Liste.flach(s).replace(ARTIKEL, "")
 
         private fun JSONArray?.worte(): List<String> = this?.let { a -> (0 until a.length()).map { a.getString(it) } }.orEmpty()
-
-        private fun lied(o: JSONObject) = Lied(
-            o.getString(LiedJson.ID), o.optString(LiedJson.TITEL), o.optString(LiedJson.VON), o.optString(LiedJson.BAND), o.optString(LiedJson.ALBUM), o.optString(LiedJson.ALBUM_ID),
-            o.optInt(LiedJson.CD), o.optInt(LiedJson.NR), o.optInt(LiedJson.JAHR), o.optString(LiedJson.GENRE), o.optDouble(LiedJson.DAUER, 0.0), o.optLong(LiedJson.GROESSE),
-            o.optLong(LiedJson.DAZU), o.optInt(LiedJson.MAL), o.optLong(LiedJson.ZULETZT), o.optBoolean(LiedJson.HERZ), o.optString(LiedJson.BAND_ID),
-        )
 
         private var eine: Sammlung? = null
 
