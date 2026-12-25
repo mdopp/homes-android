@@ -93,7 +93,7 @@ class SpielerAnsicht(private val root: View, private val taten: Taten) {
         gezeigt = z
         root.findViewById<TextView>(R.id.spieler_titel).text = z.stueck.titel
         root.findViewById<TextView>(R.id.spieler_von).text = z.stueck.von
-        Bilder.zeigen(root.findViewById(R.id.spieler_bild), z.bild, ::faerben)
+        Bilder.zeigen(root.findViewById(R.id.spieler_bild), z.bild, if (z.stueck.musik != null) R.drawable.ic_modul_musik else R.drawable.ic_modul_podcasts, ::faerben)
         root.findViewById<TextView>(R.id.spieler_text).text = z.stueck.text
         kapitel(z)
         val radio = z.stueck.radio != null

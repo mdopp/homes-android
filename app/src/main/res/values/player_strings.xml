@@ -127,4 +127,40 @@
     <string name="musik_herz">Zu den Lieblingen</string>
     <string name="musik_herz_weg">Aus den Lieblingen nehmen</string>
     <string name="musik_mischen">Mischen</string>
+    <string name="musik">Musik</string>
+    <string name="musik_suche">Lied, Band oder Album</string>
+    <string name="musik_mix">Dein Mix</string>
+    <string name="musik_mix_spielen">Dein Mix abspielen</string>
+    <plurals name="musik_mix_lieder">
+        <item quantity="one">%d Lied, jeden Montag neu</item>
+        <item quantity="other">%d Lieder, jeden Montag neu</item>
+    </plurals>
+    <string name="musik_zuletzt">Zuletzt gehört</string>
+    <string name="musik_sammlung">Eure Sammlung</string>
+    <string name="musik_lieblinge">Lieblinge</string>
+    <string name="musik_lieblinge_leer">Tippe bei einem Lied oder Album auf das Herz, dann steht es hier.</string>
+    <string name="musik_baender_alben">Bands und Alben</string>
+    <string name="musik_baender">Bands</string>
+    <string name="musik_alben">Alben</string>
+    <string name="musik_genres">Genres</string>
+    <string name="musik_lieder">Lieder</string>
+    <string name="musik_oft">Oft gehört</string>
+    <string name="musik_playlists">Playlists</string>
+    <string name="musik_playlist_zahl">Playlist · %s</string>
+    <string name="musik_playlist_neu">Neue Playlist</string>
+    <string name="musik_playlist_leer">Noch leer. Halte ein Lied gedrückt und wähle „Zu einer Playlist“.</string>
+    <string name="musik_playlist_aendern">Playlist umbenennen oder löschen</string>
+    <string name="musik_entdecken">Neue Bands entdecken</string>
+    <string name="musik_nicht_dabei">Nicht dabei?</string>
+    <string name="musik_wuenschen">„%s“ auf die Wunschliste</string>
+    <string name="musik_abspielen">Abspielen</string>
+    <string name="musik_griff">%s verschieben</string>
+    <plurals name="musik_lieder_zahl">
+        <item quantity="one">%d Lied</item>
+        <item quantity="other">%d Lieder</item>
+    </plurals>
+    <plurals name="musik_alben_zahl">
+        <item quantity="one">%d Album</item>
+        <item quantity="other">%d Alben</item>
+    </plurals>
 </resources>

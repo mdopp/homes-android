@@ -7,13 +7,13 @@ import android.util.AtomicFile
 import cloud.dopp.homes.data.Napi.LiedJson
 import cloud.dopp.homes.data.Napi.SammlungJson
 import cloud.dopp.homes.hoeren.player.Ablage
+import cloud.dopp.homes.hoeren.player.Liste
 import cloud.dopp.homes.hoeren.player.objekte
 import org.json.JSONArray
 import org.json.JSONException
 import org.json.JSONObject
 import java.io.File
 import java.io.IOException
-import java.text.Normalizer
 import java.util.concurrent.CopyOnWriteArraySet
 
 /** A song of the household's collection as this person has it; [am] when they last heard it, [mal] how often. */
@@ -23,7 +23,14 @@ data class Lied(
     val mal: Int, val am: Long, val herz: Boolean,
 )
 
-data class Playlist(val id: String, val name: String, val lieder: List<String>, val eigen: Boolean)
+data class Playlist(val id: String, val name: String, val lieder: List<String>, val eigen: Boolean) {
+    /** One the person changes; Homes' own are made anew by Homes. */
+    val meine: Boolean get() = eigen && !name.startsWith(VON_HOMES)
+
+    companion object {
+        const val VON_HOMES = "Homes:"
+    }
+}
 
 /** An album: its songs in their order. */
 data class Album(val id: String, val name: String, val band: String, val jahr: Int, val lieder: List<Lied>)
@@ -134,10 +141,10 @@ class Sammlung internal constructor(private val ordner: File) {
 
     /** Every word must be in the title, the band or the album; what begins with the first comes first, then what is heard most. */
     fun suchen(was: String): Treffer {
-        val worte = einfach(was).split(' ').filter { it.isNotEmpty() }
+        val worte = Liste.flach(was).split(' ').filter { it.isNotEmpty() }
         if (worte.isEmpty()) return Treffer(emptyList(), emptyList(), emptyList())
-        fun passt(text: String) = einfach(text).let { t -> worte.all { it in t } }
-        fun vorn(text: String) = if (einfach(text).startsWith(worte[0])) 0 else 1
+        fun passt(text: String) = Liste.flach(text).let { t -> worte.all { it in t } }
+        fun vorn(text: String) = if (Liste.flach(text).startsWith(worte[0])) 0 else 1
         return Treffer(
             lieder.filter { passt("${it.titel} ${it.von} ${it.album}") }.sortedWith(compareBy<Lied> { vorn(it.titel) }.thenByDescending { it.mal }).take(HOECHSTENS),
             baender().filter(::passt).sortedBy(::vorn).take(HOECHSTENS),
@@ -172,6 +179,13 @@ class Sammlung internal constructor(private val ordner: File) {
 
     @Synchronized
     fun herzenOffen(): Map<String, Boolean> = LinkedHashMap(herzen)
+
+    /** The songs of [id] as the person just put them; Homes' next list stands again. */
+    @Synchronized
+    fun mitPlaylist(id: String, neu: List<String>) {
+        playlists = playlists.map { if (it.id == id) it.copy(lieder = neu) else it }
+        merken()
+    }
 
     @Synchronized
     fun gehoert(id: String, am: Long) {
@@ -250,14 +264,10 @@ class Sammlung internal constructor(private val ordner: File) {
         private const val AM = "am"
         private const val HOECHSTENS = 50
         private val MAIN = Handler(Looper.getMainLooper())
-        private val ZEICHEN = Regex("\\p{M}+")
         private val ARTIKEL = Regex("^(the|die|der|das) ")
 
-        /** Without accents and capitals: „Bjork“ finds „Björk“. */
-        fun einfach(s: String): String = Normalizer.normalize(s.lowercase(), Normalizer.Form.NFD).replace(ZEICHEN, "").replace("ß", "ss")
-
         /** „The Beatles“ stands under B. */
-        fun sortiert(s: String): String = einfach(s).replace(ARTIKEL, "")
+        fun sortiert(s: String): String = Liste.flach(s).replace(ARTIKEL, "")
 
         private fun JSONArray?.worte(): List<String> = this?.let { a -> (0 until a.length()).map { a.getString(it) } }.orEmpty()
 
