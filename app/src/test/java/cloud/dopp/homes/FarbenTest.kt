@@ -95,7 +95,7 @@ class FarbenTest {
     fun theStatesWearHomesTokens() {
         fun ton(domain: String, state: String?, dc: String? = null) = DeviceLook.tint(domain, dc, Card("$domain.x", "X", domain, dc, state, null))
         assertEquals(Ton.OK, ton("lock", "locked"))
-        assertEquals(Ton.WARN, ton("lock", "unlocked"))
+        assertEquals("the everyday state, no warning (owner 2026-12-25)", Ton.MUTED, ton("lock", "unlocked"))
         assertEquals(Ton.ACCENT, ton("lock", "open"))
         assertEquals(Ton.BAD, ton("lock", "jammed"))
         assertEquals(Ton.WARN, ton("cover", "open", "shutter"))

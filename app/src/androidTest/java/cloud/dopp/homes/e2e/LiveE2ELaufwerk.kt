@@ -121,7 +121,7 @@ class LiveE2ELaufwerk {
     fun oeffnenEntfernt() {
         verbinden()
         assertTrue(ZuhauseActivity.stoebern(ctx))
-        zeigt("entfernt", "nicht mehr angenommen")
+        zeigt("entfernt", "gerade nicht angenommen")
     }
 
     /** Waits until the screen in front, Android's own, shows [worte]; keeps its picture. */
