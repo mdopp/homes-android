@@ -103,8 +103,9 @@ class HoerenPreviewTest {
         override fun laden(s: Stueck, tat: Tat) { getippt += "$tat ${s.titel}" }
         override fun halten(s: Stueck) { getippt += "halten ${s.titel}" }
         override fun weglegen(s: Stueck) { getippt += "weg ${s.titel}" }
-        override fun oeffnen(o: Ort) { getippt += "oeffnen ${o.feed ?: o.autor}" }
+        override fun oeffnen(o: Ort) { getippt += "oeffnen ${o.feed ?: o.autor ?: if (o.sender) "sender" else null}" }
         override fun neu() { getippt += "neu" }
+        override fun sender(z: Zeile.Sender) { getippt += (if (z.eigen) "weg " else "dazu ") + z.stueck.titel }
         override fun sortieren() { getippt += "sortieren" }
         override fun immer(p: Podcast, an: Boolean) { getippt += "immer $an" }
         override fun beenden(p: Podcast) { getippt += "ende ${p.titel}" }
@@ -123,6 +124,8 @@ class HoerenPreviewTest {
         v.findViewById<View>(R.id.hoeren_nochmal).isVisible = satz != null
         v.findViewById<View>(R.id.hoeren_reiter).isVisible = reiter != null
         reiter?.let { v.findViewById<View>(it).isSelected = true }
+        v.findViewById<View>(R.id.hoeren_reiter_radio).isVisible = Ablage.von(app).sender != null
+        if (kopf == "Radiosender") v.findViewById<TextView>(R.id.hoeren_suche).setHint(R.string.radio_name)
         v.findViewById<TextView>(R.id.hoeren_suche).text = suche
         laeuft?.let {
             v.findViewById<View>(R.id.laeuft).isVisible = true
@@ -171,6 +174,8 @@ class HoerenPreviewTest {
             is Zeile.Sortiert -> "sortiert"
             is Zeile.Abo -> "abo"
             Zeile.Neu -> "neu"
+            Zeile.Aendern -> "ändern"
+            is Zeile.Sender -> (if (it.eigen) "- " else if (it.da) "= " else "+ ") + it.stueck.titel
         }
     }
 
@@ -231,6 +236,58 @@ class HoerenPreviewTest {
         val v = liste(z, reiter = R.id.hoeren_reiter_podcasts, name = "podcasts")
         v.findViewById<RecyclerView>(R.id.hoeren_liste).run { listOf(0, 2).forEach { findViewHolderForAdapterPosition(it)!!.itemView.performClick() } }
         assertEquals(listOf("oeffnen $feed", "neu"), getippt)
+    }
+
+    private val nord = Stueck.radio("http://nord.example/live", "Radio Nord", null, "https://nord.example/live", "Pop, Rock · Bremen")
+    private val alt = Stueck.radio("http://alt.example/live", "Welle Alt", null, null)
+
+    private fun knopf(v: View, i: Int) = v.findViewById<RecyclerView>(R.id.hoeren_liste).findViewHolderForAdapterPosition(i)!!.itemView.findViewById<View>(R.id.hoeren_knopf)
+
+    /** Owner 2026-12-25: „Das mit dem Radio klingt gut. Aber ich möchte auch sender löschen / hinzugefügen können“. */
+    @Test
+    fun theHousesRadioStations() {
+        val a = Ablage.von(app)
+        a.senderVonHomes(listOf(nord, alt))
+        val z = Liste(ctx, a, Speicher.von(app), false, nord.id).zeilen(Ort(Reiter.RADIO))
+        assertEquals(listOf("Radio Nord", "Welle Alt", "ändern"), titel(z))
+        assertEquals(listOf("Pop, Rock · Bremen" to Tat.SPIELT, "Nur auf Lautsprechern" to Tat.DA), z.filterIsInstance<Zeile.Reihe>().map { it.unten to it.tat })
+        val v = liste(z, reiter = R.id.hoeren_reiter_radio, laeuft = Spielstand(nord, 0.0, 0.0, spielt = true, springt = false), name = "radio")
+        assertEquals("live has no pause", "Stoppen: Radio Nord", knopf(v, 0).contentDescription)
+        assertEquals("Stoppen", v.findViewById<View>(R.id.laeuft_pause).contentDescription)
+        knopf(v, 1).performClick()
+        v.findViewById<RecyclerView>(R.id.hoeren_liste).findViewHolderForAdapterPosition(2)!!.itemView.performClick()
+        assertEquals(listOf("DA Welle Alt", "oeffnen sender"), getippt)
+        assertEquals(listOf("# Radio", "Radio Nord"), titel(zeilen(suche = "nord")))
+        a.senderVonHomes(emptyList())
+        assertEquals(listOf(app.getString(R.string.radio_leer), "ändern"), titel(zeilen(Ort(Reiter.RADIO))))
+    }
+
+    @Test
+    fun stationsAreAddedAndDeletedOnOnePage() {
+        val a = Ablage.von(app)
+        a.senderVonHomes(listOf(nord, alt))
+        val l = Liste(ctx, a, Speicher.von(app), false)
+        val eigene = l.senderSeite(null)
+        assertEquals(listOf(app.getString(R.string.radio_wie), "# Eure Sender", "- Radio Nord", "- Welle Alt"), titel(eigene))
+        var v = liste(eigene, kopf = "Radiosender", reiter = null, name = "sender")
+        assertEquals("Löschen: Radio Nord", knopf(v, 2).contentDescription)
+        knopf(v, 2).performClick()
+        val neu = Stueck.radio("https://see.example/live", "Radio Nordsee", null, null, "Klassik · Hamburg")
+        val treffer = l.senderSeite(listOf(nord to false, neu to false))
+        assertEquals("what the house has is not offered again", listOf("= Radio Nord", "+ Radio Nordsee"), titel(treffer))
+        v = liste(treffer, kopf = "Radiosender", reiter = null, suche = "nord", name = "sender-suche")
+        assertFalse(knopf(v, 0).isClickable)
+        knopf(v, 1).performClick()
+        assertEquals(listOf("weg Radio Nord", "dazu Radio Nordsee"), getippt)
+        assertEquals(listOf(app.getString(R.string.hoeren_nichts_gefunden)), titel(l.senderSeite(emptyList())))
+    }
+
+    @Test
+    fun aStationHasNoBarAndNoJumps() {
+        val v = spieler(Spielstand(nord, 0.0, 0.0, spielt = true, springt = false), "radio-laeuft")
+        listOf(R.id.spieler_bar, R.id.spieler_wo, R.id.spieler_tempo, R.id.spieler_vor, R.id.spieler_zurueck, R.id.spieler_kapitel_vor).forEach { assertFalse(v.findViewById<View>(it).isVisible) }
+        assertTrue(v.findViewById<View>(R.id.spieler_lautsprecher).isVisible)
+        assertEquals("Stoppen", v.findViewById<View>(R.id.spieler_pause).contentDescription)
     }
 
     @Test

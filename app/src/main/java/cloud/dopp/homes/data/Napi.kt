@@ -1857,6 +1857,18 @@ object Napi {
         const val KAPITEL = "kapitel"
     }
 
+    /** The house's radio stations; [STROM]: the secure address, absent when only a speaker can play it; [TEXT]: what it plays, from where; [DA] of one found: in the list already. */
+    object SenderJson {
+        const val SENDER = "sender"
+        const val URL = "url"
+        const val NAME = "name"
+        const val BILD = "bild"
+        const val STROM = "strom"
+        const val TEXT = "text"
+        const val DA = "da"
+        const val FEHLER = StandJson.FEHLER
+    }
+
     /** The speakers at home that take an address. */
     object LautsprecherJson {
         const val LAUTSPRECHER = "lautsprecher"
@@ -1913,6 +1925,12 @@ object Napi {
 
     /** A book's audio file, a part of it by [RANGE]: the player and the download read it, media3 sends the header. */
     val HOEREN_DATEI = Endpoint(Method.GET, "/napi/hoeren/buecher/{id}/datei/{datei}", headers = listOf(RANGE))
+
+    /** The house's radio stations, found, added and taken out for everybody (homes#575); 404 where Homes has no folder for them. */
+    val HOEREN_RADIO = Endpoint(Method.GET, "/napi/hoeren/radio", reply = listOf(SenderJson))
+    val HOEREN_RADIO_SUCHE = Endpoint(Method.GET, "/napi/hoeren/radio/suche", query = listOf("q"), reply = listOf(SenderJson))
+    val HOEREN_RADIO_DAZU = Endpoint(Method.POST, "/napi/hoeren/radio", body = listOf(SenderJson.URL, SenderJson.NAME, SenderJson.BILD, SenderJson.TEXT), reply = listOf(HoerenSatzJson))
+    val HOEREN_RADIO_WEG = Endpoint(Method.POST, "/napi/hoeren/radio/weg", body = listOf(SenderJson.URL), reply = listOf(HoerenSatzJson))
 
     /** The speakers at home, an episode on one from a position, and back to the phone. */
     val HOEREN_LAUTSPRECHER = Endpoint(Method.GET, "/napi/hoeren/lautsprecher", reply = listOf(LautsprecherJson))

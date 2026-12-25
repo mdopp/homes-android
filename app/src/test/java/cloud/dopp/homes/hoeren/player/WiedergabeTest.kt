@@ -4,6 +4,7 @@ import android.app.Application
 import android.content.Context
 import android.os.Looper
 import androidx.test.core.app.ApplicationProvider
+import cloud.dopp.homes.R
 import cloud.dopp.homes.data.ServerStore
 import cloud.dopp.homes.data.TokenStore
 import okhttp3.mockwebserver.Dispatcher
@@ -38,10 +39,21 @@ class WiedergabeTest {
     @Volatile private var dort = """{"da":true,"spielt":true,"springt":true,"sekunden":600,"laut":0.3}"""
 
     @Volatile private var sprung = "ja"
+
+    @Volatile private var radio = """{"sender":[{"url":"http://n.example/a","name":"Radio Nord","strom":"https://n.example/a","text":"Pop · Bremen"},{"url":"http://alt.example/b","name":"Welle Alt"}]}"""
     private val server = MockWebServer().also {
         it.dispatcher = object : Dispatcher() {
             override fun dispatch(request: RecordedRequest): MockResponse = when (request.path) {
                 "/napi/hoeren/lautsprecher" -> MockResponse().setBody("""{"sprung":"$sprung"}""")
+                "/napi/hoeren/radio" -> {
+                    if (request.method == "POST") gesagt += JSONObject(request.body.readUtf8())
+                    if (radio.isEmpty()) MockResponse().setResponseCode(404) else MockResponse().setBody(if (request.method == "GET") radio else """{"satz":"„Radio Nord“ ist in eurer Liste."}""")
+                }
+                "/napi/hoeren/radio/suche?q=radio+n%C3%B6rd" -> MockResponse().setBody("""{"sender":[{"url":"http://n.example/a","name":"Radio Nord","bild":"https://n.example/a.png","text":"Pop · Bremen","da":true}]}""")
+                "/napi/hoeren/radio/weg" -> {
+                    gesagt += JSONObject(request.body.readUtf8())
+                    MockResponse().setBody("""{"ok":true}""")
+                }
                 "/napi/hoeren/lautsprecher/steuern" -> {
                     gesagt += JSONObject(request.body.readUtf8())
                     MockResponse().setBody(dort)
@@ -82,6 +94,47 @@ class WiedergabeTest {
             Thread.sleep(10)
             shadowOf(Looper.getMainLooper()).idle()
         }
+    }
+
+    private fun client() = HoerenClient(server.url("/").toString().trimEnd('/'), "homes_device_T")
+
+    @Test
+    fun theHousesStationsComeFromHomes() {
+        val a = Ablage.von(app)
+        Abgleich.radio(a, client())
+        val (nord, alt) = a.sender!!
+        assertEquals("http://n.example/a" to "https://n.example/a", nord.radio to nord.teile.single().uri)
+        assertEquals(listOf(false, true), listOf(nord.nurBox, alt.nurBox))
+        assertNull("no book", nord.buch)
+        assertEquals("kept for the next start", a.sender, Ablage(Ablage.ordner(app)).sender)
+        a.merken(nord.id, Stelle(90.0, 0.0, false, 5))
+        assertNull("live has no place", a.stelle(nord.id))
+        val (gefunden, da) = (client().senderSuchen("radio nörd") as cloud.dopp.homes.auftraege.AuftraegeClient.Antwort.Ok).wert.single()
+        assertTrue(da)
+        client().senderDazu(gefunden)
+        client().senderWeg(gefunden)
+        assertEquals(listOf("Radio Nord", ""), gesagt.map { it.optString("name") })
+        assertEquals(listOf("http://n.example/a", "http://n.example/a"), gesagt.map { it.getString("url") })
+        assertEquals("what it plays goes along", listOf("Pop · Bremen", ""), gesagt.map { it.optString("text") })
+        assertEquals(listOf("Pop · Bremen", ""), listOf(nord.sagtRadio, alt.sagtRadio))
+        radio = ""
+        Abgleich.radio(a, client())
+        assertNull("an older Homes: no part „Radio“", a.sender)
+    }
+
+    @Test
+    fun aStationOnASpeakerAndOneOnlyThere() {
+        val a = Ablage.von(app)
+        Abgleich.radio(a, client())
+        val (nord, alt) = a.sender!!
+        w.spielen(alt)
+        assertEquals(app.getString(R.string.radio_nur_box_satz), w.stand(alt).satz)
+        sprung = "nein"
+        w.auf(nord, kueche)
+        bis("on the speaker") { w.laufendes() == nord.id }
+        assertEquals("nothing about where it began", "Läuft auf „Küche“.", w.stand(nord).satz)
+        assertFalse(w.stand(nord).springt)
+        assertNull(a.gewuenscht(nord.id))
     }
 
     private fun auf() {

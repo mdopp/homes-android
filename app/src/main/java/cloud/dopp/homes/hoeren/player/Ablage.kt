@@ -29,6 +29,10 @@ class Ablage internal constructor(private val ordner: File) {
     @get:Synchronized var buecher: List<Stueck> = emptyList()
         private set
 
+    /** The house's radio stations; null: this Homes has none to give. */
+    @get:Synchronized var sender: List<Stueck>? = null
+        private set
+
     @get:Synchronized var tempo: Float = 1f
         private set
 
@@ -63,6 +67,7 @@ class Ablage internal constructor(private val ordner: File) {
                 Podcast(p.getString(FEED), p.getString(TITEL), folgen, p.optString(BILD).ifEmpty { null }, p.optString(SEITE).ifEmpty { null }, p.optString(TEXT))
             }
             buecher = o.optJSONArray(BUECHER).objekte().map(Stueck::aus)
+            sender = o.optJSONArray(SENDER)?.objekte()?.map(Stueck::aus)
         }
         lesen(STAND)?.let { o ->
             o.optJSONArray(STELLEN).objekte().forEach { s ->
@@ -79,7 +84,7 @@ class Ablage internal constructor(private val ordner: File) {
     }
 
     @Synchronized
-    fun stueck(id: String): Stueck? = buecher.firstOrNull { it.id == id } ?: podcasts.firstNotNullOfOrNull { p -> p.folgen.firstOrNull { it.id == id } }
+    fun stueck(id: String): Stueck? = (buecher + sender.orEmpty()).firstOrNull { it.id == id } ?: podcasts.firstNotNullOfOrNull { p -> p.folgen.firstOrNull { it.id == id } }
 
     @Synchronized
     fun stelle(id: String): Stelle? = stellen[id]
@@ -115,7 +120,7 @@ class Ablage internal constructor(private val ordner: File) {
     fun offen(): List<Pair<Stueck, Stelle>> = stellen.filterValues { it.offen }.mapNotNull { (id, st) -> stueck(id)?.let { it to st } }
 
     /** The later of the two stands; what is heard to the end need not stay here. True: [neu] stands. */
-    fun merken(id: String, neu: Stelle): Boolean = aendern(STAND) {
+    fun merken(id: String, neu: Stelle): Boolean = !Stueck.istRadio(id) && aendern(STAND) {
         val alt = stellen[id]
         val gilt = alt == null || neu.am > alt.am || (neu.am == alt.am && alt.offen)
         if (gilt) {
@@ -145,6 +150,8 @@ class Ablage internal constructor(private val ordner: File) {
         w.stellen.forEach { (id, s) -> merken(id, s) }
         aufraeumen()
     }
+
+    fun senderVonHomes(s: List<Stueck>?) = aendern(REGAL) { sender = s }
 
     /** A feed as just read; the episodes begun or kept here stay although it no longer has them. */
     fun folgen(frisch: Podcast) = aendern(REGAL) {
@@ -212,9 +219,9 @@ class Ablage internal constructor(private val ordner: File) {
 
     @Synchronized
     private fun <T> aendern(datei: String, was: () -> T): T {
-        val vorher = podcasts to buecher
+        val vorher = Triple(podcasts, buecher, sender)
         val t = was()
-        if (datei == STAND || vorher != podcasts to buecher) schreiben(datei, if (datei == REGAL) regal() else stand())
+        if (datei == STAND || vorher != Triple(podcasts, buecher, sender)) schreiben(datei, if (datei == REGAL) regal() else stand())
         MAIN.post { hoeren.forEach { it() } }
         return t
     }
@@ -229,7 +236,7 @@ class Ablage internal constructor(private val ordner: File) {
                 },
             ),
         )
-        .put(BUECHER, JSONArray(buecher.map { it.json() }))
+        .put(BUECHER, JSONArray(buecher.map { it.json() })).putOpt(SENDER, sender?.let { s -> JSONArray(s.map { it.json() }) })
 
     private fun stand() = JSONObject()
         .put(
@@ -277,6 +284,7 @@ class Ablage internal constructor(private val ordner: File) {
         private const val STAND = "stand.json"
         private const val PODCASTS = "podcasts"
         private const val BUECHER = "buecher"
+        private const val SENDER = "sender"
         private const val FOLGEN = "folgen"
         private const val FEED = "feed"
         private const val TITEL = "titel"

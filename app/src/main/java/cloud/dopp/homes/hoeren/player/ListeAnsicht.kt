@@ -27,6 +27,9 @@ interface ListeTaten {
     fun weglegen(s: Stueck)
     fun oeffnen(o: Ort)
     fun neu()
+
+    /** A station into the house's list, or out of it. */
+    fun sender(z: Zeile.Sender)
     fun sortieren()
     fun immer(p: Podcast, an: Boolean)
     fun beenden(p: Podcast)
@@ -38,8 +41,8 @@ class ListeAnsicht(private val taten: ListeTaten) : ListAdapter<Zeile, RecyclerV
     @LayoutRes
     override fun getItemViewType(position: Int): Int = when (getItem(position)) {
         is Zeile.Kopf -> R.layout.item_room_header
-        is Zeile.Satz, is Zeile.Sortiert, Zeile.Neu -> R.layout.item_hoeren_satz
-        is Zeile.Reihe, is Zeile.Gruppe -> R.layout.item_hoeren
+        is Zeile.Satz, is Zeile.Sortiert, Zeile.Neu, Zeile.Aendern -> R.layout.item_hoeren_satz
+        is Zeile.Reihe, is Zeile.Gruppe, is Zeile.Sender -> R.layout.item_hoeren
         is Zeile.Abo -> R.layout.item_hoeren_abo
     }
 
@@ -53,6 +56,8 @@ class ListeAnsicht(private val taten: ListeTaten) : ListAdapter<Zeile, RecyclerV
             is Zeile.Satz -> satz(v, z.text, null)
             is Zeile.Sortiert -> satz(v, v.context.getString(R.string.hoeren_sortiert, v.context.getString(z.nach.wort)), taten::sortieren)
             Zeile.Neu -> satz(v, v.context.getString(R.string.hoeren_dazu), taten::neu)
+            Zeile.Aendern -> satz(v, v.context.getString(R.string.radio_aendern)) { taten.oeffnen(Ort(sender = true)) }
+            is Zeile.Sender -> sender(v, z)
             is Zeile.Reihe -> reihe(v, z)
             is Zeile.Gruppe -> gruppe(v, z)
             is Zeile.Abo -> abo(v, z)
@@ -70,7 +75,10 @@ class ListeAnsicht(private val taten: ListeTaten) : ListAdapter<Zeile, RecyclerV
         Bilder.zeigen(v.findViewById(R.id.hoeren_bild), bild)
         text(v, text)
         v.findViewById<TextView>(R.id.hoeren_titel).text = titel
-        v.findViewById<TextView>(R.id.hoeren_unten).text = zusammen(unten)
+        v.findViewById<TextView>(R.id.hoeren_unten).run {
+            this.text = zusammen(unten)
+            isVisible = unten.isNotEmpty()
+        }
     }
 
     /** „noch 45 Min.“, the last of several, is not torn apart at the line's end. */
@@ -97,7 +105,7 @@ class ListeAnsicht(private val taten: ListeTaten) : ListAdapter<Zeile, RecyclerV
         v.alpha = if (z.blass) BLASS else 1f
         v.setOnClickListener { taten.spielen(z.stueck) }
         v.setOnLongClickListener { taten.halten(z.stueck).let { true } }
-        v.isLongClickable = z.tat == Tat.DA
+        v.isLongClickable = z.tat == Tat.DA && z.stueck.radio == null
     }
 
     /** The sign at the end: an arrow to load, a ring that fills while it loads, play and pause when it is here. */
@@ -106,12 +114,12 @@ class ListeAnsicht(private val taten: ListeTaten) : ListAdapter<Zeile, RecyclerV
         val prozent = z.prozent?.takeIf { it >= 0 }
         v.findViewById<View>(R.id.hoeren_knopf).apply {
             isVisible = true
-            contentDescription = context.getString(R.string.hoeren_knopf_fuer, context.getString(z.tat.wort()), z.stueck.titel)
+            contentDescription = context.getString(R.string.hoeren_knopf_fuer, context.getString(z.wort()), z.stueck.titel)
             setOnClickListener { taten.laden(z.stueck, z.tat) }
         }
         v.findViewById<ImageView>(R.id.hoeren_zeichen).apply {
             isInvisible = laedt
-            setImageResource(z.tat.zeichen())
+            setImageResource(z.zeichen())
             imageTintList = context.getColorStateList(if (z.tat == Tat.DA || z.tat == Tat.SPIELT) R.color.gestaltung_accent else R.color.gestaltung_muted)
         }
         v.findViewById<ProgressBar>(R.id.hoeren_ring).apply {
@@ -123,6 +131,10 @@ class ListeAnsicht(private val taten: ListeTaten) : ListAdapter<Zeile, RecyclerV
             text = prozent?.toString() ?: "…"
         }
     }
+
+    private fun Zeile.Reihe.wort() = if (tat == Tat.SPIELT && stueck.radio != null) R.string.radio_stopp else tat.wort()
+
+    private fun Zeile.Reihe.zeichen() = if (tat == Tat.SPIELT && stueck.radio != null) R.drawable.ic_ctl_stop else tat.zeichen()
 
     private fun Tat.wort() = when (this) {
         Tat.LADEN -> R.string.hoeren_laden
@@ -137,6 +149,28 @@ class ListeAnsicht(private val taten: ListeTaten) : ListAdapter<Zeile, RecyclerV
         Tat.SPIELT -> R.drawable.ic_ctl_pause
         Tat.NOCHMAL -> R.drawable.ic_refresh
         else -> R.drawable.ic_laden
+    }
+
+    /** The whole line adds or deletes; one that is in the list already says so. */
+    private fun sender(v: View, z: Zeile.Sender) {
+        worte(v, z.stueck.titel, if (z.da) v.context.getString(R.string.radio_schon) else z.stueck.sagtRadio, listOfNotNull(z.stueck.bild))
+        listOf(R.id.hoeren_stopp, R.id.hoeren_ring, R.id.hoeren_prozent).forEach { v.findViewById<View>(it).isVisible = false }
+        val tun = { _: View -> taten.sender(z) }.takeUnless { z.da }
+        v.findViewById<View>(R.id.hoeren_knopf).run {
+            isVisible = true
+            contentDescription = context.getString(R.string.hoeren_knopf_fuer, context.getString(if (z.eigen) R.string.hoeren_weg else R.string.hoeren_hinzufuegen), z.stueck.titel)
+            setOnClickListener(tun)
+            isClickable = tun != null
+        }
+        v.findViewById<ImageView>(R.id.hoeren_zeichen).run {
+            isInvisible = false
+            setImageResource(if (z.da) R.drawable.ic_check else if (z.eigen) R.drawable.ic_ctl_minus else R.drawable.ic_ctl_plus)
+            imageTintList = context.getColorStateList(if (z.eigen || z.da) R.color.gestaltung_muted else R.color.gestaltung_accent)
+        }
+        v.alpha = 1f
+        v.setOnClickListener(tun)
+        v.isClickable = tun != null
+        v.isLongClickable = false
     }
 
     private fun gruppe(v: View, z: Zeile.Gruppe) {
@@ -162,6 +196,7 @@ class ListeAnsicht(private val taten: ListeTaten) : ListAdapter<Zeile, RecyclerV
     private object Vergleich : DiffUtil.ItemCallback<Zeile>() {
         override fun areItemsTheSame(a: Zeile, b: Zeile): Boolean = when {
             a is Zeile.Reihe && b is Zeile.Reihe -> a.stueck.id == b.stueck.id
+            a is Zeile.Sender && b is Zeile.Sender -> a.stueck.id == b.stueck.id
             a is Zeile.Gruppe && b is Zeile.Gruppe -> a.ort == b.ort
             a is Zeile.Abo && b is Zeile.Abo -> true
             else -> a == b

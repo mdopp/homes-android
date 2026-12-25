@@ -11,14 +11,14 @@ import java.util.Locale
 /** What a piece's sign says and does; one that is here ([DA]) plays, and pauses while it is heard ([SPIELT]). */
 enum class Tat { LADEN, NOCHMAL, STOPPEN, DA, SPIELT }
 
-/** The three parts of the screen; it opens with what the person probably wants now. */
-enum class Reiter { WEITER, PODCASTS, BUECHER }
+/** The parts of the screen; it opens with what the person probably wants now. */
+enum class Reiter { WEITER, PODCASTS, BUECHER, RADIO }
 
 /** How the books are sorted. */
 enum class Ordnung(val wort: Int) { NAME(R.string.hoeren_nach_name), GEHOERT(R.string.hoeren_nach_gehoert), DAZU(R.string.hoeren_nach_dazu) }
 
-/** Where one is: a part, or the page of one podcast or of one author. */
-data class Ort(val reiter: Reiter = Reiter.WEITER, val feed: String? = null, val autor: String? = null)
+/** Where one is: a part, or the page of one podcast or of one author, or the one to add and delete stations ([sender]). */
+data class Ort(val reiter: Reiter = Reiter.WEITER, val feed: String? = null, val autor: String? = null, val sender: Boolean = false)
 
 /** One line of the screen „Podcasts und Hörbücher“. */
 sealed class Zeile {
@@ -34,6 +34,10 @@ sealed class Zeile {
     /** A podcast or an author's books; a tap opens [ort]. */
     data class Gruppe(val titel: String, val unten: String, val bild: List<String>, val ort: Ort) : Zeile()
     object Neu : Zeile()
+    object Aendern : Zeile()
+
+    /** A station on its page: found, to be added ([da]: already in the list), or one of the house's ([eigen]), to be deleted. */
+    data class Sender(val stueck: Stueck, val eigen: Boolean, val da: Boolean = false) : Zeile()
     data class Sortiert(val nach: Ordnung) : Zeile()
 
     /** A podcast's own two: the switch and the end of the subscription. */
@@ -53,8 +57,17 @@ class Liste(private val ctx: Context, private val ablage: Ablage, private val sp
             worte.isNotEmpty() -> suchen(worte)
             ort.reiter == Reiter.PODCASTS -> ablage.podcasts.map(::gruppe) + Zeile.Neu
             ort.reiter == Reiter.BUECHER -> buecher()
+            ort.reiter == Reiter.RADIO -> radio()
             else -> weiter()
         }
+    }
+
+    private fun radio() = ablage.sender.orEmpty().map(::reihe).ifEmpty { listOf(Zeile.Satz(ctx.getString(R.string.radio_leer))) } + Zeile.Aendern
+
+    /** The page to add and delete stations: what was [gefunden], else the house's own. */
+    fun senderSeite(gefunden: List<Pair<Stueck, Boolean>>?): List<Zeile> {
+        if (gefunden != null) return gefunden(gefunden.map { (s, da) -> Zeile.Sender(s, eigen = false, da = da || ablage.stueck(s.id) != null) })
+        return listOf(Zeile.Satz(ctx.getString(R.string.radio_wie))) + abschnitt(R.string.radio_eure, ablage.sender.orEmpty().map { Zeile.Sender(it, eigen = true) })
     }
 
     /** What is begun, then of every podcast its newest episode, one each. */
@@ -104,7 +117,8 @@ class Liste(private val ctx: Context, private val ablage: Ablage, private val sp
         val autoren = ablage.buecher.groupBy { it.von }.filter { (von, b) -> von.isNotEmpty() && b.size > 1 && passt(worte, von) }
         val buecher = sortiert(ablage.buecher.filter { it.von !in autoren && passt(worte, it.titel, it.von) }).take(TREFFER).map(::reihe)
         val folgen = ablage.podcasts.flatMap { it.folgen }.filter { passt(worte, it.titel, it.text) }.sortedByDescending { it.am }.take(TREFFER).map(::reihe)
-        return gefunden(abschnitt(R.string.hoeren_podcasts, podcasts) + abschnitt(R.string.hoeren_buecher, autoren.map { (von, b) -> autor(von, b) } + buecher) + abschnitt(R.string.hoeren_folgen, folgen))
+        val sender = ablage.sender.orEmpty().filter { passt(worte, it.titel, it.von) }.map(::reihe)
+        return gefunden(abschnitt(R.string.radio, sender) + abschnitt(R.string.hoeren_podcasts, podcasts) + abschnitt(R.string.hoeren_buecher, autoren.map { (von, b) -> autor(von, b) } + buecher) + abschnitt(R.string.hoeren_folgen, folgen))
     }
 
     private fun gefunden(z: List<Zeile>): List<Zeile> = z.ifEmpty { listOf(Zeile.Satz(ctx.getString(R.string.hoeren_nichts_gefunden))) }
@@ -113,7 +127,13 @@ class Liste(private val ctx: Context, private val ablage: Ablage, private val sp
 
     private fun reihe(s: Stueck): Zeile.Reihe = reihe(s, vonWem = true)
 
+    private fun sender(s: Stueck): Zeile.Reihe {
+        val unten = listOf(s.sagtRadio, if (s.nurBox) ctx.getString(R.string.radio_nur_box) else "").filter { it.isNotEmpty() }.joinToString(" · ")
+        return Zeile.Reihe(s, unten, if (s.id == spielt) Tat.SPIELT else Tat.DA, null, ohneNetz, Bilder.quellen(ablage, s))
+    }
+
     private fun reihe(s: Stueck, vonWem: Boolean): Zeile.Reihe {
+        if (s.radio != null) return sender(s)
         val fehler = Laden.fehler[s.id]
         val wunsch = ablage.gewuenscht(s.id)
         val tat = when {

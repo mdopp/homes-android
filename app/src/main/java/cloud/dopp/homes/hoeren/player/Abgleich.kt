@@ -24,6 +24,7 @@ object Abgleich {
         val stumm = feeds(ablage)
         val buecher = client.buecher()
         if (buecher is Antwort.Ok) ablage.buecherVonHomes(buecher.wert)
+        radio(ablage, client)
         Laden.neueste(ctx)
         Laden.aufraeumen(ctx)
         HoerenWidget.neu(ctx)
@@ -33,6 +34,12 @@ object Abgleich {
             stumm.isNotEmpty() -> ctx.getString(R.string.hoeren_feed_stumm, stumm.joinToString(", "))
             else -> null
         }
+    }
+
+    /** The house's stations; an older Homes, or one without them, says 404. */
+    fun radio(ablage: Ablage, client: HoerenClient) {
+        val a = client.radio()
+        if (a is Antwort.Ok) ablage.senderVonHomes(a.wert) else if (a is Antwort.Nein && a.code == 404) ablage.senderVonHomes(null)
     }
 
     /** The names of the podcasts whose feed did not answer. */

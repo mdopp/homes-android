@@ -34,7 +34,7 @@ class Speicher private constructor(private val ctx: Context) {
     private val cache = SimpleCache(File(Ablage.ordner(ctx), "ton"), NoOpCacheEvictor(), StandaloneDatabaseProvider(ctx))
 
     /** The net: a publisher as itself, Homes' files with the phone's token, which goes nowhere else. */
-    private val netz = ResolvingDataSource.Factory(
+    val netz = ResolvingDataSource.Factory(
         DefaultHttpDataSource.Factory().setUserAgent(Feed.WER).setConnectTimeoutMs(WARTEN).setReadTimeoutMs(WARTEN),
         ResolvingDataSource.Resolver { spec -> aufloesen(spec) },
     )

@@ -66,10 +66,11 @@ class LaeuftGerade(private val activity: ComponentActivity, private val anders: 
             val rest = if (z.dauer > 0) ctx.getString(R.string.hoeren_noch, Liste.lang(ctx, z.dauer - z.wo)) else null
             v.findViewById<TextView>(R.id.laeuft_unten).text = listOfNotNull(z.box?.name ?: z.stueck.von.ifEmpty { null }, rest).joinToString(" · ")
             v.findViewById<ProgressBar>(R.id.laeuft_wo).run {
+                isVisible = z.stueck.radio == null
                 max = z.dauer.toInt().coerceAtLeast(1)
                 progress = z.wo.toInt()
             }
-            SpielerAnsicht.pause(v.findViewById<ImageButton>(R.id.laeuft_pause), z.spielt)
+            SpielerAnsicht.pause(v.findViewById<ImageButton>(R.id.laeuft_pause), z.spielt, z.stueck.radio != null)
         }
     }
 }

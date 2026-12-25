@@ -11,7 +11,7 @@ data class Stelle(val sekunden: Double, val dauer: Double, val fertig: Boolean, 
 
 /**
  * What one hears: an episode of [feed] by its own id [folge], or the book [buch] of the box. [von] is the podcast or
- * the author, [am] when an episode came out, [bild] and [text] its own picture and what it is about,
+ * the author, or it is one of the house's radio stations ([radio]); [am] when an episode came out, [bild] and [text] its own picture and what it is about,
  * [kapitel] its chapters (null: not looked for yet), [kapitelVon] where the feed says they are, [marken] those its words name. A book's files ([teile]) are asked for when it is first wanted.
  */
 data class Stueck(
@@ -29,7 +29,16 @@ data class Stueck(
     val marken: List<Kapitel> = emptyList(),
 ) {
     val folge: String? get() = feed?.let { id.removePrefix(it + TRENNER) }
-    val buch: String? get() = if (feed == null) id.removePrefix(BUCH) else null
+    val buch: String? get() = if (id.startsWith(BUCH)) id.removePrefix(BUCH) else null
+
+    /** A station's address in the house's list; it runs live: no end, no place, nothing to keep. */
+    val radio: String? get() = if (istRadio(id)) id.removePrefix(RADIO) else null
+
+    /** What a station plays, when somebody said so. */
+    val sagtRadio: String get() = von.takeUnless { it == OHNE }.orEmpty()
+
+    /** A phone plays only a secure address, a speaker any. */
+    val nurBox: Boolean get() = radio != null && teile.first().uri.startsWith("http:")
 
     fun json(): JSONObject = JSONObject()
         .put(ID, id).put(TITEL, titel).put(VON, von).put(DAUER, dauer).put(AM, am).putOpt(FEED, feed).putOpt(BILD, bild).put(TEXT, text).putOpt(KAPITEL_VON, kapitelVon)
@@ -40,6 +49,8 @@ data class Stueck(
     companion object {
         private const val TRENNER = "\n"
         private const val BUCH = "buch:"
+        private const val RADIO = "radio:"
+        private const val OHNE = "Radio"
         private const val ID = "id"
         private const val TITEL = "titel"
         private const val VON = "von"
@@ -57,6 +68,11 @@ data class Stueck(
 
         fun folgeId(feed: String, folge: String) = feed + TRENNER + folge
         fun buchId(buch: String) = BUCH + buch
+        fun istRadio(id: String?) = id?.startsWith(RADIO) == true
+
+        /** A station; [strom]: its secure address, when it has one; [text]: what it plays and from where, its [von]. */
+        fun radio(url: String, name: String, bild: String?, strom: String?, text: String? = null) =
+            Stueck(RADIO + url, name, text ?: OHNE, 0.0, 0, listOf(Teil(RADIO + url, strom ?: url, 0.0, 0)), bild = bild)
 
         fun aus(o: JSONObject) = Stueck(
             o.getString(ID), o.getString(TITEL), o.getString(VON), o.getDouble(DAUER), o.getLong(AM),

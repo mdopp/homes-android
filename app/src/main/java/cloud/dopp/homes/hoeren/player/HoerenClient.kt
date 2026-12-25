@@ -13,6 +13,7 @@ import cloud.dopp.homes.data.Napi.HoerbuecherJson
 import cloud.dopp.homes.data.Napi.HoerenPodcastsJson
 import cloud.dopp.homes.data.Napi.HoerenSatzJson
 import cloud.dopp.homes.data.Napi.LautsprecherJson
+import cloud.dopp.homes.data.Napi.SenderJson
 import cloud.dopp.homes.data.Napi.SprungJson
 import cloud.dopp.homes.data.Napi.StelleJson
 import cloud.dopp.homes.data.ServerStore
@@ -99,6 +100,17 @@ class HoerenClient(private val base: String, private val token: String, private 
         }
     }
 
+    /** The house's radio stations. */
+    fun radio(): Antwort<List<Stueck>> = rufe(Napi.HOEREN_RADIO.request(base, token)) { o -> o.optJSONArray(SenderJson.SENDER)?.objekte()?.map(::senderAus) }
+
+    /** Stations found by a name or behind a link; true: in the house's list already. */
+    fun senderSuchen(was: String): Antwort<List<Pair<Stueck, Boolean>>> =
+        rufe(Napi.HOEREN_RADIO_SUCHE.let { it.request(base, token, it.target(was)) }) { o -> o.optJSONArray(SenderJson.SENDER)?.objekte()?.map { senderAus(it) to it.optBoolean(SenderJson.DA) } }
+
+    fun senderDazu(s: Stueck): Antwort<String> = satz(Napi.HOEREN_RADIO_DAZU.let { it.request(base, token, body = it.json(s.radio, s.titel, s.bild, s.sagtRadio.ifEmpty { null }).asBody()) })
+
+    fun senderWeg(s: Stueck): Antwort<Boolean> = rufe(Napi.HOEREN_RADIO_WEG.let { it.request(base, token, body = it.json(s.radio).asBody()) }) { true }
+
     private fun satz(r: Request): Antwort<String> = rufe(r) { HomesHttp.text(it, HoerenSatzJson.SATZ) }
 
     private fun <T> rufe(r: Request, aus: (JSONObject) -> T?): Antwort<T> =
@@ -113,6 +125,9 @@ class HoerenClient(private val base: String, private val token: String, private 
             val base = ServerStore.baseUrl(ctx) ?: return null
             return TokenStore.get(ctx)?.let { HoerenClient(base, it) }
         }
+
+        private fun senderAus(o: JSONObject) =
+            Stueck.radio(o.optString(SenderJson.URL), o.optString(SenderJson.NAME), HomesHttp.text(o, SenderJson.BILD), HomesHttp.text(o, SenderJson.STROM), HomesHttp.text(o, SenderJson.TEXT))
 
         private fun stelleAus(o: JSONObject) =
             Stelle(o.optDouble(StelleJson.SEKUNDEN, 0.0), o.optDouble(StelleJson.DAUER, 0.0), o.optBoolean(StelleJson.FERTIG), o.optLong(StelleJson.AM))

@@ -109,11 +109,15 @@ class Wiedergabe(private val ctx: Context, private val neu: () -> Unit) {
         if (s.teile.isEmpty()) return dateienHolen(s)
         satz = null
         fern?.let { f ->
-            if (s.feed != null) return auf(s, f.box, ab ?: ablage.beginn(s.id))
+            if (s.buch == null) return auf(s, f.box, ab ?: ablage.beginn(s.id))
             steuern(Befehl.PAUSE)
             vergessen()
         }
-        Laden.holen(ctx.applicationContext, s)
+        if (s.nurBox) {
+            satz = ctx.getString(R.string.radio_nur_box_satz)
+            return ticken()
+        }
+        if (s.radio == null) Laden.holen(ctx.applicationContext, s)
         player?.run {
             val item = MediaItem.Builder().setMediaId(s.id).build()
             if (ab == null) setMediaItem(item) else setMediaItem(item, (ab * 1000).toLong())
@@ -177,27 +181,27 @@ class Wiedergabe(private val ctx: Context, private val neu: () -> Unit) {
 
     fun stand(s: Stueck): Spielstand {
         val bild = Bilder.quellen(ablage, s)
-        dort(s)?.let { f -> return Spielstand(s, f.wo() ?: ablage.beginn(s.id), s.dauer, f.dort.spielt, satz = satz ?: f.satz, box = f.box, bild = bild, springt = f.dort.springt && f.dort.sekunden != null, laut = f.dort.laut) }
+        dort(s)?.let { f -> return Spielstand(s, f.wo() ?: ablage.beginn(s.id), s.dauer, f.dort.spielt, satz = satz ?: f.satz, box = f.box, bild = bild, springt = s.radio == null && f.dort.springt && f.dort.sekunden != null, laut = f.dort.laut) }
         val p = player?.takeIf { it.currentMediaItem?.mediaId == s.id }
         val laeuft = p != null && p.playbackState != Player.STATE_IDLE
         val dauer = p?.duration?.takeIf { laeuft && it > 0 }?.div(1000.0) ?: s.dauer
         val wo = if (p != null && laeuft) p.currentPosition / 1000.0 else ablage.beginn(s.id)
-        return Spielstand(s, wo, dauer, p?.playWhenReady == true && laeuft && p.playbackState != Player.STATE_ENDED, ablage.tempo, satz ?: sagt(p), bild = bild)
+        return Spielstand(s, wo, dauer, p?.playWhenReady == true && laeuft && p.playbackState != Player.STATE_ENDED, ablage.tempo, satz ?: sagt(p, s.radio != null), bild = bild, springt = s.radio == null)
     }
 
     /** What the player itself has to say: it loads, or why it does not play. */
-    private fun sagt(p: Player?): String? = when {
+    private fun sagt(p: Player?, radio: Boolean): String? = when {
         p == null -> null
-        p.playerError != null -> warum(p.playerError?.errorCode)
+        p.playerError != null -> warum(p.playerError?.errorCode, radio)
         p.playbackState == Player.STATE_BUFFERING -> ctx.getString(R.string.hoeren_puffert)
-        p.playbackState == Player.STATE_ENDED -> ctx.getString(R.string.hoeren_zu_ende)
+        p.playbackState == Player.STATE_ENDED -> ctx.getString(if (radio) R.string.radio_still else R.string.hoeren_zu_ende)
         else -> null
     }
 
-    private fun warum(code: Int?): String = ctx.getString(
+    private fun warum(code: Int?, radio: Boolean): String = ctx.getString(
         when (code) {
-            PlaybackException.ERROR_CODE_IO_NETWORK_CONNECTION_FAILED, PlaybackException.ERROR_CODE_IO_NETWORK_CONNECTION_TIMEOUT -> R.string.hoeren_nicht_hier
-            PlaybackException.ERROR_CODE_IO_BAD_HTTP_STATUS -> R.string.hoeren_gibt_es_nicht
+            PlaybackException.ERROR_CODE_IO_NETWORK_CONNECTION_FAILED, PlaybackException.ERROR_CODE_IO_NETWORK_CONNECTION_TIMEOUT -> if (radio) R.string.radio_still else R.string.hoeren_nicht_hier
+            PlaybackException.ERROR_CODE_IO_BAD_HTTP_STATUS -> if (radio) R.string.radio_still else R.string.hoeren_gibt_es_nicht
             else -> R.string.hoeren_spielt_nicht
         },
     )
@@ -216,7 +220,8 @@ class Wiedergabe(private val ctx: Context, private val neu: () -> Unit) {
         player?.pause()
         satz = ctx.getString(R.string.hoeren_box_startet, box.name)
         befehl++
-        fragen({ it.aufLautsprecher(box.id, s.teile.first().uri, wo) }) { sprung ->
+        fragen({ it.aufLautsprecher(box.id, s.teile.first().uri, wo) }) { ging ->
+            val sprung = if (s.radio == null) ging else Napi.SPRUNG_JA // live: there is no place to go to
             satz = null
             val ab = if (sprung == Napi.SPRUNG_NEIN) 0.0 else wo
             fern = Fern(box, s.id, Dort(da = true, spielt = true, springt = false, sekunden = ab, laut = null), sprungSatz(sprung, box, wo), sprung != Napi.SPRUNG_JA, SystemClock.elapsedRealtime())
