@@ -147,7 +147,7 @@ class HoerenTest {
 
     private val reihen = listOf(
         bereich("hoeren", "Hören & Sehen", pfad = "/hoeren-sehen"), bereich("musik", "Musik", "hoeren"),
-        bereich("podcasts", "Podcasts und Hörbücher", "hoeren"), bereich("gesehen", "Gesehen & Gehört", "hoeren"),
+        bereich("podcasts", "Podcasts, Bücher, Radio", "hoeren"), bereich("gesehen", "Gesehen & Gehört", "hoeren"),
     )
 
     @Test
@@ -162,7 +162,7 @@ class HoerenTest {
         }
         assertEquals(HoerenActivity::class.java.name, tippen())
         val a = auf(HoerenActivity::class.java)
-        assertEquals("no row „Musik“: what it was stands here", listOf("Hören & Sehen", "Podcasts und Hörbücher", "Gesehen & Gehört", "Hinzufügen", "Podcast"), worte(a).filterNot { it.startsWith("Homes ist gerade nicht") }.take(5))
+        assertEquals("no row „Musik“: what it was stands here", listOf("Hören & Sehen", "Podcasts, Bücher, Radio", "Gesehen & Gehört", "Hinzufügen", "Podcast"), worte(a).filterNot { it.startsWith("Homes ist gerade nicht") }.take(5))
         fun reihe(name: String) {
             views(a.findViewById(R.id.blatt_root)).first { it.isClickable && views(it).any { t -> (t as? TextView)?.text?.toString() == name } }.performClick()
         }
@@ -170,7 +170,7 @@ class HoerenTest {
         assertEquals("the question for the link", PlayerListeActivity::class.java.name, shadowOf(a).nextStartedActivity.component?.className)
         reihe("Gesehen & Gehört")
         assertEquals(GesehenActivity::class.java.name, shadowOf(a).nextStartedActivity.component?.className)
-        reihe("Podcasts und Hörbücher")
+        reihe("Podcasts, Bücher, Radio")
         assertEquals("the app's own player", PlayerListeActivity::class.java.name, shadowOf(a).nextStartedActivity.component?.className)
 
         KannStore.neu(ctx(), kann(reihen.take(2)), "\"k2\"")
@@ -238,7 +238,7 @@ class HoerenTest {
         val manager = ctx().getSystemService(android.content.pm.ShortcutManager::class.java)
         shadowOf(manager).setIsRequestPinShortcutSupported(true)
         val a = auf(HoerenActivity::class.java)
-        views(a.findViewById(R.id.blatt_root)).first { it.isLongClickable && views(it).any { t -> (t as? TextView)?.text?.toString() == "Podcasts und Hörbücher" } }.performLongClick()
+        views(a.findViewById(R.id.blatt_root)).first { it.isLongClickable && views(it).any { t -> (t as? TextView)?.text?.toString() == "Podcasts, Bücher, Radio" } }.performLongClick()
         assertEquals("kachel:podcasts", manager.pinnedShortcuts.single().id)
         assertEquals("Hören", manager.pinnedShortcuts.single().shortLabel)
     }

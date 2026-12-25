@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- „Podcasts und Hörbücher“ (owner 2026-12-24): the list, the player, a speaker at home. -->
 <resources xmlns:tools="http://schemas.android.com/tools">
-    <string name="player_titel">Podcasts und Hörbücher</string>
+    <string name="player_titel">Podcasts, Bücher, Radio</string>
     <string name="hoeren_holt">Schaut nach Neuem …</string>
     <string name="hoeren_nichts_neues">Gerade nachgesehen: nichts Neues.</string>
     <plurals name="hoeren_neu_da">
@@ -68,7 +68,7 @@
     <string name="hoeren_gibt_es_nicht">Der Anbieter hat das nicht mehr.</string>
     <string name="hoeren_kein_platz">Kein Platz mehr auf dem Handy. Lösche etwas, dann versuch es noch einmal.</string>
 
-    <string name="hoeren_kanal">Podcasts und Hörbücher</string>
+    <string name="hoeren_kanal">Podcasts, Bücher, Radio</string>
     <string name="hoeren_zurueck">30 Sekunden zurück</string>
     <string name="hoeren_vor">30 Sekunden vor</string>
     <string name="hoeren_pause">Pause</string>
@@ -100,4 +100,24 @@
     <string name="hoeren_box_holt">Holt es von „%1$s“ zurück …</string>
     <string name="hoeren_box_vorbei">Auf „%1$s“ läuft es nicht mehr.</string>
     <string name="hoeren_laut">Lautstärke</string>
+
+    <string name="radio">Radio</string>
+    <string name="radio_sender">Radiosender</string>
+    <string name="radio_leer">Noch keine Sender. Füge unten euren ersten hinzu.</string>
+    <string name="radio_aendern">Sender hinzufügen oder löschen</string>
+    <string name="radio_nur_box">Nur auf Lautsprechern</string>
+    <string name="radio_nur_box_satz">Diesen Sender kann das Handy nicht spielen. Tippe auf „Lautsprecher“.</string>
+    <string name="radio_still">Der Sender ist gerade nicht zu erreichen. Radio braucht Netz. Tippe auf Abspielen, um es noch einmal zu versuchen.</string>
+    <string name="radio_stopp">Stoppen</string>
+    <string name="radio_name">Name des Senders</string>
+    <string name="radio_wie">Gib oben den Namen ein, zum Beispiel „WDR 2“. Die Liste gilt für alle zu Hause, auch für das Sprachgerät.</string>
+    <string name="radio_eure">Eure Sender</string>
+    <string name="radio_sucht">Sucht Sender …</string>
+    <string name="radio_schon">Steht schon in eurer Liste</string>
+    <string name="radio_dazu_laeuft">Fügt „%1$s“ hinzu …</string>
+    <string name="radio_weg_frage">„%1$s“ löschen? Der Sender ist dann für alle zu Hause weg.</string>
+    <string name="radio_weg_laeuft">Löscht „%1$s“ …</string>
+    <string name="radio_weg">„%1$s“ ist gelöscht.</string>
+    <string name="radio_dazu">Radiosender</string>
+    <string name="radio_dazu_wie">Tippe hier und such ihn mit seinem Namen.</string>
 </resources>

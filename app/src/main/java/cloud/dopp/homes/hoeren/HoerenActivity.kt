@@ -21,6 +21,7 @@ import cloud.dopp.homes.data.Napi.WunschJson
 import cloud.dopp.homes.data.json
 import cloud.dopp.homes.einrichtung.Bilder
 import cloud.dopp.homes.hoeren.player.LaeuftGerade
+import cloud.dopp.homes.hoeren.player.Ablage
 import cloud.dopp.homes.hoeren.player.PlayerListeActivity
 import cloud.dopp.homes.kann.KannStore
 import cloud.dopp.homes.laufwerk.Laufwerk
@@ -99,6 +100,7 @@ class HoerenActivity : Blatt(R.string.hoeren_titel, HomesPages.MUSIK, Napi.MUSIK
         }
         if (podcasts) {
             weg(Bilder.fuer(KannKey.PODCASTS), R.string.hoeren_dazu_podcast, getString(R.string.hoeren_dazu_podcast_wie)) { startActivity(PlayerListeActivity.dazu(this)) }
+            if (Ablage.von(this).sender != null) weg(R.drawable.ic_lautsprecher, R.string.radio_dazu, getString(R.string.radio_dazu_wie)) { startActivity(PlayerListeActivity.sender(this)) }
             val ordner = Laufwerk.angeboten(KannStore.kann(this)) && Laufwerk.an(this)
             weg(R.drawable.ic_modul_netzlaufwerk, R.string.hoeren_dazu_buch, getString(R.string.hoeren_dazu_buch_wie), if (ordner) ({ ZuhauseActivity.oeffnen(this) }) else null)
         }

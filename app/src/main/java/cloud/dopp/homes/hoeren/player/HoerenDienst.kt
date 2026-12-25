@@ -122,6 +122,11 @@ class HoerenDienst : MediaSessionService() {
             HoerenWidget.neu(this@HoerenDienst)
         }
 
+        /** Live has no pause: what is stopped goes on with what is on air then. */
+        override fun onPlayWhenReadyChanged(playWhenReady: Boolean, reason: Int) {
+            if (!playWhenReady && Stueck.istRadio(player.currentMediaItem?.mediaId)) player.stop()
+        }
+
         override fun onPlaybackStateChanged(playbackState: Int) {
             if (playbackState != Player.STATE_ENDED) return
             laeuftGerade = null
@@ -137,7 +142,9 @@ class HoerenDienst : MediaSessionService() {
             if (reason == Player.DISCONTINUITY_REASON_SEEK && !player.isPlaying && oldPosition.mediaItem == newPosition.mediaItem) merken()
         }
 
-        override fun onPlaybackParametersChanged(playbackParameters: PlaybackParameters) = ablage.mitTempo(playbackParameters.speed)
+        override fun onPlaybackParametersChanged(playbackParameters: PlaybackParameters) {
+            if (!Stueck.istRadio(laeuftGerade)) ablage.mitTempo(playbackParameters.speed)
+        }
     }
 
     private inner class Rufe : MediaSession.Callback {
@@ -167,7 +174,7 @@ class HoerenDienst : MediaSessionService() {
         merken()
         laeuftGerade = s.id
         ablage.spielt(s.id)
-        player.playbackParameters = PlaybackParameters(ablage.tempo)
+        player.playbackParameters = PlaybackParameters(if (s.radio == null) ablage.tempo else 1f)
         val wo = if (ab == C.TIME_UNSET) (ablage.beginn(s.id) * 1000).toLong() else ab
         return MediaItemsWithStartPosition(listOf(stueckAlsItem(s, Bilder.datei(this, Bilder.quellen(ablage, s)))), 0, wo)
     }
@@ -196,14 +203,15 @@ class HoerenDienst : MediaSessionService() {
 
 /** A piece's sound: one file, or a book's files as one with one bar. */
 @OptIn(UnstableApi::class)
-class StueckQuelle private constructor(private val ablage: Ablage, private val eine: ProgressiveMediaSource.Factory) : MediaSource.Factory by eine {
+class StueckQuelle private constructor(private val ablage: Ablage, private val eine: ProgressiveMediaSource.Factory, private val live: ProgressiveMediaSource.Factory) : MediaSource.Factory by eine {
 
     /** An MP3 without an index is sought by its bit rate: many publishers send none. */
     constructor(ablage: Ablage, speicher: Speicher) :
-        this(ablage, ProgressiveMediaSource.Factory(speicher.zumHoeren(), DefaultExtractorsFactory().setConstantBitrateSeekingEnabled(true)))
+        this(ablage, ProgressiveMediaSource.Factory(speicher.zumHoeren(), DefaultExtractorsFactory().setConstantBitrateSeekingEnabled(true)), ProgressiveMediaSource.Factory(speicher.netz))
 
     override fun createMediaSource(mediaItem: MediaItem): MediaSource {
         val teile = ablage.stueck(mediaItem.mediaId)?.teile.orEmpty()
+        if (Stueck.istRadio(mediaItem.mediaId)) return live.createMediaSource(mediaItem)
         if (teile.size < 2) return eine.createMediaSource(teile.firstOrNull()?.let { t -> mediaItem.buildUpon().setCustomCacheKey(t.key).build() } ?: mediaItem)
         val b = ConcatenatingMediaSource2.Builder().setMediaItem(mediaItem)
         teile.forEach { t ->

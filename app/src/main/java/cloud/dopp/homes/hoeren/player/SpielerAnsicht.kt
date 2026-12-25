@@ -96,7 +96,9 @@ class SpielerAnsicht(private val root: View, private val taten: Taten) {
         Bilder.zeigen(root.findViewById(R.id.spieler_bild), z.bild, ::faerben)
         root.findViewById<TextView>(R.id.spieler_text).text = z.stueck.text
         kapitel(z)
-        pause(root.findViewById(R.id.spieler_pause), z.spielt)
+        val radio = z.stueck.radio != null
+        pause(root.findViewById(R.id.spieler_pause), z.spielt, radio)
+        listOf(R.id.spieler_bar, R.id.spieler_wo, R.id.spieler_rest).forEach { root.findViewById<View>(it).isVisible = !radio }
         listOf(R.id.spieler_zurueck, R.id.spieler_vor).forEach { root.findViewById<View>(it).isInvisible = !z.springt }
         bar.isEnabled = z.springt
         root.findViewById<View>(R.id.spieler_laut_reihe).isVisible = z.laut != null
@@ -108,14 +110,14 @@ class SpielerAnsicht(private val root: View, private val taten: Taten) {
         }
         root.findViewById<Button>(R.id.spieler_tempo).apply {
             text = tempoWort(context, z.tempo)
-            isVisible = z.box == null
+            isVisible = z.box == null && !radio
         }
         root.findViewById<TextView>(R.id.spieler_satz).apply {
             text = z.satz
             isVisible = z.satz != null
         }
         root.findViewById<Button>(R.id.spieler_lautsprecher).apply {
-            isVisible = z.stueck.feed != null // a book has no address a speaker may fetch
+            isVisible = z.stueck.buch == null // a book has no address a speaker may fetch
             setText(if (z.box == null) R.string.hoeren_lautsprecher else R.string.hoeren_hier_weiter)
         }
     }
@@ -156,9 +158,9 @@ class SpielerAnsicht(private val root: View, private val taten: Taten) {
     companion object {
         val TEMPI = listOf(1f, 1.2f, 1.5f, 1.8f, 2f)
 
-        fun pause(v: ImageButton, spielt: Boolean) {
-            v.setImageResource(if (spielt) R.drawable.ic_ctl_pause else R.drawable.ic_ctl_play)
-            v.contentDescription = v.context.getString(if (spielt) R.string.hoeren_pause else R.string.hoeren_abspielen)
+        fun pause(v: ImageButton, spielt: Boolean, radio: Boolean = false) {
+            v.setImageResource(if (spielt && radio) R.drawable.ic_ctl_stop else if (spielt) R.drawable.ic_ctl_pause else R.drawable.ic_ctl_play)
+            v.contentDescription = v.context.getString(if (spielt && radio) R.string.radio_stopp else if (spielt) R.string.hoeren_pause else R.string.hoeren_abspielen)
         }
 
         /** „Tempo 1,2“ */

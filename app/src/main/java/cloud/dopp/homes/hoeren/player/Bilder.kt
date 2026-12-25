@@ -157,7 +157,7 @@ object Bilder {
     /** Only the pictures of what [ablage] knows stay; what failed may be tried again. */
     fun aufraeumen(ctx: Context, ablage: Ablage) {
         gescheitert.clear()
-        val bleibt = (ablage.podcasts.flatMap { p -> quellen(p) + p.folgen.mapNotNull { it.bild } } + ablage.buecher.flatMap { quellen(ablage, it) }).toSet().map { datei(ctx, it).name }.toSet()
+        val bleibt = (ablage.podcasts.flatMap { p -> quellen(p) + p.folgen.mapNotNull { it.bild } } + (ablage.buecher + ablage.sender.orEmpty()).flatMap { quellen(ablage, it) }).toSet().map { datei(ctx, it).name }.toSet()
         ordner(ctx).listFiles()?.filter { it.name !in bleibt }?.forEach { it.delete() }
     }
 

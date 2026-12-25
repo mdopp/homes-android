@@ -22,8 +22,8 @@ import cloud.dopp.homes.ui.padForSystemBars
 import java.util.concurrent.Executors
 
 /**
- * „Podcasts und Hörbücher“ (owner 2026-12-24): three parts, what one goes on with first, then the podcasts, then the
- * books by author; one field searches them all. With [FEED] one podcast and all its episodes, with [AUTOR] one author's
+ * „Podcasts, Bücher, Radio“ (owner 2026-12-24, -25): what one goes on with first, then the podcasts, the books by
+ * author, the house's stations, which are added and deleted on a page of their own ([SENDER]); one field searches them all. With [FEED] one podcast and all its episodes, with [AUTOR] one author's
  * books. It stands at once from what the phone knows and asks Homes and the publishers behind it. A tap plays, the sign
  * beside it keeps the piece on the phone, then plays it right here; stop puts it out of „Weiter“.
  */
@@ -40,6 +40,9 @@ class PlayerListeActivity : AppCompatActivity(), ListeTaten {
     private val geaendert: () -> Unit = { zeichnen() }
     private lateinit var suche: EditText
     private lateinit var ort: Ort
+    /** The stations found for the word in the field; null: none looked for. */
+    private var gefunden: List<Pair<Stueck, Boolean>>? = null
+    private val suchUhr = Handler(Looper.getMainLooper())
     private var gezeigt: Pair<Ort, String>? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -58,10 +61,14 @@ class PlayerListeActivity : AppCompatActivity(), ListeTaten {
             adapter = ansicht
             itemAnimator = null
         }
-        ort = Ort(Reiter.entries[savedInstanceState?.getInt(REITER) ?: 0], intent.getStringExtra(FEED), intent.getStringExtra(AUTOR))
+        ort = Ort(Reiter.entries[savedInstanceState?.getInt(REITER) ?: 0], intent.getStringExtra(FEED), intent.getStringExtra(AUTOR), intent.getBooleanExtra(SENDER, false))
         (ort.autor ?: ablage.podcasts.firstOrNull { it.feed == ort.feed }?.titel)?.let { findViewById<TextView>(R.id.hoeren_kopf).text = it }
         suche = findViewById(R.id.hoeren_suche)
-        suche.doAfterTextChanged { zeichnen() }
+        if (ort.sender) {
+            findViewById<TextView>(R.id.hoeren_kopf).setText(R.string.radio_sender)
+            suche.setHint(R.string.radio_name)
+        }
+        suche.doAfterTextChanged { if (ort.sender) senderSuchen() else zeichnen() }
         REITER_KNOEPFE.forEach { (id, r) -> findViewById<View>(id).setOnClickListener { zu(r) } }
         leiste = LaeuftGerade(this) { zeichnen() }
         zu(ort.reiter)
@@ -92,7 +99,7 @@ class PlayerListeActivity : AppCompatActivity(), ListeTaten {
     override fun onStop() {
         super.onStop()
         ablage.hoeren.remove(geaendert)
-        uhr.removeCallbacksAndMessages(null)
+        listOf(uhr, suchUhr).forEach { it.removeCallbacksAndMessages(null) }
         hinten.execute { Laden.aufraeumen(applicationContext) } // what was put away, once it can no longer be taken back
     }
 
@@ -141,10 +148,12 @@ class PlayerListeActivity : AppCompatActivity(), ListeTaten {
         if (zeichner.isShutdown) return
         val wo = ort
         val worte = suche.text.toString()
-        findViewById<View>(R.id.hoeren_reiter).isVisible = wo.feed == null && wo.autor == null && worte.isBlank()
+        findViewById<View>(R.id.hoeren_reiter).isVisible = wo.feed == null && wo.autor == null && !wo.sender && worte.isBlank()
+        findViewById<View>(R.id.hoeren_reiter_radio).isVisible = ablage.sender != null
+        val treffer = gefunden
         val spielt = leiste.spielt
         zeichner.execute {
-            val zeilen = Liste(applicationContext, ablage, Speicher.von(applicationContext), ohneNetz, spielt).zeilen(wo, worte)
+            val zeilen = Liste(applicationContext, ablage, Speicher.von(applicationContext), ohneNetz, spielt).run { if (wo.sender) senderSeite(treffer) else zeilen(wo, worte) }
             runOnUiThread {
                 val woanders = gezeigt != wo to worte
                 gezeigt = wo to worte
@@ -161,7 +170,7 @@ class PlayerListeActivity : AppCompatActivity(), ListeTaten {
         when (tat) {
             Tat.LADEN, Tat.NOCHMAL -> Laden.holen(applicationContext, s)
             Tat.STOPPEN -> hinten.execute { Laden.weg(applicationContext, s) }
-            Tat.DA, Tat.SPIELT -> leiste.tippen(s)
+            Tat.DA, Tat.SPIELT -> if (s.nurBox) spielen(s) else leiste.tippen(s) // its screen has the speakers
         }
     }
 
@@ -182,7 +191,7 @@ class PlayerListeActivity : AppCompatActivity(), ListeTaten {
             .setNegativeButton(R.string.hoeren_nein, null).show()
     }
 
-    override fun oeffnen(o: Ort) = startActivity(Intent(this, PlayerListeActivity::class.java).putExtra(FEED, o.feed).putExtra(AUTOR, o.autor))
+    override fun oeffnen(o: Ort) = startActivity(Intent(this, PlayerListeActivity::class.java).putExtra(FEED, o.feed).putExtra(AUTOR, o.autor).putExtra(SENDER, o.sender))
 
     override fun sortieren() {
         val worte = Ordnung.entries.map { getString(it.wort) }.toTypedArray()
@@ -210,10 +219,60 @@ class PlayerListeActivity : AppCompatActivity(), ListeTaten {
         }
     }
 
-    private fun antwort(a: Antwort<String>?): String = when (a) {
+    private fun antwort(a: Antwort<*>?): String = when (a) {
         null -> getString(R.string.share_not_paired)
-        is Antwort.Ok -> a.wert
+        is Antwort.Ok -> a.wert.toString()
         else -> Abgleich.warum(this, a)
+    }
+
+    /** Asks Homes for stations once the typing rests; what was typed over meanwhile is dropped. */
+    private fun senderSuchen() {
+        val was = suche.text.toString().trim()
+        suchUhr.removeCallbacksAndMessages(null)
+        sagen(if (was.isEmpty()) null else getString(R.string.radio_sucht), false)
+        if (was.isEmpty()) {
+            gefunden = null
+            return zeichnen()
+        }
+        suchUhr.postDelayed({
+            bitten({ it.senderSuchen(was) }) { a ->
+                if (was != suche.text.toString().trim()) return@bitten
+                gefunden = if (a is Antwort.Ok) a.wert else null
+                sagen(if (a is Antwort.Ok) null else antwort(a), a !is Antwort.Ok, tat = ::senderSuchen)
+            }
+        }, TIPPT)
+    }
+
+    override fun sender(z: Zeile.Sender) = if (z.eigen) {
+        fragen(getString(R.string.radio_weg_frage, z.stueck.titel), R.string.hoeren_weg) { senderWeg(z.stueck) }
+    } else {
+        senderDazu(z.stueck)
+    }
+
+    private fun senderDazu(s: Stueck) {
+        sagen(getString(R.string.radio_dazu_laeuft, s.titel), false)
+        bitten({ it.senderDazu(s) }) { sagen(antwort(it), false) }
+    }
+
+    private fun senderWeg(s: Stueck) {
+        sagen(getString(R.string.radio_weg_laeuft, s.titel), false)
+        leiste.aufhoeren(s)
+        bitten({ it.senderWeg(s) }) { a ->
+            if (a is Antwort.Ok) sagen(getString(R.string.radio_weg, s.titel), true, R.string.auftraege_rueckgaengig) { senderDazu(s) } else sagen(antwort(a), false)
+        }
+    }
+
+    /** Asks Homes behind the screen, takes over the stations it has then, and draws. */
+    private fun <T> bitten(was: (HoerenClient) -> Antwort<T>, dann: (Antwort<T>?) -> Unit) {
+        hinten.execute {
+            val c = HoerenClient.fuer(this)
+            val a = c?.let(was)
+            if (c != null && a is Antwort.Ok) Abgleich.radio(ablage, c)
+            runOnUiThread {
+                dann(a)
+                zeichnen()
+            }
+        }
     }
 
     override fun immer(p: Podcast, an: Boolean) {
@@ -233,10 +292,12 @@ class PlayerListeActivity : AppCompatActivity(), ListeTaten {
     companion object {
         private const val FEED = "feed"
         private const val AUTOR = "autor"
+        private const val SENDER = "sender"
         private const val REITER = "reiter"
         private const val NEU = "neu"
-        private val REITER_KNOEPFE = mapOf(R.id.hoeren_reiter_weiter to Reiter.WEITER, R.id.hoeren_reiter_podcasts to Reiter.PODCASTS, R.id.hoeren_reiter_buecher to Reiter.BUECHER)
+        private val REITER_KNOEPFE = mapOf(R.id.hoeren_reiter_weiter to Reiter.WEITER, R.id.hoeren_reiter_podcasts to Reiter.PODCASTS, R.id.hoeren_reiter_buecher to Reiter.BUECHER, R.id.hoeren_reiter_radio to Reiter.RADIO)
         private const val SEKUNDE = 1000L
+        private const val TIPPT = 500L
         private const val FRISCH = 5 * 60 * 1000L
 
         /** When Homes and the publishers were last asked with success; and whether the last time there was no net. */
@@ -245,6 +306,9 @@ class PlayerListeActivity : AppCompatActivity(), ListeTaten {
         @Volatile private var ohneNetz = false
 
         fun intent(ctx: Context) = Intent(ctx, PlayerListeActivity::class.java)
+
+        /** The page to add and delete radio stations. */
+        fun sender(ctx: Context) = intent(ctx).putExtra(SENDER, true)
 
         /** At once with the question for a podcast's link. */
         fun dazu(ctx: Context) = intent(ctx).putExtra(NEU, true)
