@@ -8,7 +8,9 @@ import android.widget.ImageView
 import android.widget.TextView
 import androidx.annotation.DrawableRes
 import androidx.annotation.LayoutRes
+import androidx.core.view.children
 import androidx.core.view.isVisible
+import androidx.core.widget.TextViewCompat
 import androidx.recyclerview.widget.DiffUtil
 import androidx.recyclerview.widget.ListAdapter
 import androidx.recyclerview.widget.RecyclerView
@@ -54,12 +56,12 @@ class Ansicht(private val taten: MTaten) : ListAdapter<MZeile, RecyclerView.View
     override fun onBindViewHolder(holder: RecyclerView.ViewHolder, position: Int) {
         val v = holder.itemView
         when (val z = getItem(position)) {
-            is MZeile.Kopf -> (v as TextView).text = z.text
+            is MZeile.Kopf -> kopf(v as TextView, z)
             is MZeile.Satz -> satz(v, z.text, null)
             is MZeile.Sortiert -> satz(v, v.context.getString(R.string.hoeren_sortiert, v.context.getString(z.nach.wort)), taten::sortieren)
             is MZeile.Platz -> satz(v, z.text, taten::platz)
             is MZeile.Mix -> mix(v, z)
-            is MZeile.Kacheln -> KACHELN.forEachIndexed { i, id -> kachel(v.findViewById(id), z.alben.getOrNull(i)) }
+            is MZeile.Kacheln -> kacheln(v, z)
             is MZeile.Gross -> gross(v, z)
             is MZeile.Punkt -> punkt(v, z.bild, z.name, z.zahl) { z.ort?.let(taten::oeffnen) ?: taten.entdecken() }
             is MZeile.Wunsch -> punkt(v, R.drawable.ic_ctl_plus, v.context.getString(R.string.musik_wuenschen, z.was), null) { taten.wuenschen(z.was) }
@@ -67,6 +69,14 @@ class Ansicht(private val taten: MTaten) : ListAdapter<MZeile, RecyclerView.View
             is MZeile.Reihe -> reihe(holder, z)
             is MZeile.Eintrag -> eintrag(v, z)
         }
+    }
+
+    private fun kopf(v: TextView, z: MZeile.Kopf) {
+        v.text = z.text
+        v.setCompoundDrawablesRelativeWithIntrinsicBounds(0, 0, if (z.ort == null) 0 else R.drawable.ic_weiter_pfeil, 0)
+        TextViewCompat.setCompoundDrawableTintList(v, v.context.getColorStateList(R.color.gestaltung_accent))
+        v.setOnClickListener { z.ort?.let(taten::oeffnen) }
+        v.isClickable = z.ort != null
     }
 
     /** A sentence, or ([tap]) a quiet thing to do. */
@@ -78,18 +88,33 @@ class Ansicht(private val taten: MTaten) : ListAdapter<MZeile, RecyclerView.View
     }
 
     private fun mix(v: View, z: MZeile.Mix) {
-        VIER.forEachIndexed { i, id -> Bilder.zeigen(v.findViewById(id), listOfNotNull(z.bilder.getOrNull(i % z.bilder.size.coerceAtLeast(1))), zeichen = R.drawable.ic_modul_musik) }
+        Bilder.zeigen(v.findViewById(R.id.musik_bild), listOfNotNull(z.bild), zeichen = R.drawable.ic_modul_musik)
         v.findViewById<TextView>(R.id.musik_unten).text = z.unten
         v.findViewById<View>(R.id.musik_spielen).setOnClickListener { taten.spielen(z.ids) }
         v.setOnClickListener { taten.oeffnen(z.ort) }
         v.setOnLongClickListener { taten.alsIcon(z.ort.copy(was = ""), v.context.getString(R.string.musik_mix)).let { true } }
     }
 
-    private fun kachel(v: View, z: MZeile.Eintrag?) {
-        v.visibility = if (z == null) View.INVISIBLE else View.VISIBLE
-        z ?: return
+    private fun kacheln(v: View, z: MZeile.Kacheln) {
+        val reihe = v.findViewById<ViewGroup>(R.id.musik_kacheln)
+        while (reihe.childCount < z.alben.size) LayoutInflater.from(v.context).inflate(R.layout.item_musik_kachel, reihe)
+        if (v.tag != z.alben.first().ort) v.scrollTo(0, 0)
+        v.tag = z.alben.first().ort
+        reihe.children.forEachIndexed { i, k ->
+            val e = z.alben.getOrNull(i)
+            k.isVisible = e != null
+            if (e != null) kachel(k, e, z.ids)
+        }
+    }
+
+    /** A song is played and held as everywhere, the rest opens. */
+    private fun kachel(v: View, z: MZeile.Eintrag, ids: List<String>) {
         worte(v, z.titel, z.unten, z.bild)
-        v.setOnClickListener { taten.oeffnen(z.ort) }
+        v.setOnClickListener { if (z.lied == null) taten.oeffnen(z.ort) else taten.spielen(ids, ids.indexOf(z.lied.id)) }
+        v.setOnLongClickListener {
+            if (z.lied != null) taten.halten(z.lied) else if (z.ort.art == Art.PLAYLIST) taten.alsIcon(z.ort, z.titel)
+            z.lied != null || z.ort.art == Art.PLAYLIST
+        }
     }
 
     private fun worte(v: View, titel: String, unten: String, bild: String?) {
@@ -187,8 +212,6 @@ class Ansicht(private val taten: MTaten) : ListAdapter<MZeile, RecyclerView.View
 
     companion object {
         private val ZAHL = NumberFormat.getIntegerInstance()
-        private val VIER = listOf(R.id.musik_bild1, R.id.musik_bild2, R.id.musik_bild3, R.id.musik_bild4)
-        private val KACHELN = listOf(R.id.musik_kachel1, R.id.musik_kachel2, R.id.musik_kachel3)
 
         /** A line with a sign, also on the sheets. */
         fun punkt(v: View, @DrawableRes bild: Int, name: String, zahl: Int?, tap: () -> Unit) {

@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- One of three side by side: its picture and two words. -->
+<!-- One of a row side by side: its picture and two words. -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
-    android:layout_width="0dp"
+    android:layout_width="124dp"
     android:layout_height="wrap_content"
-    android:layout_weight="1"
+    android:layout_marginEnd="@dimen/space_sm"
     android:background="?attr/selectableItemBackground"
     android:orientation="vertical">
 

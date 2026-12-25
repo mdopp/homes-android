@@ -4,6 +4,7 @@ import android.content.Context
 import android.net.ConnectivityManager
 import cloud.dopp.homes.data.Napi
 import cloud.dopp.homes.hoeren.player.Ablage
+import cloud.dopp.homes.hoeren.player.Bilder
 import cloud.dopp.homes.hoeren.player.Stueck
 import cloud.dopp.homes.hoeren.player.Teil
 
@@ -26,9 +27,13 @@ object Lieder {
     /** The song whose sound is kept under [key]. */
     fun id(key: String) = ganzes(key).removePrefix(TON)
 
-    fun stueck(l: Lied) = Stueck(Stueck.musikId(l.id), l.titel, l.von, l.dauer, 0, listOf(teil(l)), bild = l.albumId.ifEmpty { null }?.let(::bild))
+    fun stueck(l: Lied) = Stueck(Stueck.musikId(l.id), l.titel, l.von, l.dauer, 0, listOf(teil(l)), bild = bild(l.albumId))
 
-    fun bild(album: String): String = Napi.MUSIK_BILD.with(album).path
+    /** Null for a song that stands in no album. */
+    fun bild(album: String): String? = album.ifEmpty { null }?.let { Napi.MUSIK_BILD.with(it).path }
+
+    /** One picture for [lieder]: their album's, or four of them (a few more, should one have none). */
+    fun bild(lieder: List<Lied>): String? = lieder.asSequence().map { it.albumId }.distinct().mapNotNull(::bild).take(8).toList().let { if (it.size < 4) it.firstOrNull() else Bilder.vier(it) }
 
     /** Whether the sound under [key] is a song's: the podcasts' cleanup leaves it alone. */
     fun istTon(key: String) = key.startsWith(TON)

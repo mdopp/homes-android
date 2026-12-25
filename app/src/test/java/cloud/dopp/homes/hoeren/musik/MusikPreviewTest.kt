@@ -60,7 +60,7 @@ class MusikPreviewTest {
             .put(JSONObject().put("id", "p0").put("name", "Homes: Dein Mix").put("eigen", true).put("lieder", JSONArray((1..8).map { "l$it" })))
             .put(JSONObject().put("id", "p1").put("name", "Fürs Kochen").put("eigen", true).put("lieder", JSONArray(listOf("l3", "l5", "l7", "l8"))))
         Sammlung.von(app).vonHomes(JSONObject().put("lieder", JSONArray(lieder)).put("playlists", lists).put("mix", "p0").toString().byteInputStream(), "x")
-        listOf("Hafenjahre" to 0xffd9653b, "Zu Fuß" to 0xff4c8c96, "Montag" to 0xffb98a2e, "Wald" to 0xff3f9a6c, "Nordstern" to 0xff7c5cbf).forEach { (a, f) -> malen(Lieder.bild(a), f.toInt()) }
+        listOf("Hafenjahre" to 0xffd9653b, "Zu Fuß" to 0xff4c8c96, "Montag" to 0xffb98a2e, "Wald" to 0xff3f9a6c, "Nordstern" to 0xff7c5cbf).forEach { (a, f) -> malen(Lieder.bild(a)!!, f.toInt()) }
     }
 
     private fun malen(url: String, farbe: Int) {
@@ -83,7 +83,13 @@ class MusikPreviewTest {
 
     private fun zeilen(a: MusikActivity) = (a.findViewById<RecyclerView>(R.id.musik_liste).adapter as Ansicht).currentList
 
-    private fun zeile(a: MusikActivity, i: Int) = a.findViewById<RecyclerView>(R.id.musik_liste).findViewHolderForAdapterPosition(i)!!.itemView
+    private fun zeile(a: MusikActivity, i: Int): View {
+        val l = a.findViewById<RecyclerView>(R.id.musik_liste)
+        l.scrollToPosition(i)
+        shadowOf(Looper.getMainLooper()).idle()
+        malen(a.window.decorView, "gerollt")
+        return l.findViewHolderForAdapterPosition(i)!!.itemView
+    }
 
     @Test
     fun itOpensWithTheMixWhatWasHeardAndTheCollection() {
@@ -91,8 +97,18 @@ class MusikPreviewTest {
         val z = zeilen(a)
         assertEquals(listOf("l1", "l2", "l3", "l4", "l5", "l6", "l7", "l8"), (z[0] as MZeile.Mix).ids)
         assertEquals(listOf("Hafenjahre", "Zu Fuß", "Montag"), (z[2] as MZeile.Kacheln).alben.map { it.titel })
-        zeile(a, 5).performClick()
-        assertEquals(Art.SAMMLUNG.ordinal, shadowOf(a).nextStartedActivity.getIntExtra("art", -1))
+        assertEquals(listOf("Zuletzt gehört" to Art.ZULETZT, "Playlists" to Art.PLAYLISTS, "Lieblinge" to Art.LIEBLINGE, "Eure Sammlung" to null), z.filterIsInstance<MZeile.Kopf>().map { it.text to it.ort?.art })
+        fun auf() = shadowOf(a).nextStartedActivity.getIntExtra("art", -1)
+        zeile(a, 1).performClick()
+        assertEquals("the heading opens the list", Art.ZULETZT.ordinal, auf())
+        val listen = z[4] as MZeile.Kacheln
+        assertTrue("the mix stands above", listen.alben.none { it.titel == "Dein Mix" })
+        zeile(a, 4).findViewById<android.view.ViewGroup>(R.id.musik_kacheln).getChildAt(0).performClick()
+        assertEquals(Art.PLAYLIST.ordinal, auf())
+        val lieblinge = z[6] as MZeile.Kacheln
+        assertEquals("a song plays, and the other favourites after it", lieblinge.alben.map { it.lied?.id }, lieblinge.ids.take(lieblinge.alben.size))
+        zeile(a, 8).performClick()
+        assertEquals(Art.SAMMLUNG.ordinal, auf())
     }
 
     @Test
@@ -122,12 +138,22 @@ class MusikPreviewTest {
         seite(MOrt(Art.HANDY), "handy")
     }
 
+    /** Owner, 2026-12-25: „öffnet es und schließt sofort wieder“: the pictures' cleanup and every row asked for the cover of no album. */
+    @Test
+    fun aSongWithoutAnAlbumBreaksNothing() {
+        val ohne = lied(1, "Demo", "Nordlicht", "", 0, 0, 100, 900).put("herz", true)
+        Sammlung.von(app).vonHomes(JSONObject().put("lieder", JSONArray(listOf(ohne))).put("playlists", JSONArray().put(JSONObject().put("id", "p1").put("name", "Demos").put("lieder", JSONArray(listOf("l1"))))).toString().byteInputStream(), "y")
+        Bilder.aufraeumen(app, Ablage.von(app))
+        listOf(MOrt(Art.START), MOrt(Art.LIEBLINGE), MOrt(Art.BAND, "Nordlicht"), MOrt(Art.PLAYLIST, "p1"), MOrt(Art.SAMMLUNG, Teilung.GENRES.name), MOrt(Art.GENRE, "Indie")).forEach { assertTrue("$it", zeilen(seite(it, "ohne-album")).isNotEmpty()) }
+        seite(MOrt(Art.LIEBLINGE), "ohne-album").halten(Sammlung.von(app).lieder.single())
+    }
+
     @Test
     fun withoutANet() {
         shadowOf(app.getSystemService(android.net.ConnectivityManager::class.java)).setDefaultNetworkActive(false)
         val z = zeilen(seite(MOrt(Art.START), "ohne-netz"))
         assertEquals("Kein Netz. Du siehst, was auf dem Handy ist.", (z[0] as MZeile.Satz).text)
-        assertEquals(4, z.filterIsInstance<MZeile.Punkt>().size)
+        assertEquals(2, z.filterIsInstance<MZeile.Punkt>().size)
     }
 
     companion object {
