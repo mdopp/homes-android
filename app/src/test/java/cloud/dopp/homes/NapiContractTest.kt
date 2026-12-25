@@ -294,7 +294,7 @@ class NapiContractTest {
             Route(
                 "GET", "/napi/hoeren/musik", "internal/napi/musik_spieler.go: alles", headers = setOf("If-None-Match", "ETag"),
                 sends = setOf(
-                    "lieder", "id", "titel", "von", "band", "album", "album_id", "cd", "nr", "jahr", "genre", "dauer", "groesse", "dazu_ms", "mal", "zuletzt_ms", "herz",
+                    "lieder", "id", "titel", "von", "band", "album", "album_id", "band_id", "cd", "nr", "jahr", "genre", "dauer", "groesse", "dazu_ms", "mal", "zuletzt_ms", "herz",
                     "herz_alben", "playlists", "name", "eigen", "mix", "fehler",
                 ),
             ),

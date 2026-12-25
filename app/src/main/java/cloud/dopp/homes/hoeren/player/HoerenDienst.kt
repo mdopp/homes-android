@@ -112,6 +112,7 @@ class HoerenDienst : MediaSessionService() {
         uhr.removeCallbacksAndMessages(null)
         schlaf.aus()
         laeuftGerade = null
+        spielt = false
         session.release()
         player.release()
         hinten.shutdown()
@@ -162,6 +163,7 @@ class HoerenDienst : MediaSessionService() {
         override fun onIsPlayingChanged(isPlaying: Boolean) {
             if (!isPlaying && player.playbackState != Player.STATE_ENDED) merken()
             ticken()
+            spielt = isPlaying
             HoerenWidget.neu(this@HoerenDienst)
         }
 
@@ -304,6 +306,10 @@ class HoerenDienst : MediaSessionService() {
 
         /** The piece in the player, whose sound must not be taken away under it. */
         @Volatile var laeuftGerade: String? = null
+            private set
+
+        /** It is loud, for the widget. */
+        @Volatile var spielt = false
             private set
 
         fun intent(ctx: Context) = Intent(ctx, HoerenDienst::class.java)

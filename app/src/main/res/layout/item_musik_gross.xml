@@ -97,6 +97,15 @@
             android:textColor="@color/gestaltung_ink" />
 
         <ImageButton
+            android:id="@+id/musik_laden"
+            android:layout_width="52dp"
+            android:layout_height="52dp"
+            android:layout_marginStart="@dimen/space_xs"
+            android:background="@drawable/btn_homes_ghost"
+            android:src="@drawable/ic_laden"
+            app:tint="@color/reihe_knopf" />
+
+        <ImageButton
             android:id="@+id/musik_stift"
             android:layout_width="52dp"
             android:layout_height="52dp"

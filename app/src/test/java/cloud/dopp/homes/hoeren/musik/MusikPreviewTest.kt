@@ -13,6 +13,8 @@ import android.widget.EditText
 import android.widget.TextView
 import androidx.recyclerview.widget.RecyclerView
 import androidx.test.core.app.ApplicationProvider
+import androidx.work.WorkManager
+import androidx.work.testing.WorkManagerTestInitHelper
 import cloud.dopp.homes.R
 import cloud.dopp.homes.RepoFiles
 import cloud.dopp.homes.hoeren.player.Ablage
@@ -45,6 +47,7 @@ class MusikPreviewTest {
 
     @Before
     fun setUp() {
+        if (runCatching { WorkManager.getInstance(app) }.isFailure) WorkManagerTestInitHelper.initializeTestWorkManager(app)
         Ablage.vergessen(app)
         Sammlung.vergessen(app)
         val lieder = listOf(
@@ -116,6 +119,15 @@ class MusikPreviewTest {
         val s = seite(MOrt(Art.SAMMLUNG, Teilung.BAENDER.name), "baender")
         assertEquals(View.VISIBLE, s.findViewById<View>(R.id.musik_buchstaben).visibility)
         seite(MOrt(Art.LIEBLINGE), "lieblinge")
+        seite(MOrt(Art.HANDY), "handy")
+    }
+
+    @Test
+    fun withoutANet() {
+        shadowOf(app.getSystemService(android.net.ConnectivityManager::class.java)).setDefaultNetworkActive(false)
+        val z = zeilen(seite(MOrt(Art.START), "ohne-netz"))
+        assertEquals("Kein Netz. Du siehst, was auf dem Handy ist.", (z[0] as MZeile.Satz).text)
+        assertEquals(4, z.filterIsInstance<MZeile.Punkt>().size)
     }
 
     companion object {

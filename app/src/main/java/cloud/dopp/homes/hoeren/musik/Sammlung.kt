@@ -8,6 +8,7 @@ import cloud.dopp.homes.data.Napi.LiedJson
 import cloud.dopp.homes.data.Napi.SammlungJson
 import cloud.dopp.homes.hoeren.player.Ablage
 import cloud.dopp.homes.hoeren.player.Liste
+import cloud.dopp.homes.hoeren.player.Ordnung
 import cloud.dopp.homes.hoeren.player.objekte
 import org.json.JSONArray
 import org.json.JSONException
@@ -20,7 +21,7 @@ import java.util.concurrent.CopyOnWriteArraySet
 data class Lied(
     val id: String, val titel: String, val von: String, val band: String, val album: String, val albumId: String,
     val cd: Int, val nr: Int, val jahr: Int, val genre: String, val dauer: Double, val groesse: Long, val dazu: Long,
-    val mal: Int, val am: Long, val herz: Boolean,
+    val mal: Int, val am: Long, val herz: Boolean, val bandId: String = "",
 )
 
 data class Playlist(val id: String, val name: String, val lieder: List<String>, val eigen: Boolean) {
@@ -73,6 +74,16 @@ class Sammlung internal constructor(private val ordner: File) {
     @get:Synchronized var schlange: Schlange? = null
         private set
 
+    /** The pages whose songs the person wants on the phone, the first wanted first; and how much room music may take, in GB. */
+    @get:Synchronized var fest: List<MOrt> = emptyList()
+        private set
+
+    @get:Synchronized var grenze = GRENZE
+        private set
+
+    @get:Synchronized var ordnung = Ordnung.NAME
+        private set
+
     @Volatile private var zu = false
     val hoeren = CopyOnWriteArraySet<() -> Unit>()
 
@@ -82,6 +93,9 @@ class Sammlung internal constructor(private val ordner: File) {
             o.optJSONArray(HERZEN).objekte().forEach { herzen[it.getString(LiedJson.ID)] = it.getBoolean(LiedJson.HERZ) }
             marke = o.optString(MARKE).ifEmpty { null }
             schlange = o.optJSONObject(SCHLANGE)?.let { Schlange(it.optJSONArray(SammlungJson.LIEDER).worte(), it.optInt(INDEX), it.optLong(MS)) }
+            fest = o.optJSONArray(FEST).objekte().map { MOrt(Art.valueOf(it.getString(ART)), it.getString(LiedJson.ID)) }
+            grenze = o.optInt(PLATZ, GRENZE)
+            ordnung = Ordnung.entries[o.optInt(ORDNUNG)]
         }
         lesen(LISTE)?.let(::aufnehmen) ?: run { marke = null }
     }
@@ -128,6 +142,17 @@ class Sammlung internal constructor(private val ordner: File) {
 
     fun album(id: String): Album? = alben(lieder.filter { it.albumId == id }).firstOrNull()
 
+    /** The songs [o] is about; of a page without songs of its own, none. */
+    fun lieder(o: MOrt): List<Lied> = when (o.art) {
+        Art.ALBUM -> album(o.was)?.lieder.orEmpty()
+        Art.BAND -> lieder.filter { it.band == o.was }
+        Art.GENRE -> lieder.filter { it.genre == o.was }
+        Art.PLAYLIST -> lieder(playlist(o.was)?.lieder.orEmpty())
+        Art.LIEBLINGE -> lieblinge()
+        Art.LIED -> listOfNotNull(lied(o.was))
+        else -> emptyList()
+    }
+
     fun baender(): List<String> = lieder.map { it.band }.filter { it.isNotEmpty() }.distinct().sortedBy(::sortiert)
 
     fun genres(): List<String> = lieder.map { it.genre }.filter { it.isNotEmpty() }.distinct().sortedBy(::sortiert)
@@ -153,6 +178,27 @@ class Sammlung internal constructor(private val ordner: File) {
     }
 
     // --- what the person does ---
+
+    @Synchronized
+    fun mitFest(o: MOrt, an: Boolean) {
+        fest = if (an) fest + o else fest - o
+        merken()
+    }
+
+    @Synchronized
+    fun mitGrenze(gb: Int) {
+        grenze = gb
+        merken()
+    }
+
+    @Synchronized
+    fun mitOrdnung(nach: Ordnung) {
+        ordnung = nach
+        merken()
+    }
+
+    /** Another song is on the phone, or one less. */
+    fun neu() = MAIN.post { hoeren.forEach { it() } }
 
     @Synchronized
     fun mitHerz(id: String, an: Boolean) {
@@ -212,7 +258,7 @@ class Sammlung internal constructor(private val ordner: File) {
 
     private fun merken() {
         stand()
-        MAIN.post { hoeren.forEach { it() } }
+        neu()
     }
 
     private fun stand() {
@@ -220,6 +266,7 @@ class Sammlung internal constructor(private val ordner: File) {
             STAND,
             JSONObject().putOpt(MARKE, marke)
                 .putOpt(SCHLANGE, schlange?.let { JSONObject().put(SammlungJson.LIEDER, JSONArray(it.lieder)).put(INDEX, it.index).put(MS, it.ms) })
+                .put(FEST, JSONArray(fest.map { JSONObject().put(ART, it.art.name).put(LiedJson.ID, it.was) })).put(PLATZ, grenze).put(ORDNUNG, ordnung.ordinal)
                 .put(GEHOERT, JSONArray(gehoert.map { (id, am) -> JSONObject().put(LiedJson.ID, id).put(AM, am) }))
                 .put(HERZEN, JSONArray(herzen.map { (id, an) -> JSONObject().put(LiedJson.ID, id).put(LiedJson.HERZ, an) })),
         )
@@ -262,6 +309,11 @@ class Sammlung internal constructor(private val ordner: File) {
         private const val INDEX = "index"
         private const val MS = "ms"
         private const val AM = "am"
+        private const val FEST = "fest"
+        private const val ART = "art"
+        private const val PLATZ = "platz"
+        private const val ORDNUNG = "ordnung"
+        private const val GRENZE = 5
         private const val HOECHSTENS = 50
         private val MAIN = Handler(Looper.getMainLooper())
         private val ARTIKEL = Regex("^(the|die|der|das) ")
@@ -274,7 +326,7 @@ class Sammlung internal constructor(private val ordner: File) {
         private fun lied(o: JSONObject) = Lied(
             o.getString(LiedJson.ID), o.optString(LiedJson.TITEL), o.optString(LiedJson.VON), o.optString(LiedJson.BAND), o.optString(LiedJson.ALBUM), o.optString(LiedJson.ALBUM_ID),
             o.optInt(LiedJson.CD), o.optInt(LiedJson.NR), o.optInt(LiedJson.JAHR), o.optString(LiedJson.GENRE), o.optDouble(LiedJson.DAUER, 0.0), o.optLong(LiedJson.GROESSE),
-            o.optLong(LiedJson.DAZU), o.optInt(LiedJson.MAL), o.optLong(LiedJson.ZULETZT), o.optBoolean(LiedJson.HERZ),
+            o.optLong(LiedJson.DAZU), o.optInt(LiedJson.MAL), o.optLong(LiedJson.ZULETZT), o.optBoolean(LiedJson.HERZ), o.optString(LiedJson.BAND_ID),
         )
 
         private var eine: Sammlung? = null

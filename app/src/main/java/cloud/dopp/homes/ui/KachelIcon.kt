@@ -16,6 +16,9 @@ import androidx.core.content.pm.ShortcutManagerCompat
 import androidx.core.graphics.createBitmap
 import androidx.core.graphics.drawable.IconCompat
 import cloud.dopp.homes.R
+import cloud.dopp.homes.hoeren.musik.Art
+import cloud.dopp.homes.hoeren.musik.MOrt
+import cloud.dopp.homes.hoeren.musik.MusikActivity
 import cloud.dopp.homes.hoeren.player.SpielerActivity
 
 /**
@@ -27,6 +30,9 @@ object KachelIcon {
 
     /** The icon „Weiterhören“: what plays, or played last. */
     const val WEITER = "weiterhoeren"
+
+    /** Before a playlist's id; before none „Dein Mix“. */
+    const val MUSIK = "musik/"
     private const val GANZ = 432 // an adaptive icon's 108 dp, at the densest screen
     private const val RAND = 106 // the picture inside what every mask leaves, its line as thick as the launcher icon's
 
@@ -53,6 +59,9 @@ object KachelIcon {
         }.show()
     }
 
+    /** „Dein Mix“ or a playlist, held in the music (owner 2026-12-25). */
+    fun musik(ctx: Context, o: MOrt, name: String) = anheften(ctx, MUSIK + o.was, name, if (o.was.isEmpty()) R.drawable.ic_modul_musik else R.drawable.ic_playlist)
+
     private fun anheften(ctx: Context, id: String, name: String, @DrawableRes bild: Int) {
         // each its own task, opened anew: a tap never brings back another tile's screen
         val i = Intent(Intent.ACTION_VIEW, Uri.fromParts(ART, id, null), ctx, KachelActivity::class.java)
@@ -77,7 +86,11 @@ class KachelActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         val id = intent.data?.schemeSpecificPart
         startActivity(Intent(this, HomeActivity::class.java))
-        if (id == KachelIcon.WEITER) startActivities(SpielerActivity.hinterListe(this)) else Ueberblick.fuer(this, id)?.tap?.invoke()
+        when {
+            id == KachelIcon.WEITER -> startActivities(SpielerActivity.hinterListe(this))
+            id?.startsWith(KachelIcon.MUSIK) == true -> startActivity(MusikActivity.intent(this, MOrt(Art.PLAYLIST, id.removePrefix(KachelIcon.MUSIK))))
+            else -> Ueberblick.fuer(this, id)?.tap?.invoke()
+        }
         finish()
     }
 }

@@ -27,6 +27,10 @@ interface MTaten {
     fun neuePlaylist() = Unit
     fun wuenschen(was: String) = Unit
     fun ziehen(v: RecyclerView.ViewHolder) = Unit
+    fun aufsHandy(o: MOrt) = Unit
+    fun platz() = Unit
+    fun sortieren() = Unit
+    fun alsIcon(o: MOrt, name: String) = Unit
 }
 
 /** Draws [MZeile]s. */
@@ -35,7 +39,7 @@ class Ansicht(private val taten: MTaten) : ListAdapter<MZeile, RecyclerView.View
     @LayoutRes
     override fun getItemViewType(position: Int): Int = when (getItem(position)) {
         is MZeile.Kopf -> R.layout.item_room_header
-        is MZeile.Satz -> R.layout.item_hoeren_satz
+        is MZeile.Satz, is MZeile.Sortiert, is MZeile.Platz -> R.layout.item_hoeren_satz
         is MZeile.Mix -> R.layout.item_musik_mix
         is MZeile.Kacheln -> R.layout.item_musik_kacheln
         is MZeile.Gross -> R.layout.item_musik_gross
@@ -50,7 +54,9 @@ class Ansicht(private val taten: MTaten) : ListAdapter<MZeile, RecyclerView.View
         val v = holder.itemView
         when (val z = getItem(position)) {
             is MZeile.Kopf -> (v as TextView).text = z.text
-            is MZeile.Satz -> (v as TextView).text = z.text
+            is MZeile.Satz -> satz(v, z.text, null)
+            is MZeile.Sortiert -> satz(v, v.context.getString(R.string.hoeren_sortiert, v.context.getString(z.nach.wort)), taten::sortieren)
+            is MZeile.Platz -> satz(v, z.text, taten::platz)
             is MZeile.Mix -> mix(v, z)
             is MZeile.Kacheln -> KACHELN.forEachIndexed { i, id -> kachel(v.findViewById(id), z.alben.getOrNull(i)) }
             is MZeile.Gross -> gross(v, z)
@@ -62,11 +68,20 @@ class Ansicht(private val taten: MTaten) : ListAdapter<MZeile, RecyclerView.View
         }
     }
 
+    /** A sentence, or ([tap]) a quiet thing to do. */
+    private fun satz(v: View, text: String, tap: (() -> Unit)?) {
+        (v as TextView).text = text
+        v.setTextColor(v.context.getColorStateList(if (tap == null) R.color.gestaltung_muted else R.color.gestaltung_accent))
+        v.setOnClickListener { tap?.invoke() }
+        v.isClickable = tap != null
+    }
+
     private fun mix(v: View, z: MZeile.Mix) {
         VIER.forEachIndexed { i, id -> Bilder.zeigen(v.findViewById(id), listOfNotNull(z.bilder.getOrNull(i % z.bilder.size.coerceAtLeast(1))), zeichen = R.drawable.ic_modul_musik) }
         v.findViewById<TextView>(R.id.musik_unten).text = z.unten
         v.findViewById<View>(R.id.musik_spielen).setOnClickListener { taten.spielen(z.ids) }
         v.setOnClickListener { taten.oeffnen(z.ort) }
+        v.setOnLongClickListener { taten.alsIcon(z.ort.copy(was = ""), v.context.getString(R.string.musik_mix)).let { true } }
     }
 
     private fun kachel(v: View, z: MZeile.Eintrag?) {
@@ -97,6 +112,12 @@ class Ansicht(private val taten: MTaten) : ListAdapter<MZeile, RecyclerView.View
         v.findViewById<View>(R.id.musik_spielen).setOnClickListener { taten.spielen(z.ids) }
         v.findViewById<View>(R.id.musik_mischen).setOnClickListener { taten.spielen(z.ids, gemischt = true) }
         v.findViewById<View>(R.id.musik_knoepfe).isVisible = z.ids.isNotEmpty()
+        v.findViewById<ImageView>(R.id.musik_laden).apply {
+            isVisible = z.laden != null
+            isSelected = z.fest
+            contentDescription = context.getString(if (z.fest) R.string.musik_vom_handy else R.string.musik_aufs_handy)
+            setOnClickListener { z.laden?.let(taten::aufsHandy) }
+        }
         v.findViewById<View>(R.id.musik_stift).apply {
             isVisible = z.playlist != null
             setOnClickListener { z.playlist?.let(taten::aendern) }
@@ -142,8 +163,12 @@ class Ansicht(private val taten: MTaten) : ListAdapter<MZeile, RecyclerView.View
             setImageResource(R.drawable.ic_weiter_pfeil)
         }
         v.setOnClickListener { taten.oeffnen(z.ort) }
-        v.setOnLongClickListener(null)
-        v.isLongClickable = false
+        if (z.ort.art == Art.PLAYLIST) {
+            v.setOnLongClickListener { taten.alsIcon(z.ort, z.titel).let { true } }
+        } else {
+            v.setOnLongClickListener(null)
+            v.isLongClickable = false
+        }
     }
 
     private object Vergleich : DiffUtil.ItemCallback<MZeile>() {

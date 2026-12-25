@@ -194,4 +194,18 @@
     <string name="schlaf_nach_lied">Nach diesem Lied</string>
     <string name="schlaf_aus">Schlafuhr aus</string>
     <string name="musik_laeuft">läuft</string>
+    <string name="musik_auf_dem_handy">Auf dem Handy</string>
+    <string name="musik_aufs_handy">Aufs Handy</string>
+    <string name="musik_vom_handy">Nicht mehr aufs Handy</string>
+    <string name="musik_ohne_netz">Kein Netz. Du siehst, was auf dem Handy ist.</string>
+    <string name="musik_ganz_da">auf dem Handy</string>
+    <string name="musik_teils_da">%1$d von %2$d auf dem Handy</string>
+    <string name="musik_platz">Belegt %1$.1f von %2$d GB · Ändern</string>
+    <string name="musik_platz_frage">Wie viel Platz darf Musik belegen?</string>
+    <string name="musik_gb">%1$d GB</string>
+    <string name="musik_sortieren">Sortieren</string>
+    <string name="musik_handy_leer">Noch nichts. Dein Mix, deine Lieblingslieder und was du zuletzt gehört hast, kommen im WLAN von selbst.</string>
+    <string name="musik_kommt">Kommt aufs Handy.</string>
+    <string name="musik_nicht_fest">Bleibt nicht mehr fest auf dem Handy.</string>
+    <string name="musik_passt_nicht">Das passt nicht ganz aufs Handy. Mehr Platz gibst du unter „Auf dem Handy“.</string>
 </resources>

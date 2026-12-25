@@ -149,7 +149,7 @@ class Wiedergabe(private val ctx: Context, private val neu: () -> Unit) {
     }
 
     /** The row [s] stands in, in the player or as it was left. */
-    private fun jetzige(s: Stueck): Schlange = reihe?.let { p -> Schlange(ids(p), p.currentMediaItemIndex, p.currentPosition) }
+    private fun jetzige(s: Stueck): Schlange = reihe?.takeIf { it.currentMediaItem?.mediaId == s.id }?.let { p -> Schlange(ids(p), p.currentMediaItemIndex, p.currentPosition) }
         ?: sammlung.schlange?.takeIf { it.lieder.getOrNull(it.index) == s.musik } ?: Schlange(listOfNotNull(s.musik), 0, 0)
 
     private fun item(lied: String) = MediaItem.Builder().setMediaId(Stueck.musikId(lied)).build()
@@ -169,7 +169,7 @@ class Wiedergabe(private val ctx: Context, private val neu: () -> Unit) {
     }
 
     /** What is laid on, for „Als Nächstes“: the player's own row. */
-    val reihe: MediaController? get() = player?.takeIf { Stueck.istMusik(hier()) }
+    val reihe: MediaController? get() = player?.takeIf { Stueck.istMusik(it.currentMediaItem?.mediaId) }
 
     fun befehl(was: SessionCommand, minuten: Int? = null) {
         player?.sendCustomCommand(was, Bundle().apply { minuten?.let { putInt(HoerenDienst.MINUTEN, it) } })

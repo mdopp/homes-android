@@ -4,9 +4,10 @@ import android.content.Context
 import androidx.annotation.DrawableRes
 import cloud.dopp.homes.R
 import cloud.dopp.homes.hoeren.player.Liste
+import cloud.dopp.homes.hoeren.player.Ordnung
 
 /** A page of the music; [START] is where „Musik“ opens. */
-enum class Art { START, ALBUM, BAND, GENRE, PLAYLIST, LIEBLINGE, SAMMLUNG, PLAYLISTS }
+enum class Art { START, ALBUM, BAND, GENRE, PLAYLIST, LIEBLINGE, SAMMLUNG, PLAYLISTS, HANDY, LIED }
 
 /** Where one is: the page and what it is of (an id, a name, for [Art.SAMMLUNG] a [Teilung]). */
 data class MOrt(val art: Art, val was: String = "")
@@ -22,29 +23,75 @@ sealed class MZeile {
     data class Kacheln(val alben: List<Eintrag>) : MZeile()
     data class Punkt(@DrawableRes val bild: Int, val name: String, val zahl: Int?, val ort: MOrt?) : MZeile()
 
-    /** The head of an album, a band or a playlist; [band]: tapped, it leads there; [herz] of [herzId], null: has none. */
-    data class Gross(val bild: String?, val titel: String, val band: String?, val unten: String, val ids: List<String>, val herzId: String? = null, val herz: Boolean = false, val playlist: Playlist? = null) : MZeile()
+    /** The head of an album, a band or a playlist; [band]: tapped, it leads there; [herz] of [herzId], null: has none; [laden]: what can be put on the phone, and stays there ([fest]). */
+    data class Gross(val bild: String?, val titel: String, val band: String?, val unten: String, val ids: List<String>, val herzId: String? = null, val herz: Boolean = false, val playlist: Playlist? = null, val laden: MOrt? = null, val fest: Boolean = false) : MZeile()
 
     /** A song among [ids], at [index]; [nr] in its album, else with its cover; [griff]: it can be moved and swiped out. */
     data class Reihe(val lied: Lied, val ids: List<String>, val index: Int, val spielt: Boolean, val nr: Int? = null, val griff: Boolean = false) : MZeile()
     data class Eintrag(val titel: String, val unten: String, val bild: String?, val ort: MOrt) : MZeile()
+    data class Sortiert(val nach: Ordnung) : MZeile()
+    data class Platz(val text: String) : MZeile()
     data class Wunsch(val was: String) : MZeile()
     object NeuePlaylist : MZeile()
 }
 
-/** The lines of the pages, from the collection on the phone; [spielt]: the song that is heard now. */
-class Seiten(private val ctx: Context, private val s: Sammlung, private val spielt: String?) {
+/** The lines of the pages, from the collection on the phone; [spielt]: the song that is heard now, [da]: the songs whose sound is here, and their bytes. */
+class Seiten(private val ctx: Context, private val s: Sammlung, private val spielt: String?, private val da: Map<String, Long> = emptyMap(), private val ohneNetz: Boolean = false) {
 
-    fun zeilen(o: MOrt, suche: String = ""): List<MZeile> = when {
+    fun zeilen(o: MOrt, suche: String = ""): List<MZeile> {
+        val alle = seite(if (o.art == Art.PLAYLIST && o.was.isEmpty()) o.copy(was = s.mix.orEmpty()) else o, suche)
+        if (!ohneNetz || alle.isEmpty()) return alle
+        val hier = alle.mapNotNull(::hier)
+        val kopflos = hier.filterIndexed { i, z -> z !is MZeile.Kopf || hier.getOrNull(i + 1).let { it != null && it !is MZeile.Kopf } }
+        return if (o.art == Art.START) listOf(MZeile.Satz(ctx.getString(R.string.musik_ohne_netz))) + kopflos else kopflos
+    }
+
+    /** Without a net: what of [z] plays all the same. */
+    private fun hier(z: MZeile): MZeile? {
+        fun ids(alle: List<String>) = alle.filter(da::containsKey)
+        fun hat(o: MOrt) = s.lieder(o).any { it.id in da }
+        return when (z) {
+            is MZeile.Mix -> ids(z.ids).takeIf { it.isNotEmpty() }?.let { z.copy(ids = it, unten = zahl(R.plurals.musik_mix_lieder, it.size)) }
+            is MZeile.Kacheln -> z.alben.filter { hat(it.ort) }.takeIf { it.isNotEmpty() }?.let(MZeile::Kacheln)
+            is MZeile.Gross -> z.copy(ids = ids(z.ids), playlist = null, laden = null)
+            is MZeile.Reihe -> if (z.lied.id in da) ids(z.ids).let { z.copy(ids = it, index = it.indexOf(z.lied.id), griff = false) } else null
+            is MZeile.Eintrag -> z.takeIf { hat(it.ort) }
+            is MZeile.Punkt -> z.takeIf { it.ort != null }?.copy(zahl = null)
+            is MZeile.Wunsch, MZeile.NeuePlaylist -> null
+            else -> z
+        }
+    }
+
+    private fun seite(o: MOrt, suche: String): List<MZeile> = when {
         suche.isNotBlank() -> suchen(suche.trim())
         o.art == Art.START -> start()
-        o.art == Art.ALBUM -> s.album(o.was)?.let(::album).orEmpty()
-        o.art == Art.BAND -> band(o.was)
-        o.art == Art.GENRE -> s.lieder.filter { it.genre == o.was }.let { gross(o.was, it) + mitBild(it) }
-        o.art == Art.PLAYLIST -> s.playlist(o.was)?.let(::playlist).orEmpty()
+        o.art == Art.ALBUM -> aufsHandy(o, s.album(o.was)?.let(::album).orEmpty())
+        o.art == Art.BAND -> aufsHandy(o, band(o.was))
+        o.art == Art.GENRE -> aufsHandy(o, s.lieder(o).let { gross(o.was, it) + mitBild(it) })
+        o.art == Art.PLAYLIST -> aufsHandy(o, s.playlist(o.was)?.let(::playlist).orEmpty())
+        o.art == Art.HANDY -> handy()
         o.art == Art.LIEBLINGE -> lieblinge()
         o.art == Art.PLAYLISTS -> playlists().map(::eintrag) + MZeile.NeuePlaylist
         else -> sammlung(Teilung.valueOf(o.was))
+    }
+
+    /** The head says how much of the page is on the phone and offers it; „Dein Mix“ comes by itself. */
+    private fun aufsHandy(o: MOrt, zeilen: List<MZeile>) = zeilen.map { z ->
+        if (z !is MZeile.Gross) return@map z
+        val n = z.ids.count(da::containsKey)
+        val wort = when (n) {
+            0 -> null
+            z.ids.size -> ctx.getString(R.string.musik_ganz_da)
+            else -> ctx.getString(R.string.musik_teils_da, n, z.ids.size)
+        }
+        z.copy(unten = listOfNotNull(z.unten, wort).joinToString(" · "), laden = o.takeIf { it.was != s.mix && z.ids.isNotEmpty() }, fest = o in s.fest)
+    }
+
+    /** What plays without a net, and the room it takes. */
+    private fun handy(): List<MZeile> {
+        val lieder = s.lieder.filter { it.id in da }.sortedBy { Sammlung.sortiert(it.titel) }
+        val platz = MZeile.Platz(ctx.getString(R.string.musik_platz, da.values.sum().toDouble() / Vorrat.GB, s.grenze))
+        return listOf(platz) + if (lieder.isEmpty()) listOf(MZeile.Satz(ctx.getString(R.string.musik_handy_leer))) else gross(ctx.getString(R.string.musik_auf_dem_handy), lieder) + mitBild(lieder)
     }
 
     private fun start(): List<MZeile> {
@@ -61,6 +108,7 @@ class Seiten(private val ctx: Context, private val s: Sammlung, private val spie
             add(MZeile.Punkt(R.drawable.ic_herz, ctx.getString(R.string.musik_lieblinge), s.lieblinge().size, MOrt(Art.LIEBLINGE)))
             add(MZeile.Punkt(R.drawable.ic_band, ctx.getString(R.string.musik_baender_alben), s.baender().size, MOrt(Art.SAMMLUNG, Teilung.BAENDER.name)))
             add(MZeile.Punkt(R.drawable.ic_playlist, ctx.getString(R.string.musik_playlists), playlists().size, MOrt(Art.PLAYLISTS)))
+            add(MZeile.Punkt(R.drawable.ic_laden, ctx.getString(R.string.musik_auf_dem_handy), da.size, MOrt(Art.HANDY)))
             add(MZeile.Punkt(R.drawable.ic_ctl_plus, ctx.getString(R.string.musik_entdecken), null, null))
         }
     }
@@ -87,7 +135,9 @@ class Seiten(private val ctx: Context, private val s: Sammlung, private val spie
     private fun band(name: String): List<MZeile> {
         val lieder = s.lieder.filter { it.band == name }
         val alben = s.alben(lieder).sortedByDescending { it.jahr }
-        return gross(name, alben.flatMap { it.lieder }, zahl(R.plurals.musik_alben_zahl, alben.size)) +
+        val id = lieder.firstOrNull()?.bandId?.ifEmpty { null }
+        val kopf = gross(name, alben.flatMap { it.lieder }, zahl(R.plurals.musik_alben_zahl, alben.size)).map { it.copy(herzId = id, herz = id != null && s.herz(id)) }
+        return kopf +
             MZeile.Kopf(ctx.getString(R.string.musik_alben)) + alben.map { eintrag(it).copy(unten = listOfNotNull(it.jahr.takeIf { j -> j > 0 }?.toString(), zahl(R.plurals.musik_lieder_zahl, it.lieder.size)).joinToString(" · ")) } +
             MZeile.Kopf(ctx.getString(R.string.musik_oft)) + mitBild(lieder.sortedByDescending { it.mal }.take(OFT))
     }
@@ -95,11 +145,14 @@ class Seiten(private val ctx: Context, private val s: Sammlung, private val spie
     private fun lieblinge(): List<MZeile> {
         val lieder = s.lieblinge().sortedBy { Sammlung.sortiert(it.titel) }
         val alben = s.alben().filter { s.herz(it.id) }
-        if (lieder.isEmpty() && alben.isEmpty()) return listOf(MZeile.Satz(ctx.getString(R.string.musik_lieblinge_leer)))
+        val baender = s.lieder.filter { it.bandId.isNotEmpty() && s.herz(it.bandId) }.map { it.band }.distinct()
+        if (lieder.isEmpty() && alben.isEmpty() && baender.isEmpty()) return listOf(MZeile.Satz(ctx.getString(R.string.musik_lieblinge_leer)))
         return buildList {
             if (lieder.isNotEmpty()) addAll(gross(ctx.getString(R.string.musik_lieblinge), lieder) + mitBild(lieder))
             if (alben.isNotEmpty()) add(MZeile.Kopf(ctx.getString(R.string.musik_alben)))
             addAll(alben.map(::eintrag))
+            if (baender.isNotEmpty()) add(MZeile.Kopf(ctx.getString(R.string.musik_baender)))
+            addAll(baender.map(::bandEintrag))
         }
     }
 
@@ -109,11 +162,18 @@ class Seiten(private val ctx: Context, private val s: Sammlung, private val spie
             (if (lieder.isEmpty()) listOf(MZeile.Satz(ctx.getString(R.string.musik_playlist_leer))) else mitBild(lieder, p.meine))
     }
 
-    private fun sammlung(t: Teilung): List<MZeile> = when (t) {
-        Teilung.BAENDER -> s.baender().map(::bandEintrag)
-        Teilung.ALBEN -> s.alben().sortedBy { Sammlung.sortiert(it.name) }.map(::eintrag)
+    private fun sammlung(t: Teilung): List<MZeile> = (if (t == Teilung.GENRES) emptyList() else listOf(MZeile.Sortiert(s.ordnung))) + when (t) {
+        Teilung.BAENDER -> geordnet(s.baender().map { b -> b to s.lieder(MOrt(Art.BAND, b)) }).map(::bandEintrag)
+        Teilung.ALBEN -> geordnet(s.alben().sortedBy { Sammlung.sortiert(it.name) }.map { it to it.lieder }).map(::eintrag)
         Teilung.GENRES -> s.genres().map { g -> s.lieder.filter { it.genre == g }.let { MZeile.Eintrag(g, zahl(R.plurals.musik_lieder_zahl, it.size), Lieder.bild(it.first().albumId), MOrt(Art.GENRE, g)) } }
     }
+
+    /** Both stand by name already; [Ordnung.NAME] leaves them. */
+    private fun <T> geordnet(was: List<Pair<T, List<Lied>>>): List<T> = when (s.ordnung) {
+        Ordnung.NAME -> was
+        Ordnung.GEHOERT -> was.sortedByDescending { (_, l) -> l.maxOfOrNull { it.am } ?: 0 }
+        Ordnung.DAZU -> was.sortedByDescending { (_, l) -> l.maxOfOrNull { it.dazu } ?: 0 }
+    }.map { it.first }
 
     private fun gross(titel: String, lieder: List<Lied>, davor: String = zahl(R.plurals.musik_lieder_zahl, lieder.size)) =
         listOf(MZeile.Gross(lieder.firstOrNull()?.let { Lieder.bild(it.albumId) }, titel, null, "$davor · ${lang(lieder)}", lieder.map { it.id }))

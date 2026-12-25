@@ -51,6 +51,16 @@
     </LinearLayout>
 
     <ImageView
+        android:id="@+id/wh_zurueck"
+        android:layout_width="40dp"
+        android:layout_height="48dp"
+        android:contentDescription="@string/musik_zurueck"
+        android:paddingStart="8dp"
+        android:paddingEnd="8dp"
+        android:src="@drawable/widget_lied_zurueck"
+        android:visibility="gone" />
+
+    <ImageView
         android:id="@+id/wh_spielen"
         android:layout_width="48dp"
         android:layout_height="48dp"
@@ -61,4 +71,14 @@
         android:src="@drawable/ic_ctl_play"
         android:tint="@color/gestaltung_dunkel_accent_ink"
         tools:ignore="UseAppTint" />
+
+    <ImageView
+        android:id="@+id/wh_vor"
+        android:layout_width="40dp"
+        android:layout_height="48dp"
+        android:contentDescription="@string/musik_vor"
+        android:paddingStart="8dp"
+        android:paddingEnd="8dp"
+        android:src="@drawable/widget_lied_vor"
+        android:visibility="gone" />
 </LinearLayout>

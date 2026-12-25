@@ -8,12 +8,14 @@ import android.view.View
 import android.widget.EditText
 import android.widget.LinearLayout
 import android.widget.TextView
+import androidx.annotation.OptIn
 import androidx.annotation.StringRes
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.net.toUri
 import androidx.core.view.isVisible
 import androidx.core.widget.doAfterTextChanged
+import androidx.media3.common.util.UnstableApi
 import androidx.recyclerview.widget.ItemTouchHelper
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
@@ -25,9 +27,12 @@ import cloud.dopp.homes.data.ServerStore
 import cloud.dopp.homes.einrichtung.Abschnitte
 import cloud.dopp.homes.hoeren.player.Abgleich
 import cloud.dopp.homes.hoeren.player.LaeuftGerade
+import cloud.dopp.homes.hoeren.player.Ordnung
+import cloud.dopp.homes.hoeren.player.Speicher
 import cloud.dopp.homes.hoeren.player.SpielerActivity.Companion.zurueckZu
 import cloud.dopp.homes.hoeren.player.Stueck
 import cloud.dopp.homes.ui.HomeActivity
+import cloud.dopp.homes.ui.KachelIcon
 import cloud.dopp.homes.ui.padForSystemBars
 import cloud.dopp.homes.widget.HomesPages
 import java.util.concurrent.Executors
@@ -37,6 +42,7 @@ import java.util.concurrent.Executors
  * last. A tap on a song plays it at once and goes on with the page's others; held, it says what else can be done. The
  * lists stand from the phone, Homes is asked behind them.
  */
+@OptIn(UnstableApi::class)
 class MusikActivity : AppCompatActivity(), MTaten {
     private lateinit var sammlung: Sammlung
     private lateinit var ort: MOrt
@@ -111,7 +117,10 @@ class MusikActivity : AppCompatActivity(), MTaten {
         if (sammlung.lieder.isEmpty()) sagen(getString(R.string.musik_holt))
         bitten({ it.nachreichen(sammlung); it.holen(sammlung) }) { a ->
             findViewById<SwipeRefreshLayout>(R.id.musik_ziehen).isRefreshing = false
-            sagen(if (a is Antwort.Ok) getString(R.string.musik_leer).takeIf { sammlung.lieder.isEmpty() } else antwort(a))
+            ohneNetz = a == Antwort.Offline
+            sagen(if (a is Antwort.Ok) getString(R.string.musik_leer).takeIf { sammlung.lieder.isEmpty() } else if (ohneNetz && sammlung.lieder.isNotEmpty()) null else antwort(a))
+            if (a is Antwort.Ok) Vorrat.anstossen(applicationContext)
+            zeichnen()
         }
     }
 
@@ -134,21 +143,21 @@ class MusikActivity : AppCompatActivity(), MTaten {
         val spielt = leiste.spielt?.takeIf(Stueck::istMusik)?.removePrefix(Stueck.musikId(""))
         REITER.forEach { (id, t) -> findViewById<View>(id).isSelected = t.name == wo.was }
         zeichner.execute {
-            val zeilen = Seiten(applicationContext, sammlung, spielt).zeilen(wo, worte)
+            val zeilen = Seiten(applicationContext, sammlung, spielt, Speicher.von(applicationContext).lieder(), ohneNetz || Lieder.ohneNetz(this)).zeilen(wo, worte)
             runOnUiThread {
                 val woanders = gezeigt != wo to worte
                 gezeigt = wo to worte
                 ansicht.submitList(zeilen) { if (woanders) liste.scrollToPosition(0) }
-                buchstaben(if (wo.art == Art.SAMMLUNG) zeilen.map { (it as MZeile.Eintrag).titel } else emptyList())
+                buchstaben(if (wo.art == Art.SAMMLUNG && (sammlung.ordnung == Ordnung.NAME || wo.was == Teilung.GENRES.name)) zeilen else emptyList())
             }
         }
     }
 
     /** The letters at the edge of a long list: a finger on them goes there. */
-    private fun buchstaben(titel: List<String>) {
+    private fun buchstaben(zeilen: List<MZeile>) {
         val leiste = findViewById<LinearLayout>(R.id.musik_buchstaben)
-        val wo = titel.withIndex().groupBy({ (_, t) -> Sammlung.sortiert(t).firstOrNull()?.takeIf(Char::isLetter)?.uppercaseChar() ?: '#' }, { it.index }).mapValues { it.value.first() }
-        leiste.isVisible = titel.size >= VIELE
+        val wo = zeilen.withIndex().filter { it.value is MZeile.Eintrag }.groupBy({ (_, z) -> Sammlung.sortiert((z as MZeile.Eintrag).titel).firstOrNull()?.takeIf(Char::isLetter)?.uppercaseChar() ?: '#' }, { it.index }).mapValues { it.value.first() }
+        leiste.isVisible = zeilen.size >= VIELE
         if (leiste.tag == wo.keys) return
         leiste.tag = wo.keys
         leiste.removeAllViews()
@@ -175,6 +184,7 @@ class MusikActivity : AppCompatActivity(), MTaten {
             .mit(R.drawable.ic_playlist, getString(R.string.musik_als_naechstes)) { dazu(l, false) }
             .mit(R.drawable.ic_ans_ende, getString(R.string.musik_ans_ende)) { dazu(l, true) }
             .mit(R.drawable.ic_ctl_plus, getString(R.string.musik_zu_playlist)) { zuPlaylist(l) }
+            .mit(R.drawable.ic_laden, getString(if (MOrt(Art.LIED, l.id) in sammlung.fest) R.string.musik_vom_handy else R.string.musik_aufs_handy)) { aufsHandy(MOrt(Art.LIED, l.id)) }
             .mit(R.drawable.ic_band, getString(R.string.musik_zur_band)) { oeffnen(MOrt(Art.BAND, l.band)) }
             .mit(R.drawable.ic_nicht, getString(R.string.musik_nicht_mix)) { tun(R.string.musik_nicht_mix_da) { it.nicht(l.id) } }
             .dialog.show()
@@ -193,6 +203,38 @@ class MusikActivity : AppCompatActivity(), MTaten {
     override fun herz(id: String) {
         sammlung.mitHerz(id, !sammlung.herz(id))
         hinten.execute { MusikClient.fuer(this)?.nachreichen(sammlung) }
+        Vorrat.anstossen(applicationContext)
+    }
+
+    /** Its songs stay on the phone from now on, or no longer. */
+    override fun aufsHandy(o: MOrt) {
+        val an = o !in sammlung.fest
+        sammlung.mitFest(o, an)
+        sagen(getString(if (!an) R.string.musik_nicht_fest else if (Vorrat.passt(sammlung, o)) R.string.musik_kommt else R.string.musik_passt_nicht))
+        vorrat(an)
+    }
+
+    private fun vorrat(jetzt: Boolean) {
+        hinten.execute { Vorrat.aufraeumen(applicationContext) }
+        Vorrat.anstossen(applicationContext, jetzt)
+    }
+
+    override fun platz() = waehlen(R.string.musik_platz_frage, Vorrat.GRENZEN.map { getString(R.string.musik_gb, it) }, Vorrat.GRENZEN.indexOf(sammlung.grenze)) {
+        sammlung.mitGrenze(Vorrat.GRENZEN[it])
+        vorrat(false)
+    }
+
+    override fun sortieren() = waehlen(R.string.musik_sortieren, Ordnung.entries.map { getString(it.wort) }, sammlung.ordnung.ordinal) { sammlung.mitOrdnung(Ordnung.entries[it]) }
+
+    private fun waehlen(@StringRes titel: Int, worte: List<String>, jetzt: Int, dann: (Int) -> Unit) {
+        AlertDialog.Builder(this).setTitle(titel).setSingleChoiceItems(worte.toTypedArray(), jetzt) { d, i ->
+            dann(i)
+            d.dismiss()
+        }.show()
+    }
+
+    override fun alsIcon(o: MOrt, name: String) {
+        if (KachelIcon.geht(this)) KachelIcon.musik(this, o, name)
     }
 
     private fun zuPlaylist(l: Lied) {
@@ -265,7 +307,10 @@ class MusikActivity : AppCompatActivity(), MTaten {
         private const val ART = "art"
         private const val WAS = "was"
         private const val VIELE = 30
-        private val KOPF = mapOf(Art.START to R.string.musik, Art.SAMMLUNG to R.string.musik_baender_alben, Art.PLAYLISTS to R.string.musik_playlists)
+
+        /** Homes did not answer last. */
+        @Volatile private var ohneNetz = false
+        private val KOPF = mapOf(Art.START to R.string.musik, Art.SAMMLUNG to R.string.musik_baender_alben, Art.PLAYLISTS to R.string.musik_playlists, Art.HANDY to R.string.musik_auf_dem_handy)
         private val REITER = mapOf(R.id.musik_reiter_baender to Teilung.BAENDER, R.id.musik_reiter_alben to Teilung.ALBEN, R.id.musik_reiter_genres to Teilung.GENRES)
 
         fun intent(ctx: Context, o: MOrt = MOrt(Art.START)) = Intent(ctx, MusikActivity::class.java).putExtra(ART, o.art.ordinal).putExtra(WAS, o.was)

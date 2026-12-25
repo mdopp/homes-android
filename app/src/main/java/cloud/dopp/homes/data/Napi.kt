@@ -1958,6 +1958,7 @@ object Napi {
         const val BAND = "band"
         const val ALBUM = "album"
         const val ALBUM_ID = "album_id"
+        const val BAND_ID = "band_id"
         const val CD = "cd"
         const val NR = "nr"
         const val JAHR = "jahr"

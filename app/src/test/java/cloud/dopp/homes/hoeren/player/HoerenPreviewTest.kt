@@ -460,6 +460,17 @@ class HoerenPreviewTest {
         malen(HoerenWidget.ansicht(app, null, null).apply(app, android.widget.FrameLayout(app)), "widget-leer", 1050, 192)
     }
 
+    @Test
+    fun theWidgetOfASongHasItsNeighbours() {
+        malen("/lied", Color.rgb(217, 101, 59), "")
+        val lied = Stueck(Stueck.musikId("l1"), "Lichter am Kai", "Nordlicht", 245.0, 0, listOf(Teil("musik/l1", "/x", 245.0, 1)), bild = "/lied")
+        fun widget(breit: Boolean) = HoerenWidget.ansicht(app, lied, Bilder.holen(app, listOf("/lied")), breit).apply(app, android.widget.FrameLayout(app))
+        val v = widget(true)
+        listOf(R.id.wh_zurueck, R.id.wh_spielen, R.id.wh_vor).forEach { assertTrue(v.findViewById<View>(it).isVisible && v.findViewById<View>(it).hasOnClickListeners()) }
+        malen(v, "widget-lied", 1050, 192)
+        assertFalse("too narrow", widget(false).findViewById<View>(R.id.wh_vor).isVisible)
+    }
+
     private val kapitel = listOf(Kapitel(0.0, "Begrüßung"), Kapitel(212.0, "Was ein Haushalt überhaupt ist"), Kapitel(1685.0, "Die Zahlen"), Kapitel(2700.0, "Gespräch mit der Kämmerin"), Kapitel(3900.0, "Eure Fragen"))
 
     private companion object {
