@@ -108,7 +108,7 @@ class Seiten(private val ctx: Context, private val s: Sammlung, private val spie
     private fun start(): List<MZeile> {
         if (s.lieder.isEmpty()) return emptyList()
         val mix = s.playlist(s.mix)?.let { p -> s.lieder(p.lieder) }.orEmpty()
-        val listen = s.playlists.filter { it.id != s.mix && it.lieder.isNotEmpty() }.sortedByDescending { p -> s.lieder(p.lieder).maxOfOrNull { it.am } ?: 0 }
+        val listen = s.playlists.filter { it.lieder.isNotEmpty() }.sortedByDescending { p -> if (p.id == s.mix) Long.MAX_VALUE else s.lieder(p.lieder).maxOfOrNull { it.am } ?: 0 }
         val lieblinge = s.lieblinge().sortedByDescending { it.am }
         return buildList {
             if (mix.isNotEmpty()) add(MZeile.Mix(Lieder.bild(mix), zahl(R.plurals.musik_mix_lieder, mix.size), mix.map { it.id }, MOrt(Art.PLAYLIST, s.mix.orEmpty())))

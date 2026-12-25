@@ -106,7 +106,7 @@ class MusikPreviewTest {
         zeile(a, 1).performClick()
         assertEquals("the heading opens the list", Art.ZULETZT.ordinal, auf())
         val listen = z[4] as MZeile.Kacheln
-        assertTrue("the mix stands above", listen.alben.none { it.titel == "Dein Mix" })
+        assertEquals("owner 2026-12-25: „Mein Mix wird nicht unter den Playlist dargestellt“", "Dein Mix", listen.alben.first().titel)
         zeile(a, 4).findViewById<android.view.ViewGroup>(R.id.musik_kacheln).getChildAt(0).performClick()
         assertEquals(Art.PLAYLIST.ordinal, auf())
         val lieblinge = z[6] as MZeile.Kacheln
