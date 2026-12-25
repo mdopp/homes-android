@@ -9,6 +9,12 @@ import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import androidx.appcompat.app.AppCompatDelegate
 import cloud.dopp.homes.R
+import cloud.dopp.homes.hoeren.musik.LiedBlatt
+import cloud.dopp.homes.hoeren.musik.Lieder
+import cloud.dopp.homes.hoeren.musik.MusikActivity
+import cloud.dopp.homes.hoeren.musik.MusikClient
+import cloud.dopp.homes.hoeren.musik.ReiheBlatt
+import cloud.dopp.homes.hoeren.musik.Sammlung
 import cloud.dopp.homes.ui.HomeActivity
 import cloud.dopp.homes.ui.padForSystemBars
 import java.io.IOException
@@ -28,7 +34,8 @@ class SpielerActivity : AppCompatActivity(), SpielerAnsicht.Taten {
     /** The piece on the screen. */
     private var id: String? = null
     private var kapitelVon: String? = null
-    private val stueck: Stueck? get() = id?.let(ablage::stueck)
+    private val stueck: Stueck? get() = id?.let { Lieder.finden(this, it) }
+    private var reihe: ReiheBlatt? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
         delegate.localNightMode = AppCompatDelegate.MODE_NIGHT_YES // always dark, in the colour of the picture
@@ -38,7 +45,7 @@ class SpielerActivity : AppCompatActivity(), SpielerAnsicht.Taten {
         ablage = Ablage.von(this)
         ansicht = SpielerAnsicht(findViewById(R.id.spieler_root), this)
         wiedergabe = Wiedergabe(this) { zeichnen() }
-        zurueckZu(Intent(this, HomeActivity::class.java), PlayerListeActivity.intent(this))
+        zurueckZu(Intent(this, HomeActivity::class.java), liste(this, intent.getStringExtra(ID)))
         if (savedInstanceState != null) intent.removeExtra(ID) // turned, not opened again
     }
 
@@ -50,7 +57,7 @@ class SpielerActivity : AppCompatActivity(), SpielerAnsicht.Taten {
     override fun onStart() {
         super.onStart()
         wiedergabe.verbinden {
-            val gewollt = intent.getStringExtra(ID)?.let(ablage::stueck)
+            val gewollt = intent.getStringExtra(ID)?.let { Lieder.finden(this, it) }
             intent.removeExtra(ID)
             id = gewollt?.id ?: id ?: wiedergabe.laufendes() ?: ablage.zuletzt
             if (stueck == null) { // nothing heard yet: the list to choose from
@@ -72,6 +79,8 @@ class SpielerActivity : AppCompatActivity(), SpielerAnsicht.Taten {
     }
 
     private fun zeichnen() {
+        wiedergabe.laufendes()?.takeIf { Stueck.istMusik(it) && Stueck.istMusik(id) }?.let { id = it } // the next song came
+        reihe?.zeigen()
         val s = stueck ?: return
         ansicht.zeigen(wiedergabe.stand(s))
         kapitelHolen(s)
@@ -79,7 +88,7 @@ class SpielerActivity : AppCompatActivity(), SpielerAnsicht.Taten {
 
     /** An episode's chapters are looked for once it is on the screen; without a net another time. */
     private fun kapitelHolen(s: Stueck) {
-        if (s.kapitel != null || s.teile.isEmpty() || kapitelVon == s.id) return
+        if (s.musik != null || s.kapitel != null || s.teile.isEmpty() || kapitelVon == s.id) return
         kapitelVon = s.id
         hinten.execute {
             try {
@@ -94,13 +103,33 @@ class SpielerActivity : AppCompatActivity(), SpielerAnsicht.Taten {
 
     override fun pause() = mit(wiedergabe::pause)
 
-    override fun springen(vor: Boolean) = mit { wiedergabe.springen(it, vor) }
+    override fun springen(vor: Boolean) = mit { if (it.musik != null) wiedergabe.lied(vor) else wiedergabe.springen(it, vor) }
 
     override fun suchen(sekunden: Double) = mit { wiedergabe.suchen(it, sekunden) }
 
     override fun kapitel(vor: Boolean) = mit { s -> Kapitel.ziel(s.kapitel.orEmpty(), wiedergabe.stand(s).wo, vor)?.let { wiedergabe.suchen(s, it) } }
 
     override fun laut(wert: Double) = wiedergabe.laut(wert)
+
+    override fun herz() = mit { s ->
+        val lied = s.musik ?: return@mit
+        Sammlung.von(this).run { mitHerz(lied, !herz(lied)) }
+        hinten.execute { MusikClient.fuer(this)?.nachreichen(Sammlung.von(this)) }
+        zeichnen()
+    }
+
+    override fun reihe() {
+        reihe = ReiheBlatt(this, wiedergabe) { reihe = null }
+    }
+
+    /** It gets quieter and stops: in some minutes, or after this song. */
+    override fun schlaf() {
+        val b = LiedBlatt(this, getString(R.string.schlafuhr), getString(R.string.schlaf_wie))
+        val zeiten = SCHLAF.map { it to getString(R.string.hoeren_min, it) } + (STUNDE to getString(R.string.schlaf_stunde)) + (Schlafuhr.NACH_DIESEM to getString(R.string.schlaf_nach_lied))
+        val alle = if (Schlafuhr.wort(this) == null) zeiten else zeiten + (Schlafuhr.AUS to getString(R.string.schlaf_aus))
+        alle.forEach { (minuten, wort) -> b.mit(if (minuten == Schlafuhr.AUS) R.drawable.ic_nicht else R.drawable.ic_mond, wort) { wiedergabe.befehl(HoerenDienst.SCHLAF, minuten) } }
+        b.dialog.show()
+    }
 
     override fun tempo() {
         val worte = SpielerAnsicht.TEMPI.map { SpielerAnsicht.tempoWort(this, it) }.toTypedArray()
@@ -112,7 +141,7 @@ class SpielerActivity : AppCompatActivity(), SpielerAnsicht.Taten {
 
     override fun lautsprecher() = mit { s ->
         if (wiedergabe.stand(s).box != null) return@mit wiedergabe.hierWeiter(s)
-        wiedergabe.boxen { boxen ->
+        wiedergabe.boxen(s) { boxen ->
             if (isFinishing) return@boxen
             AlertDialog.Builder(this).setTitle(R.string.hoeren_lautsprecher)
                 .setItems(boxen.map { it.name }.toTypedArray()) { _, i -> wiedergabe.auf(s, boxen[i]) }.show()
@@ -121,9 +150,14 @@ class SpielerActivity : AppCompatActivity(), SpielerAnsicht.Taten {
 
     companion object {
         private const val ID = "id"
+        private val SCHLAF = listOf(15, 30, 45)
+        private const val STUNDE = 60
+
+        /** What lies below the player: the music, or podcasts, books and radio; by [id], else by what played last. */
+        private fun liste(ctx: Context, id: String? = null) = if (Stueck.istMusik(id ?: Ablage.von(ctx).zuletzt)) MusikActivity.intent(ctx) else PlayerListeActivity.intent(ctx)
 
         /** The list, and over it what plays or played last. */
-        fun hinterListe(ctx: Context) = arrayOf(PlayerListeActivity.intent(ctx), Intent(ctx, SpielerActivity::class.java))
+        fun hinterListe(ctx: Context) = arrayOf(liste(ctx), Intent(ctx, SpielerActivity::class.java))
 
         /** Opened from the widget or the notification nothing lies behind a screen: then back leads to [hin], not out of the app. */
         fun ComponentActivity.zurueckZu(vararg hin: Intent) = onBackPressedDispatcher.addCallback(this) {

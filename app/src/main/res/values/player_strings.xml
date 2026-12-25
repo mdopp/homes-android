@@ -183,4 +183,15 @@
     <string name="musik_raus">„%s“ ist aus der Playlist genommen.</string>
     <string name="musik_art_band">Band · %s</string>
     <string name="musik_art_album">Album · %s</string>
+    <string name="musik_naechstes">Als Nächstes</string>
+    <string name="musik_wiederholen">Wiederholen</string>
+    <string name="musik_raus_wort">Raus</string>
+    <string name="musik_nur_handy">Auf dem Lautsprecher geht das nicht. Hol die Musik zuerst mit „Hier weiter“ aufs Handy.</string>
+    <string name="schlafuhr">Schlafuhr</string>
+    <string name="schlaf_wie">Die Musik wird leiser und hört dann auf.</string>
+    <string name="schlaf_stunde">1 Std.</string>
+    <string name="schlaf_nach">Nach diesem</string>
+    <string name="schlaf_nach_lied">Nach diesem Lied</string>
+    <string name="schlaf_aus">Schlafuhr aus</string>
+    <string name="musik_laeuft">läuft</string>
 </resources>

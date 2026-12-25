@@ -78,15 +78,6 @@ class MusikPreviewTest {
         return a
     }
 
-    private fun malen(v: View, name: String) {
-        val m = app.resources.displayMetrics
-        v.measure(View.MeasureSpec.makeMeasureSpec(m.widthPixels, View.MeasureSpec.EXACTLY), View.MeasureSpec.makeMeasureSpec(m.heightPixels, View.MeasureSpec.EXACTLY))
-        v.layout(0, 0, m.widthPixels, m.heightPixels)
-        val out = Bitmap.createBitmap(m.widthPixels, m.heightPixels, Bitmap.Config.ARGB_8888)
-        v.draw(Canvas(out))
-        File(RepoFiles.root, "app/build/widget-preview").apply { mkdirs() }.let { File(it, "musik-$name.png") }.outputStream().use { out.compress(Bitmap.CompressFormat.PNG, 100, it) }
-    }
-
     private fun zeilen(a: MusikActivity) = (a.findViewById<RecyclerView>(R.id.musik_liste).adapter as Ansicht).currentList
 
     private fun zeile(a: MusikActivity, i: Int) = a.findViewById<RecyclerView>(R.id.musik_liste).findViewHolderForAdapterPosition(i)!!.itemView
@@ -125,5 +116,16 @@ class MusikPreviewTest {
         val s = seite(MOrt(Art.SAMMLUNG, Teilung.BAENDER.name), "baender")
         assertEquals(View.VISIBLE, s.findViewById<View>(R.id.musik_buchstaben).visibility)
         seite(MOrt(Art.LIEBLINGE), "lieblinge")
+    }
+
+    companion object {
+        fun malen(v: View, name: String) {
+            val m = v.resources.displayMetrics
+            v.measure(View.MeasureSpec.makeMeasureSpec(m.widthPixels, View.MeasureSpec.EXACTLY), View.MeasureSpec.makeMeasureSpec(m.heightPixels, View.MeasureSpec.EXACTLY))
+            v.layout(0, 0, m.widthPixels, m.heightPixels)
+            val out = Bitmap.createBitmap(m.widthPixels, m.heightPixels, Bitmap.Config.ARGB_8888)
+            v.draw(Canvas(out))
+            File(RepoFiles.root, "app/build/widget-preview").apply { mkdirs() }.let { File(it, "musik-$name.png") }.outputStream().use { out.compress(Bitmap.CompressFormat.PNG, 100, it) }
+        }
     }
 }

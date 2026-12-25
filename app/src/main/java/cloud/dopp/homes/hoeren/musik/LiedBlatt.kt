@@ -6,23 +6,27 @@ import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.TextView
 import androidx.annotation.DrawableRes
-import androidx.annotation.StringRes
+import androidx.core.view.isVisible
 import cloud.dopp.homes.R
 import cloud.dopp.homes.hoeren.player.Bilder
 import com.google.android.material.bottomsheet.BottomSheetBehavior
 import com.google.android.material.bottomsheet.BottomSheetDialog
 
-/** A sheet with the song on top and what can be done with it, the same wherever a song is held (owner's sketch 2026-12-25). */
-class LiedBlatt(private val a: Activity, l: Lied, herz: Boolean, umHerz: () -> Unit) {
+/** A sheet: what it is about on top, a song with cover and heart, and what can be done (owner's sketch 2026-12-25). */
+class LiedBlatt(private val a: Activity, titel: String, unten: String, bild: String? = null, herz: Boolean? = null, umHerz: () -> Unit = {}) {
     val dialog = BottomSheetDialog(a, R.style.Theme_Homes_Sheet)
     private val v = a.layoutInflater.cloneInContext(dialog.context).inflate(R.layout.sheet_lied, FrameLayout(dialog.context), false)
 
     init {
-        Bilder.zeigen(v.findViewById(R.id.musik_bild), listOf(Lieder.bild(l.albumId)), R.drawable.ic_modul_musik)
-        v.findViewById<TextView>(R.id.musik_titel).text = l.titel
-        v.findViewById<TextView>(R.id.musik_unten).text = listOf(l.von, l.album).filter { it.isNotEmpty() }.joinToString(" · ")
-        var an = herz
+        v.findViewById<ImageView>(R.id.musik_bild).apply {
+            isVisible = bild != null
+            Bilder.zeigen(this, listOfNotNull(bild), R.drawable.ic_modul_musik)
+        }
+        v.findViewById<TextView>(R.id.musik_titel).text = titel
+        v.findViewById<TextView>(R.id.musik_unten).text = unten
+        var an = herz == true
         v.findViewById<ImageView>(R.id.musik_herz).apply {
+            isVisible = herz != null
             Ansicht.herz(this, an)
             setOnClickListener {
                 umHerz()
@@ -35,10 +39,10 @@ class LiedBlatt(private val a: Activity, l: Lied, herz: Boolean, umHerz: () -> U
         dialog.behavior.skipCollapsed = true
     }
 
-    fun mit(@DrawableRes bild: Int, @StringRes was: Int, tun: () -> Unit) = apply {
+    fun mit(@DrawableRes bild: Int, was: String, tun: () -> Unit) = apply {
         val box = v.findViewById<LinearLayout>(R.id.musik_zeilen)
         val z = a.layoutInflater.cloneInContext(dialog.context).inflate(R.layout.item_musik_punkt, box, false)
-        Ansicht.punkt(z, bild, a.getString(was), null) {
+        Ansicht.punkt(z, bild, was, null) {
             dialog.dismiss()
             tun()
         }

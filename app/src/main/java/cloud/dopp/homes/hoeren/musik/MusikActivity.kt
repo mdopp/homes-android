@@ -3,7 +3,6 @@ package cloud.dopp.homes.hoeren.musik
 import android.content.Context
 import android.content.Intent
 import android.os.Bundle
-import android.view.HapticFeedbackConstants
 import android.view.MotionEvent
 import android.view.View
 import android.widget.EditText
@@ -172,18 +171,17 @@ class MusikActivity : AppCompatActivity(), MTaten {
     override fun spielen(ids: List<String>, index: Int, gemischt: Boolean) = leiste.mit { it.reihe(if (gemischt) ids.shuffled() else ids, index) }
 
     override fun halten(l: Lied) {
-        LiedBlatt(this, l, sammlung.herz(l.id)) { herz(l.id) }
-            .mit(R.drawable.ic_playlist, R.string.musik_als_naechstes) { dazu(l, false) }
-            .mit(R.drawable.ic_ans_ende, R.string.musik_ans_ende) { dazu(l, true) }
-            .mit(R.drawable.ic_ctl_plus, R.string.musik_zu_playlist) { zuPlaylist(l) }
-            .mit(R.drawable.ic_band, R.string.musik_zur_band) { oeffnen(MOrt(Art.BAND, l.band)) }
-            .mit(R.drawable.ic_nicht, R.string.musik_nicht_mix) { tun(R.string.musik_nicht_mix_da) { it.nicht(l.id) } }
+        LiedBlatt(this, l.titel, listOf(l.von, l.album).filter { it.isNotEmpty() }.joinToString(" · "), Lieder.bild(l.albumId), sammlung.herz(l.id)) { herz(l.id) }
+            .mit(R.drawable.ic_playlist, getString(R.string.musik_als_naechstes)) { dazu(l, false) }
+            .mit(R.drawable.ic_ans_ende, getString(R.string.musik_ans_ende)) { dazu(l, true) }
+            .mit(R.drawable.ic_ctl_plus, getString(R.string.musik_zu_playlist)) { zuPlaylist(l) }
+            .mit(R.drawable.ic_band, getString(R.string.musik_zur_band)) { oeffnen(MOrt(Art.BAND, l.band)) }
+            .mit(R.drawable.ic_nicht, getString(R.string.musik_nicht_mix)) { tun(R.string.musik_nicht_mix_da) { it.nicht(l.id) } }
             .dialog.show()
     }
 
     private fun dazu(l: Lied, amEnde: Boolean) {
-        leiste.mit { it.dazu(listOf(l.id), amEnde) }
-        sagen(getString(if (amEnde) R.string.musik_ans_ende_da else R.string.musik_als_naechstes_da, l.titel))
+        leiste.mit { w -> sagen(if (w.dazu(listOf(l.id), amEnde)) getString(if (amEnde) R.string.musik_ans_ende_da else R.string.musik_als_naechstes_da, l.titel) else getString(R.string.musik_nur_handy)) }
     }
 
     /** Does it at Homes and says [da], or why not; then the list comes afresh. */
@@ -245,39 +243,20 @@ class MusikActivity : AppCompatActivity(), MTaten {
 
     override fun ziehen(v: RecyclerView.ViewHolder) = griff.startDrag(v)
 
-    private val griff = ItemTouchHelper(object : ItemTouchHelper.SimpleCallback(ItemTouchHelper.UP or ItemTouchHelper.DOWN, ItemTouchHelper.START) {
-        private var gezogen: String? = null
+    private val griff = ItemTouchHelper(Griff(ansicht, object : Griff.Auf {
+        override fun geschoben(z: MZeile.Reihe, nach: Int) = sammlung.mitPlaylist(ort.was, z.ids.toMutableList().apply { add(nach, removeAt(z.index)) })
 
-        private fun reihe(v: RecyclerView.ViewHolder) = ansicht.currentList.getOrNull(v.adapterPosition) as? MZeile.Reihe
-
-        override fun isLongPressDragEnabled() = false
-
-        override fun getSwipeDirs(r: RecyclerView, v: RecyclerView.ViewHolder) = if (reihe(v)?.griff == true) super.getSwipeDirs(r, v) else 0
-
-        override fun onMove(r: RecyclerView, v: RecyclerView.ViewHolder, ziel: RecyclerView.ViewHolder): Boolean {
-            val von = reihe(v) ?: return false
-            val nach = reihe(ziel) ?: return false
-            gezogen = von.lied.id
-            sammlung.mitPlaylist(ort.was, von.ids.toMutableList().apply { add(nach.index, removeAt(von.index)) })
-            v.itemView.performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK)
-            return true
+        override fun abgelegt(z: MZeile.Reihe) {
+            val nach = sammlung.playlist(ort.was)?.lieder?.indexOf(z.lied.id) ?: return
+            still { it.playlist(PlaylistWort.SCHIEBEN, ort.was, lied = z.lied.id, nach = nach) }
         }
 
-        override fun clearView(r: RecyclerView, v: RecyclerView.ViewHolder) {
-            super.clearView(r, v)
-            val lied = gezogen ?: return
-            gezogen = null
-            val nach = sammlung.playlist(ort.was)?.lieder?.indexOf(lied) ?: return
-            still { it.playlist(PlaylistWort.SCHIEBEN, ort.was, lied = lied, nach = nach) }
-        }
-
-        override fun onSwiped(v: RecyclerView.ViewHolder, wohin: Int) {
-            val z = reihe(v) ?: return
+        override fun raus(z: MZeile.Reihe) {
             sammlung.mitPlaylist(ort.was, z.ids - z.lied.id)
             sagen(getString(R.string.musik_raus, z.lied.titel))
             still { it.playlist(PlaylistWort.RAUS, ort.was, lied = z.lied.id) }
         }
-    })
+    }))
 
     /** Shown already; refused, Homes' list stands again. */
     private fun still(was: (MusikClient) -> Antwort<*>) = bitten({ c -> was(c).also { c.holen(sammlung) } }) { a -> if (a !is Antwort.Ok) sagen(antwort(a)) }

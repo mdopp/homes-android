@@ -15,7 +15,9 @@ import cloud.dopp.homes.data.TokenStore
 import cloud.dopp.homes.data.asBody
 import cloud.dopp.homes.data.json
 import cloud.dopp.homes.data.request
+import cloud.dopp.homes.hoeren.player.Befehl
 import cloud.dopp.homes.hoeren.player.Box
+import cloud.dopp.homes.hoeren.player.Dort
 import cloud.dopp.homes.hoeren.player.objekte
 import okhttp3.OkHttpClient
 import okhttp3.Request
@@ -24,9 +26,7 @@ import org.json.JSONObject
 import java.io.IOException
 import java.io.InterruptedIOException
 import java.net.HttpURLConnection
-
-/** How the music stands on a speaker: [titel] is the song it plays now. */
-data class MusikDort(val da: Boolean, val spielt: Boolean, val springt: Boolean, val sekunden: Double?, val laut: Double?, val titel: String, val von: String)
+import java.util.Locale
 
 /** Homes' `/napi/hoeren/musik…` (docs/CONTRACT.md). Blocking; call it off the main thread. */
 class MusikClient(private val base: String, private val token: String, private val http: OkHttpClient = HTTP) {
@@ -90,18 +90,18 @@ class MusikClient(private val base: String, private val token: String, private v
         o.optJSONArray(LautsprecherJson.LAUTSPRECHER)?.objekte()?.map { Box(it.optString(LautsprecherJson.ENTITY_ID), it.optString(LautsprecherJson.NAME)) }
     }
 
-    fun auf(box: String, lieder: List<String>, sekunden: Double): Antwort<MusikDort> =
+    fun auf(box: String, lieder: List<String>, sekunden: Double): Antwort<Dort> =
         Napi.MUSIK_AUF.let { e -> rufe(e.request(base, token, body = e.json(box, JSONArray(lieder), sekunden).asBody()), ::dort) }
 
-    fun steuern(box: String, was: String, wert: Double? = null): Antwort<MusikDort> =
-        Napi.MUSIK_STEUERN.let { e -> rufe(e.request(base, token, body = e.json(box, was, wert).asBody()), ::dort) }
+    fun steuern(box: String, was: Befehl, wert: Double? = null): Antwort<Dort> =
+        Napi.MUSIK_STEUERN.let { e -> rufe(e.request(base, token, body = e.json(box, was.name.lowercase(Locale.ROOT), wert).asBody()), ::dort) }
 
-    private fun dort(o: JSONObject): MusikDort? {
+    private fun dort(o: JSONObject): Dort? {
         val zahl = { k: String -> o.optDouble(k).takeUnless { it.isNaN() } }
         if (!o.has(MusikDortJson.DA)) return null
-        return MusikDort(
+        return Dort(
             o.optBoolean(MusikDortJson.DA), o.optBoolean(MusikDortJson.SPIELT), o.optBoolean(MusikDortJson.SPRINGT),
-            zahl(MusikDortJson.SEKUNDEN), zahl(MusikDortJson.LAUT), o.optString(MusikDortJson.TITEL), o.optString(MusikDortJson.VON),
+            zahl(MusikDortJson.SEKUNDEN), zahl(MusikDortJson.LAUT), o.optString(MusikDortJson.TITEL),
         )
     }
 

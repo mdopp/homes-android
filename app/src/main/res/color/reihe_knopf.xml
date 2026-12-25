@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- A switch of „Als Nächstes“: orange while it is on. -->
+<selector xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:color="@color/gestaltung_accent" android:state_selected="true" />
+    <item android:color="@color/gestaltung_ink" />
+</selector>

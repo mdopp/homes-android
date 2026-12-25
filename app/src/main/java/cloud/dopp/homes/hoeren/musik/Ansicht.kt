@@ -16,17 +16,17 @@ import cloud.dopp.homes.R
 import cloud.dopp.homes.hoeren.player.Bilder
 import cloud.dopp.homes.hoeren.player.Liste
 
-/** What a tap on a line does. */
+/** What a tap on a line does; a list has only some of them. */
 interface MTaten {
-    fun oeffnen(o: MOrt)
-    fun entdecken()
-    fun spielen(ids: List<String>, index: Int = 0, gemischt: Boolean = false)
-    fun halten(l: Lied)
-    fun herz(id: String)
-    fun aendern(p: Playlist)
-    fun neuePlaylist()
-    fun wuenschen(was: String)
-    fun ziehen(v: RecyclerView.ViewHolder)
+    fun oeffnen(o: MOrt) = Unit
+    fun entdecken() = Unit
+    fun spielen(ids: List<String>, index: Int = 0, gemischt: Boolean = false) = Unit
+    fun halten(l: Lied) = Unit
+    fun herz(id: String) = Unit
+    fun aendern(p: Playlist) = Unit
+    fun neuePlaylist() = Unit
+    fun wuenschen(was: String) = Unit
+    fun ziehen(v: RecyclerView.ViewHolder) = Unit
 }
 
 /** Draws [MZeile]s. */
@@ -115,7 +115,7 @@ class Ansicht(private val taten: MTaten) : ListAdapter<MZeile, RecyclerView.View
         }
         v.findViewById<View>(R.id.musik_unten).isVisible = z.nr == null || z.lied.von != z.lied.band
         v.findViewById<TextView>(R.id.musik_titel).setTextColor(ctx.getColorStateList(if (z.spielt) R.color.gestaltung_accent else R.color.gestaltung_ink))
-        v.findViewById<TextView>(R.id.musik_ende).text = if (z.griff) "" else Liste.uhr(z.lied.dauer)
+        v.findViewById<TextView>(R.id.musik_ende).text = if (z.griff) "" else if (z.spielt && z.nr == null) ctx.getString(R.string.musik_laeuft) else Liste.uhr(z.lied.dauer)
         v.findViewById<ImageView>(R.id.musik_zeichen).apply {
             isVisible = z.griff
             setImageResource(R.drawable.ic_griff)

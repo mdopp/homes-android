@@ -136,7 +136,7 @@ class HoerenDienst : MediaSessionService() {
 
     /** The songs laid on, which one and where; heard to the end it begins anew. */
     private fun reihe(amEnde: Boolean = false) = sammlung.mitSchlange(
-        Schlange((0 until player.mediaItemCount).map { player.getMediaItemAt(it).mediaId.removePrefix(Stueck.musikId("")) }, if (amEnde) 0 else player.currentMediaItemIndex, if (amEnde) 0 else max(0L, player.currentPosition)),
+        Schlange(Wiedergabe.ids(player), if (amEnde) 0 else player.currentMediaItemIndex, if (amEnde) 0 else max(0L, player.currentPosition)),
     )
 
     /** Half a song, or four minutes of a long one, is a play; Homes hears of it now or when there is a net again. */

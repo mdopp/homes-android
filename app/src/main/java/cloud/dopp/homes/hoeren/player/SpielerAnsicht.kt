@@ -7,6 +7,7 @@ import android.view.LayoutInflater
 import android.view.View
 import android.widget.Button
 import android.widget.ImageButton
+import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.ScrollView
 import android.widget.SeekBar
@@ -15,7 +16,9 @@ import androidx.core.content.ContextCompat
 import androidx.core.view.children
 import androidx.core.view.isInvisible
 import androidx.core.view.isVisible
+import androidx.media3.session.R as Media3
 import cloud.dopp.homes.R
+import cloud.dopp.homes.hoeren.musik.Ansicht
 import java.text.DecimalFormat
 import java.text.DecimalFormatSymbols
 import java.util.Locale
@@ -23,7 +26,7 @@ import kotlin.math.roundToInt
 
 /**
  * What the player's screen shows: [satz] is how it stands in words, [box] the speaker it plays on, [laut] that one's
- * volume (0 to 1; null: not to be set from here); [springt] false: it cannot go to another place.
+ * volume (0 to 1; null: not to be set from here); [herz] a song's heart, [schlaf] when it will stop; [springt] false: it cannot go to another place.
  */
 data class Spielstand(
     val stueck: Stueck,
@@ -36,6 +39,8 @@ data class Spielstand(
     val bild: List<String> = emptyList(),
     val springt: Boolean = true,
     val laut: Double? = null,
+    val herz: Boolean? = null,
+    val schlaf: String? = null,
 )
 
 /** The player's screen, drawn from a [Spielstand]; its taps go to the caller. */
@@ -48,6 +53,9 @@ class SpielerAnsicht(private val root: View, private val taten: Taten) {
         fun lautsprecher()
         fun kapitel(vor: Boolean)
         fun laut(wert: Double)
+        fun herz()
+        fun reihe()
+        fun schlaf()
     }
 
     private val bar = root.findViewById<SeekBar>(R.id.spieler_bar)
@@ -68,6 +76,9 @@ class SpielerAnsicht(private val root: View, private val taten: Taten) {
         root.findViewById<View>(R.id.spieler_kapitel).setOnClickListener { rolle.smoothScrollTo(0, liste.top) }
         root.findViewById<View>(R.id.spieler_lautsprecher).setOnClickListener { taten.lautsprecher() }
         root.findViewById<View>(R.id.spieler_tempo).setOnClickListener { taten.tempo() }
+        root.findViewById<View>(R.id.spieler_herz).setOnClickListener { taten.herz() }
+        root.findViewById<View>(R.id.spieler_reihe).setOnClickListener { taten.reihe() }
+        root.findViewById<View>(R.id.spieler_schlaf).setOnClickListener { taten.schlaf() }
         bar.setOnSeekBarChangeListener(Zug({ zeiten(it, bar.max.toDouble()) }, taten::suchen))
         laut.setOnSeekBarChangeListener(Zug({}, { taten.laut(it / laut.max) }))
     }
@@ -99,7 +110,7 @@ class SpielerAnsicht(private val root: View, private val taten: Taten) {
         val radio = z.stueck.radio != null
         pause(root.findViewById(R.id.spieler_pause), z.spielt, radio)
         listOf(R.id.spieler_bar, R.id.spieler_wo, R.id.spieler_rest).forEach { root.findViewById<View>(it).isVisible = !radio }
-        listOf(R.id.spieler_zurueck, R.id.spieler_vor).forEach { root.findViewById<View>(it).isInvisible = !z.springt }
+        musik(z)
         bar.isEnabled = z.springt
         root.findViewById<View>(R.id.spieler_laut_reihe).isVisible = z.laut != null
         if (!zieht) {
@@ -110,7 +121,7 @@ class SpielerAnsicht(private val root: View, private val taten: Taten) {
         }
         root.findViewById<Button>(R.id.spieler_tempo).apply {
             text = tempoWort(context, z.tempo)
-            isVisible = z.box == null && !radio
+            isVisible = z.box == null && !radio && z.herz == null
         }
         root.findViewById<TextView>(R.id.spieler_satz).apply {
             text = z.satz
@@ -119,6 +130,27 @@ class SpielerAnsicht(private val root: View, private val taten: Taten) {
         root.findViewById<Button>(R.id.spieler_lautsprecher).apply {
             setText(if (z.box == null) R.string.hoeren_lautsprecher else R.string.hoeren_hier_weiter)
         }
+    }
+
+    /** A song has its neighbours beside pause, else 30 seconds; and its heart, what comes next, the sleep timer. */
+    private fun musik(z: Spielstand) {
+        val musik = z.herz != null
+        listOf(
+            Triple(R.id.spieler_zurueck, if (musik) Media3.drawable.media3_icon_previous else Media3.drawable.media3_icon_skip_back_30, if (musik) R.string.musik_zurueck else R.string.hoeren_zurueck),
+            Triple(R.id.spieler_vor, if (musik) Media3.drawable.media3_icon_next else Media3.drawable.media3_icon_skip_forward_30, if (musik) R.string.musik_vor else R.string.hoeren_vor),
+        ).forEach { (id, bild, wort) ->
+            root.findViewById<ImageButton>(id).apply {
+                isInvisible = !z.springt && !musik
+                setImageResource(bild)
+                contentDescription = context.getString(wort)
+            }
+        }
+        root.findViewById<ImageView>(R.id.spieler_herz).apply {
+            isVisible = musik
+            Ansicht.herz(this, z.herz == true)
+        }
+        listOf(R.id.spieler_reihe, R.id.spieler_schlaf).forEach { root.findViewById<View>(it).isVisible = musik && z.box == null }
+        root.findViewById<Button>(R.id.spieler_schlaf).text = z.schlaf ?: root.context.getString(R.string.schlafuhr)
     }
 
     /** The ground in the picture's own colour, running out into the dark. */

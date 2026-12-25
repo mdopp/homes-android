@@ -3,19 +3,23 @@ package cloud.dopp.homes.hoeren.musik
 import android.app.Application
 import android.os.Bundle
 import android.os.Looper
+import android.view.View
 import androidx.annotation.OptIn
 import androidx.media3.common.MediaItem
 import androidx.media3.common.Player
 import androidx.media3.common.util.UnstableApi
 import androidx.media3.session.MediaController
 import androidx.media3.session.MediaSession
+import androidx.recyclerview.widget.RecyclerView
 import androidx.test.core.app.ApplicationProvider
+import cloud.dopp.homes.R
 import cloud.dopp.homes.hoeren.player.Ablage
 import cloud.dopp.homes.hoeren.player.HoerenDienst
 import cloud.dopp.homes.hoeren.player.Schlafuhr
 import cloud.dopp.homes.hoeren.player.Stelle
 import cloud.dopp.homes.hoeren.player.Stueck
 import cloud.dopp.homes.hoeren.player.Teil
+import cloud.dopp.homes.hoeren.player.Wiedergabe
 import cloud.dopp.homes.hoeren.player.Wissen
 import org.json.JSONObject
 import org.junit.After
@@ -30,6 +34,7 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.Shadows.shadowOf
 import org.robolectric.android.controller.ServiceController
 import org.robolectric.annotation.Config
+import org.robolectric.annotation.GraphicsMode
 
 /** Songs in a row in the real service: laid on, put next, shuffled behind the one that plays, kept for later. */
 @OptIn(UnstableApi::class)
@@ -99,6 +104,40 @@ class ReiheTest {
         bis { reihe() != (1..9).toList() }
         assertEquals(listOf(1, 2), reihe().take(2))
         assertEquals((1..9).toSet(), reihe().toSet())
+    }
+
+    /** „Als Nächstes“: from the song that plays on, moved, taken out, repeated. */
+    @Test
+    @GraphicsMode(GraphicsMode.Mode.NATIVE)
+    @Config(qualifiers = "w411dp-h891dp-night-xxhdpi")
+    fun theSheetOfWhatComes() {
+        c.setMediaItems((1..6).map(::lied), 1, 0)
+        bis { c.mediaItemCount == 6 }
+        val a = Robolectric.buildActivity(MusikActivity::class.java).create().get()
+        val w = Wiedergabe(a) {}
+        Wiedergabe::class.java.getDeclaredField("player").run {
+            isAccessible = true
+            set(w, c)
+        }
+        bis { w.reihe != null }
+        val b = ReiheBlatt(a, w) {}
+        val liste = b.dialog.findViewById<RecyclerView>(R.id.reihe_liste)!!
+        fun zeilen() = (liste.adapter as Ansicht).currentList.map { it as MZeile.Reihe }
+        bis { zeilen().size == 5 }
+        assertEquals(listOf(true, false), zeilen().take(2).map { it.spielt })
+        b.geschoben(zeilen()[1], 4)
+        b.zeigen()
+        assertEquals(listOf(1, 2, 4, 5, 3, 6), reihe())
+        bis { zeilen()[1].lied.id == "l4" }
+        b.raus(zeilen()[1])
+        assertEquals(listOf(1, 2, 5, 3, 6), reihe())
+        val nochmal = b.dialog.findViewById<View>(R.id.reihe_wiederholen)!!
+        nochmal.performClick()
+        assertTrue(nochmal.isSelected)
+        bis { zeilen().size == 4 }
+        MusikPreviewTest.malen(b.dialog.window!!.decorView, "reihe")
+        b.spielen(emptyList(), 3)
+        assertEquals(3, c.currentMediaItemIndex)
     }
 
     @Test

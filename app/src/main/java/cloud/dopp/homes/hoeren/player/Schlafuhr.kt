@@ -1,11 +1,13 @@
 package cloud.dopp.homes.hoeren.player
 
+import android.content.Context
 import android.os.Handler
 import android.os.Looper
 import android.os.SystemClock
 import androidx.annotation.OptIn
 import androidx.media3.common.util.UnstableApi
 import androidx.media3.exoplayer.ExoPlayer
+import cloud.dopp.homes.R
 
 /** Stops the player after some minutes, getting quieter over the last seconds, or at the end of what plays now. */
 @OptIn(UnstableApi::class)
@@ -46,5 +48,12 @@ class Schlafuhr(private val player: () -> ExoPlayer) {
         /** When it stops, by the phone's running clock; [AUS] or [NACH_DIESEM] else. */
         @Volatile var bis: Long = AUS.toLong()
             private set
+
+        /** What its button says; null: it is not set. */
+        fun wort(ctx: Context): String? = when (bis) {
+            AUS.toLong() -> null
+            NACH_DIESEM.toLong() -> ctx.getString(R.string.schlaf_nach)
+            else -> ctx.getString(R.string.hoeren_min, ((bis - SystemClock.elapsedRealtime()) / MINUTE + 1).toInt())
+        }
     }
 }

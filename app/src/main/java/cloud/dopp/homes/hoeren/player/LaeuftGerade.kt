@@ -67,7 +67,7 @@ class LaeuftGerade(private val activity: ComponentActivity, private val anders: 
             val ctx = v.context
             val musik = z.stueck.musik != null
             Bilder.zeigen(v.findViewById(R.id.laeuft_bild), z.bild, if (musik) R.drawable.ic_modul_musik else R.drawable.ic_modul_podcasts)
-            v.findViewById<View>(R.id.laeuft_vor).isVisible = musik && z.box == null
+            v.findViewById<View>(R.id.laeuft_vor).isVisible = musik
             v.findViewById<TextView>(R.id.laeuft_titel).text = z.stueck.titel
             val rest = if (z.dauer > 0 && !musik) ctx.getString(R.string.hoeren_noch, Liste.lang(ctx, z.dauer - z.wo)) else null
             v.findViewById<TextView>(R.id.laeuft_unten).text = listOfNotNull(z.box?.name ?: z.stueck.von.ifEmpty { null }, rest).joinToString(" · ")
