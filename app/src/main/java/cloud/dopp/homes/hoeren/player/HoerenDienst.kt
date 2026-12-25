@@ -12,6 +12,7 @@ import androidx.media3.common.AudioAttributes
 import androidx.media3.common.C
 import androidx.media3.common.MediaItem
 import androidx.media3.common.MediaMetadata
+import androidx.media3.common.Metadata
 import androidx.media3.common.PlaybackParameters
 import androidx.media3.common.Player
 import androidx.media3.common.Timeline
@@ -21,6 +22,7 @@ import androidx.media3.exoplayer.source.ConcatenatingMediaSource2
 import androidx.media3.exoplayer.source.MediaSource
 import androidx.media3.exoplayer.source.ProgressiveMediaSource
 import androidx.media3.extractor.DefaultExtractorsFactory
+import androidx.media3.extractor.metadata.icy.IcyInfo
 import androidx.media3.session.CommandButton
 import androidx.media3.session.DefaultMediaNotificationProvider
 import androidx.media3.session.MediaSession
@@ -73,6 +75,7 @@ class HoerenDienst : MediaSessionService() {
             .setSeekForwardIncrementMs(SPRUNG_MS)
             .build()
         player.addListener(Ohr())
+        player.addListener(Sendung(player, ablage::stueck))
         session = MediaSession.Builder(this, player).setCallback(Rufe())
             .setSessionActivity(PendingIntent.getActivity(this, 0, Intent(this, SpielerActivity::class.java), PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT))
             .setMediaButtonPreferences(knoepfe())
@@ -319,6 +322,18 @@ class HoerenDienst : MediaSessionService() {
             .setUri(s.teile.first().uri.toUri())
             .setMediaMetadata(MediaMetadata.Builder().setTitle(s.titel).setArtist(s.von).setArtworkUri(bild?.toUri()).setIsPlayable(true).setIsBrowsable(false).build())
             .build()
+    }
+}
+
+/** What a station says is on air stands under its name, in the app and in Android's own controls. */
+@OptIn(UnstableApi::class)
+class Sendung(private val player: Player, private val finden: (String) -> Stueck?) : Player.Listener {
+    override fun onMetadata(metadata: Metadata) {
+        val item = player.currentMediaItem?.takeIf { Stueck.istRadio(it.mediaId) } ?: return
+        val sagt = (0 until metadata.length()).firstNotNullOfOrNull { metadata[it] as? IcyInfo } ?: return
+        val von = finden(item.mediaId)?.aufSendung(sagt.title) ?: return
+        if (von == item.mediaMetadata.artist?.toString()) return
+        player.replaceMediaItem(player.currentMediaItemIndex, item.buildUpon().setMediaMetadata(item.mediaMetadata.buildUpon().setArtist(von).build()).build())
     }
 }
 

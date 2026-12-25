@@ -127,7 +127,7 @@ class HoerenClient(private val base: String, private val token: String, private 
         }
 
         private fun senderAus(o: JSONObject) =
-            Stueck.radio(o.optString(SenderJson.URL), o.optString(SenderJson.NAME), HomesHttp.text(o, SenderJson.BILD), HomesHttp.text(o, SenderJson.STROM), HomesHttp.text(o, SenderJson.TEXT))
+            Stueck.radio(o.optString(SenderJson.URL), o.optString(SenderJson.NAME), HomesHttp.text(o, SenderJson.BILD), HomesHttp.text(o, SenderJson.STROM), HomesHttp.text(o, SenderJson.TEXT), HomesHttp.text(o, SenderJson.WEB))
 
         private fun stelleAus(o: JSONObject) =
             Stelle(o.optDouble(StelleJson.SEKUNDEN, 0.0), o.optDouble(StelleJson.DAUER, 0.0), o.optBoolean(StelleJson.FERTIG), o.optLong(StelleJson.AM))

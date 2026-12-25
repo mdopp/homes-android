@@ -9,7 +9,9 @@ import androidx.activity.addCallback
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import androidx.appcompat.app.AppCompatDelegate
+import androidx.core.net.toUri
 import cloud.dopp.homes.R
+import cloud.dopp.homes.einrichtung.Abschnitte
 import cloud.dopp.homes.hoeren.musik.LiedBlatt
 import cloud.dopp.homes.hoeren.musik.Lieder
 import cloud.dopp.homes.hoeren.musik.MusikActivity
@@ -119,6 +121,8 @@ class SpielerActivity : AppCompatActivity(), SpielerAnsicht.Taten {
         hinten.execute { MusikClient.fuer(this)?.nachreichen(Sammlung.von(this)) }
         zeichnen()
     }
+
+    override fun webseite() = mit { s -> s.web?.let { Abschnitte.oeffnen(this, it.toUri()) } }
 
     override fun reihe() {
         reihe = ReiheBlatt(this, wiedergabe) { reihe = null }

@@ -109,6 +109,7 @@
     <string name="radio_nur_box_satz">Diesen Sender kann das Handy nicht spielen. Tippe auf „Lautsprecher“.</string>
     <string name="radio_still">Der Sender ist gerade nicht zu erreichen. Radio braucht Netz. Tippe auf Abspielen, um es noch einmal zu versuchen.</string>
     <string name="radio_stopp">Stoppen</string>
+    <string name="radio_webseite">Zur Webseite</string>
     <string name="radio_name">Name des Senders</string>
     <string name="radio_wie">Gib oben den Namen ein, zum Beispiel „WDR 2“. Die Liste gilt für alle zu Hause, auch für das Sprachgerät.</string>
     <string name="radio_eure">Eure Sender</string>

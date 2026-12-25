@@ -235,8 +235,12 @@ class Wiedergabe(private val ctx: Context, private val neu: () -> Unit) {
         val laeuft = p != null && p.playbackState != Player.STATE_IDLE
         val dauer = p?.duration?.takeIf { laeuft && it > 0 }?.div(1000.0) ?: s.dauer
         val wo = if (p != null && laeuft) p.currentPosition / 1000.0 else sammlung.schlange?.takeIf { s.musik != null }?.let { it.ms / 1000.0 } ?: ablage.beginn(s.id)
-        return Spielstand(s, wo, dauer, p?.playWhenReady == true && laeuft && p.playbackState != Player.STATE_ENDED, ablage.tempo, satz ?: sagt(p, s.radio != null), bild = bild, springt = s.radio == null, herz = s.musik?.let(sammlung::herz), schlaf = Schlafuhr.wort(ctx))
+        return Spielstand(if (laeuft && s.radio != null) mitLied(s, p) else s, wo, dauer, p?.playWhenReady == true && laeuft && p.playbackState != Player.STATE_ENDED, ablage.tempo, satz ?: sagt(p, s.radio != null), bild = bild, springt = s.radio == null, herz = s.musik?.let(sammlung::herz), schlaf = Schlafuhr.wort(ctx))
     }
+
+    /** A station with the song on air, its description below. */
+    private fun mitLied(s: Stueck, p: Player?): Stueck =
+        p?.currentMediaItem?.mediaMetadata?.artist?.toString()?.takeIf { it != s.von }?.let { s.copy(von = it, text = s.sagtRadio) } ?: s
 
     private fun drueben(s: Stueck, f: Fern, bild: List<String>) = Spielstand(s, f.wo() ?: ablage.beginn(s.id), s.dauer, f.dort.spielt, satz = satz ?: f.satz, box = f.box, bild = bild, springt = s.radio == null && f.dort.springt && f.dort.sekunden != null, laut = f.dort.laut, herz = s.musik?.let(sammlung::herz))
 

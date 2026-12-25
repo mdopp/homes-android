@@ -12,7 +12,7 @@ data class Stelle(val sekunden: Double, val dauer: Double, val fertig: Boolean, 
 /**
  * What one hears: an episode of [feed] by its own id [folge], or the book [buch] of the box. [von] is the podcast or
  * the author, or it is one of the house's radio stations ([radio]); [am] when an episode came out, [bild] and [text] its own picture and what it is about,
- * [kapitel] its chapters (null: not looked for yet), [kapitelVon] where the feed says they are, [marken] those its words name. A book's files ([teile]) are asked for when it is first wanted.
+ * [kapitel] its chapters (null: not looked for yet), [kapitelVon] where the feed says they are, [marken] those its words name. A book's files ([teile]) are asked for when it is first wanted. [web]: a station's own website.
  */
 data class Stueck(
     val id: String,
@@ -27,6 +27,7 @@ data class Stueck(
     val kapitelVon: String? = null,
     val kapitel: List<Kapitel>? = null,
     val marken: List<Kapitel> = emptyList(),
+    val web: String? = null,
 ) {
     val folge: String? get() = feed?.let { id.removePrefix(it + TRENNER) }
     val buch: String? get() = if (id.startsWith(BUCH)) id.removePrefix(BUCH) else null
@@ -40,6 +41,9 @@ data class Stueck(
     /** What a station plays, when somebody said so. */
     val sagtRadio: String get() = von.takeUnless { it == OHNE }.orEmpty()
 
+    /** What a station sends of the song on air; its description where it says nothing of use. */
+    fun aufSendung(sagt: String?): String = sagt?.trim()?.takeIf { it.any(Char::isLetter) && !it.equals(titel, ignoreCase = true) } ?: von
+
     /** What Homes tells a speaker to play: a book by its id, the box fetches it itself. */
     val adresse: String get() = if (buch != null) id else teile.first().uri
 
@@ -47,7 +51,7 @@ data class Stueck(
     val nurBox: Boolean get() = radio != null && teile.first().uri.startsWith("http:")
 
     fun json(): JSONObject = JSONObject()
-        .put(ID, id).put(TITEL, titel).put(VON, von).put(DAUER, dauer).put(AM, am).putOpt(FEED, feed).putOpt(BILD, bild).put(TEXT, text).putOpt(KAPITEL_VON, kapitelVon)
+        .put(ID, id).put(TITEL, titel).put(VON, von).put(DAUER, dauer).put(AM, am).putOpt(FEED, feed).putOpt(BILD, bild).put(TEXT, text).putOpt(KAPITEL_VON, kapitelVon).putOpt(WEB, web)
         .putOpt(KAPITEL, kapitel?.let { JSONArray(it.map(Kapitel::json)) })
         .putOpt(MARKEN, marken.ifEmpty { null }?.let { JSONArray(it.map(Kapitel::json)) })
         .put(TEILE, JSONArray(teile.map { JSONObject().put(ID, it.key).put(URI, it.uri).put(DAUER, it.dauer).put(GROESSE, it.groesse) }))
@@ -71,6 +75,7 @@ data class Stueck(
         private const val MARKEN = "marken"
         private const val TEILE = "teile"
         private const val URI = "uri"
+        private const val WEB = "web"
         private const val GROESSE = "groesse"
 
         fun folgeId(feed: String, folge: String) = feed + TRENNER + folge
@@ -80,15 +85,15 @@ data class Stueck(
         fun musikId(lied: String) = MUSIK + lied
 
         /** A station; [strom]: its secure address, when it has one; [text]: what it plays and from where, its [von]. */
-        fun radio(url: String, name: String, bild: String?, strom: String?, text: String? = null) =
-            Stueck(RADIO + url, name, text ?: OHNE, 0.0, 0, listOf(Teil(RADIO + url, strom ?: url, 0.0, 0)), bild = bild)
+        fun radio(url: String, name: String, bild: String?, strom: String?, text: String? = null, web: String? = null) =
+            Stueck(RADIO + url, name, text ?: OHNE, 0.0, 0, listOf(Teil(RADIO + url, strom ?: url, 0.0, 0)), bild = bild, web = web)
 
         fun aus(o: JSONObject) = Stueck(
             o.getString(ID), o.getString(TITEL), o.getString(VON), o.getDouble(DAUER), o.getLong(AM),
             o.getJSONArray(TEILE).objekte().map { Teil(it.getString(ID), it.getString(URI), it.getDouble(DAUER), it.getLong(GROESSE)) },
             o.optString(FEED).ifEmpty { null }, o.optString(BILD).ifEmpty { null }, o.optString(TEXT),
             o.optString(KAPITEL_VON).ifEmpty { null }, o.optJSONArray(KAPITEL)?.objekte()?.map(Kapitel::aus),
-            o.optJSONArray(MARKEN).objekte().map(Kapitel::aus),
+            o.optJSONArray(MARKEN).objekte().map(Kapitel::aus), o.optString(WEB).ifEmpty { null },
         )
     }
 }
