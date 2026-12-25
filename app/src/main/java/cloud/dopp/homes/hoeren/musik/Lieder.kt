@@ -14,7 +14,7 @@ object Lieder {
     private const val KLEIN = ".klein"
 
     /** The song's file as it is. */
-    fun teil(l: Lied) = Teil(TON + l.id, Napi.MUSIK_LIED.with(l.id).path, l.dauer, l.groesse)
+    fun teil(l: Lied) = Teil(TON + l.id, Napi.MUSIK_LIED.with(l.id).path, l.dauer, 0)
 
     /** The small file of the song whose own [t] is; null for anything else. */
     fun klein(t: Teil): Teil? = if (istTon(t.key) && !t.key.endsWith(KLEIN)) Teil(klein(t.key), Napi.MUSIK_LIED.with(t.key.removePrefix(TON)).target("1"), t.dauer, 0) else null

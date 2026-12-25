@@ -52,7 +52,6 @@ class PlayerListeActivity : AppCompatActivity(), ListeTaten {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_hoeren)
         padForSystemBars(findViewById(R.id.hoeren_root))
-        zurueckZu(Intent(this, HomeActivity::class.java))
         ablage = Ablage.von(this)
         stand = findViewById(R.id.hoeren_stand)
         nochmal = findViewById(R.id.hoeren_nochmal)
@@ -68,6 +67,7 @@ class PlayerListeActivity : AppCompatActivity(), ListeTaten {
         ort = Ort(Reiter.entries[savedInstanceState?.getInt(REITER) ?: 0], intent.getStringExtra(FEED), intent.getStringExtra(AUTOR), intent.getBooleanExtra(SENDER, false))
         (ort.autor ?: ablage.podcasts.firstOrNull { it.feed == ort.feed }?.titel)?.let { findViewById<TextView>(R.id.hoeren_kopf).text = it }
         suche = findViewById(R.id.hoeren_suche)
+        zurueckZu(Intent(this, HomeActivity::class.java), suche = suche)
         if (ort.sender) {
             findViewById<TextView>(R.id.hoeren_kopf).setText(R.string.radio_sender)
             suche.setHint(R.string.radio_name)

@@ -133,8 +133,8 @@ class KachelActivity : ComponentActivity() {
         startActivity(Intent(this, HomeActivity::class.java))
         when {
             id == KachelIcon.WEITER -> startActivities(SpielerActivity.hinterListe(this))
-            id?.startsWith(KachelIcon.MUSIK) == true -> startActivity(MusikActivity.intent(this, MOrt(Art.PLAYLIST, id.removePrefix(KachelIcon.MUSIK))))
-            id?.startsWith(KachelIcon.ALBUM) == true -> startActivity(MusikActivity.intent(this, MOrt(Art.ALBUM, id.removePrefix(KachelIcon.ALBUM))))
+            id?.startsWith(KachelIcon.MUSIK) == true -> startActivities(arrayOf(MusikActivity.intent(this), MusikActivity.intent(this, MOrt(Art.PLAYLIST, id.removePrefix(KachelIcon.MUSIK)))))
+            id?.startsWith(KachelIcon.ALBUM) == true -> startActivities(arrayOf(MusikActivity.intent(this), MusikActivity.intent(this, MOrt(Art.ALBUM, id.removePrefix(KachelIcon.ALBUM)))))
             id?.startsWith(KachelIcon.SENDER) == true -> startActivities(arrayOf(PlayerListeActivity.intent(this), SpielerActivity.intent(this, id.removePrefix(KachelIcon.SENDER))))
             else -> Ueberblick.fuer(this, id)?.tap?.invoke()
         }

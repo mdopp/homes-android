@@ -55,11 +55,11 @@ class VorratTest {
         app.getSharedPreferences("homes_server", Context.MODE_PRIVATE).edit().putString("base_url", server.url("/").toString().trimEnd('/')).commit()
         Sammlung.vergessen(app)
         Speicher.von(app).liederWeg(emptySet())
-        val gross = 2 * Vorrat.GB
-        fun lied(id: String, mehr: String = "") = """{"id":"$id","titel":"T$id","band":"B$id","band_id":"b$id","album":"A$id","album_id":"a$id","dauer":100,"groesse":1000$mehr}"""
+        val lang = 2 * Vorrat.GB / 40_000
+        fun lied(id: String, mehr: String = "") = """{"id":"$id","titel":"T$id","band":"B$id","band_id":"b$id","album":"A$id","album_id":"a$id","dauer":100$mehr}"""
         s.vonHomes(
             """{"lieder":[${lied("mix")},${lied("herz", ""","herz":true""")},${lied("alt", ""","zuletzt_ms":5""")},${lied("fest")},${lied("nie", ""","dazu_ms":9""")},
-                {"id":"dick","titel":"Dick","album_id":"d","groesse":$gross,"herz":true}],"playlists":[{"id":"p","name":"Homes: Dein Mix","lieder":["mix"],"eigen":true}],"mix":"p","herz_alben":["bnie"]}""".byteInputStream(),
+                {"id":"dick","titel":"Dick","album_id":"d","dauer":$lang,"herz":true}],"playlists":[{"id":"p","name":"Homes: Dein Mix","lieder":["mix"],"eigen":true}],"mix":"p","herz_alben":["bnie"]}""".byteInputStream(),
             "x",
         )
     }
@@ -130,7 +130,7 @@ class VorratTest {
 
     @Test
     fun aSongThatIsGoneDoesNotStopTheRest() {
-        s.vonHomes("""{"lieder":[{"id":"weg","titel":"W","groesse":9,"herz":true},{"id":"da","titel":"D","groesse":9,"herz":true}],"playlists":[]}""".byteInputStream(), "y")
+        s.vonHomes("""{"lieder":[{"id":"weg","titel":"W","herz":true},{"id":"da","titel":"D","herz":true}],"playlists":[]}""".byteInputStream(), "y")
         netz(ConnectivityManager.TYPE_WIFI)
         assertEquals(ListenableWorker.Result.retry(), lauf())
         assertEquals(setOf("da"), Speicher.von(app).lieder().keys)

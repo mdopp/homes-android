@@ -22,6 +22,7 @@ import cloud.dopp.homes.hoeren.player.Bilder
 import org.json.JSONArray
 import org.json.JSONObject
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import cloud.dopp.homes.ui.KachelIcon
 import cloud.dopp.homes.ui.KachelActivity
 import cloud.dopp.homes.hoeren.player.Stueck
@@ -123,6 +124,17 @@ class MusikPreviewTest {
         assertEquals(MZeile.Wunsch("nord"), z.last())
     }
 
+    /** Owner 2026-12-25: „von der Suche landet man ein Level zu hoch und verlässt Musik“. */
+    @Test
+    fun backEndsTheSearchBeforeItLeaves() {
+        val a = seite(MOrt(Art.START), "suche", "nord")
+        a.onBackPressedDispatcher.onBackPressed()
+        assertFalse(a.isFinishing)
+        assertTrue(a.findViewById<android.widget.EditText>(R.id.musik_suche).text.isEmpty())
+        a.onBackPressedDispatcher.onBackPressed()
+        assertTrue(a.isFinishing)
+    }
+
     @Test
     fun anAlbumABandAPlaylistAndTheLetters() {
         val a = seite(MOrt(Art.ALBUM, "Hafenjahre"), "album")
@@ -175,7 +187,7 @@ class MusikPreviewTest {
             android.graphics.drawable.AdaptiveIconDrawable(null, android.graphics.drawable.BitmapDrawable(app.resources, b)).apply { setBounds(40 + i * 200, 40, 200 + i * 200, 200) }.draw(Canvas(out))
         }
         File("build/widget-preview/musik-icons.png").outputStream().use { out.compress(Bitmap.CompressFormat.PNG, 100, it) }
-        fun hin(was: String) = Robolectric.buildActivity(KachelActivity::class.java, manager.pinnedShortcuts.first { it.shortLabel == was }.intent!!).create().get().let { a -> generateSequence { shadowOf(a).nextStartedActivity }.first() }
+        fun hin(was: String) = Robolectric.buildActivity(KachelActivity::class.java, manager.pinnedShortcuts.first { it.shortLabel == was }.intent!!).create().get().let { a -> generateSequence { shadowOf(a).nextStartedActivity }.toList() }.also { assertEquals("Homes, its list, then it", 3, it.size) }.first()
         assertEquals(MusikActivity.intent(app, MOrt(Art.ALBUM, "Hafenjahre")).extras.toString(), hin("Hafenjahre").extras.toString())
         assertEquals(MusikActivity.intent(app, MOrt(Art.PLAYLIST, "p1")).extras.toString(), hin("Fürs Kochen").extras.toString())
         assertEquals(SpielerActivity.intent(app, nord.id).extras.toString(), hin("Radio Nord").extras.toString())
