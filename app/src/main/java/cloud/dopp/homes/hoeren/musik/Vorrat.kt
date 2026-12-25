@@ -37,9 +37,9 @@ object Vorrat {
     private const val STUNDEN = 12L
     private const val WIEDER = 30L
     private const val ALBEN = 10
-    private const val JE_SEKUNDE = 40_000 // bytes of a song Homes gives no size for
+    private const val JE_SEKUNDE = 40_000 // bytes
 
-    private fun bytes(l: Lied) = if (l.groesse > 0) l.groesse else (l.dauer * JE_SEKUNDE).toLong()
+    private fun bytes(l: Lied) = (l.dauer * JE_SEKUNDE).toLong()
 
     /** What is to be on the phone, the most wanted first; together never more than the room there is. */
     fun gewollt(s: Sammlung): List<Lied> {

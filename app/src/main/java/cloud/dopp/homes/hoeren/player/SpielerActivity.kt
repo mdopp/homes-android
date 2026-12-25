@@ -3,6 +3,7 @@ package cloud.dopp.homes.hoeren.player
 import android.content.Context
 import android.content.Intent
 import android.os.Bundle
+import android.widget.EditText
 import androidx.activity.ComponentActivity
 import androidx.activity.addCallback
 import androidx.appcompat.app.AlertDialog
@@ -160,8 +161,9 @@ class SpielerActivity : AppCompatActivity(), SpielerAnsicht.Taten {
         /** The list, and over it what plays or played last. */
         fun hinterListe(ctx: Context) = arrayOf(liste(ctx), Intent(ctx, SpielerActivity::class.java))
 
-        /** Opened from the widget or the notification nothing lies behind a screen: then back leads to [hin], not out of the app. */
-        fun ComponentActivity.zurueckZu(vararg hin: Intent) = onBackPressedDispatcher.addCallback(this) {
+        /** Opened from the widget or the notification nothing lies behind a screen: then back leads to [hin], not out of the app. A word in [suche] is a step of its own: back takes that away first. */
+        fun ComponentActivity.zurueckZu(vararg hin: Intent, suche: EditText? = null) = onBackPressedDispatcher.addCallback(this) {
+            if (!suche?.text.isNullOrEmpty()) return@addCallback suche.setText("")
             if (isTaskRoot) startActivities(hin)
             finish()
         }

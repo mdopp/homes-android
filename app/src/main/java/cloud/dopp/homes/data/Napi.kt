@@ -1964,7 +1964,6 @@ object Napi {
         const val JAHR = "jahr"
         const val GENRE = "genre"
         const val DAUER = "dauer"
-        const val GROESSE = "groesse"
         const val DAZU = "dazu_ms"
         const val MAL = "mal"
         const val ZULETZT = "zuletzt_ms"

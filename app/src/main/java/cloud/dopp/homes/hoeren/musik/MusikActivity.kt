@@ -60,7 +60,6 @@ class MusikActivity : AppCompatActivity(), MTaten {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_musik)
         padForSystemBars(findViewById(R.id.musik_root))
-        zurueckZu(Intent(this, HomeActivity::class.java))
         sammlung = Sammlung.von(this)
         val was = savedInstanceState ?: intent.extras
         ort = MOrt(Art.entries[was?.getInt(ART) ?: 0], was?.getString(WAS).orEmpty())
@@ -68,6 +67,7 @@ class MusikActivity : AppCompatActivity(), MTaten {
         suche = findViewById(R.id.musik_suche)
         suche.isVisible = ort.art == Art.START
         suche.doAfterTextChanged { zeichnen() }
+        zurueckZu(Intent(this, HomeActivity::class.java), suche = suche)
         findViewById<TextView>(R.id.musik_kopf).apply {
             val wort = KOPF[ort.art]
             isVisible = wort != null

@@ -317,6 +317,10 @@ class HoerenPreviewTest {
         }
         assertEquals(listOf("HomeActivity", "PlayerListeActivity"), zurueck(SpielerActivity::class.java, true))
         assertEquals(listOf("HomeActivity"), zurueck(PlayerListeActivity::class.java, true))
+        val gesucht = Robolectric.buildActivity(PlayerListeActivity::class.java).create().start().get()
+        val feld = gesucht.findViewById<android.widget.EditText>(R.id.hoeren_suche).apply { setText("wal") }
+        gesucht.onBackPressedDispatcher.onBackPressed()
+        assertTrue("the search ends first", feld.text.isEmpty() && !gesucht.isFinishing)
         assertEquals("what lies below comes back", emptyList<String>(), zurueck(SpielerActivity::class.java, false) + zurueck(PlayerListeActivity::class.java, false))
     }
 
