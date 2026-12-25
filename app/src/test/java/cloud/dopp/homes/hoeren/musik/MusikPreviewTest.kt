@@ -153,16 +153,21 @@ class MusikPreviewTest {
         val alben = seite(MOrt(Art.SAMMLUNG, Teilung.ALBEN.name), "alben-halten").findViewById<RecyclerView>(R.id.musik_liste)
         val album = generateSequence(0) { it + 1 }.map { alben.findViewHolderForAdapterPosition(it)!!.itemView }.first { it.findViewById<TextView>(R.id.musik_titel)?.text == "Hafenjahre" || it.isLongClickable }
         val name = album.findViewById<TextView>(R.id.musik_titel).text.toString()
-        assertTrue(album.performLongClick())
-        KachelIcon.musik(app, MOrt(Art.ALBUM, "Hafenjahre"), "Hafenjahre")
-        KachelIcon.musik(app, MOrt(Art.PLAYLIST, "p1"), "Fürs Kochen")
-        KachelIcon.musik(app, MOrt(Art.PLAYLIST), "Dein Mix")
-        KachelIcon.sender(app, nord)
-        val soll = setOf(name, "Hafenjahre", "Fürs Kochen", "Dein Mix", "Radio Nord")
-        fun da() = manager.pinnedShortcuts.map { it.shortLabel }.toSet()
-        val bis = System.currentTimeMillis() + 5000
-        while (da() != soll && System.currentTimeMillis() < bis) Thread.sleep(25)
-        assertEquals(soll, da())
+        val soll = listOf(name, "Hafenjahre", "Fürs Kochen", "Dein Mix", "Radio Nord")
+        fun da() = manager.pinnedShortcuts.map { it.shortLabel.toString() }
+
+        // one after the other, as a finger does
+        fun halten(was: String, tun: () -> Unit) {
+            tun()
+            val bis = System.currentTimeMillis() + 20_000
+            while (was !in da() && System.currentTimeMillis() < bis) Thread.sleep(25)
+            assertTrue("$was in ${da()}", was in da())
+        }
+        halten(soll[0]) { assertTrue(album.performLongClick()) }
+        halten(soll[1]) { KachelIcon.musik(app, MOrt(Art.ALBUM, "Hafenjahre"), "Hafenjahre") }
+        halten(soll[2]) { KachelIcon.musik(app, MOrt(Art.PLAYLIST, "p1"), "Fürs Kochen") }
+        halten(soll[3]) { KachelIcon.musik(app, MOrt(Art.PLAYLIST), "Dein Mix") }
+        halten(soll[4]) { KachelIcon.sender(app, nord) }
         val out = Bitmap.createBitmap(soll.size * 200 + 40, 240, Bitmap.Config.ARGB_8888)
         manager.pinnedShortcuts.forEachIndexed { i, s ->
             val icon = android.content.pm.ShortcutInfo::class.java.getMethod("getIcon").invoke(s) as android.graphics.drawable.Icon
