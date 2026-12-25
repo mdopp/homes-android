@@ -395,10 +395,10 @@ class HoerenPreviewTest {
     }
 
     @Test
-    fun aBookHasOneBarOverTheWholeAndNoSpeaker() {
+    fun aBookHasOneBarOverTheWholeAndGoesToASpeaker() {
         val v = spieler(Spielstand(wal, 30_120.0, 87_300.0, spielt = true), "buch")
         assertTrue(texte(v).containsAll(listOf("8:22:00", "−15:53:00")))
-        assertFalse(v.findViewById<View>(R.id.spieler_lautsprecher).isVisible)
+        assertTrue(v.findViewById<View>(R.id.spieler_lautsprecher).isVisible)
     }
 
     @Test

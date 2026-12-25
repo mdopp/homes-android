@@ -117,7 +117,6 @@ class SpielerAnsicht(private val root: View, private val taten: Taten) {
             isVisible = z.satz != null
         }
         root.findViewById<Button>(R.id.spieler_lautsprecher).apply {
-            isVisible = z.stueck.buch == null // a book has no address a speaker may fetch
             setText(if (z.box == null) R.string.hoeren_lautsprecher else R.string.hoeren_hier_weiter)
         }
     }

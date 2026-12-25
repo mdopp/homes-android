@@ -142,6 +142,15 @@ class WiedergabeTest {
         bis("on the speaker") { w.laufendes() == id }
     }
 
+    /** The box fetches a book itself: named by its id, its files are not asked for (owner 2026-12-25). */
+    @Test
+    fun aBookOnASpeaker() {
+        val wal = Stueck(Stueck.buchId("b1"), "Wal", "Autor", 7200.0, 0, emptyList())
+        w.auf(wal, kueche, 700.0)
+        bis("on the speaker") { w.laufendes() == wal.id }
+        assertEquals("buch:b1", wal.adresse)
+    }
+
     @Test
     fun aTapShowsAtOnceAndTheSpeakersWordStands() {
         auf()

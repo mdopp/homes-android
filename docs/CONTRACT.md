@@ -1854,11 +1854,11 @@ player“, and ADR 0001 §17.
   phone plays; without one the station plays on a speaker only. `text` says what it plays and from where. Live: it is stopped, never paused, and has no place, no
   bar and nothing to keep. `GET …/radio/suche?q=` finds by name or link, `POST …/radio` adds, `POST …/radio/weg`
   deletes, for everybody at home.
-- **On a speaker** (episodes and stations): `GET` and `POST /napi/hoeren/lautsprecher`, at home or over the VPN (homes ADR 0009;
+- **On a speaker** (episodes, stations and, as `buch:<id>`, audiobooks): `GET` and `POST /napi/hoeren/lautsprecher`, at home or over the VPN (homes ADR 0009;
   from outside Homes' sentence is shown). `sprung` says whether it went to the position, read back by Homes: `ja`,
   `nein` (the screen says it plays from the start), else „sagt er nicht“. „Hier weiterhören“ stops it and goes on here.
   Meanwhile the player steers it (`Wiedergabe.kt`, `POST /napi/hoeren/lautsprecher/steuern` with `was` `stand`, `pause`,
   `weiter`, `springen` or `laut`): a tap shows at once, what Homes reads back stands, asked every 2 seconds while a
   screen shows it, and where it is counts as heard here. `da: false`: something else plays there by now, and it is let
-  go. An episode tapped meanwhile plays on that speaker. A book has no address a speaker could fetch, so the button is not there. No Google Cast, no Play services.
+  go. An episode tapped meanwhile plays on that speaker. No Google Cast, no Play services.
 - **The pairing ends**: the record, the sound and the jobs go.
