@@ -1,0 +1,106 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- „Musik“ and every page of it (hoeren/musik/MusikActivity.kt). -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/musik_root"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:focusableInTouchMode="true"
+    android:orientation="vertical"
+    android:paddingStart="@dimen/screen_gutter"
+    android:paddingEnd="@dimen/screen_gutter"
+    android:paddingTop="@dimen/space_lg">
+
+    <TextView
+        android:id="@+id/musik_kopf"
+        style="@style/Text.Homes.Headline"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginBottom="@dimen/space_sm"
+        android:text="@string/musik" />
+
+    <EditText
+        android:id="@+id/musik_suche"
+        android:layout_width="match_parent"
+        android:layout_height="48dp"
+        android:background="@drawable/field_homes"
+        android:drawableStart="@drawable/ic_suche"
+        android:drawablePadding="@dimen/space_xs"
+        android:drawableTint="@color/gestaltung_muted"
+        android:hint="@string/musik_suche"
+        android:imeOptions="actionSearch"
+        android:importantForAutofill="no"
+        android:inputType="text"
+        android:maxLines="1"
+        android:paddingStart="@dimen/space_sm"
+        android:paddingEnd="@dimen/space_sm"
+        android:textColor="@color/gestaltung_ink"
+        android:textColorHint="@color/gestaltung_muted" />
+
+    <LinearLayout
+        android:id="@+id/musik_reiter"
+        android:layout_width="match_parent"
+        android:layout_height="48dp"
+        android:background="@drawable/seg_homes"
+        android:orientation="horizontal"
+        android:visibility="gone">
+
+        <TextView
+            android:id="@+id/musik_reiter_baender"
+            style="@style/Text.Homes.Reiter"
+            android:text="@string/musik_baender" />
+
+        <TextView
+            android:id="@+id/musik_reiter_alben"
+            style="@style/Text.Homes.Reiter"
+            android:text="@string/musik_alben" />
+
+        <TextView
+            android:id="@+id/musik_reiter_genres"
+            style="@style/Text.Homes.Reiter"
+            android:text="@string/musik_genres" />
+    </LinearLayout>
+
+    <TextView
+        android:id="@+id/musik_stand"
+        style="@style/Text.Homes.Body"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/space_xs"
+        android:accessibilityLiveRegion="polite"
+        android:visibility="gone" />
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:orientation="horizontal">
+
+        <androidx.swiperefreshlayout.widget.SwipeRefreshLayout
+            android:id="@+id/musik_ziehen"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="1">
+
+            <androidx.recyclerview.widget.RecyclerView
+                android:id="@+id/musik_liste"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:clipToPadding="false"
+                android:paddingTop="@dimen/space_sm"
+                android:paddingBottom="@dimen/space_xl" />
+        </androidx.swiperefreshlayout.widget.SwipeRefreshLayout>
+
+        <LinearLayout
+            android:id="@+id/musik_buchstaben"
+            android:layout_width="28dp"
+            android:layout_height="match_parent"
+            android:layout_marginTop="@dimen/space_sm"
+            android:layout_marginEnd="-12dp"
+            android:layout_marginBottom="@dimen/space_sm"
+            android:importantForAccessibility="noHideDescendants"
+            android:orientation="vertical"
+            android:visibility="gone" />
+    </LinearLayout>
+
+    <include layout="@layout/laeuft_gerade" />
+</LinearLayout>

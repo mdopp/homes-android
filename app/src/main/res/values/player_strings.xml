@@ -163,4 +163,22 @@
         <item quantity="one">%d Album</item>
         <item quantity="other">%d Alben</item>
     </plurals>
+    <string name="musik_holt">Lädt eure Musik …</string>
+    <string name="musik_leer">In eurer Sammlung ist noch keine Musik.</string>
+    <string name="musik_als_naechstes">Als Nächstes spielen</string>
+    <string name="musik_als_naechstes_da">„%s“ kommt als Nächstes.</string>
+    <string name="musik_ans_ende">Ans Ende der Liste</string>
+    <string name="musik_ans_ende_da">„%s“ kommt am Ende der Liste.</string>
+    <string name="musik_zu_playlist">Zu einer Playlist</string>
+    <string name="musik_zur_band">Zur Band</string>
+    <string name="musik_nicht_mix">Nicht mehr in meinen Mix</string>
+    <string name="musik_nicht_mix_da">Das Lied kommt nicht mehr in deinen nächsten Mix.</string>
+    <string name="musik_playlist_da">Steht in der Playlist.</string>
+    <string name="musik_playlist_angelegt">Die Playlist ist angelegt.</string>
+    <string name="musik_playlist_name">Name</string>
+    <string name="musik_playlist_weg_frage">Playlist „%s“ löschen? Die Lieder bleiben in der Sammlung.</string>
+    <string name="musik_umbenennen">Umbenennen</string>
+    <string name="musik_name_fertig">Fertig</string>
+    <string name="musik_wuenscht">Schreibt es auf die Wunschliste …</string>
+    <string name="musik_raus">„%s“ ist aus der Playlist genommen.</string>
 </resources>

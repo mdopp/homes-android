@@ -902,6 +902,7 @@ object Napi {
         const val STANDORT_IMPORT = "standort-import"
         const val MUSIK = "musik"
         const val PODCASTS = "podcasts"
+        const val MUSIK_FUER_DICH = "musik-fuer-dich" // Homes' row of the person's mix: here the whole collection
         const val PLATTE = "platte"
         const val DISCOGS = "discogs"
         const val DATEN_SICHERN = "daten-sichern"

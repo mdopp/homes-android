@@ -83,6 +83,9 @@ class MusikClient(private val base: String, private val token: String, private v
     fun playlist(was: String, id: String? = null, name: String? = null, lied: String? = null, lieder: List<String>? = null, nach: Int? = null): Antwort<String> =
         Napi.MUSIK_PLAYLIST.let { e -> rufe(e.request(base, token, body = e.json(was, id, name, lied, lieder?.let(::JSONArray), nach).asBody())) { o -> o.optString(PlaylistJson.ID) } }
 
+    /** [was] on the household's wish list; Homes' sentence on it. */
+    fun wuenschen(was: String): Antwort<String> = Napi.WUENSCHE.let { e -> rufe(e.request(base, token, body = e.json(Napi.WunschWort.DAZU, was, WUNSCH_ART, null, null).asBody())) { HomesHttp.text(it, Napi.BlattJson.SATZ) } }
+
     fun boxen(): Antwort<List<Box>> = rufe(Napi.MUSIK_BOXEN.request(base, token)) { o ->
         o.optJSONArray(LautsprecherJson.LAUTSPRECHER)?.objekte()?.map { Box(it.optString(LautsprecherJson.ENTITY_ID), it.optString(LautsprecherJson.NAME)) }
     }
@@ -106,6 +109,7 @@ class MusikClient(private val base: String, private val token: String, private v
         HomesHttp.rufe(http, r, Antwort.Zeit, Antwort.Offline) { code, body -> AuftraegeClient.antwortAus(code, body) { o -> o?.let(aus) } }
 
     companion object {
+        private const val WUNSCH_ART = "Musik" // Homes' word for the kind of wish
         private const val AUF_EINMAL = 100
 
         /** A speaker is asked until it plays. */

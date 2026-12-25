@@ -1,0 +1,129 @@
+package cloud.dopp.homes.hoeren.musik
+
+import android.app.Application
+import android.graphics.Bitmap
+import android.graphics.Canvas
+import android.graphics.Color
+import android.graphics.LinearGradient
+import android.graphics.Paint
+import android.graphics.Shader
+import android.os.Looper
+import android.view.View
+import android.widget.EditText
+import android.widget.TextView
+import androidx.recyclerview.widget.RecyclerView
+import androidx.test.core.app.ApplicationProvider
+import cloud.dopp.homes.R
+import cloud.dopp.homes.RepoFiles
+import cloud.dopp.homes.hoeren.player.Ablage
+import cloud.dopp.homes.hoeren.player.Bilder
+import org.json.JSONArray
+import org.json.JSONObject
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
+import org.junit.Before
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.Robolectric
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.Shadows.shadowOf
+import org.robolectric.annotation.Config
+import org.robolectric.annotation.GraphicsMode
+import org.robolectric.shadows.ShadowDialog
+import java.io.File
+
+/** „Musik“ page by page with an invented collection, drawn into `build/widget-preview/musik-<name>.png` beside the sketch. */
+@RunWith(RobolectricTestRunner::class)
+@GraphicsMode(GraphicsMode.Mode.NATIVE)
+@Config(sdk = [34], qualifiers = "w411dp-h891dp-night-xxhdpi")
+class MusikPreviewTest {
+    private val app: Application = ApplicationProvider.getApplicationContext()
+
+    private fun lied(id: Int, titel: String, band: String, album: String, nr: Int, jahr: Int, dauer: Int, zuletzt: Long = 0) = JSONObject()
+        .put("id", "l$id").put("titel", titel).put("von", band).put("band", band).put("album", album).put("album_id", album).put("nr", nr).put("jahr", jahr)
+        .put("genre", "Indie").put("dauer", dauer).put("mal", 20 - id).put("zuletzt_ms", zuletzt).put("herz", id % 2 == 0)
+
+    @Before
+    fun setUp() {
+        Ablage.vergessen(app)
+        Sammlung.vergessen(app)
+        val lieder = listOf(
+            lied(1, "Ablegen", "Nordlicht", "Hafenjahre", 1, 2019, 192), lied(2, "Lichter am Kai", "Nordlicht", "Hafenjahre", 2, 2019, 245, 900),
+            lied(3, "Nordwind", "Nordlicht", "Hafenjahre", 3, 2019, 228), lied(4, "Zwei Uhr früh", "Nordlicht", "Hafenjahre", 4, 2019, 320),
+            lied(5, "Zu Fuß", "Lina Morgen", "Zu Fuß", 1, 2021, 200, 800), lied(6, "Nach Norden", "Kaffee um drei", "Montag", 1, 2015, 180, 700),
+            lied(7, "Moosgrün", "Moos", "Wald", 1, 2010, 240), lied(8, "Letzte Bahn", "Night Tram", "Nordstern", 1, 2018, 260),
+        ) + (10..45).map { lied(it, "Lied $it", "${'A' + it % 26} Band $it", "Album $it", 1, 2000, 200) }
+        val lists = JSONArray()
+            .put(JSONObject().put("id", "p0").put("name", "Homes: Dein Mix").put("eigen", true).put("lieder", JSONArray((1..8).map { "l$it" })))
+            .put(JSONObject().put("id", "p1").put("name", "Fürs Kochen").put("eigen", true).put("lieder", JSONArray(listOf("l3", "l5", "l7", "l8"))))
+        Sammlung.von(app).vonHomes(JSONObject().put("lieder", JSONArray(lieder)).put("playlists", lists).put("mix", "p0"), "x")
+        listOf("Hafenjahre" to 0xffd9653b, "Zu Fuß" to 0xff4c8c96, "Montag" to 0xffb98a2e, "Wald" to 0xff3f9a6c, "Nordstern" to 0xff7c5cbf).forEach { (a, f) -> malen(Lieder.bild(a), f.toInt()) }
+    }
+
+    private fun malen(url: String, farbe: Int) {
+        val b = Bitmap.createBitmap(512, 512, Bitmap.Config.ARGB_8888)
+        Canvas(b).drawPaint(Paint().apply { shader = LinearGradient(0f, 0f, 512f, 512f, farbe, Color.rgb(70, 24, 60), Shader.TileMode.CLAMP) })
+        Bilder.behalten(app, url, b)
+        Bilder.holen(app, listOf(url))
+    }
+
+    private fun seite(o: MOrt, name: String, suche: String = ""): MusikActivity {
+        val a = Robolectric.buildActivity(MusikActivity::class.java, MusikActivity.intent(app, o)).setup().get()
+        if (suche.isNotEmpty()) a.findViewById<EditText>(R.id.musik_suche).setText(suche)
+        repeat(20) {
+            shadowOf(Looper.getMainLooper()).idle()
+            Thread.sleep(10)
+        }
+        malen(a.window.decorView, name)
+        return a
+    }
+
+    private fun malen(v: View, name: String) {
+        val m = app.resources.displayMetrics
+        v.measure(View.MeasureSpec.makeMeasureSpec(m.widthPixels, View.MeasureSpec.EXACTLY), View.MeasureSpec.makeMeasureSpec(m.heightPixels, View.MeasureSpec.EXACTLY))
+        v.layout(0, 0, m.widthPixels, m.heightPixels)
+        val out = Bitmap.createBitmap(m.widthPixels, m.heightPixels, Bitmap.Config.ARGB_8888)
+        v.draw(Canvas(out))
+        File(RepoFiles.root, "app/build/widget-preview").apply { mkdirs() }.let { File(it, "musik-$name.png") }.outputStream().use { out.compress(Bitmap.CompressFormat.PNG, 100, it) }
+    }
+
+    private fun zeilen(a: MusikActivity) = (a.findViewById<RecyclerView>(R.id.musik_liste).adapter as Ansicht).currentList
+
+    private fun zeile(a: MusikActivity, i: Int) = a.findViewById<RecyclerView>(R.id.musik_liste).findViewHolderForAdapterPosition(i)!!.itemView
+
+    @Test
+    fun itOpensWithTheMixWhatWasHeardAndTheCollection() {
+        val a = seite(MOrt(Art.START), "start")
+        val z = zeilen(a)
+        assertEquals(listOf("l1", "l2", "l3", "l4", "l5", "l6", "l7", "l8"), (z[0] as MZeile.Mix).ids)
+        assertEquals(listOf("Hafenjahre", "Zu Fuß", "Montag"), (z[2] as MZeile.Kacheln).alben.map { it.titel })
+        zeile(a, 5).performClick()
+        assertEquals(Art.SAMMLUNG.ordinal, shadowOf(a).nextStartedActivity.getIntExtra("art", -1))
+    }
+
+    @Test
+    fun aWordFindsAndWhatIsMissingCanBeWished() {
+        val z = zeilen(seite(MOrt(Art.START), "suche", "nord"))
+        assertEquals("Nordwind", (z[1] as MZeile.Reihe).lied.titel)
+        assertTrue(z.filterIsInstance<MZeile.Eintrag>().map { it.titel }.containsAll(listOf("Nordlicht", "Nordstern")))
+        assertEquals(MZeile.Wunsch("nord"), z.last())
+    }
+
+    @Test
+    fun anAlbumABandAPlaylistAndTheLetters() {
+        val a = seite(MOrt(Art.ALBUM, "Hafenjahre"), "album")
+        assertEquals(listOf(1, 2, 3, 4), zeilen(a).filterIsInstance<MZeile.Reihe>().map { it.nr })
+        zeile(a, 0).findViewById<View>(R.id.musik_herz).performClick()
+        assertTrue(Sammlung.von(app).herz("Hafenjahre"))
+        zeile(a, 1).performLongClick()
+        val blatt = ShadowDialog.getLatestDialog()
+        assertEquals("Ablegen", blatt.findViewById<TextView>(R.id.musik_titel).text.toString())
+        malen(blatt.window!!.decorView, "gehalten")
+        seite(MOrt(Art.BAND, "Nordlicht"), "band")
+        assertTrue(zeilen(seite(MOrt(Art.PLAYLIST, "p1"), "playlist")).filterIsInstance<MZeile.Reihe>().all { it.griff })
+        assertTrue("Homes makes its own anew", zeilen(seite(MOrt(Art.PLAYLIST, "p0"), "mix")).filterIsInstance<MZeile.Reihe>().none { it.griff })
+        val s = seite(MOrt(Art.SAMMLUNG, Teilung.BAENDER.name), "baender")
+        assertEquals(View.VISIBLE, s.findViewById<View>(R.id.musik_buchstaben).visibility)
+        seite(MOrt(Art.LIEBLINGE), "lieblinge")
+    }
+}

@@ -2,6 +2,7 @@ package cloud.dopp.homes.hoeren.player
 
 import android.content.ComponentName
 import android.content.Context
+import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
 import android.os.SystemClock
@@ -12,10 +13,12 @@ import androidx.media3.common.PlaybackException
 import androidx.media3.common.Player
 import androidx.media3.common.util.UnstableApi
 import androidx.media3.session.MediaController
+import androidx.media3.session.SessionCommand
 import androidx.media3.session.SessionToken
 import cloud.dopp.homes.R
 import cloud.dopp.homes.auftraege.AuftraegeClient.Antwort
 import cloud.dopp.homes.data.Napi
+import cloud.dopp.homes.hoeren.musik.Sammlung
 import com.google.common.util.concurrent.ListenableFuture
 import java.util.concurrent.CancellationException
 import java.util.concurrent.ExecutionException
@@ -106,6 +109,7 @@ class Wiedergabe(private val ctx: Context, private val neu: () -> Unit) {
      * speaker plays, it goes on there.
      */
     fun spielen(s: Stueck, ab: Double? = null) {
+        if (s.musik != null) return weiterReihe(s)
         fern?.let { return auf(s, it.box, ab ?: ablage.beginn(s.id)) }
         if (s.teile.isEmpty()) return dateienHolen(s)
         satz = null
@@ -120,6 +124,45 @@ class Wiedergabe(private val ctx: Context, private val neu: () -> Unit) {
             prepare()
             play()
         }
+    }
+
+    /** Songs one after the other, by their ids, from [index] on, [ms] into that one. */
+    fun reihe(ids: List<String>, index: Int = 0, ms: Long = 0) {
+        satz = null
+        player?.run {
+            setMediaItems(ids.map(::item), index, ms)
+            prepare()
+            play()
+        }
+        ticken()
+    }
+
+    /** The songs laid on last go on where they were; one that is not among them plays alone. */
+    private fun weiterReihe(s: Stueck) {
+        val q = Sammlung.von(ctx).schlange?.takeIf { it.lieder.getOrNull(it.index) == s.musik }
+        if (q == null) reihe(listOfNotNull(s.musik)) else reihe(q.lieder, q.index, q.ms)
+    }
+
+    private fun item(lied: String) = MediaItem.Builder().setMediaId(Stueck.musikId(lied)).build()
+
+    /** [ids] behind the song that plays, or ([amEnde]) behind the last; with nothing laid on they play now. */
+    fun dazu(ids: List<String>, amEnde: Boolean) {
+        val p = player ?: return
+        if (!Stueck.istMusik(hier())) return reihe(ids)
+        p.addMediaItems(if (amEnde) p.mediaItemCount else p.currentMediaItemIndex + 1, ids.map(::item))
+    }
+
+    /** To the song before or after; the one before only at a song's beginning, else its own start. */
+    fun lied(vor: Boolean) {
+        player?.run { if (vor) seekToNext() else seekToPrevious() }
+        ticken()
+    }
+
+    /** What is laid on, for „Als Nächstes“: the player's own row. */
+    val reihe: MediaController? get() = player?.takeIf { Stueck.istMusik(hier()) }
+
+    fun befehl(was: SessionCommand, minuten: Int? = null) {
+        player?.sendCustomCommand(was, Bundle().apply { minuten?.let { putInt(HoerenDienst.MINUTEN, it) } })
     }
 
     private fun dateienHolen(s: Stueck) {
@@ -181,7 +224,7 @@ class Wiedergabe(private val ctx: Context, private val neu: () -> Unit) {
         val p = player?.takeIf { it.currentMediaItem?.mediaId == s.id }
         val laeuft = p != null && p.playbackState != Player.STATE_IDLE
         val dauer = p?.duration?.takeIf { laeuft && it > 0 }?.div(1000.0) ?: s.dauer
-        val wo = if (p != null && laeuft) p.currentPosition / 1000.0 else ablage.beginn(s.id)
+        val wo = if (p != null && laeuft) p.currentPosition / 1000.0 else Sammlung.von(ctx).schlange?.takeIf { s.musik != null }?.let { it.ms / 1000.0 } ?: ablage.beginn(s.id)
         return Spielstand(s, wo, dauer, p?.playWhenReady == true && laeuft && p.playbackState != Player.STATE_ENDED, ablage.tempo, satz ?: sagt(p, s.radio != null), bild = bild, springt = s.radio == null)
     }
 

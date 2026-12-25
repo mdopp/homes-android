@@ -61,6 +61,18 @@
             android:scaleType="fitCenter"
             android:src="@drawable/ic_ctl_play"
             app:tint="@color/gestaltung_ink" />
+
+        <ImageButton
+            android:id="@+id/laeuft_vor"
+            android:layout_width="48dp"
+            android:layout_height="48dp"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:contentDescription="@string/musik_vor"
+            android:padding="12dp"
+            android:scaleType="fitCenter"
+            android:src="@drawable/media3_icon_next"
+            android:visibility="gone"
+            app:tint="@color/gestaltung_ink" />
     </LinearLayout>
 
     <ProgressBar

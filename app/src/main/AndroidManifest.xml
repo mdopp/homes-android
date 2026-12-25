@@ -259,6 +259,10 @@
             android:exported="false"
             android:theme="@style/Theme.Homes" />
         <activity
+            android:name=".hoeren.musik.MusikActivity"
+            android:exported="false"
+            android:theme="@style/Theme.Homes" />
+        <activity
             android:name=".hoeren.player.SpielerActivity"
             android:exported="false"
             android:launchMode="singleTop"
