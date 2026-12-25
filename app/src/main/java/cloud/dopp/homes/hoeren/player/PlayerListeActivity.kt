@@ -18,6 +18,8 @@ import androidx.recyclerview.widget.RecyclerView
 import androidx.swiperefreshlayout.widget.SwipeRefreshLayout
 import cloud.dopp.homes.R
 import cloud.dopp.homes.auftraege.AuftraegeClient.Antwort
+import cloud.dopp.homes.hoeren.player.SpielerActivity.Companion.zurueckZu
+import cloud.dopp.homes.ui.HomeActivity
 import cloud.dopp.homes.ui.padForSystemBars
 import java.util.concurrent.Executors
 
@@ -49,6 +51,7 @@ class PlayerListeActivity : AppCompatActivity(), ListeTaten {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_hoeren)
         padForSystemBars(findViewById(R.id.hoeren_root))
+        zurueckZu(Intent(this, HomeActivity::class.java))
         ablage = Ablage.von(this)
         stand = findViewById(R.id.hoeren_stand)
         nochmal = findViewById(R.id.hoeren_nochmal)
