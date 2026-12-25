@@ -108,6 +108,7 @@ class Ansicht(private val taten: MTaten) : ListAdapter<MZeile, RecyclerView.View
         val ctx = v.context
         worte(v, z.lied.titel, listOf(z.lied.von, z.lied.album.takeIf { z.nr == null && !z.griff }).filterNot { it.isNullOrEmpty() }.joinToString(" · "), Lieder.bild(z.lied.albumId))
         v.findViewById<View>(R.id.musik_bild).isVisible = z.nr == null
+        v.setBackgroundResource(if (z.nr == null) R.drawable.card_homes else R.drawable.musik_linie)
         v.findViewById<TextView>(R.id.musik_nr).apply {
             isVisible = z.nr != null
             text = z.nr?.toString()
@@ -129,6 +130,7 @@ class Ansicht(private val taten: MTaten) : ListAdapter<MZeile, RecyclerView.View
     private fun eintrag(v: View, z: MZeile.Eintrag) {
         worte(v, z.titel, z.unten, z.bild)
         v.findViewById<View>(R.id.musik_bild).isVisible = true
+        v.setBackgroundResource(R.drawable.card_homes)
         v.findViewById<View>(R.id.musik_unten).isVisible = true
         v.findViewById<View>(R.id.musik_nr).isVisible = false
         v.findViewById<TextView>(R.id.musik_titel).setTextColor(v.context.getColorStateList(R.color.gestaltung_ink))

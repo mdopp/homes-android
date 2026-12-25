@@ -67,7 +67,7 @@ class Seiten(private val ctx: Context, private val s: Sammlung, private val spie
 
     private fun suchen(was: String): List<MZeile> {
         val t = s.suchen(was)
-        val weitere = t.baender.map(::bandEintrag) + t.alben.map(::eintrag) + playlists().filter { Liste.flach(was) in Liste.flach(it.name) }.map(::eintrag)
+        val weitere = t.baender.map(::bandEintrag).map { it.copy(unten = ctx.getString(R.string.musik_art_band, it.unten)) } + t.alben.map(::eintrag).map { it.copy(unten = ctx.getString(R.string.musik_art_album, it.unten)) } + playlists().filter { Liste.flach(was) in Liste.flach(it.name) }.map(::eintrag)
         return buildList {
             if (t.lieder.isNotEmpty()) add(MZeile.Kopf(ctx.getString(R.string.musik_lieder)))
             addAll(mitBild(t.lieder))
@@ -80,7 +80,7 @@ class Seiten(private val ctx: Context, private val s: Sammlung, private val spie
 
     private fun album(a: Album): List<MZeile> {
         val ids = a.lieder.map { it.id }
-        val unten = listOfNotNull(a.jahr.takeIf { it > 0 }?.toString(), lang(a.lieder)).joinToString(" · ")
+        val unten = listOfNotNull(a.jahr.takeIf { it > 0 }?.toString(), lang(a.lieder)).joinToString("") { "· $it " }.trim()
         return listOf(MZeile.Gross(Lieder.bild(a.id), a.name, a.band, unten, ids, a.id, s.herz(a.id))) + a.lieder.mapIndexed { i, l -> MZeile.Reihe(l, ids, i, l.id == spielt, nr = i + 1) }
     }
 

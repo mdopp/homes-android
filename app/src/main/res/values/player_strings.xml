@@ -181,4 +181,6 @@
     <string name="musik_name_fertig">Fertig</string>
     <string name="musik_wuenscht">Schreibt es auf die Wunschliste …</string>
     <string name="musik_raus">„%s“ ist aus der Playlist genommen.</string>
+    <string name="musik_art_band">Band · %s</string>
+    <string name="musik_art_album">Album · %s</string>
 </resources>

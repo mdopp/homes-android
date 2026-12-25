@@ -80,6 +80,8 @@
             android:layout_width="0dp"
             android:layout_height="52dp"
             android:layout_weight="1"
+            android:drawableStart="@drawable/ic_ctl_play"
+            android:drawableTint="@color/knopf_text"
             android:text="@string/musik_abspielen" />
 
         <Button
@@ -89,6 +91,8 @@
             android:layout_height="52dp"
             android:layout_marginStart="@dimen/space_xs"
             android:layout_weight="1"
+            android:drawableStart="@drawable/ic_mischen"
+            android:drawableTint="@color/gestaltung_ink"
             android:text="@string/musik_mischen"
             android:textColor="@color/gestaltung_ink" />
 
