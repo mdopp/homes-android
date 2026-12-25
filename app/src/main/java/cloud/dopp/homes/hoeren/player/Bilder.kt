@@ -15,6 +15,8 @@ import androidx.core.graphics.scale
 import androidx.core.net.toUri
 import cloud.dopp.homes.R
 import cloud.dopp.homes.data.Napi
+import cloud.dopp.homes.hoeren.musik.Lieder
+import cloud.dopp.homes.hoeren.musik.Sammlung
 import cloud.dopp.homes.laufwerk.Vorschau
 import java.io.File
 import java.io.IOException
@@ -157,7 +159,7 @@ object Bilder {
     /** Only the pictures of what [ablage] knows stay; what failed may be tried again. */
     fun aufraeumen(ctx: Context, ablage: Ablage) {
         gescheitert.clear()
-        val bleibt = (ablage.podcasts.flatMap { p -> quellen(p) + p.folgen.mapNotNull { it.bild } } + (ablage.buecher + ablage.sender.orEmpty()).flatMap { quellen(ablage, it) }).toSet().map { datei(ctx, it).name }.toSet()
+        val bleibt = (ablage.podcasts.flatMap { p -> quellen(p) + p.folgen.mapNotNull { it.bild } } + (ablage.buecher + ablage.sender.orEmpty()).flatMap { quellen(ablage, it) } + Sammlung.von(ctx).lieder.map { Lieder.bild(it.albumId) }).toSet().map { datei(ctx, it).name }.toSet()
         ordner(ctx).listFiles()?.filter { it.name !in bleibt }?.forEach { it.delete() }
     }
 

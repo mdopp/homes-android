@@ -120,4 +120,11 @@
     <string name="radio_weg">„%1$s“ ist gelöscht.</string>
     <string name="radio_dazu">Radiosender</string>
     <string name="radio_dazu_wie">Tippe hier und such ihn mit seinem Namen.</string>
+
+    <!-- Musik (hoeren/musik) -->
+    <string name="musik_zurueck">Lied davor</string>
+    <string name="musik_vor">Nächstes Lied</string>
+    <string name="musik_herz">Zu den Lieblingen</string>
+    <string name="musik_herz_weg">Aus den Lieblingen nehmen</string>
+    <string name="musik_mischen">Mischen</string>
 </resources>

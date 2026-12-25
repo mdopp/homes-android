@@ -34,12 +34,12 @@ class HoerenDienstTest {
         val wal = Stueck(Stueck.buchId("b"), "Der Wal", "", 900.0, 0, listOf(Teil("b/1", "/napi/1", 600.0, 1), Teil("b/2", "/napi/2", 300.0, 1)))
         a.buecherVonHomes(Wissen(emptyList(), listOf(wal), emptyMap()))
         a.buch(wal)
-        val quelle = StueckQuelle(a, Speicher.von(app)).createMediaSource(HoerenDienst.stueckAlsItem(wal))
+        val quelle = StueckQuelle(Speicher.von(app), a::stueck) { false }.createMediaSource(HoerenDienst.stueckAlsItem(wal))
         assertEquals(wal.id, quelle.mediaItem.mediaId)
         val t = quelle.initialTimeline!!
         assertEquals(1, t.windowCount)
         assertEquals(900_000L, t.getWindow(0, Timeline.Window()).durationMs)
-        val eine = StueckQuelle(a, Speicher.von(app)).createMediaSource(MediaItem.Builder().setMediaId("fremd").setUri("https://x.example/a.mp3").build())
+        val eine = StueckQuelle(Speicher.von(app), a::stueck) { false }.createMediaSource(MediaItem.Builder().setMediaId("fremd").setUri("https://x.example/a.mp3").build())
         assertEquals("fremd", eine.mediaItem.mediaId)
     }
 }

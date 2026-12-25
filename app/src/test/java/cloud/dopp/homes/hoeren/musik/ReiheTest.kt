@@ -1,0 +1,137 @@
+package cloud.dopp.homes.hoeren.musik
+
+import android.app.Application
+import android.os.Bundle
+import android.os.Looper
+import androidx.annotation.OptIn
+import androidx.media3.common.MediaItem
+import androidx.media3.common.Player
+import androidx.media3.common.util.UnstableApi
+import androidx.media3.session.MediaController
+import androidx.media3.session.MediaSession
+import androidx.test.core.app.ApplicationProvider
+import cloud.dopp.homes.hoeren.player.Ablage
+import cloud.dopp.homes.hoeren.player.HoerenDienst
+import cloud.dopp.homes.hoeren.player.Schlafuhr
+import cloud.dopp.homes.hoeren.player.Stelle
+import cloud.dopp.homes.hoeren.player.Stueck
+import cloud.dopp.homes.hoeren.player.Teil
+import cloud.dopp.homes.hoeren.player.Wissen
+import org.json.JSONObject
+import org.junit.After
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
+import org.junit.Before
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.Robolectric
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.Shadows.shadowOf
+import org.robolectric.android.controller.ServiceController
+import org.robolectric.annotation.Config
+
+/** Songs in a row in the real service: laid on, put next, shuffled behind the one that plays, kept for later. */
+@OptIn(UnstableApi::class)
+@RunWith(RobolectricTestRunner::class)
+@Config(sdk = [34])
+class ReiheTest {
+    private val app: Application = ApplicationProvider.getApplicationContext()
+    private val sammlung get() = Sammlung.von(app)
+    private lateinit var dienst: ServiceController<HoerenDienst>
+    private lateinit var c: MediaController
+
+    @Before
+    fun an() {
+        Ablage.vergessen(app)
+        Sammlung.vergessen(app)
+        val lieder = (1..9).joinToString(",") { """{"id":"l$it","titel":"Lied $it","von":"Band","band":"Band","album":"A","album_id":"a","nr":$it,"dauer":200}""" }
+        sammlung.vonHomes(JSONObject("""{"lieder":[$lieder],"playlists":[]}"""), "x")
+        dienst = Robolectric.buildService(HoerenDienst::class.java).create()
+        val session = HoerenDienst::class.java.getDeclaredField("session").run {
+            isAccessible = true
+            get(dienst.get()) as MediaSession
+        }
+        val f = MediaController.Builder(app, session.token).buildAsync()
+        bis { f.isDone }
+        c = f.get()
+    }
+
+    @After
+    fun aus() {
+        c.release()
+        dienst.destroy()
+    }
+
+    private fun bis(da: () -> Boolean) {
+        repeat(200) {
+            shadowOf(Looper.getMainLooper()).idle()
+            if (da()) return
+            Thread.sleep(10)
+        }
+        assertTrue("did not happen", da())
+    }
+
+    private fun lied(i: Int) = MediaItem.Builder().setMediaId(Stueck.musikId("l$i")).build()
+
+    private fun reihe() = (0 until c.mediaItemCount).map { c.getMediaItemAt(it).mediaId.removePrefix("musik:l").toInt() }
+
+    @Test
+    fun aTappedSongPlaysAndTheRestFollows() {
+        c.setMediaItems((1..9).map(::lied), 2, 0)
+        bis { sammlung.schlange?.index == 2 }
+        assertEquals((1..9).toList(), reihe())
+        assertEquals("Lied 3", c.mediaMetadata.title.toString())
+        assertEquals("musik:l3", Ablage.von(app).zuletzt)
+        c.addMediaItem(3, lied(9))
+        bis { sammlung.schlange?.lieder?.size == 10 }
+        assertEquals(9, reihe()[3])
+        c.addMediaItem(MediaItem.Builder().setMediaId("fremd").setUri("https://x.example/a.mp3").build())
+        shadowOf(Looper.getMainLooper()).idle()
+        assertEquals(10, sammlung.schlange!!.lieder.size)
+    }
+
+    @Test
+    fun shuffleChangesOnlyWhatComes() {
+        c.setMediaItems((1..9).map(::lied), 1, 0)
+        bis { c.mediaItemCount == 9 }
+        c.sendCustomCommand(HoerenDienst.MISCHEN, Bundle.EMPTY)
+        bis { reihe() != (1..9).toList() }
+        assertEquals(listOf(1, 2), reihe().take(2))
+        assertEquals((1..9).toSet(), reihe().toSet())
+    }
+
+    @Test
+    fun theHeartIsTheSongsThatPlays() {
+        c.setMediaItems((1..3).map(::lied), 1, 0)
+        bis { c.mediaItemCount == 3 }
+        c.sendCustomCommand(HoerenDienst.HERZ, Bundle.EMPTY)
+        bis { sammlung.herz("l2") }
+        c.sendCustomCommand(HoerenDienst.HERZ, Bundle.EMPTY)
+        bis { !sammlung.herz("l2") }
+    }
+
+    @Test
+    fun aPodcastsPlaceStaysWhenMusicPlaysAndSongsKeepNone() {
+        val a = Ablage.von(app)
+        val wal = Stueck(Stueck.buchId("b"), "Der Wal", "", 900.0, 0, listOf(Teil("b/1", "/napi/1", 900.0, 1)))
+        a.buecherVonHomes(Wissen(emptyList(), listOf(wal), mapOf(wal.id to Stelle(300.0, 900.0, false, 1))))
+        c.setMediaItems(listOf(lied(1)), 0, 0)
+        bis { a.zuletzt == "musik:l1" }
+        assertEquals(300.0, a.stelle(wal.id)!!.sekunden, 0.1)
+        assertNull(a.stelle("musik:l1"))
+    }
+
+    @Test
+    fun theSleepTimerStopsAtTheEndOfTheSongOrNotAtAll() {
+        fun stellen(m: Int) = c.sendCustomCommand(HoerenDienst.SCHLAF, Bundle().apply { putInt(HoerenDienst.MINUTEN, m) })
+        c.setMediaItems(listOf(lied(1), lied(2)), 0, 0)
+        c.repeatMode = Player.REPEAT_MODE_ALL
+        stellen(Schlafuhr.NACH_DIESEM)
+        bis { Schlafuhr.bis == Schlafuhr.NACH_DIESEM.toLong() }
+        stellen(Schlafuhr.AUS)
+        bis { Schlafuhr.bis == Schlafuhr.AUS.toLong() }
+        stellen(15)
+        bis { Schlafuhr.bis > 0 }
+    }
+}

@@ -1937,4 +1937,88 @@ object Napi {
     val HOEREN_AUF = Endpoint(Method.POST, "/napi/hoeren/lautsprecher", body = listOf("entity_id", "url", StelleJson.SEKUNDEN), reply = listOf(SprungJson))
     val HOEREN_HOLEN = Endpoint(Method.POST, "/napi/hoeren/lautsprecher/holen", body = listOf("entity_id", "url"), reply = listOf(GeholtJson))
     val HOEREN_STEUERN = Endpoint(Method.POST, "/napi/hoeren/lautsprecher/steuern", body = listOf("entity_id", "url", "was", "wert"), reply = listOf(DortJson))
+
+    // --- the household's music in the player (owner 2026-12-25, homes ADR 0001 §17) ---
+
+    /** `GET /napi/hoeren/musik`: everything the person may hear; [MIX] is „Dein Mix“ among the playlists. */
+    object SammlungJson {
+        const val LIEDER = "lieder"
+        const val HERZ_ALBEN = "herz_alben"
+        const val PLAYLISTS = "playlists"
+        const val NAME = "name"
+        const val EIGEN = "eigen"
+        const val MIX = "mix"
+    }
+
+    object LiedJson {
+        const val ID = "id"
+        const val TITEL = "titel"
+        const val VON = "von"
+        const val BAND = "band"
+        const val ALBUM = "album"
+        const val ALBUM_ID = "album_id"
+        const val CD = "cd"
+        const val NR = "nr"
+        const val JAHR = "jahr"
+        const val GENRE = "genre"
+        const val DAUER = "dauer"
+        const val GROESSE = "groesse"
+        const val DAZU = "dazu_ms"
+        const val MAL = "mal"
+        const val ZULETZT = "zuletzt_ms"
+        const val HERZ = "herz"
+    }
+
+    /** One play that is counted later: which song and when. */
+    object GehoertJson {
+        const val ID = LiedJson.ID
+        const val AM = "am_ms"
+    }
+
+    object GenommenJson {
+        const val GENOMMEN = "genommen"
+    }
+
+    /** What is changed on a playlist of the person's own. */
+    object PlaylistWort {
+        const val NEU = "neu"
+        const val DAZU = "dazu"
+        const val RAUS = "raus"
+        const val SCHIEBEN = "schieben"
+        const val NENNEN = "nennen"
+        const val WEG = "weg"
+    }
+
+    object PlaylistJson {
+        const val ID = LiedJson.ID
+    }
+
+    /** How the music stands on a speaker, with the song's words. */
+    object MusikDortJson {
+        const val DA = DortJson.DA
+        const val SPIELT = DortJson.SPIELT
+        const val SPRINGT = DortJson.SPRINGT
+        const val SEKUNDEN = DortJson.SEKUNDEN
+        const val LAUT = DortJson.LAUT
+        const val TITEL = LiedJson.TITEL
+        const val VON = LiedJson.VON
+    }
+
+    /** The whole collection; 304 while it is as [IF_NONE_MATCH] names it, 409 for somebody Jellyfin does not know. */
+    val SAMMLUNG = Endpoint(
+        Method.GET, "/napi/hoeren/musik", reply = listOf(SammlungJson, LiedJson), headers = listOf(IF_NONE_MATCH), replyHeaders = listOf(ETAG),
+    )
+
+    /** A song's file (media3 sends [RANGE]); `klein`: an MP3 for a metered net. */
+    val MUSIK_LIED = Endpoint(Method.GET, "/napi/hoeren/musik/lied/{id}", query = listOf("klein"), allowed = mapOf("klein" to listOf("1")), headers = listOf(RANGE))
+    val MUSIK_BILD = Endpoint(Method.GET, "/napi/hoeren/musik/bild/{id}")
+    val MUSIK_HERZ = Endpoint(Method.POST, "/napi/hoeren/musik/herz", body = listOf(LiedJson.ID, "an"))
+    val MUSIK_GEHOERT = Endpoint(Method.POST, "/napi/hoeren/musik/gehoert", body = listOf(SammlungJson.LIEDER), reply = listOf(GenommenJson))
+    val MUSIK_NICHT = Endpoint(Method.POST, "/napi/hoeren/musik/nicht", body = listOf(LiedJson.ID))
+    val MUSIK_PLAYLIST = Endpoint(
+        Method.POST, "/napi/hoeren/musik/playlist", body = listOf("was", PlaylistJson.ID, SammlungJson.NAME, "lied", SammlungJson.LIEDER, "nach"), reply = listOf(PlaylistJson),
+    )
+    val MUSIK_BOXEN = Endpoint(Method.GET, "/napi/hoeren/musik/lautsprecher", reply = listOf(LautsprecherJson))
+    val MUSIK_AUF = Endpoint(Method.POST, "/napi/hoeren/musik/lautsprecher", body = listOf("entity_id", SammlungJson.LIEDER, StelleJson.SEKUNDEN), reply = listOf(MusikDortJson))
+    val MUSIK_STEUERN = Endpoint(Method.POST, "/napi/hoeren/musik/lautsprecher/steuern", body = listOf("entity_id", "was", "wert"), reply = listOf(MusikDortJson))
 }

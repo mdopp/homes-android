@@ -34,6 +34,9 @@ data class Stueck(
     /** A station's address in the house's list; it runs live: no end, no place, nothing to keep. */
     val radio: String? get() = if (istRadio(id)) id.removePrefix(RADIO) else null
 
+    /** A song of the household's collection ([cloud.dopp.homes.hoeren.musik.Sammlung]): it plays in a row with others, and keeps no place. */
+    val musik: String? get() = if (istMusik(id)) id.removePrefix(MUSIK) else null
+
     /** What a station plays, when somebody said so. */
     val sagtRadio: String get() = von.takeUnless { it == OHNE }.orEmpty()
 
@@ -53,6 +56,7 @@ data class Stueck(
         private const val TRENNER = "\n"
         private const val BUCH = "buch:"
         private const val RADIO = "radio:"
+        private const val MUSIK = "musik:"
         private const val OHNE = "Radio"
         private const val ID = "id"
         private const val TITEL = "titel"
@@ -72,6 +76,8 @@ data class Stueck(
         fun folgeId(feed: String, folge: String) = feed + TRENNER + folge
         fun buchId(buch: String) = BUCH + buch
         fun istRadio(id: String?) = id?.startsWith(RADIO) == true
+        fun istMusik(id: String?) = id?.startsWith(MUSIK) == true
+        fun musikId(lied: String) = MUSIK + lied
 
         /** A station; [strom]: its secure address, when it has one; [text]: what it plays and from where, its [von]. */
         fun radio(url: String, name: String, bild: String?, strom: String?, text: String? = null) =

@@ -1,0 +1,33 @@
+package cloud.dopp.homes.hoeren.musik
+
+import android.content.Context
+import android.net.ConnectivityManager
+import cloud.dopp.homes.data.Napi
+import cloud.dopp.homes.hoeren.player.Ablage
+import cloud.dopp.homes.hoeren.player.Stueck
+import cloud.dopp.homes.hoeren.player.Teil
+
+/** Songs as the player knows them. */
+object Lieder {
+    private const val TON = "musik/"
+    private const val KLEIN = ".klein"
+
+    /** The song's file as it is. */
+    fun teil(l: Lied) = Teil(TON + l.id, Napi.MUSIK_LIED.with(l.id).path, l.dauer, l.groesse)
+
+    /** The small file of the song whose own [t] is; null for anything else. */
+    fun klein(t: Teil): Teil? = if (istTon(t.key) && !t.key.endsWith(KLEIN)) Teil(t.key + KLEIN, Napi.MUSIK_LIED.with(t.key.removePrefix(TON)).target("1"), t.dauer, 0) else null
+
+    fun stueck(l: Lied) = Stueck(Stueck.musikId(l.id), l.titel, l.von, l.dauer, 0, listOf(teil(l)), bild = l.albumId.ifEmpty { null }?.let(::bild))
+
+    fun bild(album: String): String = Napi.MUSIK_BILD.with(album).path
+
+    /** Whether the sound under [key] is a song's: the podcasts' cleanup leaves it alone. */
+    fun istTon(key: String) = key.startsWith(TON)
+
+    /** The piece [id] names: a song, or what the podcasts' and books' record has. */
+    fun finden(ctx: Context, id: String): Stueck? =
+        if (Stueck.istMusik(id)) Sammlung.von(ctx).lied(id.removePrefix(Stueck.musikId("")))?.let(::stueck) else Ablage.von(ctx).stueck(id)
+
+    fun teuer(ctx: Context) = ctx.getSystemService(ConnectivityManager::class.java)?.isActiveNetworkMetered ?: true
+}
