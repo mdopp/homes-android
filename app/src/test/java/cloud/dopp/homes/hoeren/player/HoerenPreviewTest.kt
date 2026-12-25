@@ -290,6 +290,21 @@ class HoerenPreviewTest {
         assertEquals("Stoppen", v.findViewById<View>(R.id.spieler_pause).contentDescription)
     }
 
+    /** Owner 2026-12-25: „Ich komme also nicht mehr auf den Hauptscreen“. */
+    @Test
+    fun backNeverLeavesTheApp() {
+        fun zurueck(was: Class<out androidx.appcompat.app.AppCompatActivity>, wurzel: Boolean): List<String> {
+            val a = Robolectric.buildActivity(was).create().start().get()
+            shadowOf(a).setIsTaskRoot(wurzel)
+            a.onBackPressedDispatcher.onBackPressed()
+            assertTrue(a.isFinishing)
+            return generateSequence { shadowOf(a).nextStartedActivity }.map { it.component!!.className.substringAfterLast('.') }.toList().reversed()
+        }
+        assertEquals(listOf("HomeActivity", "PlayerListeActivity"), zurueck(SpielerActivity::class.java, true))
+        assertEquals(listOf("HomeActivity"), zurueck(PlayerListeActivity::class.java, true))
+        assertEquals("what lies below comes back", emptyList<String>(), zurueck(SpielerActivity::class.java, false) + zurueck(PlayerListeActivity::class.java, false))
+    }
+
     @Test
     fun theBooksByAuthorAndSorted() {
         regal()

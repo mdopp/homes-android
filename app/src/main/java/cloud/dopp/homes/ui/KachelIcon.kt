@@ -71,13 +71,13 @@ object KachelIcon {
     }
 }
 
-/** A tile's icon was tapped: what a tap on the tile does; the start screen when the box no longer has it. No screen of its own. */
+/** A tile's icon was tapped: what a tap on the tile does, over the start screen, where the way back leads. No screen of its own. */
 class KachelActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         val id = intent.data?.schemeSpecificPart
-        if (id == KachelIcon.WEITER) startActivity(Intent(this, SpielerActivity::class.java))
-        else Ueberblick.fuer(this, id)?.tap?.invoke() ?: startActivity(Intent(this, HomeActivity::class.java))
+        startActivity(Intent(this, HomeActivity::class.java))
+        if (id == KachelIcon.WEITER) startActivities(SpielerActivity.hinterListe(this)) else Ueberblick.fuer(this, id)?.tap?.invoke()
         finish()
     }
 }

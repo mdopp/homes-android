@@ -3,10 +3,13 @@ package cloud.dopp.homes.hoeren.player
 import android.content.Context
 import android.content.Intent
 import android.os.Bundle
+import androidx.activity.ComponentActivity
+import androidx.activity.addCallback
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import androidx.appcompat.app.AppCompatDelegate
 import cloud.dopp.homes.R
+import cloud.dopp.homes.ui.HomeActivity
 import cloud.dopp.homes.ui.padForSystemBars
 import java.io.IOException
 import java.util.concurrent.Executors
@@ -35,6 +38,7 @@ class SpielerActivity : AppCompatActivity(), SpielerAnsicht.Taten {
         ablage = Ablage.von(this)
         ansicht = SpielerAnsicht(findViewById(R.id.spieler_root), this)
         wiedergabe = Wiedergabe(this) { zeichnen() }
+        zurueckZu(Intent(this, HomeActivity::class.java), PlayerListeActivity.intent(this))
         if (savedInstanceState != null) intent.removeExtra(ID) // turned, not opened again
     }
 
@@ -50,7 +54,7 @@ class SpielerActivity : AppCompatActivity(), SpielerAnsicht.Taten {
             intent.removeExtra(ID)
             id = gewollt?.id ?: id ?: wiedergabe.laufendes() ?: ablage.zuletzt
             if (stueck == null) { // nothing heard yet: the list to choose from
-                startActivity(PlayerListeActivity.intent(this))
+                if (isTaskRoot) startActivity(PlayerListeActivity.intent(this)) // else it lies below
                 finish()
             } else if (gewollt != null && gewollt.id != wiedergabe.laufendes()) wiedergabe.spielen(gewollt)
         }
@@ -117,6 +121,15 @@ class SpielerActivity : AppCompatActivity(), SpielerAnsicht.Taten {
 
     companion object {
         private const val ID = "id"
+
+        /** The list, and over it what plays or played last. */
+        fun hinterListe(ctx: Context) = arrayOf(PlayerListeActivity.intent(ctx), Intent(ctx, SpielerActivity::class.java))
+
+        /** Opened from the widget or the notification nothing lies behind a screen: then back leads to [hin], not out of the app. */
+        fun ComponentActivity.zurueckZu(vararg hin: Intent) = onBackPressedDispatcher.addCallback(this) {
+            if (isTaskRoot) startActivities(hin)
+            finish()
+        }
 
         fun intent(ctx: Context, id: String) = Intent(ctx, SpielerActivity::class.java).putExtra(ID, id)
     }
