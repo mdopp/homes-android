@@ -82,7 +82,7 @@ class Seiten(private val ctx: Context, private val s: Sammlung, private val spie
         val wort = when (n) {
             0 -> null
             z.ids.size -> ctx.getString(R.string.musik_ganz_da)
-            else -> ctx.getString(R.string.musik_teils_da, n, z.ids.size)
+            else -> ctx.getString(R.string.musik_teils_da, n.toString(), z.ids.size.toString())
         }
         z.copy(unten = listOfNotNull(z.unten, wort).joinToString(" · "), laden = o.takeIf { it.was != s.mix && z.ids.isNotEmpty() }, fest = o in s.fest)
     }

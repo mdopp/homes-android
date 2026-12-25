@@ -1806,6 +1806,30 @@ to check (`verbindung/BoxWeg.kt`, channel `box`, low importance).
 - **404 or 405**: „Gesehen & Gehört“ opens Homes' page instead (a Homes from before); „Hören & Sehen“ stands without
   music.
 
+## (x1) Musik: the household's collection in the app
+
+(The owner, 2026-12-25, to the concept with twelve screens: „Android Auto ist erst einmal egal. Und Leg dann einfach
+los“.) `hoeren/musik/`, played by (x)'s service; Homes' side is homes `docs/REFERENCE.md`, `/napi/hoeren/musik…`.
+
+- **The way in** is `MusikActivity`, the row `musik-fuer-dich` under „Hören & Sehen“ (w), named „Musik“; „Neue Bands
+  entdecken“ opens Homes' page. Every page (`MOrt`) is the same screen.
+- **The list** (`GET /napi/hoeren/musik`, asked with its `ETag`) stands on the phone (`Sammlung.kt`, `musik.json`), so
+  searching and browsing need no net. `herz_alben` names albums and bands (`band_id`) with a heart.
+- **Hearts and plays** are done here first (`musik-stand.json`) and told to Homes (`POST …/herz`, `…/gehoert`), without
+  a net later. A play is half a song, or four minutes of a long one.
+- **One's own playlists** are changed through `POST …/playlist`; those that begin with „Homes:“ Homes makes itself.
+- **Songs in a row** are the player's own list (`Wiedergabe.reihe`); „Als Nächstes“ (`ReiheBlatt.kt`) moves, takes out
+  and repeats, shuffling reorders what is still to come. The row and the place in it are kept, a podcast's place too.
+- **On the phone** (`Vorrat.kt`, its own worker): what the person put there, then „Dein Mix“, the favourites and the ten
+  albums heard last, as far as the room goes (5 GB, or as chosen under „Auf dem Handy“), and never the phone's last
+  500 MB. On an unmetered net by itself, twice a day; what was tapped on any net, on a metered one in the small file
+  (`?klein=1`). Without a net the pages show only what plays.
+- **On a speaker**: `GET` and `POST …/lautsprecher` with up to 200 songs, steered with `vor` and `zurueck` besides (x)'s
+  words; the song there is found by its `titel` in the row. „Hier weiter“ goes on at the same place.
+- **The widget** (`HoerenWidget.kt`) shows the song with the ones beside it where it is wide enough; its buttons go to
+  `HoerenTaste`, which no other app can call. „Dein Mix“ and a playlist held down become icons on the home screen.
+- **The sleep timer** (`Schlafuhr.kt`) lets the sound fade, after some minutes or at the song's end.
+
 ## (x) Podcasts und Hörbücher: the app's own player
 
 (The owner, 2026-12-24: „Den Player mit allen vier Teilen bitte direkt.“; „Ich würde eine angefangene Folge immer Lokal

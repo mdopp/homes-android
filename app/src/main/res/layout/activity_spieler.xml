@@ -65,6 +65,7 @@
 
                 <ImageView
                     android:id="@+id/spieler_herz"
+                    android:contentDescription="@string/musik_herz"
                     android:layout_width="52dp"
                     android:layout_height="52dp"
                     android:background="?attr/selectableItemBackgroundBorderless"

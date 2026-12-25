@@ -15,6 +15,7 @@ import androidx.recyclerview.widget.RecyclerView
 import cloud.dopp.homes.R
 import cloud.dopp.homes.hoeren.player.Bilder
 import cloud.dopp.homes.hoeren.player.Liste
+import java.text.NumberFormat
 
 /** What a tap on a line does; a list has only some of them. */
 interface MTaten {
@@ -132,7 +133,7 @@ class Ansicht(private val taten: MTaten) : ListAdapter<MZeile, RecyclerView.View
         v.setBackgroundResource(if (z.nr == null) R.drawable.card_homes else R.drawable.musik_linie)
         v.findViewById<TextView>(R.id.musik_nr).apply {
             isVisible = z.nr != null
-            text = z.nr?.toString()
+            text = z.nr?.let(ZAHL::format)
         }
         v.findViewById<View>(R.id.musik_unten).isVisible = z.nr == null || z.lied.von != z.lied.band
         v.findViewById<TextView>(R.id.musik_titel).setTextColor(ctx.getColorStateList(if (z.spielt) R.color.gestaltung_accent else R.color.gestaltung_ink))
@@ -142,7 +143,10 @@ class Ansicht(private val taten: MTaten) : ListAdapter<MZeile, RecyclerView.View
             setImageResource(R.drawable.ic_griff)
             contentDescription = ctx.getString(R.string.musik_griff, z.lied.titel)
             @Suppress("ClickableViewAccessibility") // a tap does nothing here: only a drag begins
-            setOnTouchListener { _, e -> if (e.actionMasked == MotionEvent.ACTION_DOWN) taten.ziehen(h); false }
+            setOnTouchListener { _, e ->
+                if (e.actionMasked == MotionEvent.ACTION_DOWN) taten.ziehen(h)
+                false
+            }
         }
         v.setOnClickListener { taten.spielen(z.ids, z.index) }
         v.setOnLongClickListener { taten.halten(z.lied).let { true } }
@@ -182,6 +186,7 @@ class Ansicht(private val taten: MTaten) : ListAdapter<MZeile, RecyclerView.View
     }
 
     companion object {
+        private val ZAHL = NumberFormat.getIntegerInstance()
         private val VIER = listOf(R.id.musik_bild1, R.id.musik_bild2, R.id.musik_bild3, R.id.musik_bild4)
         private val KACHELN = listOf(R.id.musik_kachel1, R.id.musik_kachel2, R.id.musik_kachel3)
 
@@ -189,7 +194,7 @@ class Ansicht(private val taten: MTaten) : ListAdapter<MZeile, RecyclerView.View
         fun punkt(v: View, @DrawableRes bild: Int, name: String, zahl: Int?, tap: () -> Unit) {
             v.findViewById<ImageView>(R.id.musik_zeichen).setImageResource(bild)
             v.findViewById<TextView>(R.id.musik_titel).text = name
-            v.findViewById<TextView>(R.id.musik_ende).text = zahl?.toString().orEmpty()
+            v.findViewById<TextView>(R.id.musik_ende).text = zahl?.let(ZAHL::format).orEmpty()
             v.setOnClickListener { tap() }
         }
 

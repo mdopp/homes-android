@@ -88,7 +88,8 @@ class SpielerActivity : AppCompatActivity(), SpielerAnsicht.Taten {
 
     /** An episode's chapters are looked for once it is on the screen; without a net another time. */
     private fun kapitelHolen(s: Stueck) {
-        if (s.musik != null || s.kapitel != null || s.teile.isEmpty() || kapitelVon == s.id) return
+        if (s.musik != null || s.teile.isEmpty()) return
+        if (s.kapitel != null || kapitelVon == s.id) return
         kapitelVon = s.id
         hinten.execute {
             try {

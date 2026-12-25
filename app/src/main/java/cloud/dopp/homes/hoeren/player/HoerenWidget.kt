@@ -65,11 +65,15 @@ class HoerenWidget : AppWidgetProvider() {
             setTextViewText(R.id.wh_unten, s?.let { listOfNotNull(if (it.musik == null) Liste.dauer(ctx, Ablage.von(ctx), it) else null, it.von).joinToString(" · ") } ?: ctx.getString(R.string.hoeren_widget_leer))
             setViewVisibility(R.id.wh_spielen, if (s == null) View.GONE else View.VISIBLE)
             setOnClickPendingIntent(R.id.wh_root, oeffnen(ctx, 0, if (s?.musik == null) PlayerListeActivity.intent(ctx) else MusikActivity.intent(ctx)))
-            val laut = s != null && (HoerenDienst.spielt || Ablage.von(ctx).auf?.first == s.id)
+            if (s != null) knoepfe(ctx, s, breit)
+        }
+
+        private fun RemoteViews.knoepfe(ctx: Context, s: Stueck, breit: Boolean) {
+            val laut = HoerenDienst.spielt || Ablage.von(ctx).auf?.first == s.id
             setImageViewResource(R.id.wh_spielen, if (laut) R.drawable.ic_ctl_pause else R.drawable.ic_ctl_play)
             setContentDescription(R.id.wh_spielen, ctx.getString(if (laut) R.string.hoeren_pause else R.string.hoeren_abspielen))
-            listOf(R.id.wh_zurueck, R.id.wh_vor).forEach { setViewVisibility(it, if (breit && s?.musik != null) View.VISIBLE else View.GONE) }
-            if (s != null) TASTEN.forEach { (id, was) -> setOnClickPendingIntent(id, HoerenTaste.auf(ctx, s, was)) }
+            listOf(R.id.wh_zurueck, R.id.wh_vor).forEach { setViewVisibility(it, if (breit && s.musik != null) View.VISIBLE else View.GONE) }
+            TASTEN.forEach { (id, was) -> setOnClickPendingIntent(id, HoerenTaste.auf(ctx, s, was)) }
         }
 
         private val TASTEN = mapOf(R.id.wh_zurueck to Befehl.ZURUECK, R.id.wh_spielen to Befehl.PAUSE, R.id.wh_vor to Befehl.VOR)

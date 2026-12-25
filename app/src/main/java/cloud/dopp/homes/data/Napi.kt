@@ -1953,7 +1953,7 @@ object Napi {
 
     object LiedJson {
         const val ID = "id"
-        const val TITEL = "titel"
+        const val TITEL = ModulJson.TITEL
         const val VON = "von"
         const val BAND = "band"
         const val ALBUM = "album"

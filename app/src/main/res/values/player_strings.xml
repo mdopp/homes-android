@@ -199,7 +199,7 @@
     <string name="musik_vom_handy">Nicht mehr aufs Handy</string>
     <string name="musik_ohne_netz">Kein Netz. Du siehst, was auf dem Handy ist.</string>
     <string name="musik_ganz_da">auf dem Handy</string>
-    <string name="musik_teils_da">%1$d von %2$d auf dem Handy</string>
+    <string name="musik_teils_da">%1$s von %2$s auf dem Handy</string>
     <string name="musik_platz">Belegt %1$.1f von %2$d GB · Ändern</string>
     <string name="musik_platz_frage">Wie viel Platz darf Musik belegen?</string>
     <string name="musik_gb">%1$d GB</string>

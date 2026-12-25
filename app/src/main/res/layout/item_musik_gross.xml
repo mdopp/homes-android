@@ -23,6 +23,7 @@
 
         <ImageView
             android:id="@+id/musik_herz"
+            android:contentDescription="@string/musik_herz"
             android:layout_width="48dp"
             android:layout_height="48dp"
             android:layout_gravity="end"
@@ -98,6 +99,7 @@
 
         <ImageButton
             android:id="@+id/musik_laden"
+            android:contentDescription="@string/musik_aufs_handy"
             android:layout_width="52dp"
             android:layout_height="52dp"
             android:layout_marginStart="@dimen/space_xs"
