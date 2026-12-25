@@ -16,7 +16,6 @@ import cloud.dopp.homes.einrichtung.Kurz
 import cloud.dopp.homes.einrichtung.Verknuepfung
 import cloud.dopp.homes.einrichtung.VerknuepfungActivity
 import cloud.dopp.homes.einrichtung.Verknuepfungen
-import cloud.dopp.homes.laufwerk.ZuhauseIcon
 import cloud.dopp.homes.teilen.LinkSchicken
 import cloud.dopp.homes.ui.StartDevices
 import kotlin.concurrent.thread
@@ -63,8 +62,7 @@ object AppShortcuts {
         val entries = if (!paired) emptyList() else Verknuepfungen.liste(EinrichtungStore.einrichtung(app)?.ziele.orEmpty(), garage(app))
         val frei = maxOf(0, if (share == null) cap else cap - 1)
         val vorn = entries.take(frei).mapIndexed { i, v -> info(app, v, i) } + listOfNotNull(share)
-        val infos = vorn + listOfNotNull(LinkSchicken.verknuepfung(app, rank = cap).takeIf { paired && vorn.size < cap }) +
-            ZuhauseIcon.ordner(app, cap) // the second icon's own menu, with a count of its own
+        val infos = vorn + listOfNotNull(LinkSchicken.verknuepfung(app, rank = cap).takeIf { paired && vorn.size < cap })
         if (infos.isEmpty()) {
             runCatching { ShortcutManagerCompat.removeAllDynamicShortcuts(app) }
             return

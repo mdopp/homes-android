@@ -2,12 +2,9 @@ package cloud.dopp.homes.e2e
 
 import android.content.Context
 import android.content.Intent
-import android.content.pm.LauncherApps
-import android.content.pm.ShortcutManager
 import android.graphics.Bitmap
 import android.graphics.Point
 import android.os.Build
-import android.os.Process
 import android.os.SystemClock
 import android.provider.DocumentsContract
 import android.provider.DocumentsContract.Document
@@ -18,8 +15,6 @@ import cloud.dopp.homes.laufwerk.Laufwerk
 import cloud.dopp.homes.laufwerk.LaufwerkActivity
 import cloud.dopp.homes.laufwerk.Verbindung
 import cloud.dopp.homes.laufwerk.ZuhauseActivity
-import cloud.dopp.homes.laufwerk.ZuhauseIcon
-import cloud.dopp.homes.widget.AppShortcuts
 import cloud.dopp.homes.laufwerk.Zugang
 import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertEquals
@@ -107,15 +102,13 @@ class LiveE2ELaufwerk {
         assertTrue("Urlaub" !in kinder("Meine Dateien").first)
     }
 
-    /** The way in: Android's own file browser opens at „Zuhause“, at a folder (the widget's tap), and so does its picker, the way out where there is none. */
+    /** The way in: Android's own file browser opens at „Zuhause“, and so does its picker, the way out where there is none. */
     @Test
     fun oeffnen() {
         netzDa()
         verbinden()
         assertTrue("this Android's file browser takes it", ZuhauseActivity.stoebern(ctx))
         zeigt("browser", "Gemeinsam", "Meine Dateien")
-        assertTrue(ZuhauseActivity.stoebern(ctx, "Mein bisheriger Ordner"))
-        zeigt("ordner", "Sicherung alt")
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q) return // its picker opens at „Zuletzt“, whatever it is told; its file browser works, so nobody gets there
         val wir = InstrumentationRegistry.getInstrumentation().startActivitySync(Intent(ctx, LaufwerkActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
         val picker = Intent(Intent.ACTION_OPEN_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType("*/*")
@@ -123,28 +116,12 @@ class LiveE2ELaufwerk {
         zeigt("picker", "Gemeinsam")
     }
 
-    /** The icon as a launcher sees it: beside the app's own, which stays the first; its long press the folders; a tap the files. */
-    @Test
-    fun icon() {
-        netzDa()
-        verbinden()
-        val apps = ctx.getSystemService(LauncherApps::class.java).getActivityList(ctx.packageName, Process.myUserHandle())
-        assertEquals(setOf("Homes", "Zuhause"), apps.map { it.label.toString() }.toSet())
-        assertEquals("cloud.dopp.homes.ui.HomeActivity", ctx.packageManager.getLaunchIntentForPackage(ctx.packageName)?.component?.className)
-        kinder("zuhause") // as the file browser does: now the folders are known
-        AppShortcuts.refresh(ctx)
-        val menue = ctx.getSystemService(ShortcutManager::class.java).dynamicShortcuts.groupBy { it.activity?.className?.substringAfterLast('.') }
-        assertEquals(setOf("Meine Dateien", "Gemeinsam", "Meine Fotos", "Mein bisheriger Ordner"), menue["Zuhause"].orEmpty().map { it.shortLabel.toString() }.toSet())
-        ctx.startActivity(Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER).setComponent(ZuhauseIcon.alias(ctx)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
-        zeigt("icon", "Gemeinsam", "Meine Dateien")
-    }
-
     /** What the file browser says when the box takes the phone no more: never just an empty list. */
     @Test
     fun oeffnenEntfernt() {
         verbinden()
         assertTrue(ZuhauseActivity.stoebern(ctx))
-        zeigt("entfernt", "nicht mehr angenommen")
+        zeigt("entfernt", "gerade nicht angenommen")
     }
 
     /** Waits until the screen in front, Android's own, shows [worte]; keeps its picture. */

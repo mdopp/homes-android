@@ -236,8 +236,7 @@
             </intent-filter>
         </provider>
 
-        <!-- „Meine Dateien zu Hause“ opened from the start screen's tile, the switch's button and the
-             icon „Zuhause“: it hands over to Android's file browser and has no screen of its own. -->
+        <!-- „Meine Dateien zu Hause“ opened from the start screen's tile, and its icon „Zuhause“: it hands over to Android's file browser and has no screen of its own. -->
         <activity
             android:name=".laufwerk.ZuhauseActivity"
             android:exported="false"
@@ -245,50 +244,12 @@
             android:excludeFromRecents="true"
             android:theme="@android:style/Theme.Translucent.NoTitleBar" />
 
-        <!-- „Zuhause“, the app's second icon in the launcher, as Drive's (owner 2026-12-22): off until the feature is on
-             (laufwerk/ZuhauseIcon.kt). After the app's own icon wherever Android wants the app's first one. -->
-        <activity-alias
-            android:name=".laufwerk.Zuhause"
-            android:targetActivity=".laufwerk.ZuhauseActivity"
-            android:enabled="false"
-            android:exported="true"
-            android:icon="@drawable/ic_zuhause"
-            android:label="@string/laufwerk_zuhause"
-            android:roundIcon="@drawable/ic_zuhause">
-            <intent-filter android:priority="-1">
-                <action android:name="android.intent.action.MAIN" />
-                <category android:name="android.intent.category.LAUNCHER" />
-            </intent-filter>
-        </activity-alias>
-
         <!-- A tile's icon on the home screen (owner 2026-12-24, ui/KachelIcon.kt): it does what the tile does. -->
         <activity
             android:name=".ui.KachelActivity"
             android:exported="false"
             android:taskAffinity=""
             android:theme="@android:style/Theme.Translucent.NoTitleBar" />
-
-        <!-- „Hören“, an icon in the launcher as „Zuhause“ (owner 2026-12-24): off until the list was opened once
-             (hoeren/player/PodcastsActivity.kt). -->
-        <activity
-            android:name=".hoeren.player.PodcastsActivity"
-            android:exported="false"
-            android:taskAffinity=""
-            android:excludeFromRecents="true"
-            android:theme="@android:style/Theme.Translucent.NoTitleBar" />
-        <activity-alias
-            android:name=".hoeren.player.Podcasts"
-            android:targetActivity=".hoeren.player.PodcastsActivity"
-            android:enabled="false"
-            android:exported="true"
-            android:icon="@drawable/ic_podcasts"
-            android:label="@string/hoeren_widget"
-            android:roundIcon="@drawable/ic_podcasts">
-            <intent-filter android:priority="-2">
-                <action android:name="android.intent.action.MAIN" />
-                <category android:name="android.intent.category.LAUNCHER" />
-            </intent-filter>
-        </activity-alias>
 
         <!-- „Podcasts und Hörbücher“ (owner 2026-12-24): the list, what plays, and the service that plays it.
              The service is exported because Android's own controls (lock screen, headset) bind it;

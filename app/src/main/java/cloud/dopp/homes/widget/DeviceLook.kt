@@ -57,10 +57,9 @@ object DeviceLook {
         return when {
             domain == "lock" -> when (s) {
                 "locked" -> Ton.OK
-                "unlocked" -> Ton.WARN
                 "open" -> Ton.ACCENT
                 "jammed" -> Ton.BAD
-                else -> Ton.MUTED
+                else -> Ton.MUTED // „unlocked“ too: the everyday state here, no warning (owner 2026-12-25)
             }
             domain == "cover" -> when (s) {
                 "open" -> Ton.WARN
