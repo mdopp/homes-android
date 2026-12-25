@@ -4,6 +4,8 @@ import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.graphics.Color
+import android.graphics.Paint
+import android.graphics.Rect
 import android.net.ConnectivityManager
 import android.os.Handler
 import android.os.Looper
@@ -11,6 +13,8 @@ import android.util.LruCache
 import android.widget.ImageView
 import androidx.annotation.DrawableRes
 import androidx.core.graphics.ColorUtils
+import androidx.core.graphics.applyCanvas
+import androidx.core.graphics.createBitmap
 import androidx.core.graphics.get
 import androidx.core.graphics.scale
 import androidx.core.net.toUri
@@ -39,6 +43,8 @@ object Bilder {
     private const val IM_KOPF = 24 shl 10
     private const val ZUGLEICH = 3
     private const val RASTER = 16
+    private const val VIER = "vier:"
+    private const val VIERTEL = 216
     private const val SATT = 0.55f
     private val DUNKEL = 0.18f..0.3f
 
@@ -61,6 +67,17 @@ object Bilder {
     /** Where [s]'s picture may be, its podcast's after its own; a book's cover from Homes. */
     fun quellen(ablage: Ablage, s: Stueck): List<String> =
         s.buch?.let { listOf(Napi.HOEREN_BILD.with(it).path) } ?: (listOfNotNull(s.bild) + ablage.podcasts.firstOrNull { it.feed == s.feed }?.let(::quellen).orEmpty()).distinct()
+
+    /** Four of [bilder] as one, the picture of a playlist (owner 2026-12-25: „für Playlist ein Icon erstellen“); what does not come is left out. */
+    fun vier(bilder: List<String>): String = VIER + bilder.joinToString("\n")
+
+    private fun zusammen(ctx: Context, url: String): Bitmap? {
+        val da = url.removePrefix(VIER).lineSequence().mapNotNull { holen(ctx, listOf(it)) }.take(4).toList()
+        if (da.size < 4) return da.firstOrNull()
+        return createBitmap(2 * VIERTEL, 2 * VIERTEL).applyCanvas {
+            da.forEachIndexed { i, b -> drawBitmap(b, null, Rect(0, 0, VIERTEL, VIERTEL).apply { offset(i % 2 * VIERTEL, i / 2 * VIERTEL) }, Paint(Paint.FILTER_BITMAP_FLAG)) }
+        }
+    }
 
     /** Puts the best picture into [v]: at once what is in memory, then what is on the phone, then the publisher's. */
     fun zeigen(v: ImageView, quellen: List<String>, @DrawableRes zeichen: Int = R.drawable.ic_modul_podcasts, dazu: (Bitmap?) -> Unit = {}) {
@@ -125,6 +142,7 @@ object Bilder {
     private fun lesen(f: File): Bitmap? = BitmapFactory.decodeFile(f.path)
 
     private fun vonDort(ctx: Context, url: String): Bitmap? = synchronized(schloesser.getOrPut(url) { Any() }) {
+        if (url.startsWith(VIER)) return zusammen(ctx, url)
         val da = datei(ctx, url)
         if (da.exists()) return lesen(da)
         if (url in gescheitert) return null
@@ -160,7 +178,7 @@ object Bilder {
     /** Only the pictures of what [ablage] knows stay; what failed may be tried again. */
     fun aufraeumen(ctx: Context, ablage: Ablage) {
         gescheitert.clear()
-        val bleibt = (ablage.podcasts.flatMap { p -> quellen(p) + p.folgen.mapNotNull { it.bild } } + (ablage.buecher + ablage.sender.orEmpty()).flatMap { quellen(ablage, it) } + Sammlung.von(ctx).lieder.map { Lieder.bild(it.albumId) }).toSet().map { datei(ctx, it).name }.toSet()
+        val bleibt = (ablage.podcasts.flatMap { p -> quellen(p) + p.folgen.mapNotNull { it.bild } } + (ablage.buecher + ablage.sender.orEmpty()).flatMap { quellen(ablage, it) } + Sammlung.von(ctx).lieder.map { it.albumId }.distinct().mapNotNull(Lieder::bild)).toSet().map { datei(ctx, it).name }.toSet()
         ordner(ctx).listFiles()?.filter { it.name !in bleibt }?.forEach { it.delete() }
     }
 

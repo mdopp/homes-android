@@ -44,7 +44,7 @@ class ReiheBlatt(a: Activity, private val wiedergabe: Wiedergabe, zu: () -> Unit
     /** Asked again with every look at the player. */
     fun zeigen() {
         val p = wiedergabe.reihe ?: return dialog.dismiss()
-        val ids = Wiedergabe.ids(p)
+        val ids = Folge(Wiedergabe.ids(p))
         val jetzt = p.currentMediaItemIndex
         ansicht.submitList(ids.withIndex().drop(jetzt).mapNotNull { (i, id) -> sammlung.lied(id)?.let { MZeile.Reihe(it, ids, i, i == jetzt, griff = i != jetzt) } })
         v.findViewById<Button>(R.id.reihe_wiederholen).isSelected = p.repeatMode == Player.REPEAT_MODE_ALL

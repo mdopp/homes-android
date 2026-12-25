@@ -1,35 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<!-- Tiles side by side, more than fit: the cut one says that they can be pushed along. -->
+<HorizontalScrollView xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:orientation="horizontal">
+    android:scrollbars="none">
 
-    <include
-        android:id="@+id/musik_kachel1"
-        layout="@layout/item_musik_kachel"
-        android:layout_width="0dp"
+    <LinearLayout
+        android:id="@+id/musik_kacheln"
+        android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:layout_weight="1" />
-
-    <Space
-        android:layout_width="@dimen/space_sm"
-        android:layout_height="1dp" />
-
-    <include
-        android:id="@+id/musik_kachel2"
-        layout="@layout/item_musik_kachel"
-        android:layout_width="0dp"
-        android:layout_height="wrap_content"
-        android:layout_weight="1" />
-
-    <Space
-        android:layout_width="@dimen/space_sm"
-        android:layout_height="1dp" />
-
-    <include
-        android:id="@+id/musik_kachel3"
-        layout="@layout/item_musik_kachel"
-        android:layout_width="0dp"
-        android:layout_height="wrap_content"
-        android:layout_weight="1" />
-</LinearLayout>
+        android:orientation="horizontal" />
+</HorizontalScrollView>

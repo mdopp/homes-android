@@ -67,7 +67,7 @@ class HoerenActivity : Blatt(R.string.hoeren_titel, HomesPages.MUSIK, Napi.MUSIK
                 val hoeren = b.id == KannKey.PODCASTS
                 val name = if (hoeren) getString(R.string.player_titel) else if (b.id == KannKey.MUSIK_FUER_DICH) getString(R.string.musik) else b.name
                 val v = reihe(k, StartAngebot.Zeile("", b.bild, name, b.tap), b.stand)
-                KachelIcon.halten(v, b, if (hoeren) getString(R.string.hoeren_widget) else name)
+                if (b.id == KannKey.MUSIK_FUER_DICH) KachelIcon.halten(v) { KachelIcon.musik(this, b, name) } else KachelIcon.halten(v, b, if (hoeren) getString(R.string.hoeren_widget) else name)
                 k.addView(v)
             }
         }

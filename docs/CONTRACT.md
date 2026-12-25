@@ -1827,6 +1827,10 @@ los“.) `hoeren/musik/`, played by (x)'s service; Homes' side is homes `docs/RE
   (`?klein=1`). Without a net the pages show only what plays.
 - **On a speaker**: `GET` and `POST …/lautsprecher` with up to 200 songs, steered with `vor` and `zurueck` besides (x)'s
   words; the song there is found by its `titel` in the row. „Hier weiter“ goes on at the same place.
+- **The start** has rows to push along, eight each: heard last, playlists, favourites; a heading opens the whole list.
+  A playlist's picture is four of its covers in one (`Bilder.vier`), also as an icon on the home screen. A song may
+  have no `album_id`: then it has no cover (`Lieder.bild` is null).
+- **„Musik“ held** offers the page, „Dein Mix“ and the widget for the home screen (`KachelIcon.musik`).
 - **The widget** (`HoerenWidget.kt`) shows the song with the ones beside it where it is wide enough; its buttons go to
   `HoerenTaste`, which no other app can call. „Dein Mix“ and a playlist held down become icons on the home screen.
 - **The sleep timer** (`Schlafuhr.kt`) lets the sound fade, after some minutes or at the song's end.

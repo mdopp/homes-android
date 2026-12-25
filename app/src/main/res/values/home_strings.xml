@@ -38,7 +38,8 @@
     <string name="home_logged_out">Kopplung aufgehoben.</string>
 
     <!-- The widget types the app offers (#34). -->
-    <string name="kachel_welches">Welches Symbol?</string>
+    <string name="kachel_welches">Was soll auf den Startbildschirm?</string>
+    <string name="kachel_player">Player mit Knöpfen</string>
     <string name="weiterhoeren">Weiterhören</string>
     <string name="kachel_halten">Kachel gedrückt halten: als Symbol auf den Startbildschirm</string>
     <string name="widget_type_device">Gerät als Widget auf den Startbildschirm</string>

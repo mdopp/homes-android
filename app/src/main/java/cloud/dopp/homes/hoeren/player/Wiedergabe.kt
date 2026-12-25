@@ -410,7 +410,7 @@ class Wiedergabe(private val ctx: Context, private val neu: () -> Unit) {
             val t = was()
             MAIN.post {
                 dann(t)
-                neu()
+                if (!hinten.isShutdown) neu() // the screen may be gone
             }
         }
     }
