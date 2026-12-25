@@ -17,7 +17,6 @@ import okhttp3.mockwebserver.Dispatcher
 import okhttp3.mockwebserver.MockResponse
 import okhttp3.mockwebserver.MockWebServer
 import okhttp3.mockwebserver.RecordedRequest
-import org.json.JSONObject
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -59,10 +58,8 @@ class VorratTest {
         val gross = 2 * Vorrat.GB
         fun lied(id: String, mehr: String = "") = """{"id":"$id","titel":"T$id","band":"B$id","band_id":"b$id","album":"A$id","album_id":"a$id","dauer":100,"groesse":1000$mehr}"""
         s.vonHomes(
-            JSONObject(
-                """{"lieder":[${lied("mix")},${lied("herz", ""","herz":true""")},${lied("alt", ""","zuletzt_ms":5""")},${lied("fest")},${lied("nie", ""","dazu_ms":9""")},
-                {"id":"dick","titel":"Dick","album_id":"d","groesse":$gross,"herz":true}],"playlists":[{"id":"p","name":"Homes: Dein Mix","lieder":["mix"],"eigen":true}],"mix":"p","herz_alben":["bnie"]}""",
-            ),
+            """{"lieder":[${lied("mix")},${lied("herz", ""","herz":true""")},${lied("alt", ""","zuletzt_ms":5""")},${lied("fest")},${lied("nie", ""","dazu_ms":9""")},
+                {"id":"dick","titel":"Dick","album_id":"d","groesse":$gross,"herz":true}],"playlists":[{"id":"p","name":"Homes: Dein Mix","lieder":["mix"],"eigen":true}],"mix":"p","herz_alben":["bnie"]}""".byteInputStream(),
             "x",
         )
     }
@@ -133,7 +130,7 @@ class VorratTest {
 
     @Test
     fun aSongThatIsGoneDoesNotStopTheRest() {
-        s.vonHomes(JSONObject("""{"lieder":[{"id":"weg","titel":"W","groesse":9,"herz":true},{"id":"da","titel":"D","groesse":9,"herz":true}],"playlists":[]}"""), "y")
+        s.vonHomes("""{"lieder":[{"id":"weg","titel":"W","groesse":9,"herz":true},{"id":"da","titel":"D","groesse":9,"herz":true}],"playlists":[]}""".byteInputStream(), "y")
         netz(ConnectivityManager.TYPE_WIFI)
         assertEquals(ListenableWorker.Result.retry(), lauf())
         assertEquals(setOf("da"), Speicher.von(app).lieder().keys)

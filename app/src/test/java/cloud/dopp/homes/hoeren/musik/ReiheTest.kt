@@ -21,7 +21,6 @@ import cloud.dopp.homes.hoeren.player.Stueck
 import cloud.dopp.homes.hoeren.player.Teil
 import cloud.dopp.homes.hoeren.player.Wiedergabe
 import cloud.dopp.homes.hoeren.player.Wissen
-import org.json.JSONObject
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
@@ -51,7 +50,7 @@ class ReiheTest {
         Ablage.vergessen(app)
         Sammlung.vergessen(app)
         val lieder = (1..9).joinToString(",") { """{"id":"l$it","titel":"Lied $it","von":"Band","band":"Band","album":"A","album_id":"a","nr":$it,"dauer":200}""" }
-        sammlung.vonHomes(JSONObject("""{"lieder":[$lieder],"playlists":[]}"""), "x")
+        sammlung.vonHomes("""{"lieder":[$lieder],"playlists":[]}""".byteInputStream(), "x")
         dienst = Robolectric.buildService(HoerenDienst::class.java).create()
         val session = HoerenDienst::class.java.getDeclaredField("session").run {
             isAccessible = true

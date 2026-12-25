@@ -59,7 +59,7 @@ class MusikPreviewTest {
         val lists = JSONArray()
             .put(JSONObject().put("id", "p0").put("name", "Homes: Dein Mix").put("eigen", true).put("lieder", JSONArray((1..8).map { "l$it" })))
             .put(JSONObject().put("id", "p1").put("name", "Fürs Kochen").put("eigen", true).put("lieder", JSONArray(listOf("l3", "l5", "l7", "l8"))))
-        Sammlung.von(app).vonHomes(JSONObject().put("lieder", JSONArray(lieder)).put("playlists", lists).put("mix", "p0"), "x")
+        Sammlung.von(app).vonHomes(JSONObject().put("lieder", JSONArray(lieder)).put("playlists", lists).put("mix", "p0").toString().byteInputStream(), "x")
         listOf("Hafenjahre" to 0xffd9653b, "Zu Fuß" to 0xff4c8c96, "Montag" to 0xffb98a2e, "Wald" to 0xff3f9a6c, "Nordstern" to 0xff7c5cbf).forEach { (a, f) -> malen(Lieder.bild(a), f.toInt()) }
     }
 

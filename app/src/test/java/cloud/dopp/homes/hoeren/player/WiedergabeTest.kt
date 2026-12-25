@@ -148,7 +148,7 @@ class WiedergabeTest {
     @Test
     fun songsInARowOnASpeaker() {
         val s = Sammlung.von(app)
-        s.vonHomes(JSONObject("""{"lieder":[${(1..3).joinToString(",") { """{"id":"l$it","titel":"Lied $it","dauer":200}""" }}],"playlists":[]}"""), "x")
+        s.vonHomes("""{"lieder":[${(1..3).joinToString(",") { """{"id":"l$it","titel":"Lied $it","dauer":200}""" }}],"playlists":[]}""".byteInputStream(), "x")
         s.mitSchlange(Schlange(listOf("l1", "l2", "l3"), 1, 30_000))
         val zwei = Lieder.finden(app, Stueck.musikId("l2"))!!
         dort = """{"da":true,"spielt":true,"springt":true,"sekunden":30,"laut":0.3,"titel":"Lied 2"}"""

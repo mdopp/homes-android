@@ -1814,7 +1814,8 @@ los“.) `hoeren/musik/`, played by (x)'s service; Homes' side is homes `docs/RE
 - **The way in** is `MusikActivity`, the row `musik-fuer-dich` under „Hören & Sehen“ (w), named „Musik“; „Neue Bands
   entdecken“ opens Homes' page. Every page (`MOrt`) is the same screen.
 - **The list** (`GET /napi/hoeren/musik`, asked with its `ETag`) stands on the phone (`Sammlung.kt`, `musik.json`), so
-  searching and browsing need no net. `herz_alben` names albums and bands (`band_id`) with a heart.
+  searching and browsing need no net. A household has tens of thousands of songs: it is kept as it comes and read as a
+  stream beside everything else (`Inhalt.kt`); Homes keeps it ready too and says 503 while it reads it the first time. `herz_alben` names albums and bands (`band_id`) with a heart.
 - **Hearts and plays** are done here first (`musik-stand.json`) and told to Homes (`POST …/herz`, `…/gehoert`), without
   a net later. A play is half a song, or four minutes of a long one.
 - **One's own playlists** are changed through `POST …/playlist`; those that begin with „Homes:“ Homes makes itself.
