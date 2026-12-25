@@ -37,6 +37,9 @@ data class Stueck(
     /** What a station plays, when somebody said so. */
     val sagtRadio: String get() = von.takeUnless { it == OHNE }.orEmpty()
 
+    /** What Homes tells a speaker to play: a book by its id, the box fetches it itself. */
+    val adresse: String get() = if (buch != null) id else teile.first().uri
+
     /** A phone plays only a secure address, a speaker any. */
     val nurBox: Boolean get() = radio != null && teile.first().uri.startsWith("http:")
 

@@ -103,16 +103,12 @@ class Wiedergabe(private val ctx: Context, private val neu: () -> Unit) {
 
     /**
      * Plays [s] from where it was left, or from [ab] seconds; what is begun is kept on the phone, on any net. Where a
-     * speaker plays, an episode goes on there; a book, which no speaker may fetch, plays here and the speaker stops.
+     * speaker plays, it goes on there.
      */
     fun spielen(s: Stueck, ab: Double? = null) {
+        fern?.let { return auf(s, it.box, ab ?: ablage.beginn(s.id)) }
         if (s.teile.isEmpty()) return dateienHolen(s)
         satz = null
-        fern?.let { f ->
-            if (s.buch == null) return auf(s, f.box, ab ?: ablage.beginn(s.id))
-            steuern(Befehl.PAUSE)
-            vergessen()
-        }
         if (s.nurBox) {
             satz = ctx.getString(R.string.radio_nur_box_satz)
             return ticken()
@@ -220,7 +216,7 @@ class Wiedergabe(private val ctx: Context, private val neu: () -> Unit) {
         player?.pause()
         satz = ctx.getString(R.string.hoeren_box_startet, box.name)
         befehl++
-        fragen({ it.aufLautsprecher(box.id, s.teile.first().uri, wo) }) { ging ->
+        fragen({ it.aufLautsprecher(box.id, s.adresse, wo) }) { ging ->
             val sprung = if (s.radio == null) ging else Napi.SPRUNG_JA // live: there is no place to go to
             satz = null
             val ab = if (sprung == Napi.SPRUNG_NEIN) 0.0 else wo
@@ -242,7 +238,7 @@ class Wiedergabe(private val ctx: Context, private val neu: () -> Unit) {
         val f = dort(s) ?: return
         satz = ctx.getString(R.string.hoeren_box_holt, f.box.name)
         befehl++
-        fragen({ it.holen(f.box.id, s.teile.first().uri) }) { wo ->
+        fragen({ it.holen(f.box.id, s.adresse) }) { wo ->
             vergessen()
             spielen(s, wo.takeUnless { it.isNaN() })
         }
@@ -268,7 +264,7 @@ class Wiedergabe(private val ctx: Context, private val neu: () -> Unit) {
         }
         val meiner = befehl
         hinten({
-            val a = HoerenClient.fuer(ctx.applicationContext)?.steuern(f.box.id, s.teile.first().uri, was, wert) ?: Antwort.Nein(0, ctx.getString(R.string.share_not_paired))
+            val a = HoerenClient.fuer(ctx.applicationContext)?.steuern(f.box.id, s.adresse, was, wert) ?: Antwort.Nein(0, ctx.getString(R.string.share_not_paired))
             if (a is Antwort.Ok && meiner == befehl) merken(s, f, a.wert)
             a
         }) { a ->
