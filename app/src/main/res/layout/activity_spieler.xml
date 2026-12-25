@@ -306,6 +306,19 @@
                 android:visibility="gone" />
 
             <Button
+                android:id="@+id/spieler_web"
+                style="@style/Widget.Homes.Button.Control"
+                android:layout_width="0dp"
+                android:layout_height="64dp"
+                android:layout_weight="1"
+                android:background="?attr/selectableItemBackgroundBorderless"
+                android:drawableTop="@drawable/ic_webseite"
+                android:drawablePadding="4dp"
+                android:drawableTint="@color/gestaltung_ink"
+                android:text="@string/radio_webseite"
+                android:visibility="gone" />
+
+            <Button
                 android:id="@+id/spieler_lautsprecher"
                 style="@style/Widget.Homes.Button.Control"
                 android:layout_width="0dp"

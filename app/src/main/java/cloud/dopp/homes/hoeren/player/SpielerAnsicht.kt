@@ -56,6 +56,7 @@ class SpielerAnsicht(private val root: View, private val taten: Taten) {
         fun herz()
         fun reihe()
         fun schlaf()
+        fun webseite()
     }
 
     private val bar = root.findViewById<SeekBar>(R.id.spieler_bar)
@@ -79,6 +80,7 @@ class SpielerAnsicht(private val root: View, private val taten: Taten) {
         root.findViewById<View>(R.id.spieler_herz).setOnClickListener { taten.herz() }
         root.findViewById<View>(R.id.spieler_reihe).setOnClickListener { taten.reihe() }
         root.findViewById<View>(R.id.spieler_schlaf).setOnClickListener { taten.schlaf() }
+        root.findViewById<View>(R.id.spieler_web).setOnClickListener { taten.webseite() }
         bar.setOnSeekBarChangeListener(Zug({ zeiten(it, bar.max.toDouble()) }, taten::suchen))
         laut.setOnSeekBarChangeListener(Zug({}, { taten.laut(it / laut.max) }))
     }
@@ -110,6 +112,7 @@ class SpielerAnsicht(private val root: View, private val taten: Taten) {
         val radio = z.stueck.radio != null
         pause(root.findViewById(R.id.spieler_pause), z.spielt, radio)
         listOf(R.id.spieler_bar, R.id.spieler_wo, R.id.spieler_rest).forEach { root.findViewById<View>(it).isVisible = !radio }
+        root.findViewById<View>(R.id.spieler_web).isVisible = z.stueck.web != null
         musik(z)
         bar.isEnabled = z.springt
         root.findViewById<View>(R.id.spieler_laut_reihe).isVisible = z.laut != null

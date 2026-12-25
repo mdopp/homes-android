@@ -297,6 +297,19 @@ class HoerenPreviewTest {
         assertTrue(dort.findViewById<View>(R.id.spieler_vor).isVisible)
     }
 
+    /** Owner 2026-12-25: „aktuelles Lied“ and „einen Link auf die Seite des Senders“. */
+    @Test
+    fun aStationSaysWhatIsOnAirAndLeadsToItsPage() {
+        val s = nord.copy(web = "https://nord.example", von = "Seeband - Hafen im Nebel", text = nord.sagtRadio)
+        val v = spieler(Spielstand(s, 0.0, 0.0, spielt = true, springt = false), "radio-lied")
+        assertTrue(texte(v).containsAll(listOf("Radio Nord", "Seeband - Hafen im Nebel", "Pop, Rock · Bremen", "Zur Webseite")))
+        v.findViewById<View>(R.id.spieler_web).performClick()
+        assertEquals("webseite", getippt.last())
+        assertFalse("no page known", spieler(Spielstand(nord, 0.0, 0.0, spielt = true, springt = false), "radio-laeuft").findViewById<View>(R.id.spieler_web).isVisible)
+        assertEquals(listOf(nord.von, nord.von, nord.von, "A - B"), listOf(null, " - ", "radio nord", " A - B ").map(nord::aufSendung))
+        assertEquals("kept", s, Stueck.aus(s.json()))
+    }
+
     @Test
     fun aStationHasNoBarAndNoJumps() {
         val v = spieler(Spielstand(nord, 0.0, 0.0, spielt = true, springt = false), "radio-laeuft")
@@ -397,6 +410,7 @@ class HoerenPreviewTest {
             override fun herz() { getippt += "herz" }
             override fun reihe() { getippt += "reihe" }
             override fun schlaf() { getippt += "schlaf" }
+            override fun webseite() { getippt += "webseite" }
         }
         SpielerAnsicht(v, gerufen).zeigen(z)
         malen(v, name)

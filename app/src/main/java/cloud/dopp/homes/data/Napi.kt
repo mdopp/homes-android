@@ -1858,7 +1858,7 @@ object Napi {
         const val KAPITEL = "kapitel"
     }
 
-    /** The house's radio stations; [STROM]: the secure address, absent when only a speaker can play it; [TEXT]: what it plays, from where; [DA] of one found: in the list already. */
+    /** The house's radio stations; [STROM]: the secure address, absent when only a speaker can play it; [TEXT]: what it plays, from where; [WEB]: its website; [DA] of one found: in the list already. */
     object SenderJson {
         const val SENDER = "sender"
         const val URL = "url"
@@ -1866,6 +1866,7 @@ object Napi {
         const val BILD = "bild"
         const val STROM = "strom"
         const val TEXT = "text"
+        const val WEB = "web"
         const val DA = "da"
         const val FEHLER = StandJson.FEHLER
     }
