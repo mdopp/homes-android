@@ -92,17 +92,16 @@ class StartNeuTest {
     fun hoerenHeldOffersWhatPlaysAndTheWhole() {
         val manager = ctx().getSystemService(android.content.pm.ShortcutManager::class.java)
         shadowOf(manager).setIsRequestPinShortcutSupported(true)
-        KannStore.neu(ctx(), Bereiche.kann(Bereiche.START + Bereiche.bereich("podcasts", "Podcasts", "hoeren") + Bereiche.bereich("gesehen", "Gesehen", "hoeren")), "\"h\"")
+        KannStore.neu(ctx(), Bereiche.kann(Bereiche.START + Bereiche.bereich("podcasts", "Podcasts", "hoeren") + Bereiche.bereich("musik-fuer-dich", "Musik für dich", "hoeren")), "\"h\"")
         val a = Robolectric.buildActivity(HomeActivity::class.java).setup().get()
         fun waehlen(n: Int) {
             with(Bereiche) { kacheln(a).first { it.name() == "Hören & Sehen" } }.performLongClick()
             val d = org.robolectric.shadows.ShadowAlertDialog.getLatestAlertDialog()
-            assertEquals(listOf("Weiterhören", "Hören & Sehen"), shadowOf(d).items.map { it.toString() })
+            assertEquals(listOf("Weiterhören", "Musik", "Hören & Sehen", "Player mit Knöpfen"), shadowOf(d).items.map { it.toString() })
             shadowOf(d).clickOnItem(n)
         }
-        waehlen(0)
-        waehlen(1)
-        assertEquals(setOf("Weiterhören", "Hören & Sehen"), manager.pinnedShortcuts.map { it.shortLabel.toString() }.toSet())
+        (0..3).forEach(::waehlen)
+        assertEquals(setOf("Weiterhören", "Musik", "Hören & Sehen"), manager.pinnedShortcuts.map { it.shortLabel.toString() }.toSet())
         val i = manager.pinnedShortcuts.first { it.shortLabel == "Weiterhören" }.intent!!
         val auf = Robolectric.buildActivity(cloud.dopp.homes.ui.KachelActivity::class.java, i).create().get()
         // owner 2026-12-25: „Ein zurück per Geste verlässt dann sofort wieder die App.“

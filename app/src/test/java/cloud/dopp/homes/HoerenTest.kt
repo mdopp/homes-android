@@ -150,26 +150,6 @@ class HoerenTest {
         bereich("podcasts", "Podcasts, Bücher, Radio", "hoeren"), bereich("gesehen", "Gesehen & Gehört", "hoeren"),
     )
 
-    /** Owner, 2026-12-25: „die Musik richtig auf den Homescreen bekommen“: the page, the mix, or the player itself. */
-    @Test
-    fun musikHeldOffersThePageTheMixAndThePlayer() {
-        val ctx = ApplicationProvider.getApplicationContext<Context>()
-        val manager = ctx.getSystemService(android.content.pm.ShortcutManager::class.java)
-        shadowOf(manager).setIsRequestPinShortcutSupported(true)
-        shadowOf(android.appwidget.AppWidgetManager.getInstance(ctx)).setRequestPinAppWidgetSupported(true)
-        KannStore.neu(ctx, kann(listOf(bereich("musik-fuer-dich", "Musik für dich", "hoeren"))), "\"m\"")
-        val a = Robolectric.buildActivity(HoerenActivity::class.java).setup().get()
-        fun alle(v: View): List<View> = listOf(v) + ((v as? ViewGroup)?.let { g -> (0 until g.childCount).flatMap { alle(g.getChildAt(it)) } }.orEmpty())
-        fun waehlen(n: Int) {
-            assertTrue(alle(a.window.decorView).first { v -> v.isLongClickable && alle(v).any { (it as? TextView)?.text?.toString() == "Musik" } }.performLongClick())
-            val d = shadowOf(org.robolectric.shadows.ShadowAlertDialog.getLatestAlertDialog())
-            assertEquals(listOf("Musik", "Dein Mix", "Player mit Knöpfen"), d.items.map { it.toString() })
-            d.clickOnItem(n)
-        }
-        (0..2).forEach(::waehlen)
-        assertEquals(setOf("Musik", "Dein Mix"), manager.pinnedShortcuts.map { it.shortLabel.toString() }.toSet())
-    }
-
     @Test
     fun theTileOpensItsRowsAndOnlyOneRowAtOnce() {
         koppeln("https://homes.example") // the start screen asks more than HoerenHomes answers; the list is the kept one

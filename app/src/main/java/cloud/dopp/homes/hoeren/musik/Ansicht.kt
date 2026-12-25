@@ -112,8 +112,8 @@ class Ansicht(private val taten: MTaten) : ListAdapter<MZeile, RecyclerView.View
         worte(v, z.titel, z.unten, z.bild)
         v.setOnClickListener { if (z.lied == null) taten.oeffnen(z.ort) else taten.spielen(ids, ids.indexOf(z.lied.id)) }
         v.setOnLongClickListener {
-            if (z.lied != null) taten.halten(z.lied) else if (z.ort.art == Art.PLAYLIST) taten.alsIcon(z.ort, z.titel)
-            z.lied != null || z.ort.art == Art.PLAYLIST
+            if (z.lied != null) taten.halten(z.lied) else taten.alsIcon(z.ort, z.titel)
+            true
         }
     }
 
@@ -192,12 +192,8 @@ class Ansicht(private val taten: MTaten) : ListAdapter<MZeile, RecyclerView.View
             setImageResource(R.drawable.ic_weiter_pfeil)
         }
         v.setOnClickListener { taten.oeffnen(z.ort) }
-        if (z.ort.art == Art.PLAYLIST) {
-            v.setOnLongClickListener { taten.alsIcon(z.ort, z.titel).let { true } }
-        } else {
-            v.setOnLongClickListener(null)
-            v.isLongClickable = false
-        }
+        v.setOnLongClickListener { taten.alsIcon(z.ort, z.titel).let { true } }
+        v.isLongClickable = z.ort.art == Art.PLAYLIST || z.ort.art == Art.ALBUM
     }
 
     private object Vergleich : DiffUtil.ItemCallback<MZeile>() {
