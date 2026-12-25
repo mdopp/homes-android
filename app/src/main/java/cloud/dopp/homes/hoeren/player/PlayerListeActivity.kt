@@ -20,6 +20,7 @@ import cloud.dopp.homes.R
 import cloud.dopp.homes.auftraege.AuftraegeClient.Antwort
 import cloud.dopp.homes.hoeren.player.SpielerActivity.Companion.zurueckZu
 import cloud.dopp.homes.ui.HomeActivity
+import cloud.dopp.homes.ui.KachelIcon
 import cloud.dopp.homes.ui.padForSystemBars
 import java.util.concurrent.Executors
 
@@ -186,7 +187,7 @@ class PlayerListeActivity : AppCompatActivity(), ListeTaten {
         }
     }
 
-    override fun halten(s: Stueck) = fragen(getString(R.string.hoeren_weg_frage, s.titel), R.string.hoeren_weg) { hinten.execute { Laden.weg(applicationContext, s) } }
+    override fun halten(s: Stueck) = if (s.radio != null) KachelIcon.sender(this, s) else fragen(getString(R.string.hoeren_weg_frage, s.titel), R.string.hoeren_weg) { hinten.execute { Laden.weg(applicationContext, s) } }
 
     private fun fragen(satz: String, ja: Int, dann: () -> Unit) {
         AlertDialog.Builder(this).setMessage(satz)

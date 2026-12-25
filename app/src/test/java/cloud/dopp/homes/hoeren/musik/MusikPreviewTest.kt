@@ -22,6 +22,10 @@ import cloud.dopp.homes.hoeren.player.Bilder
 import org.json.JSONArray
 import org.json.JSONObject
 import org.junit.Assert.assertEquals
+import cloud.dopp.homes.ui.KachelIcon
+import cloud.dopp.homes.ui.KachelActivity
+import cloud.dopp.homes.hoeren.player.Stueck
+import cloud.dopp.homes.hoeren.player.SpielerActivity
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
@@ -136,6 +140,40 @@ class MusikPreviewTest {
         assertEquals(View.VISIBLE, s.findViewById<View>(R.id.musik_buchstaben).visibility)
         seite(MOrt(Art.LIEBLINGE), "lieblinge")
         seite(MOrt(Art.HANDY), "handy")
+    }
+
+    /** Owner, 2026-12-25: „Wenn ich eine Playlist oder Album oder ein Radio lange gedrückt halte … Die Icons sollen dann aber nach Album Cover und co aussehen“. */
+    @Test
+    fun whatIsHeldBecomesAnIconWithItsPicture() {
+        val manager = app.getSystemService(android.content.pm.ShortcutManager::class.java)
+        shadowOf(manager).setIsRequestPinShortcutSupported(true)
+        val nord = Stueck.radio("https://nord.example/live?a=b#c", "Radio Nord", "https://nord.example/logo.png", null)
+        Ablage.von(app).senderVonHomes(listOf(nord))
+        malen(nord.bild!!, 0xff2255aa.toInt())
+        val alben = seite(MOrt(Art.SAMMLUNG, Teilung.ALBEN.name), "alben-halten").findViewById<RecyclerView>(R.id.musik_liste)
+        val album = generateSequence(0) { it + 1 }.map { alben.findViewHolderForAdapterPosition(it)!!.itemView }.first { it.findViewById<TextView>(R.id.musik_titel)?.text == "Hafenjahre" || it.isLongClickable }
+        val name = album.findViewById<TextView>(R.id.musik_titel).text.toString()
+        assertTrue(album.performLongClick())
+        KachelIcon.musik(app, MOrt(Art.ALBUM, "Hafenjahre"), "Hafenjahre")
+        KachelIcon.musik(app, MOrt(Art.PLAYLIST, "p1"), "Fürs Kochen")
+        KachelIcon.musik(app, MOrt(Art.PLAYLIST), "Dein Mix")
+        KachelIcon.sender(app, nord)
+        val soll = setOf(name, "Hafenjahre", "Fürs Kochen", "Dein Mix", "Radio Nord")
+        fun da() = manager.pinnedShortcuts.map { it.shortLabel }.toSet()
+        val bis = System.currentTimeMillis() + 5000
+        while (da() != soll && System.currentTimeMillis() < bis) Thread.sleep(25)
+        assertEquals(soll, da())
+        val out = Bitmap.createBitmap(soll.size * 200 + 40, 240, Bitmap.Config.ARGB_8888)
+        manager.pinnedShortcuts.forEachIndexed { i, s ->
+            val icon = android.content.pm.ShortcutInfo::class.java.getMethod("getIcon").invoke(s) as android.graphics.drawable.Icon
+            val b = android.graphics.drawable.Icon::class.java.getMethod("getBitmap").invoke(icon) as Bitmap
+            android.graphics.drawable.AdaptiveIconDrawable(null, android.graphics.drawable.BitmapDrawable(app.resources, b)).apply { setBounds(40 + i * 200, 40, 200 + i * 200, 200) }.draw(Canvas(out))
+        }
+        File("build/widget-preview/musik-icons.png").outputStream().use { out.compress(Bitmap.CompressFormat.PNG, 100, it) }
+        fun hin(was: String) = Robolectric.buildActivity(KachelActivity::class.java, manager.pinnedShortcuts.first { it.shortLabel == was }.intent!!).create().get().let { a -> generateSequence { shadowOf(a).nextStartedActivity }.first() }
+        assertEquals(MusikActivity.intent(app, MOrt(Art.ALBUM, "Hafenjahre")).extras.toString(), hin("Hafenjahre").extras.toString())
+        assertEquals(MusikActivity.intent(app, MOrt(Art.PLAYLIST, "p1")).extras.toString(), hin("Fürs Kochen").extras.toString())
+        assertEquals(SpielerActivity.intent(app, nord.id).extras.toString(), hin("Radio Nord").extras.toString())
     }
 
     /** Owner, 2026-12-25: „öffnet es und schließt sofort wieder“: the pictures' cleanup and every row asked for the cover of no album. */

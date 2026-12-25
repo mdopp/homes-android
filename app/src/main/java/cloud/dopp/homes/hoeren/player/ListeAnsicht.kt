@@ -20,7 +20,7 @@ interface ListeTaten {
     fun spielen(s: Stueck)
     fun laden(s: Stueck, tat: Tat)
 
-    /** Held down: a piece on the phone may go. */
+    /** Held down: a piece on the phone may go, a station becomes an icon. */
     fun halten(s: Stueck)
 
     /** Stop: out of „Weiter“. */
@@ -105,7 +105,7 @@ class ListeAnsicht(private val taten: ListeTaten) : ListAdapter<Zeile, RecyclerV
         v.alpha = if (z.blass) BLASS else 1f
         v.setOnClickListener { taten.spielen(z.stueck) }
         v.setOnLongClickListener { taten.halten(z.stueck).let { true } }
-        v.isLongClickable = z.tat == Tat.DA && z.stueck.radio == null
+        v.isLongClickable = z.tat == Tat.DA || z.stueck.radio != null
     }
 
     /** The sign at the end: an arrow to load, a ring that fills while it loads, play and pause when it is here. */

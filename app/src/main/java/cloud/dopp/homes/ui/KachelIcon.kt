@@ -1,12 +1,13 @@
 package cloud.dopp.homes.ui
 
+import android.app.Activity
 import android.app.AlertDialog
 import android.content.Context
 import android.content.Intent
 import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.graphics.Paint
-import android.graphics.Rect
+import android.graphics.RectF
 import android.net.Uri
 import android.os.Bundle
 import android.view.View
@@ -19,14 +20,18 @@ import androidx.core.graphics.applyCanvas
 import androidx.core.graphics.createBitmap
 import androidx.core.graphics.drawable.IconCompat
 import cloud.dopp.homes.R
+import cloud.dopp.homes.data.Napi.KannKey
 import cloud.dopp.homes.hoeren.musik.Art
 import cloud.dopp.homes.hoeren.musik.Lieder
 import cloud.dopp.homes.hoeren.musik.MOrt
 import cloud.dopp.homes.hoeren.musik.MusikActivity
 import cloud.dopp.homes.hoeren.musik.Sammlung
+import cloud.dopp.homes.hoeren.player.Ablage
 import cloud.dopp.homes.hoeren.player.Bilder
 import cloud.dopp.homes.hoeren.player.HoerenWidget
+import cloud.dopp.homes.hoeren.player.PlayerListeActivity
 import cloud.dopp.homes.hoeren.player.SpielerActivity
+import cloud.dopp.homes.hoeren.player.Stueck
 import cloud.dopp.homes.widget.WidgetPin
 import kotlin.concurrent.thread
 
@@ -42,8 +47,11 @@ object KachelIcon {
 
     /** Before a playlist's id; before none „Dein Mix“. */
     const val MUSIK = "musik/"
+    const val ALBUM = "album/"
+    const val SENDER = "sender/"
     private const val GANZ = 432 // an adaptive icon's 108 dp, at the densest screen
     private const val COVER = 60 // a little over the 72 dp every mask shows
+    private const val LOGO = 96
     private const val RAND = 106 // the picture inside what every mask leaves, its line as thick as the launcher icon's
 
     /** Whether this home screen takes icons from an app. */
@@ -61,31 +69,35 @@ object KachelIcon {
         }
     }
 
-    /** „Hören & Sehen“ held: which of two (owner 2026-12-24: „eines das direkt in die aktuellen Wiedergaben geht. Und ein generelles“). */
-    fun hoeren(ctx: Context, b: Ueberblick.Bereich) {
-        val weiter = ctx.getString(R.string.weiterhoeren)
-        welches(ctx, weiter to { anheften(ctx, WEITER, weiter, R.drawable.ic_weiterhoeren) }, b.name to { anheften(ctx, b.id, b.name, b.bild) })
+    /** „Hören & Sehen“ held: what plays, the music, the page, or the widget with its buttons (owner 2026-12-25: „alle drei verschiedenen“). */
+    fun hoeren(ctx: Activity, b: Ueberblick.Bereich) {
+        fun icon(id: String, name: String, @DrawableRes bild: Int) = name to { anheften(ctx, id, name, bild) }
+        val musik = Ueberblick.bereiche(ctx, Ueberblick.HOEREN).firstOrNull { it.id == KannKey.MUSIK_FUER_DICH }?.let { icon(it.id, ctx.getString(R.string.musik), it.bild) }
+        val seiten = listOfNotNull(icon(WEITER, ctx.getString(R.string.weiterhoeren), R.drawable.ic_weiterhoeren), musik, icon(b.id, b.name, b.bild))
+        welches(ctx, seiten + (ctx.getString(R.string.kachel_player) to { WidgetPin.request(ctx, HoerenWidget::class.java) }))
     }
 
-    /** „Musik“ held: the page, the mix, or the widget with its buttons (owner 2026-12-25: „die Musik richtig auf den Homescreen bekommen“). */
-    fun musik(ctx: Context, b: Ueberblick.Bereich, name: String) {
-        val mix = ctx.getString(R.string.musik_mix)
-        welches(
-            ctx, name to { anheften(ctx, b.id, name, b.bild) }, mix to { musik(ctx, MOrt(Art.PLAYLIST), mix) },
-            ctx.getString(R.string.kachel_player) to { WidgetPin.request(ctx, HoerenWidget::class.java) },
-        )
-    }
-
-    private fun welches(ctx: Context, vararg wahl: Pair<String, () -> Unit>) {
+    private fun welches(ctx: Context, wahl: List<Pair<String, () -> Unit>>) {
         AlertDialog.Builder(ctx).setTitle(R.string.kachel_welches).setItems(wahl.map { it.first }.toTypedArray()) { _, i -> wahl[i].second() }.show()
     }
 
-    /** „Dein Mix“ or a playlist, held in the music (owner 2026-12-25). */
-    fun musik(ctx: Context, o: MOrt, name: String) {
+    /** „Dein Mix“, a playlist or an album, held in the music (owner 2026-12-25). */
+    fun musik(ctx: Context, o: MOrt, name: String) = cover(ctx, (if (o.art == Art.ALBUM) ALBUM else MUSIK) + o.was, name, R.drawable.ic_playlist, COVER) {
+        val s = Sammlung.von(ctx)
+        listOfNotNull(if (o.art == Art.ALBUM) Lieder.bild(o.was) else Lieder.bild(s.lieder(o.copy(was = o.was.ifEmpty { s.mix.orEmpty() }))))
+    }
+
+    /** A station held in the list; its logo whole inside every mask. */
+    fun sender(ctx: Context, s: Stueck) = cover(ctx, SENDER + s.id, s.titel, R.drawable.ic_lautsprecher, LOGO) { Bilder.quellen(Ablage.von(ctx), s) }
+
+    /** An icon that looks like what it opens; [zeichen] where no picture is to be had. */
+    private fun cover(ctx: Context, id: String, name: String, @DrawableRes zeichen: Int, rand: Int, quellen: () -> List<String>) {
+        if (!geht(ctx)) return
         thread {
-            val s = Sammlung.von(ctx)
-            val cover = Lieder.bild(s.lieder(o.copy(was = o.was.ifEmpty { s.mix.orEmpty() })))?.let { Bilder.holen(ctx, listOf(it)) }
-            anheften(ctx, MUSIK + o.was, name, if (cover == null) bild(ctx, R.drawable.ic_playlist) else ganz(ctx) { it.drawBitmap(cover, null, Rect(COVER, COVER, GANZ - COVER, GANZ - COVER), Paint(Paint.FILTER_BITMAP_FLAG)) })
+            val b = Bilder.holen(ctx, quellen()) ?: return@thread anheften(ctx, id, name, zeichen)
+            val k = (GANZ / 2f - rand) / maxOf(b.width, b.height)
+            val wo = RectF(GANZ / 2f - k * b.width, GANZ / 2f - k * b.height, GANZ / 2f + k * b.width, GANZ / 2f + k * b.height)
+            anheften(ctx, id, name, ganz(ctx) { it.drawBitmap(b, null, wo, Paint(Paint.FILTER_BITMAP_FLAG)) })
         }
     }
 
@@ -122,6 +134,8 @@ class KachelActivity : ComponentActivity() {
         when {
             id == KachelIcon.WEITER -> startActivities(SpielerActivity.hinterListe(this))
             id?.startsWith(KachelIcon.MUSIK) == true -> startActivity(MusikActivity.intent(this, MOrt(Art.PLAYLIST, id.removePrefix(KachelIcon.MUSIK))))
+            id?.startsWith(KachelIcon.ALBUM) == true -> startActivity(MusikActivity.intent(this, MOrt(Art.ALBUM, id.removePrefix(KachelIcon.ALBUM))))
+            id?.startsWith(KachelIcon.SENDER) == true -> startActivities(arrayOf(PlayerListeActivity.intent(this), SpielerActivity.intent(this, id.removePrefix(KachelIcon.SENDER))))
             else -> Ueberblick.fuer(this, id)?.tap?.invoke()
         }
         finish()
