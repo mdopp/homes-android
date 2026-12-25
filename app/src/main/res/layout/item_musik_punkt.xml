@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- A sign and what it does or leads to; on the pages and on the sheets. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="52dp"
+    android:background="?attr/selectableItemBackground"
+    android:gravity="center_vertical"
+    android:orientation="horizontal"
+    android:paddingStart="@dimen/space_xs"
+    android:paddingEnd="@dimen/space_xs">
+
+    <ImageView
+        android:id="@+id/musik_zeichen"
+        android:layout_width="24dp"
+        android:layout_height="24dp"
+        android:layout_marginEnd="@dimen/space_md"
+        android:importantForAccessibility="no"
+        app:tint="@color/gestaltung_accent" />
+
+    <TextView
+        android:id="@+id/musik_titel"
+        style="@style/Text.Homes.Title"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_weight="1"
+        android:ellipsize="end"
+        android:maxLines="1"
+        android:textStyle="normal" />
+
+    <TextView
+        android:id="@+id/musik_ende"
+        style="@style/Text.Homes.Label"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content" />
+</LinearLayout>

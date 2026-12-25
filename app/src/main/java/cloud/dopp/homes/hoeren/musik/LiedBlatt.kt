@@ -1,0 +1,51 @@
+package cloud.dopp.homes.hoeren.musik
+
+import android.app.Activity
+import android.widget.FrameLayout
+import android.widget.ImageView
+import android.widget.LinearLayout
+import android.widget.TextView
+import androidx.annotation.DrawableRes
+import androidx.core.view.isVisible
+import cloud.dopp.homes.R
+import cloud.dopp.homes.hoeren.player.Bilder
+import com.google.android.material.bottomsheet.BottomSheetBehavior
+import com.google.android.material.bottomsheet.BottomSheetDialog
+
+/** A sheet: what it is about on top, a song with cover and heart, and what can be done (owner's sketch 2026-12-25). */
+class LiedBlatt(private val a: Activity, titel: String, unten: String, bild: String? = null, herz: Boolean? = null, umHerz: () -> Unit = {}) {
+    val dialog = BottomSheetDialog(a, R.style.Theme_Homes_Sheet)
+    private val v = a.layoutInflater.cloneInContext(dialog.context).inflate(R.layout.sheet_lied, FrameLayout(dialog.context), false)
+
+    init {
+        v.findViewById<ImageView>(R.id.musik_bild).apply {
+            isVisible = bild != null
+            Bilder.zeigen(this, listOfNotNull(bild), R.drawable.ic_modul_musik)
+        }
+        v.findViewById<TextView>(R.id.musik_titel).text = titel
+        v.findViewById<TextView>(R.id.musik_unten).text = unten
+        var an = herz == true
+        v.findViewById<ImageView>(R.id.musik_herz).apply {
+            isVisible = herz != null
+            Ansicht.herz(this, an)
+            setOnClickListener {
+                umHerz()
+                an = !an
+                Ansicht.herz(this, an)
+            }
+        }
+        dialog.setContentView(v)
+        dialog.behavior.state = BottomSheetBehavior.STATE_EXPANDED
+        dialog.behavior.skipCollapsed = true
+    }
+
+    fun mit(@DrawableRes bild: Int, was: String, tun: () -> Unit) = apply {
+        val box = v.findViewById<LinearLayout>(R.id.musik_zeilen)
+        val z = a.layoutInflater.cloneInContext(dialog.context).inflate(R.layout.item_musik_punkt, box, false)
+        Ansicht.punkt(z, bild, was, null) {
+            dialog.dismiss()
+            tun()
+        }
+        box.addView(z)
+    }
+}

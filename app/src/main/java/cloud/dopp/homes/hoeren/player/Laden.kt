@@ -19,6 +19,8 @@ import androidx.work.WorkerParameters
 import androidx.work.workDataOf
 import cloud.dopp.homes.R
 import cloud.dopp.homes.auftraege.AuftraegeClient.Antwort
+import cloud.dopp.homes.hoeren.musik.Sammlung
+import cloud.dopp.homes.hoeren.musik.Vorrat
 import java.io.IOException
 import java.io.InterruptedIOException
 import java.net.HttpURLConnection
@@ -93,12 +95,13 @@ object Laden {
     /** The pairing ends: no job, no record and no sound of this person's stays. */
     fun vergessen(ctx: Context) {
         ctx.stopService(HoerenDienst.intent(ctx))
-        runCatching { listOf(JETZT, WLAN, NEUE).forEach { WorkManager.getInstance(ctx).cancelUniqueWork(it) } }
+        runCatching { (Vorrat.ARBEITEN + listOf(JETZT, WLAN, NEUE)).forEach { WorkManager.getInstance(ctx).cancelUniqueWork(it) } }
         Ablage.vergessen(ctx)
+        Sammlung.vergessen(ctx)
         Wiedergabe.abmelden()
         HoerenWidget.neu(ctx)
         thread {
-            Speicher.von(ctx).aufraeumen(emptySet())
+            Speicher.von(ctx).aufraeumen(emptySet(), musik = false)
             Bilder.vergessen(ctx)
         }
     }

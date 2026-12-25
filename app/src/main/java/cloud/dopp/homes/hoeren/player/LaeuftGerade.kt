@@ -9,6 +9,7 @@ import androidx.core.view.isVisible
 import androidx.lifecycle.DefaultLifecycleObserver
 import androidx.lifecycle.LifecycleOwner
 import cloud.dopp.homes.R
+import cloud.dopp.homes.hoeren.musik.Lieder
 
 /**
  * The bar at the foot of a screen that includes `laeuft_gerade` (owner 2026-12-24: „ein overlay das man direkt sieht was
@@ -16,7 +17,6 @@ import cloud.dopp.homes.R
  * [anders]: another piece plays, or none ([spielt]).
  */
 class LaeuftGerade(private val activity: ComponentActivity, private val anders: () -> Unit = {}) : DefaultLifecycleObserver {
-    private val ablage = Ablage.von(activity)
     private val root = activity.findViewById<View>(R.id.laeuft)
     private val wiedergabe = Wiedergabe(activity) { zeichnen() }
 
@@ -40,12 +40,15 @@ class LaeuftGerade(private val activity: ComponentActivity, private val anders: 
     /** Plays [s] without leaving the screen, or pauses it. */
     fun tippen(s: Stueck) = wiedergabe.mit { wiedergabe.pause(s) }
 
+    /** [was] with the player, once it is there. */
+    fun mit(was: (Wiedergabe) -> Unit) = wiedergabe.mit { was(wiedergabe) }
+
     fun aufhoeren(s: Stueck) {
         if (HoerenDienst.laeuftGerade == s.id || wiedergabe.laufendes() == s.id) wiedergabe.mit { wiedergabe.aufhoeren(s) }
     }
 
     private fun zeichnen() {
-        val s = wiedergabe.laufendes()?.let(ablage::stueck)
+        val s = wiedergabe.laufendes()?.let { Lieder.finden(activity, it) }
         root.isVisible = s != null
         val jetzt = s?.id?.takeIf { wiedergabe.stand(s).spielt }
         if (jetzt != spielt) {
@@ -56,14 +59,17 @@ class LaeuftGerade(private val activity: ComponentActivity, private val anders: 
         zeigen(root, wiedergabe.stand(s))
         root.setOnClickListener { activity.startActivity(SpielerActivity.intent(activity, s.id)) }
         root.findViewById<View>(R.id.laeuft_pause).setOnClickListener { wiedergabe.pause(s) }
+        root.findViewById<View>(R.id.laeuft_vor).setOnClickListener { wiedergabe.lied(vor = true) }
     }
 
     companion object {
         fun zeigen(v: View, z: Spielstand) {
             val ctx = v.context
-            Bilder.zeigen(v.findViewById(R.id.laeuft_bild), z.bild)
+            val musik = z.stueck.musik != null
+            Bilder.zeigen(v.findViewById(R.id.laeuft_bild), z.bild, if (musik) R.drawable.ic_modul_musik else R.drawable.ic_modul_podcasts)
+            v.findViewById<View>(R.id.laeuft_vor).isVisible = musik
             v.findViewById<TextView>(R.id.laeuft_titel).text = z.stueck.titel
-            val rest = if (z.dauer > 0) ctx.getString(R.string.hoeren_noch, Liste.lang(ctx, z.dauer - z.wo)) else null
+            val rest = if (z.dauer > 0 && !musik) ctx.getString(R.string.hoeren_noch, Liste.lang(ctx, z.dauer - z.wo)) else null
             v.findViewById<TextView>(R.id.laeuft_unten).text = listOfNotNull(z.box?.name ?: z.stueck.von.ifEmpty { null }, rest).joinToString(" · ")
             v.findViewById<ProgressBar>(R.id.laeuft_wo).run {
                 isVisible = z.stueck.radio == null

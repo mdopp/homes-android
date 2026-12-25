@@ -160,7 +160,7 @@ class Liste(private val ctx: Context, private val ablage: Ablage, private val sp
         private val DEUTSCH: Comparator<Any> = Collator.getInstance(Locale.GERMANY)
 
         /** Lower case and without dots and accents: „Bücher“ is found by „bucher“. */
-        private fun flach(t: String) = AKZENTE.replace(Normalizer.normalize(t, Normalizer.Form.NFD), "").lowercase(Locale.ROOT)
+        internal fun flach(t: String) = AKZENTE.replace(Normalizer.normalize(t, Normalizer.Form.NFD), "").lowercase(Locale.ROOT)
 
         private fun passt(worte: List<String>, vararg texte: String): Boolean {
             if (worte.isEmpty()) return true

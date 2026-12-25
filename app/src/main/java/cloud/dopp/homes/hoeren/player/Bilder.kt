@@ -9,12 +9,15 @@ import android.os.Handler
 import android.os.Looper
 import android.util.LruCache
 import android.widget.ImageView
+import androidx.annotation.DrawableRes
 import androidx.core.graphics.ColorUtils
 import androidx.core.graphics.get
 import androidx.core.graphics.scale
 import androidx.core.net.toUri
 import cloud.dopp.homes.R
 import cloud.dopp.homes.data.Napi
+import cloud.dopp.homes.hoeren.musik.Lieder
+import cloud.dopp.homes.hoeren.musik.Sammlung
 import cloud.dopp.homes.laufwerk.Vorschau
 import java.io.File
 import java.io.IOException
@@ -60,18 +63,18 @@ object Bilder {
         s.buch?.let { listOf(Napi.HOEREN_BILD.with(it).path) } ?: (listOfNotNull(s.bild) + ablage.podcasts.firstOrNull { it.feed == s.feed }?.let(::quellen).orEmpty()).distinct()
 
     /** Puts the best picture into [v]: at once what is in memory, then what is on the phone, then the publisher's. */
-    fun zeigen(v: ImageView, quellen: List<String>, dazu: (Bitmap?) -> Unit = {}) {
+    fun zeigen(v: ImageView, quellen: List<String>, @DrawableRes zeichen: Int = R.drawable.ic_modul_podcasts, dazu: (Bitmap?) -> Unit = {}) {
         if (v.tag == quellen) return
         v.tag = quellen
         val fertig = quellen.firstOrNull()?.let(gemalt::get)
-        malen(v, fertig)
+        malen(v, fertig, zeichen)
         dazu(fertig)
         if (fertig != null || quellen.isEmpty()) return
         val ctx = v.context.applicationContext
         val drauf = { b: Bitmap? ->
             main.post {
                 if (b != null && v.tag == quellen) {
-                    malen(v, b)
+                    malen(v, b, zeichen)
                     dazu(b)
                 }
             }
@@ -82,12 +85,12 @@ object Bilder {
         }
     }
 
-    private fun malen(v: ImageView, b: Bitmap?) {
+    private fun malen(v: ImageView, b: Bitmap?, @DrawableRes zeichen: Int) {
         val rand = if (b == null) v.resources.getDimensionPixelSize(R.dimen.space_md) else 0
         v.setPadding(rand, rand, rand, rand)
         v.clipToOutline = true
         v.imageTintList = if (b == null) v.context.getColorStateList(R.color.gestaltung_accent) else null
-        if (b == null) v.setImageResource(R.drawable.ic_modul_podcasts) else v.setImageBitmap(b)
+        if (b == null) v.setImageResource(zeichen) else v.setImageBitmap(b)
     }
 
     /** The first of [quellen] that can be had. Blocking. */
@@ -157,7 +160,7 @@ object Bilder {
     /** Only the pictures of what [ablage] knows stay; what failed may be tried again. */
     fun aufraeumen(ctx: Context, ablage: Ablage) {
         gescheitert.clear()
-        val bleibt = (ablage.podcasts.flatMap { p -> quellen(p) + p.folgen.mapNotNull { it.bild } } + (ablage.buecher + ablage.sender.orEmpty()).flatMap { quellen(ablage, it) }).toSet().map { datei(ctx, it).name }.toSet()
+        val bleibt = (ablage.podcasts.flatMap { p -> quellen(p) + p.folgen.mapNotNull { it.bild } } + (ablage.buecher + ablage.sender.orEmpty()).flatMap { quellen(ablage, it) } + Sammlung.von(ctx).lieder.map { Lieder.bild(it.albumId) }).toSet().map { datei(ctx, it).name }.toSet()
         ordner(ctx).listFiles()?.filter { it.name !in bleibt }?.forEach { it.delete() }
     }
 

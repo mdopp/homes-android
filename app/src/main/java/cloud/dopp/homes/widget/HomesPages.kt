@@ -46,6 +46,7 @@ object HomesPages {
     /** Musik, Gesehen & Gehört and the recipes, where Homes has no answer for the app's own screens yet (ui/Blatt.kt). */
     const val MUSIK = "/musik"
     const val GESEHEN = "/gesehen"
+    const val MUSIK_FUER_DICH = "/musik-fuer-dich" // the bands one likes, and new ones to find
     const val PLATTE = "/platte"
     const val REZEPTE = "/rezepte"
 

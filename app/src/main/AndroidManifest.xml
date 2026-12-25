@@ -139,6 +139,9 @@
                 android:name="android.appwidget.provider"
                 android:resource="@xml/hoeren_widget_info" />
         </receiver>
+        <receiver
+            android:name=".hoeren.player.HoerenTaste"
+            android:exported="false" />
 
         <!-- The device widget's picker, when it is placed and from „Einrichten“. -->
         <activity
@@ -256,6 +259,10 @@
              it answers only them and this app (HoerenDienst.onGetSession). -->
         <activity
             android:name=".hoeren.player.PlayerListeActivity"
+            android:exported="false"
+            android:theme="@style/Theme.Homes" />
+        <activity
+            android:name=".hoeren.musik.MusikActivity"
             android:exported="false"
             android:theme="@style/Theme.Homes" />
         <activity

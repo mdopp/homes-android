@@ -19,6 +19,7 @@ import androidx.media3.datasource.cache.SimpleCache
 import cloud.dopp.homes.data.Napi
 import cloud.dopp.homes.data.ServerStore
 import cloud.dopp.homes.data.TokenStore
+import cloud.dopp.homes.hoeren.musik.Lieder
 import java.io.ByteArrayOutputStream
 import java.io.File
 import java.io.IOException
@@ -87,10 +88,18 @@ class Speicher private constructor(private val ctx: Context) {
     }
 
     /** All of [t] is on the phone. */
-    fun ganz(t: Teil): Boolean {
-        val laenge = ContentMetadata.getContentLength(cache.getContentMetadata(t.key))
-        return laenge > 0 && cache.isCached(t.key, 0, laenge)
+    fun ganz(t: Teil): Boolean = ganz(t.key)
+
+    private fun ganz(key: String): Boolean {
+        val laenge = ContentMetadata.getContentLength(cache.getContentMetadata(key))
+        return laenge > 0 && cache.isCached(key, 0, laenge)
     }
+
+    /** The songs that are here whole, by their ids, and how many bytes each takes. */
+    fun lieder(): Map<String, Long> = cache.keys.filter { Lieder.istTon(it) && ganz(it) }.groupBy(Lieder::id).mapValues { (_, k) -> k.sumOf { cache.getCachedBytes(it, 0, C.LENGTH_UNSET.toLong()) } }
+
+    /** Takes away the sound of every song [bleibt] does not name, and the small one where the whole one is. */
+    fun liederWeg(bleibt: Set<String>) = cache.keys.filter { Lieder.istTon(it) && (Lieder.id(it) !in bleibt || Lieder.ganzes(it).let { g -> g != it && ganz(g) }) }.forEach(cache::removeResource)
 
     /** All of [s] is on the phone. */
     fun ganz(s: Stueck): Boolean = s.teile.isNotEmpty() && s.teile.all(::ganz)
@@ -98,8 +107,8 @@ class Speicher private constructor(private val ctx: Context) {
     /** How long [t] is in bytes, as its server said, else as listed; 0 or less: nobody says. */
     private fun laenge(t: Teil): Long = ContentMetadata.getContentLength(cache.getContentMetadata(t.key)).takeIf { it > 0 } ?: t.groesse
 
-    /** Takes away the sound of everything [bleibt] does not name. */
-    fun aufraeumen(bleibt: Set<String>) = cache.keys.filter { it !in bleibt }.forEach(cache::removeResource)
+    /** Takes away the sound of everything [bleibt] does not name; songs ([musik]: they stay) have their own housekeeping. */
+    fun aufraeumen(bleibt: Set<String>, musik: Boolean = true) = cache.keys.filter { it !in bleibt && !(musik && Lieder.istTon(it)) }.forEach(cache::removeResource)
 
     companion object {
         private const val BLOCK = 64 shl 10

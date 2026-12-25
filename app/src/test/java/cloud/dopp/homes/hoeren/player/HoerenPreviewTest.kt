@@ -282,6 +282,21 @@ class HoerenPreviewTest {
         assertEquals(listOf(app.getString(R.string.hoeren_nichts_gefunden)), titel(l.senderSeite(emptyList())))
     }
 
+    /** The owner's sketch 2026-12-25: heart, the songs beside, what comes next, the sleep timer. */
+    @Test
+    fun aSongHasItsNeighboursAndAHeart() {
+        malen("/lied", Color.rgb(217, 101, 59), "")
+        val lied = Stueck(Stueck.musikId("l1"), "Lichter am Kai", "Nordlicht", 245.0, 0, listOf(Teil("musik/l1", "/x", 245.0, 1)), bild = "/lied")
+        val v = spieler(Spielstand(lied, 97.0, 245.0, spielt = true, bild = listOf("/lied"), herz = true, schlaf = "23 Min."), "lied")
+        listOf(R.id.spieler_tempo, R.id.spieler_kapitel).forEach { assertFalse(v.findViewById<View>(it).isVisible) }
+        assertEquals("Nächstes Lied", v.findViewById<View>(R.id.spieler_vor).contentDescription)
+        listOf(R.id.spieler_vor, R.id.spieler_herz, R.id.spieler_reihe, R.id.spieler_schlaf).forEach { v.findViewById<View>(it).performClick() }
+        assertEquals(listOf("springen true", "herz", "reihe", "schlaf"), getippt)
+        val dort = spieler(Spielstand(lied, 97.0, 245.0, spielt = true, box = Box("x", "Küche"), laut = 0.4, herz = false, satz = "Läuft auf „Küche“."), "lied-box")
+        assertFalse("the phone's own two", dort.findViewById<View>(R.id.spieler_reihe).isVisible)
+        assertTrue(dort.findViewById<View>(R.id.spieler_vor).isVisible)
+    }
+
     @Test
     fun aStationHasNoBarAndNoJumps() {
         val v = spieler(Spielstand(nord, 0.0, 0.0, spielt = true, springt = false), "radio-laeuft")
@@ -375,6 +390,9 @@ class HoerenPreviewTest {
             override fun lautsprecher() { getippt += "lautsprecher" }
             override fun kapitel(vor: Boolean) { getippt += "kapitel $vor" }
             override fun laut(wert: Double) { getippt += "laut $wert" }
+            override fun herz() { getippt += "herz" }
+            override fun reihe() { getippt += "reihe" }
+            override fun schlaf() { getippt += "schlaf" }
         }
         SpielerAnsicht(v, gerufen).zeigen(z)
         malen(v, name)
@@ -440,6 +458,17 @@ class HoerenPreviewTest {
         assertTrue(texte(v).any { it.startsWith("noch 45 Min.") })
         malen(v, "widget", 1050, 192)
         malen(HoerenWidget.ansicht(app, null, null).apply(app, android.widget.FrameLayout(app)), "widget-leer", 1050, 192)
+    }
+
+    @Test
+    fun theWidgetOfASongHasItsNeighbours() {
+        malen("/lied", Color.rgb(217, 101, 59), "")
+        val lied = Stueck(Stueck.musikId("l1"), "Lichter am Kai", "Nordlicht", 245.0, 0, listOf(Teil("musik/l1", "/x", 245.0, 1)), bild = "/lied")
+        fun widget(breit: Boolean) = HoerenWidget.ansicht(app, lied, Bilder.holen(app, listOf("/lied")), breit).apply(app, android.widget.FrameLayout(app))
+        val v = widget(true)
+        listOf(R.id.wh_zurueck, R.id.wh_spielen, R.id.wh_vor).forEach { assertTrue(v.findViewById<View>(it).isVisible && v.findViewById<View>(it).hasOnClickListeners()) }
+        malen(v, "widget-lied", 1050, 192)
+        assertFalse("too narrow", widget(false).findViewById<View>(R.id.wh_vor).isVisible)
     }
 
     private val kapitel = listOf(Kapitel(0.0, "Begrüßung"), Kapitel(212.0, "Was ein Haushalt überhaupt ist"), Kapitel(1685.0, "Die Zahlen"), Kapitel(2700.0, "Gespräch mit der Kämmerin"), Kapitel(3900.0, "Eure Fragen"))

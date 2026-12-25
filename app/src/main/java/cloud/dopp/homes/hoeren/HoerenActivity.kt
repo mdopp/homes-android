@@ -20,6 +20,7 @@ import cloud.dopp.homes.data.Napi.MusikWort
 import cloud.dopp.homes.data.Napi.WunschJson
 import cloud.dopp.homes.data.json
 import cloud.dopp.homes.einrichtung.Bilder
+import cloud.dopp.homes.hoeren.musik.MusikActivity
 import cloud.dopp.homes.hoeren.player.LaeuftGerade
 import cloud.dopp.homes.hoeren.player.Ablage
 import cloud.dopp.homes.hoeren.player.PlayerListeActivity
@@ -64,8 +65,9 @@ class HoerenActivity : Blatt(R.string.hoeren_titel, HomesPages.MUSIK, Napi.MUSIK
             val k = karte(inhalt, null)
             bereiche.forEach { b ->
                 val hoeren = b.id == KannKey.PODCASTS
-                val v = reihe(k, StartAngebot.Zeile("", b.bild, if (hoeren) getString(R.string.player_titel) else b.name, b.tap), b.stand)
-                KachelIcon.halten(v, b, if (hoeren) getString(R.string.hoeren_widget) else b.name)
+                val name = if (hoeren) getString(R.string.player_titel) else if (b.id == KannKey.MUSIK_FUER_DICH) getString(R.string.musik) else b.name
+                val v = reihe(k, StartAngebot.Zeile("", b.bild, name, b.tap), b.stand)
+                KachelIcon.halten(v, b, if (hoeren) getString(R.string.hoeren_widget) else name)
                 k.addView(v)
             }
         }
@@ -147,6 +149,7 @@ class HoerenActivity : Blatt(R.string.hoeren_titel, HomesPages.MUSIK, Napi.MUSIK
             "gesehen" -> GesehenActivity::class.java
             KannKey.PLATTE, KannKey.DISCOGS -> PlatteActivity::class.java
             KannKey.PODCASTS -> PlayerListeActivity::class.java
+            KannKey.MUSIK_FUER_DICH -> MusikActivity::class.java
             else -> null
         }
     }

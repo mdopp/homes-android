@@ -7,6 +7,9 @@ import androidx.test.core.app.ApplicationProvider
 import cloud.dopp.homes.R
 import cloud.dopp.homes.data.ServerStore
 import cloud.dopp.homes.data.TokenStore
+import cloud.dopp.homes.hoeren.musik.Lieder
+import cloud.dopp.homes.hoeren.musik.Sammlung
+import cloud.dopp.homes.hoeren.musik.Schlange
 import okhttp3.mockwebserver.Dispatcher
 import okhttp3.mockwebserver.MockResponse
 import okhttp3.mockwebserver.MockWebServer
@@ -55,6 +58,10 @@ class WiedergabeTest {
                     MockResponse().setBody("""{"ok":true}""")
                 }
                 "/napi/hoeren/lautsprecher/steuern" -> {
+                    gesagt += JSONObject(request.body.readUtf8())
+                    MockResponse().setBody(dort)
+                }
+                "/napi/hoeren/musik/lautsprecher", "/napi/hoeren/musik/lautsprecher/steuern" -> {
                     gesagt += JSONObject(request.body.readUtf8())
                     MockResponse().setBody(dort)
                 }
@@ -135,6 +142,32 @@ class WiedergabeTest {
         assertEquals("nothing about where it began", "Läuft auf „Küche“.", w.stand(nord).satz)
         assertFalse(w.stand(nord).springt)
         assertNull(a.gewuenscht(nord.id))
+    }
+
+    /** Songs in a row on a speaker: the bar follows the one that plays there, and here it goes on from there. */
+    @Test
+    fun songsInARowOnASpeaker() {
+        val s = Sammlung.von(app)
+        s.vonHomes(JSONObject("""{"lieder":[${(1..3).joinToString(",") { """{"id":"l$it","titel":"Lied $it","dauer":200}""" }}],"playlists":[]}"""), "x")
+        s.mitSchlange(Schlange(listOf("l1", "l2", "l3"), 1, 30_000))
+        val zwei = Lieder.finden(app, Stueck.musikId("l2"))!!
+        dort = """{"da":true,"spielt":true,"springt":true,"sekunden":30,"laut":0.3,"titel":"Lied 2"}"""
+        w.auf(zwei, kueche)
+        bis("on the speaker") { w.laufendes() == zwei.id }
+        gesagt.first().run {
+            assertEquals("""["l2","l3"]""", getJSONArray("lieder").toString())
+            assertEquals(30.0, getDouble("sekunden"), 0.0)
+        }
+        assertFalse("its row there stays", w.dazu(listOf("l1"), true))
+        dort = """{"da":true,"spielt":true,"springt":true,"sekunden":1,"laut":0.3,"titel":"Lied 3"}"""
+        w.lied(vor = true)
+        bis("the next one") { w.laufendes() == Stueck.musikId("l3") }
+        assertEquals("vor", gesagt.last().getString("was"))
+        assertEquals(2, s.schlange!!.index)
+        w.hierWeiter(Lieder.finden(app, Stueck.musikId("l3"))!!)
+        bis("here again") { w.laufendes() == null }
+        assertEquals("pause", gesagt.last().getString("was"))
+        assertNull(Ablage.von(app).auf)
     }
 
     private fun auf() {

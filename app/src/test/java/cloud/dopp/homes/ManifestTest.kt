@@ -93,6 +93,7 @@ class ManifestTest {
     private val nachtragFile = "app/src/main/java/cloud/dopp/homes/einkauf/Nachtrag.kt"
     /** The player's download job (owner 2026-12-24): never in front, no notification. */
     private val ladenFile = "app/src/main/java/cloud/dopp/homes/hoeren/player/Laden.kt"
+    private val vorratFile = "app/src/main/java/cloud/dopp/homes/hoeren/musik/Vorrat.kt"
 
     /** The source manifest's entries that take a library's entry out of the merged one. */
     private val removed = Regex("""<(service|receiver|provider|uses-permission)\b[^>]*tools:node="remove"[^>]*/>""")
@@ -474,11 +475,11 @@ class ManifestTest {
 
     /**
      * Nothing that runs the app later or keeps the CPU up — no job (JobScheduler),
-     * no alarm (AlarmManager), no wakelock (PowerManager) — but three workers, each
+     * no alarm (AlarmManager), no wakelock (PowerManager) — but five workers, each
      * in its one file: the backup (#194), which never goes foreground, and
      * Hochladen (owner, 2026-11-04), in front only while it uploads, and Einkauf
      * (owner, 2026-12-24), only while a change waits, and the player's
-     * download (owner 2026-12-24), never in front. The player's own service keeps the phone
+     * download (owner 2026-12-24) and the music's (owner 2026-12-25), never in front. The player's own service keeps the phone
      * awake only while it plays, by media3's wake mode. Asking
      * PowerManager whether the screen is on is fine; holding it awake is not.
      */
@@ -490,10 +491,10 @@ class ManifestTest {
             "newWakeLock", "WakeLock", "PARTIAL_WAKE_LOCK", "acquire(",
             "CoroutineWorker",
         ) + noneSay("setForeground", "ForegroundInfo", except = setOf(hochladenFile)) +
-            noneSay("androidx.work", "WorkManager", "WorkRequest", except = setOf(workerFile, hochladenFile, nachtragFile, ladenFile))
+            noneSay("androidx.work", "WorkManager", "WorkRequest", except = setOf(workerFile, hochladenFile, nachtragFile, ladenFile, vorratFile))
         assertTrue("left in the sources:\n" + hits.joinToString("\n"), hits.isEmpty())
         val worker = sources.getValue(workerFile)
-        assertEquals("four workers", 4, Regex(""": Worker\(""").findAll(sources.values.joinToString("\n")).count())
+        assertEquals("five workers", 5, Regex(""": Worker\(""").findAll(sources.values.joinToString("\n")).count())
         assertTrue(worker.contains("class SicherungWorker(") && worker.contains(": Worker("))
         assertTrue(sources.getValue(hochladenFile).contains("class HochladenWorker("))
         assertTrue(sources.getValue(nachtragFile).contains("class EinkaufWorker("))
