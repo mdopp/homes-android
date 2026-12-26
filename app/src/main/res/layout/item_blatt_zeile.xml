@@ -44,6 +44,16 @@
                 android:layout_height="wrap_content" />
         </LinearLayout>
 
+        <!-- What a tap on the row does, where it does it at once. -->
+        <TextView
+            android:id="@+id/zeile_wort"
+            style="@style/Text.Homes.Body"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="center_vertical"
+            android:layout_marginStart="@dimen/space_sm"
+            android:textColor="@color/gestaltung_accent" />
+
         <ImageView
             android:id="@+id/zeile_weiter"
             android:layout_width="24dp"

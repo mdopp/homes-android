@@ -147,6 +147,8 @@ class HomeActivity : AppCompatActivity() {
         setContentView(R.layout.activity_home)
         findViewById<Button>(R.id.connect_btn).setOnClickListener { onConnect() }
         findViewById<Button>(R.id.qr_scan_btn).setOnClickListener { startScan() }
+        findViewById<Button>(R.id.gast_btn).setOnClickListener { startActivity(GastActivity.intent(this)) }
+        if (savedInstanceState == null && intent.data == null) zuGast()
         findViewById<View>(R.id.zahnrad).setOnClickListener { startActivity(Intent(this, EinstellungenActivity::class.java)) }
         // The live row (owner 2026-11-03; no switch since 2026-11-08): there while the exemption is missing, a tap asks for it.
         val onLiveRow = View.OnClickListener { requestExemption() }
@@ -165,6 +167,11 @@ class HomeActivity : AppCompatActivity() {
         handleDeepLink(intent)
         entkoppeln(intent)
         render()
+    }
+
+    /** A guest's phone starts at the guest's page. */
+    private fun zuGast() {
+        if (!paired() && GastActivity.bei(this) != null) startActivity(GastActivity.intent(this))
     }
 
     override fun onNewIntent(intent: Intent) {
@@ -253,6 +260,10 @@ class HomeActivity : AppCompatActivity() {
         renderAssistent()
         renderVersion(connected)
         mikro()
+        findViewById<Button>(R.id.gast_btn).apply {
+            isVisible = GastActivity.bei(this@HomeActivity) != null
+            text = getString(R.string.gast_bei, GastActivity.bei(this@HomeActivity))
+        }
         val zahnrad = findViewById<View>(R.id.zahnrad)
         zahnrad.isVisible = connected
         if (!connected) return
@@ -471,6 +482,12 @@ class HomeActivity : AppCompatActivity() {
      * plain address. Nothing switches before the person confirms the host.
      */
     private fun handleScanned(text: String) {
+        GastActivity.link(text)?.let { l ->
+            return confirm(getString(R.string.gast_frage, ServerStore.hostOf(l)), R.string.gast_frage_titel, R.string.gast_frage_ja) {
+                GastActivity.merken(this, l)
+                startActivity(GastActivity.intent(this))
+            }
+        }
         val setup = PairLinks.parseSetup(text)
         val raw = setup?.server ?: text.trim().takeIf { it.contains("://") }
         if (raw == null) {
@@ -522,12 +539,12 @@ class HomeActivity : AppCompatActivity() {
     }
 
     /** Ask before pairing; [message] names the host. The app's one dialog ([ActionDialog]). */
-    private fun confirm(message: String, onNo: () -> Unit = {}, onYes: () -> Unit) {
+    private fun confirm(message: String, titel: Int = R.string.pairing_confirm_title, ja: Int = R.string.pairing_confirm_yes, onNo: () -> Unit = {}, onYes: () -> Unit) {
         ActionDialog.show(
             activity = this,
-            title = getString(R.string.pairing_confirm_title),
+            title = getString(titel),
             message = message,
-            sheet = ActionSheet(listOf(ActionItem(R.string.pairing_confirm_yes, ActionTone.PRIMARY))),
+            sheet = ActionSheet(listOf(ActionItem(ja, ActionTone.PRIMARY))),
             onPick = { onYes() },
             onCancel = onNo,
             paintScrim = false,
