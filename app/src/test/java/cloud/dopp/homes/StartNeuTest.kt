@@ -104,7 +104,7 @@ class StartNeuTest {
         val nachher = manager.pinnedShortcuts.single()
         assertEquals(vorher.id to vorher.intent!!.dataString, nachher.id to nachher.intent!!.dataString)
         assertEquals("Einkauf", nachher.shortLabel)
-        assertEquals(true, ctx().getSharedPreferences("kachel", Context.MODE_PRIVATE).getBoolean("farbig", false))
+        assertEquals(true, ctx().getSharedPreferences("kachel", Context.MODE_PRIVATE).getBoolean("farbig2", false))
     }
 
     /** Owner, 2026-12-24: „Eines das direkt in die aktuellen Wiedergaben geht. Und ein generelles … beide anbieten“. */

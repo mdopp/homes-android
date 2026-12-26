@@ -9,9 +9,7 @@ import android.graphics.Bitmap
 import android.graphics.BlurMaskFilter
 import android.graphics.Canvas
 import android.graphics.Paint
-import android.graphics.RadialGradient
 import android.graphics.RectF
-import android.graphics.Shader
 import android.net.Uri
 import android.os.Bundle
 import android.view.View
@@ -60,12 +58,12 @@ object KachelIcon {
     const val MUSIK = "musik/"
     const val ALBUM = "album/"
     const val SENDER = "sender/"
-    private const val FARBIG = "farbig"
+    private const val FARBIG = "farbig2"
     private const val GANZ = 432 // an adaptive icon's 108 dp, at the densest screen
     private const val COVER = 60 // a little over the 72 dp every mask shows
     private const val LOGO = 96
     private const val RAND = 106 // the picture inside what every mask leaves, its line as thick as the launcher icon's
-    private const val SCHEIN = 22f
+    private const val SCHEIN = 9f
 
     /** Whether this home screen takes icons from an app. */
     fun geht(ctx: Context) = ShortcutManagerCompat.isRequestPinShortcutSupported(ctx)
@@ -134,12 +132,10 @@ object KachelIcon {
         else -> R.color.bereich_hoeren // the page, its parts, a playlist, an album, a station
     }
 
-    /** The tile's picture as an icon: its line in [farbe], glowing, on the launcher icon's ground with a breath of it. */
+    /** The tile's picture as an icon: its line in [farbe], with a narrow glow, on the launcher icon's own ground (owner 2026-12-26: the tinted one was „etwas blurry“). */
     fun bild(ctx: Context, @DrawableRes bild: Int, @ColorRes farbe: Int): Bitmap = ganz(ctx) { c ->
         val nacht = Configuration(ctx.resources.configuration).apply { uiMode = Configuration.UI_MODE_NIGHT_YES }
         val f = ctx.createConfigurationContext(nacht).getColor(farbe) // the ground is dark in both themes
-        val grund = ctx.getColor(R.color.terminal_ground)
-        c.drawPaint(Paint().apply { shader = RadialGradient(GANZ / 2f, GANZ / 2f, GANZ / 2.4f, ColorUtils.blendARGB(grund, f, 0.32f), ColorUtils.blendARGB(grund, f, 0.05f), Shader.TileMode.CLAMP) })
         val linie = createBitmap(GANZ, GANZ).applyCanvas {
             ContextCompat.getDrawable(ctx, bild)?.mutate()?.apply {
                 setTint(f)
@@ -149,7 +145,7 @@ object KachelIcon {
         }
         val wo = IntArray(2)
         val schein = linie.extractAlpha(Paint().apply { maskFilter = BlurMaskFilter(SCHEIN, BlurMaskFilter.Blur.NORMAL) }, wo)
-        c.drawBitmap(schein, wo[0].toFloat(), wo[1].toFloat(), Paint().apply { color = ColorUtils.setAlphaComponent(f, 190) })
+        c.drawBitmap(schein, wo[0].toFloat(), wo[1].toFloat(), Paint().apply { color = ColorUtils.setAlphaComponent(f, 110) })
         c.drawBitmap(linie, 0f, 0f, null)
     }
 
