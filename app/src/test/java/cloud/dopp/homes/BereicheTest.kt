@@ -179,9 +179,9 @@ class BereicheTest {
         KannStore.neu(ctx(), kann(listOf(bereich("kontakte", "Kontakte"), bereich("notizen", "Notizen"))), "\"k\"")
         val a = start()
         val zeile = a.findViewById<ViewGroup>(R.id.ueberblick_group).getChildAt(0) as ViewGroup
-        assertEquals("Teilen, erfragen, nachsehen", zeile.getChildAt(0).findViewById<TextView>(R.id.bereich_stand).text.toString())
+        assertEquals("Nachsehen, anrufen, teilen", zeile.getChildAt(0).findViewById<TextView>(R.id.bereich_stand).text.toString())
         assertTrue(zeile.getChildAt(0).performClick())
-        assertEquals("cloud.dopp.homes.teilen.AustauschActivity", geoeffnet(a)?.component?.className)
+        assertEquals("cloud.dopp.homes.kontakte.KontakteActivity", geoeffnet(a)?.component?.className)
     }
 
     @Test

@@ -325,6 +325,17 @@
             android:label="@string/home_devices_all"
             android:theme="@style/Theme.Homes" />
         <activity
+            android:name=".kontakte.KontakteActivity"
+            android:exported="false"
+            android:label="@string/kontakte_titel"
+            android:theme="@style/Theme.Homes"
+            android:windowSoftInputMode="stateHidden|adjustResize" />
+        <activity
+            android:name=".kontakte.KontaktActivity"
+            android:exported="false"
+            android:label="@string/kontakt"
+            android:theme="@style/Theme.Homes" />
+        <activity
             android:name=".notizen.NotizenActivity"
             android:exported="false"
             android:label="@string/notizen_titel"

@@ -4,6 +4,7 @@ import android.app.Activity
 import android.content.Context
 import android.content.Intent
 import android.content.res.ColorStateList
+import android.text.style.TextAppearanceSpan
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
@@ -14,6 +15,7 @@ import android.widget.LinearLayout
 import android.widget.TextView
 import androidx.core.graphics.ColorUtils
 import androidx.core.graphics.drawable.toDrawable
+import androidx.core.text.toSpannable
 import androidx.core.view.isNotEmpty
 import androidx.core.view.isVisible
 import cloud.dopp.homes.R
@@ -142,7 +144,10 @@ object ActionDialog {
             ActionTone.DANGEROUS -> R.drawable.btn_homes_warn to R.color.gestaltung_bad
         }
         v.findViewById<TextView>(R.id.ar_label).apply {
-            text = item.wort ?: ctx.getString(item.labelRes)
+            val wort = item.wort ?: ctx.getString(item.labelRes)
+            text = item.unter?.let { wort + "\n" + ctx.getString(it) }?.toSpannable()?.apply {
+                setSpan(TextAppearanceSpan(ctx, R.style.Text_Homes_Label), wort.length, length, 0)
+            } ?: wort
             setTextColor(ctx.getColor(tinte))
         }
         v.findViewById<ImageView>(R.id.ar_zeichen).apply {

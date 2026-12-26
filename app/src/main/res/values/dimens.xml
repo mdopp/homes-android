@@ -15,6 +15,7 @@
     <dimen name="space_sm">12dp</dimen>
     <dimen name="space_md">16dp</dimen>
     <dimen name="space_lg">24dp</dimen>
+    <dimen name="austausch_qr">240dp</dimen>
     <dimen name="space_xl">32dp</dimen>
     <dimen name="bereich_abstand">4dp</dimen> <!-- around a tile of „Alles auf einen Blick“ -->
     <dimen name="screen_gutter">24dp</dimen>

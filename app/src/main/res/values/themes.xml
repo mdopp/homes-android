@@ -234,6 +234,21 @@
         <item name="android:textStyle">bold</item>
     </style>
 
+    <!-- One thing to share or not (Meine Karte teilen). -->
+    <style name="Widget.Homes.Chip" parent="Text.Homes.Body">
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:minWidth">48dp</item>
+        <item name="android:minHeight">48dp</item>
+        <item name="android:background">@drawable/chip_wahl</item>
+        <item name="android:button">@null</item>
+        <item name="android:drawablePadding">@dimen/space_xs</item>
+        <item name="android:gravity">center</item>
+        <item name="android:paddingLeft">@dimen/space_md</item>
+        <item name="android:paddingRight">@dimen/space_md</item>
+        <item name="android:textColor">@color/gestaltung_ink</item>
+    </style>
+
     <style name="Text.Homes.KopfLink">
         <item name="android:layout_width">wrap_content</item>
         <item name="android:layout_height">wrap_content</item>

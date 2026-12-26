@@ -1,56 +1,42 @@
 package cloud.dopp.homes.teilen
 
-import android.content.Intent
 import android.nfc.NdefMessage
 import android.nfc.NdefRecord
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
 import android.view.View
-import android.view.ViewGroup
+import android.view.WindowManager
 import android.widget.Button
+import android.widget.CheckBox
+import android.widget.ImageView
 import android.widget.TextView
 import androidx.appcompat.app.AppCompatActivity
-import androidx.appcompat.widget.SwitchCompat
-import androidx.core.net.toUri
 import androidx.core.view.isVisible
 import androidx.core.widget.doAfterTextChanged
 import cloud.dopp.homes.R
 import cloud.dopp.homes.ausloeser.WlanAnbietenActivity
 import cloud.dopp.homes.ausloeser.WlanAngebot
-import cloud.dopp.homes.data.Napi.KannKey
-import cloud.dopp.homes.data.ServerStore
-import cloud.dopp.homes.einrichtung.Abschnitte
-import cloud.dopp.homes.fragen.KontaktWahl
-import cloud.dopp.homes.kann.KannStore
-import cloud.dopp.homes.kann.Liste
 import cloud.dopp.homes.teilen.AustauschClient.Antwort
 import cloud.dopp.homes.ui.Kopf
 import cloud.dopp.homes.ui.padForSystemBars
-import cloud.dopp.homes.widget.HomesPages
+import com.google.android.material.chip.ChipGroup
 import java.text.SimpleDateFormat
 import java.util.Locale
 import java.util.TimeZone
 import kotlin.concurrent.thread
 
 /**
- * „Kontakte“, the tile's screen and the one place for them (owner 2026-12-24: „Kontakte tauschen und meine Visitenkarte
- * sind redundant oder?“, „Und dazu noch Kontakte auf der Hauptseite“): who one is ([KarteWahl]) and what of it to
- * share, asking others for theirs, and the household's address book on Homes. Nothing starts by opening it.
+ * „Meine Karte teilen“ (owner approved 2026-11-28, one page of Kontakte since 2026-12-26). Homes makes a page for the other
+ * phone; its link is here as a QR code and goes to a phone held to this one. The chips say what the page shows, remembered:
+ * the card's fields, the guest Wi-Fi, the form for the other's own data.
  *
- * Sharing (owner approved 2026-11-28), on a tap: the session's link goes to the other phone at once — by NFC, as a QR code, or
- * already on the touch that started it ([Teilen], which opens this screen at
- * once: „Homes macht den Link …“ until the session is there) — and its page shows only
- * the first name until „Freigeben“ sends exactly what is switched on: the
- * card's fields (remembered per field), the guest Wi-Fi, the form to fill in
- * one's own details (for one's own contacts). Pressed again, the
- * page follows. Every 3 s while open: „Link geteilt · Seite geöffnet · hat
- * eingetragen“; „Beenden“ ends it, and so does its time.
+ * „Teilen“ on Kontakte is the release ([Austausch.teilen]). Opened any other way, by a touch ([Teilen]), a link or a
+ * notification, the page shows the first name only until „Freigeben“ here. Released, a chip changed changes the page.
  *
- * Released, the screen never goes quiet (owner feedback 2026-11-28): the switches give way to one line
- * per state — „✓ Sieht jetzt: Vorname, Mobil“, then „Wartet auf die Daten …“ with a gentle progress
- * while the guest's form is out — and what the guest sends comes at once as [Ankunft]'s card.
- * „Ändern“ brings the switches back.
+ * Every 3 s while open: „Link geteilt · Seite geöffnet · hat eingetragen“, what the page shows, „Wartet auf die Daten …“
+ * while the form is out, and what the other sends at once as [Ankunft]'s card (owner feedback 2026-11-28: the screen never
+ * goes quiet). „Beenden“ ends it, and so does its time.
  */
 class AustauschActivity : AppCompatActivity() {
 
@@ -58,9 +44,9 @@ class AustauschActivity : AppCompatActivity() {
     private lateinit var stand: TextView
     private lateinit var meldung: TextView
     private lateinit var freigeben: Button
-    private lateinit var wlan: SwitchCompat
-    private lateinit var eintragen: SwitchCompat
-    private val schalter = mutableMapOf<Visitenkarte.Feld, SwitchCompat>()
+    private lateinit var wlan: CheckBox
+    private lateinit var eintragen: CheckBox
+    private val chips = mutableMapOf<Visitenkarte.Feld, CheckBox>()
     private lateinit var ankunft: Ankunft
     private var vorname: String? = null
     private var felder: Map<Visitenkarte.Feld, String> = emptyMap()
@@ -72,12 +58,23 @@ class AustauschActivity : AppCompatActivity() {
     private var fragt = false
     private var formDraussen = false
 
+    /** „Teilen“ was tapped for this session: nothing waits for „Freigeben“. */
+    private var getippt = false
+
+    /** The page shows what is switched on; a chip changed is sent at once. */
+    private var frei = false
+    private var setzt = false
+    private var nochmal = false
+    private var vorn = false
+
     private val wahl = KarteWahl(this) { warum ->
         meldung.text = warum?.let(::getString).orEmpty()
         karte()
     }
-    private val angebot = Anbieten(this) { satz -> stand.text = satz }
-    private val link = LinkSchicken(this, ::linkStand)
+    private val angebot = Anbieten(this) { satz -> if (!getippt) stand.text = satz } // a touch's two minutes; else the QR code is there
+
+    /** A touch's two minutes stand there now, counted down. */
+    private val zaehlt get() = !getippt && angebot.an
 
     private val abfrage = object : Runnable {
         override fun run() {
@@ -97,55 +94,67 @@ class AustauschActivity : AppCompatActivity() {
         freigeben = findViewById(R.id.austausch_freigeben)
         wlan = findViewById(R.id.austausch_wlan)
         eintragen = findViewById(R.id.austausch_eintragen)
-        eintragen.isChecked = Austausch.eintragenAn(this)
-        eintragen.setOnCheckedChangeListener { _, an -> Austausch.setzeEintragen(this, an) }
+        chip(eintragen, Austausch.eintragenAn(this)) { Austausch.setzeEintragen(this, it) }
         ankunft = Ankunft(this, ::satz)
-        findViewById<SwitchCompat>(R.id.austausch_beruehrung).apply {
-            isChecked = Austausch.beiBeruehrung(this@AustauschActivity)
-            setOnCheckedChangeListener { _, an -> Austausch.setzeBeiBeruehrung(this@AustauschActivity, an) }
-        }
-        findViewById<Button>(R.id.austausch_aendern).setOnClickListener { gegeben(null) }
-        findViewById<Button>(R.id.austausch_nfc).setOnClickListener { Austausch.jetzt?.let(::nfc) ?: starten(NFC) }
-        findViewById<Button>(R.id.austausch_qr).setOnClickListener { Austausch.jetzt?.let(::qr) ?: starten(QR) }
         meldung.doAfterTextChanged { meldung.isVisible = !it.isNullOrEmpty() }
         findViewById<View>(R.id.austausch_wer).setOnClickListener { wahl.fragen() }
-        findViewById<View>(R.id.austausch_buch).setOnClickListener { ServerStore.baseUrl(this)?.let { Abschnitte.oeffnen(this, HomesPages.url(it, HomesPages.KONTAKTE).toUri()) } }
-        findViewById<View>(R.id.austausch_einladen).apply {
-            isVisible = KannStore.kann(this@AustauschActivity)?.nennt(Liste.MEHR, KannKey.GAESTE) == true
-            setOnClickListener { startActivity(Intent(this@AustauschActivity, EinladenActivity::class.java)) }
-        }
-        freigeben.setOnClickListener { freigeben() }
-        findViewById<Button>(R.id.austausch_link).setOnClickListener { link.los() }
-        findViewById<Button>(R.id.austausch_fragen).setOnClickListener { // „Kontakt fragen“ (owner field test 2026-11-29)
-            findViewById<View>(R.id.austausch_fragen_stand).isVisible = !KontaktWahl.starten(this)
+        freigeben.setOnClickListener {
+            getippt = getippt || Austausch.jetzt == null
+            if (Austausch.jetzt == null) starten() else freigeben()
         }
         findViewById<Button>(R.id.austausch_beenden).setOnClickListener { beenden() }
+        getippt = savedInstanceState?.getBoolean(GETIPPT) ?: Austausch.getippt
+        Austausch.getippt = false
         anfangen()
     }
 
-    /** What it was opened for: a touch, a way to share, the session going on; else nothing starts. */
+    override fun onSaveInstanceState(outState: Bundle) {
+        super.onSaveInstanceState(outState)
+        outState.putBoolean(GETIPPT, getippt || frei)
+    }
+
+    /** [c] as [an], remembered by [merken]; the page follows once it is released. */
+    private fun chip(c: CheckBox, an: Boolean, merken: (Boolean) -> Unit) {
+        c.setOnCheckedChangeListener(null)
+        c.isChecked = an
+        haken(c, an)
+        c.setOnCheckedChangeListener { _, ja ->
+            haken(c, ja)
+            merken(ja)
+            if (frei) freigeben()
+        }
+    }
+
+    private fun haken(c: CheckBox, an: Boolean) = c.setCompoundDrawablesRelativeWithIntrinsicBounds(if (an) R.drawable.chip_haken else 0, 0, 0, 0)
+
+    /** What it was opened for: „Teilen“, a touch, the session going on; else nothing starts. */
     private fun anfangen() {
         Austausch.aufraeumen()
         val s = Austausch.jetzt
-        val wie = intent.getStringExtra(WIE)
-        val beruehrt = intent.getBooleanExtra(BERUEHRT, false)
-        val nicht = Austausch.gescheitert.takeIf { beruehrt }
-        laeuft(Austausch.startet || s != null || wie != null)
+        val nicht = Austausch.gescheitert.takeIf { intent.getBooleanExtra(BERUEHRT, false) }
+        laeuft(Austausch.startet || s != null || getippt)
         when {
             Austausch.startet -> warten()
             nicht != null -> ende(satz(nicht))
-            s == null && wie == null -> Unit
-            s == null -> starten(wie)
-            wie == NFC -> nfc(s)
-            wie == QR -> qr(s)
+            s == null -> if (getippt) starten()
+            getippt -> main.post { zeigen(s) } // the chips come first
             else -> beruehrt()
         }
     }
 
-    /** Whether a session goes on or was; before it only what one may do stands there. */
+    /** Whether a session goes on or was; before it only what one may choose stands there. */
     private fun laeuft(ja: Boolean) {
-        listOf(stand, freigeben, findViewById(R.id.austausch_beenden)).forEach { it.isVisible = ja }
-        listOf(R.id.austausch_mehr, R.id.austausch_beruehrung).forEach { findViewById<View>(it).isVisible = !ja }
+        listOf(stand, findViewById(R.id.austausch_beenden)).forEach { it.isVisible = ja }
+        freigeben.setText(if (ja) R.string.austausch_freigeben else R.string.kontakte_teilen)
+        freigeben.isVisible = !(ja && getippt)
+    }
+
+    /** [s] for the other phone, both ways at once, and what is switched on on its page. */
+    private fun zeigen(s: Austausch.Sitzung) {
+        if (isDestroyed) return
+        nfc(s)
+        zeigeStand()
+        freigeben()
     }
 
     /** The touch's session is still being started ([Teilen]): said, then the switches once it is there. */
@@ -156,7 +165,8 @@ class AustauschActivity : AppCompatActivity() {
             Austausch.wennGestartet = null
             if (!isFinishing && !isDestroyed) {
                 freigeben.isEnabled = true
-                if (a is Antwort.Neu && Austausch.jetzt != null) beruehrt() else ende(satz(a))
+                val s = Austausch.jetzt
+                if (a !is Antwort.Neu || s == null) ende(satz(a)) else if (getippt) zeigen(s) else beruehrt()
                 main.removeCallbacks(abfrage)
                 main.post(abfrage)
             }
@@ -165,6 +175,7 @@ class AustauschActivity : AppCompatActivity() {
 
     /** The touch's session: its offer this screen's, or what came of it already. */
     private fun beruehrt() {
+        zeigeStand()
         if (WlanAngebot.einmal && WlanAngebot.ssid != null) return angebot.uebernehmen { ja -> danach(ja) }
         geteilt = WlanAngebot.geteilt // the touch's offer, read before this screen came
         zeigeStand()
@@ -172,6 +183,7 @@ class AustauschActivity : AppCompatActivity() {
 
     override fun onResume() {
         super.onResume()
+        vorn = true
         Teilen.vorn(this, true)
         karte()
         angebot.vorn()
@@ -179,6 +191,7 @@ class AustauschActivity : AppCompatActivity() {
     }
 
     override fun onPause() {
+        vorn = false
         Teilen.vorn(this, false)
         angebot.weg()
         main.removeCallbacks(abfrage)
@@ -197,40 +210,27 @@ class AustauschActivity : AppCompatActivity() {
         val (v, f) = Austausch.karte(this)
         vorname = v
         felder = f
-        findViewById<TextView>(R.id.austausch_wer).text =
-            (f[Visitenkarte.Feld.NAME] ?: v)?.let { getString(R.string.karte_wer, it) } ?: getString(R.string.karte_waehlen)
+        findViewById<View>(R.id.austausch_wer).isVisible = v == null && f.isEmpty()
         findViewById<TextView>(R.id.austausch_vorname).text =
             v?.let { getString(R.string.austausch_vorname, it) } ?: getString(R.string.austausch_vorname_login)
-        val g = findViewById<ViewGroup>(R.id.austausch_felder)
-        g.removeAllViews()
-        schalter.clear()
-        Visitenkarte.Feld.entries.filter { it in f }.forEach { feld -> // in the card's order; the first name always shows
-            val sw = SwitchCompat(this).apply {
-                text = titel(feld, f.getValue(feld))
-                isChecked = Austausch.feldAn(this@AustauschActivity, feld)
-                setOnCheckedChangeListener { _, an -> Austausch.setzeFeld(this@AustauschActivity, feld, an) }
-            }
-            schalter[feld] = sw
-            g.addView(sw)
+        val g = findViewById<ChipGroup>(R.id.austausch_felder)
+        g.removeViews(0, chips.size)
+        chips.clear()
+        Visitenkarte.Feld.entries.filter { it in f }.forEachIndexed { i, feld -> // in the card's order; the first name always shows
+            val c = layoutInflater.inflate(R.layout.austausch_chip, g, false) as CheckBox
+            c.setText(Austausch.KURZ.getValue(feld))
+            chip(c, Austausch.feldAn(this, feld)) { Austausch.setzeFeld(this, feld, it) }
+            chips[feld] = c
+            g.addView(c, i)
         }
-        val gast = Behalten.gastWlan(this)
-        wlan.isVisible = gast != null
-        gast?.let { wlan.text = getString(R.string.austausch_wlan, it.ssid) }
+        wlan.isVisible = Behalten.gastWlan(this) != null
+        chip(wlan, Austausch.wlanAn(this)) { Austausch.setzeWlan(this, it) }
     }
 
-    /** A field's switch; the name only by its last name, the first always shows. */
-    private fun titel(f: Visitenkarte.Feld, w: String): String =
-        if (f == Visitenkarte.Feld.NAME) {
-            getString(R.string.austausch_nachname, w.substringAfterLast(' '))
-        } else {
-            getString(TITEL.getValue(f), Visitenkarte.anzeige(f, w))
-        }
-
-    /** A new session, then its link at once: by NFC ([wie] [NFC]) or as a QR code. */
-    private fun starten(wie: String?) {
+    /** A new session, then its link both ways and what is switched on. */
+    private fun starten() {
         val c = Austausch.client(this) ?: return ende(getString(R.string.share_not_paired))
         laeuft(true)
-        geben(false)
         stand.text = getString(R.string.austausch_startet)
         freigeben.isEnabled = false
         thread(name = "austausch-neu") {
@@ -238,27 +238,23 @@ class AustauschActivity : AppCompatActivity() {
             runOnUiThread {
                 if (isFinishing || isDestroyed) return@runOnUiThread
                 freigeben.isEnabled = true
-                geben(true)
                 if (a !is Antwort.Neu) return@runOnUiThread ende(satz(a))
                 val s = Austausch.Sitzung(a.id, a.link, a.bis)
                 Austausch.jetzt = s
-                zeigeStand()
+                zeigen(s)
                 main.removeCallbacks(abfrage)
                 main.post(abfrage) // its first state now, then every 3 s
-                if (wie == QR) qr(s) else nfc(s)
             }
         }
     }
 
-    private fun geben(an: Boolean) = listOf(R.id.austausch_nfc, R.id.austausch_qr).forEach { findViewById<View>(it).isEnabled = an }
-
+    /** For a phone held to this one, again while nobody took it; a phone that cannot has the QR code. */
     private fun nfc(s: Austausch.Sitzung) {
-        val warum = WlanAnbietenActivity.warum(this)
-        if (warum != null) {
-            meldung.text = warum
-            return
+        if (WlanAnbietenActivity.warum(this) != null) return
+        angebot.starten(getString(R.string.austausch_titel), ndef(s.link)) { ja ->
+            if (!ja && vorn && !vorbei) nfc(s)
+            danach(ja)
         }
-        angebot.starten(getString(R.string.austausch_titel), ndef(s.link)) { ja -> danach(ja) }
     }
 
     private fun danach(geteiltJetzt: Boolean) {
@@ -266,58 +262,46 @@ class AustauschActivity : AppCompatActivity() {
         zeigeStand()
     }
 
-    private fun qr(s: Austausch.Sitzung) {
-        angebot.abbrechen()
-        geteilt = true
-        zeigeStand()
-        Anbieten.qr(this, getString(R.string.austausch_titel), s.link)
-    }
-
     /** „Freigeben“: exactly what is switched on, all of it; the page follows. */
     private fun freigeben() {
         val s = Austausch.jetzt ?: return
+        nochmal = setzt
+        if (setzt) return // what is switched on then goes after it
         val c = Austausch.client(this)
         if (c == null) {
             meldung.text = getString(R.string.share_not_paired)
             return
         }
-        val an = schalter.filterValues { it.isChecked }.keys
+        val an = chips.filterValues { it.isChecked }.keys
         val karte = Austausch.karteJson(felder, an)
         val netz = Behalten.gastWlan(this)?.takeIf { wlan.isChecked }?.let(Austausch::wlanJson)
         val form = eintragen.isChecked
+        val sieht = Austausch.sichtbar(this) // the chips are what is remembered
+        setzt = true
         freigeben.isEnabled = false
         freigeben.text = getString(R.string.austausch_gibt_frei)
         thread(name = "austausch-setzen") {
             val a = c.setzen(s.id, vorname, karte, netz, form)
             runOnUiThread {
+                setzt = false
                 if (isFinishing || isDestroyed) return@runOnUiThread
                 freigeben.isEnabled = true
                 freigeben.text = getString(R.string.austausch_freigeben)
                 when {
                     a is Antwort.Ok -> {
                         meldung.text = ""
-                        gegeben(sichtbar(an, netz != null) to form)
+                        gegeben(sieht, form)
+                        if (nochmal) freigeben()
                     }
                     a is Antwort.Vorbei -> ende(a.satz ?: getString(R.string.austausch_vorbei))
                     else -> {
+                        frei = false
+                        freigeben.isVisible = true // once more
                         if (a is Antwort.Abgelehnt && a.code == HTTP_403 && form) eintragen.isChecked = false // an older Homes: an admin's only
                         meldung.text = satz(a)
                     }
                 }
             }
-        }
-    }
-
-    /** „Link schicken“ (owner 2026-11-28): „Macht den Link …“ on the button while it runs, then one line of what came of it. */
-    private fun linkStand(s: LinkSchicken.Stand) {
-        val laeuft = s == LinkSchicken.Stand.Laeuft
-        findViewById<Button>(R.id.austausch_link).apply {
-            isEnabled = !laeuft
-            setText(if (laeuft) R.string.link_laeuft else R.string.link_schicken)
-        }
-        findViewById<TextView>(R.id.austausch_link_stand).apply {
-            text = LinkSchicken.zeile(this@AustauschActivity, s).orEmpty()
-            isVisible = !laeuft
         }
     }
 
@@ -337,7 +321,7 @@ class AustauschActivity : AppCompatActivity() {
                     is Antwort.Stand -> {
                         geoeffnet = a.geoeffnet
                         eingetragen = a.eingetragen
-                        if (!angebot.an) zeigeStand()
+                        if (!zaehlt) zeigeStand()
                         a.eingang?.let { e -> angekommen(s.id, e) }
                     }
                     is Antwort.Vorbei -> ende(a.satz ?: getString(R.string.austausch_vorbei))
@@ -361,20 +345,16 @@ class AustauschActivity : AppCompatActivity() {
         }
     }
 
-    /**
-     * Released ([was]: what the page shows, whether the form is out): the live state instead of the switches;
-     * null: the switches again („Ändern“).
-     */
-    private fun gegeben(was: Pair<String, Boolean>?) {
-        findViewById<View>(R.id.austausch_wahl).isVisible = was == null
-        findViewById<View>(R.id.austausch_live).isVisible = was != null
-        freigeben.isVisible = was == null
-        if (was == null) return
+    /** Released: what the page shows ([was]) and whether the form is out ([form]). */
+    private fun gegeben(was: String, form: Boolean) {
+        frei = true
+        freigeben.isVisible = false
+        findViewById<View>(R.id.austausch_live).isVisible = true
         findViewById<TextView>(R.id.austausch_sieht).apply {
-            text = getString(R.string.austausch_sieht, was.first)
-            isVisible = was.first.isNotEmpty()
+            text = getString(R.string.austausch_sieht, was)
+            isVisible = was.isNotEmpty()
         }
-        formDraussen = was.second
+        formDraussen = form
         warteZeile()
     }
 
@@ -390,21 +370,18 @@ class AustauschActivity : AppCompatActivity() {
 
     /** The guest sent [e]: its card, on the live state (also after this screen was opened again). */
     private fun angekommen(id: String, e: AustauschClient.Eingang) {
-        if (!findViewById<View>(R.id.austausch_live).isVisible) gegeben("" to true)
+        if (!findViewById<View>(R.id.austausch_live).isVisible) gegeben("", true)
         ankunft.sitzung = id
         ankunft.zeigen(e)
         warteZeile()
     }
 
-    /** What the page shows now, in one line: the first name always, then the switched fields, the guest Wi-Fi. */
-    private fun sichtbar(an: Set<Visitenkarte.Feld>, netz: Boolean): String =
-        (listOf(getString(R.string.austausch_feld_vorname)) + Visitenkarte.Feld.entries.filter { it in an && it in felder }.map { getString(KURZ.getValue(it)) } +
-            listOfNotNull(getString(R.string.austausch_feld_wlan).takeIf { netz })).joinToString(", ")
-
     /** Over: nothing answered or asked any more, [satz] said; the buttons gone but „Schließen“. */
     private fun ende(satz: String) {
         vorbei = true
+        frei = false
         laeuft(true)
+        qr(null)
         Austausch.jetzt = null
         Austausch.gescheitert = null
         Teilen.weg(this)
@@ -415,14 +392,25 @@ class AustauschActivity : AppCompatActivity() {
         findViewById<View>(R.id.austausch_fortschritt).isVisible = false
         findViewById<View>(R.id.austausch_wartet).isVisible = false
         freigeben.isEnabled = false
-        geben(false)
         findViewById<Button>(R.id.austausch_beenden).setText(R.string.inhalt_zu)
+    }
+
+    /** [link] as the QR code, the screen bright for it; null: gone. */
+    private fun qr(link: String?) {
+        val v = findViewById<ImageView>(R.id.austausch_qr)
+        if (v.isVisible == (link != null)) return
+        v.isVisible = link != null
+        link?.let { v.setImageBitmap(Visitenkarte.qrBild(it, resources.getDimensionPixelSize(R.dimen.austausch_qr))) }
+        window.attributes = window.attributes.apply {
+            screenBrightness = if (link != null) WindowManager.LayoutParams.BRIGHTNESS_OVERRIDE_FULL else WindowManager.LayoutParams.BRIGHTNESS_OVERRIDE_NONE
+        }
     }
 
     private fun zeigeStand() {
         if (vorbei) return
+        qr(Austausch.jetzt?.link)
         stand.text = listOfNotNull(
-            getString(if (geteilt) R.string.austausch_geteilt else R.string.austausch_bereit),
+            getString(if (geteilt || geoeffnet) R.string.austausch_geteilt else if (angebot.an) R.string.austausch_scannen_nfc else R.string.austausch_scannen),
             getString(R.string.austausch_geoeffnet).takeIf { geoeffnet },
             getString(R.string.austausch_eingetragen).takeIf { eingetragen },
         ).joinToString(" · ")
@@ -438,33 +426,12 @@ class AustauschActivity : AppCompatActivity() {
     }
 
     companion object {
-        /** How the link goes first: [NFC] or [QR]. */
-        const val WIE = "wie"
-        const val NFC = "nfc"
-        const val QR = "qr"
-
         /** Opened by a touch ([Teilen]): its session is the one being started, or why it did not. */
         const val BERUEHRT = "beruehrt"
 
         private const val ABFRAGE_MS = 3_000L
+        private const val GETIPPT = "getippt"
 
-        /** Each field's line, „Mobil: %1$s“. */
-        private val TITEL = mapOf(
-            Visitenkarte.Feld.NAME to R.string.karte_feld_name, Visitenkarte.Feld.MOBIL to R.string.karte_feld_mobil,
-            Visitenkarte.Feld.TELEFON to R.string.karte_feld_telefon, Visitenkarte.Feld.MAIL to R.string.karte_feld_mail,
-            Visitenkarte.Feld.ADRESSE to R.string.karte_feld_adresse, Visitenkarte.Feld.GEBURTSTAG to R.string.karte_feld_geburtstag,
-            Visitenkarte.Feld.FIRMA to R.string.karte_feld_firma, Visitenkarte.Feld.SPITZNAMEN to R.string.karte_feld_spitznamen,
-            Visitenkarte.Feld.PROFILE to R.string.karte_feld_profile,
-        )
-
-        /** Each field as the live line names it. */
-        private val KURZ = mapOf(
-            Visitenkarte.Feld.NAME to R.string.austausch_feld_name, Visitenkarte.Feld.MOBIL to R.string.austausch_feld_mobil,
-            Visitenkarte.Feld.TELEFON to R.string.austausch_feld_telefon, Visitenkarte.Feld.MAIL to R.string.austausch_feld_mail,
-            Visitenkarte.Feld.ADRESSE to R.string.austausch_feld_adresse, Visitenkarte.Feld.GEBURTSTAG to R.string.austausch_feld_geburtstag,
-            Visitenkarte.Feld.FIRMA to R.string.austausch_feld_firma, Visitenkarte.Feld.SPITZNAMEN to R.string.austausch_feld_spitznamen,
-            Visitenkarte.Feld.PROFILE to R.string.austausch_feld_profile,
-        )
         private const val HTTP_403 = 403
 
         /** The link as the one record a reader gets. */

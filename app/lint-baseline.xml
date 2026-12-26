@@ -195,7 +195,7 @@
         errorLine2="                                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
             file="src/main/java/cloud/dopp/homes/ui/HomeActivity.kt"
-            line="591"
+            line="609"
             column="33"/>
     </issue>
 
@@ -228,7 +228,7 @@
         errorLine2="                        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
             file="src/main/res/layout/activity_home.xml"
-            line="377"
+            line="357"
             column="25"/>
     </issue>
 
@@ -404,7 +404,7 @@
         errorLine2="             ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
             file="src/main/java/cloud/dopp/homes/ui/HomeActivity.kt"
-            line="359"
+            line="371"
             column="14"/>
     </issue>
 
@@ -415,7 +415,7 @@
         errorLine2="        ~~~~~~~~~~~~">
         <location
             file="src/main/java/cloud/dopp/homes/ui/HomeActivity.kt"
-            line="571"
+            line="589"
             column="9"/>
     </issue>
 
@@ -426,7 +426,7 @@
         errorLine2="                                                                             ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
             file="src/main/java/cloud/dopp/homes/ui/HomeActivity.kt"
-            line="591"
+            line="609"
             column="78"/>
     </issue>
 
@@ -437,7 +437,7 @@
         errorLine2="                      ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
             file="src/main/java/cloud/dopp/homes/widget/HomesPages.kt"
-            line="101"
+            line="120"
             column="23"/>
     </issue>
 
@@ -503,7 +503,7 @@
         errorLine2="        ~~~~~~~~~~~~~">
         <location
             file="src/main/java/cloud/dopp/homes/data/Pairing.kt"
-            line="59"
+            line="60"
             column="9"/>
     </issue>
 
@@ -514,7 +514,7 @@
         errorLine2="        ~~~~~~~~~~~~~">
         <location
             file="src/main/java/cloud/dopp/homes/data/Pairing.kt"
-            line="76"
+            line="77"
             column="9"/>
     </issue>
 

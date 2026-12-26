@@ -12,12 +12,11 @@ import android.widget.CompoundButton
 import android.widget.EditText
 import android.widget.TextView
 import androidx.appcompat.app.AppCompatActivity
-import androidx.core.view.isVisible
 import androidx.test.core.app.ApplicationProvider
 import cloud.dopp.homes.data.TokenStore
 import cloud.dopp.homes.data.Vorrat
 import cloud.dopp.homes.kann.KannStore
-import cloud.dopp.homes.teilen.AustauschActivity
+import cloud.dopp.homes.kontakte.KontakteActivity
 import cloud.dopp.homes.teilen.EinladenActivity
 import okhttp3.mockwebserver.Dispatcher
 import okhttp3.mockwebserver.MockResponse
@@ -183,15 +182,17 @@ class EinladenTest {
     }
 
     @Test
-    fun onlyAnAdminsKontakteOffersIt() {
+    fun onlyAnAdminsPlusOffersIt() {
         for (admin in listOf(true, false)) {
             KannStore.neu(ctx(), """{"version":1,"module":[],"app":{"mehr":[${if (admin) "\"gaeste\"" else ""}]}}""", "\"$admin\"")
-            val a = Robolectric.buildActivity(AustauschActivity::class.java).setup().visible().get()
-            val z = a.findViewById<View>(R.id.austausch_einladen)
-            assertEquals(admin, z.isVisible)
+            val a = Robolectric.buildActivity(KontakteActivity::class.java).setup().visible().get()
+            a.findViewById<View>(R.id.such_dazu).performClick()
+            shadowOf(Looper.getMainLooper()).idle()
+            val wege = ShadowDialog.getLatestDialog().findViewById<ViewGroup>(R.id.ad_items)
+            assertEquals(if (admin) 3 else 2, wege.childCount)
             if (!admin) continue
-            malen(a.findViewById(R.id.austausch_root), "kontakte")
-            z.performClick()
+            wege.getChildAt(2).performClick()
+            shadowOf(Looper.getMainLooper()).idle()
             assertEquals(EinladenActivity::class.java.name, shadowOf(a).nextStartedActivity?.component?.className)
         }
         KannStore.clear(ctx())
@@ -200,7 +201,7 @@ class EinladenTest {
 
     private fun malen(v: View, name: String) {
         val w = (411 * v.resources.displayMetrics.density).toInt()
-        val h = if (v.id == R.id.blatt_root || v.id == R.id.austausch_root) (HOCH * v.resources.displayMetrics.density).toInt() else v.height.coerceAtLeast(1)
+        val h = if (v.id == R.id.blatt_root) (HOCH * v.resources.displayMetrics.density).toInt() else v.height.coerceAtLeast(1)
         v.measure(View.MeasureSpec.makeMeasureSpec(w, View.MeasureSpec.EXACTLY), View.MeasureSpec.makeMeasureSpec(h, View.MeasureSpec.EXACTLY))
         v.layout(0, 0, w, h)
         v.jumpDrawablesToCurrentState()

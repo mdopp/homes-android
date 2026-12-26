@@ -29,6 +29,9 @@ abstract class SuchBlatt(@StringRes titel: Int, seite: String, lesen: Napi.Endpo
     /** What Homes said last without a search. */
     private var alles: JSONObject? = null
 
+    /** Everything is in the answer the phone has: Homes is not asked while one types. */
+    protected open val imTelefon = false
+
     protected val gesucht: String get() = feld.text.toString().trim()
 
     /** The plus. */
@@ -55,7 +58,7 @@ abstract class SuchBlatt(@StringRes titel: Int, seite: String, lesen: Napi.Endpo
         feld.doAfterTextChanged {
             nochmalZeichnen()
             haupt.removeCallbacks(suchen)
-            haupt.postDelayed(suchen, RUHE_MS)
+            if (!imTelefon) haupt.postDelayed(suchen, RUHE_MS)
         }
     }
 
@@ -65,6 +68,7 @@ abstract class SuchBlatt(@StringRes titel: Int, seite: String, lesen: Napi.Endpo
     }
 
     override fun zeichnen(o: JSONObject, inhalt: ViewGroup, unten: ViewGroup) {
+        if (imTelefon) return zeigen(o, Suche.worte(gesucht), false, inhalt)
         if (behalten(o)) alles = o
         val da = suche(o) == gesucht
         zeigen(if (da) o else alles ?: o, if (da) emptyList() else Suche.worte(gesucht), !da, inhalt)

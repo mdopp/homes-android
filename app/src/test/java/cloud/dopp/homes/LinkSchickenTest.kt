@@ -7,13 +7,12 @@ import android.content.IntentSender
 import android.os.Looper
 import android.view.View
 import android.view.ViewGroup
-import android.widget.Button
 import android.widget.TextView
 import androidx.test.core.app.ApplicationProvider
 import cloud.dopp.homes.data.TokenStore
 import cloud.dopp.homes.fragen.KontaktFragenActivity
+import cloud.dopp.homes.kontakte.KontakteActivity
 import cloud.dopp.homes.teilen.Austausch
-import cloud.dopp.homes.teilen.AustauschActivity
 import cloud.dopp.homes.teilen.Behalten
 import cloud.dopp.homes.teilen.EinladenClient
 import cloud.dopp.homes.teilen.LinkSchicken
@@ -112,13 +111,16 @@ class LinkSchickenTest {
         shadowOf(Looper.getMainLooper()).idle()
     }
 
-    private fun austausch(): AustauschActivity {
-        val i = Intent(ctx(), AustauschActivity::class.java)
-        return Robolectric.buildActivity(AustauschActivity::class.java, i).setup().get()
+    /** Kontakte, its plus tapped and „Trägt sich selbst ein“ picked. */
+    private fun kontakte(): KontakteActivity = Robolectric.buildActivity(KontakteActivity::class.java).setup().visible().get()
+
+    private fun Activity.los() {
+        findViewById<View>(R.id.such_dazu).performClick()
+        shadowOf(Looper.getMainLooper()).idle()
+        waehle(1)
     }
 
-    private fun Activity.knopf() = findViewById<Button>(R.id.austausch_link)
-    private fun Activity.zeile() = findViewById<TextView>(R.id.austausch_link_stand)
+    private fun Activity.zeile() = findViewById<TextView>(R.id.leiste_text).text.toString()
 
     /** The share sheet the screen started, once it did; null before. */
     private fun Activity.blatt(): Intent? =
@@ -137,41 +139,11 @@ class LinkSchickenTest {
     }
 
     @Test
-    fun idleTheButtonStandsWithItsSubline() {
-        val a = austausch()
-        assertEquals("Link schicken", a.knopf().text.toString())
-        assertTrue(a.knopf().isEnabled)
-        assertEquals(View.GONE, a.zeile().visibility)
-        val unter = ArrayList<View>().also { a.window.decorView.findViewsWithText(it, "Wer nicht neben dir steht, trägt sich selbst ein.", View.FIND_VIEWS_WITH_TEXT) }
-        assertEquals("the subline", 1, unter.size)
-        assertFalse("nothing asked before the tap", homes.anfragen.contains("POST /napi/kontakte/einladen"))
-    }
-
-    /** „Kontakt fragen“ beside it (owner field test 2026-11-29): its subline, and a tap opens Daten erfragen's picker. */
-    @Test
-    fun kontaktFragenIsBesideItAndOpensThePicker() {
-        val a = austausch()
-        val fragen = a.findViewById<Button>(R.id.austausch_fragen)
-        assertEquals("Kontakt fragen", fragen.text.toString())
-        val root = fragen.parent as ViewGroup
-        assertTrue("after Link schicken", root.indexOfChild(a.knopf()) < root.indexOfChild(fragen))
-        val unter = ArrayList<View>().also { a.window.decorView.findViewsWithText(it, "Daten eines Kontakts prüfen und ergänzen lassen", View.FIND_VIEWS_WITH_TEXT) }
-        assertEquals("the subline", 1, unter.size)
-        fragen.performClick()
-        val i = shadowOf(a).nextStartedActivity
-        assertEquals(KontaktFragenActivity::class.java.name, i.component?.className)
-        assertEquals(KontaktFragenActivity.WAEHLEN, i.action)
-        assertEquals("started, nothing to say", View.GONE, a.findViewById<View>(R.id.austausch_fragen_stand).visibility)
-        assertFalse(homes.anfragen.any { it.startsWith("POST /napi/kontakte") })
-    }
-
-    @Test
     fun aTapSaysItAtOnceThenTheSheetGetsTheLinkInAFriendlySentence() {
         homes.einladen = { MockResponse().setBody(LINK).setBodyDelay(300, TimeUnit.MILLISECONDS) }
-        val a = austausch()
-        a.knopf().performClick()
-        assertEquals("Macht den Link …", a.knopf().text.toString())
-        assertFalse("one tap, one link", a.knopf().isEnabled)
+        val a = kontakte()
+        a.los()
+        assertEquals("Macht den Link …", a.zeile())
         warte { a.blatt() != null }
         val blatt = a.blatt()!!
         assertEquals("Hallo, hier ist Anna! Trag hier bitte deine Kontaktdaten für mich ein: https://www.box.test/kontakt/abc", blatt.text())
@@ -180,25 +152,21 @@ class LinkSchickenTest {
     }
 
     @Test
-    fun anAppPickedSaysSentAndTheButtonWorksAgain() {
-        val a = austausch()
-        a.knopf().performClick()
+    fun anAppPickedSaysSent() {
+        val a = kontakte()
+        a.los()
         warte { a.blatt() != null }
         a.zurueck(gewaehlt = true)
-        assertEquals("Link verschickt. Sobald etwas eingetragen ist, bekommst du Bescheid auf Signal.", a.zeile().text.toString())
-        assertEquals(View.VISIBLE, a.zeile().visibility)
-        assertEquals("Link schicken", a.knopf().text.toString())
-        assertTrue(a.knopf().isEnabled)
+        assertEquals("Link verschickt. Sobald etwas eingetragen ist, bekommst du Bescheid auf Signal.", a.zeile())
     }
 
     @Test
     fun theSheetClosedWithoutAnAppSaysNotSent() {
-        val a = austausch()
-        a.knopf().performClick()
+        val a = kontakte()
+        a.los()
         warte { a.blatt() != null }
         a.zurueck(gewaehlt = false)
-        assertEquals("Nicht verschickt. Tipp noch einmal, wenn du ihn schicken willst.", a.zeile().text.toString())
-        assertTrue(a.knopf().isEnabled)
+        assertEquals("Nicht verschickt. Tipp noch einmal, wenn du ihn schicken willst.", a.zeile())
     }
 
     @Test
@@ -208,44 +176,42 @@ class LinkSchickenTest {
     }
 
     @Test
-    fun homesRefusalIsSaidInItsWordsAndTheButtonWorksAgain() {
+    fun homesRefusalIsSaidInItsWords() {
         homes.einladen = { MockResponse().setResponseCode(503).setBody("""{"ok":false,"error":"Das Formular ist gerade aus."}""") }
-        val a = austausch()
-        a.knopf().performClick()
-        warte { a.knopf().isEnabled }
-        assertEquals("Das Formular ist gerade aus.", a.zeile().text.toString())
-        assertEquals("Link schicken", a.knopf().text.toString())
+        val a = kontakte()
+        a.los()
+        warte { a.zeile() != "Macht den Link …" }
+        assertEquals("Das Formular ist gerade aus.", a.zeile())
         assertNull("no sheet", a.blatt())
     }
 
     @Test
     fun aBoxWithoutKontakteSaysSo() {
         homes.einladen = { MockResponse().setResponseCode(404) }
-        val a = austausch()
-        a.knopf().performClick()
-        warte { a.knopf().isEnabled }
-        assertEquals("Kontakte sind auf dieser Box nicht eingeschaltet.", a.zeile().text.toString())
+        val a = kontakte()
+        a.los()
+        warte { a.zeile() != "Macht den Link …" }
+        assertEquals("Kontakte sind auf dieser Box nicht eingeschaltet.", a.zeile())
     }
 
     @Test
     fun noAnswerInTimeIsSaid() {
         Austausch.http = OkHttpClient.Builder().readTimeout(300, TimeUnit.MILLISECONDS).build()
         homes.einladen = { MockResponse().setBody(LINK).setBodyDelay(2, TimeUnit.SECONDS) }
-        val a = austausch()
-        a.knopf().performClick()
-        warte { a.knopf().isEnabled }
-        assertEquals("Homes hat nicht rechtzeitig geantwortet. Bitte gleich noch einmal tippen.", a.zeile().text.toString())
+        val a = kontakte()
+        a.los()
+        warte { a.zeile() != "Macht den Link …" }
+        assertEquals("Homes hat nicht rechtzeitig geantwortet. Bitte gleich noch einmal tippen.", a.zeile())
         assertNull(a.blatt())
     }
 
     @Test
     fun notPairedIsSaidWithoutARequest() {
-        val a = austausch()
+        val a = kontakte()
         TokenStore.clear(ctx())
-        a.knopf().performClick()
+        a.los()
         shadowOf(Looper.getMainLooper()).idle()
-        assertEquals("Diese App ist noch nicht mit Homes gekoppelt. Öffne die App und verbinde sie zuerst.", a.zeile().text.toString())
-        assertTrue(a.knopf().isEnabled)
+        assertEquals("Diese App ist noch nicht mit Homes gekoppelt. Öffne die App und verbinde sie zuerst.", a.zeile())
         assertFalse(homes.anfragen.contains("POST /napi/kontakte/einladen"))
     }
 

@@ -29,6 +29,8 @@ data class ActionItem(
     val icon: Int = R.drawable.ic_check,
     /** Homes' own word for it, instead of [labelRes]. */
     val wort: String? = null,
+    /** What it means, smaller below the word. */
+    val unter: Int? = null,
 )
 
 /** A rendered line of the dialog, in the order it is drawn. */

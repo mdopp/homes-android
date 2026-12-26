@@ -81,6 +81,7 @@ class KontaktFragenActivity : AppCompatActivity() {
             }
             return
         }
+        geteilt.getStringExtra(UID)?.let { return fragen(GeteilteKarte.Karte(geteilt.getStringExtra(NAME).orEmpty(), emptyList(), emptyList()), it) }
         zeige(getString(R.string.fragen_liest), laeuft = true)
         thread {
             val karte = lesen(geteilt)?.let(GeteilteKarte::lies)
@@ -278,7 +279,7 @@ class KontaktFragenActivity : AppCompatActivity() {
         }
 
         /** „Anna Schäfer“ → „AS“: the first and the last word's first letter, a title like „Dr.“ left out. */
-        private fun initialen(name: String): String {
+        internal fun initialen(name: String): String {
             val worte = name.split(' ').filter { w -> w.firstOrNull()?.isLetter() == true && !w.endsWith(".") }
             return listOfNotNull(worte.firstOrNull(), worte.drop(1).lastOrNull()).joinToString("") { it.first().uppercase() }
         }
@@ -286,6 +287,10 @@ class KontaktFragenActivity : AppCompatActivity() {
         /** The intent's action that opens the contact picker first (Kontakt fragen; the launcher's chooser). */
         const val WAEHLEN = "cloud.dopp.homes.fragen.WAEHLEN"
         private const val GEWAEHLT = "gewaehlt"
+
+        /** A contact Homes has ([KontaktWahl.fragen]): how it is called, and its UID there. */
+        const val NAME = "name"
+        const val UID = "uid"
 
         /** The tests' client with short timeouts; null: [FragenClient]'s own. */
         var http: OkHttpClient? = null

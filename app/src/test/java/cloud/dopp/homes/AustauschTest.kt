@@ -2,7 +2,6 @@ package cloud.dopp.homes
 
 import android.Manifest
 import android.app.Application
-import android.app.Dialog
 import android.app.KeyguardManager
 import android.app.Notification
 import android.app.NotificationChannel
@@ -20,8 +19,8 @@ import android.provider.ContactsContract.CommonDataKinds.StructuredName
 import android.view.View
 import android.view.ViewGroup
 import android.widget.Button
+import android.widget.CheckBox
 import android.widget.TextView
-import androidx.appcompat.widget.SwitchCompat
 import androidx.test.core.app.ApplicationProvider
 import cloud.dopp.homes.ausloeser.WlanAnbietenActivity
 import cloud.dopp.homes.ausloeser.WlanAnbietenDienst
@@ -63,7 +62,6 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
-import org.robolectric.shadows.ShadowDialog
 import java.io.File
 import java.text.SimpleDateFormat
 import java.time.Duration
@@ -75,9 +73,9 @@ import java.util.concurrent.TimeUnit
 import javax.crypto.KeyGenerator
 
 /**
- * „Kontakt austauschen“ (owner approved 2026-11-28; mdopp/homes#398): the
- * session starts on [NFC], [QR] or a touch, its link goes out at once,
- * „Was teilen?“ releases exactly the switched fields and follows the page —
+ * „Meine Karte teilen“ (owner approved 2026-11-28 and 2026-12-26; mdopp/homes#398): the
+ * session starts on „Teilen“ or a touch, its link goes out at once, by code and by touch;
+ * „Teilen“ releases exactly the chips switched on, a touch waits for „Freigeben“ —
  * in each state: starting, armed, shared, opened, filled in, refused, over,
  * ended, timed out.
  */
@@ -132,6 +130,7 @@ class AustauschTest {
         Ankunft.buch = buchVorher
         WlanAngebot.vergessen()
         Austausch.jetzt = null
+        Austausch.getippt = false
         Austausch.startet = false
         Austausch.gescheitert = null
         Austausch.wennGestartet = null
@@ -152,15 +151,23 @@ class AustauschTest {
         shadowOf(Looper.getMainLooper()).idle()
     }
 
-    private fun was(wie: String?): AustauschActivity {
-        val i = Intent(ctx(), AustauschActivity::class.java).apply { wie?.let { putExtra(AustauschActivity.WIE, it) } }
-        return Robolectric.buildActivity(AustauschActivity::class.java, i).setup().get()
+    /** „Teilen“ on Kontakte. */
+    private fun geteilt(): AustauschActivity {
+        Austausch.getippt = true
+        return offen()
     }
+
+    /** Opened any other way: a link, a notification. */
+    private fun offen(): AustauschActivity =
+        Robolectric.buildActivity(AustauschActivity::class.java, Intent(ctx(), AustauschActivity::class.java)).setup().visible().get()
+
+    /** All six fields of the card switched on, as somebody did before. */
+    private fun allesAn() = Visitenkarte.Feld.entries.forEach { Austausch.setzeFeld(ctx(), it, true) }
 
     private fun AustauschActivity.stand() = findViewById<TextView>(R.id.austausch_stand).text.toString()
     private fun AustauschActivity.meldung() = findViewById<TextView>(R.id.austausch_meldung).text.toString()
-    private fun AustauschActivity.schalter(): List<SwitchCompat> =
-        findViewById<ViewGroup>(R.id.austausch_felder).let { g -> (0 until g.childCount).map { g.getChildAt(it) as SwitchCompat } }
+    private fun AustauschActivity.chips(): List<CheckBox> =
+        findViewById<ViewGroup>(R.id.austausch_felder).let { g -> (0 until g.childCount).map { g.getChildAt(it) as CheckBox } }.filter { it.id != R.id.austausch_wlan }
 
     private fun AustauschActivity.text(id: Int) = findViewById<TextView>(id).text.toString()
     private fun AustauschActivity.zu(id: Int) = findViewById<View>(id).visibility != View.VISIBLE
@@ -169,59 +176,61 @@ class AustauschTest {
 
     private fun puts() = homes.anfragen.filter { it.first == "PUT /napi/teilen/s1" }.map { JSONObject(it.second) }
 
+    /** Opened by a link or a notification, not by „Teilen“: nothing goes out by itself. */
     @Test
-    fun theTouchSwitchIsOnWasTeilenOnByDefault() {
-        val a = was(AustauschActivity.QR)
-        val schalter = a.findViewById<SwitchCompat>(R.id.austausch_beruehrung)
-        assertEquals("Beim Dranhalten sofort teilen", schalter.text.toString())
-        assertTrue("on by default", schalter.isChecked)
-        schalter.isChecked = false
-        assertFalse(Austausch.beiBeruehrung(ctx()))
-    }
-
-    /** Owner 2026-12-24: one place for one's card and its exchange; „Geteilt wird erst, wenn du auf „Teilen“ tippst.“ */
-    @Test
-    fun openedItOnlyOffersAndSharesOnATap() {
-        val a = was(null)
+    fun openedAnyOtherWayItOnlyOffers() {
+        val a = offen()
         shadowOf(Looper.getMainLooper()).idleFor(Duration.ofSeconds(4))
         assertTrue("nothing asked of Homes", homes.anfragen.isEmpty())
         assertNull(Austausch.jetzt)
-        assertEquals("Anna Muster · ändern", a.text(R.id.austausch_wer))
-        assertEquals("the card's switches", 6, a.schalter().size)
-        assertTrue(a.zu(R.id.austausch_freigeben) && a.zu(R.id.austausch_beenden) && !a.zu(R.id.austausch_mehr))
-        malen(a, "kontakte")
-        a.findViewById<View>(R.id.austausch_nfc).performClick()
-        warte { Austausch.jetzt != null }
-        assertEquals("https://www.box.test/t/tok", NdefMessage(WlanAngebot.nachricht()!!).records.single().toUri().toString())
-        assertTrue("still nothing but the first name", puts().isEmpty())
-        assertTrue(!a.zu(R.id.austausch_freigeben) && !a.zu(R.id.austausch_beenden) && a.zu(R.id.austausch_mehr))
-        malen(a, "kontakte-teilt")
+        assertTrue(a.zu(R.id.austausch_qr) && a.zu(R.id.austausch_beenden))
+        assertEquals("Teilen", a.text(R.id.austausch_freigeben))
+        a.findViewById<View>(R.id.austausch_freigeben).performClick()
+        warte { a.live() }
+        assertEquals(1, puts().size)
     }
 
-    /** Owner's screenshot, 2026-12-24: „Link bereit“ from before, and below it still all that belongs to not sharing. */
+    /** Before any choice the other sees the name, and nothing else (owner 2026-12-26). */
     @Test
-    fun openedWhileALinkIsOutItShowsOnlyTheSharing() {
+    fun theFirstTimeOnlyTheNameIsOn() {
+        val a = geteilt()
+        assertEquals(listOf("Nachname"), a.chips().filter { it.isChecked }.map { it.text.toString() })
+        warte { a.live() }
+        assertEquals(setOf("name"), puts().single().getJSONObject("karte").keys().asSequence().toSet())
+    }
+
+    /** A session of a touch not released yet, opened from its notification: it still waits for „Freigeben“. */
+    @Test
+    fun openedWhileALinkIsOutItIsNotReleasedByThat() {
         Austausch.jetzt = Austausch.Sitzung("s1", "https://www.box.test/t/tok", "2099-01-01T00:00:00Z")
-        val a = was(null)
-        assertEquals("Link bereit", a.stand())
-        assertTrue(!a.zu(R.id.austausch_freigeben) && !a.zu(R.id.austausch_beenden))
-        assertTrue(a.zu(R.id.austausch_mehr) && a.zu(R.id.austausch_beruehrung))
+        val a = offen()
+        warte { homes.anfragen.isNotEmpty() }
+        assertEquals("Mit der Kamera scannen lassen", a.stand())
+        assertTrue(puts().isEmpty() && !a.live())
+        assertTrue(!a.zu(R.id.austausch_qr) && !a.zu(R.id.austausch_freigeben) && !a.zu(R.id.austausch_beenden))
+    }
+
+    /** „Teilen“ while one goes on: the same page, now with what is switched on; turned, it is neither begun again nor asked. */
+    @Test
+    fun teilenTakesTheRunningSessionAndSurvivesATurn() {
+        Austausch.jetzt = Austausch.Sitzung("s1", "https://www.box.test/t/tok", "2099-01-01T00:00:00Z")
+        Austausch.getippt = true
+        val c = Robolectric.buildActivity(AustauschActivity::class.java).setup().visible()
+        warte { c.get().live() }
+        c.recreate()
+        warte { puts().size == 2 && c.get().live() }
+        assertTrue(homes.anfragen.none { it.first == "POST /napi/teilen" })
+        assertTrue("the tap counts once", !Austausch.getippt)
     }
 
     @Test
     fun oneSaysOnceWhoOneIs() {
         Behalten.setzeVisitenkarte(ctx(), null)
-        val a = was(null)
+        val a = offen()
         assertEquals("Welcher Kontakt bist du?", a.text(R.id.austausch_wer))
-        malen(a, "kontakte-neu")
+        assertFalse(a.zu(R.id.austausch_wer))
         a.findViewById<View>(R.id.austausch_wer).performClick()
         assertEquals(Intent.ACTION_PICK, shadowOf(a).nextStartedActivity.action)
-        Behalten.setzeVisitenkarte(ctx(), Visitenkarte.vcard(Visitenkarte.Kontakt("Ben Beispiel", null, null, null, null), Visitenkarte.Feld.entries.toSet()))
-        val b = was(null)
-        b.findViewById<View>(R.id.austausch_wer).performClick()
-        (ShadowDialog.getLatestDialog() as androidx.appcompat.app.AlertDialog).listView.run { performItemClick(null, 1, 1) }
-        assertNull("removed", Behalten.visitenkarte(ctx()))
-        assertEquals("Welcher Kontakt bist du?", b.text(R.id.austausch_wer))
     }
 
     private fun malen(a: AustauschActivity, name: String) {
@@ -241,101 +250,122 @@ class AustauschTest {
     }
 
     @Test
-    fun nfcStartsTheSessionAndArmsItsLinkAtOnce() {
+    fun teilenShowsTheCodeAndArmsTheLinkAtOnce() {
         homes.neu = { MockResponse().setResponseCode(201).setBody(NEU).setBodyDelay(300, TimeUnit.MILLISECONDS) }
-        val a = was(AustauschActivity.NFC)
+        val a = geteilt()
         assertEquals("Homes macht den Link …", a.stand())
-        warte { Austausch.jetzt != null }
+        warte { a.live() }
         assertEquals("POST /napi/teilen", homes.anfragen.first().first)
         assertEquals("the card's first name", "Anna", JSONObject(homes.anfragen.first().second).getString("vorname"))
-        assertEquals("Halte das andere Telefon an deins … noch 2:00", a.stand())
+        assertEquals("Scannen lassen\noder die Handys aneinander halten", a.stand())
+        assertFalse(a.zu(R.id.austausch_qr))
+        assertEquals("bright for a camera", 1f, a.window.attributes.screenBrightness)
+        assertTrue("„Teilen“ was the release", a.zu(R.id.austausch_freigeben))
         assertEquals("https://www.box.test/t/tok", NdefMessage(WlanAngebot.nachricht()!!).records.single().toUri().toString())
         assertTrue(WlanAngebot.einmal)
+        malen(a, "teilen")
         WlanAngebot.gelesen()
         shadowOf(Looper.getMainLooper()).idleFor(Duration.ofSeconds(1))
         assertTrue(a.stand(), a.stand().startsWith("Link geteilt"))
+        assertFalse("the code stays for the next one", a.zu(R.id.austausch_qr))
+    }
+
+    /** Nobody held a phone to it for two minutes: it is armed again, as the code is still there. */
+    @Test
+    fun theTouchIsOfferedAsLongAsTheCode() {
+        val a = geteilt()
+        warte { a.live() }
+        shadowOf(Looper.getMainLooper()).idleFor(Duration.ofSeconds(125))
+        assertEquals("https://www.box.test/t/tok", NdefMessage(WlanAngebot.nachricht()!!).records.single().toUri().toString())
+        assertEquals("Scannen lassen\noder die Handys aneinander halten", a.stand())
     }
 
     @Test
-    fun qrShowsTheLinkLargeAndBright() {
-        was(AustauschActivity.QR)
-        warte { ShadowDialog.getLatestDialog()?.isShowing == true }
-        val d = ShadowDialog.getLatestDialog() as Dialog
-        assertEquals("Kontakt teilen", d.findViewById<TextView>(R.id.qr_titel).text.toString())
-        assertEquals(1f, d.window!!.attributes.screenBrightness)
-        assertNull("QR: nothing armed", WlanAngebot.nachricht())
+    fun aPhoneWithoutNfcHasTheCode() {
+        WlanAnbietenActivity.warum = { "Kein NFC." }
+        val a = geteilt()
+        warte { a.live() }
+        assertEquals("Mit der Kamera scannen lassen", a.stand())
+        assertNull(WlanAngebot.nachricht())
     }
 
     @Test
     fun theFirstNameAlwaysTheFieldsSwitchedAndRemembered() {
-        val a = was(AustauschActivity.QR)
-        warte { Austausch.jetzt != null }
-        assertEquals("Dein Vorname steht immer da: Anna", a.findViewById<TextView>(R.id.austausch_vorname).text.toString())
-        val s = a.schalter()
-        assertEquals(
-            listOf("Nachname: Muster", "Mobil: +49 170 9999", "Telefon: +49 30 1234", "Mail: anna@example.org", "Adresse: Hauptstr. 1", "Geburtstag: 1990-04-01"),
-            s.map { it.text.toString() },
-        )
+        allesAn()
+        val a = geteilt()
+        assertEquals("Dein Vorname steht immer da: Anna", a.text(R.id.austausch_vorname))
+        val s = a.chips()
+        assertEquals(listOf("Nachname", "Mobil", "Telefon", "Mail", "Adresse", "Geburtstag"), s.map { it.text.toString() })
+        warte { a.live() }
         s[2].isChecked = false
         s[4].isChecked = false
         assertFalse("remembered", Austausch.feldAn(ctx(), Visitenkarte.Feld.TELEFON))
-        a.findViewById<Button>(R.id.austausch_freigeben).performClick()
-        assertEquals("pressed: at once", "Gibt frei …", a.findViewById<Button>(R.id.austausch_freigeben).text.toString())
-        warte { a.live() }
+        warte { a.text(R.id.austausch_sieht) == "✓ Sieht jetzt: Vorname, Nachname, Mobil, Mail, Geburtstag" }
         assertEquals("what the page shows, in one line", "✓ Sieht jetzt: Vorname, Nachname, Mobil, Mail, Geburtstag", a.text(R.id.austausch_sieht))
         assertEquals("", a.meldung())
-        val p = puts().single()
+        val p = puts().last()
         assertEquals("Anna", p.getString("vorname"))
         val k = p.getJSONObject("karte")
         assertEquals(setOf("name", "mobil", "mail", "geburtstag"), k.keys().asSequence().toSet())
         assertEquals("Anna Muster", k.getString("name"))
         assertTrue("no guest Wi-Fi set: none", p.isNull("wlan"))
         assertTrue("the form: on by default (owner feedback 2026-11-28)", p.getBoolean("eintragen"))
-        val b = was(null)
-        assertFalse("the next time as left", b.schalter()[2].isChecked)
+        assertFalse("the next time as left", offen().chips()[2].isChecked)
     }
 
     @Test
-    fun theGuestWifiAndPressingAgainUpdatesThePage() {
+    fun theGuestWifiIsOffUntilChosenAndAChipTakesItBack() {
         Behalten.setzeGastWlan(ctx(), WlanTag.Netz("Gast", WlanTag.Schutz.WPA2.authentifizierung, "geheim123"))
-        val a = was(AustauschActivity.QR)
-        warte { Austausch.jetzt != null }
-        val wlan = a.findViewById<SwitchCompat>(R.id.austausch_wlan)
-        assertEquals("Gast-WLAN „Gast“", wlan.text.toString())
-        a.schalter().forEach { it.isChecked = false }
+        Austausch.setzeFeld(ctx(), Visitenkarte.Feld.NAME, false)
+        val a = geteilt()
+        warte { a.live() }
+        assertTrue("off before a choice", puts().last().isNull("wlan"))
+        assertTrue("no field: no card", puts().last().isNull("karte"))
+        val wlan = a.findViewById<CheckBox>(R.id.austausch_wlan)
+        assertEquals("Gast-WLAN", wlan.text.toString())
         wlan.isChecked = true
-        a.findViewById<Button>(R.id.austausch_freigeben).performClick()
-        warte { puts().size == 1 && a.live() }
-        assertEquals("✓ Sieht jetzt: Vorname, Gast-WLAN", a.text(R.id.austausch_sieht))
-        assertTrue("no field: no card", puts()[0].isNull("karte"))
-        assertEquals("""{"ssid":"Gast","kennwort":"geheim123"}""", puts()[0].getJSONObject("wlan").toString())
-        a.findViewById<Button>(R.id.austausch_aendern).performClick()
-        assertFalse("„Ändern“: the switches again", a.live())
-        assertEquals(View.VISIBLE, a.findViewById<View>(R.id.austausch_wahl).visibility)
+        warte { a.text(R.id.austausch_sieht) == "✓ Sieht jetzt: Vorname, Gast-WLAN" }
+        assertEquals("""{"ssid":"Gast","kennwort":"geheim123"}""", puts().last().getJSONObject("wlan").toString())
+        assertTrue("remembered", Austausch.wlanAn(ctx()))
         wlan.isChecked = false
-        a.findViewById<Button>(R.id.austausch_freigeben).performClick()
-        warte { puts().size == 2 }
-        assertTrue("taken back", puts()[1].isNull("wlan"))
+        warte { a.text(R.id.austausch_sieht) == "✓ Sieht jetzt: Vorname" }
+        assertTrue("taken back", puts().last().isNull("wlan"))
+    }
+
+    /** Chips switched while Homes still sets the last ones: what is on at the end is what the page shows. */
+    @Test
+    fun aChipSwitchedWhileOneIsSetGoesAfterIt() {
+        val a = geteilt()
+        warte { a.live() }
+        homes.setzen = { MockResponse().setBody("""{"ok":true}""").setBodyDelay(300, TimeUnit.MILLISECONDS) }
+        a.chips()[1].isChecked = true
+        a.chips()[3].isChecked = true
+        a.chips()[1].isChecked = false
+        warte { a.text(R.id.austausch_sieht) == "✓ Sieht jetzt: Vorname, Nachname, Mail" }
+        assertEquals(setOf("name", "mail"), puts().last().getJSONObject("karte").keys().asSequence().toSet())
+        assertEquals("not one each", 3, puts().size)
     }
 
     @Test
     fun anOlderHomesThatKeepsTheFormToAdminsSaysSoAndTheSwitchGoesOff() {
         homes.setzen = { MockResponse().setResponseCode(403).setBody("""{"ok":false,"error":"Kontakte des Hauses lässt nur ein Admin prüfen."}""") }
-        val a = was(AustauschActivity.QR)
-        warte { Austausch.jetzt != null }
-        val e = a.findViewById<SwitchCompat>(R.id.austausch_eintragen)
+        val a = geteilt()
+        val e = a.findViewById<CheckBox>(R.id.austausch_eintragen)
         assertTrue("on by default", e.isChecked)
-        a.findViewById<Button>(R.id.austausch_freigeben).performClick()
         warte { a.meldung().isNotEmpty() }
         assertEquals("Kontakte des Hauses lässt nur ein Admin prüfen.", a.meldung())
         assertTrue(puts().single().getBoolean("eintragen"))
         assertFalse("switched off again", e.isChecked)
+        homes.setzen = { MockResponse().setBody("""{"ok":true}""") }
+        a.findViewById<Button>(R.id.austausch_freigeben).performClick()
+        warte { a.live() }
+        assertFalse("without it", puts().last().getBoolean("eintragen"))
     }
 
     @Test
     fun theStatusFollowsThePageEvery3Seconds() {
         homes.stand = { MockResponse().setBody("""{"ok":true,"geoeffnet":true,"eingetragen":false,"gueltig_bis":"2099-01-01T00:00:00Z"}""") }
-        val a = was(AustauschActivity.QR)
+        val a = geteilt()
         warte { a.stand().contains("Seite geöffnet") }
         assertEquals("Link geteilt · Seite geöffnet", a.stand())
         homes.stand = { MockResponse().setBody("""{"ok":true,"geoeffnet":true,"eingetragen":true,"gueltig_bis":"2099-01-01T00:00:00Z"}""") }
@@ -347,7 +377,7 @@ class AustauschTest {
     @Test
     fun overOnceHomesSaysSo() {
         homes.stand = { MockResponse().setResponseCode(410).setBody("""{"ok":false,"error":"Dieses Teilen ist schon vorbei. Starte ein neues."}""") }
-        val a = was(AustauschActivity.QR)
+        val a = geteilt()
         warte { a.stand().contains("vorbei") }
         assertEquals("Dieses Teilen ist schon vorbei. Starte ein neues.", a.stand())
         assertNull(Austausch.jetzt)
@@ -364,7 +394,7 @@ class AustauschTest {
 
     @Test
     fun beendenEndsItOnHomes() {
-        val a = was(AustauschActivity.QR)
+        val a = geteilt()
         warte { Austausch.jetzt != null }
         a.findViewById<Button>(R.id.austausch_beenden).performClick()
         warte { a.stand().startsWith("Beendet") }
@@ -377,13 +407,13 @@ class AustauschTest {
     @Test
     fun tooManyAndNoAnswerAreSaid() {
         homes.neu = { MockResponse().setResponseCode(429).setBody("""{"ok":false,"error":"Du teilst gerade schon fünfmal. Beende eins davon, dann geht es wieder."}""") }
-        val a = was(AustauschActivity.NFC)
+        val a = geteilt()
         warte { !a.stand().startsWith("Homes macht") }
         assertEquals("Du teilst gerade schon fünfmal. Beende eins davon, dann geht es wieder.", a.stand())
         assertNull(WlanAngebot.nachricht())
         Austausch.http = OkHttpClient.Builder().readTimeout(300, TimeUnit.MILLISECONDS).build()
         homes.neu = { MockResponse().setResponseCode(201).setBody(NEU).setBodyDelay(2, TimeUnit.SECONDS) }
-        val b = was(AustauschActivity.NFC)
+        val b = geteilt()
         warte { !b.stand().startsWith("Homes macht") }
         assertEquals("Homes hat nicht rechtzeitig geantwortet. Bitte gleich noch einmal tippen.", b.stand())
     }
@@ -410,6 +440,8 @@ class AustauschTest {
         assertEquals("https://www.box.test/t/tok", NdefMessage(WlanAngebot.nachricht()!!).records.single().toUri().toString())
         assertTrue(a.stand(), a.stand().startsWith("Halte das andere Telefon an deins"))
         assertTrue(a.findViewById<Button>(R.id.austausch_freigeben).isEnabled)
+        assertEquals("Freigeben", a.text(R.id.austausch_freigeben))
+        assertTrue("a touch is no release: the first name only", puts().isEmpty() && !a.live())
         WlanAngebot.gelesen()
         shadowOf(Looper.getMainLooper()).idleFor(Duration.ofSeconds(2))
         assertTrue(a.stand(), a.stand().startsWith("Link geteilt"))
@@ -565,7 +597,7 @@ class AustauschTest {
         Ankunft.buch = { buch }
         if (erlaubt) shadowOf(ctx() as Application).grantPermissions(Manifest.permission.WRITE_CONTACTS)
         homes.stand = { MockResponse().setBody("""{"ok":true,"geoeffnet":true,"eingetragen":true,"gueltig_bis":"2099-01-01T00:00:00Z","eingang":$eingang}""") }
-        val a = was(AustauschActivity.QR)
+        val a = geteilt()
         warte { a.karte() }
         return a
     }
@@ -574,19 +606,14 @@ class AustauschTest {
 
     @Test
     fun releasedTheScreenSaysWhatThePageShowsAndWaitsForTheGuest() {
-        val a = was(AustauschActivity.QR)
-        warte { Austausch.jetzt != null }
-        a.findViewById<Button>(R.id.austausch_freigeben).performClick()
+        val a = geteilt()
         warte { a.live() }
-        assertEquals("the switches give way", View.GONE, a.findViewById<View>(R.id.austausch_wahl).visibility)
         assertEquals("Wartet auf die Daten …", a.text(R.id.austausch_wartet))
         assertFalse("a gentle progress", a.zu(R.id.austausch_fortschritt))
         assertFalse("nothing came yet", a.karte())
-        a.findViewById<Button>(R.id.austausch_aendern).performClick()
-        a.findViewById<SwitchCompat>(R.id.austausch_eintragen).isChecked = false
+        a.findViewById<CheckBox>(R.id.austausch_eintragen).isChecked = false
         assertFalse("remembered", Austausch.eintragenAn(ctx()))
-        a.findViewById<Button>(R.id.austausch_freigeben).performClick()
-        warte { a.live() }
+        warte { puts().size == 2 && a.zu(R.id.austausch_fortschritt) }
         assertEquals("no form out: nothing to wait for", "Fertig? Dann Beenden.", a.text(R.id.austausch_wartet))
         assertTrue(a.zu(R.id.austausch_fortschritt))
     }

@@ -32,17 +32,7 @@
     <string name="karte_nachspielen">Diese Karte kann ein Telefon nicht nachspielen.</string>
 
     <string name="karte_waehlen">Welcher Kontakt bist du?</string>
-    <string name="karte_feld_name">Name: %1$s</string>
-    <string name="karte_feld_mobil">Mobil: %1$s</string>
-    <string name="karte_feld_geburtstag">Geburtstag: %1$s</string>
-    <string name="karte_feld_telefon">Telefon: %1$s</string>
-    <string name="karte_feld_mail">Mail: %1$s</string>
-    <string name="karte_feld_adresse">Adresse: %1$s</string>
-    <string name="karte_feld_firma">Firma: %1$s</string>
-    <string name="karte_feld_spitznamen">Spitznamen: %1$s</string>
-    <string name="karte_feld_profile">Gamer-Tags &amp; Profile: %1$s</string>
     <string name="karte_sichern">Sichern</string>
-    <string name="karte_wer">%1$s · ändern</string>
     <string name="karte_andere">Anderen Kontakt wählen</string>
     <string name="karte_entfernen">Diesen entfernen</string>
     <string name="karte_ohne_recht">Ohne Zugriff auf die Kontakte kann Homes die Felder nicht lesen.</string>
@@ -65,28 +55,28 @@
     <string name="einladen_offline">Homes ist gerade nicht erreichbar. Bitte später noch einmal, im WLAN zu Hause oder mit Netz.</string>
     <string name="einladen_unlesbar">Homes hat nicht lesbar geantwortet (%1$d). Bitte später noch einmal.</string>
 
-    <string name="austausch_kopf">Kontakte</string>
-    <string name="austausch_fragen_titel">Daten erfragen</string>
-    <string name="austausch_buch">Adressbuch des Haushalts ›</string>
+    <string name="austausch_kopf">Meine Karte teilen</string>
     <string name="austausch_titel">Kontakt teilen</string>
     <string name="austausch_beruehrung">Beim Dranhalten sofort teilen</string>
     <string name="austausch_startet">Homes macht den Link …</string>
     <string name="austausch_vorname">Dein Vorname steht immer da: %1$s</string>
     <string name="austausch_vorname_login">Dein Vorname steht immer da.</string>
-    <string name="austausch_eintragen">Seine Kontaktdaten eintragen lassen</string>
+    <string name="austausch_eintragen">Er trägt seine Daten für mich ein</string>
     <string name="austausch_freigeben">Freigeben</string>
     <string name="austausch_gibt_frei">Gibt frei …</string>
     <string name="austausch_beenden">Beenden</string>
     <string name="austausch_beendet">Beendet. Die Seite sagt es dem anderen Telefon.</string>
     <string name="austausch_vorbei">Dieses Teilen ist vorbei.</string>
-    <string name="austausch_bereit">Link bereit</string>
+    <string name="austausch_nfc_nochmal">Handy dranhalten</string>
+    <string name="austausch_qr_nochmal">QR-Code zeigen</string>
+    <string name="austausch_scannen">Mit der Kamera scannen lassen</string>
+    <string name="austausch_scannen_nfc">Scannen lassen\noder die Handys aneinander halten</string>
+    <string name="austausch_qr_bild">QR-Code für das andere Handy</string>
+    <string name="austausch_was">Das wird geteilt</string>
+    <string name="austausch_umgekehrt">Und umgekehrt</string>
     <string name="austausch_geteilt">Link geteilt</string>
     <string name="austausch_geoeffnet">Seite geöffnet</string>
     <string name="austausch_eingetragen">hat eingetragen</string>
-    <string name="austausch_nfc_nochmal">Handy dranhalten</string>
-    <string name="austausch_qr_nochmal">QR-Code zeigen</string>
-    <string name="austausch_nachname">Nachname: %1$s</string>
-    <string name="austausch_wlan">Gast-WLAN „%1$s“</string>
     <!-- Released (owner feedback 2026-11-28): one line per state. -->
     <string name="austausch_sieht">✓ Sieht jetzt: %1$s</string>
     <string name="austausch_feld_vorname">Vorname</string>
@@ -102,7 +92,6 @@
     <string name="austausch_feld_wlan">Gast-WLAN</string>
     <string name="austausch_wartet">Wartet auf die Daten …</string>
     <string name="austausch_nur_geben">Fertig? Dann Beenden.</string>
-    <string name="austausch_aendern">Ändern</string>
     <!-- What the guest sent: the card (owner feedback 2026-11-28). -->
     <string name="ankunft_in_kontakte">In meine Kontakte</string>
     <string name="ankunft_gehoert">Gehört zu %1$s?</string>
@@ -118,8 +107,6 @@
     <string name="ankunft_verworfen">Auf Homes verworfen.</string>
     <string name="austausch_beruehrt">Kontakt teilen: Was darf er sehen?</string>
     <!-- „Link schicken“ and the launcher's „Kontaktdaten erfragen“ (owner 2026-11-28): Homes' form by any app. -->
-    <string name="link_schicken">Link schicken</string>
-    <string name="link_unterzeile">Wer nicht neben dir steht, trägt sich selbst ein.</string>
     <string name="link_laeuft">Macht den Link …</string>
     <string name="link_blatt">Link schicken mit …</string>
     <string name="link_text_name">Hallo, hier ist %1$s! Trag hier bitte deine Kontaktdaten für mich ein: %2$s</string>
@@ -131,7 +118,6 @@
     <string name="kurz_erfragen">Kontaktdaten erfragen</string>
 
     <!-- „Einladen“ (EinladenActivity, an admin's) -->
-    <string name="austausch_einladen">Jemanden zu Homes einladen ›</string>
     <string name="einladen">Einladen</string>
     <string name="einladen_besuch">Zu Besuch</string>
     <string name="einladen_besuch_was">Schaltet Licht und Musik, nur in eurem WLAN und erst nach deinem Ja</string>

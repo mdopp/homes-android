@@ -25,6 +25,14 @@ object KontaktWahl {
         false
     }
 
+    /** Daten erfragen for [uid] of Homes' address books, [name]; false as above. */
+    fun fragen(ctx: Context, name: String, uid: String): Boolean = try {
+        ctx.startActivity(Intent(ctx, KontaktFragenActivity::class.java).putExtra(KontaktFragenActivity.NAME, name).putExtra(KontaktFragenActivity.UID, uid))
+        true
+    } catch (ignored: ActivityNotFoundException) {
+        false
+    }
+
     /**
      * The lookup key of a picked contact's [uri]: from `contacts/lookup/<key>/<id>` itself, else asked of the
      * provider (the picker's grant covers [uri]); null when it has none.
