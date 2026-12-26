@@ -132,6 +132,48 @@ class MusikPreviewTest {
         assertEquals(Art.SAMMLUNG.ordinal, auf())
     }
 
+    /** Owner, 2026-12-26: „Oben der fixe Bereich nimmt viel Platz ein, den man nicht immer braucht.“ */
+    @Test
+    fun theHeadGivesWayWhileReadingOn() {
+        fun weiter(a: android.app.Activity, liste: Int, kopf: Int, name: String): Pair<Int, Int> {
+            fun oben() = IntArray(2).also { a.findViewById<View>(kopf).getLocationInWindow(it) }[1] + a.findViewById<View>(kopf).height
+            val vorher = oben()
+            a.findViewById<com.google.android.material.appbar.AppBarLayout>(kopf).setExpanded(false, false)
+            a.findViewById<RecyclerView>(liste).scrollBy(0, 700)
+            repeat(5) { shadowOf(Looper.getMainLooper()).idle() }
+            malen(a.window.decorView, name)
+            return vorher to oben()
+        }
+        val h = teil("platz-ruhe")
+        listOf(R.id.hoeren_stand, R.id.hoeren_nochmal).forEach { h.findViewById<View>(it).visibility = View.GONE } // no Homes here
+        val lied = Lieder.finden(app, Stueck.musikId("l2"))!!
+        h.findViewById<View>(R.id.laeuft).visibility = View.VISIBLE
+        cloud.dopp.homes.hoeren.player.LaeuftGerade.zeigen(h.findViewById(R.id.laeuft), cloud.dopp.homes.hoeren.player.Spielstand(lied, 90.0, 245.0, spielt = true, bild = listOfNotNull(lied.bild)))
+        repeat(5) { shadowOf(Looper.getMainLooper()).idle() }
+        malen(h.window.decorView, "platz-ruhe")
+        assertEquals(View.GONE, h.findViewById<View>(R.id.hoeren_kopf).visibility)
+        val (vor, nach) = weiter(h, R.id.hoeren_liste, R.id.hoeren_oben, "platz-weiter")
+        assertTrue("$vor -> $nach", nach < vor)
+        val b = seite(MOrt(Art.SAMMLUNG, Teilung.BAENDER.name), "platz-baender")
+        assertEquals(View.VISIBLE, b.findViewById<View>(R.id.musik_sortieren).visibility)
+        weiter(b, R.id.musik_liste, R.id.musik_oben, "platz-baender-weiter")
+    }
+
+    /** The bar of what plays: a card on the start page, the foot of the screen elsewhere. */
+    @Test
+    fun whatPlaysOnTheOtherPages() {
+        val lied = Lieder.finden(app, Stueck.musikId("l2"))!!
+        listOf(cloud.dopp.homes.ui.HomeActivity::class.java to "leiste-start", cloud.dopp.homes.hoeren.SehenActivity::class.java to "leiste-sehen").forEach { (k, name) ->
+            val a = Robolectric.buildActivity(k).setup().get()
+            val v = a.findViewById<View>(R.id.laeuft)
+            v.visibility = View.VISIBLE
+            cloud.dopp.homes.hoeren.player.LaeuftGerade.zeigen(v, cloud.dopp.homes.hoeren.player.Spielstand(lied, 90.0, 245.0, spielt = true, bild = listOfNotNull(lied.bild)))
+            repeat(5) { shadowOf(Looper.getMainLooper()).idle() }
+            malen(a.window.decorView, name)
+            assertEquals(name == "leiste-start", v.clipToOutline)
+        }
+    }
+
     private fun seiten(ohneNetz: Boolean = false) = Seiten(app, Sammlung.von(app), null, ohneNetz = ohneNetz)
 
     @Test

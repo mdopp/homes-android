@@ -1818,6 +1818,8 @@ to check (`verbindung/BoxWeg.kt`, channel `box`, low importance).
 (The owner, 2026-12-25, to the concept with twelve screens: „Android Auto ist erst einmal egal. Und Leg dann einfach
 los“.) `hoeren/musik/`, played by (x)'s service; Homes' side is homes `docs/REFERENCE.md`, `/napi/hoeren/musik…`.
 
+- **The head** (owner 2026-12-26) slides away while reading on and comes back with the first pull down: of „Hören“ the
+  parts stay, of „Bands und Alben“ the three halves with the sign that sorts, of „Einkauf“ nothing.
 - **The way in** is the part „Musik“ of „Hören“ (w); „Neue Bands entdecken“ opens Homes' page. Every other page
   (`MOrt`) is the same screen, `MusikActivity`; what a song does when tapped or held is `MusikSeite.kt`.
 - **The list** (`GET /napi/hoeren/musik`, asked with its `ETag`) stands on the phone (`Sammlung.kt`, `musik.json`), so

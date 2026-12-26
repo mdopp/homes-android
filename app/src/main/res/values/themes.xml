@@ -237,13 +237,23 @@
         <item name="android:textStyle">bold</item>
     </style>
 
+    <!-- The head of a page that slides away (owner 2026-12-26: „Oben der fixe Bereich nimmt viel Platz ein“). -->
+    <style name="Widget.Homes.Rutschkopf" parent="Widget.Design.AppBarLayout">
+        <item name="android:background">@color/gestaltung_bg</item>
+        <item name="android:paddingStart">@dimen/screen_gutter</item>
+        <item name="android:paddingEnd">@dimen/screen_gutter</item>
+        <item name="android:stateListAnimator">@null</item>
+        <item name="elevation">0dp</item>
+        <item name="liftOnScroll">false</item>
+    </style>
+
     <style name="Text.Homes.Pille" parent="Text.Homes.Body">
         <item name="android:layout_width">wrap_content</item>
         <item name="android:layout_height">48dp</item>
         <item name="android:layout_marginEnd">@dimen/space_xs</item>
         <item name="android:paddingStart">10dp</item>
         <item name="android:paddingEnd">10dp</item>
-        <item name="android:background">@drawable/einkauf_zettel</item>
+        <item name="android:background">@drawable/pille</item>
         <item name="android:gravity">center</item>
         <item name="android:textColor">@color/gestaltung_ink</item>
     </style>

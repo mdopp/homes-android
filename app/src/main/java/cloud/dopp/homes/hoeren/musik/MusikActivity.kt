@@ -68,6 +68,7 @@ class MusikActivity : MusikSeite() {
         griff.attachToRecyclerView(liste)
         findViewById<View>(R.id.musik_reiter).isVisible = ort.art == Art.SAMMLUNG
         REITER.forEach { (id, t) -> findViewById<View>(id).setOnClickListener { ort = MOrt(Art.SAMMLUNG, t.name); zeichnen() } }
+        findViewById<View>(R.id.musik_sortieren).setOnClickListener { sortieren() }
         leiste = LaeuftGerade(this) { zeichnen() }
     }
 
@@ -110,6 +111,7 @@ class MusikActivity : MusikSeite() {
         val wo = ort
         val spielt = leiste.spielt?.takeIf(Stueck::istMusik)?.removePrefix(Stueck.musikId(""))
         REITER.forEach { (id, t) -> findViewById<View>(id).isSelected = t.name == wo.was }
+        findViewById<View>(R.id.musik_sortieren).isVisible = wo.was != Teilung.GENRES.name
         zeichner.execute {
             val zeilen = Seiten(applicationContext, sammlung, spielt, Speicher.von(applicationContext).lieder(), ohneNetz || Lieder.ohneNetz(this)).zeilen(wo)
             runOnUiThread {
@@ -144,7 +146,7 @@ class MusikActivity : MusikSeite() {
         vorrat(false)
     }
 
-    override fun sortieren() = waehlen(R.string.musik_sortieren, Ordnung.entries.map { getString(it.wort) }, sammlung.ordnung.ordinal) { sammlung.mitOrdnung(Ordnung.entries[it]) }
+    private fun sortieren() = waehlen(R.string.musik_sortieren, Ordnung.entries.map { getString(it.wort) }, sammlung.ordnung.ordinal) { sammlung.mitOrdnung(Ordnung.entries[it]) }
 
     private fun waehlen(@StringRes titel: Int, worte: List<String>, jetzt: Int, dann: (Int) -> Unit) {
         AlertDialog.Builder(this).setTitle(titel).setSingleChoiceItems(worte.toTypedArray(), jetzt) { d, i ->
@@ -202,7 +204,7 @@ class MusikActivity : MusikSeite() {
 
         /** Homes did not answer last. */
         @Volatile private var ohneNetz = false
-        private val KOPF = mapOf(Art.SAMMLUNG to R.string.musik_baender_alben, Art.ZULETZT to R.string.musik_zuletzt, Art.PLAYLISTS to R.string.musik_playlists, Art.HANDY to R.string.musik_auf_dem_handy)
+        private val KOPF = mapOf(Art.ZULETZT to R.string.musik_zuletzt, Art.PLAYLISTS to R.string.musik_playlists, Art.HANDY to R.string.musik_auf_dem_handy)
         private val REITER = mapOf(R.id.musik_reiter_baender to Teilung.BAENDER, R.id.musik_reiter_alben to Teilung.ALBEN, R.id.musik_reiter_genres to Teilung.GENRES)
 
         fun intent(ctx: Context, o: MOrt) = Intent(ctx, MusikActivity::class.java).putExtra(ART, o.art.ordinal).putExtra(WAS, o.was)

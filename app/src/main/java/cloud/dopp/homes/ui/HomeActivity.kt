@@ -156,6 +156,10 @@ class HomeActivity : AppCompatActivity() {
         Abschnitte.zeigen(this) // Öffnen and Für dich, from /napi/einrichtung (owner, 2026-11-04)
         cloud.dopp.homes.hochladen.Stand.zeigen(this, findViewById(R.id.hochladen_zeile)) // uploads, as their notification says
         padForSystemBars(findViewById(R.id.home_root))
+        findViewById<View>(R.id.laeuft).run { // a card here, not the foot of a screen
+            setBackgroundResource(R.drawable.card_homes)
+            clipToOutline = true
+        }
         LaeuftGerade(this)
         handleDeepLink(intent)
         entkoppeln(intent)

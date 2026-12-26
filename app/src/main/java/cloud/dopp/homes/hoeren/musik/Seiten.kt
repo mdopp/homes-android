@@ -45,7 +45,6 @@ sealed class MZeile {
 
     /** A line of the podcasts, the books and the radio. */
     data class Andere(val zeile: Zeile) : MZeile()
-    data class Sortiert(val nach: Ordnung) : MZeile()
     data class Platz(val text: String) : MZeile()
     data class Wunsch(val was: String) : MZeile()
     object NeuePlaylist : MZeile()
@@ -189,7 +188,7 @@ class Seiten(private val ctx: Context, private val s: Sammlung, private val spie
             (if (lieder.isEmpty()) listOf(MZeile.Satz(ctx.getString(R.string.musik_playlist_leer))) else mitBild(lieder, p.meine))
     }
 
-    private fun sammlung(t: Teilung): List<MZeile> = (if (t == Teilung.GENRES) emptyList() else listOf(MZeile.Sortiert(s.ordnung))) + when (t) {
+    private fun sammlung(t: Teilung): List<MZeile> = when (t) {
         Teilung.BAENDER -> geordnet(s.baender().map { b -> b to s.lieder(MOrt(Art.BAND, b)) }).map(::bandEintrag)
         Teilung.ALBEN -> geordnet(s.alben().sortedBy { Sammlung.sortiert(it.name) }.map { it to it.lieder }).map(::eintrag)
         Teilung.GENRES -> s.genres().map { g -> s.lieder(MOrt(Art.GENRE, g)).let { MZeile.Eintrag(g, zahl(R.plurals.musik_lieder_zahl, it.size), listOfNotNull(Lieder.bild(it.first().albumId)), MOrt(Art.GENRE, g)) } }

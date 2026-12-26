@@ -370,6 +370,24 @@ class EinkaufPreviewTest {
         malen(a, "liste")
     }
 
+    /** Owner, 2026-12-26: in the shop only the list stays while reading on. */
+    @Test
+    @Config(qualifiers = "w411dp-h891dp-night-xxhdpi")
+    fun theHeadGivesWayInTheShop() {
+        homes.listen.getValue("einkauf") += listOf("Butter", "Äpfel", "Bananen", "Joghurt", "Nudeln", "Reis", "Zwiebeln", "Käse", "Spülmittel", "Brot").mapIndexed { i, w -> EinkaufHomes.Z("mehr-000$i", w, null, false) }
+        Nachtrag.abgleichen(ctx())
+        val a = Robolectric.buildActivity(EinkaufActivity::class.java).setup().visible().get()
+        bis("drawn") { offen(a).childCount == 14 }
+        assertEquals("the two halves say it", View.GONE, a.findViewById<View>(R.id.einkauf_kopf).visibility)
+        malen(a, "platz-ruhe")
+        val oben = a.findViewById<com.google.android.material.appbar.AppBarLayout>(R.id.einkauf_oben)
+        assertEquals("all of it gives way", oben.height, oben.totalScrollRange)
+        oben.setExpanded(false, false)
+        (offen(a).parent.parent as View).scrollBy(0, 300)
+        bis("away") { oben.bottom <= 0 }
+        malen(a, "platz-weiter")
+    }
+
     @Test
     fun drawTheRecipes() {
         val a = Robolectric.buildActivity(RezepteActivity::class.java).setup().visible().get()
