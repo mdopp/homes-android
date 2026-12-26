@@ -1831,6 +1831,9 @@ to check (`verbindung/BoxWeg.kt`, channel `box`, low importance).
   what they have, with the area `radio` for the stations (the household's come with `podcasts`). 401: shown out or over, the
   app forgets all of it and asks the page why. 403: not in the house's Wi-Fi. `TokenStore.isPaired` is false for a guest, so
   nothing that works behind the household's back (push, backups, widgets, share targets, the network drive) runs for one.
+  Their music is the ticked playlists', or the household's whole collection when the invitation says so (`musik: alles` of
+  `/napi/gaeste`); `POST …/napi/hoeren/musik/playlist` changes playlists of their own (`eigen`), kept at Homes with that guest
+  (homes ADR 0007 §12; 409 with a sentence: full). No hearts, plays or „nicht mehr“ are a guest's.
 - **`GET /napi/notizen`** (owner 2026-12-26: „Alles auf dem Handy“) `?q=` → `{notizen: [{name, titel, text?, art?}], suche?,
   hinweis?}`; `?name=` → one, `{name, titel, art?, text, html, stand, quelle?, fest?, rezept?: {portionen?, zutaten}}`, a recipe
   too. **`POST /napi/notizen`** `{tun, name, titel, text, stand, id}` writes, deletes or brings back; `stand` goes back as it
