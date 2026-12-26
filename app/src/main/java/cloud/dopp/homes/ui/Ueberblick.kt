@@ -154,6 +154,9 @@ object Ueberblick {
         },
     )
 
+    /** A guest's „Hören“ says the parts they have, not the household's. */
+    private fun teile(a: Activity, b: Bereich): String? = if (b.id == HOEREN && ServerStore.zuGast(a)) bereiche(a, HOEREN).joinToString { it.name } else null
+
     private fun zelle(ctx: Context) = LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f).apply {
         val m = ctx.resources.getDimensionPixelSize(R.dimen.bereich_abstand)
         setMargins(m, m, m, m)
@@ -173,7 +176,7 @@ object Ueberblick {
             } else {
                 b.stand
             }
-            findViewById<TextView>(R.id.bereich_stand).text = stand ?: hinweis(a, b.key)
+            findViewById<TextView>(R.id.bereich_stand).text = teile(a, b) ?: stand ?: hinweis(a, b.key)
             findViewById<TextView>(R.id.bereich_neu).isVisible = neu
             setOnClickListener {
                 geoeffnet(a, b.key, b.neu)
@@ -193,7 +196,7 @@ object Ueberblick {
         "gesehen" to SehenActivity::class.java, "notizen" to NotizenActivity::class.java, "dokumente" to DokumenteActivity::class.java,
         KannKey.ENERGIE to EnergieActivity::class.java, KannKey.PLATTE to PlatteActivity::class.java, KannKey.DISCOGS to PlatteActivity::class.java,
     )
-    private val HOEREN_TEILE = setOf(KannKey.PODCASTS, KannKey.MUSIK, KannKey.MUSIK_FUER_DICH)
+    private val HOEREN_TEILE = setOf(KannKey.PODCASTS, KannKey.MUSIK, KannKey.MUSIK_FUER_DICH, KannKey.RADIO)
     private const val ANGEFANGEN = "angefangen"
     private const val MODUL = "modul:"
     const val DATEIEN = "netzlaufwerk"

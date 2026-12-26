@@ -115,6 +115,7 @@ class ApiClient(private val ctx: Context) {
     ): Boolean {
         val body = Napi.HA_CALL.json(entityId, service, data, if (confirmed) true else null).asBody()
         http.newCall(authed(Napi.HA_CALL, body = body)).execute().use { resp ->
+            if (resp.code == 403 && ServerStore.zuGast(ctx)) throw UnterwegsException(HomesHttp.satz(resp.body?.string(), Napi.BlattJson.FEHLER).orEmpty())
             if (resp.code == 403) throw SensitiveException()
             if (resp.code == HttpURLConnection.HTTP_CONFLICT) unterwegs(resp.body?.string())?.let { throw it }
             return resp.isSuccessful

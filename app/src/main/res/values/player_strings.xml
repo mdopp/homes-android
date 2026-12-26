@@ -24,6 +24,7 @@
     <string name="hoeren_reiter_alles">Alles</string>
     <string name="hoeren_reiter_buecher">Bücher</string>
     <string name="hoeren_reiter_weiter">Weiter</string>
+    <string name="hoeren_suche_gast">Lied oder Sender suchen</string>
     <string name="hoeren_suche">Lied, Podcast oder Buch suchen</string>
     <string name="hoeren_nichts_begonnen">Noch nichts angefangen. Such dir unter „Podcasts“ oder „Bücher“ etwas aus.</string>
     <string name="hoeren_keine_buecher">Auf der Box sind noch keine Hörbücher.</string>

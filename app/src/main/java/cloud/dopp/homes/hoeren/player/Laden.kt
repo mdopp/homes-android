@@ -100,6 +100,7 @@ object Laden {
         Ablage.vergessen(ctx)
         Sammlung.vergessen(ctx)
         Wiedergabe.abmelden()
+        HoerenActivity.vergessen()
         HoerenWidget.neu(ctx)
         thread {
             Speicher.von(ctx).aufraeumen(emptySet(), musik = false)

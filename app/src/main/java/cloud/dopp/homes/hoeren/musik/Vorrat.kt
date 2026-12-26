@@ -15,6 +15,7 @@ import androidx.work.WorkManager
 import androidx.work.Worker
 import androidx.work.WorkerParameters
 import androidx.work.workDataOf
+import cloud.dopp.homes.data.ServerStore
 import cloud.dopp.homes.hoeren.player.HoerenDienst
 import cloud.dopp.homes.hoeren.player.Speicher
 import cloud.dopp.homes.hoeren.player.Stueck
@@ -53,6 +54,7 @@ object Vorrat {
 
     /** Looks for what is missing; [jetzt]: the person tapped, on any net. Twice a day by itself. */
     fun anstossen(ctx: Context, jetzt: Boolean = false) {
+        if (ServerStore.zuGast(ctx)) return // a guest hears it, and takes nothing along
         val wm = WorkManager.getInstance(ctx)
         wm.enqueueUniqueWork(if (jetzt) JETZT else WLAN, if (jetzt) ExistingWorkPolicy.REPLACE else ExistingWorkPolicy.KEEP, OneTimeWorkRequest.Builder(VorratWorker::class.java).setConstraints(netz(jetzt)).setBackoffCriteria(BackoffPolicy.LINEAR, WIEDER, TimeUnit.SECONDS).build())
         wm.enqueueUniquePeriodicWork(IMMER, ExistingPeriodicWorkPolicy.KEEP, PeriodicWorkRequest.Builder(VorratWorker::class.java, STUNDEN, TimeUnit.HOURS).setConstraints(netz(false)).setInputData(workDataOf(NACHSEHEN to true)).build())

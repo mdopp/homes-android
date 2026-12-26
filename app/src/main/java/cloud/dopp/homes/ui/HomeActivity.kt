@@ -27,23 +27,15 @@ import cloud.dopp.homes.data.PairLinks
 import cloud.dopp.homes.data.Pairing
 import cloud.dopp.homes.data.ServerStore
 import cloud.dopp.homes.data.TokenStore
-import cloud.dopp.homes.data.Vorrat
-import cloud.dopp.homes.einkauf.EinkaufStore
 import cloud.dopp.homes.einkauf.Nachtrag
 import cloud.dopp.homes.einrichtung.Abschnitte
-import cloud.dopp.homes.einrichtung.EinrichtungStore
 import cloud.dopp.homes.hoeren.player.LaeuftGerade
-import cloud.dopp.homes.kann.Anbieter
-import cloud.dopp.homes.kann.Anfordern
 import cloud.dopp.homes.kann.KannLeser
 import cloud.dopp.homes.kann.StartReihe
 import cloud.dopp.homes.kann.KannStore
 import cloud.dopp.homes.kann.Liste
-import cloud.dopp.homes.kann.Teilen
-import cloud.dopp.homes.konto.HomesKonto
 import cloud.dopp.homes.laufwerk.Laufwerk
 import cloud.dopp.homes.laufwerk.LaufwerkActivity
-import cloud.dopp.homes.notizen.Entwurf
 import cloud.dopp.homes.realtime.Live
 import cloud.dopp.homes.sicherung.Erlaubnis
 import cloud.dopp.homes.sicherung.KorrekturJetzt
@@ -137,7 +129,7 @@ class HomeActivity : AppCompatActivity() {
     /** What the box can do changed (homes ADR 0001): Start's order, the widget list and Mehr draw again. */
     private val kannNeu = object : BroadcastReceiver() {
         override fun onReceive(context: Context, intent: Intent) {
-            if (!paired()) return
+            if (!drin()) return
             ordnen()
             renderWidgetTypes()
         }
@@ -172,7 +164,7 @@ class HomeActivity : AppCompatActivity() {
 
     /** A guest's phone starts at the guest's page. */
     private fun zuGast() {
-        if (!paired() && Gast.bei(this) != null) startActivity(GastActivity.intent(this))
+        if (!drin() && Gast.bei(this) != null) startActivity(GastActivity.intent(this))
     }
 
     override fun onNewIntent(intent: Intent) {
@@ -195,7 +187,7 @@ class HomeActivity : AppCompatActivity() {
         ContextCompat.registerReceiver(this, tapDone, IntentFilter(DeviceTaps.ACTION_DONE), ContextCompat.RECEIVER_NOT_EXPORTED)
         ContextCompat.registerReceiver(this, kannNeu, IntentFilter(KannLeser.ACTION_GEAENDERT), ContextCompat.RECEIVER_NOT_EXPORTED)
         render()
-        if (paired()) refreshDevices()
+        if (drin()) refreshDevices()
         KannLeser.lesen(this) // what the box can do, at most once a minute
         claim()
         cloud.dopp.homes.hochladen.Hochladen.anstossen(applicationContext) // files wait: Android 15 gives the job new hours now
@@ -228,6 +220,9 @@ class HomeActivity : AppCompatActivity() {
 
     private fun paired() = ServerStore.isConfigured(this) && TokenStore.isPaired(this)
 
+    /** Paired, or a guest a host let in: the page is the same, with what Homes says this phone may have. */
+    private fun drin() = ServerStore.isConfigured(this) && TokenStore.drin(this)
+
     /** targetSdk 35 is edge-to-edge: keep the content below the status bar and above the navigation bar. */
 
     /** The claim under the logo (owner 2026-11-27): „Deinem Zuhause geht es gut.“ only while Homes says so, else neutral. */
@@ -239,21 +234,27 @@ class HomeActivity : AppCompatActivity() {
     /** „Version 4.1.21 · gekoppelt mit www.dopp.cloud“, or „… · nicht gekoppelt“: the start screen's last line. */
     private fun renderVersion(connected: Boolean) {
         val version = runCatching { packageManager.getPackageInfo(packageName, 0).versionName }.getOrNull() ?: "?"
-        findViewById<TextView>(R.id.home_version).text = if (connected) {
-            getString(R.string.home_version_gekoppelt, version, ServerStore.host(this) ?: "")
-        } else {
-            getString(R.string.home_version_ungekoppelt, version)
+        val gast = connected && !paired()
+        val zeile = findViewById<TextView>(R.id.home_version)
+        zeile.text = when {
+            gast -> getString(R.string.home_version_gast, version, ServerStore.host(this) ?: "")
+            connected -> getString(R.string.home_version_gekoppelt, version, ServerStore.host(this) ?: "")
+            else -> getString(R.string.home_version_ungekoppelt, version)
         }
+        // a guest has no gear: the way out is here
+        zeile.setOnClickListener(if (gast) View.OnClickListener { confirm(getString(R.string.gast_ende), R.string.gast, R.string.gast_ende_ja) { unpair() } } else null)
+        zeile.isClickable = gast
+        findViewById<TextView>(R.id.devices_hint).setText(if (gast) R.string.home_devices_hint_gast else R.string.home_devices_hint)
     }
 
     private fun render() {
-        val connected = paired()
+        val connected = drin()
         findViewById<View>(R.id.connect_section).visibility = if (connected) View.GONE else View.VISIBLE
         findViewById<View>(R.id.connected_section).visibility = if (connected) View.VISIBLE else View.GONE
         val url = findViewById<EditText>(R.id.server_url)
         if (url.text.isNullOrBlank()) ServerStore.baseUrl(this)?.let { url.setText(it) }
         findViewById<TextView>(R.id.connect_hint).text =
-            if (ServerStore.isConfigured(this) && !TokenStore.isPaired(this)) {
+            if (ServerStore.isConfigured(this) && !TokenStore.drin(this)) {
                 getString(R.string.home_reconnect, ServerStore.host(this) ?: "")
             } else {
                 getString(R.string.home_connect_hint)
@@ -266,10 +267,10 @@ class HomeActivity : AppCompatActivity() {
             text = getString(R.string.gast_bei, Gast.bei(this@HomeActivity))
         }
         val zahnrad = findViewById<View>(R.id.zahnrad)
-        zahnrad.isVisible = connected
+        zahnrad.isVisible = paired()
         if (!connected) return
         // „Widgets aktuell halten“: the row and its card are there only while the battery exemption is missing.
-        listOf(R.id.live_row, R.id.widgets_card).forEach { findViewById<View>(it).isVisible = !Live.exempt(this) }
+        listOf(R.id.live_row, R.id.widgets_card).forEach { findViewById<View>(it).isVisible = paired() && !Live.exempt(this) }
         ordnen()
         renderDevices()
         zahnrad.isActivated = Telefon.ueberfaellig(this).isNotEmpty() // orange: a backup is overdue
@@ -350,7 +351,7 @@ class HomeActivity : AppCompatActivity() {
                 } else {
                     devicesFailed = true
                 }
-                if (paired()) renderDevices()
+                if (drin()) renderDevices()
             }
         }
     }
@@ -396,7 +397,7 @@ class HomeActivity : AppCompatActivity() {
         val zuhause = Jetzt.zuhause(Laufwerk.neu(this), getString(R.string.laufwerk_neu))
         val weg = Weg.texte(this)
         val alle = listOfNotNull(zuhause, korrekturen) + devices.orEmpty().mapNotNull(Jetzt::geraet).filter { it.text !in weg } + Telefon.ueberfaellig(this)
-        val zeigen = Jetzt.zeigen(alle, Jetzt.weg(this))
+        val zeigen = if (paired()) Jetzt.zeigen(alle, Jetzt.weg(this)) else emptyList() // what matters in the house is the household's
         group.removeAllViews()
         zeigen.forEach { h -> group.addView(hinweis(group, h)) }
         findViewById<View>(R.id.jetzt_section).visibility = if (zeigen.isEmpty()) View.GONE else View.VISIBLE
@@ -427,6 +428,7 @@ class HomeActivity : AppCompatActivity() {
     private fun showGeraetWidget() {
         val group = findViewById<ViewGroup>(R.id.geraet_widget_group)
         group.removeAllViews()
+        if (!paired()) return
         val zeilen = WidgetTypes.ALL.map { e -> StartAngebot.Zeile(e.key, e.icon, getString(e.label)) { pin(e.provider) } }
         StartAngebot(this, KannStore.kann(this), ::renderWidgetTypes).fuellen(group, Liste.WIDGETS, zeilen, { z ->
             layoutInflater.inflate(R.layout.item_startbildschirm, group, false).also { v ->
@@ -621,30 +623,11 @@ class HomeActivity : AppCompatActivity() {
     }
 
     private fun unpair() {
-        StartDevices.clear(this)
+        Abmelden.alles(this)
+        Gast.vergessen(this)
         devices = null
         devicesFailed = false
-        TokenStore.clear(this)
-        ServerStore.clear(this)
-        Assistent.clear(this)
-        Pairing.cancel(this)
-        Laufwerk.vergessen(applicationContext) // its account on the network drive; Homes ends it on the box
-        cloud.dopp.homes.hoeren.player.Laden.vergessen(applicationContext) // what this person heard, and the sound kept here
-        HomesKonto.entfernen(applicationContext) // the household's contacts and calendars leave with the pairing (#206)
-        KannStore.clear(this) // the next Homes says afresh what it can do
-        cloud.dopp.homes.zeile.LageLeser.vergessen(this) // the live line and the badge forget the box
-        cloud.dopp.homes.verbindung.BoxWeg.vergessen(this)
-        StartReihe.clear(this)
-        EinkaufStore.clear(this) // the lists, and what still waited
-        Vorrat.leeren(this) // the screens' last answers
-        Entwurf.leeren(this)
-        EinrichtungStore.clear(this) // and its modules and tasks
-        Teilen.schalten(this, null) // every share target and widget provider as before
-        Anbieter.schalten(this, null)
-        Anfordern.clear()
-        AppShortcuts.refreshAsync(applicationContext) // takes the share target away (#188)
         findViewById<EditText>(R.id.server_url).setText("")
-        Live.ensure(applicationContext)
         render()
         toast(getString(R.string.home_logged_out))
     }

@@ -20,6 +20,7 @@ import cloud.dopp.homes.R
 import cloud.dopp.homes.auftraege.AuftraegeClient.Antwort
 import cloud.dopp.homes.data.Napi.KannKey
 import cloud.dopp.homes.data.Napi.WunschWort
+import cloud.dopp.homes.data.ServerStore
 import cloud.dopp.homes.data.Vorrat
 import cloud.dopp.homes.hoeren.MusikDateienActivity
 import cloud.dopp.homes.hoeren.PlatteActivity
@@ -68,7 +69,9 @@ class HoerenActivity : MusikSeite(), ListeTaten {
     /** The areas this box has under „Hören“; none known: all are shown. */
     private val da by lazy { Ueberblick.bereiche(this, Ueberblick.HOEREN).map { it.id } }
 
-    private fun hat(vararg id: String) = da.isEmpty() || id.any(da::contains)
+    private val gast by lazy { ServerStore.zuGast(this) }
+
+    private fun hat(vararg id: String) = da.isEmpty() && !gast || id.any(da::contains)
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -92,9 +95,10 @@ class HoerenActivity : MusikSeite(), ListeTaten {
         (ort.autor ?: ablage.podcasts.firstOrNull { it.feed == ort.feed }?.titel)?.let { kopf.text = it }
         suche = findViewById(R.id.hoeren_suche)
         zurueckZu(Intent(this, HomeActivity::class.java), suche = suche)
+        if (gast) suche.setHint(R.string.hoeren_suche_gast)
         if (ort.gehoert) kopf.text = getString(R.string.gehoert_titel)
         findViewById<View>(R.id.hoeren_plus).run {
-            isVisible = ort.teil
+            isVisible = ort.teil && !gast
             setOnClickListener { hinzufuegen() }
         }
         findViewById<View>(R.id.hoeren_feld).isVisible = !ort.gehoert
@@ -144,6 +148,7 @@ class HoerenActivity : MusikSeite(), ListeTaten {
         hinten.execute {
             val vorher = ablage.podcasts
             val musik = if (ort.teil) musikHolen() else null
+            if (hat(KannKey.RADIO)) HoerenClient.fuer(applicationContext)?.let { Abgleich.radio(ablage, it) }
             val warum = if (hat(KannKey.PODCASTS)) Abgleich.holen(applicationContext) else musik
             uhrzeit(warum)
             val satz = warum ?: if (vonHand) neues(ablage.neuSeit(vorher)) else null
@@ -159,8 +164,10 @@ class HoerenActivity : MusikSeite(), ListeTaten {
     /** The music first, it comes at once; what was done without a net goes before it. Why it did not come; null also where the box has none. */
     private fun musikHolen(): String? {
         val c = MusikClient.fuer(this) ?: return getString(R.string.share_not_paired)
-        (c.seite() as? Antwort.Ok)?.let { Vorrat.merke(this, Alles.SEITE, it.wert.toString()) }
-        c.nachreichen(sammlung)
+        if (!gast) {
+            (c.seite() as? Antwort.Ok)?.let { Vorrat.merke(this, Alles.SEITE, it.wert.toString()) }
+            c.nachreichen(sammlung)
+        }
         val a = c.holen(sammlung)
         if (a is Antwort.Ok) cloud.dopp.homes.hoeren.musik.Vorrat.anstossen(applicationContext)
         return if (a is Antwort.Ok || (a as? Antwort.Nein)?.code == 404) null else antwort(a)
@@ -379,6 +386,11 @@ class HoerenActivity : MusikSeite(), ListeTaten {
         @Volatile private var gefragt = 0L
 
         @Volatile private var ohneNetz = false
+
+        /** Another person's phone from now on: their Homes is asked at once. */
+        fun vergessen() {
+            gefragt = 0
+        }
 
         fun intent(ctx: Context, r: Reiter = Reiter.ALLES) = Intent(ctx, HoerenActivity::class.java).putExtra(REITER, r.ordinal)
     }

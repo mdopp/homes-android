@@ -14,6 +14,7 @@ import java.net.URI
 object ServerStore {
     private const val PREFS = "homes_server"
     private const val KEY = "base_url"
+    private const val GAST = "/gast/"
 
     private fun p(ctx: Context) = ctx.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
 
@@ -47,6 +48,9 @@ object ServerStore {
         p(ctx).edit().putString(KEY, u).apply()
         return true
     }
+
+    /** This phone is a guest's (homes ADR 0007 §11): its Homes is an invitation's link, below which it asks what it asks for the family. */
+    fun zuGast(ctx: Context): Boolean = baseUrl(ctx)?.contains(GAST) == true
 
     fun isConfigured(ctx: Context): Boolean = !baseUrl(ctx).isNullOrBlank()
 

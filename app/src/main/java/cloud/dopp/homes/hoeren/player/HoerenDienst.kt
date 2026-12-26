@@ -32,6 +32,7 @@ import androidx.media3.session.SessionCommand
 import androidx.media3.session.SessionResult
 import cloud.dopp.homes.R
 import cloud.dopp.homes.auftraege.AuftraegeClient.Antwort
+import cloud.dopp.homes.data.ServerStore
 import cloud.dopp.homes.hoeren.musik.Lieder
 import cloud.dopp.homes.hoeren.musik.MusikClient
 import cloud.dopp.homes.hoeren.musik.Sammlung
@@ -95,10 +96,10 @@ class HoerenDienst : MediaSessionService() {
                 CommandButton.Builder(CommandButton.ICON_SKIP_FORWARD_30).setPlayerCommand(Player.COMMAND_SEEK_FORWARD).setDisplayName(getString(R.string.hoeren_vor)).setSlots(CommandButton.SLOT_FORWARD).build(),
             )
         val herz = sammlung.herz(lied.removePrefix(Stueck.musikId("")))
-        return listOf(
+        return listOfNotNull(
             CommandButton.Builder(CommandButton.ICON_PREVIOUS).setPlayerCommand(Player.COMMAND_SEEK_TO_PREVIOUS).setDisplayName(getString(R.string.musik_zurueck)).setSlots(CommandButton.SLOT_BACK).build(),
             CommandButton.Builder(CommandButton.ICON_NEXT).setPlayerCommand(Player.COMMAND_SEEK_TO_NEXT).setDisplayName(getString(R.string.musik_vor)).setSlots(CommandButton.SLOT_FORWARD).build(),
-            CommandButton.Builder(if (herz) CommandButton.ICON_HEART_FILLED else CommandButton.ICON_HEART_UNFILLED).setSessionCommand(HERZ).setDisplayName(getString(if (herz) R.string.musik_herz_weg else R.string.musik_herz)).setSlots(CommandButton.SLOT_OVERFLOW).build(),
+            CommandButton.Builder(if (herz) CommandButton.ICON_HEART_FILLED else CommandButton.ICON_HEART_UNFILLED).setSessionCommand(HERZ).setDisplayName(getString(if (herz) R.string.musik_herz_weg else R.string.musik_herz)).setSlots(CommandButton.SLOT_OVERFLOW).build().takeUnless { ServerStore.zuGast(this) },
             CommandButton.Builder(CommandButton.ICON_SHUFFLE_OFF).setSessionCommand(MISCHEN).setDisplayName(getString(R.string.musik_mischen)).setSlots(CommandButton.SLOT_OVERFLOW).build(),
         )
     }
@@ -148,7 +149,7 @@ class HoerenDienst : MediaSessionService() {
     /** Half a song, or four minutes of a long one, is a play; Homes hears of it now or when there is a net again. */
     private fun gehoert(id: String?, ms: Long) {
         val l = id?.takeIf(Stueck::istMusik)?.let { sammlung.lied(it.removePrefix(Stueck.musikId(""))) } ?: return
-        if (ms < minOf(l.dauer * 1000 / 2, LANG_MS)) return
+        if (ms < minOf(l.dauer * 1000 / 2, LANG_MS) || ServerStore.zuGast(this)) return // a guest's plays are not their hosts'
         sammlung.gehoert(l.id, System.currentTimeMillis())
         nachreichen()
     }

@@ -35,7 +35,7 @@ object KannLeser {
     /** Ask, off the main thread, when due; [immer] skips the minute. */
     fun lesen(ctx: Context, immer: Boolean = false) {
         val app = ctx.applicationContext
-        if (!ServerStore.isConfigured(app) || !TokenStore.isPaired(app) || !ScreenGate.open(app)) return
+        if (!ServerStore.isConfigured(app) || !TokenStore.drin(app) || !ScreenGate.open(app)) return
         if (!KannStore.faellig(app, System.currentTimeMillis(), immer)) return
         if (!laeuft.compareAndSet(false, true)) return
         thread {

@@ -18,6 +18,7 @@ import androidx.media3.session.SessionToken
 import cloud.dopp.homes.R
 import cloud.dopp.homes.auftraege.AuftraegeClient.Antwort
 import cloud.dopp.homes.data.Napi
+import cloud.dopp.homes.data.ServerStore
 import cloud.dopp.homes.hoeren.musik.Lieder
 import cloud.dopp.homes.hoeren.musik.MusikClient
 import cloud.dopp.homes.hoeren.musik.Sammlung
@@ -235,14 +236,17 @@ class Wiedergabe(private val ctx: Context, private val neu: () -> Unit) {
         val laeuft = p != null && p.playbackState != Player.STATE_IDLE
         val dauer = p?.duration?.takeIf { laeuft && it > 0 }?.div(1000.0) ?: s.dauer
         val wo = if (p != null && laeuft) p.currentPosition / 1000.0 else sammlung.schlange?.takeIf { s.musik != null }?.let { it.ms / 1000.0 } ?: ablage.beginn(s.id)
-        return Spielstand(if (laeuft && s.radio != null) mitLied(s, p) else s, wo, dauer, p?.playWhenReady == true && laeuft && p.playbackState != Player.STATE_ENDED, ablage.tempo, satz ?: sagt(p, s.radio != null), bild = bild, springt = s.radio == null, herz = s.musik?.let(sammlung::herz), schlaf = Schlafuhr.wort(ctx))
+        return Spielstand(if (laeuft && s.radio != null) mitLied(s, p) else s, wo, dauer, p?.playWhenReady == true && laeuft && p.playbackState != Player.STATE_ENDED, ablage.tempo, satz ?: sagt(p, s.radio != null), bild = bild, springt = s.radio == null, herz = herz(s), schlaf = Schlafuhr.wort(ctx))
     }
+
+    /** A song's heart; a guest's would be their hosts'. */
+    private fun herz(s: Stueck): Boolean? = s.musik?.takeUnless { ServerStore.zuGast(ctx) }?.let(sammlung::herz)
 
     /** A station with the song on air, its description below. */
     private fun mitLied(s: Stueck, p: Player?): Stueck =
         p?.currentMediaItem?.mediaMetadata?.artist?.toString()?.takeIf { it != s.von }?.let { s.copy(von = it, text = s.sagtRadio) } ?: s
 
-    private fun drueben(s: Stueck, f: Fern, bild: List<String>) = Spielstand(s, f.wo() ?: ablage.beginn(s.id), s.dauer, f.dort.spielt, satz = satz ?: f.satz, box = f.box, bild = bild, springt = s.radio == null && f.dort.springt && f.dort.sekunden != null, laut = f.dort.laut, herz = s.musik?.let(sammlung::herz))
+    private fun drueben(s: Stueck, f: Fern, bild: List<String>) = Spielstand(s, f.wo() ?: ablage.beginn(s.id), s.dauer, f.dort.spielt, satz = satz ?: f.satz, box = f.box, bild = bild, springt = s.radio == null && f.dort.springt && f.dort.sekunden != null, laut = f.dort.laut, herz = herz(s))
 
     /** What the player itself has to say: it loads, or why it does not play. */
     private fun sagt(p: Player?, radio: Boolean): String? = when {

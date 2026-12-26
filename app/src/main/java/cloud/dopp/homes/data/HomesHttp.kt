@@ -6,6 +6,7 @@ import okhttp3.Request
 import org.json.JSONObject
 import java.io.IOException
 import java.io.InterruptedIOException
+import java.net.HttpURLConnection
 import java.util.concurrent.TimeUnit
 
 /**
@@ -15,7 +16,16 @@ import java.util.concurrent.TimeUnit
  * carries the phone's language ([Sprache]).
  */
 object HomesHttp {
-    private val shared: OkHttpClient by lazy { OkHttpClient.Builder().addInterceptor(Sprache).build() }
+    private val shared: OkHttpClient by lazy { OkHttpClient.Builder().addInterceptor(Sprache).addInterceptor(rauswurf).build() }
+
+    /** A guest's access was refused (its value): they were shown out, or the invitation is over. */
+    @Volatile
+    var raus: (String) -> Unit = {}
+
+    private val rauswurf = Interceptor { c ->
+        val r = c.request()
+        c.proceed(r).also { a -> if (a.code == HttpURLConnection.HTTP_UNAUTHORIZED && r.url.pathSegments.first() == "gast") r.headers[Napi.AUTH_HEADER]?.let(raus) }
+    }
 
     /** OkHttp's own default for a timeout not named. */
     private const val STANDARD = 10L

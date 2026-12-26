@@ -2,6 +2,7 @@ package cloud.dopp.homes.hoeren.player
 
 import android.content.Context
 import cloud.dopp.homes.R
+import cloud.dopp.homes.data.ServerStore
 import cloud.dopp.homes.data.Suche
 import java.text.Collator
 import java.text.DateFormat
@@ -69,7 +70,7 @@ class Liste(private val ctx: Context, private val ablage: Ablage, private val sp
         }
     }
 
-    private fun radio() = ablage.sender.orEmpty().map(::reihe).ifEmpty { listOf(Zeile.Satz(ctx.getString(R.string.radio_leer))) } + Zeile.Aendern
+    private fun radio() = ablage.sender.orEmpty().map(::reihe).ifEmpty { listOf(Zeile.Satz(ctx.getString(R.string.radio_leer))) } + listOfNotNull(Zeile.Aendern.takeUnless { ServerStore.zuGast(ctx) })
 
     /** The page to add and delete stations: what was [gefunden] for [suche], else the house's own. */
     fun senderSeite(gefunden: List<Pair<Stueck, Boolean>>?, suche: String = ""): List<Zeile> {
