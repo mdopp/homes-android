@@ -30,7 +30,6 @@ import cloud.dopp.homes.kann.KannBereich
 import cloud.dopp.homes.kann.KannStore
 import cloud.dopp.homes.laufwerk.Laufwerk
 import cloud.dopp.homes.laufwerk.ZuhauseActivity
-import cloud.dopp.homes.laufwerk.ZuhauseIcon
 import cloud.dopp.homes.standort.StandortStore
 import cloud.dopp.homes.teilen.AustauschActivity
 import cloud.dopp.homes.verbindung.Verbindung
@@ -186,7 +185,6 @@ object Ueberblick {
                 b.tap()
             }
             when {
-                b.id == DATEIEN && Laufwerk.an(a) -> KachelIcon.halten(this) { ZuhauseIcon.anheften(a) } // its own icon
                 b.id == HOEREN && bereiche(a, HOEREN).any { it.id == KannKey.PODCASTS } -> KachelIcon.halten(this) { KachelIcon.hoeren(a, b) }
                 else -> KachelIcon.halten(this, b)
             }
@@ -198,7 +196,7 @@ object Ueberblick {
     private val HOEREN_TEILE = setOf(KannKey.PODCASTS, KannKey.MUSIK, KannKey.MUSIK_FUER_DICH)
     private const val ANGEFANGEN = "angefangen"
     private const val MODUL = "modul:"
-    private const val DATEIEN = "netzlaufwerk"
+    const val DATEIEN = "netzlaufwerk"
     private const val STANDORT = "standort"
     private const val KONTAKTE = "kontakte"
     private const val KACHEL = "kachel" // Homes' word for a tile of Start

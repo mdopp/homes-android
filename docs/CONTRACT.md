@@ -83,6 +83,7 @@ each row naming the Homes file and lines it came from.
 | Öffnen, Für dich | `GET /napi/einrichtung`, `POST /napi/einrichtung/apps`: see (i) |
 | Einkauf | `GET /napi/einkauf`, `POST /napi/einkauf`, `GET /napi/rezepte`: the lists, and the changes made on the phone: see (v) |
 | Für dich (the screen) | `GET /napi/fuer-dich`, `POST /napi/fuer-dich`: see (w) |
+| Einladen | `GET /napi/gaeste`, `POST /napi/gaeste`: see (w) |
 | Alle Geräte | `GET /napi/geraete`, `POST /napi/geraete`: see (w) |
 | Hören, Sehen | `GET /napi/musik`, `POST /napi/musik/datei`, `GET /napi/gesehen`, `POST /napi/wuensche`: see (w) |
 | Share → Musik, Hochladen | `POST /napi/musik`, multipart, one `file` part a request, streamed from the app's copy: see (j) |
@@ -1728,7 +1729,7 @@ Homes' side: mdopp/homes#498 (owner 2026-12-15), `internal/napi/geraet.go`.
 - Removed in Homes, 90 days without Homes, or the person gone: the box ends the account and its open connections. An
   account the box refuses is asked for once more, so a phone still paired goes on by itself.
 - The way in is the app's own (owner's field test 2026-12-22: Samsung's „Eigene Dateien“ does not show it): the start
-  screen's tile „Meine Dateien“, „Dateien öffnen“ under the switch and the icon „Zuhause“ on the home screen (`laufwerk/ZuhauseIcon.kt`: the tile held, offered right after the switch), all through
+  screen's tile „Meine Dateien“, „Dateien öffnen“ under the switch and the tile's icon on the home screen (`ui/KachelIcon.kt`, offered right after the switch), all through
   `laufwerk/ZuhauseActivity.kt`: Android's file browser (DocumentsUI) at „Zuhause“, else its picker there.
 - It reads only when an app asks: no service, job, poll or notification of its own.
 
@@ -1814,6 +1815,11 @@ to check (`verbindung/BoxWeg.kt`, channel `box`, low importance).
   laeuft?, frage?, link? | tun, id?, name?}]}]}], stumm?: [satz]}`: „Für dich“ as the app's own screen; words, order and
   buttons are Homes'. A `link` is opened (an Auftrag on its own screen); else **`POST /napi/fuer-dich`** `{tun, id, name}`,
   after its `frage`, → the same with `satz`. `zu`: folded until tapped.
+- **`GET /napi/gaeste`** (owner 2026-12-26, homes ADR 0007 §8; an admin's device, `gaeste` in `/napi/kann`'s `mehr`; else 403) →
+  `{karten: [as above, one per invitation], raeume: [{name, wert?, dinge: [{id, name}]}], musik?: [{feld, wert, text}], stumm?}`:
+  „Einladen“. **`POST /napi/gaeste`** `{tun: neu, name, raum: [], geraet: [], musik: [], liste: [], bis}` (`bis` a day, empty:
+  until ended) or a button's `{tun, name}` → the same with `satz`, and `link` when one was made: shown and handed on, never
+  stored. A new account is not made by the app: `/box/personen`, behind the login.
 - **`GET /napi/geraete`** (owner 2026-12-26) → `{ok, lichter, raeume: [{room, cards: [card + stern]}]}`: „Alle Geräte“ as the
   app's own screen, the cards as the favourites'; `lichter`: how many lamps are on, `stern`: on the person's start screen.
   **`POST /napi/geraete`** `{tun: licht_aus}` turns those lamps off, `{tun: stern, entity_id, an}` pins a device or takes it off.

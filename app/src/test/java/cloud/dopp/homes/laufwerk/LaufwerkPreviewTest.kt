@@ -1,7 +1,6 @@
 package cloud.dopp.homes.laufwerk
 
 import android.content.Context
-import android.content.pm.ShortcutManager
 import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.view.View
@@ -18,7 +17,6 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.Robolectric
 import org.robolectric.RobolectricTestRunner
-import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 import org.robolectric.shadows.ShadowLooper
@@ -54,15 +52,12 @@ class LaufwerkPreviewTest {
     }
 
     @Test
-    fun switchedOnItNamesTheIconThatOpensThem() {
+    fun switchedOnItSaysWhereTheyAre() {
         Tresor.schluessel = { SecretKeySpec(ByteArray(32) { 7 }, "AES") }
-        shadowOf(ctx.getSystemService(ShortcutManager::class.java)).setIsRequestPinShortcutSupported(true)
         Laufwerk.merken(ctx, Zugang("192.168.1.10", "geraet-0a1b2c3d4e5f", "geheim"))
         val a = Robolectric.buildActivity(LaufwerkActivity::class.java).setup().get()
         malen(a.findViewById(R.id.laufwerk_root), "laufwerk-an")
-        assertTrue(a.findViewById<TextView>(R.id.laufwerk_stand).text.contains("„Zuhause“"))
-        ZuhauseIcon.anheften(ctx)
-        assertFalse("there now", ZuhauseIcon.fehlt(ctx))
+        assertTrue(a.findViewById<TextView>(R.id.laufwerk_stand).text.contains("Kachel „Dateien“"))
         Laufwerk.ausschalten(ctx)
     }
 

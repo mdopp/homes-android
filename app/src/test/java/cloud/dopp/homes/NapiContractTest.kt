@@ -266,6 +266,15 @@ class NapiContractTest {
                 body = setOf("tun", "id", "name"), required = setOf("tun"),
                 sends = setOf("karten", "titel", "zu", "zeilen", "text", "mehr", "knoepfe", "wort", "haupt", "laeuft", "frage", "link", "tun", "id", "name", "stumm", "satz", "fehler"),
             ),
+            Route(
+                "GET", "/napi/gaeste", "internal/pages/gaeste_app.go: gaAntwort; 403 for who is no admin",
+                sends = setOf("karten", "titel", "zu", "zeilen", "text", "mehr", "knoepfe", "wort", "haupt", "laeuft", "frage", "link", "tun", "id", "name", "stumm", "satz", "raeume", "wert", "alles", "dinge", "musik", "feld", "fehler"),
+            ),
+            Route(
+                "POST", "/napi/gaeste", "internal/pages/gaeste_app.go: gaFrage; {fehler} with 400, 403, 409",
+                body = setOf("tun", "name", "raum", "geraet", "musik", "liste", "bis"), required = setOf("tun"),
+                sends = setOf("karten", "titel", "zu", "zeilen", "text", "mehr", "knoepfe", "wort", "haupt", "laeuft", "frage", "link", "tun", "id", "name", "stumm", "satz", "raeume", "wert", "alles", "dinge", "musik", "feld", "fehler"),
+            ),
             Route("GET", "/napi/geraete", "internal/napi/raeume.go: raeume", sends = setOf("ok", "error", "lichter", "raeume", "room", "cards", "stern") + CARD),
             Route(
                 "POST", "/napi/geraete", "internal/napi/raeume.go: raeumeTun; {error} with 400, 409, 500, 502",
@@ -714,7 +723,7 @@ class NapiContractTest {
          * and every path Homes does not serve land on Start (main.go:77), so a
          * wrong page would never fail loudly — only this list catches it.
          */
-        val PAGES = setOf("/start", "/raeume", "/energie", "/kalender", "/notizen", "/box", "/box/geraete", "/pair-device", "/standort", "/daten-sichern", "/meine-daten", "/fuer-dich", "/einkauf", "/musik", "/gesehen", "/musik-fuer-dich", "/platte", "/rezepte", "/kontakte")
+        val PAGES = setOf("/start", "/raeume", "/energie", "/kalender", "/notizen", "/box", "/box/geraete", "/pair-device", "/standort", "/daten-sichern", "/meine-daten", "/fuer-dich", "/einkauf", "/musik", "/gesehen", "/musik-fuer-dich", "/platte", "/rezepte", "/kontakte", "/box/gaeste", "/box/personen")
 
         /** What the widgets and the pairing need: each must be declared. */
         val NEEDED = setOf(
@@ -742,7 +751,7 @@ class NapiContractTest {
             "GET /napi/automationen", "POST /napi/ausloeser/tag/{tag}/verbinden", "POST /napi/ausloeser/tag/{tag}/loesen",
             "POST /napi/ausloeser/tag/{tag}/neu", "GET /napi/ausloeser/freigabe/{id}",
             "POST /napi/netzlaufwerk", "GET /napi/einkauf", "POST /napi/einkauf",
-            "GET /napi/musik", "POST /napi/musik/datei", "GET /napi/gesehen", "GET /napi/fuer-dich", "POST /napi/fuer-dich", "GET /napi/geraete", "POST /napi/geraete", "GET /napi/rezepte", "POST /napi/wuensche",
+            "GET /napi/musik", "POST /napi/musik/datei", "GET /napi/gesehen", "GET /napi/fuer-dich", "POST /napi/fuer-dich", "GET /napi/gaeste", "POST /napi/gaeste", "GET /napi/geraete", "POST /napi/geraete", "GET /napi/rezepte", "POST /napi/wuensche",
             "GET /napi/discogs", "POST /napi/discogs", "POST /napi/platte", "POST /napi/platte/dazu", "GET /napi/platte/bild",
             "GET /napi/messen", "POST /napi/messen/{id}/antwort", "POST /napi/messen/{id}/ergebnis",
             "GET /napi/auftraege", "POST /napi/auftraege", "GET /napi/auftraege/{id}", "POST /napi/auftraege/{id}/nachricht",
@@ -1052,13 +1061,13 @@ class NapiContractTest {
      * No tail waits to be glued to a prefix: a directory of Homes' (`portal/`,
      * with or without its slash) or a leaf with its slash (`/upload`). A bare
      * word such as `upload` may be a file name; a path glued from it could still
-     * not be called, since only an endpoint becomes a request.
+     * not be called, since only an endpoint becomes a request. HomesPages holds whole pages, checked below.
      */
     @Test
     fun noPathIsGluedFromAPrefixAndATail() {
         val dirs = listOf("portal/", "box/", "defs/", "ha/")
         val leaves = listOf("/upload", "/action-callback", "/assistent", "/koppeln")
-        val glued = literals().filter { (_, s) -> dirs.any { s.startsWith(it) || s.startsWith("/$it") } || leaves.any { s.startsWith(it) } }
+        val glued = literals().filterNot { (at, _) -> "/widget/HomesPages.kt:" in at }.filter { (_, s) -> dirs.any { s.startsWith(it) || s.startsWith("/$it") } || leaves.any { s.startsWith(it) } }
             .map { (at, s) -> "$at: \"$s\"" }
         assertTrue("relative /napi tails:\n" + glued.joinToString("\n"), glued.isEmpty())
     }
@@ -1114,7 +1123,7 @@ class NapiContractTest {
         HOMES.forEach { r ->
             assertTrue(r.toString(), r.method in setOf("GET", "POST", "HEAD", "PATCH", "PUT", "DELETE"))
             assertTrue(r.toString(), r.path.startsWith("/napi/"))
-            assertTrue(r.toString(), r.at.startsWith("internal/napi/") || r.path in setOf("/napi/koppeln", "/napi/fuer-dich"))
+            assertTrue(r.toString(), r.at.startsWith("internal/napi/") || r.path in setOf("/napi/koppeln", "/napi/fuer-dich", "/napi/gaeste"))
         }
         assertEquals(HOMES.size, HOMES.map { "${it.method} ${it.path}" }.toSet().size)
         assertTrue(same("/napi/portal/camera/{x}/snapshot", "/napi/portal/camera/{entity_id}/snapshot"))

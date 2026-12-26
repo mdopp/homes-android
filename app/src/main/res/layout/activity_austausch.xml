@@ -291,6 +291,19 @@
                         android:visibility="gone" />
                 </LinearLayout>
 
+                <!-- An admin's: a guest, or someone new in the house. -->
+                <TextView
+                    android:id="@+id/austausch_einladen"
+                    style="@style/Text.Homes.Title"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/space_lg"
+                    android:background="?attr/selectableItemBackground"
+                    android:gravity="center_vertical"
+                    android:minHeight="48dp"
+                    android:text="@string/austausch_einladen"
+                    android:visibility="gone" />
+
                 <TextView
                     android:id="@+id/austausch_buch"
                     style="@style/Text.Homes.Title"

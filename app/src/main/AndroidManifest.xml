@@ -325,6 +325,12 @@
             android:label="@string/home_devices_all"
             android:theme="@style/Theme.Homes" />
         <activity
+            android:name=".teilen.EinladenActivity"
+            android:exported="false"
+            android:label="@string/einladen"
+            android:theme="@style/Theme.Homes"
+            android:windowSoftInputMode="stateHidden|adjustResize" />
+        <activity
             android:name=".ui.FuerDichActivity"
             android:exported="false"
             android:label="@string/fuer_dich"

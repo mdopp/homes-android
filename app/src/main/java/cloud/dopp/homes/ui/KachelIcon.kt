@@ -39,7 +39,6 @@ import cloud.dopp.homes.hoeren.player.Reiter
 import cloud.dopp.homes.hoeren.player.SpielerActivity
 import cloud.dopp.homes.hoeren.player.Stueck
 import cloud.dopp.homes.kann.KannStore
-import cloud.dopp.homes.laufwerk.ZuhauseIcon
 import cloud.dopp.homes.widget.WidgetPin
 import kotlin.concurrent.thread
 
@@ -58,7 +57,10 @@ object KachelIcon {
     const val MUSIK = "musik/"
     const val ALBUM = "album/"
     const val SENDER = "sender/"
-    private const val FARBIG = "farbig2"
+    private const val FARBIG = "farbig3"
+
+    /** What „Dateien“ was on the home screen until 2026-12-26 (owner: „immer die gleichen Icons und Namen“). */
+    private const val ZUHAUSE = "zuhause"
     private const val GANZ = 432 // an adaptive icon's 108 dp, at the densest screen
     private const val COVER = 60 // a little over the 72 dp every mask shows
     private const val LOGO = 96
@@ -77,6 +79,13 @@ object KachelIcon {
         v.setOnLongClickListener {
             tun()
             true
+        }
+    }
+
+    /** The tile [id] offered unasked, once it does something: not to who has its icon. */
+    fun anbieten(a: Activity, id: String) {
+        if (geht(a) && ShortcutManagerCompat.getShortcuts(a, ShortcutManagerCompat.FLAG_MATCH_PINNED).none { it.id == "$ART:$id" || it.id == ZUHAUSE }) {
+            Ueberblick.fuer(a, id)?.let { anheften(a, id, it.name, it.bild) }
         }
     }
 
@@ -115,11 +124,12 @@ object KachelIcon {
     private fun anheften(ctx: Context, id: String, name: String, @DrawableRes bild: Int) = anheften(ctx, id, name, bild(ctx, bild, farbe(id)))
 
     private fun anheften(ctx: Context, id: String, name: String, bild: Bitmap) {
-        // each its own task, opened anew: a tap never brings back another tile's screen
-        val i = Intent(Intent.ACTION_VIEW, Uri.fromParts(ART, id, null), ctx, KachelActivity::class.java)
-            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK)
-        ShortcutManagerCompat.requestPinShortcut(ctx, ShortcutInfoCompat.Builder(ctx, "$ART:$id").setShortLabel(name).setIcon(IconCompat.createWithAdaptiveBitmap(bild)).setIntent(i).build(), null)
+        ShortcutManagerCompat.requestPinShortcut(ctx, ShortcutInfoCompat.Builder(ctx, "$ART:$id").setShortLabel(name).setIcon(IconCompat.createWithAdaptiveBitmap(bild)).setIntent(intent(ctx, id)).build(), null)
     }
+
+    /** Each its own task, opened anew: a tap never brings back another tile's screen. */
+    private fun intent(ctx: Context, id: String) = Intent(Intent.ACTION_VIEW, Uri.fromParts(ART, id, null), ctx, KachelActivity::class.java)
+        .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK)
 
     /** The colour of the area [id], or of what an icon [id] opens in it. */
     @ColorRes
@@ -149,15 +159,17 @@ object KachelIcon {
         c.drawBitmap(linie, 0f, 0f, null)
     }
 
-    /** The icons already on the home screen take their colour too, once; those with a cover have their own. */
+    /** The icons already on the home screen take their colour too, once, „Zuhause“ its tile's name and picture; those with a cover have their own. */
     fun faerben(a: Activity) {
         val p = a.getSharedPreferences(ART, Context.MODE_PRIVATE)
         if (p.getBoolean(FARBIG, false) || KannStore.kann(a) == null) return
         p.edit { putBoolean(FARBIG, true) }
         val neu = ShortcutManagerCompat.getShortcuts(a, ShortcutManagerCompat.FLAG_MATCH_PINNED).mapNotNull { s ->
-            val id = if (s.id == ZuhauseIcon.ID) "netzlaufwerk" else s.id.removePrefix("$ART:")
-            val bild = if (s.id == ZuhauseIcon.ID) R.drawable.ic_zuhause else if (id == WEITER) R.drawable.ic_weiterhoeren else Ueberblick.fuer(a, id)?.bild
-            bild?.let { ShortcutInfoCompat.Builder(a, s.id).setShortLabel(s.shortLabel).setIntents(s.intents).setIcon(IconCompat.createWithAdaptiveBitmap(bild(a, it, farbe(id)))).build() }
+            val alt = s.id == ZUHAUSE
+            val id = if (alt) Ueberblick.DATEIEN else s.id.removePrefix("$ART:")
+            val b = Ueberblick.fuer(a, id)
+            val bild = if (id == WEITER) R.drawable.ic_weiterhoeren else b?.bild
+            bild?.let { ShortcutInfoCompat.Builder(a, s.id).setShortLabel(b?.name?.takeIf { alt } ?: s.shortLabel).setIntents(if (alt) arrayOf(intent(a, id)) else s.intents).setIcon(IconCompat.createWithAdaptiveBitmap(bild(a, it, farbe(id)))).build() }
         }
         if (neu.isNotEmpty()) ShortcutManagerCompat.updateShortcuts(a, neu)
     }
