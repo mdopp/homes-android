@@ -72,6 +72,15 @@
         </androidx.core.widget.NestedScrollView>
     </androidx.coordinatorlayout.widget.CoordinatorLayout>
 
+    <!-- What a screen needs all the time, under the thumb. -->
+    <LinearLayout
+        android:id="@+id/blatt_rand"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:paddingStart="@dimen/screen_gutter"
+        android:paddingEnd="@dimen/screen_gutter" />
+
     <include layout="@layout/leiste" />
 
     <include

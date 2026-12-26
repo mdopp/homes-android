@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Button xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="wrap_content"
+    android:layout_height="wrap_content"
+    android:layout_marginStart="@dimen/space_xs"
+    android:background="@drawable/btn_homes_ruhig"
+    android:minWidth="56dp"
+    android:minHeight="48dp"
+    android:paddingLeft="@dimen/space_md"
+    android:paddingRight="@dimen/space_md"
+    android:textColor="@color/gestaltung_ink" />

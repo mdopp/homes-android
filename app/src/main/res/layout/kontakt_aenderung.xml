@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- One change of an answer: taken over when ticked. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:gravity="center_vertical"
+    android:orientation="horizontal">
+
+    <CheckBox
+        android:id="@+id/aenderung_nimm"
+        style="@style/Text.Homes.Body"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_weight="1"
+        android:minHeight="48dp"
+        android:paddingStart="@dimen/space_xs"
+        android:paddingEnd="0dp"
+        android:textColor="@color/gestaltung_ink" />
+
+    <ImageView
+        android:id="@+id/aenderung_bild"
+        android:layout_width="56dp"
+        android:layout_height="56dp"
+        android:contentDescription="@string/kontakt_neues_bild"
+        android:scaleType="centerCrop"
+        android:visibility="gone" />
+</LinearLayout>

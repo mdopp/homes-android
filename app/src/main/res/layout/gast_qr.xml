@@ -1,0 +1,72 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- A guest's code in its sheet, black on white in every light; what it ends, and the two other ways to hand it over. -->
+<androidx.core.widget.NestedScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:paddingStart="@dimen/space_lg"
+        android:paddingTop="@dimen/space_sm"
+        android:paddingEnd="@dimen/space_lg"
+        android:paddingBottom="@dimen/space_lg">
+
+        <View
+            android:layout_width="36dp"
+            android:layout_height="4dp"
+            android:layout_gravity="center_horizontal"
+            android:layout_marginBottom="20dp"
+            android:background="@drawable/blatt_griff" />
+
+        <ImageView
+            android:id="@+id/gast_qr"
+            android:layout_width="280dp"
+            android:layout_height="280dp"
+            android:layout_gravity="center_horizontal"
+            android:background="@drawable/qr_grund"
+            android:contentDescription="@string/teilen_qr_knopf"
+            android:padding="@dimen/space_md" />
+
+        <TextView
+            style="@style/Text.Homes.Label"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/space_md"
+            android:layout_marginBottom="@dimen/space_md"
+            android:gravity="center"
+            android:text="@string/einladen_qr_was" />
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal">
+
+            <Button
+                style="@style/Widget.Homes.Button"
+                android:id="@+id/gast_schicken"
+                android:layout_width="0dp"
+                android:layout_height="match_parent"
+                android:layout_weight="1"
+                android:background="@drawable/btn_homes_ruhig"
+                android:paddingLeft="@dimen/space_xs"
+                android:paddingRight="@dimen/space_xs"
+                android:text="@string/einladen_schicken"
+                android:textColor="@color/gestaltung_ink" />
+
+            <Button
+                style="@style/Widget.Homes.Button"
+                android:id="@+id/gast_nfc"
+                android:layout_width="0dp"
+                android:layout_height="match_parent"
+                android:layout_marginStart="@dimen/space_sm"
+                android:layout_weight="1"
+                android:background="@drawable/btn_homes_ruhig"
+                android:paddingLeft="@dimen/space_xs"
+                android:paddingRight="@dimen/space_xs"
+                android:text="@string/einladen_nfc"
+                android:textColor="@color/gestaltung_ink" />
+        </LinearLayout>
+    </LinearLayout>
+</androidx.core.widget.NestedScrollView>

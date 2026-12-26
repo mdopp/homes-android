@@ -28,6 +28,9 @@ class FesteUid(ctx: Context) {
         return uid
     }
 
+    /** The raw contact [uid] was sent for. */
+    fun roh(uid: String): Long? = bekannt[uid]
+
     /** After a whole export: the UIDs of this one kept, the others forgotten. */
     fun fertig() {
         prefs.edit {

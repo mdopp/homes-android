@@ -200,6 +200,7 @@ abstract class Blatt(@StringRes private val titel: Int, private val seite: Strin
         val unten = findViewById<ViewGroup>(R.id.blatt_unten)
         inhalt.removeAllViews()
         unten.removeAllViews()
+        findViewById<ViewGroup>(R.id.blatt_rand).removeAllViews()
         zeichnen(o, inhalt, unten)
     }
 

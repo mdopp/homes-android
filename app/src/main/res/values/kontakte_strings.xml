@@ -23,5 +23,13 @@
     <string name="kontakt_pruefen">Daten prüfen lassen</string>
     <string name="kontakt_pruefen_was">Schickt einen Link, über den die Person ihre Daten selbst ergänzt</string>
     <string name="kontakt_bearbeiten">Bearbeiten</string>
-    <string name="kontakt_bearbeiten_was">Gruppen, Fotos und offene Antworten, auf Homes</string>
+    <string name="kontakt_ohne_recht">Ohne Zugriff auf Kontakte geht das nicht. Erlaube ihn in den Android-Einstellungen unter Apps, Homes.</string>
+    <string name="kontakt_nicht_hier">Dieser Kontakt ist nicht auf diesem Handy. Ändere ihn auf dem Handy, von dem er kommt.</string>
+    <string name="kontakt_noch_nicht_hier">Dieser Kontakt ist noch nicht auf diesem Handy. Tippe dort auf „Jetzt abgleichen“, dann kannst du ihn bearbeiten.</string>
+    <string name="kontakt_schalter_aus">Die Haushalts-Kontakte sind auf diesem Handy ausgeschaltet. Schalte sie dort ein, dann kannst du sie bearbeiten.</string>
+    <string name="kontakt_abgleich">Homes auf dem Handy</string>
+    <string name="kontakt_gruppen">Gruppen</string>
+    <string name="kontakt_neues_bild">Das neue Bild</string>
+    <string name="kontakt_statt">%1$s (bisher %2$s)</string>
+    <string name="kontakt_faellt_weg">%1$s fällt weg</string>
 </resources>
