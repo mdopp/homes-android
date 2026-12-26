@@ -33,7 +33,6 @@ interface MTaten {
     fun ziehen(v: RecyclerView.ViewHolder) = Unit
     fun aufsHandy(o: MOrt) = Unit
     fun platz() = Unit
-    fun sortieren() = Unit
     fun alsIcon(o: MOrt, name: String) = Unit
 }
 
@@ -44,7 +43,7 @@ class Ansicht(private val taten: MTaten, private val andere: ListeAnsicht? = nul
     override fun getItemViewType(position: Int): Int = when (val z = getItem(position)) {
         is MZeile.Andere -> andere!!.typ(z.zeile)
         is MZeile.Kopf -> R.layout.item_room_header
-        is MZeile.Satz, is MZeile.Sortiert, is MZeile.Platz -> R.layout.item_hoeren_satz
+        is MZeile.Satz, is MZeile.Platz -> R.layout.item_hoeren_satz
         is MZeile.Mix -> R.layout.item_musik_mix
         is MZeile.Kacheln -> R.layout.item_musik_kacheln
         is MZeile.Gross -> R.layout.item_musik_gross
@@ -68,7 +67,6 @@ class Ansicht(private val taten: MTaten, private val andere: ListeAnsicht? = nul
         when (z) {
             is MZeile.Kopf -> kopf(v as TextView, z)
             is MZeile.Satz -> satz(v, z.text, null)
-            is MZeile.Sortiert -> satz(v, v.context.getString(R.string.hoeren_sortiert, v.context.getString(z.nach.wort)), taten::sortieren)
             is MZeile.Platz -> satz(v, z.text, taten::platz)
             is MZeile.Mix -> mix(v, z)
             is MZeile.Kacheln -> kacheln(v, z)

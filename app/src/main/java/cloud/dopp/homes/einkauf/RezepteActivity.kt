@@ -29,6 +29,7 @@ class RezepteActivity : Blatt(R.string.einkauf_titel, HomesPages.REZEPTE, Napi.R
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        findViewById<View>(R.id.blatt_titel).visibility = View.GONE // the two halves say it
         val fest = findViewById<ViewGroup>(R.id.blatt_fest)
         (fest.parent as ViewGroup).apply { // above the recipes, and not drawn again with them
             removeView(fest)

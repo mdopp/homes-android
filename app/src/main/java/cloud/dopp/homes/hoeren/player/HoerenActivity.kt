@@ -40,6 +40,7 @@ import cloud.dopp.homes.ui.HomeActivity
 import cloud.dopp.homes.ui.KachelIcon
 import cloud.dopp.homes.ui.Ueberblick
 import cloud.dopp.homes.ui.padForSystemBars
+import com.google.android.material.appbar.AppBarLayout
 
 /**
  * „Hören“, the one page for music, podcasts, books and radio (owner 2026-12-25: „Könnte da nicht einiges direkt in die
@@ -85,17 +86,19 @@ class HoerenActivity : MusikSeite(), ListeTaten {
             itemAnimator = null
         }
         ort = Ort(Reiter.entries[(savedInstanceState ?: intent.extras)?.getInt(REITER) ?: 0], intent.getStringExtra(FEED), intent.getStringExtra(AUTOR), intent.getBooleanExtra(SENDER, false), intent.getBooleanExtra(GEHOERT, false))
-        (ort.autor ?: ablage.podcasts.firstOrNull { it.feed == ort.feed }?.titel)?.let { findViewById<TextView>(R.id.hoeren_kopf).text = it }
+        val kopf = findViewById<TextView>(R.id.hoeren_kopf)
+        kopf.isVisible = !ort.teil // „Hören“ was just tapped
+        (ort.autor ?: ablage.podcasts.firstOrNull { it.feed == ort.feed }?.titel)?.let { kopf.text = it }
         suche = findViewById(R.id.hoeren_suche)
         zurueckZu(Intent(this, HomeActivity::class.java), suche = suche)
-        if (ort.gehoert) findViewById<TextView>(R.id.hoeren_kopf).setText(R.string.gehoert_titel)
+        if (ort.gehoert) kopf.setText(R.string.gehoert_titel)
         findViewById<View>(R.id.hoeren_plus).run {
             isVisible = ort.teil
             setOnClickListener { hinzufuegen() }
         }
         findViewById<View>(R.id.hoeren_feld).isVisible = !ort.gehoert
         if (ort.sender) {
-            findViewById<TextView>(R.id.hoeren_kopf).setText(R.string.radio_sender)
+            kopf.setText(R.string.radio_sender)
             suche.setHint(R.string.radio_name)
         }
         suche.doAfterTextChanged { if (ort.sender) senderSuchen() else zeichnen() }
@@ -136,7 +139,7 @@ class HoerenActivity : MusikSeite(), ListeTaten {
      * ([vonHand]) also what is new or that nothing is.
      */
     private fun holen(vonHand: Boolean = false) {
-        sagen(getString(R.string.hoeren_holt), false)
+        if (ablage.podcasts.isEmpty() && !sammlung.hat) sagen(getString(R.string.hoeren_holt), false)
         hinten.execute {
             val vorher = ablage.podcasts
             val musik = if (ort.teil) musikHolen() else null
@@ -146,6 +149,7 @@ class HoerenActivity : MusikSeite(), ListeTaten {
             runOnUiThread {
                 ziehen.isRefreshing = false
                 sagen(satz, warum != null)
+                if (warum == null) stand.postDelayed({ if (stand.text == satz) sagen(null) }, KURZ)
                 zeichnen()
             }
         }
@@ -197,11 +201,16 @@ class HoerenActivity : MusikSeite(), ListeTaten {
             runOnUiThread {
                 val woanders = gezeigt != wo to worte
                 gezeigt = wo to worte
-                ansicht.submitList(zeilen) { if (woanders) findViewById<RecyclerView>(R.id.hoeren_liste).scrollToPosition(0) }
+                ansicht.submitList(zeilen) { if (woanders) oben() }
                 uhr.removeCallbacksAndMessages(null)
                 if (Laden.laeuft.isNotEmpty() || ablage.wuensche().containsValue(Wunsch.JETZT)) uhr.postDelayed({ zeichnen() }, SEKUNDE)
             }
         }
+    }
+
+    private fun oben() {
+        findViewById<RecyclerView>(R.id.hoeren_liste).scrollToPosition(0)
+        findViewById<AppBarLayout>(R.id.hoeren_oben).setExpanded(true)
     }
 
     override fun spielen(s: Stueck) = startActivity(SpielerActivity.intent(this, s.id))
@@ -362,6 +371,7 @@ class HoerenActivity : MusikSeite(), ListeTaten {
         private val REITER_KNOEPFE = mapOf(R.id.hoeren_reiter_alles to Reiter.ALLES, R.id.hoeren_reiter_musik to Reiter.MUSIK, R.id.hoeren_reiter_podcasts to Reiter.PODCASTS, R.id.hoeren_reiter_buecher to Reiter.BUECHER, R.id.hoeren_reiter_radio to Reiter.RADIO)
         private const val SEKUNDE = 1000L
         private const val TIPPT = 500L
+        private const val KURZ = 4000L
         private const val FRISCH = 5 * 60 * 1000L
 
         /** When Homes and the publishers were last asked with success; and whether the last time there was no net. */

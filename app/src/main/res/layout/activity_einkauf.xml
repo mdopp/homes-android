@@ -6,195 +6,204 @@
     android:id="@+id/einkauf_root"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:orientation="vertical">
+    android:orientation="vertical"
+    android:paddingTop="@dimen/space_xs">
 
-    <TextView
-        android:id="@+id/einkauf_kopf"
-        style="@style/Text.Homes.Headline"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="@dimen/space_md"
-        android:gravity="center_vertical"
-        android:minHeight="48dp"
-        android:paddingStart="@dimen/screen_gutter"
-        android:paddingEnd="@dimen/screen_gutter"
-        android:text="@string/einkauf_titel" />
-
-    <include
-        layout="@layout/einkauf_reiter"
-        android:layout_width="match_parent"
-        android:layout_height="48dp"
-        android:layout_marginStart="@dimen/screen_gutter"
-        android:layout_marginEnd="@dimen/screen_gutter"
-        android:layout_marginBottom="@dimen/space_sm"
-        android:visibility="gone" />
-
-    <LinearLayout
-        android:id="@+id/einkauf_eingabe"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginStart="@dimen/screen_gutter"
-        android:layout_marginEnd="@dimen/screen_gutter"
-        android:background="@drawable/field_homes"
-        android:gravity="center_vertical"
-        android:orientation="horizontal">
-
-        <EditText
-            android:id="@+id/einkauf_feld"
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_weight="1"
-            android:background="@null"
-            android:hint="@string/einkauf_feld"
-            android:imeOptions="actionDone"
-            android:importantForAutofill="no"
-            android:inputType="textCapSentences"
-            android:maxLength="200"
-            android:maxLines="1"
-            android:minHeight="52dp"
-            android:paddingStart="@dimen/space_md"
-            android:paddingEnd="@dimen/space_xs"
-            android:textColor="@color/gestaltung_ink"
-            android:textColorHint="@color/gestaltung_muted"
-            android:textSize="@dimen/text_title" />
-
-        <ImageButton
-            android:id="@+id/einkauf_dazu"
-            android:layout_width="52dp"
-            android:layout_height="52dp"
-            android:background="?android:attr/selectableItemBackgroundBorderless"
-            android:contentDescription="@string/einkauf_dazu"
-            android:src="@drawable/ic_ctl_plus"
-            app:tint="@color/gestaltung_accent" />
-    </LinearLayout>
-
-    <TextView
-        android:id="@+id/einkauf_stand"
-        style="@style/Text.Homes.Label"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:accessibilityLiveRegion="polite"
-        android:paddingStart="@dimen/screen_gutter"
-        android:paddingTop="@dimen/space_xs"
-        android:paddingEnd="@dimen/screen_gutter"
-        android:visibility="gone" />
-
-    <!-- what Homes refused for good; a tap puts it away -->
-    <TextView
-        android:id="@+id/einkauf_nein"
-        style="@style/Text.Homes.Body"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:accessibilityLiveRegion="polite"
-        android:background="?android:attr/selectableItemBackground"
-        android:gravity="center_vertical"
-        android:minHeight="48dp"
-        android:paddingStart="@dimen/screen_gutter"
-        android:paddingEnd="@dimen/screen_gutter"
-        android:textColor="@color/gestaltung_bad"
-        android:visibility="gone" />
-
-    <ScrollView
+    <androidx.coordinatorlayout.widget.CoordinatorLayout
         android:layout_width="match_parent"
         android:layout_height="0dp"
-        android:layout_weight="1"
-        android:scrollbars="none">
+        android:layout_weight="1">
 
-        <LinearLayout
+        <!-- Gone while reading on, back with the first pull down; the last rows without a flag stay (owner 2026-12-26). -->
+        <com.google.android.material.appbar.AppBarLayout
+            android:id="@+id/einkauf_oben"
+            style="@style/Widget.Homes.Rutschkopf"
             android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:orientation="vertical"
-            android:paddingStart="@dimen/screen_gutter"
-            android:paddingTop="@dimen/space_xs"
-            android:paddingEnd="@dimen/space_sm"
-            android:paddingBottom="@dimen/space_md">
-
-            <LinearLayout
-                android:id="@+id/einkauf_offen"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:orientation="vertical" />
+            android:layout_height="wrap_content">
 
             <TextView
-                android:id="@+id/einkauf_leer"
+                android:id="@+id/einkauf_kopf"
+                style="@style/Text.Homes.Headline"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                app:layout_scrollFlags="scroll|enterAlways|snap"
+                android:gravity="center_vertical"
+                android:minHeight="48dp"
+                android:text="@string/einkauf_titel" />
+
+            <include
+                layout="@layout/einkauf_reiter"
+                android:layout_width="match_parent"
+                android:layout_height="48dp"
+                app:layout_scrollFlags="scroll|enterAlways|snap"
+                android:layout_marginBottom="@dimen/space_xs"
+                android:visibility="gone" />
+
+            <LinearLayout
+                android:id="@+id/einkauf_eingabe"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                app:layout_scrollFlags="scroll|enterAlways|snap"
+                android:background="@drawable/field_homes"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+
+                <EditText
+                    android:id="@+id/einkauf_feld"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:background="@null"
+                    android:hint="@string/einkauf_feld"
+                    android:imeOptions="actionDone"
+                    android:importantForAutofill="no"
+                    android:inputType="textCapSentences"
+                    android:maxLength="200"
+                    android:maxLines="1"
+                    android:minHeight="52dp"
+                    android:paddingStart="@dimen/space_md"
+                    android:paddingEnd="@dimen/space_xs"
+                    android:textColor="@color/gestaltung_ink"
+                    android:textColorHint="@color/gestaltung_muted"
+                    android:textSize="@dimen/text_title" />
+
+                <ImageButton
+                    android:id="@+id/einkauf_dazu"
+                    android:layout_width="52dp"
+                    android:layout_height="52dp"
+                    android:background="?android:attr/selectableItemBackgroundBorderless"
+                    android:contentDescription="@string/einkauf_dazu"
+                    android:src="@drawable/ic_ctl_plus"
+                    app:tint="@color/gestaltung_accent" />
+            </LinearLayout>
+
+            <TextView
+                android:id="@+id/einkauf_stand"
+                style="@style/Text.Homes.Label"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:accessibilityLiveRegion="polite"
+                android:paddingTop="@dimen/space_xs"
+                android:visibility="gone" />
+
+            <!-- what Homes refused for good; a tap puts it away -->
+            <TextView
+                android:id="@+id/einkauf_nein"
                 style="@style/Text.Homes.Body"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:paddingTop="@dimen/space_md"
-                android:paddingBottom="@dimen/space_md"
-                android:visibility="gone" />
-
-            <LinearLayout
-                android:id="@+id/einkauf_unten"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:orientation="vertical"
-                android:visibility="gone">
-
-                <LinearLayout
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="@dimen/space_md"
-                    android:gravity="center_vertical"
-                    android:orientation="horizontal">
-
-                    <TextView
-                        style="@style/Text.Homes.Label"
-                        android:layout_width="0dp"
-                        android:layout_height="wrap_content"
-                        android:layout_weight="1"
-                        android:text="@string/einkauf_abgehakt" />
-
-                    <TextView
-                        android:id="@+id/einkauf_aufraeumen"
-                        style="@style/Text.Homes.KopfLink"
-                        android:layout_marginEnd="0dp"
-                        android:text="@string/einkauf_aufraeumen" />
-                </LinearLayout>
-
-                <LinearLayout
-                    android:id="@+id/einkauf_erledigt"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:orientation="vertical" />
-            </LinearLayout>
-
-            <!-- the other lists, only where there are any -->
-            <LinearLayout
-                android:id="@+id/einkauf_wahl"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="@dimen/space_lg"
-                android:orientation="vertical"
-                android:visibility="gone">
-
-                <TextView
-                    style="@style/Text.Homes.Label"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:text="@string/einkauf_andere" />
-
-                <LinearLayout
-                    android:id="@+id/einkauf_wahl_gruppe"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:orientation="vertical" />
-            </LinearLayout>
-
-            <!-- making and deleting a list stays Homes' page -->
-            <TextView
-                android:id="@+id/einkauf_verwalten"
-                style="@style/Text.Homes.Label"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="@dimen/space_md"
+                android:accessibilityLiveRegion="polite"
                 android:background="?android:attr/selectableItemBackground"
                 android:gravity="center_vertical"
                 android:minHeight="48dp"
-                android:text="@string/einkauf_verwalten"
+                android:textColor="@color/gestaltung_bad"
                 android:visibility="gone" />
-        </LinearLayout>
-    </ScrollView>
+
+        </com.google.android.material.appbar.AppBarLayout>
+
+        <androidx.core.widget.NestedScrollView
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            app:layout_behavior="@string/appbar_scrolling_view_behavior"
+            android:scrollbars="none">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:paddingStart="@dimen/screen_gutter"
+                android:paddingTop="@dimen/space_xs"
+                android:paddingEnd="@dimen/space_sm"
+                android:paddingBottom="@dimen/space_md">
+
+                <LinearLayout
+                    android:id="@+id/einkauf_offen"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical" />
+
+                <TextView
+                    android:id="@+id/einkauf_leer"
+                    style="@style/Text.Homes.Body"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:paddingTop="@dimen/space_md"
+                    android:paddingBottom="@dimen/space_md"
+                    android:visibility="gone" />
+
+                <LinearLayout
+                    android:id="@+id/einkauf_unten"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:visibility="gone">
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="@dimen/space_md"
+                        android:gravity="center_vertical"
+                        android:orientation="horizontal">
+
+                        <TextView
+                            style="@style/Text.Homes.Label"
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:text="@string/einkauf_abgehakt" />
+
+                        <TextView
+                            android:id="@+id/einkauf_aufraeumen"
+                            style="@style/Text.Homes.KopfLink"
+                            android:layout_marginEnd="0dp"
+                            android:text="@string/einkauf_aufraeumen" />
+                    </LinearLayout>
+
+                    <LinearLayout
+                        android:id="@+id/einkauf_erledigt"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="vertical" />
+                </LinearLayout>
+
+                <!-- the other lists, only where there are any -->
+                <LinearLayout
+                    android:id="@+id/einkauf_wahl"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/space_lg"
+                    android:orientation="vertical"
+                    android:visibility="gone">
+
+                    <TextView
+                        style="@style/Text.Homes.Label"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:text="@string/einkauf_andere" />
+
+                    <LinearLayout
+                        android:id="@+id/einkauf_wahl_gruppe"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="vertical" />
+                </LinearLayout>
+
+                <!-- making and deleting a list stays Homes' page -->
+                <TextView
+                    android:id="@+id/einkauf_verwalten"
+                    style="@style/Text.Homes.Label"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/space_md"
+                    android:background="?android:attr/selectableItemBackground"
+                    android:gravity="center_vertical"
+                    android:minHeight="48dp"
+                    android:text="@string/einkauf_verwalten"
+                    android:visibility="gone" />
+            </LinearLayout>
+        </androidx.core.widget.NestedScrollView>
+
+    </androidx.coordinatorlayout.widget.CoordinatorLayout>
 
     <include layout="@layout/leiste" />
 </LinearLayout>

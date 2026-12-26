@@ -160,7 +160,10 @@ class EinkaufActivity : AppCompatActivity() {
         val rezepte = HomesPages.page(e?.rezepte)
         val eigene = z != null && z != e.zettel.firstOrNull() // another list has its name above it, and the way back
         findViewById<View>(R.id.einkauf_reiter).isVisible = rezepte != null && !eigene
-        findViewById<TextView>(R.id.einkauf_kopf).text = if (eigene) z?.name else getString(R.string.einkauf_titel)
+        findViewById<TextView>(R.id.einkauf_kopf).run {
+            text = if (eigene) z?.name else getString(R.string.einkauf_titel)
+            isVisible = rezepte == null || eigene // else the two halves say it
+        }
         zurueck.isEnabled = eigene
         val nein = EinkaufStore.nein(this)
         findViewById<TextView>(R.id.einkauf_nein).apply {

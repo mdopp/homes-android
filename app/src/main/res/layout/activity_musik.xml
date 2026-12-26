@@ -1,90 +1,125 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Every page of the music (hoeren/musik/MusikActivity.kt). -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
-    xmlns:tools="http://schemas.android.com/tools"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     android:id="@+id/musik_root"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:focusableInTouchMode="true"
     android:orientation="vertical"
-    android:paddingStart="@dimen/screen_gutter"
-    android:paddingEnd="@dimen/screen_gutter"
-    android:paddingTop="@dimen/space_lg">
+    android:paddingTop="@dimen/space_xs">
 
-    <TextView
-        android:id="@+id/musik_kopf"
-        style="@style/Text.Homes.Headline"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginBottom="@dimen/space_sm"
-        android:text="@string/musik" />
-
-    <LinearLayout
-        android:id="@+id/musik_reiter"
-        android:layout_width="match_parent"
-        android:layout_height="48dp"
-        android:background="@drawable/seg_homes"
-        android:orientation="horizontal"
-        android:visibility="gone">
-
-        <TextView
-            android:id="@+id/musik_reiter_baender"
-            style="@style/Text.Homes.Reiter"
-            android:text="@string/musik_baender" />
-
-        <TextView
-            android:id="@+id/musik_reiter_alben"
-            style="@style/Text.Homes.Reiter"
-            android:text="@string/musik_alben" />
-
-        <TextView
-            android:id="@+id/musik_reiter_genres"
-            style="@style/Text.Homes.Reiter"
-            android:text="@string/musik_genres" />
-    </LinearLayout>
-
-    <TextView
-        android:id="@+id/musik_stand"
-        style="@style/Text.Homes.Body"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="@dimen/space_xs"
-        android:accessibilityLiveRegion="polite"
-        android:visibility="gone" />
-
-    <LinearLayout
+    <androidx.coordinatorlayout.widget.CoordinatorLayout
         android:layout_width="match_parent"
         android:layout_height="0dp"
-        android:layout_weight="1"
-        android:baselineAligned="false"
-        android:orientation="horizontal"
-        tools:ignore="NestedWeights">
+        android:layout_weight="1">
 
-        <androidx.swiperefreshlayout.widget.SwipeRefreshLayout
-            android:id="@+id/musik_ziehen"
-            android:layout_width="0dp"
-            android:layout_height="match_parent"
-            android:layout_weight="1">
+        <!-- Gone while reading on, back with the first pull down; the last rows without a flag stay (owner 2026-12-26). -->
+        <com.google.android.material.appbar.AppBarLayout
+            android:id="@+id/musik_oben"
+            style="@style/Widget.Homes.Rutschkopf"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content">
 
-            <androidx.recyclerview.widget.RecyclerView
-                android:id="@+id/musik_liste"
+            <TextView
+                android:id="@+id/musik_kopf"
+                style="@style/Text.Homes.Headline"
                 android:layout_width="match_parent"
-                android:layout_height="match_parent"
-                android:clipToPadding="false"
-                android:paddingTop="@dimen/space_sm"
-                android:paddingBottom="@dimen/space_xl" />
-        </androidx.swiperefreshlayout.widget.SwipeRefreshLayout>
+                android:layout_height="wrap_content"
+                app:layout_scrollFlags="scroll|enterAlways|snap"
+                android:gravity="center_vertical"
+                android:minHeight="48dp"
+                android:text="@string/musik" />
+
+            <LinearLayout
+                android:id="@+id/musik_reiter"
+                android:layout_width="match_parent"
+                android:layout_height="48dp"
+                android:gravity="center_vertical"
+                android:orientation="horizontal"
+                android:visibility="gone">
+
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="40dp"
+                    android:layout_weight="1"
+                    android:background="@drawable/seg_homes"
+                    android:orientation="horizontal">
+
+                    <TextView
+                        android:id="@+id/musik_reiter_baender"
+                        style="@style/Text.Homes.Reiter"
+                        android:text="@string/musik_baender" />
+
+                    <TextView
+                        android:id="@+id/musik_reiter_alben"
+                        style="@style/Text.Homes.Reiter"
+                        android:text="@string/musik_alben" />
+
+                    <TextView
+                        android:id="@+id/musik_reiter_genres"
+                        style="@style/Text.Homes.Reiter"
+                        android:text="@string/musik_genres" />
+                </LinearLayout>
+
+                <ImageButton
+                    android:id="@+id/musik_sortieren"
+                    android:layout_width="48dp"
+                    android:layout_height="48dp"
+                    android:layout_marginStart="@dimen/space_xs"
+                    android:background="?attr/selectableItemBackgroundBorderless"
+                    android:contentDescription="@string/musik_sortieren"
+                    android:src="@drawable/ic_sortieren"
+                    app:tint="@color/gestaltung_ink" />
+            </LinearLayout>
+
+            <TextView
+                android:id="@+id/musik_stand"
+                style="@style/Text.Homes.Body"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/space_xs"
+                android:accessibilityLiveRegion="polite"
+                android:visibility="gone" />
+
+        </com.google.android.material.appbar.AppBarLayout>
 
         <LinearLayout
-            android:id="@+id/musik_buchstaben"
-            android:layout_width="28dp"
+            android:layout_width="match_parent"
             android:layout_height="match_parent"
-            android:layout_marginTop="@dimen/space_sm"
-            android:layout_marginBottom="@dimen/space_sm"
-            android:importantForAccessibility="noHideDescendants"
-            android:orientation="vertical"
-            android:visibility="gone" />
-    </LinearLayout>
+            android:layout_marginStart="@dimen/screen_gutter"
+            android:layout_marginEnd="@dimen/screen_gutter"
+            android:baselineAligned="false"
+            android:orientation="horizontal"
+            app:layout_behavior="@string/appbar_scrolling_view_behavior">
+
+            <androidx.swiperefreshlayout.widget.SwipeRefreshLayout
+                android:id="@+id/musik_ziehen"
+                android:layout_width="0dp"
+                android:layout_height="match_parent"
+                android:layout_weight="1">
+
+                <androidx.recyclerview.widget.RecyclerView
+                    android:id="@+id/musik_liste"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:clipToPadding="false"
+                    android:paddingTop="@dimen/space_xs"
+                    android:paddingBottom="@dimen/space_xl" />
+            </androidx.swiperefreshlayout.widget.SwipeRefreshLayout>
+
+            <LinearLayout
+                android:id="@+id/musik_buchstaben"
+                android:layout_width="28dp"
+                android:layout_height="match_parent"
+                android:layout_marginTop="@dimen/space_sm"
+                android:layout_marginBottom="@dimen/space_sm"
+                android:importantForAccessibility="noHideDescendants"
+                android:orientation="vertical"
+                android:visibility="gone" />
+        </LinearLayout>
+
+    </androidx.coordinatorlayout.widget.CoordinatorLayout>
 
     <include layout="@layout/laeuft_gerade" />
 </LinearLayout>

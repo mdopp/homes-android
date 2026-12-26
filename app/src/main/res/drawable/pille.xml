@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Flat to the eye, 48dp to the finger. -->
+<inset xmlns:android="http://schemas.android.com/apk/res/android"
+    android:drawable="@drawable/einkauf_zettel"
+    android:insetTop="6dp"
+    android:insetBottom="6dp" />
