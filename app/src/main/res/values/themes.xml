@@ -204,6 +204,12 @@
         <item name="android:letterSpacing">0.01</item>
     </style>
 
+    <!-- A page's own name. -->
+    <style name="Text.Homes.Seite" parent="Text.Homes.Headline">
+        <item name="android:textSize">30sp</item>
+        <item name="android:letterSpacing">-0.01</item>
+    </style>
+
     <style name="Text.Homes.Title">
         <item name="android:textColor">@color/gestaltung_ink</item>
         <item name="android:textSize">@dimen/text_title</item>
@@ -223,23 +229,9 @@
 
     <!-- A section head's link, right of its title: „Alle →“ beside „Deine Geräte“ (owner 2026-11-04),
          „Homes →“ beside „Alles auf einen Blick“ (owner 2026-12-07). It keeps its 48 dp. -->
-    <!-- One of several parts side by side (drawable/reiter_homes). -->
-    <style name="Text.Homes.Reiter">
-        <item name="android:layout_width">0dp</item>
-        <item name="android:layout_height">match_parent</item>
-        <item name="android:layout_weight">1</item>
-        <item name="android:layout_marginTop">4dp</item>
-        <item name="android:layout_marginBottom">4dp</item>
-        <item name="android:gravity">center</item>
-        <item name="android:background">@drawable/reiter_homes</item>
-        <item name="android:textColor">@color/reiter_text</item>
-        <item name="android:textSize">@dimen/text_body</item>
-        <item name="android:textStyle">bold</item>
-    </style>
-
     <!-- The head of a page that slides away (owner 2026-12-26: „Oben der fixe Bereich nimmt viel Platz ein“). -->
     <style name="Widget.Homes.Rutschkopf" parent="Widget.Design.AppBarLayout">
-        <item name="android:background">@color/gestaltung_bg</item>
+        <item name="android:background">@android:color/transparent</item>
         <item name="android:paddingStart">@dimen/screen_gutter</item>
         <item name="android:paddingEnd">@dimen/screen_gutter</item>
         <item name="android:stateListAnimator">@null</item>
@@ -247,15 +239,16 @@
         <item name="liftOnScroll">false</item>
     </style>
 
+    <!-- One of several parts of a page (drawable/reiter_strich). -->
     <style name="Text.Homes.Pille" parent="Text.Homes.Body">
         <item name="android:layout_width">wrap_content</item>
         <item name="android:layout_height">48dp</item>
-        <item name="android:layout_marginEnd">@dimen/space_xs</item>
-        <item name="android:paddingStart">10dp</item>
-        <item name="android:paddingEnd">10dp</item>
-        <item name="android:background">@drawable/pille</item>
+        <item name="android:layout_marginEnd">@dimen/space_lg</item>
+        <item name="android:background">@drawable/reiter_strich</item>
         <item name="android:gravity">center</item>
-        <item name="android:textColor">@color/gestaltung_ink</item>
+        <item name="android:textColor">@color/hoeren_pille</item>
+        <item name="android:textSize">@dimen/text_title</item>
+        <item name="android:textStyle">bold</item>
     </style>
 
     <style name="Text.Homes.KopfLink">

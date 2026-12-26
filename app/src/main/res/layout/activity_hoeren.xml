@@ -23,7 +23,7 @@
 
             <TextView
                 android:id="@+id/hoeren_kopf"
-                style="@style/Text.Homes.Headline"
+                style="@style/Text.Homes.Seite"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 app:layout_scrollFlags="scroll|enterAlways|snap"
@@ -36,36 +36,37 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 app:layout_scrollFlags="scroll|enterAlways|snap"
+                android:layout_marginTop="@dimen/space_xs"
+                android:background="@drawable/hoeren_feld"
                 android:orientation="horizontal">
 
                 <EditText
                     android:id="@+id/hoeren_suche"
                     android:layout_width="0dp"
-                    android:layout_height="48dp"
+                    android:layout_height="52dp"
                     android:layout_weight="1"
-                    android:background="@drawable/field_homes"
+                    android:background="@null"
                     android:drawableStart="@drawable/ic_suche"
-                    android:drawablePadding="@dimen/space_xs"
+                    android:drawablePadding="@dimen/space_sm"
                     android:drawableTint="@color/gestaltung_muted"
                     android:hint="@string/hoeren_suche"
                     android:imeOptions="actionSearch"
                     android:importantForAutofill="no"
                     android:inputType="text"
                     android:maxLines="1"
-                    android:paddingStart="@dimen/space_sm"
-                    android:paddingEnd="@dimen/space_sm"
+                    android:paddingStart="@dimen/space_md"
+                    android:paddingEnd="@dimen/space_md"
                     android:textColor="@color/gestaltung_ink"
                     android:textColorHint="@color/gestaltung_muted" />
 
                 <ImageButton
                     android:id="@+id/hoeren_plus"
-                    android:layout_width="48dp"
-                    android:layout_height="48dp"
-                    android:layout_marginStart="@dimen/space_xs"
-                    android:background="@drawable/musik_knopf"
+                    android:layout_width="52dp"
+                    android:layout_height="52dp"
+                    android:background="?attr/selectableItemBackgroundBorderless"
                     android:contentDescription="@string/hoeren_hinzufuegen"
                     android:src="@drawable/ic_ctl_plus"
-                    app:tint="@color/gestaltung_accent_ink" />
+                    app:tint="@color/gestaltung_accent" />
             </LinearLayout>
 
             <HorizontalScrollView
@@ -132,8 +133,6 @@
             android:id="@+id/hoeren_ziehen"
             android:layout_width="match_parent"
             android:layout_height="match_parent"
-            android:layout_marginStart="@dimen/screen_gutter"
-            android:layout_marginEnd="@dimen/screen_gutter"
             app:layout_behavior="@string/appbar_scrolling_view_behavior">
 
             <androidx.recyclerview.widget.RecyclerView
@@ -141,6 +140,8 @@
                 android:layout_width="match_parent"
                 android:layout_height="match_parent"
                 android:clipToPadding="false"
+                android:paddingStart="@dimen/screen_gutter"
+                android:paddingEnd="@dimen/screen_gutter"
                 android:paddingTop="@dimen/space_xs"
                 android:paddingBottom="@dimen/space_xl" />
         </androidx.swiperefreshlayout.widget.SwipeRefreshLayout>

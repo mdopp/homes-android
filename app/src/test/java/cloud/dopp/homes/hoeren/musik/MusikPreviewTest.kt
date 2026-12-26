@@ -71,6 +71,15 @@ class MusikPreviewTest {
     private fun malen(url: String, farbe: Int) {
         val b = Bitmap.createBitmap(512, 512, Bitmap.Config.ARGB_8888)
         Canvas(b).drawPaint(Paint().apply { shader = LinearGradient(0f, 0f, 512f, 512f, farbe, Color.rgb(70, 24, 60), Shader.TileMode.CLAMP) })
+        Canvas(b).apply {
+            val stift = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.argb(70, 255, 255, 255) }
+            when (farbe and 3) {
+                0 -> (1..5).forEach { drawCircle(400f, 400f, it * 80f, stift.apply { alpha = 30 }) }
+                1 -> (0..7).forEach { drawRect(it * 64f, 512f - 60f * (1 + it * 5 % 8), it * 64f + 40f, 512f, stift) }
+                2 -> drawCircle(256f, 230f, 130f, stift)
+                else -> (0..5).forEach { drawRect(0f, 250f + it * 45f, 512f, 262f + it * 45f, stift) }
+            }
+        }
         Bilder.behalten(app, url, b)
         Bilder.holen(app, listOf(url))
     }
@@ -178,6 +187,12 @@ class MusikPreviewTest {
         }
     }
 
+    @Test
+    @Config(qualifiers = "w411dp-h891dp-notnight-xxhdpi")
+    fun byDay() {
+        teil("hell")
+    }
+
     private fun seiten(ohneNetz: Boolean = false) = Seiten(app, Sammlung.von(app), null, ohneNetz = ohneNetz)
 
     @Test
@@ -264,11 +279,28 @@ class MusikPreviewTest {
     }
 
     companion object {
+        private fun runden(v: View) {
+            if (v is android.widget.ImageView && v.clipToOutline && v.background != null) {
+                val b = (v.drawable as? android.graphics.drawable.BitmapDrawable)?.bitmap ?: return
+                val r = if ((v.background as? android.graphics.drawable.GradientDrawable)?.shape == android.graphics.drawable.GradientDrawable.OVAL) v.width / 2f else 16 * v.resources.displayMetrics.density
+                v.foreground = object : android.graphics.drawable.Drawable() {
+                    override fun draw(c: Canvas) = c.drawRoundRect(android.graphics.RectF(bounds), r, r, Paint(Paint.ANTI_ALIAS_FLAG).apply { shader = android.graphics.BitmapShader(b, Shader.TileMode.CLAMP, Shader.TileMode.CLAMP).apply { setLocalMatrix(android.graphics.Matrix().apply { setScale(bounds.width() / b.width.toFloat(), bounds.height() / b.height.toFloat()) }) } })
+                    override fun setAlpha(a: Int) = Unit
+                    override fun setColorFilter(f: android.graphics.ColorFilter?) = Unit
+                    @Deprecated("") override fun getOpacity() = android.graphics.PixelFormat.TRANSLUCENT
+                }
+                v.imageAlpha = 0
+            }
+            if (v is android.view.ViewGroup) (0 until v.childCount).forEach { runden(v.getChildAt(it)) }
+        }
+
         fun malen(v: View, name: String) {
             val m = v.resources.displayMetrics
             v.measure(View.MeasureSpec.makeMeasureSpec(m.widthPixels, View.MeasureSpec.EXACTLY), View.MeasureSpec.makeMeasureSpec(m.heightPixels, View.MeasureSpec.EXACTLY))
             v.layout(0, 0, m.widthPixels, m.heightPixels)
             val out = Bitmap.createBitmap(m.widthPixels, m.heightPixels, Bitmap.Config.ARGB_8888)
+            // round corners are the renderer's work: a view drawn by hand has none
+            runden(v)
             v.draw(Canvas(out))
             File(RepoFiles.root, "app/build/widget-preview").apply { mkdirs() }.let { File(it, "musik-$name.png") }.outputStream().use { out.compress(Bitmap.CompressFormat.PNG, 100, it) }
         }

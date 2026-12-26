@@ -17,7 +17,7 @@
         android:layout_width="match_parent"
         android:layout_height="2dp"
         android:importantForAccessibility="no"
-        android:progressBackgroundTint="@color/gestaltung_muted"
+        android:progressBackgroundTint="@color/gestaltung_dunkel_edge"
         android:progressTint="@color/gestaltung_accent" />
 
     <LinearLayout
@@ -48,6 +48,7 @@
             <TextView
                 android:id="@+id/laeuft_titel"
                 style="@style/Text.Homes.Title"
+                android:textColor="@color/gestaltung_dunkel_ink"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:ellipsize="end"
@@ -56,6 +57,8 @@
             <TextView
                 android:id="@+id/laeuft_unten"
                 style="@style/Text.Homes.Label"
+                android:alpha="0.75"
+                android:textColor="@color/gestaltung_dunkel_ink"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:ellipsize="end"
@@ -71,7 +74,7 @@
             android:padding="12dp"
             android:scaleType="fitCenter"
             android:src="@drawable/ic_ctl_play"
-            app:tint="@color/gestaltung_ink" />
+            app:tint="@color/gestaltung_dunkel_ink" />
 
         <ImageButton
             android:id="@+id/laeuft_vor"
@@ -83,7 +86,7 @@
             android:scaleType="fitCenter"
             android:src="@drawable/media3_icon_next"
             android:visibility="gone"
-            app:tint="@color/gestaltung_ink" />
+            app:tint="@color/gestaltung_dunkel_ink" />
     </LinearLayout>
 
 </LinearLayout>

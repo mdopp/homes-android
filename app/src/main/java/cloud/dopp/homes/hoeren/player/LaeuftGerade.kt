@@ -1,5 +1,6 @@
 package cloud.dopp.homes.hoeren.player
 
+import android.content.res.ColorStateList
 import android.view.View
 import android.view.ViewGroup
 import android.widget.ImageButton
@@ -81,7 +82,7 @@ class LaeuftGerade(private val activity: ComponentActivity, private val anders: 
         fun zeigen(v: View, z: Spielstand) {
             val ctx = v.context
             val musik = z.stueck.musik != null
-            Bilder.zeigen(v.findViewById(R.id.laeuft_bild), z.bild, if (musik) R.drawable.ic_modul_musik else R.drawable.ic_modul_podcasts)
+            Bilder.zeigen(v.findViewById(R.id.laeuft_bild), z.bild, if (musik) R.drawable.ic_modul_musik else R.drawable.ic_modul_podcasts) { v.backgroundTintList = ColorStateList.valueOf(Bilder.grund(ctx, it)) }
             v.findViewById<View>(R.id.laeuft_vor).isVisible = musik
             v.findViewById<TextView>(R.id.laeuft_titel).text = z.stueck.titel
             val rest = if (z.dauer > 0 && !musik) ctx.getString(R.string.hoeren_noch, Liste.lang(ctx, z.dauer - z.wo)) else null

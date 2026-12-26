@@ -1,5 +1,7 @@
 package cloud.dopp.homes.hoeren.musik
 
+import android.graphics.Bitmap
+import android.graphics.drawable.GradientDrawable
 import android.view.LayoutInflater
 import android.view.MotionEvent
 import android.view.View
@@ -22,6 +24,8 @@ import java.text.NumberFormat
 
 /** What a tap on a line does; a list has only some of them. */
 interface MTaten {
+    /** The picture that sets the colour, for the page behind it. */
+    fun schein(b: Bitmap?) = Unit
     fun oeffnen(o: MOrt) = Unit
     fun entdecken() = Unit
     fun spielen(ids: List<String>, index: Int = 0, gemischt: Boolean = false) = Unit
@@ -42,7 +46,7 @@ class Ansicht(private val taten: MTaten, private val andere: ListeAnsicht? = nul
     @LayoutRes
     override fun getItemViewType(position: Int): Int = when (val z = getItem(position)) {
         is MZeile.Andere -> andere!!.typ(z.zeile)
-        is MZeile.Kopf -> R.layout.item_room_header
+        is MZeile.Kopf -> R.layout.item_hoeren_kopf
         is MZeile.Satz, is MZeile.Platz -> R.layout.item_hoeren_satz
         is MZeile.Mix -> R.layout.item_musik_mix
         is MZeile.Kacheln -> R.layout.item_musik_kacheln
@@ -81,7 +85,7 @@ class Ansicht(private val taten: MTaten, private val andere: ListeAnsicht? = nul
     private fun kopf(v: TextView, z: MZeile.Kopf) {
         v.text = z.text
         v.setCompoundDrawablesRelativeWithIntrinsicBounds(0, 0, if (z.ort == null) 0 else R.drawable.ic_weiter_pfeil, 0)
-        TextViewCompat.setCompoundDrawableTintList(v, v.context.getColorStateList(R.color.gestaltung_accent))
+        TextViewCompat.setCompoundDrawableTintList(v, v.context.getColorStateList(R.color.gestaltung_muted))
         v.setOnClickListener { z.ort?.let(taten::oeffnen) }
         v.isClickable = z.ort != null
     }
@@ -95,7 +99,11 @@ class Ansicht(private val taten: MTaten, private val andere: ListeAnsicht? = nul
     }
 
     private fun mix(v: View, z: MZeile.Mix) {
-        Bilder.zeigen(v.findViewById(R.id.musik_bild), listOfNotNull(z.bild), zeichen = R.drawable.ic_modul_musik)
+        Bilder.zeigen(v.findViewById(R.id.musik_bild), listOfNotNull(z.bild), zeichen = R.drawable.ic_modul_musik) { b ->
+            val farben = b?.let(Bilder::farben) ?: listOf(Bilder.grund(v.context, null))
+            v.background = GradientDrawable(GradientDrawable.Orientation.TL_BR, intArrayOf(farben.first(), farben.last())).apply { cornerRadius = v.resources.getDimension(R.dimen.radius_lg) }
+            taten.schein(b)
+        }
         v.findViewById<TextView>(R.id.musik_unten).text = z.unten
         v.findViewById<View>(R.id.musik_spielen).setOnClickListener { taten.spielen(z.ids) }
         v.setOnClickListener { taten.oeffnen(z.ort) }
@@ -124,14 +132,14 @@ class Ansicht(private val taten: MTaten, private val andere: ListeAnsicht? = nul
         }
     }
 
-    private fun worte(v: View, titel: String, unten: String, bild: List<String>, @DrawableRes zeichen: Int = R.drawable.ic_modul_musik) {
-        Bilder.zeigen(v.findViewById(R.id.musik_bild), bild, zeichen)
+    private fun worte(v: View, titel: String, unten: String, bild: List<String>, @DrawableRes zeichen: Int = R.drawable.ic_modul_musik, dazu: (Bitmap?) -> Unit = {}) {
+        Bilder.zeigen(v.findViewById(R.id.musik_bild), bild, zeichen, dazu)
         v.findViewById<TextView>(R.id.musik_titel).text = titel
         v.findViewById<TextView>(R.id.musik_unten).text = unten
     }
 
     private fun gross(v: View, z: MZeile.Gross) {
-        worte(v, z.titel, z.unten, listOfNotNull(z.bild))
+        worte(v, z.titel, z.unten, listOfNotNull(z.bild), dazu = taten::schein)
         v.findViewById<TextView>(R.id.musik_band).apply {
             isVisible = z.band != null
             text = z.band
@@ -162,7 +170,7 @@ class Ansicht(private val taten: MTaten, private val andere: ListeAnsicht? = nul
         val ctx = v.context
         worte(v, z.lied.titel, listOf(z.lied.von, z.lied.album.takeIf { z.nr == null && !z.griff }).filterNot { it.isNullOrEmpty() }.joinToString(" · "), listOfNotNull(Lieder.bild(z.lied.albumId)))
         v.findViewById<View>(R.id.musik_bild).isVisible = z.nr == null
-        v.setBackgroundResource(if (z.nr == null) R.drawable.card_homes else R.drawable.musik_linie)
+        v.findViewById<View>(R.id.musik_bild).setBackgroundResource(R.drawable.hoeren_bild)
         v.findViewById<TextView>(R.id.musik_nr).apply {
             isVisible = z.nr != null
             text = z.nr?.let(ZAHL::format)
@@ -187,7 +195,7 @@ class Ansicht(private val taten: MTaten, private val andere: ListeAnsicht? = nul
     private fun eintrag(v: View, z: MZeile.Eintrag) {
         worte(v, z.titel, z.unten, z.bild)
         v.findViewById<View>(R.id.musik_bild).isVisible = true
-        v.setBackgroundResource(R.drawable.card_homes)
+        v.findViewById<View>(R.id.musik_bild).setBackgroundResource(if (z.ort.art == Art.BAND) R.drawable.hoeren_rund else R.drawable.hoeren_bild)
         v.findViewById<View>(R.id.musik_unten).isVisible = true
         v.findViewById<View>(R.id.musik_nr).isVisible = false
         v.findViewById<TextView>(R.id.musik_titel).setTextColor(v.context.getColorStateList(R.color.gestaltung_ink))

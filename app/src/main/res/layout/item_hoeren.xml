@@ -3,15 +3,12 @@
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:layout_marginBottom="@dimen/space_xs"
-    android:background="@drawable/card_homes"
+    android:foreground="?attr/selectableItemBackground"
     android:clickable="true"
     android:focusable="true"
     android:gravity="center_vertical"
     android:minHeight="64dp"
     android:orientation="horizontal"
-    android:paddingStart="@dimen/space_xs"
-    android:paddingEnd="@dimen/space_xs"
     android:paddingTop="@dimen/space_xs"
     android:paddingBottom="@dimen/space_xs">
 

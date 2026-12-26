@@ -245,7 +245,8 @@ class HoerenPreviewTest {
         for (i in 1..100) { // a list drawn anew meanwhile has other rows
             shadowOf(android.os.Looper.getMainLooper()).idle()
             if (a.findViewById<View>(R.id.hoeren_reiter_radio).isSelected) break
-            l.findViewHolderForAdapterPosition(3)?.itemView?.performClick()
+            val radio = (l.adapter as cloud.dopp.homes.hoeren.musik.Ansicht).currentList.indexOfFirst { it is MZeile.Kopf && it.text == "Radio" }
+            l.findViewHolderForAdapterPosition(radio)?.itemView?.performClick()
             Thread.sleep(10)
         }
         assertTrue("„Radio“ is a part of this page", a.findViewById<View>(R.id.hoeren_reiter_radio).isSelected)

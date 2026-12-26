@@ -3,18 +3,20 @@ package cloud.dopp.homes.hoeren.player
 import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
-import android.graphics.Color
 import android.graphics.Paint
 import android.graphics.Rect
+import android.graphics.drawable.GradientDrawable
 import android.net.ConnectivityManager
 import android.os.Handler
 import android.os.Looper
 import android.util.LruCache
+import android.view.View
 import android.widget.ImageView
 import androidx.annotation.DrawableRes
 import androidx.core.graphics.ColorUtils
 import androidx.core.graphics.applyCanvas
 import androidx.core.graphics.createBitmap
+import androidx.core.graphics.drawable.toDrawable
 import androidx.core.graphics.get
 import androidx.core.graphics.scale
 import androidx.core.net.toUri
@@ -45,8 +47,11 @@ object Bilder {
     private const val RASTER = 16
     private const val VIER = "vier:"
     private const val VIERTEL = 216
-    private const val SATT = 0.55f
-    private val DUNKEL = 0.18f..0.3f
+    private const val SATT = 0.65f
+    private const val TOENE = 12
+    private const val SCHEIN = 0.75f
+    private const val SCHEIN_TAGS = 0.25f
+    private val DUNKEL = 0.2f..0.34f
 
     private val arbeiter = Executors.newFixedThreadPool(ZUGLEICH)
     private val main = Handler(Looper.getMainLooper())
@@ -103,10 +108,10 @@ object Bilder {
     }
 
     private fun malen(v: ImageView, b: Bitmap?, @DrawableRes zeichen: Int) {
-        val rand = if (b == null) v.resources.getDimensionPixelSize(R.dimen.space_md) else 0
+        val rand = if (b == null) (v.layoutParams.width.takeIf { it > 0 } ?: v.resources.getDimensionPixelSize(R.dimen.kachel)) / 3 else 0
         v.setPadding(rand, rand, rand, rand)
         v.clipToOutline = true
-        v.imageTintList = if (b == null) v.context.getColorStateList(R.color.gestaltung_accent) else null
+        v.imageTintList = if (b == null) v.context.getColorStateList(R.color.gestaltung_muted) else null
         if (b == null) v.setImageResource(zeichen) else v.setImageBitmap(b)
     }
 
@@ -119,24 +124,32 @@ object Bilder {
     /** Its file. */
     fun datei(ctx: Context, quellen: List<String>): File? = quellen.map { datei(ctx, it) }.firstOrNull { it.exists() }
 
-    /** What colour a picture is, its strong parts counting most; dark enough for white words. */
-    fun farbe(b: Bitmap): Int {
+    /** The colours a picture lives from, the strongest first; dark enough for white words. Mixed, many would be brown. */
+    fun farben(b: Bitmap): List<Int> {
         val klein = b.scale(RASTER, RASTER)
         val hsl = FloatArray(3)
-        val summe = FloatArray(4)
+        val toene = Array(TOENE) { FloatArray(4) }
         for (i in 0 until RASTER * RASTER) {
-            val c = klein[i % RASTER, i / RASTER]
-            ColorUtils.colorToHSL(c, hsl)
+            ColorUtils.colorToHSL(klein[i % RASTER, i / RASTER], hsl)
             val gewicht = hsl[1] * (1 - abs(2 * hsl[2] - 1)) + 0.02f
-            summe[0] += Color.red(c) * gewicht
-            summe[1] += Color.green(c) * gewicht
-            summe[2] += Color.blue(c) * gewicht
-            summe[3] += gewicht
+            val ton = toene[(hsl[0] / 360 * TOENE).toInt() % TOENE]
+            hsl.forEachIndexed { k, x -> ton[k] += x * gewicht }
+            ton[3] += gewicht
         }
-        ColorUtils.RGBToHSL((summe[0] / summe[3]).toInt(), (summe[1] / summe[3]).toInt(), (summe[2] / summe[3]).toInt(), hsl)
-        hsl[1] = hsl[1].coerceAtMost(SATT)
-        hsl[2] = hsl[2].coerceIn(DUNKEL)
-        return ColorUtils.HSLToColor(hsl)
+        val stark = toene.sortedByDescending { it[3] }
+        return stark.take(2).filter { it[3] > stark[0][3] / 3 }.map { ColorUtils.HSLToColor(floatArrayOf(it[0] / it[3], (it[1] / it[3]).coerceAtMost(SATT), (it[2] / it[3]).coerceIn(DUNKEL))) }
+    }
+
+    /** The colour of the ground behind it. */
+    fun farbe(b: Bitmap): Int = farben(b).first()
+
+    /** The same for a ground; without a picture the dark card's. */
+    fun grund(ctx: Context, b: Bitmap?): Int = if (b == null) ctx.getColor(R.color.gestaltung_dunkel_card) else farbe(b)
+
+    /** [v] glows from above in the colour of [b]. */
+    fun schein(v: View, b: Bitmap?) {
+        val unten = v.context.getColor(R.color.gestaltung_bg)
+        v.background = if (b == null) unten.toDrawable() else GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM, intArrayOf(ColorUtils.blendARGB(unten, farbe(b), if (ColorUtils.calculateLuminance(unten) > 0.5) SCHEIN_TAGS else SCHEIN), unten, unten, unten))
     }
 
     private fun lesen(f: File): Bitmap? = BitmapFactory.decodeFile(f.path)

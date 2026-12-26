@@ -42,7 +42,7 @@ class ListeAnsicht(private val taten: ListeTaten) : ListAdapter<Zeile, RecyclerV
 
     @LayoutRes
     fun typ(z: Zeile): Int = when (z) {
-        is Zeile.Kopf -> R.layout.item_room_header
+        is Zeile.Kopf -> R.layout.item_hoeren_kopf
         is Zeile.Satz, is Zeile.Sortiert, Zeile.Neu, Zeile.Aendern -> R.layout.item_hoeren_satz
         is Zeile.Reihe, is Zeile.Gruppe, is Zeile.Sender -> R.layout.item_hoeren
         is Zeile.Abo -> R.layout.item_hoeren_abo

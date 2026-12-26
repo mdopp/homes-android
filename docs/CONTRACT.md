@@ -1820,6 +1820,9 @@ los“.) `hoeren/musik/`, played by (x)'s service; Homes' side is homes `docs/RE
 
 - **The head** (owner 2026-12-26: „Grundsätzlich sollte so etwas da sein!“), its title too, slides away while reading on and comes back with the first pull down: of „Hören“ the
   parts stay, of „Bands und Alben“ the three halves with the sign that sorts, of „Einkauf“ nothing.
+- **The look** (owner 2026-12-26): the covers give the colour (`Bilder.farben`: the page's glow, the mix, the bar of what
+  plays), the rest is quiet; no boxes around rows, one field with the plus inside, the parts of a page as words with a
+  line, bands round, all else with the covers' corners; orange plays, chooses and adds.
 - **The way in** is the part „Musik“ of „Hören“ (w); „Neue Bands entdecken“ opens Homes' page. Every other page
   (`MOrt`) is the same screen, `MusikActivity`; what a song does when tapped or held is `MusikSeite.kt`.
 - **The list** (`GET /napi/hoeren/musik`, asked with its `ETag`) stands on the phone (`Sammlung.kt`, `musik.json`), so
