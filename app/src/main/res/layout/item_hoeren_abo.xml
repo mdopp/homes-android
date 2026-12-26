@@ -60,6 +60,7 @@
         android:text="@string/hoeren_immer" />
 
     <TextView
+        android:id="@+id/hoeren_immer_was"
         style="@style/Text.Homes.Label"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"

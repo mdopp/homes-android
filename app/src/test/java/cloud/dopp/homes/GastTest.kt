@@ -24,10 +24,15 @@ import cloud.dopp.homes.hoeren.musik.MOrt
 import cloud.dopp.homes.hoeren.musik.MusikActivity
 import cloud.dopp.homes.hoeren.musik.Sammlung
 import cloud.dopp.homes.hoeren.musik.Schlange
+import cloud.dopp.homes.hoeren.player.Abgleich
+import cloud.dopp.homes.hoeren.player.Ablage
+import cloud.dopp.homes.hoeren.player.Feed
 import cloud.dopp.homes.hoeren.player.HoerenActivity
 import cloud.dopp.homes.hoeren.player.HoerenDienst
+import cloud.dopp.homes.hoeren.player.Laden
 import cloud.dopp.homes.hoeren.player.Reiter
 import cloud.dopp.homes.hoeren.player.SpielerActivity
+import cloud.dopp.homes.hoeren.player.Stelle
 import cloud.dopp.homes.hoeren.player.Stueck
 import cloud.dopp.homes.kann.KannStore
 import cloud.dopp.homes.teilen.Tresor
@@ -77,6 +82,9 @@ class GastTest {
     /** A guest's own playlist, once made. */
     @Volatile private var eigene = ""
 
+    /** The invitation has the tick „Podcasts“. */
+    @Volatile private var mitPodcasts = false
+
     private val server = MockWebServer().apply {
         dispatcher = object : Dispatcher() {
             override fun dispatch(request: RecordedRequest): MockResponse {
@@ -121,7 +129,7 @@ class GastTest {
         return when (weg) {
             "assistent" -> """{"name":"Homes"}"""
             "start" -> """{"abschnitte":["jetzt","aufgaben","geraete","bereiche"]}"""
-            "kann" -> if (gast) KANN_GAST else Bereiche.kann(Bereiche.START + listOf("musik" to "Musik", "podcasts" to "Podcasts").map { (id, n) -> Bereiche.bereich(id, n, "hoeren") })
+            "kann" -> if (gast) KANN_GAST.replace("PODCASTS", if (mitPodcasts) PODCASTS else "") else Bereiche.kann(Bereiche.START + listOf("musik" to "Musik", "podcasts" to "Podcasts").map { (id, n) -> Bereiche.bereich(id, n, "hoeren") })
             "box/home" -> """{"gut":${!gast}}"""
             "jetzt" -> """{"gut":true,"zeilen":[]}"""
             "portal/favorites" -> """{"ok":true,"favorites":[${karten.joinToString(",")}]}"""
@@ -130,7 +138,7 @@ class GastTest {
             "hoeren/musik" -> """{"lieder":[${lieder.joinToString(",")}],"herz_alben":[],"playlists":[{"id":"p1","name":"Küchenparty","lieder":["l0","l1","l2"],"eigen":${!gast}}$eigene]}"""
             "hoeren/musik/playlist" -> """{"id":"gast-1"}""".also { eigene = """,{"id":"gast-1","name":"${JSONObject(body).getString("name")}","lieder":["l1"],"eigen":true}""" }
             "hoeren/musik/lautsprecher", "hoeren/lautsprecher" -> """{"lautsprecher":[{"entity_id":"media_player.kueche","name":"Küchenbox","raum":"Küche"}]}"""
-            "hoeren/podcasts" -> if (gast) null else """{"podcasts":[],"stellen":[]}"""
+            "hoeren/podcasts" -> if (gast && !mitPodcasts) null else """{"podcasts":[{"feed":"$ADRESSE","titel":"Waldfunk"}],"stellen":[]}"""
             "hoeren/buecher" -> if (gast) null else """{"buecher":[]}"""
             else -> null
         }
@@ -292,6 +300,62 @@ class GastTest {
         assertTrue(Sammlung.von(ctx()).playlist("gast-1")!!.meine)
     }
 
+    /** The inviter's podcasts in the household's screens: heard and left where one likes, nothing changed, told or taken along. */
+    @Test
+    fun podcastsAreTheHouseholdsWithTheTick() {
+        mitPodcasts = true
+        for (gast in listOf(false, true)) {
+            leer()
+            Gast.merken(ctx(), server.url("/gast/$TOKEN").toString())
+            gefragt.clear()
+            drin(gast)
+            start()
+            val wer = if (gast) "gast" else "haus"
+            val a = hoeren(Reiter.PODCASTS, "Waldfunk")
+            val ablage = Ablage.von(ctx())
+            bis("the publisher was asked") { a.findViewById<TextView>(R.id.hoeren_stand).let { it.isShown && "Waldfunk" in it.text } } // https only: silent here, so its feed is laid down by hand
+            ablage.folgen(Feed.lesen(FEED.byteInputStream(), ADRESSE, "Waldfunk"))
+            fun ruhig(x: Activity) = listOf(R.id.hoeren_stand, R.id.hoeren_nochmal).forEach { x.findViewById<View>(it).isVisible = false }
+            bis("the newest episode") {
+                ruhig(a)
+                malen(a, "gleich-podcasts-$wer")
+                "Der Specht" in worte(a)
+            }
+            assertEquals("the books are the hosts'", !gast, a.findViewById<View>(R.id.hoeren_reiter_buecher).isShown)
+            assertEquals("subscribing too", !gast, a.getString(R.string.hoeren_dazu) in worte(a))
+            val seite = Robolectric.buildActivity(HoerenActivity::class.java, HoerenActivity.intent(ctx()).putExtra("feed", ADRESSE)).setup().visible().get()
+            bis("its episodes") {
+                ruhig(seite)
+                malen(seite, "gleich-podcast-$wer")
+                "Pilze im Herbst" in worte(seite)
+            }
+            fun da(id: Int) = views(seite.window.decorView).any { it.id == id && it.isShown }
+            listOf(R.id.hoeren_immer, R.id.hoeren_immer_was, R.id.hoeren_beenden).forEach { assertEquals("the hosts' alone", !gast, da(it)) }
+            if (gast) assertFalse("no icon", da(R.id.hoeren_icon))
+            assertTrue("its website is for both", da(R.id.hoeren_web))
+            val folge = ablage.podcasts.single().folgen.first()
+            Laden.holen(ctx(), folge)
+            assertEquals("nothing is taken along", gast, ablage.gewuenscht(folge.id) == null)
+            ablage.nichtMehr(folge.id)
+            ablage.merken(folge.id, Stelle(60.0, 600.0, false, 5, offen = true))
+            Abgleich.senden(ctx(), folge.id)
+            assertEquals("how far one was: $gefragt", !gast, gefragt.any { "/napi/hoeren/stelle" in it })
+            if (gast) assertFalse("$gefragt", gefragt.any { "/hoeren/buecher" in it || it.startsWith("POST") })
+        }
+        assertEquals("the guest's own place", 60.0, Ablage.von(ctx()).begonnen().single().let { Ablage.von(ctx()).beginn(it.id) }, 0.0)
+        Abmelden.alles(ctx())
+        assertTrue("gone with the access", Ablage.von(ctx()).run { podcasts.isEmpty() && gehoert().isEmpty() })
+    }
+
+    @Test
+    fun withoutTheTickThereAreNoPodcasts() {
+        drin(gast = true)
+        start()
+        val a = hoeren(Reiter.MUSIK, "Küchenparty")
+        assertFalse(a.findViewById<View>(R.id.hoeren_reiter_podcasts).isShown)
+        assertFalse("$gefragt", gefragt.any { "/hoeren/podcasts" in it })
+    }
+
     /** Shown out while the app is open: nothing stays, and the door says why. */
     @Test
     fun whoIsShownOutKeepsNothing() {
@@ -367,9 +431,14 @@ class GastTest {
     private companion object {
         const val TOKEN = "abcdefghijklmnopqrstuvwxyz0123456789_-ABCDE"
         const val LINK = "https://homes.example.org/gast/$TOKEN"
+        const val PODCASTS = """{"id":"podcasts","name":"Podcasts","icon":"podcasts","ort":"hoeren","app":false,"nur_telefon":false},"""
+        const val ADRESSE = "https://localhost:1/feed.xml"
+        const val FEED = """<?xml version="1.0"?><rss version="2.0" xmlns:itunes="http://www.itunes.com/dtds/podcast-1.0.dtd"><channel><title>Waldfunk</title><link>https://waldfunk.example.org</link>
+            <item><title>Der Specht</title><guid>f2</guid><pubDate>Sat, 19 Dec 2026 06:00:00 +0000</pubDate><itunes:duration>1800</itunes:duration><description>Wer klopft da?</description><enclosure url="https://waldfunk.example.org/2.mp3" type="audio/mpeg" length="1000"/></item>
+            <item><title>Pilze im Herbst</title><guid>f1</guid><pubDate>Sat, 05 Dec 2026 06:00:00 +0000</pubDate><itunes:duration>2400</itunes:duration><description>Was im Korb landet.</description><enclosure url="https://waldfunk.example.org/1.mp3" type="audio/mpeg" length="1000"/></item></channel></rss>"""
         const val KANN_GAST = """{"version":1,"module":[],"app":{"widgets":[],"teilen":[],"konto":[],"sicherung":[],"mehr":[]},"bereiche":[
             {"id":"hoeren","name":"Hören","icon":"hoeren","ort":"kachel","app":false,"nur_telefon":false},
-            {"id":"musik","name":"Musik","icon":"musik","ort":"hoeren","app":false,"nur_telefon":false},
+            {"id":"musik","name":"Musik","icon":"musik","ort":"hoeren","app":false,"nur_telefon":false},PODCASTS
             {"id":"radio","name":"Radio","icon":"podcasts","ort":"hoeren","app":false,"nur_telefon":false}]}"""
     }
 }

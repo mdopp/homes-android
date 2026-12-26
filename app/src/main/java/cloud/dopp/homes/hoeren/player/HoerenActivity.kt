@@ -199,7 +199,8 @@ class HoerenActivity : MusikSeite(), ListeTaten {
         val worte = suche.text.toString()
         findViewById<View>(R.id.hoeren_reiter).isVisible = wo.teil && worte.isBlank()
         findViewById<View>(R.id.hoeren_reiter_musik).isVisible = hat(KannKey.MUSIK_FUER_DICH, KannKey.MUSIK)
-        listOf(R.id.hoeren_reiter_podcasts, R.id.hoeren_reiter_buecher).forEach { findViewById<View>(it).isVisible = hat(KannKey.PODCASTS) }
+        findViewById<View>(R.id.hoeren_reiter_podcasts).isVisible = hat(KannKey.PODCASTS)
+        findViewById<View>(R.id.hoeren_reiter_buecher).isVisible = hat(KannKey.PODCASTS) && !gast
         findViewById<View>(R.id.hoeren_reiter_radio).isVisible = ablage.sender != null
         val treffer = gefunden
         val spielt = leiste.spielt
@@ -239,7 +240,7 @@ class HoerenActivity : MusikSeite(), ListeTaten {
         }
     }
 
-    override fun halten(s: Stueck) = if (s.radio != null) KachelIcon.sender(this, s) else fragen(getString(R.string.hoeren_weg_frage, s.titel), R.string.hoeren_weg) { hinten.execute { Laden.weg(applicationContext, s) } }
+    override fun halten(s: Stueck) = if (s.radio != null) KachelIcon.sender(this, s) else if (gast) Unit else fragen(getString(R.string.hoeren_weg_frage, s.titel), R.string.hoeren_weg) { hinten.execute { Laden.weg(applicationContext, s) } }
 
     private fun fragen(satz: String, ja: Int, dann: () -> Unit) {
         AlertDialog.Builder(this).setMessage(satz)
