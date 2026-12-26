@@ -100,7 +100,7 @@ class Ansicht(private val taten: MTaten, private val andere: ListeAnsicht? = nul
 
     private fun mix(v: View, z: MZeile.Mix) {
         Bilder.zeigen(v.findViewById(R.id.musik_bild), listOfNotNull(z.bild), zeichen = R.drawable.ic_modul_musik) { b ->
-            val farben = b?.let(Bilder::farben) ?: listOf(Bilder.grund(v.context, null))
+            val farben = b?.let { Bilder.farben(v.context, it) } ?: listOf(Bilder.grund(v.context, null))
             v.background = GradientDrawable(GradientDrawable.Orientation.TL_BR, intArrayOf(farben.first(), farben.last())).apply { cornerRadius = v.resources.getDimension(R.dimen.radius_lg) }
             taten.schein(b)
         }

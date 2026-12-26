@@ -116,8 +116,10 @@ class AnfordernTest {
         assertEquals(Anfrage.Laeuft, Anfordern.stand("standort"))
         Anfordern.los(ctx(), "standort") { ended++ }
         val until = System.currentTimeMillis() + 15_000
-        while (Anfordern.stand("standort") == Anfrage.Laeuft && System.currentTimeMillis() < until) Thread.sleep(20)
-        shadowOf(Looper.getMainLooper()).idle()
+        while (ended == 0 && System.currentTimeMillis() < until) {
+            Thread.sleep(20)
+            shadowOf(Looper.getMainLooper()).idle()
+        }
         assertEquals("one request, one end", 1, ended)
         assertEquals(Anfrage.Abgelehnt(504, "Zu spät."), Anfordern.stand("standort"))
         assertEquals(1, server.requestCount)

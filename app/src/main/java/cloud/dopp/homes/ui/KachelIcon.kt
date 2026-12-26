@@ -25,6 +25,7 @@ import androidx.core.graphics.ColorUtils
 import androidx.core.graphics.applyCanvas
 import androidx.core.graphics.createBitmap
 import androidx.core.graphics.drawable.IconCompat
+import androidx.core.graphics.get
 import cloud.dopp.homes.R
 import cloud.dopp.homes.data.Napi.KannKey
 import cloud.dopp.homes.data.ServerStore
@@ -131,7 +132,7 @@ object KachelIcon {
 
     /** [b] on its own edge's colour, so that no frame of ours shows around it (owner 2026-12-26: „ein kleiner Rahmen um das Logo“); one whose edges differ fills the icon. */
     fun cover(ctx: Context, b: Bitmap, rand: Int): Bitmap {
-        val kanten = listOf(b.getPixel(b.width / 2, 0), b.getPixel(b.width / 2, b.height - 1), b.getPixel(0, b.height / 2), b.getPixel(b.width - 1, b.height / 2))
+        val kanten = listOf(b[b.width / 2, 0], b[b.width / 2, b.height - 1], b[0, b.height / 2], b[b.width - 1, b.height / 2])
         val deckt = kanten.all { Color.alpha(it) == VOLL }
         val eins = deckt && listOf<(Int) -> Int>(Color::red, Color::green, Color::blue).all { f -> kanten.maxOf(f) - kanten.minOf(f) <= GLEICH }
         val k = (GANZ / 2f - if (deckt && !eins) minOf(rand, COVER) else rand) / maxOf(b.width, b.height)

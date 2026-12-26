@@ -144,6 +144,23 @@ class MusikPreviewTest {
     }
 
     /** Owner, 2026-12-26: „Oben der fixe Bereich nimmt viel Platz ein, den man nicht immer braucht.“ */
+    /** Black and white, skin and metal once made the page brown; a strong picture keeps its colours. */
+    @Test
+    fun aPaleCoverGetsTheAreasColour() {
+        fun ton(rgb: Int) = FloatArray(3).also { androidx.core.graphics.ColorUtils.colorToHSL(rgb, it) }
+        fun bild(f: Int) = Bitmap.createBitmap(64, 64, Bitmap.Config.ARGB_8888).apply { eraseColor(f) }
+        val hier = ton(app.getColor(R.color.gestaltung_dunkel_area_listen))[0]
+        listOf(0xff5c4942, 0xff786239, 0xff808080, 0xff000000, 0xffffffff).forEach { f ->
+            Bilder.farben(app, bild(f.toInt())).let { assertEquals(2, it.size); it.forEach { c -> assertEquals(hier, ton(c)[0], 3f) } }
+        }
+        assertEquals(ton(0xffd9653b.toInt())[0], ton(Bilder.farbe(app, bild(0xffd9653b.toInt())))[0], 3f)
+        listOf("Hafenjahre" to 0xffd0ccc8, "Zu Fuß" to 0xff181818, "Montag" to 0xff5c4942, "Wald" to 0xff303030).forEach { (a, f) ->
+            Bilder.behalten(app, Lieder.bild(a)!!, bild(f.toInt()))
+            Bilder.holen(app, listOf(Lieder.bild(a)!!))
+        }
+        teil("blass")
+    }
+
     @Test
     fun theHeadGivesWayWhileReadingOn() {
         fun weiter(a: android.app.Activity, liste: Int, kopf: Int, name: String): Pair<Int, Int> {

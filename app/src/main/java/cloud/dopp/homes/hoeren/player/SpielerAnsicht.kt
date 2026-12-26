@@ -161,7 +161,7 @@ class SpielerAnsicht(private val root: View, private val taten: Taten) {
     /** The ground in the picture's own colour, running out into the dark. */
     private fun faerben(b: Bitmap?) {
         val unten = ContextCompat.getColor(root.context, R.color.gestaltung_dunkel_bg)
-        val oben = if (b == null) ContextCompat.getColor(root.context, R.color.gestaltung_dunkel_card) else Bilder.farbe(b)
+        val oben = if (b == null) ContextCompat.getColor(root.context, R.color.gestaltung_dunkel_card) else Bilder.farbe(root.context, b)
         root.background = GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM, intArrayOf(oben, unten))
     }
 
