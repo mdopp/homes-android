@@ -2,6 +2,7 @@ package cloud.dopp.homes.hoeren.musik
 
 import android.content.Context
 import android.content.Intent
+import android.graphics.Bitmap
 import android.os.Bundle
 import android.view.MotionEvent
 import android.view.View
@@ -19,6 +20,7 @@ import androidx.swiperefreshlayout.widget.SwipeRefreshLayout
 import cloud.dopp.homes.R
 import cloud.dopp.homes.auftraege.AuftraegeClient.Antwort
 import cloud.dopp.homes.data.Napi.PlaylistWort
+import cloud.dopp.homes.hoeren.player.Bilder
 import cloud.dopp.homes.hoeren.player.HoerenActivity
 import cloud.dopp.homes.hoeren.player.LaeuftGerade
 import cloud.dopp.homes.hoeren.player.Ordnung
@@ -100,6 +102,8 @@ class MusikActivity : MusikSeite() {
             zeichnen()
         }
     }
+
+    override fun schein(b: Bitmap?) = Bilder.schein(findViewById(R.id.musik_root), b)
 
     override fun sagen(satz: String?) {
         stand.text = satz

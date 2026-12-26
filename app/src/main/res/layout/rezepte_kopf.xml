@@ -11,7 +11,7 @@
         android:id="@+id/rezepte_feld"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:background="@drawable/field_homes"
+        android:background="@drawable/hoeren_feld"
         android:hint="@string/rezepte_feld"
         android:imeOptions="actionSearch"
         android:importantForAutofill="no"

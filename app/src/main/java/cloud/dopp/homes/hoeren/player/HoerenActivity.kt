@@ -2,6 +2,7 @@ package cloud.dopp.homes.hoeren.player
 
 import android.content.Context
 import android.content.Intent
+import android.graphics.Bitmap
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
@@ -211,6 +212,8 @@ class HoerenActivity : MusikSeite(), ListeTaten {
         findViewById<RecyclerView>(R.id.hoeren_liste).scrollToPosition(0)
         findViewById<AppBarLayout>(R.id.hoeren_oben).setExpanded(true)
     }
+
+    override fun schein(b: Bitmap?) = Bilder.schein(findViewById(R.id.hoeren_root), b)
 
     override fun spielen(s: Stueck) = startActivity(SpielerActivity.intent(this, s.id))
 
