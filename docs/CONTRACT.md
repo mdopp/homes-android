@@ -1820,6 +1820,10 @@ to check (`verbindung/BoxWeg.kt`, channel `box`, low importance).
   „Einladen“. **`POST /napi/gaeste`** `{tun: neu, name, raum: [], geraet: [], musik: [], liste: [], bis}` (`bis` a day, empty:
   until ended) or a button's `{tun, name}` → the same with `satz`, and `link` when one was made: shown and handed on, never
   stored. A new account is not made by the app: `/box/personen`, behind the login.
+- **Zu Gast** (owner 2026-12-26, homes ADR 0007 §9, `ui/GastActivity.kt`): an unpaired phone scans the QR code of a guest's link,
+  `https://<homes>/gast/<token>`, and asks that address with `Accept: application/json`: `{stand: name | wartet | drin | zu,
+  titel, text, karten, fehler}`, always 200. `POST` as a form: `name`, or a button's `geraet` (its `name`), `tun`, `wert`. The link
+  and Homes' cookie are kept encrypted; no device token, no `/napi`.
 - **`GET /napi/geraete`** (owner 2026-12-26) → `{ok, lichter, raeume: [{room, cards: [card + stern]}]}`: „Alle Geräte“ as the
   app's own screen, the cards as the favourites'; `lichter`: how many lamps are on, `stern`: on the person's start screen.
   **`POST /napi/geraete`** `{tun: licht_aus}` turns those lamps off, `{tun: stern, entity_id, an}` pins a device or takes it off.

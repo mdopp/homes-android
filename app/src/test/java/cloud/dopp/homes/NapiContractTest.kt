@@ -775,6 +775,7 @@ class NapiContractTest {
         /** The one file that turns an endpoint into an HTTP request. */
         const val REQUEST_FILE = "app/src/main/java/cloud/dopp/homes/data/NapiRequest.kt"
         const val BILDER_FILE = "app/src/main/java/cloud/dopp/homes/seite/Bilder.kt"
+        const val GAST_FILE = "app/src/main/java/cloud/dopp/homes/ui/GastActivity.kt"
 
         /** The files that read Homes' replies: their keys come from Napi, never spelled here. */
         val PARSERS = listOf(
@@ -1027,7 +1028,9 @@ class NapiContractTest {
         // NapiRequest holds one; the auth header's name and scheme live in Napi.
         // Teilen → Homes (owner 2026-12-08): seite/Bilder.kt asks no Homes at all — a shared page's own picture hosts, with
         // the phone browser's cookies, never the device token (bilderTragenKeinenSchluessel below)
-        val elsewhere = RepoFiles.mainKotlin().filter { RepoFiles.relative(it) != REQUEST_FILE && RepoFiles.relative(it) != BILDER_FILE }.flatMap { f ->
+        // Zu Gast (owner 2026-12-26): ui/GastActivity.kt asks a guest's link, no /napi, and never with the device token
+        assertFalse("a guest holds no token", file(GAST_FILE).readText().contains("TokenStore"))
+        val elsewhere = RepoFiles.mainKotlin().filter { RepoFiles.relative(it) !in setOf(REQUEST_FILE, BILDER_FILE, GAST_FILE) }.flatMap { f ->
             val rel = RepoFiles.relative(f)
             // HomesHttp copies the one OkHttpClient with newBuilder(), a client and no request
             val banned = listOf(".header(", ".addHeader(", ".method(") +

@@ -25,6 +25,7 @@ import cloud.dopp.homes.einrichtung.Abschnitte
 import cloud.dopp.homes.einrichtung.Seitenfenster
 import cloud.dopp.homes.widget.HomesPages
 import okhttp3.OkHttpClient
+import okhttp3.Request
 import okhttp3.RequestBody
 import org.json.JSONArray
 import org.json.JSONObject
@@ -35,7 +36,7 @@ import kotlin.concurrent.thread
  * sollte in die App.“): the last answer there at once ([Vorrat]), the new one drawn in place behind it. A quiet line says
  * when Homes does not answer. A Homes that has no such answer yet: its [seite] opens instead.
  */
-abstract class Blatt(@StringRes private val titel: Int, private val seite: String, private val lesen: Napi.Endpoint, frist: Long = 50) : AppCompatActivity() {
+abstract class Blatt(@StringRes private val titel: Int, private val seite: String, private val lesen: Napi.Endpoint?, frist: Long = 50) : AppCompatActivity() {
 
     /** What Homes said, and how: [code] 0 when nobody answered in time. */
     private class Antwort(val code: Int, val o: JSONObject?) {
@@ -43,7 +44,7 @@ abstract class Blatt(@StringRes private val titel: Int, private val seite: Strin
     }
 
     /** [frist]: how long an answer may take; a wish asks what the box has first, up to 45 s. */
-    private val http: OkHttpClient by lazy { HomesHttp.client(connect = 8, read = frist) }
+    protected open val http: OkHttpClient by lazy { HomesHttp.client(connect = 8, read = frist) }
     protected lateinit var leiste: Leiste
     private val haupt = Handler(Looper.getMainLooper())
     private val nochmal = Runnable { holen() }
@@ -56,6 +57,14 @@ abstract class Blatt(@StringRes private val titel: Int, private val seite: Strin
 
     /** The question asked last; an older one's answer is not shown any more. */
     private var frage = 0
+
+    /** What is asked of whom: Homes, as this phone's person; null while there is none. [e] null: a page that is not Homes' own API. */
+    protected open fun anfrage(e: Napi.Endpoint?, body: RequestBody?): Request? {
+        return e?.request(ServerStore.baseUrl(this) ?: return null, TokenStore.get(this) ?: return null, body = body)
+    }
+
+    /** What to say when nobody answered as Homes does; none: that it is silent. */
+    protected open val stumm: Int? = null
 
     /** [o] into [inhalt], and what stands below the screen's own part into [unten]; both are empty. */
     protected abstract fun zeichnen(o: JSONObject, inhalt: ViewGroup, unten: ViewGroup)
@@ -109,22 +118,16 @@ abstract class Blatt(@StringRes private val titel: Int, private val seite: Strin
         if (!laeuft) rufe(lesen, null, ::angekommen) // else what is being done brings the new state
     }
 
-    private fun rufe(e: Napi.Endpoint, body: RequestBody?, fertig: (Antwort) -> Unit) {
+    private fun rufe(e: Napi.Endpoint?, body: RequestBody?, fertig: (Antwort) -> Unit) {
         val dies = ++frage
         thread(name = "blatt") {
-            val base = ServerStore.baseUrl(this)
-            val token = TokenStore.get(this)
-            val a = if (base == null || token == null) {
-                Antwort(ENTKOPPELT, null)
-            } else {
-                HomesHttp.rufe(http, e.request(base, token, body = body), Antwort(0, null), Antwort(0, null)) { c, b -> Antwort(c, HomesHttp.json(b)) }
-            }
+            val a = anfrage(e, body)?.let { r -> HomesHttp.rufe(http, r, Antwort(0, null), Antwort(0, null)) { c, b -> Antwort(c, HomesHttp.json(b)) } } ?: Antwort(ENTKOPPELT, null)
             runOnUiThread { if (!isDestroyed && dies == frage) fertig(a) }
         }
     }
 
     private fun angekommen(a: Antwort) {
-        if (a.code in ALT) {
+        if (a.code in ALT && lesen != null) {
             if (!vorn || ohne != null) return
             ServerStore.baseUrl(this)?.let { Seitenfenster.oeffnen(this, HomesPages.url(it, seite).toUri()) } // the page, not this screen again
             return finish()
@@ -147,7 +150,7 @@ abstract class Blatt(@StringRes private val titel: Int, private val seite: Strin
      */
     protected fun tun(e: Napi.Endpoint, body: JSONObject, knopf: TextView?, @StringRes warte: Int, fertig: (JSONObject?) -> Unit) = tun(e, body.asBody(), knopf, warte, fertig)
 
-    protected fun tun(e: Napi.Endpoint, body: RequestBody, knopf: TextView?, @StringRes warte: Int, fertig: (JSONObject?) -> Unit) {
+    protected fun tun(e: Napi.Endpoint?, body: RequestBody, knopf: TextView?, @StringRes warte: Int, fertig: (JSONObject?) -> Unit) {
         if (laeuft) return leiste.sagen(getString(R.string.blatt_moment))
         laeuft = true
         knopf?.setText(warte) ?: leiste.sagen(getString(warte))
@@ -195,7 +198,7 @@ abstract class Blatt(@StringRes private val titel: Int, private val seite: Strin
             a.gut -> ""
             a.code == ENTKOPPELT -> getString(R.string.einkauf_entkoppelt)
             else -> HomesHttp.text(a.o, BlattJson.FEHLER) ?: getString(
-                when {
+                stumm ?: when {
                     leer -> R.string.blatt_nichts
                     a.code == 0 -> R.string.blatt_kein_netz
                     else -> R.string.blatt_stumm

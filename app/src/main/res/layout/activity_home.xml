@@ -148,6 +148,14 @@
                 android:layout_height="wrap_content"
                 android:layout_marginTop="@dimen/space_xs"
                 android:text="@string/qr_scan" />
+
+            <Button
+                android:id="@+id/gast_btn"
+                style="@style/Widget.Homes.Button.Ghost"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/space_xs"
+                android:visibility="gone" />
         </LinearLayout>
 
         <!-- Paired: the person's favorite devices first (owner, 2026-11-02), then

@@ -417,13 +417,22 @@ class HoerenPreviewTest {
         assertEquals(listOf("springen true", "herz", "reihe", "schlaf"), getippt)
         // owner 2026-12-26: „auf dem Zeitstrahl die Lautstärke darstellen“
         val welle = List(120) { i -> (if (i in 40..55 || i in 80..100) 85 else if (i < 8 || i > 112) 15 else 50) + (i * 37) % 15 }
-        val zeilen = listOf("Leinen los, die Nacht ist weit", "Lichter am Kai", "Und keiner fragt, wohin wir gehn").mapIndexed { i, t -> Kapitel(60.0 + 30 * i, t) }
+        val zeilen = listOf("Leinen los, die Nacht ist weit", "Lichter am Kai", "", "Und keiner fragt, wohin wir gehn").mapIndexed { i, t -> Kapitel(60.0 + 30 * i, t) }
         val mit = spieler(Spielstand(lied, 97.0, 245.0, spielt = true, bild = listOf("/lied"), herz = true, dazu = Dazu("l1", welle, zeilen)), "lied-welle")
         assertEquals("Liedtext", mit.findViewById<Button>(R.id.spieler_kapitel).text)
         assertFalse("lines are no chapters", mit.findViewById<View>(R.id.spieler_kapitel_vor).isVisible)
         assertEquals("Lichter am Kai", mit.findViewById<TextView>(R.id.spieler_kapitel_jetzt).text)
         mit.findViewById<View>(R.id.spieler_rolle).scrollTo(0, 2000)
         malen(mit, "lied-text")
+        assertFalse("a pause is no empty line", mit.findViewById<ViewGroup>(R.id.spieler_kapitel_liste).getChildAt(2).isVisible)
+        // owner 2026-12-26: „der Bandname ist aber draußen“, on a screen this low
+        val dichte = ctx.resources.displayMetrics.density
+        mit.findViewById<View>(R.id.spieler_rolle).scrollTo(0, 0)
+        malen(mit, "lied-niedrig", h = (610 * dichte).toInt())
+        val rolle = mit.findViewById<View>(R.id.spieler_rolle)
+        val von = mit.findViewById<View>(R.id.spieler_von)
+        val unten = android.graphics.Rect(0, 0, von.width, von.height).also { (rolle as ViewGroup).offsetDescendantRectToMyCoords(von, it) }.bottom
+        assertTrue("the band is in sight: $unten of ${rolle.height}", unten <= rolle.height)
         val dort = spieler(Spielstand(lied, 97.0, 245.0, spielt = true, box = Box("x", "Küche"), laut = 0.4, herz = false, satz = "Läuft auf „Küche“."), "lied-box")
         assertFalse("the phone's own two", dort.findViewById<View>(R.id.spieler_reihe).isVisible)
         assertTrue(dort.findViewById<View>(R.id.spieler_vor).isVisible)
