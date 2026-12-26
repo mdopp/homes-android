@@ -109,7 +109,10 @@ class SpielerAnsicht(private val root: View, private val taten: Taten) {
         root.findViewById<TextView>(R.id.spieler_titel).text = z.stueck.titel
         root.findViewById<TextView>(R.id.spieler_von).text = z.stueck.von
         Bilder.zeigen(root.findViewById(R.id.spieler_bild), z.bild, if (z.stueck.musik != null) R.drawable.ic_modul_musik else R.drawable.ic_modul_podcasts, ::faerben)
-        root.findViewById<TextView>(R.id.spieler_text).text = z.dazu?.text ?: z.stueck.text
+        root.findViewById<TextView>(R.id.spieler_text).run {
+            text = z.dazu?.text ?: z.stueck.text
+            isVisible = text.isNotEmpty()
+        }
         kapitel(z)
         val radio = z.stueck.radio != null
         pause(root.findViewById(R.id.spieler_pause), z.spielt, radio)
@@ -185,6 +188,8 @@ class SpielerAnsicht(private val root: View, private val taten: Taten) {
                     isVisible = z.dazu == null
                 }
                 v.findViewById<TextView>(R.id.kapitel_titel).text = k.titel
+                if (z.dazu != null) v.minimumHeight = 0 // a song's lines stand close, as a text
+                v.isVisible = k.titel.isNotBlank() // a pause in the singing is no line
                 v.setOnClickListener { taten.suchen(k.start) }
                 liste.addView(v)
             }
