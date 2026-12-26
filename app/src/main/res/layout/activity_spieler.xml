@@ -8,7 +8,7 @@
     android:layout_height="match_parent"
     android:orientation="vertical">
 
-    <ScrollView
+    <cloud.dopp.homes.hoeren.player.SpielerRolle
         android:id="@+id/spieler_rolle"
         android:layout_width="match_parent"
         android:layout_height="0dp"
@@ -36,6 +36,7 @@
                 android:scaleType="centerCrop" />
 
             <LinearLayout
+                android:id="@+id/spieler_kopf"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="@dimen/space_lg"
@@ -88,7 +89,7 @@
                 android:layout_marginTop="@dimen/space_md"
                 android:orientation="vertical" />
         </LinearLayout>
-    </ScrollView>
+    </cloud.dopp.homes.hoeren.player.SpielerRolle>
 
     <LinearLayout
         android:layout_width="match_parent"
