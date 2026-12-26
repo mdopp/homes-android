@@ -1818,8 +1818,10 @@ to check (`verbindung/BoxWeg.kt`, channel `box`, low importance).
 (The owner, 2026-12-25, to the concept with twelve screens: „Android Auto ist erst einmal egal. Und Leg dann einfach
 los“.) `hoeren/musik/`, played by (x)'s service; Homes' side is homes `docs/REFERENCE.md`, `/napi/hoeren/musik…`.
 
-- **The head** (owner 2026-12-26: „Grundsätzlich sollte so etwas da sein!“), its title too, slides away while reading on and comes back with the first pull down: of „Hören“ the
-  parts stay, of „Bands und Alben“ the three halves with the sign that sorts, of „Einkauf“ nothing.
+- **The head** (`ui/Kopf.kt`, gestaltung ADR 0002; owner 2026-12-26) of „Hören“, „Sehen“, „Einkauf“ and their pages:
+  opened by an icon or a link it says Homes, a green line, and the page's name, with the field below; reading on, the
+  logo turns into the area's sign, and sign, name and field share one row that stays, with the parts under it. It rests
+  only large or small. Opened from the start page it is small at once.
 - **The look** (owner 2026-12-26): the covers give the colour (`Bilder.farben`: the page's glow, the mix, the bar of what
   plays), the rest is quiet; no boxes around rows, one field with the plus inside, the parts of a page as words with a
   line, bands round, all else with the covers' corners; orange plays, chooses and adds.

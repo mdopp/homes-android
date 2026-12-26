@@ -9,6 +9,7 @@ import cloud.dopp.homes.data.Napi.BlattJson
 import cloud.dopp.homes.data.Napi.GesehenJson
 import cloud.dopp.homes.data.Napi.WunschWort
 import cloud.dopp.homes.ui.Blatt
+import cloud.dopp.homes.ui.Kopf
 import cloud.dopp.homes.ui.karte
 import cloud.dopp.homes.ui.zeile
 import cloud.dopp.homes.widget.HomesPages
@@ -24,6 +25,10 @@ class SehenActivity : Blatt(R.string.gesehen_titel, HomesPages.GESEHEN, Napi.GES
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        findViewById<Kopf>(R.id.blatt_titel).apply {
+            bereich(R.drawable.ic_modul_filme, R.color.bereich_sehen)
+            gross = Kopf.vonAussen(this@SehenActivity, savedInstanceState)
+        }
         wuensche = Wuensche(this, { it != WunschWort.MUSIK && it != WunschWort.BUCH }, { body, warte, fertig -> tun(Napi.WUENSCHE, body, null, warte, fertig) }, { satz, zurueck -> leiste.sagen(satz, zurueck) }, ::oeffnen)
     }
 

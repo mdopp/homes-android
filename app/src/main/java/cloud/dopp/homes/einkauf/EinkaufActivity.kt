@@ -21,6 +21,7 @@ import cloud.dopp.homes.data.Napi.KannKey
 import cloud.dopp.homes.data.ServerStore
 import cloud.dopp.homes.einrichtung.Abschnitte
 import cloud.dopp.homes.einrichtung.Bilder
+import cloud.dopp.homes.ui.Kopf
 import cloud.dopp.homes.ui.Leiste
 import cloud.dopp.homes.ui.StartAngebot
 import cloud.dopp.homes.ui.reihe
@@ -61,6 +62,7 @@ class EinkaufActivity : AppCompatActivity() {
         Leiste.einruecken(findViewById(R.id.einkauf_root))
         wahl = savedInstanceState?.getString(WAHL)
         leiste = Leiste(this)
+        findViewById<Kopf>(R.id.einkauf_kopf).gross = Kopf.vonAussen(this, savedInstanceState)
         feld = findViewById(R.id.einkauf_feld)
         feld.setOnEditorActionListener { _, _, _ -> dazu(); true } // the keyboard stays for the next one
         findViewById<View>(R.id.einkauf_dazu).setOnClickListener { dazu() }
@@ -160,7 +162,7 @@ class EinkaufActivity : AppCompatActivity() {
         val rezepte = HomesPages.page(e?.rezepte)
         val eigene = z != null && z != e.zettel.firstOrNull() // another list has its name above it, and the way back
         findViewById<View>(R.id.einkauf_reiter).isVisible = rezepte != null && !eigene
-        findViewById<TextView>(R.id.einkauf_kopf).text = if (eigene) z?.name else getString(R.string.einkauf_titel)
+        findViewById<Kopf>(R.id.einkauf_kopf).text = z?.name?.takeIf { eigene } ?: getString(R.string.einkauf_titel)
         zurueck.isEnabled = eigene
         val nein = EinkaufStore.nein(this)
         findViewById<TextView>(R.id.einkauf_nein).apply {

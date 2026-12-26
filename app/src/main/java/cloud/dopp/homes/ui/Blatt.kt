@@ -73,7 +73,7 @@ abstract class Blatt(@StringRes private val titel: Int, private val seite: Strin
         WindowCompat.setDecorFitsSystemWindows(window, false)
         setContentView(R.layout.activity_blatt)
         Leiste.einruecken(findViewById(R.id.blatt_root))
-        findViewById<TextView>(R.id.blatt_titel).setText(titel)
+        findViewById<Kopf>(R.id.blatt_titel).text = getString(titel)
         leiste = Leiste(this)
         gezeigt = HomesHttp.json(Vorrat.lies(this, vorrat)) ?: ohne
     }

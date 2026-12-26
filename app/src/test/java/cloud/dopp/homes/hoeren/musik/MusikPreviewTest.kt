@@ -163,7 +163,7 @@ class MusikPreviewTest {
         cloud.dopp.homes.hoeren.player.LaeuftGerade.zeigen(h.findViewById(R.id.laeuft), cloud.dopp.homes.hoeren.player.Spielstand(lied, 90.0, 245.0, spielt = true, bild = listOfNotNull(lied.bild)))
         repeat(5) { shadowOf(Looper.getMainLooper()).idle() }
         malen(h.window.decorView, "platz-ruhe")
-        assertEquals("owner: „Grundsätzlich sollte so etwas da sein!“", "Hören", h.findViewById<TextView>(R.id.hoeren_kopf).run { if (visibility == View.VISIBLE) text.toString() else null })
+        assertEquals("owner: „Grundsätzlich sollte so etwas da sein!“", "Hören", h.findViewById<cloud.dopp.homes.ui.Kopf>(R.id.hoeren_kopf).run { if (visibility == View.VISIBLE) text.toString() else null })
         assertEquals("down to the edge", h.findViewById<View>(R.id.hoeren_root).height, h.findViewById<View>(R.id.laeuft).bottom)
         val (vor, nach) = weiter(h, R.id.hoeren_liste, R.id.hoeren_oben, "platz-weiter")
         assertTrue("$vor -> $nach", nach < vor)

@@ -6,68 +6,68 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:focusableInTouchMode="true"
-    android:orientation="vertical"
-    android:paddingTop="@dimen/space_xs">
+    android:orientation="vertical">
 
     <androidx.coordinatorlayout.widget.CoordinatorLayout
         android:layout_width="match_parent"
         android:layout_height="0dp"
         android:layout_weight="1">
 
-        <!-- Gone while reading on, back with the first pull down; the last rows without a flag stay (owner 2026-12-26). -->
+        <!-- The page's head (ui/Kopf.kt); the rows below it stay (owner 2026-12-26). -->
         <com.google.android.material.appbar.AppBarLayout
             android:id="@+id/hoeren_oben"
             style="@style/Widget.Homes.Rutschkopf"
             android:layout_width="match_parent"
             android:layout_height="wrap_content">
 
-            <TextView
+            <cloud.dopp.homes.ui.Kopf
                 android:id="@+id/hoeren_kopf"
-                style="@style/Text.Homes.Seite"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                app:layout_scrollFlags="scroll|enterAlways|snap"
-                android:minHeight="48dp"
-                android:gravity="center_vertical"
-                android:text="@string/hoeren_titel" />
+                android:src="@drawable/ic_modul_hoeren"
+                android:text="@string/hoeren_titel"
+                android:tint="@color/bereich_hoeren"
+                app:layout_scrollFlags="scroll|exitUntilCollapsed|snap">
 
-            <LinearLayout
-                android:id="@+id/hoeren_feld"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                app:layout_scrollFlags="scroll|enterAlways|snap"
-                android:layout_marginTop="@dimen/space_xs"
-                android:background="@drawable/hoeren_feld"
-                android:orientation="horizontal">
+                <LinearLayout
+                    android:id="@+id/hoeren_feld"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:background="@drawable/hoeren_feld"
+                    android:orientation="horizontal">
 
-                <EditText
-                    android:id="@+id/hoeren_suche"
-                    android:layout_width="0dp"
-                    android:layout_height="52dp"
-                    android:layout_weight="1"
-                    android:background="@null"
-                    android:drawableStart="@drawable/ic_suche"
-                    android:drawablePadding="@dimen/space_sm"
-                    android:drawableTint="@color/gestaltung_muted"
-                    android:hint="@string/hoeren_suche"
-                    android:imeOptions="actionSearch"
-                    android:importantForAutofill="no"
-                    android:inputType="text"
-                    android:maxLines="1"
-                    android:paddingStart="@dimen/space_md"
-                    android:paddingEnd="@dimen/space_md"
-                    android:textColor="@color/gestaltung_ink"
-                    android:textColorHint="@color/gestaltung_muted" />
+                    <EditText
+                        android:id="@+id/hoeren_suche"
+                        android:layout_width="0dp"
+                        android:layout_height="match_parent"
+                        android:layout_weight="1"
+                        android:background="@null"
+                        android:drawableStart="@drawable/ic_suche"
+                        android:drawablePadding="@dimen/space_sm"
+                        android:drawableTint="@color/gestaltung_muted"
+                        android:gravity="center_vertical"
+                        android:hint="@string/hoeren_suche"
+                        android:imeOptions="actionSearch"
+                        android:importantForAutofill="no"
+                        android:inputType="text"
+                        android:maxLines="1"
+                        android:paddingStart="@dimen/space_md"
+                        android:paddingTop="0dp"
+                        android:paddingEnd="@dimen/space_md"
+                        android:paddingBottom="0dp"
+                        android:textColor="@color/gestaltung_ink"
+                        android:textColorHint="@color/gestaltung_muted" />
 
-                <ImageButton
-                    android:id="@+id/hoeren_plus"
-                    android:layout_width="52dp"
-                    android:layout_height="52dp"
-                    android:background="?attr/selectableItemBackgroundBorderless"
-                    android:contentDescription="@string/hoeren_hinzufuegen"
-                    android:src="@drawable/ic_ctl_plus"
-                    app:tint="@color/gestaltung_accent" />
-            </LinearLayout>
+                    <ImageButton
+                        android:id="@+id/hoeren_plus"
+                        android:layout_width="52dp"
+                        android:layout_height="match_parent"
+                        android:background="?attr/selectableItemBackgroundBorderless"
+                        android:contentDescription="@string/hoeren_hinzufuegen"
+                        android:src="@drawable/ic_ctl_plus"
+                        app:tint="@color/gestaltung_accent" />
+                </LinearLayout>
+            </cloud.dopp.homes.ui.Kopf>
 
             <HorizontalScrollView
                 android:id="@+id/hoeren_reiter"

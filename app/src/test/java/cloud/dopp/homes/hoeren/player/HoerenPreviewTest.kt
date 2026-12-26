@@ -124,7 +124,7 @@ class HoerenPreviewTest {
     private fun liste(zeilen: List<Zeile>, kopf: String? = null, satz: String? = null, reiter: Int? = R.id.hoeren_reiter_alles, suche: String = "", laeuft: Spielstand? = null, name: String): View {
         val v = LayoutInflater.from(dunkel).inflate(R.layout.activity_hoeren, null)
         v.layoutDirection = View.LAYOUT_DIRECTION_LTR
-        kopf?.let { v.findViewById<TextView>(R.id.hoeren_kopf).text = it }
+        kopf?.let { v.findViewById<cloud.dopp.homes.ui.Kopf>(R.id.hoeren_kopf).text = it }
         v.findViewById<TextView>(R.id.hoeren_stand).apply {
             text = satz
             isVisible = satz != null

@@ -6,30 +6,28 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:focusableInTouchMode="true"
-    android:orientation="vertical"
-    android:paddingTop="@dimen/space_xs">
+    android:orientation="vertical">
 
     <androidx.coordinatorlayout.widget.CoordinatorLayout
         android:layout_width="match_parent"
         android:layout_height="0dp"
         android:layout_weight="1">
 
-        <!-- Gone while reading on, back with the first pull down; the last rows without a flag stay (owner 2026-12-26). -->
+        <!-- The page's head (ui/Kopf.kt); the rows below it stay (owner 2026-12-26). -->
         <com.google.android.material.appbar.AppBarLayout
             android:id="@+id/musik_oben"
             style="@style/Widget.Homes.Rutschkopf"
             android:layout_width="match_parent"
             android:layout_height="wrap_content">
 
-            <TextView
+            <cloud.dopp.homes.ui.Kopf
                 android:id="@+id/musik_kopf"
-                style="@style/Text.Homes.Seite"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                app:layout_scrollFlags="scroll|enterAlways|snap"
-                android:gravity="center_vertical"
-                android:minHeight="48dp"
-                android:text="@string/musik" />
+                android:src="@drawable/ic_modul_musik"
+                android:text="@string/musik"
+                android:tint="@color/bereich_hoeren"
+                app:layout_scrollFlags="scroll|exitUntilCollapsed|snap" />
 
             <LinearLayout
                 android:id="@+id/musik_reiter"

@@ -6,76 +6,75 @@
     android:id="@+id/einkauf_root"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:orientation="vertical"
-    android:paddingTop="@dimen/space_xs">
+    android:focusableInTouchMode="true"
+    android:orientation="vertical">
 
     <androidx.coordinatorlayout.widget.CoordinatorLayout
         android:layout_width="match_parent"
         android:layout_height="0dp"
         android:layout_weight="1">
 
-        <!-- Gone while reading on, back with the first pull down; the last rows without a flag stay (owner 2026-12-26). -->
+        <!-- The page's head (ui/Kopf.kt); the rows below it stay (owner 2026-12-26). -->
         <com.google.android.material.appbar.AppBarLayout
             android:id="@+id/einkauf_oben"
             style="@style/Widget.Homes.Rutschkopf"
             android:layout_width="match_parent"
             android:layout_height="wrap_content">
 
-            <TextView
+            <cloud.dopp.homes.ui.Kopf
                 android:id="@+id/einkauf_kopf"
-                style="@style/Text.Homes.Seite"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                app:layout_scrollFlags="scroll|enterAlways|snap"
-                android:gravity="center_vertical"
-                android:minHeight="48dp"
-                android:text="@string/einkauf_titel" />
+                android:src="@drawable/ic_modul_einkauf"
+                android:text="@string/einkauf_titel"
+                android:tint="@color/bereich_einkauf"
+                app:layout_scrollFlags="scroll|exitUntilCollapsed|snap">
+
+                <LinearLayout
+                    android:id="@+id/einkauf_eingabe"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:background="@drawable/hoeren_feld"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal">
+
+                    <EditText
+                        android:id="@+id/einkauf_feld"
+                        android:layout_width="0dp"
+                        android:layout_height="match_parent"
+                        android:layout_weight="1"
+                        android:background="@null"
+                        android:gravity="center_vertical"
+                        android:hint="@string/einkauf_feld"
+                        android:imeOptions="actionDone"
+                        android:importantForAutofill="no"
+                        android:inputType="textCapSentences"
+                        android:maxLength="200"
+                        android:maxLines="1"
+                        android:paddingStart="@dimen/space_md"
+                        android:paddingTop="0dp"
+                        android:paddingEnd="@dimen/space_xs"
+                        android:paddingBottom="0dp"
+                        android:textColor="@color/gestaltung_ink"
+                        android:textColorHint="@color/gestaltung_muted"
+                        android:textSize="@dimen/text_title" />
+
+                    <ImageButton
+                        android:id="@+id/einkauf_dazu"
+                        android:layout_width="52dp"
+                        android:layout_height="match_parent"
+                        android:background="?android:attr/selectableItemBackgroundBorderless"
+                        android:contentDescription="@string/einkauf_dazu"
+                        android:src="@drawable/ic_ctl_plus"
+                        app:tint="@color/gestaltung_accent" />
+                </LinearLayout>
+            </cloud.dopp.homes.ui.Kopf>
 
             <include
                 layout="@layout/einkauf_reiter"
                 android:layout_width="match_parent"
                 android:layout_height="48dp"
-                app:layout_scrollFlags="scroll|enterAlways|snap"
-                android:layout_marginBottom="@dimen/space_xs"
                 android:visibility="gone" />
-
-            <LinearLayout
-                android:id="@+id/einkauf_eingabe"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                app:layout_scrollFlags="scroll|enterAlways|snap"
-                android:background="@drawable/hoeren_feld"
-                android:gravity="center_vertical"
-                android:orientation="horizontal">
-
-                <EditText
-                    android:id="@+id/einkauf_feld"
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_weight="1"
-                    android:background="@null"
-                    android:hint="@string/einkauf_feld"
-                    android:imeOptions="actionDone"
-                    android:importantForAutofill="no"
-                    android:inputType="textCapSentences"
-                    android:maxLength="200"
-                    android:maxLines="1"
-                    android:minHeight="52dp"
-                    android:paddingStart="@dimen/space_md"
-                    android:paddingEnd="@dimen/space_xs"
-                    android:textColor="@color/gestaltung_ink"
-                    android:textColorHint="@color/gestaltung_muted"
-                    android:textSize="@dimen/text_title" />
-
-                <ImageButton
-                    android:id="@+id/einkauf_dazu"
-                    android:layout_width="52dp"
-                    android:layout_height="52dp"
-                    android:background="?android:attr/selectableItemBackgroundBorderless"
-                    android:contentDescription="@string/einkauf_dazu"
-                    android:src="@drawable/ic_ctl_plus"
-                    app:tint="@color/gestaltung_accent" />
-            </LinearLayout>
 
             <TextView
                 android:id="@+id/einkauf_stand"

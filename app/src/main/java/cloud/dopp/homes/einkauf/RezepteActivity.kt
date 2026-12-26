@@ -13,6 +13,7 @@ import cloud.dopp.homes.data.HomesHttp
 import cloud.dopp.homes.data.Napi
 import cloud.dopp.homes.data.Napi.RezeptJson
 import cloud.dopp.homes.ui.Blatt
+import cloud.dopp.homes.ui.Kopf
 import cloud.dopp.homes.ui.karte
 import cloud.dopp.homes.widget.HomesPages
 import org.json.JSONObject
@@ -29,12 +30,10 @@ class RezepteActivity : Blatt(R.string.einkauf_titel, HomesPages.REZEPTE, Napi.R
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        val fest = findViewById<ViewGroup>(R.id.blatt_fest)
-        (fest.parent as ViewGroup).apply { // above the recipes, and not drawn again with them
-            removeView(fest)
-            addView(fest, 1)
-        }
-        layoutInflater.inflate(R.layout.rezepte_kopf, fest)
+        val kopf = findViewById<Kopf>(R.id.blatt_titel)
+        kopf.bereich(R.drawable.ic_modul_einkauf, R.color.bereich_einkauf)
+        layoutInflater.inflate(R.layout.rezepte_kopf, kopf)
+        layoutInflater.inflate(R.layout.einkauf_reiter, findViewById(R.id.blatt_oben))
         findViewById<View>(R.id.einkauf_reiter_rezepte).isSelected = true
         findViewById<View>(R.id.einkauf_reiter_liste).setOnClickListener { finish() }
         feld = findViewById(R.id.rezepte_feld)
