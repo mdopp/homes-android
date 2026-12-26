@@ -26,6 +26,7 @@ import cloud.dopp.homes.kann.KannStore
 import cloud.dopp.homes.kann.Liste
 import cloud.dopp.homes.kann.hat
 import cloud.dopp.homes.standort.StandortStore
+import cloud.dopp.homes.teilen.Austausch
 import cloud.dopp.homes.teilen.Behalten
 import cloud.dopp.homes.teilen.BehalteneActivity
 import cloud.dopp.homes.teilen.GastWlanActivity
@@ -116,6 +117,10 @@ class EinstellungenActivity : AppCompatActivity() {
         return listOf(
             zu(R.drawable.ic_ausloeser, R.string.gast_titel, Behalten.gastWlan(this)?.ssid ?: anAus(false), GastWlanActivity::class.java),
             zu(R.drawable.ic_ausloeser, R.string.behalten_titel, resources.getQuantityString(R.plurals.behalten_anzahl, behalten, behalten), BehalteneActivity::class.java),
+            Reihe(R.drawable.ic_modul_kontakte, getString(R.string.austausch_beruehrung), anAus(Austausch.beiBeruehrung(this))) {
+                Austausch.setzeBeiBeruehrung(this, !Austausch.beiBeruehrung(this))
+                render()
+            },
         )
     }
 

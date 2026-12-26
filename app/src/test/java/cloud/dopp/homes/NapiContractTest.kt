@@ -281,6 +281,7 @@ class NapiContractTest {
                 "POST", "/napi/notizen", "internal/pages/notizen_app.go: noFrage; {fehler} with 400, 409, 410",
                 body = setOf("tun", "name", "titel", "text", "stand", "id"), required = setOf("tun"), sends = setOf("notizen", "name", "titel", "text", "art", "suche", "hinweis", "satz", "korb", "html", "stand", "quelle", "fest", "rezept", "portionen", "zutaten", "fehler"),
             ),
+            Route("GET", "/napi/kontakte", "internal/pages/kontakte_app.go: koAntwort; {fehler} with 503", sends = setOf("teile", "titel", "kontakte", "hinweis", "fragen", "gaeste", "uid", "name", "text", "seite", "zeilen", "art", "wert", "fehler")),
             Route(
                 "GET", "/napi/dokumente", "internal/pages/dokumente_app.go: doAntwort",
                 query = mapOf("q" to null, "bereich" to null, "typ" to null, "person" to null, "nur" to null, "tut" to null, "seit" to null), sends = setOf("dokumente", "titel", "text", "link", "suche", "hinweis", "teile", "wahl", "wort", "feld", "wert", "ablegen", "scan", "laeuft", "tun", "eins", "satz", "tut", "seit", "fehler"),
@@ -769,7 +770,7 @@ class NapiContractTest {
             "GET /napi/automationen", "POST /napi/ausloeser/tag/{tag}/verbinden", "POST /napi/ausloeser/tag/{tag}/loesen",
             "POST /napi/ausloeser/tag/{tag}/neu", "GET /napi/ausloeser/freigabe/{id}",
             "POST /napi/netzlaufwerk", "GET /napi/einkauf", "POST /napi/einkauf",
-            "GET /napi/musik", "POST /napi/musik/datei", "GET /napi/gesehen", "GET /napi/fuer-dich", "POST /napi/fuer-dich", "GET /napi/gaeste", "POST /napi/gaeste", "GET /napi/notizen", "POST /napi/notizen", "GET /napi/dokumente", "POST /napi/dokumente", "GET /napi/energie", "GET /napi/geraete", "POST /napi/geraete", "GET /napi/rezepte", "POST /napi/wuensche",
+            "GET /napi/musik", "POST /napi/musik/datei", "GET /napi/gesehen", "GET /napi/fuer-dich", "POST /napi/fuer-dich", "GET /napi/gaeste", "POST /napi/gaeste", "GET /napi/notizen", "POST /napi/notizen", "GET /napi/kontakte", "GET /napi/dokumente", "POST /napi/dokumente", "GET /napi/energie", "GET /napi/geraete", "POST /napi/geraete", "GET /napi/rezepte", "POST /napi/wuensche",
             "GET /napi/discogs", "POST /napi/discogs", "POST /napi/platte", "POST /napi/platte/dazu", "GET /napi/platte/bild",
             "GET /napi/messen", "POST /napi/messen/{id}/antwort", "POST /napi/messen/{id}/ergebnis",
             "GET /napi/auftraege", "POST /napi/auftraege", "GET /napi/auftraege/{id}", "POST /napi/auftraege/{id}/nachricht",
@@ -1114,7 +1115,7 @@ class NapiContractTest {
     /** No query string is written by hand either: it comes from the endpoint's parameters. */
     @Test
     fun noQueryIsWrittenByHand() {
-        val wrong = literals().filter { (_, s) -> Regex("""[?&][a-z_]+=""").containsMatchIn(s) }
+        val wrong = literals().filter { (_, s) -> Regex("""[?&][a-z_]+=""").containsMatchIn(s) && !s.startsWith("geo:") } // a map's, not Homes'
             .map { (at, s) -> "$at: \"$s\"" }
         assertTrue("query strings by hand:\n" + wrong.joinToString("\n"), wrong.isEmpty())
     }
@@ -1144,7 +1145,7 @@ class NapiContractTest {
         HOMES.forEach { r ->
             assertTrue(r.toString(), r.method in setOf("GET", "POST", "HEAD", "PATCH", "PUT", "DELETE"))
             assertTrue(r.toString(), r.path.startsWith("/napi/"))
-            assertTrue(r.toString(), r.at.startsWith("internal/napi/") || r.path in setOf("/napi/koppeln", "/napi/fuer-dich", "/napi/gaeste", "/napi/notizen", "/napi/dokumente", "/napi/energie"))
+            assertTrue(r.toString(), r.at.startsWith("internal/napi/") || r.path in setOf("/napi/koppeln", "/napi/fuer-dich", "/napi/gaeste", "/napi/notizen", "/napi/kontakte", "/napi/dokumente", "/napi/energie"))
         }
         assertEquals(HOMES.size, HOMES.map { "${it.method} ${it.path}" }.toSet().size)
         assertTrue(same("/napi/portal/camera/{x}/snapshot", "/napi/portal/camera/{entity_id}/snapshot"))

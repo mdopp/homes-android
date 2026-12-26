@@ -35,8 +35,6 @@
     <string name="fragen_erlauben">Zugriff erlauben</string>
     <string name="fragen_ohne_zugriff">Ohne Zugriff kann Homes den Kontakt nicht lesen. Du kannst ihn auch aus den Kontakten teilen: „Senden“ → „vCard-Datei (VCF)“ → „Daten erfragen (Homes)“.</string>
     <string name="fragen_kontakt_unlesbar">Der Kontakt ließ sich nicht lesen. Wähle ihn noch einmal.</string>
-    <string name="fragen_kontakt">Kontakt fragen</string>
-    <string name="fragen_kontakt_unterzeile">Daten eines Kontakts prüfen und ergänzen lassen</string>
     <string name="erfragen_frage">Wen möchtest du fragen?</string>
     <string name="erfragen_erklaerung">Neue Person: ein Link, auf dem sie sich einträgt. Bestehender Kontakt: seine Daten prüfen und ergänzen lassen.</string>
     <string name="erfragen_neu">Neue Person</string>

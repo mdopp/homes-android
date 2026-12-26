@@ -1848,6 +1848,24 @@ object Napi {
         reply = listOf(SeiteJson, NotizJson),
     )
 
+    /** Kontakte (owner 2026-12-26, homes `internal/pages/kontakte_app.go`): the house's, one's own, an admin's guests, each with all that is known. */
+    object LeuteJson {
+        const val TEILE = "teile"
+        const val TITEL = BlattJson.TITEL
+        const val HINWEIS = SeiteJson.HINWEIS
+        const val KONTAKTE = KontakteJson.KONTAKTE
+        const val FRAGEN = "fragen"
+        const val GAESTE = KannKey.GAESTE
+        const val UID = FragenJson.UID
+        const val NAME = NotizJson.NAME
+        const val TEXT = BlattJson.TEXT
+        const val SEITE = LageJson.SEITE
+        const val ZEILEN = BlattJson.ZEILEN
+        const val ART = NotizJson.ART
+        const val WERT = GaesteJson.WERT
+    }
+    val KONTAKTE_LISTE = Endpoint(Method.GET, "/napi/kontakte", reply = listOf(LeuteJson))
+
     /** The documents, what narrows them, the scanner (owner 2026-12-26, homes `internal/pages/dokumente_app.go`). */
     object DokumenteJson {
         const val DOKUMENTE = "dokumente"
