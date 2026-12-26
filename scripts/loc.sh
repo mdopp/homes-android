@@ -206,7 +206,7 @@ budget realtime   641  #   636 -> 641 (caps lifted for the owner's wish 2026-12-
                        # 614 -> 632 (field bug 2026-11-29 (übernommene Korrektur kam nicht aufs Telefon), owner approved 2026-11-29 „Mach das“): the korrektur frame parsed and handled, the stream's opening asks what waits
                        # 632 -> 647 (owner 2026-12-01 (frisch vor dem Schreiben, Sperre aufheben), owner approved 2026-12-01 „Ja“): the karte frame read (KarteEvent) and handed to KorrekturJetzt
                        # 647 -> 664 (owner 2026-12-03 (Telefon misst für die Werkstatt), owner approved 2026-12-03 „Ja“): the messung frame read (MessungEvent) and handed to MessungFrage, also when the stream opens
-budget ausloeser  3456 #   3323 -> 3456 (owner approved 2026-12-24 „Ja. Und dann lass uns das auf dem Handy probieren“): automations and tags on one screen;   new package 2026-11-26 (owner approved 2026-11-26, homes ADR 0004 step 1): the phone as a
+budget ausloeser  3457 # 3456 -> 3457 (owner 2026-12-26: „Die App darf dafür wachsen.“): the shared head on „WLAN anbieten“;   3323 -> 3456 (owner approved 2026-12-24 „Ja. Und dann lass uns das auf dem Handy probieren“): automations and tags on one screen;   new package 2026-11-26 (owner approved 2026-11-26, homes ADR 0004 step 1): the phone as a
                        # trigger for HA — the touched tag's activity, the Auslöser screen (writing, naming, renaming, removing a tag;
                        # §2 owner 2026-11-26), the charger's receiver, the client;
                        # 1000 -> 1070 (owner approved 2026-11-26 „Go. Passt alles“, §4): „Was soll der Tag tun?“, the action

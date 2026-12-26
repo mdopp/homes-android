@@ -156,4 +156,5 @@
     <string name="skills_uebernehmen">Was davon in den Skill übernehmen?</string>
     <string name="skills_ruht">Ruht gerade: Laib lässt ihn nicht laufen.</string>
     <string name="skills_verweigert">Verweigert: Laib lässt ihn nicht laufen.</string>
+    <string name="werkstatt_liste">Übersicht</string>
 </resources>

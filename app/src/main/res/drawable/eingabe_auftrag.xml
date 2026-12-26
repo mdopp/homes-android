@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Aufträge: the one input line (a chat's), the field's ground, fully rounded, no edge. -->
+<!-- Aufträge: the one input line (a chat's), the field's ground, the covers' corners, no edge. -->
 <shape xmlns:android="http://schemas.android.com/apk/res/android"
     android:shape="rectangle">
     <solid android:color="@color/gestaltung_card" />
-    <corners android:radius="24dp" />
+    <corners android:radius="@dimen/radius_md" />
 </shape>

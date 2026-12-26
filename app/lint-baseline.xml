@@ -19,7 +19,7 @@
         errorLine2="                                                             ~~~~~~~~">
         <location
             file="src/main/java/cloud/dopp/homes/sicherung/SicherungStore.kt"
-            line="61"
+            line="56"
             column="62"/>
     </issue>
 
@@ -30,7 +30,7 @@
         errorLine2="                                                 ~~~~~~~~">
         <location
             file="src/main/java/cloud/dopp/homes/sicherung/SicherungStore.kt"
-            line="89"
+            line="87"
             column="50"/>
     </issue>
 
@@ -41,7 +41,7 @@
         errorLine2="                                               ~~~~~~~~">
         <location
             file="src/main/java/cloud/dopp/homes/sicherung/SicherungStore.kt"
-            line="97"
+            line="95"
             column="48"/>
     </issue>
 
@@ -52,7 +52,7 @@
         errorLine2="                                                                           ~~~~~~~~">
         <location
             file="src/main/java/cloud/dopp/homes/sicherung/SicherungStore.kt"
-            line="99"
+            line="97"
             column="76"/>
     </issue>
 
@@ -63,7 +63,7 @@
         errorLine2="                                           ~~~~~~~~">
         <location
             file="src/main/java/cloud/dopp/homes/sicherung/SicherungStore.kt"
-            line="108"
+            line="106"
             column="44"/>
     </issue>
 
@@ -74,7 +74,7 @@
         errorLine2="                                                                                                       ~~~~~~~~">
         <location
             file="src/main/java/cloud/dopp/homes/sicherung/SicherungStore.kt"
-            line="110"
+            line="108"
             column="104"/>
     </issue>
 
@@ -96,7 +96,7 @@
         errorLine2="                                                        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
             file="src/main/java/cloud/dopp/homes/realtime/LiveService.kt"
-            line="134"
+            line="119"
             column="57"/>
     </issue>
 
@@ -147,20 +147,13 @@
     <issue
         id="UnusedAttribute"
         message="Attribute `previewLayout` is only used in API level 31 and higher (current min is 23)"
-        errorLine1="    android:previewLayout=&quot;@layout/widget_device&quot;"
-        errorLine2="    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        errorLine1="    android:previewLayout=&quot;@layout/widget_device_klein&quot;"
+        errorLine2="    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
             file="src/main/res/xml/device_widget_info.xml"
             line="15"
             column="5"/>
     </issue>
-
-
-
-
-
-
-
 
     <issue
         id="UnusedAttribute"
@@ -235,7 +228,7 @@
         errorLine2="                                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
             file="src/main/java/cloud/dopp/homes/ui/HomeActivity.kt"
-            line="621"
+            line="646"
             column="33"/>
     </issue>
 
@@ -246,7 +239,7 @@
         errorLine2="                                                                                  ~~~~">
         <location
             file="src/main/java/cloud/dopp/homes/ui/LevelSheet.kt"
-            line="41"
+            line="63"
             column="83"/>
     </issue>
 
@@ -257,7 +250,7 @@
         errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
             file="src/main/AndroidManifest.xml"
-            line="70"
+            line="101"
             column="13"/>
     </issue>
 
@@ -265,10 +258,10 @@
         id="UseAppTint"
         message="Must use `app:tint` instead of `android:tint`"
         errorLine1="                        android:tint=&quot;@color/gestaltung_accent&quot; />"
-        errorLine2="                        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        errorLine2="                        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
             file="src/main/res/layout/activity_home.xml"
-            line="184"
+            line="377"
             column="25"/>
     </issue>
 
@@ -276,7 +269,7 @@
         id="UseAppTint"
         message="Must use `app:tint` instead of `android:tint`"
         errorLine1="        android:tint=&quot;@color/gestaltung_accent&quot;"
-        errorLine2="        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        errorLine2="        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
             file="src/main/res/layout/item_device_pick.xml"
             line="19"
@@ -287,27 +280,23 @@
         id="UseAppTint"
         message="Must use `app:tint` instead of `android:tint`"
         errorLine1="        android:tint=&quot;@color/gestaltung_accent&quot;"
-        errorLine2="        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        errorLine2="        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
             file="src/main/res/layout/item_device_pick.xml"
             line="55"
             column="9"/>
     </issue>
 
-
-
     <issue
         id="UseAppTint"
         message="Must use `app:tint` instead of `android:tint`"
-        errorLine1="        android:tint=&quot;#FFB0BEC5&quot;"
-        errorLine2="        ~~~~~~~~~~~~~~~~~~~~~~~~">
+        errorLine1="        android:tint=&quot;@color/gestaltung_dunkel_muted&quot;"
+        errorLine2="        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
             file="src/main/res/layout/widget_error.xml"
-            line="19"
+            line="22"
             column="9"/>
     </issue>
-
-
 
     <issue
         id="PluralsCandidate"
@@ -316,7 +305,7 @@
         errorLine2="    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
             file="src/main/res/values/konto_strings.xml"
-            line="15"
+            line="16"
             column="5"/>
     </issue>
 
@@ -327,7 +316,7 @@
         errorLine2="    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
             file="src/main/res/values/konto_strings.xml"
-            line="20"
+            line="21"
             column="5"/>
     </issue>
 
@@ -338,7 +327,7 @@
         errorLine2="    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
             file="src/main/res/values/share_strings.xml"
-            line="28"
+            line="31"
             column="5"/>
     </issue>
 
@@ -349,7 +338,7 @@
         errorLine2="    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
             file="src/main/res/values/share_strings.xml"
-            line="30"
+            line="33"
             column="5"/>
     </issue>
 
@@ -393,7 +382,7 @@
         errorLine2="     ~~~~~~~~~~~~~~~">
         <location
             file="src/main/AndroidManifest.xml"
-            line="24"
+            line="28"
             column="6"/>
     </issue>
 
@@ -404,62 +393,18 @@
         errorLine2="                             ~~~~~">
         <location
             file="src/main/AndroidManifest.xml"
-            line="55"
+            line="82"
             column="30"/>
-    </issue>
-
-    <issue
-        id="Overdraw"
-        message="Possible overdraw: Root element paints background `@color/gestaltung_bg` with a theme that also paints a background (inferred theme is `@style/Theme_Homes`)"
-        errorLine1="    android:background=&quot;@color/gestaltung_bg&quot;"
-        errorLine2="    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
-        <location
-            file="src/main/res/layout/activity_homes_konto.xml"
-            line="8"
-            column="5"/>
-    </issue>
-
-    <issue
-        id="Overdraw"
-        message="Possible overdraw: Root element paints background `@color/gestaltung_bg` with a theme that also paints a background (inferred theme is `@style/Theme_Homes`)"
-        errorLine1="    android:background=&quot;@color/gestaltung_bg&quot;"
-        errorLine2="    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
-        <location
-            file="src/main/res/layout/activity_sicherung.xml"
-            line="9"
-            column="5"/>
-    </issue>
-
-    <issue
-        id="Overdraw"
-        message="Possible overdraw: Root element paints background `@color/gestaltung_bg` with a theme that also paints a background (inferred theme is `@style/Theme_Homes`)"
-        errorLine1="    android:background=&quot;@color/gestaltung_bg&quot;"
-        errorLine2="    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
-        <location
-            file="src/main/res/layout/activity_standort.xml"
-            line="8"
-            column="5"/>
     </issue>
 
     <issue
         id="Overdraw"
         message="Possible overdraw: Root element paints background `@color/gestaltung_bg` with a theme that also paints a background (inferred theme is `@style/Theme.Homes`)"
         errorLine1="    android:background=&quot;@color/gestaltung_bg&quot;"
-        errorLine2="    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        errorLine2="    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
             file="src/main/res/layout/activity_widget_config.xml"
             line="7"
-            column="5"/>
-    </issue>
-
-    <issue
-        id="Overdraw"
-        message="Possible overdraw: Root element paints background `@color/gestaltung_bg` with a theme that also paints a background (inferred theme is `@style/Theme_Homes`)"
-        errorLine1="    android:background=&quot;@color/gestaltung_bg&quot;"
-        errorLine2="    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
-        <location
-            file="src/main/res/layout/activity_zurueckholen.xml"
-            line="9"
             column="5"/>
     </issue>
 
@@ -470,7 +415,7 @@
         errorLine2="                      ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
             file="src/main/java/cloud/dopp/homes/widget/AppShortcuts.kt"
-            line="69"
+            line="70"
             column="23"/>
     </issue>
 
@@ -503,7 +448,7 @@
         errorLine2="                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
             file="src/main/java/cloud/dopp/homes/sicherung/Handy.kt"
-            line="284"
+            line="430"
             column="18"/>
     </issue>
 
@@ -514,7 +459,7 @@
         errorLine2="                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
             file="src/main/java/cloud/dopp/homes/sicherung/Handy.kt"
-            line="292"
+            line="438"
             column="18"/>
     </issue>
 
@@ -525,7 +470,7 @@
         errorLine2="                                                     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
             file="src/main/java/cloud/dopp/homes/sicherung/Handy.kt"
-            line="299"
+            line="445"
             column="54"/>
     </issue>
 
@@ -536,7 +481,7 @@
         errorLine2="             ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
             file="src/main/java/cloud/dopp/homes/ui/HomeActivity.kt"
-            line="368"
+            line="413"
             column="14"/>
     </issue>
 
@@ -547,7 +492,7 @@
         errorLine2="        ~~~~~~~~~~~~">
         <location
             file="src/main/java/cloud/dopp/homes/ui/HomeActivity.kt"
-            line="601"
+            line="626"
             column="9"/>
     </issue>
 
@@ -558,7 +503,7 @@
         errorLine2="                                                                             ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
             file="src/main/java/cloud/dopp/homes/ui/HomeActivity.kt"
-            line="621"
+            line="646"
             column="78"/>
     </issue>
 
@@ -569,30 +514,30 @@
         errorLine2="                                       ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
             file="src/main/java/cloud/dopp/homes/widget/HomesPages.kt"
-            line="63"
+            line="86"
             column="40"/>
     </issue>
 
     <issue
         id="UseKtx"
         message="Use the KTX extension function `SharedPreferences.edit` instead?"
-        errorLine1="        val e = p.edit().putLong(key(teil, &quot;zeit&quot;), zeit).remove(key(teil, &quot;meldung&quot;))"
+        errorLine1="        val e = p.edit().putLong(key(teil, &quot;zeit&quot;), zeit)"
         errorLine2="                ~~~~~~~~">
         <location
             file="src/main/java/cloud/dopp/homes/konto/KontoStore.kt"
-            line="22"
+            line="23"
             column="17"/>
     </issue>
 
     <issue
         id="UseKtx"
         message="Use the KTX extension function `SharedPreferences.edit` instead?"
-        errorLine1="        p.edit().putString(key(teil, &quot;meldung&quot;), satz).apply()"
-        errorLine2="        ~~~~~~~~">
+        errorLine1="        val e = p.edit().putString(key(teil, &quot;meldung&quot;), satz)"
+        errorLine2="                ~~~~~~~~">
         <location
             file="src/main/java/cloud/dopp/homes/konto/KontoStore.kt"
-            line="30"
-            column="9"/>
+            line="35"
+            column="17"/>
     </issue>
 
     <issue
@@ -602,7 +547,7 @@
         errorLine2="        ~~~~~~~~">
         <location
             file="src/main/java/cloud/dopp/homes/konto/KontoStore.kt"
-            line="42"
+            line="49"
             column="9"/>
     </issue>
 
@@ -613,7 +558,7 @@
         errorLine2="        ~~~~~~~~">
         <location
             file="src/main/java/cloud/dopp/homes/konto/KontoStore.kt"
-            line="48"
+            line="62"
             column="9"/>
     </issue>
 
@@ -624,18 +569,18 @@
         errorLine2="                                ~~~~~~~~~~~~~~~~~~~~~~">
         <location
             file="src/main/java/cloud/dopp/homes/data/PairLinks.kt"
-            line="50"
+            line="43"
             column="33"/>
     </issue>
 
     <issue
         id="UseKtx"
         message="Use the KTX extension function `SharedPreferences.edit` instead?"
-        errorLine1="        p(ctx).edit().putString(KEY_SERVER, server).putLong(KEY_AT, now).apply()"
+        errorLine1="        p(ctx).edit().putString(KEY_SERVER, server).putLong(KEY_AT, now).putString(KEY_GEHEIMNIS, geheimnis).apply()"
         errorLine2="        ~~~~~~~~~~~~~">
         <location
             file="src/main/java/cloud/dopp/homes/data/Pairing.kt"
-            line="40"
+            line="59"
             column="9"/>
     </issue>
 
@@ -646,7 +591,7 @@
         errorLine2="        ~~~~~~~~~~~~~">
         <location
             file="src/main/java/cloud/dopp/homes/data/Pairing.kt"
-            line="52"
+            line="76"
             column="9"/>
     </issue>
 
@@ -701,7 +646,7 @@
         errorLine2="                                                                                   ~~~~~~~~~~~~~">
         <location
             file="src/main/java/cloud/dopp/homes/ui/ShareActivity.kt"
-            line="117"
+            line="121"
             column="84"/>
     </issue>
 
@@ -741,7 +686,7 @@
     <issue
         id="UseKtx"
         message="Use the KTX extension function `SharedPreferences.edit` instead?"
-        errorLine1="        p.edit().putString(MELDUNG + quelle.wire, &quot;${meldung.zeit}|${meldung.art.name}|${meldung.satz.orEmpty()}&quot;).apply()"
+        errorLine1="        p.edit().putString(MELDUNG + quelle.wire, meldung.text()).apply()"
         errorLine2="        ~~~~~~~~">
         <location
             file="src/main/java/cloud/dopp/homes/sicherung/SicherungStore.kt"
@@ -756,7 +701,7 @@
         errorLine2="        ~~~~~~~~">
         <location
             file="src/main/java/cloud/dopp/homes/sicherung/SicherungStore.kt"
-            line="61"
+            line="56"
             column="9"/>
     </issue>
 
@@ -767,7 +712,7 @@
         errorLine2="        ~~~~~~~~">
         <location
             file="src/main/java/cloud/dopp/homes/sicherung/SicherungStore.kt"
-            line="65"
+            line="60"
             column="9"/>
     </issue>
 
@@ -778,7 +723,7 @@
         errorLine2="        ~~~~~~~~">
         <location
             file="src/main/java/cloud/dopp/homes/sicherung/SicherungStore.kt"
-            line="76"
+            line="71"
             column="9"/>
     </issue>
 
@@ -789,7 +734,7 @@
         errorLine2="        ~~~~~~~~">
         <location
             file="src/main/java/cloud/dopp/homes/sicherung/SicherungStore.kt"
-            line="83"
+            line="78"
             column="9"/>
     </issue>
 
@@ -800,7 +745,7 @@
         errorLine2="        ~~~~~~~~">
         <location
             file="src/main/java/cloud/dopp/homes/sicherung/SicherungStore.kt"
-            line="89"
+            line="87"
             column="9"/>
     </issue>
 
@@ -811,7 +756,7 @@
         errorLine2="            ~~~~~~~~">
         <location
             file="src/main/java/cloud/dopp/homes/sicherung/SicherungStore.kt"
-            line="97"
+            line="95"
             column="13"/>
     </issue>
 
@@ -822,7 +767,7 @@
         errorLine2="            ~~~~~~~~">
         <location
             file="src/main/java/cloud/dopp/homes/sicherung/SicherungStore.kt"
-            line="99"
+            line="97"
             column="13"/>
     </issue>
 
@@ -833,7 +778,7 @@
         errorLine2="            ~~~~~~~~">
         <location
             file="src/main/java/cloud/dopp/homes/sicherung/SicherungStore.kt"
-            line="108"
+            line="106"
             column="13"/>
     </issue>
 
@@ -844,7 +789,7 @@
         errorLine2="            ~~~~~~~~">
         <location
             file="src/main/java/cloud/dopp/homes/sicherung/SicherungStore.kt"
-            line="110"
+            line="108"
             column="13"/>
     </issue>
 
@@ -855,18 +800,18 @@
         errorLine2="        ~~~~~~~~">
         <location
             file="src/main/java/cloud/dopp/homes/sicherung/SicherungStore.kt"
-            line="115"
+            line="113"
             column="9"/>
     </issue>
 
     <issue
         id="UseKtx"
         message="Use the KTX extension function `SharedPreferences.edit` instead?"
-        errorLine1="        p.edit().putString(KONTAKTE_MELDUNG, &quot;${meldung.zeit}|${meldung.art.name}|${meldung.satz.orEmpty()}&quot;).apply()"
+        errorLine1="        p.edit().putString(KONTAKTE_MELDUNG, meldung.text()).apply()"
         errorLine2="        ~~~~~~~~">
         <location
             file="src/main/java/cloud/dopp/homes/sicherung/SicherungStore.kt"
-            line="127"
+            line="125"
             column="9"/>
     </issue>
 
@@ -877,7 +822,7 @@
         errorLine2="        ~~~~~~~~">
         <location
             file="src/main/java/cloud/dopp/homes/sicherung/SicherungStore.kt"
-            line="140"
+            line="133"
             column="9"/>
     </issue>
 
@@ -1002,7 +947,6 @@
             column="23"/>
     </issue>
 
-
     <issue
         id="UseKtx"
         message="Use the KTX extension function `SharedPreferences.edit` instead?"
@@ -1010,7 +954,7 @@
         errorLine2="                      ~~~~~~~~~~~~~">
         <location
             file="src/main/java/cloud/dopp/homes/widget/WidgetCache.kt"
-            line="36"
+            line="38"
             column="23"/>
     </issue>
 
@@ -1021,7 +965,7 @@
         errorLine2="        ~~~~~~~~~~~~~">
         <location
             file="src/main/java/cloud/dopp/homes/widget/WidgetCache.kt"
-            line="61"
+            line="64"
             column="9"/>
     </issue>
 
@@ -1032,7 +976,7 @@
         errorLine2="        ~~~~~~~~~~~~~">
         <location
             file="src/main/java/cloud/dopp/homes/widget/WidgetStore.kt"
-            line="18"
+            line="17"
             column="9"/>
     </issue>
 
@@ -1043,7 +987,7 @@
         errorLine2="        ~~~~~~~~~~~~~">
         <location
             file="src/main/java/cloud/dopp/homes/widget/WidgetStore.kt"
-            line="32"
+            line="31"
             column="9"/>
     </issue>
 
@@ -1054,17 +998,9 @@
         errorLine2="        ~~~~~~~~~~~~~">
         <location
             file="src/main/java/cloud/dopp/homes/widget/WidgetStore.kt"
-            line="50"
+            line="41"
             column="9"/>
     </issue>
-
-
-
-
-
-
-
-
 
     <issue
         id="UseKtx"
@@ -1102,23 +1038,23 @@
     <issue
         id="RtlSymmetry"
         message="When you define `paddingStart` you should probably also define `paddingEnd` for right-to-left symmetry"
-        errorLine1="                    android:paddingStart=&quot;@dimen/space_lg&quot;"
-        errorLine2="                    ~~~~~~~~~~~~~~~~~~~~">
+        errorLine1="                        android:paddingStart=&quot;@dimen/space_lg&quot;"
+        errorLine2="                        ~~~~~~~~~~~~~~~~~~~~">
         <location
             file="src/main/res/layout/activity_standort.xml"
-            line="113"
-            column="21"/>
+            line="122"
+            column="25"/>
     </issue>
 
     <issue
         id="RtlSymmetry"
         message="When you define `paddingStart` you should probably also define `paddingEnd` for right-to-left symmetry"
-        errorLine1="                    android:paddingStart=&quot;@dimen/space_lg&quot;"
-        errorLine2="                    ~~~~~~~~~~~~~~~~~~~~">
+        errorLine1="                        android:paddingStart=&quot;@dimen/space_lg&quot;"
+        errorLine2="                        ~~~~~~~~~~~~~~~~~~~~">
         <location
             file="src/main/res/layout/activity_standort.xml"
-            line="128"
-            column="21"/>
+            line="137"
+            column="25"/>
     </issue>
 
 </issues>

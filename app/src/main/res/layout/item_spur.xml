@@ -11,8 +11,8 @@
     android:minHeight="56dp"
     android:paddingTop="12dp"
     android:paddingBottom="12dp"
-    android:paddingStart="20dp"
-    android:paddingEnd="20dp">
+    android:paddingStart="0dp"
+    android:paddingEnd="0dp">
 
     <ImageView
         android:id="@+id/spur_icon"

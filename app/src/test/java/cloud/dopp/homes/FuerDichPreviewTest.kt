@@ -76,7 +76,7 @@ class FuerDichPreviewTest {
         Abschnitte.zeichnen(a)
         ShadowLooper.idleMainLooper()
         val gear = Robolectric.buildActivity(EinstellungenActivity::class.java).setup().visible().get()
-        male("einstellungen-$name", gear.findViewById<ViewGroup>(R.id.einstellungen_root).getChildAt(0), gear)
+        male("einstellungen-$name", gear.findViewById<ViewGroup>(R.id.seite_inhalt).getChildAt(0), gear)
         male("fuer-dich-$name", (a.findViewById<ViewGroup>(R.id.home_root)).getChildAt(0), a)
     }
 

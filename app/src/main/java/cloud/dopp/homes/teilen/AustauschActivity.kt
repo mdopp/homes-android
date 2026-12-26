@@ -21,6 +21,7 @@ import cloud.dopp.homes.data.ServerStore
 import cloud.dopp.homes.einrichtung.Abschnitte
 import cloud.dopp.homes.fragen.KontaktWahl
 import cloud.dopp.homes.teilen.AustauschClient.Antwort
+import cloud.dopp.homes.ui.Kopf
 import cloud.dopp.homes.ui.padForSystemBars
 import cloud.dopp.homes.widget.HomesPages
 import java.text.SimpleDateFormat
@@ -85,6 +86,7 @@ class AustauschActivity : AppCompatActivity() {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_austausch)
         padForSystemBars(findViewById(R.id.austausch_root))
+        findViewById<Kopf>(R.id.kopf).gross = Kopf.vonAussen(this, savedInstanceState)
         Teilen.weg(this)
         stand = findViewById(R.id.austausch_stand)
         meldung = findViewById(R.id.austausch_meldung)

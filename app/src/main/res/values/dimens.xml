@@ -8,7 +8,7 @@
     <!-- Corner radii -->
     <dimen name="radius_sm">12dp</dimen>   <!-- fields, chips, tiles -->
     <dimen name="radius_md">16dp</dimen>   <!-- buttons -->
-    <dimen name="radius_lg">20dp</dimen>   <!-- cards -->
+    <dimen name="radius_lg">16dp</dimen>   <!-- cards -->
 
     <!-- Spacing scale -->
     <dimen name="space_xs">8dp</dimen>

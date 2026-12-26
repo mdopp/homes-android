@@ -15,52 +15,35 @@
         android:layout_width="match_parent"
         android:layout_height="match_parent"
         android:orientation="vertical"
-        android:paddingStart="@dimen/space_md"
-        android:paddingEnd="@dimen/space_md">
+        android:paddingStart="@dimen/screen_gutter"
+        android:paddingEnd="@dimen/screen_gutter">
 
-        <!-- two heads, „Aufträge“ and „Skills“ (the owner's sketch 2026-12-06): the one in front ink, the other faint -->
+        <cloud.dopp.homes.ui.Kopf
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:src="@drawable/ic_modul_werkstatt"
+            android:text="@string/auftraege_titel"
+            android:tint="@color/bereich_haus" />
+
         <LinearLayout
             android:layout_width="match_parent"
-            android:layout_height="@dimen/auftrag_knopf"
-            android:gravity="center_vertical"
+            android:layout_height="wrap_content"
             android:orientation="horizontal">
 
             <TextView
                 android:id="@+id/auftraege_tab_auftraege"
-                style="@style/Text.Homes.Title"
-                android:layout_width="wrap_content"
-                android:layout_height="match_parent"
-                android:layout_marginStart="-8dp"
-                android:background="?android:attr/selectableItemBackground"
-                android:gravity="center_vertical"
-                android:paddingStart="8dp"
-                android:paddingEnd="8dp"
-                android:text="@string/auftraege_titel" />
+                style="@style/Text.Homes.Pille"
+                android:text="@string/werkstatt_liste" />
 
             <TextView
                 android:id="@+id/auftraege_tab_skills"
-                style="@style/Text.Homes.Title"
-                android:layout_width="wrap_content"
-                android:layout_height="match_parent"
-                android:layout_marginStart="@dimen/space_sm"
-                android:background="?android:attr/selectableItemBackground"
-                android:gravity="center_vertical"
-                android:paddingStart="8dp"
-                android:paddingEnd="8dp"
+                style="@style/Text.Homes.Pille"
                 android:text="@string/skills_titel" />
 
             <TextView
                 android:id="@+id/auftraege_tab_automationen"
-                style="@style/Text.Homes.Title"
-                android:layout_width="wrap_content"
-                android:layout_height="match_parent"
-                android:layout_marginStart="@dimen/space_sm"
-                android:background="?android:attr/selectableItemBackground"
-                android:gravity="center_vertical"
-                android:paddingStart="8dp"
-                android:paddingEnd="8dp"
-                android:text="@string/ausloeser_title"
-                android:textColor="@color/gestaltung_faint" />
+                style="@style/Text.Homes.Pille"
+                android:text="@string/ausloeser_title" />
         </LinearLayout>
 
         <!-- the Skills tab (auftraege/SkillsAnsicht.kt): the search, the groups, „Neuer Skill“ at the end -->
@@ -78,7 +61,7 @@
                 android:layout_height="wrap_content"
                 android:layout_marginBottom="@dimen/space_xs"
                 android:autofillHints=""
-                android:background="@drawable/eingabe_auftrag"
+                android:background="@drawable/hoeren_feld"
                 android:drawableStart="@drawable/ic_suche"
                 android:drawablePadding="@dimen/space_sm"
                 android:hint="@string/skills_suchen"

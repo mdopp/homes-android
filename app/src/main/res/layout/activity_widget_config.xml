@@ -27,7 +27,6 @@
         android:text="@string/pairing_action"
         android:visibility="gone" />
 
-
     <EditText
         android:id="@+id/config_search"
         android:layout_width="match_parent"
