@@ -23,7 +23,7 @@ import java.util.concurrent.FutureTask
 data class Lied(
     val id: String, val titel: String, val von: String, val band: String, val album: String, val albumId: String,
     val cd: Int, val nr: Int, val jahr: Int, val genre: String, val dauer: Double, val dazu: Long,
-    val mal: Int, val am: Long, val herz: Boolean, val bandId: String = "",
+    val mal: Int, val am: Long, val herz: Boolean, val bandId: String = "", val db: Double = 0.0,
 )
 
 data class Playlist(val id: String, val name: String, val lieder: List<String>, val eigen: Boolean) {

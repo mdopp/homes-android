@@ -31,6 +31,7 @@ import androidx.media3.session.MediaSessionService
 import androidx.media3.session.SessionCommand
 import androidx.media3.session.SessionResult
 import cloud.dopp.homes.R
+import cloud.dopp.homes.auftraege.AuftraegeClient.Antwort
 import cloud.dopp.homes.hoeren.musik.Lieder
 import cloud.dopp.homes.hoeren.musik.MusikClient
 import cloud.dopp.homes.hoeren.musik.Sammlung
@@ -40,6 +41,7 @@ import com.google.common.util.concurrent.ListenableFuture
 import java.io.File
 import java.util.concurrent.Executors
 import kotlin.math.max
+import kotlin.math.pow
 
 /**
  * The player (owner 2026-12-24): it plays on with the screen locked, in the foreground only while it plays, with
@@ -186,10 +188,12 @@ class HoerenDienst : MediaSessionService() {
         override fun onMediaItemTransition(mediaItem: MediaItem?, reason: Int) {
             if (mediaItem == null) laeuftGerade = null
             session.setMediaButtonPreferences(knoepfe())
+            schlaf.laut = laut(mediaItem?.mediaId)
             if (mediaItem == null || !Stueck.istMusik(mediaItem.mediaId)) return
             laeuftGerade = mediaItem.mediaId
             ablage.spielt(mediaItem.mediaId)
             reihe()
+            weiter(mediaItem.mediaId)
             HoerenWidget.neu(this@HoerenDienst)
         }
 
@@ -261,6 +265,24 @@ class HoerenDienst : MediaSessionService() {
         nachreichen()
     }
 
+    /** Songs are brought down to the same loudness; what is quieter already stays. */
+    private fun laut(id: String?): Float {
+        val db = id?.takeIf(Stueck::istMusik)?.let { sammlung.lied(it.removePrefix(Stueck.musikId("")))?.db } ?: 0.0
+        return 10.0.pow(db / DB_JE_ZEHN).coerceAtMost(1.0).toFloat()
+    }
+
+    /** With the last song of the row, more that go with it are laid on behind; without a net it ends there. */
+    private fun weiter(id: String) {
+        if (player.hasNextMediaItem() || player.repeatMode != Player.REPEAT_MODE_OFF) return
+        hinten.execute {
+            val mehr = (MusikClient.fuer(applicationContext)?.ausLied(id.removePrefix(Stueck.musikId(""))) as? Antwort.Ok)?.wert.orEmpty()
+            uhr.post {
+                val da = Wiedergabe.ids(player).toSet()
+                if (player.currentMediaItem?.mediaId == id && !player.hasNextMediaItem()) player.addMediaItems(lieder(mehr.filter { it !in da }.map { MediaItem.Builder().setMediaId(Stueck.musikId(it)).build() }))
+            }
+        }
+    }
+
     /** What comes after this song, in another order; what is seen as next is what plays next. */
     private fun mischen() {
         val ab = player.currentMediaItemIndex + 1
@@ -297,6 +319,7 @@ class HoerenDienst : MediaSessionService() {
         private const val TAKT_MS = 10_000L
         private const val MELDEN = 6
         private const val REST = 15.0
+        private const val DB_JE_ZEHN = 20
         private const val LANG_MS = 240_000.0
         private val TON_WORT = AudioAttributes.Builder().setUsage(C.USAGE_MEDIA).setContentType(C.AUDIO_CONTENT_TYPE_SPEECH).build()
         private val TON_MUSIK = AudioAttributes.Builder().setUsage(C.USAGE_MEDIA).setContentType(C.AUDIO_CONTENT_TYPE_MUSIC).build()

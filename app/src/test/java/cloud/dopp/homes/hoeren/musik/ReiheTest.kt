@@ -1,6 +1,7 @@
 package cloud.dopp.homes.hoeren.musik
 
 import android.app.Application
+import android.content.Context
 import android.os.Bundle
 import android.os.Looper
 import android.view.View
@@ -13,6 +14,8 @@ import androidx.media3.session.MediaSession
 import androidx.recyclerview.widget.RecyclerView
 import androidx.test.core.app.ApplicationProvider
 import cloud.dopp.homes.R
+import cloud.dopp.homes.data.ServerStore
+import cloud.dopp.homes.data.TokenStore
 import cloud.dopp.homes.hoeren.player.Ablage
 import cloud.dopp.homes.hoeren.player.HoerenDienst
 import cloud.dopp.homes.hoeren.player.Schlafuhr
@@ -21,6 +24,8 @@ import cloud.dopp.homes.hoeren.player.Stueck
 import cloud.dopp.homes.hoeren.player.Teil
 import cloud.dopp.homes.hoeren.player.Wiedergabe
 import cloud.dopp.homes.hoeren.player.Wissen
+import okhttp3.mockwebserver.MockResponse
+import okhttp3.mockwebserver.MockWebServer
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
@@ -49,7 +54,7 @@ class ReiheTest {
     fun an() {
         Ablage.vergessen(app)
         Sammlung.vergessen(app)
-        val lieder = (1..9).joinToString(",") { """{"id":"l$it","titel":"Lied $it","von":"Band","band":"Band","album":"A","album_id":"a","nr":$it,"dauer":200}""" }
+        val lieder = (1..9).joinToString(",") { """{"id":"l$it","titel":"Lied $it","von":"Band","band":"Band","album":"A","album_id":"a","nr":$it,"dauer":200,"db":${if (it == 9) -20 else 3}}""" }
         sammlung.vonHomes("""{"lieder":[$lieder],"playlists":[]}""".byteInputStream(), "x")
         dienst = Robolectric.buildService(HoerenDienst::class.java).create()
         val session = HoerenDienst::class.java.getDeclaredField("session").run {
@@ -93,6 +98,35 @@ class ReiheTest {
         c.addMediaItem(MediaItem.Builder().setMediaId("fremd").setUri("https://x.example/a.mp3").build())
         shadowOf(Looper.getMainLooper()).idle()
         assertEquals(10, sammlung.schlange!!.lieder.size)
+    }
+
+    /** The list's end is not the music's: what goes with the last song comes behind it (owner 2026-12-26). */
+    @Test
+    fun behindTheLastSongComesWhatGoesWithIt() {
+        val server = MockWebServer().apply { enqueue(MockResponse().setBody("""{"lieder":["l2","l5","fremd","l1","l7"]}""")) }
+        TokenStore.backend = app.getSharedPreferences("test_tokens", Context.MODE_PRIVATE)
+        TokenStore.save(app, "homes_device_T")
+        app.getSharedPreferences("homes_server", Context.MODE_PRIVATE).edit().putString("base_url", server.url("/").toString().trimEnd('/')).commit()
+        try {
+            c.setMediaItems(listOf(lied(1), lied(2)), 1, 0)
+            bis { c.mediaItemCount == 4 }
+            assertEquals(listOf(1, 2, 5, 7), reihe())
+            assertEquals("/napi/hoeren/musik/mix/l2", server.takeRequest().path)
+        } finally {
+            server.shutdown()
+            TokenStore.clear(app)
+            ServerStore.clear(app)
+        }
+    }
+
+    /** A loud song is brought down to the others; none is made louder than its file. */
+    @Test
+    fun songsAreEquallyLoud() {
+        c.setMediaItems(listOf(lied(9), lied(1)), 0, 0)
+        bis { c.volume < 0.5f }
+        assertEquals(0.1f, c.volume, 0.001f)
+        c.seekToNext()
+        bis { c.volume == 1f }
     }
 
     @Test

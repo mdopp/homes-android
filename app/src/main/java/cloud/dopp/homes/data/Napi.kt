@@ -1971,6 +1971,21 @@ object Napi {
         const val MAL = "mal"
         const val ZULETZT = "zuletzt_ms"
         const val HERZ = "herz"
+
+        /** By how much to change it to be as loud as the others. */
+        const val DB = "db"
+    }
+
+    /** A song's loudness over its length, 0 to 100. */
+    object WelleJson {
+        const val WELLE = "welle"
+    }
+
+    /** A song's words, a line each; [AB], in seconds, where it is known. */
+    object TextJson {
+        const val ZEILEN = LageJson.ZEILEN
+        const val AB = "ab"
+        const val TEXT = "text"
     }
 
     /** One play that is counted later: which song and when. */
@@ -2016,6 +2031,11 @@ object Napi {
     /** A song's file (media3 sends [RANGE]); `klein`: an MP3 for a metered net. */
     val MUSIK_LIED = Endpoint(Method.GET, "/napi/hoeren/musik/lied/{id}", query = listOf("klein"), allowed = mapOf("klein" to listOf("1")), headers = listOf(RANGE))
     val MUSIK_BILD = Endpoint(Method.GET, "/napi/hoeren/musik/bild/{id}")
+    val MUSIK_WELLE = Endpoint(Method.GET, "/napi/hoeren/musik/welle/{id}", reply = listOf(WelleJson))
+    val MUSIK_TEXT = Endpoint(Method.GET, "/napi/hoeren/musik/text/{id}", reply = listOf(TextJson))
+
+    /** Songs that go with one, itself first. */
+    val MUSIK_AUS_LIED = Endpoint(Method.GET, "/napi/hoeren/musik/mix/{id}")
     val MUSIK_HERZ = Endpoint(Method.POST, "/napi/hoeren/musik/herz", body = listOf(LiedJson.ID, "an"))
     val MUSIK_GEHOERT = Endpoint(Method.POST, "/napi/hoeren/musik/gehoert", body = listOf(SammlungJson.LIEDER), reply = listOf(GenommenJson))
     val MUSIK_NICHT = Endpoint(Method.POST, "/napi/hoeren/musik/nicht", body = listOf(LiedJson.ID))

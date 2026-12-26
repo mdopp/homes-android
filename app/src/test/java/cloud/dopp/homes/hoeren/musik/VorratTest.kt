@@ -41,6 +41,7 @@ class VorratTest {
     private val server = MockWebServer().also {
         it.dispatcher = object : Dispatcher() {
             override fun dispatch(request: RecordedRequest): MockResponse {
+                if (request.path!!.contains("/welle/")) return MockResponse().setBody("""{"welle":[5,100]}""")
                 gefragt += request.path!!.removePrefix("/napi/hoeren/musik/lied/")
                 return if (request.path!!.contains("weg")) MockResponse().setResponseCode(404) else MockResponse().setBody("x".repeat(if (request.path!!.contains("klein")) 100 else 1000))
             }
@@ -54,6 +55,7 @@ class VorratTest {
         TokenStore.save(app, "homes_device_T")
         app.getSharedPreferences("homes_server", Context.MODE_PRIVATE).edit().putString("base_url", server.url("/").toString().trimEnd('/')).commit()
         Sammlung.vergessen(app)
+        Dazu.vergessen(app)
         Speicher.von(app).liederWeg(emptySet())
         val lang = 2 * Vorrat.GB / 40_000
         fun lied(id: String, mehr: String = "") = """{"id":"$id","titel":"T$id","band":"B$id","band_id":"b$id","album":"A$id","album_id":"a$id","dauer":100$mehr}"""
@@ -88,6 +90,9 @@ class VorratTest {
         assertEquals(mapOf("fest" to 1000L, "mix" to 1000L, "herz" to 1000L, "alt" to 1000L), Speicher.von(app).lieder())
         lauf()
         assertEquals("nothing twice", 4, gefragt.size)
+        val wellen = server.requestCount
+        assertEquals("its wave came with it", listOf(5, 100), Dazu.welle(app, "mix"))
+        assertEquals(wellen, server.requestCount)
         s.mitGrenze(0)
         Vorrat.aufraeumen(app)
         assertTrue(Speicher.von(app).lieder().isEmpty())

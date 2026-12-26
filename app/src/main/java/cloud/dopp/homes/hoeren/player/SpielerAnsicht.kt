@@ -19,6 +19,7 @@ import androidx.core.view.isVisible
 import androidx.media3.session.R as Media3
 import cloud.dopp.homes.R
 import cloud.dopp.homes.hoeren.musik.Ansicht
+import cloud.dopp.homes.hoeren.musik.Dazu
 import java.text.DecimalFormat
 import java.text.DecimalFormatSymbols
 import java.util.Locale
@@ -26,7 +27,7 @@ import kotlin.math.roundToInt
 
 /**
  * What the player's screen shows: [satz] is how it stands in words, [box] the speaker it plays on, [laut] that one's
- * volume (0 to 1; null: not to be set from here); [herz] a song's heart, [schlaf] when it will stop; [springt] false: it cannot go to another place.
+ * volume (0 to 1; null: not to be set from here); [herz] a song's heart, [schlaf] when it will stop, [dazu] its wave and words; [springt] false: it cannot go to another place.
  */
 data class Spielstand(
     val stueck: Stueck,
@@ -41,6 +42,7 @@ data class Spielstand(
     val laut: Double? = null,
     val herz: Boolean? = null,
     val schlaf: String? = null,
+    val dazu: Dazu? = null,
 )
 
 /** The player's screen, drawn from a [Spielstand]; its taps go to the caller. */
@@ -59,7 +61,7 @@ class SpielerAnsicht(private val root: View, private val taten: Taten) {
         fun webseite()
     }
 
-    private val bar = root.findViewById<SeekBar>(R.id.spieler_bar)
+    private val bar = root.findViewById<Zeitstrahl>(R.id.spieler_bar)
     private val rolle = root.findViewById<ScrollView>(R.id.spieler_rolle)
     private val liste = root.findViewById<LinearLayout>(R.id.spieler_kapitel_liste)
     private var gelistet: List<Kapitel> = emptyList()
@@ -74,7 +76,7 @@ class SpielerAnsicht(private val root: View, private val taten: Taten) {
         root.findViewById<View>(R.id.spieler_vor).setOnClickListener { taten.springen(true) }
         root.findViewById<View>(R.id.spieler_kapitel_zurueck).setOnClickListener { taten.kapitel(false) }
         root.findViewById<View>(R.id.spieler_kapitel_vor).setOnClickListener { taten.kapitel(true) }
-        root.findViewById<View>(R.id.spieler_kapitel).setOnClickListener { rolle.smoothScrollTo(0, liste.top) }
+        root.findViewById<View>(R.id.spieler_kapitel).setOnClickListener { rolle.smoothScrollTo(0, if (gelistet.isEmpty()) root.findViewById<View>(R.id.spieler_text).top else liste.top + (liste.children.firstOrNull { it.isSelected }?.top ?: 0)) }
         root.findViewById<View>(R.id.spieler_lautsprecher).setOnClickListener { taten.lautsprecher() }
         root.findViewById<View>(R.id.spieler_tempo).setOnClickListener { taten.tempo() }
         root.findViewById<View>(R.id.spieler_herz).setOnClickListener { taten.herz() }
@@ -107,7 +109,7 @@ class SpielerAnsicht(private val root: View, private val taten: Taten) {
         root.findViewById<TextView>(R.id.spieler_titel).text = z.stueck.titel
         root.findViewById<TextView>(R.id.spieler_von).text = z.stueck.von
         Bilder.zeigen(root.findViewById(R.id.spieler_bild), z.bild, if (z.stueck.musik != null) R.drawable.ic_modul_musik else R.drawable.ic_modul_podcasts, ::faerben)
-        root.findViewById<TextView>(R.id.spieler_text).text = z.stueck.text
+        root.findViewById<TextView>(R.id.spieler_text).text = z.dazu?.text ?: z.stueck.text
         kapitel(z)
         val radio = z.stueck.radio != null
         pause(root.findViewById(R.id.spieler_pause), z.spielt, radio)
@@ -119,6 +121,8 @@ class SpielerAnsicht(private val root: View, private val taten: Taten) {
         if (!zieht) {
             z.laut?.let { laut.progress = (it * laut.max).roundToInt() }
             bar.max = z.dauer.toInt().coerceAtLeast(1)
+            bar.welle = z.dazu?.welle.orEmpty()
+            bar.grenzen = z.stueck.kapitel.orEmpty().map { it.start }
             bar.progress = z.wo.toInt()
             zeiten(z.wo, z.dauer)
         }
@@ -163,16 +167,23 @@ class SpielerAnsicht(private val root: View, private val taten: Taten) {
         root.background = GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM, intArrayOf(oben, unten))
     }
 
-    /** The chapters to jump to, the one playing marked; nothing of it without chapters or where it cannot jump. */
+    /** The chapters, or a song's lines, to jump to, the one playing marked; nothing of it without chapters or where it cannot jump. */
     private fun kapitel(z: Spielstand) {
-        val ks = z.stueck.kapitel.orEmpty().takeIf { z.springt }.orEmpty()
-        listOf(R.id.spieler_kapitel_zurueck, R.id.spieler_kapitel_vor, R.id.spieler_kapitel, R.id.spieler_kapitel_jetzt).forEach { root.findViewById<View>(it).isVisible = ks.isNotEmpty() }
+        val ks = (z.dazu?.zeilen ?: z.stueck.kapitel.orEmpty()).takeIf { z.springt }.orEmpty()
+        listOf(R.id.spieler_kapitel_zurueck, R.id.spieler_kapitel_vor).forEach { root.findViewById<View>(it).isVisible = ks.isNotEmpty() && z.dazu == null }
+        root.findViewById<Button>(R.id.spieler_kapitel).apply {
+            isVisible = ks.isNotEmpty() || !z.dazu?.text.isNullOrEmpty()
+            setText(if (z.dazu == null) R.string.hoeren_kapitel else R.string.musik_text)
+        }
         if (ks != gelistet) {
             gelistet = ks
             liste.removeAllViews()
             ks.forEach { k ->
                 val v = LayoutInflater.from(liste.context).inflate(R.layout.item_kapitel, liste, false)
-                v.findViewById<TextView>(R.id.kapitel_wann).text = Liste.uhr(k.start)
+                v.findViewById<TextView>(R.id.kapitel_wann).run {
+                    text = Liste.uhr(k.start)
+                    isVisible = z.dazu == null
+                }
                 v.findViewById<TextView>(R.id.kapitel_titel).text = k.titel
                 v.setOnClickListener { taten.suchen(k.start) }
                 liste.addView(v)
@@ -180,7 +191,10 @@ class SpielerAnsicht(private val root: View, private val taten: Taten) {
         }
         val jetzt = Kapitel.jetzt(ks, z.wo)
         liste.children.forEachIndexed { i, v -> v.isSelected = i == jetzt }
-        root.findViewById<TextView>(R.id.spieler_kapitel_jetzt).text = ks.getOrNull(jetzt)?.titel
+        root.findViewById<TextView>(R.id.spieler_kapitel_jetzt).run {
+            text = ks.getOrNull(jetzt)?.titel
+            isVisible = ks.isNotEmpty()
+        }
     }
 
     private fun zeiten(wo: Double, dauer: Double) {

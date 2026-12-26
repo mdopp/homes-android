@@ -10,6 +10,9 @@ import cloud.dopp.homes.data.Napi.GenommenJson
 import cloud.dopp.homes.data.Napi.LautsprecherJson
 import cloud.dopp.homes.data.Napi.MusikDortJson
 import cloud.dopp.homes.data.Napi.PlaylistJson
+import cloud.dopp.homes.data.Napi.SammlungJson
+import cloud.dopp.homes.data.Napi.TextJson
+import cloud.dopp.homes.data.Napi.WelleJson
 import cloud.dopp.homes.data.ServerStore
 import cloud.dopp.homes.data.TokenStore
 import cloud.dopp.homes.data.asBody
@@ -77,6 +80,15 @@ class MusikClient(private val base: String, private val token: String, private v
     /** One change ([was], a [Napi.PlaylistWort]); the answer is the playlist's id, a new one after a new name. */
     fun playlist(was: String, id: String? = null, name: String? = null, lied: String? = null, lieder: List<String>? = null, nach: Int? = null): Antwort<String> =
         Napi.MUSIK_PLAYLIST.let { e -> rufe(e.request(base, token, body = e.json(was, id, name, lied, lieder?.let(::JSONArray), nach).asBody())) { o -> o.optString(PlaylistJson.ID) } }
+
+    fun welle(id: String): Antwort<List<Int>> = rufe(Napi.MUSIK_WELLE.with(id).request(base, token)) { o -> o.optJSONArray(WelleJson.WELLE)?.let { a -> (0 until a.length()).map(a::optInt) } }
+
+    fun text(id: String): Antwort<List<Pair<Double?, String>>> = rufe(Napi.MUSIK_TEXT.with(id).request(base, token)) { o ->
+        o.optJSONArray(TextJson.ZEILEN).objekte().map { z -> z.optDouble(TextJson.AB).takeUnless { it.isNaN() } to z.optString(TextJson.TEXT) }
+    }
+
+    /** Songs that go with [id], itself first. */
+    fun ausLied(id: String): Antwort<List<String>> = rufe(Napi.MUSIK_AUS_LIED.with(id).request(base, token)) { o -> o.optJSONArray(SammlungJson.LIEDER)?.let { a -> (0 until a.length()).map(a::optString) } }
 
     /** The wishes, and the music files that were sent to the box. */
     fun seite(): Antwort<JSONObject> = rufe(Napi.MUSIK_SEITE.request(base, token)) { it }

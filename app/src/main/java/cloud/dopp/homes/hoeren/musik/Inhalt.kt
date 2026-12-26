@@ -89,7 +89,7 @@ internal class Inhalt(val lieder: List<Lied>, val playlists: List<Playlist>, val
             return Lied(
                 wort(LiedJson.ID), wort(LiedJson.TITEL), oft(LiedJson.VON), oft(LiedJson.BAND), oft(LiedJson.ALBUM), oft(LiedJson.ALBUM_ID),
                 zahl(LiedJson.CD).toInt(), zahl(LiedJson.NR).toInt(), zahl(LiedJson.JAHR).toInt(), oft(LiedJson.GENRE), zahl(LiedJson.DAUER),
-                zahl(LiedJson.DAZU).toLong(), zahl(LiedJson.MAL).toInt(), zahl(LiedJson.ZULETZT).toLong(), herz, oft(LiedJson.BAND_ID),
+                zahl(LiedJson.DAZU).toLong(), zahl(LiedJson.MAL).toInt(), zahl(LiedJson.ZULETZT).toLong(), herz, oft(LiedJson.BAND_ID), zahl(LiedJson.DB),
             )
         }
 

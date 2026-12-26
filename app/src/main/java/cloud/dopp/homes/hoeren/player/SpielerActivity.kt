@@ -12,6 +12,7 @@ import androidx.appcompat.app.AppCompatDelegate
 import androidx.core.net.toUri
 import cloud.dopp.homes.R
 import cloud.dopp.homes.einrichtung.Abschnitte
+import cloud.dopp.homes.hoeren.musik.Dazu
 import cloud.dopp.homes.hoeren.musik.LiedBlatt
 import cloud.dopp.homes.hoeren.musik.Lieder
 import cloud.dopp.homes.hoeren.musik.MusikClient
@@ -36,6 +37,7 @@ class SpielerActivity : AppCompatActivity(), SpielerAnsicht.Taten {
     /** The piece on the screen. */
     private var id: String? = null
     private var kapitelVon: String? = null
+    private var dazu: Dazu? = null
     private val stueck: Stueck? get() = id?.let { Lieder.finden(this, it) }
     private var reihe: ReiheBlatt? = null
 
@@ -84,8 +86,9 @@ class SpielerActivity : AppCompatActivity(), SpielerAnsicht.Taten {
         wiedergabe.laufendes()?.takeIf { Stueck.istMusik(it) && Stueck.istMusik(id) }?.let { id = it } // the next song came
         reihe?.zeigen()
         val s = stueck ?: return
-        ansicht.zeigen(wiedergabe.stand(s))
+        ansicht.zeigen(wiedergabe.stand(s).copy(dazu = dazu?.takeIf { it.lied == s.musik }))
         kapitelHolen(s)
+        dazuHolen(s.musik ?: return)
     }
 
     /** An episode's chapters are looked for once it is on the screen; without a net another time. */
@@ -100,6 +103,13 @@ class SpielerActivity : AppCompatActivity(), SpielerAnsicht.Taten {
                 // no net: the next time it is opened
             }
         }
+    }
+
+    /** A song's wave and words, once it is on the screen. */
+    private fun dazuHolen(lied: String) {
+        if (dazu?.lied == lied) return
+        dazu = Dazu(lied)
+        hinten.execute { Dazu.holen(applicationContext, lied).let { d -> runOnUiThread { if (dazu?.lied == lied) dazu = d } } }
     }
 
     private fun mit(was: (Stueck) -> Unit) = stueck?.let(was) ?: Unit
