@@ -11,6 +11,7 @@ import android.view.View
 import android.widget.EditText
 import android.widget.TextView
 import androidx.appcompat.app.AlertDialog
+import androidx.core.net.toUri
 import androidx.core.view.isVisible
 import androidx.core.widget.doAfterTextChanged
 import androidx.recyclerview.widget.LinearLayoutManager
@@ -38,6 +39,7 @@ import cloud.dopp.homes.hoeren.player.SpielerActivity.Companion.zurueckZu
 import cloud.dopp.homes.kann.KannStore
 import cloud.dopp.homes.laufwerk.Laufwerk
 import cloud.dopp.homes.laufwerk.ZuhauseActivity
+import cloud.dopp.homes.einrichtung.Abschnitte
 import cloud.dopp.homes.ui.HomeActivity
 import cloud.dopp.homes.ui.KachelIcon
 import cloud.dopp.homes.ui.Kopf
@@ -361,6 +363,10 @@ class HoerenActivity : MusikSeite(), ListeTaten {
         Laden.neueste(applicationContext)
     }
 
+    override fun webseite(p: Podcast) = p.seite?.let { Abschnitte.oeffnen(this, it.toUri()) } ?: Unit
+
+    override fun alsIcon(feed: String) = KachelIcon.podcast(this, feed)
+
     override fun beenden(p: Podcast) = fragen(getString(R.string.hoeren_ende_frage, p.titel), R.string.hoeren_beenden) {
         sagen(getString(R.string.hoeren_endet), false)
         hinten.execute {
@@ -391,6 +397,8 @@ class HoerenActivity : MusikSeite(), ListeTaten {
         fun vergessen() {
             gefragt = 0
         }
+
+        fun podcast(ctx: Context, feed: String) = intent(ctx, Reiter.PODCASTS).putExtra(FEED, feed)
 
         fun intent(ctx: Context, r: Reiter = Reiter.ALLES) = Intent(ctx, HoerenActivity::class.java).putExtra(REITER, r.ordinal)
     }

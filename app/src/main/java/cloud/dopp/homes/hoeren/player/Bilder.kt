@@ -48,6 +48,7 @@ object Bilder {
     private const val VIER = "vier:"
     private const val VIERTEL = 216
     private const val SATT = 0.65f
+    private const val BLASS = 0.4f
     private const val TOENE = 12
     private const val SCHEIN = 0.75f
     private const val SCHEIN_TAGS = 0.25f
@@ -124,8 +125,8 @@ object Bilder {
     /** Its file. */
     fun datei(ctx: Context, quellen: List<String>): File? = quellen.map { datei(ctx, it) }.firstOrNull { it.exists() }
 
-    /** The colours a picture lives from, the strongest first; dark enough for white words. Mixed, many would be brown. */
-    fun farben(b: Bitmap): List<Int> {
+    /** The colours a picture lives from, the strongest first; dark enough for white words. Mixed, many would be brown; a pale one (black and white, skin, metal) would too: it gets the area's own colour (owner 2026-12-26). */
+    fun farben(ctx: Context, b: Bitmap): List<Int> {
         val klein = b.scale(RASTER, RASTER)
         val hsl = FloatArray(3)
         val toene = Array(TOENE) { FloatArray(4) }
@@ -137,19 +138,23 @@ object Bilder {
             ton[3] += gewicht
         }
         val stark = toene.sortedByDescending { it[3] }
+        if (stark[0][1] / stark[0][3] < BLASS) {
+            ColorUtils.colorToHSL(ctx.getColor(R.color.gestaltung_dunkel_area_listen), hsl)
+            return listOf(DUNKEL.endInclusive, DUNKEL.start).map { ColorUtils.HSLToColor(floatArrayOf(hsl[0], SATT, it)) }
+        }
         return stark.take(2).filter { it[3] > stark[0][3] / 3 }.map { ColorUtils.HSLToColor(floatArrayOf(it[0] / it[3], (it[1] / it[3]).coerceAtMost(SATT), (it[2] / it[3]).coerceIn(DUNKEL))) }
     }
 
     /** The colour of the ground behind it. */
-    fun farbe(b: Bitmap): Int = farben(b).first()
+    fun farbe(ctx: Context, b: Bitmap): Int = farben(ctx, b).first()
 
     /** The same for a ground; without a picture the dark card's. */
-    fun grund(ctx: Context, b: Bitmap?): Int = if (b == null) ctx.getColor(R.color.gestaltung_dunkel_card) else farbe(b)
+    fun grund(ctx: Context, b: Bitmap?): Int = if (b == null) ctx.getColor(R.color.gestaltung_dunkel_card) else farbe(ctx, b)
 
     /** [v] glows from above in the colour of [b]. */
     fun schein(v: View, b: Bitmap?) {
         val unten = v.context.getColor(R.color.gestaltung_bg)
-        v.background = if (b == null) unten.toDrawable() else GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM, intArrayOf(ColorUtils.blendARGB(unten, farbe(b), if (ColorUtils.calculateLuminance(unten) > 0.5) SCHEIN_TAGS else SCHEIN), unten, unten, unten))
+        v.background = if (b == null) unten.toDrawable() else GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM, intArrayOf(ColorUtils.blendARGB(unten, farbe(v.context, b), if (ColorUtils.calculateLuminance(unten) > 0.5) SCHEIN_TAGS else SCHEIN), unten, unten, unten))
     }
 
     private fun lesen(f: File): Bitmap? = BitmapFactory.decodeFile(f.path)

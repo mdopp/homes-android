@@ -25,6 +25,8 @@ import org.json.JSONObject
 import org.junit.Assert.assertEquals
 import cloud.dopp.homes.ui.KachelIcon
 import cloud.dopp.homes.ui.KachelActivity
+import cloud.dopp.homes.hoeren.player.Podcast
+import cloud.dopp.homes.hoeren.player.Wissen
 import cloud.dopp.homes.hoeren.player.Stueck
 import cloud.dopp.homes.hoeren.player.SpielerActivity
 import org.junit.Assert.assertTrue
@@ -142,6 +144,26 @@ class MusikPreviewTest {
     }
 
     /** Owner, 2026-12-26: „Oben der fixe Bereich nimmt viel Platz ein, den man nicht immer braucht.“ */
+    /** Black and white, skin and metal once made the page brown; a strong picture keeps its colours. */
+    @Test
+    fun aPaleCoverGetsTheAreasColour() {
+        fun ton(rgb: Int) = FloatArray(3).also { androidx.core.graphics.ColorUtils.colorToHSL(rgb, it) }
+        fun bild(f: Int) = Bitmap.createBitmap(64, 64, Bitmap.Config.ARGB_8888).apply { eraseColor(f) }
+        val hier = ton(app.getColor(R.color.gestaltung_dunkel_area_listen))[0]
+        listOf(0xff5c4942, 0xff786239, 0xff808080, 0xff000000, 0xffffffff).forEach { f ->
+            Bilder.farben(app, bild(f.toInt())).let { assertEquals(2, it.size); it.forEach { c -> assertEquals(hier, ton(c)[0], 3f) } }
+        }
+        assertEquals(ton(0xffd9653b.toInt())[0], ton(Bilder.farbe(app, bild(0xffd9653b.toInt())))[0], 3f)
+        val grau = listOf(0xffd0ccc8, 0xff181818, 0xff5c4942, 0xff303030).mapIndexed { i, f ->
+            Bilder.behalten(app, Lieder.bild("Grau $i")!!, bild(f.toInt()))
+            Bilder.holen(app, listOf(Lieder.bild("Grau $i")!!))
+            lied(60 + i, "Lied $i", "Band $i", "Grau $i", 1, 2020, 200)
+        }
+        val listen = JSONArray().put(JSONObject().put("id", "p0").put("name", "Homes: Dein Mix").put("eigen", true).put("lieder", JSONArray(grau.map { it.getString("id") })))
+        Sammlung.von(app).vonHomes(JSONObject().put("lieder", JSONArray(grau)).put("playlists", listen).put("mix", "p0").toString().byteInputStream(), "y")
+        teil("blass")
+    }
+
     @Test
     fun theHeadGivesWayWhileReadingOn() {
         fun weiter(a: android.app.Activity, liste: Int, kopf: Int, name: String): Pair<Int, Int> {
@@ -232,7 +254,9 @@ class MusikPreviewTest {
         val alben = seite(MOrt(Art.SAMMLUNG, Teilung.ALBEN.name), "alben-halten").findViewById<RecyclerView>(R.id.musik_liste)
         val album = generateSequence(0) { it + 1 }.map { alben.findViewHolderForAdapterPosition(it)!!.itemView }.first { it.findViewById<TextView>(R.id.musik_titel)?.text == "Hafenjahre" || it.isLongClickable }
         val name = album.findViewById<TextView>(R.id.musik_titel).text.toString()
-        val soll = listOf(name, "Hafenjahre", "Fürs Kochen", "Dein Mix", "Radio Nord")
+        val soll = listOf(name, "Hafenjahre", "Fürs Kochen", "Dein Mix", "Radio Nord", "Hafenfunk")
+        val funk = "https://funk.example/rss"
+        Ablage.von(app).podcastsVonHomes(Wissen(listOf(Podcast(funk, "Hafenfunk", emptyList())), emptyList(), emptyMap()))
         fun da() = manager.pinnedShortcuts.map { it.shortLabel.toString() }
 
         // one after the other, as a finger does
@@ -247,6 +271,7 @@ class MusikPreviewTest {
         halten(soll[2]) { KachelIcon.musik(app, MOrt(Art.PLAYLIST, "p1"), "Fürs Kochen") }
         halten(soll[3]) { KachelIcon.musik(app, MOrt(Art.PLAYLIST), "Dein Mix") }
         halten(soll[4]) { KachelIcon.sender(app, nord) }
+        halten(soll[5]) { KachelIcon.podcast(app, funk) }
         val out = Bitmap.createBitmap(soll.size * 200 + 40, 240, Bitmap.Config.ARGB_8888)
         manager.pinnedShortcuts.forEachIndexed { i, s ->
             val icon = android.content.pm.ShortcutInfo::class.java.getMethod("getIcon").invoke(s) as android.graphics.drawable.Icon
@@ -254,10 +279,17 @@ class MusikPreviewTest {
             android.graphics.drawable.AdaptiveIconDrawable(null, android.graphics.drawable.BitmapDrawable(app.resources, b)).apply { setBounds(40 + i * 200, 40, 200 + i * 200, 200) }.draw(Canvas(out))
         }
         File("build/widget-preview/musik-icons.png").outputStream().use { out.compress(Bitmap.CompressFormat.PNG, 100, it) }
+        val logo = Bitmap.createBitmap(100, 100, Bitmap.Config.ARGB_8888)
+        fun rand(b: Bitmap, rand: Int = 96) = KachelIcon.cover(app, b, rand).getPixel(80, 216)
+        assertEquals("the logo's own white to the edge", 0xffffffff.toInt(), rand(logo.apply { eraseColor(0xffffffff.toInt()) }))
+        Canvas(logo).drawRect(0f, 0f, 50f, 100f, android.graphics.Paint().apply { color = 0xff00aa00.toInt() })
+        assertEquals("one with differing edges fills it", 0xff00aa00.toInt(), rand(logo))
+        assertEquals("a see-through one keeps our ground", app.getColor(cloud.dopp.homes.R.color.terminal_ground), rand(logo.apply { eraseColor(0) }))
         fun hin(was: String) = Robolectric.buildActivity(KachelActivity::class.java, manager.pinnedShortcuts.first { it.shortLabel == was }.intent!!).create().get().let { a -> generateSequence { shadowOf(a).nextStartedActivity }.toList() }.also { assertEquals("Homes, its list, then it", 3, it.size) }.first()
         assertEquals(MusikActivity.intent(app, MOrt(Art.ALBUM, "Hafenjahre")).extras.toString(), hin("Hafenjahre").extras.toString())
         assertEquals(MusikActivity.intent(app, MOrt(Art.PLAYLIST, "p1")).extras.toString(), hin("Fürs Kochen").extras.toString())
         assertEquals(SpielerActivity.intent(app, nord.id).extras.toString(), hin("Radio Nord").extras.toString())
+        assertEquals(SpielerActivity.neueste(app, funk).extras.toString(), hin("Hafenfunk").extras.toString())
     }
 
     /** Owner, 2026-12-25: „öffnet es und schließt sofort wieder“: the pictures' cleanup and every row asked for the cover of no album. */

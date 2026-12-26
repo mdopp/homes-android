@@ -8,6 +8,7 @@ import android.content.res.Configuration
 import android.graphics.Bitmap
 import android.graphics.BlurMaskFilter
 import android.graphics.Canvas
+import android.graphics.Color
 import android.graphics.Paint
 import android.graphics.RectF
 import android.net.Uri
@@ -24,6 +25,7 @@ import androidx.core.graphics.ColorUtils
 import androidx.core.graphics.applyCanvas
 import androidx.core.graphics.createBitmap
 import androidx.core.graphics.drawable.IconCompat
+import androidx.core.graphics.get
 import cloud.dopp.homes.R
 import cloud.dopp.homes.data.Napi.KannKey
 import cloud.dopp.homes.data.ServerStore
@@ -58,7 +60,10 @@ object KachelIcon {
     const val MUSIK = "musik/"
     const val ALBUM = "album/"
     const val SENDER = "sender/"
-    private const val FARBIG = "farbig3"
+
+    /** Before a podcast's feed: its newest episode. */
+    const val PODCAST = "podcast/"
+    private const val FARBIG = "farbig4"
 
     /** What „Dateien“ was on the home screen until 2026-12-26 (owner: „immer die gleichen Icons und Namen“). */
     private const val ZUHAUSE = "zuhause"
@@ -67,6 +72,8 @@ object KachelIcon {
     private const val LOGO = 96
     private const val RAND = 106 // the picture inside what every mask leaves, its line as thick as the launcher icon's
     private const val SCHEIN = 9f
+    private const val VOLL = 255
+    private const val GLEICH = 24 // edges this near to each other are one colour
 
     /** Whether this home screen takes icons from an app; a guest's would outlast the visit. */
     fun geht(ctx: Context) = !ServerStore.zuGast(ctx) && ShortcutManagerCompat.isRequestPinShortcutSupported(ctx)
@@ -111,14 +118,28 @@ object KachelIcon {
     /** A station held in the list; its logo whole inside every mask. */
     fun sender(ctx: Context, s: Stueck) = cover(ctx, SENDER + s.id, s.titel, R.drawable.ic_lautsprecher, LOGO) { Bilder.quellen(Ablage.von(ctx), s) }
 
+    /** A podcast: its icon plays the newest episode (owner 2026-12-26: „direkt in die neueste Folge“). */
+    fun podcast(ctx: Context, feed: String) = Ablage.von(ctx).podcasts.firstOrNull { it.feed == feed }?.let { p -> cover(ctx, PODCAST + feed, p.titel, R.drawable.ic_modul_podcasts, COVER) { Bilder.quellen(p) } } ?: Unit
+
     /** An icon that looks like what it opens; [zeichen] where no picture is to be had. */
     private fun cover(ctx: Context, id: String, name: String, @DrawableRes zeichen: Int, rand: Int, quellen: () -> List<String>) {
         if (!geht(ctx)) return
         thread {
             val b = Bilder.holen(ctx, quellen()) ?: return@thread anheften(ctx, id, name, zeichen)
-            val k = (GANZ / 2f - rand) / maxOf(b.width, b.height)
-            val wo = RectF(GANZ / 2f - k * b.width, GANZ / 2f - k * b.height, GANZ / 2f + k * b.width, GANZ / 2f + k * b.height)
-            anheften(ctx, id, name, ganz(ctx) { it.drawBitmap(b, null, wo, Paint(Paint.FILTER_BITMAP_FLAG)) })
+            anheften(ctx, id, name, cover(ctx, b, rand))
+        }
+    }
+
+    /** [b] on its own edge's colour, so that no frame of ours shows around it (owner 2026-12-26: „ein kleiner Rahmen um das Logo“); one whose edges differ fills the icon. */
+    fun cover(ctx: Context, b: Bitmap, rand: Int): Bitmap {
+        val kanten = listOf(b[b.width / 2, 0], b[b.width / 2, b.height - 1], b[0, b.height / 2], b[b.width - 1, b.height / 2])
+        val deckt = kanten.all { Color.alpha(it) == VOLL }
+        val eins = deckt && listOf<(Int) -> Int>(Color::red, Color::green, Color::blue).all { f -> kanten.maxOf(f) - kanten.minOf(f) <= GLEICH }
+        val k = (GANZ / 2f - if (deckt && !eins) minOf(rand, COVER) else rand) / maxOf(b.width, b.height)
+        val wo = RectF(GANZ / 2f - k * b.width, GANZ / 2f - k * b.height, GANZ / 2f + k * b.width, GANZ / 2f + k * b.height)
+        return ganz(ctx) {
+            if (eins) it.drawColor(kanten[0])
+            it.drawBitmap(b, null, wo, Paint(Paint.FILTER_BITMAP_FLAG))
         }
     }
 
@@ -165,7 +186,16 @@ object KachelIcon {
         val p = a.getSharedPreferences(ART, Context.MODE_PRIVATE)
         if (p.getBoolean(FARBIG, false) || KannStore.kann(a) == null) return
         p.edit { putBoolean(FARBIG, true) }
-        val neu = ShortcutManagerCompat.getShortcuts(a, ShortcutManagerCompat.FLAG_MATCH_PINNED).mapNotNull { s ->
+        val da = ShortcutManagerCompat.getShortcuts(a, ShortcutManagerCompat.FLAG_MATCH_PINNED)
+        thread {
+            val ablage = Ablage.von(a)
+            val sender = da.mapNotNull { s ->
+                val b = ablage.sender?.firstOrNull { "$ART:$SENDER${it.id}" == s.id }?.let { Bilder.holen(a, Bilder.quellen(ablage, it)) }
+                b?.let { ShortcutInfoCompat.Builder(a, s.id).setShortLabel(s.shortLabel).setIntents(s.intents).setIcon(IconCompat.createWithAdaptiveBitmap(cover(a, it, LOGO))).build() }
+            }
+            if (sender.isNotEmpty()) ShortcutManagerCompat.updateShortcuts(a, sender)
+        }
+        val neu = da.mapNotNull { s ->
             val alt = s.id == ZUHAUSE
             val id = if (alt) Ueberblick.DATEIEN else s.id.removePrefix("$ART:")
             val b = Ueberblick.fuer(a, id)
@@ -192,6 +222,7 @@ class KachelActivity : ComponentActivity() {
             id?.startsWith(KachelIcon.MUSIK) == true -> startActivities(arrayOf(HoerenActivity.intent(this, Reiter.MUSIK), MusikActivity.intent(this, MOrt(Art.PLAYLIST, id.removePrefix(KachelIcon.MUSIK)))))
             id?.startsWith(KachelIcon.ALBUM) == true -> startActivities(arrayOf(HoerenActivity.intent(this, Reiter.MUSIK), MusikActivity.intent(this, MOrt(Art.ALBUM, id.removePrefix(KachelIcon.ALBUM)))))
             id?.startsWith(KachelIcon.SENDER) == true -> startActivities(arrayOf(HoerenActivity.intent(this, Reiter.RADIO), SpielerActivity.intent(this, id.removePrefix(KachelIcon.SENDER))))
+            id?.startsWith(KachelIcon.PODCAST) == true -> id.removePrefix(KachelIcon.PODCAST).let { startActivities(arrayOf(HoerenActivity.podcast(this, it), SpielerActivity.neueste(this, it))) }
             else -> {
                 Kopf.kommtVonAussen()
                 Ueberblick.fuer(this, id)?.tap?.invoke()

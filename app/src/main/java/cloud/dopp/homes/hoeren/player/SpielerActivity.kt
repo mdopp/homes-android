@@ -41,6 +41,9 @@ class SpielerActivity : AppCompatActivity(), SpielerAnsicht.Taten {
     private val stueck: Stueck? get() = id?.let { Lieder.finden(this, it) }
     private var reihe: ReiheBlatt? = null
 
+    /** The podcast whose newest episode is being asked for. */
+    private var sucht: String? = null
+
     override fun onCreate(savedInstanceState: Bundle?) {
         delegate.localNightMode = AppCompatDelegate.MODE_NIGHT_YES // always dark, in the colour of the picture
         super.onCreate(savedInstanceState)
@@ -61,6 +64,7 @@ class SpielerActivity : AppCompatActivity(), SpielerAnsicht.Taten {
     override fun onStart() {
         super.onStart()
         wiedergabe.verbinden {
+            intent.getStringExtra(FEED)?.let { return@verbinden neueste(it) }
             val gewollt = intent.getStringExtra(ID)?.let { Lieder.finden(this, it) }
             intent.removeExtra(ID)
             id = gewollt?.id ?: id ?: wiedergabe.laufendes() ?: ablage.zuletzt
@@ -69,6 +73,31 @@ class SpielerActivity : AppCompatActivity(), SpielerAnsicht.Taten {
                 finish()
             } else if (gewollt != null && gewollt.id != wiedergabe.laufendes()) wiedergabe.spielen(gewollt)
         }
+    }
+
+    /** Asks [feed] what is newest and plays that; what the phone knows of it when no answer comes soon. */
+    private fun neueste(feed: String) {
+        intent.removeExtra(FEED)
+        fun podcast() = ablage.podcasts.firstOrNull { it.feed == feed }
+        fun dran() {
+            if (sucht != feed || isDestroyed) return
+            sucht = null
+            val s = podcast()?.folgen?.firstOrNull() ?: return finish() // its page lies below and says why
+            id = s.id
+            if (s.id != wiedergabe.laufendes()) wiedergabe.spielen(s) else zeichnen()
+        }
+        sucht = feed
+        id = podcast()?.folgen?.firstOrNull()?.id
+        zeichnen()
+        hinten.execute {
+            try {
+                podcast()?.let { ablage.folgen(Feed.laden(feed, it.titel)) }
+            } catch (ignored: IOException) {
+                // no net, or the publisher is silent: the newest the phone knows
+            }
+            runOnUiThread(::dran)
+        }
+        window.decorView.postDelayed(::dran, GEDULD)
     }
 
     override fun onStop() {
@@ -86,7 +115,8 @@ class SpielerActivity : AppCompatActivity(), SpielerAnsicht.Taten {
         wiedergabe.laufendes()?.takeIf { Stueck.istMusik(it) && Stueck.istMusik(id) }?.let { id = it } // the next song came
         reihe?.zeigen()
         val s = stueck ?: return
-        ansicht.zeigen(wiedergabe.stand(s).copy(dazu = dazu?.takeIf { it.lied == s.musik }))
+        val z = wiedergabe.stand(s).run { copy(stueck = stueck.copy(web = ablage.seite(s)), dazu = this@SpielerActivity.dazu?.takeIf { it.lied == s.musik }) }
+        ansicht.zeigen(if (sucht == null) z else z.copy(satz = getString(R.string.hoeren_sucht_neueste)))
         kapitelHolen(s)
         dazuHolen(s.musik ?: return)
     }
@@ -131,7 +161,7 @@ class SpielerActivity : AppCompatActivity(), SpielerAnsicht.Taten {
         zeichnen()
     }
 
-    override fun webseite() = mit { s -> s.web?.let { Abschnitte.oeffnen(this, it.toUri()) } }
+    override fun webseite() = mit { s -> ablage.seite(s)?.let { Abschnitte.oeffnen(this, it.toUri()) } }
 
     override fun reihe() {
         reihe = ReiheBlatt(this, wiedergabe) { reihe = null }
@@ -165,6 +195,8 @@ class SpielerActivity : AppCompatActivity(), SpielerAnsicht.Taten {
 
     companion object {
         private const val ID = "id"
+        private const val FEED = "feed"
+        private const val GEDULD = 4000L
         private val SCHLAF = listOf(15, 30, 45)
         private const val STUNDE = 60
 
@@ -180,6 +212,9 @@ class SpielerActivity : AppCompatActivity(), SpielerAnsicht.Taten {
             if (isTaskRoot) startActivities(hin)
             finish()
         }
+
+        /** Plays the newest episode of [feed]. */
+        fun neueste(ctx: Context, feed: String) = Intent(ctx, SpielerActivity::class.java).putExtra(FEED, feed)
 
         fun intent(ctx: Context, id: String) = Intent(ctx, SpielerActivity::class.java).putExtra(ID, id)
     }

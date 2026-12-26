@@ -100,7 +100,7 @@ class Ansicht(private val taten: MTaten, private val andere: ListeAnsicht? = nul
 
     private fun mix(v: View, z: MZeile.Mix) {
         Bilder.zeigen(v.findViewById(R.id.musik_bild), listOfNotNull(z.bild), zeichen = R.drawable.ic_modul_musik) { b ->
-            val farben = b?.let(Bilder::farben) ?: listOf(Bilder.grund(v.context, null))
+            val farben = b?.let { Bilder.farben(v.context, it) } ?: listOf(Bilder.grund(v.context, null))
             v.background = GradientDrawable(GradientDrawable.Orientation.TL_BR, intArrayOf(farben.first(), farben.last())).apply { cornerRadius = v.resources.getDimension(R.dimen.radius_lg) }
             taten.schein(b)
         }
@@ -127,7 +127,7 @@ class Ansicht(private val taten: MTaten, private val andere: ListeAnsicht? = nul
         worte(v, z.titel, z.unten, z.bild, if (z.stueck == null && z.ort.art != Art.PODCAST) R.drawable.ic_modul_musik else R.drawable.ic_modul_podcasts)
         v.setOnClickListener { if (z.stueck != null) andere?.spielen(z.stueck) else if (z.lied != null) taten.spielen(ids, ids.indexOf(z.lied.id)) else taten.oeffnen(z.ort) }
         v.setOnLongClickListener {
-            if (z.stueck != null) andere?.halten(z.stueck) else if (z.lied != null) taten.halten(z.lied) else if (z.ort.art == Art.PODCAST) taten.oeffnen(z.ort) else taten.alsIcon(z.ort, z.titel)
+            if (z.stueck != null) andere?.halten(z.stueck) else if (z.lied != null) taten.halten(z.lied) else taten.alsIcon(z.ort, z.titel)
             true
         }
     }

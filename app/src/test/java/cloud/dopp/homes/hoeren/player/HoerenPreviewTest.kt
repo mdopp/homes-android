@@ -72,7 +72,7 @@ class HoerenPreviewTest {
         Laden.laeuft.clear()
         val a = Ablage.von(app)
         a.podcastsVonHomes(Wissen(listOf(Podcast(feed, "Politik der Woche", emptyList()), Podcast(wissen, "Wissen am Morgen", emptyList())), emptyList(), emptyMap()))
-        a.folgen(Podcast(feed, "", listOf(eins, drei), "https://politik.example/podcast.jpg", null, "Zwei Stimmen, eine Woche: was in den Parlamenten geschah und was davon bei uns ankommt."))
+        a.folgen(Podcast(feed, "", listOf(eins, drei), "https://politik.example/podcast.jpg", "https://politik.example", "Zwei Stimmen, eine Woche: was in den Parlamenten geschah und was davon bei uns ankommt."))
         malen("https://politik.example/412.jpg", Color.rgb(176, 84, 48), "412")
         malen("https://politik.example/podcast.jpg", Color.rgb(44, 92, 132), "PdW")
         a.folgen(Podcast(wissen, "", listOf(zwei)))
@@ -115,6 +115,8 @@ class HoerenPreviewTest {
         override fun sortieren() { getippt += "sortieren" }
         override fun immer(p: Podcast, an: Boolean) { getippt += "immer $an" }
         override fun beenden(p: Podcast) { getippt += "ende ${p.titel}" }
+        override fun webseite(p: Podcast) { getippt += "web ${p.seite}" }
+        override fun alsIcon(feed: String) { getippt += "icon $feed" }
     }
 
     private fun zeilen(ort: Ort = Ort(), suche: String = "", ohneNetz: Boolean = false): List<Zeile> = Liste(ctx, Ablage.von(app), Speicher.von(app), ohneNetz).zeilen(ort, suche)
@@ -411,7 +413,8 @@ class HoerenPreviewTest {
         malen("/lied", Color.rgb(217, 101, 59), "")
         val lied = Stueck(Stueck.musikId("l1"), "Lichter am Kai", "Nordlicht", 245.0, 0, listOf(Teil("musik/l1", "/x", 245.0, 1)), bild = "/lied")
         val v = spieler(Spielstand(lied, 97.0, 245.0, spielt = true, bild = listOf("/lied"), herz = true, schlaf = "23 Min."), "lied")
-        listOf(R.id.spieler_tempo, R.id.spieler_kapitel).forEach { assertFalse(v.findViewById<View>(it).isVisible) }
+        assertFalse(v.findViewById<View>(R.id.spieler_tempo).isVisible)
+        assertFalse("no words yet", v.findViewById<View>(R.id.spieler_kapitel).isEnabled)
         assertEquals("Nächstes Lied", v.findViewById<View>(R.id.spieler_vor).contentDescription)
         listOf(R.id.spieler_vor, R.id.spieler_herz, R.id.spieler_reihe, R.id.spieler_schlaf).forEach { v.findViewById<View>(it).performClick() }
         assertEquals(listOf("springen true", "herz", "reihe", "schlaf"), getippt)
@@ -436,6 +439,38 @@ class HoerenPreviewTest {
         val dort = spieler(Spielstand(lied, 97.0, 245.0, spielt = true, box = Box("x", "Küche"), laut = 0.4, herz = false, satz = "Läuft auf „Küche“."), "lied-box")
         assertFalse("the phone's own two", dort.findViewById<View>(R.id.spieler_reihe).isVisible)
         assertTrue(dort.findViewById<View>(R.id.spieler_vor).isVisible)
+    }
+
+    /** Owner 2026-12-26: an icon „das direkt in die neueste Folge eines Podcasts springt“; without a net the newest the phone knows. */
+    @Test
+    fun aPodcastsIconOpensItsNewestEpisode() {
+        shadowOf(app).declareComponentUnbindable(android.content.ComponentName(app, HoerenDienst::class.java))
+        androidx.work.testing.WorkManagerTestInitHelper.initializeTestWorkManager(app)
+        val c = Robolectric.buildActivity(SpielerActivity::class.java, SpielerActivity.neueste(app, feed)).setup()
+        val a = c.get()
+        assertEquals(feed, HoerenActivity.podcast(app, feed).getStringExtra("feed"))
+        val neueste = Ablage.von(app).podcasts.first { it.feed == feed }.folgen.first().titel
+        for (i in 1..100) {
+            shadowOf(android.os.Looper.getMainLooper()).idle()
+            if (a.findViewById<TextView>(R.id.spieler_titel).text == neueste) break
+            Thread.sleep(20)
+        }
+        assertEquals(neueste, a.findViewById<TextView>(R.id.spieler_titel).text)
+        assertTrue("its page, as a station's", a.findViewById<View>(R.id.spieler_web).isVisible)
+        c.pause().stop().destroy()
+    }
+
+    /** Owner 2026-12-26: „Das lädt sorgt für ein paar Veränderungen im Bild das Unruhe verursacht“. */
+    @Test
+    fun loadingMovesNothing() {
+        val lied = Stueck(Stueck.musikId("l1"), "Lichter am Kai", "Nordlicht", 245.0, 0, listOf(Teil("musik/l1", "/x", 245.0, 1)))
+        fun orte(z: Spielstand, name: String) = spieler(z, name).let { v ->
+            listOf(R.id.spieler_rolle, R.id.spieler_bar, R.id.spieler_pause, R.id.spieler_kapitel, R.id.spieler_lautsprecher).map { v.findViewById<View>(it).run { listOf(top, left, width, height) } }
+        }
+        val z = Spielstand(lied, 0.0, 245.0, spielt = true, herz = true)
+        val ruhig = orte(z, "lied-ruhig")
+        assertEquals(ruhig, orte(z.copy(satz = "Lädt …"), "lied-laedt"))
+        assertEquals("nor do its words", ruhig, orte(z.copy(dazu = Dazu("l1", emptyList(), listOf(Kapitel(0.0, "Leinen los")))), "lied-worte"))
     }
 
     /** Owner 2026-12-25: „aktuelles Lied“ and „einen Link auf die Seite des Senders“. */
@@ -525,10 +560,13 @@ class HoerenPreviewTest {
     @Test
     fun onePodcastWithItsSwitchAndWhyOneDidNotCome() {
         Laden.fehler[drei.id] = app.getString(R.string.hoeren_laden_fehler)
+        shadowOf(app.getSystemService(android.content.pm.ShortcutManager::class.java)).setIsRequestPinShortcutSupported(true)
         val z = zeilen(Ort(feed = feed))
         assertEquals(Tat.NOCHMAL, (z.last() as Zeile.Reihe).tat)
         val v = liste(z, kopf = "Politik der Woche", reiter = null, name = "podcast")
-        assertTrue(texte(v).containsAll(listOf("Die neueste Folge immer laden", "Abo beenden")))
+        assertTrue(texte(v).containsAll(listOf("Die neueste Folge immer laden", "Icon anlegen", "Abo beenden")))
+        listOf(R.id.hoeren_web, R.id.hoeren_icon).forEach { v.findViewById<View>(it).performClick() }
+        assertEquals(listOf("web https://politik.example", "icon $feed"), getippt)
     }
 
     @Test
