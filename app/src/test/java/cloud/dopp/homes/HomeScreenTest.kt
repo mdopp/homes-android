@@ -195,7 +195,7 @@ class HomeScreenTest {
         assertEquals(1, tap.getIntExtra(WidgetActionActivity.EXTRA_FEATURES, -1))
     }
 
-    /** A sensor cannot be switched: its tap opens its page on Homes; „Alle →“ opens the devices page; a long press the device. */
+    /** A sensor cannot be switched: its tap opens its page on Homes; „Alle →“ opens the app's own screen; a long press the device. */
     @Test
     fun theRestOpensHomes() {
         paired()
@@ -204,7 +204,7 @@ class HomeScreenTest {
         deviceRows(a)[2].performClick()
         assertEquals("https://127.0.0.1:1/raeume/sensor.bad", shadowOf(a).nextStartedActivity?.dataString)
         a.findViewById<View>(R.id.devices_all).performClick()
-        assertEquals("https://127.0.0.1:1/raeume", shadowOf(a).nextStartedActivity?.dataString)
+        assertEquals(cloud.dopp.homes.ui.RaeumeActivity::class.java.name, shadowOf(a).nextStartedActivity?.component?.className)
         deviceRows(a)[0].performLongClick()
         assertEquals("https://127.0.0.1:1/raeume/light.kueche", shadowOf(a).nextStartedActivity?.dataString)
     }

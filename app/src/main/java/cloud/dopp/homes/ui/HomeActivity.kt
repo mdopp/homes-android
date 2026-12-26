@@ -52,10 +52,8 @@ import cloud.dopp.homes.widget.ActionItem
 import cloud.dopp.homes.widget.ActionSheet
 import cloud.dopp.homes.widget.ActionTone
 import cloud.dopp.homes.widget.AppShortcuts
-import cloud.dopp.homes.widget.DeviceLook
 import cloud.dopp.homes.widget.DeviceTaps
 import cloud.dopp.homes.widget.HomesPages
-import cloud.dopp.homes.widget.WidgetActionReceiver
 import cloud.dopp.homes.widget.WidgetPin
 import cloud.dopp.homes.widget.WidgetTypes
 import cloud.dopp.homes.zeile.Weg
@@ -115,6 +113,9 @@ class HomeActivity : AppCompatActivity() {
 
     /** The head's mic, which listens in place (owner 2026-12-07: the „Sprechen“ tile gone). */
     private val sprechen = Sprechen(this)
+
+    /** What a tile's taps do, the same as on „Alle Geräte“. */
+    private val bedienung = Bedienung(this, ::openHomes)
 
     @Volatile
     private var devicesLoading = false
@@ -302,18 +303,8 @@ class HomeActivity : AppCompatActivity() {
         val shown = devices ?: StartDevices.load(this).also { devices = it }
         val group = findViewById<ViewGroup>(R.id.devices_group)
         group.removeAllViews()
-        findViewById<View>(R.id.devices_all).setOnClickListener { openHomes(HomesPages.RAEUME) }
-        val ansicht = FavoritenAnsicht(
-            this,
-            stale = { cloud.dopp.homes.verbindung.Verbindung.stand(this) != null },
-            tap = ::tapDevice,
-            longPress = { if (it.domain == "vacuum") openGeraet(it) else openHomes(HomesPages.item(it.page)) }, // a vacuum's sheet (owner 2026-12-15)
-            openLevel = { card, level, extra, switching -> openLevel(card, level, switching, extra) },
-            send = { card, b, switching ->
-                switching()
-                sendBroadcast(WidgetActionReceiver.call(this, card.entityId, card.name, b.service, b.data))
-            },
-        )
+        findViewById<View>(R.id.devices_all).setOnClickListener { startActivity(Intent(this, RaeumeActivity::class.java)) }
+        val ansicht = bedienung.ansicht()
         when {
             shown == null && devicesFailed -> group.addView(note(getString(R.string.home_devices_unreadable)))
             shown == null -> group.addView(note(getString(R.string.home_devices_loading)))
@@ -324,25 +315,10 @@ class HomeActivity : AppCompatActivity() {
         group.removeCallbacks(stilleZeichnen)
         GeraetWorte.naechsteStille(shown.orEmpty(), System.currentTimeMillis())?.let { group.postDelayed(stilleZeichnen, it + 1_000) }
         renderJetzt()
-        // an open level sheet stays open across a fresh read and shows its level
-        levelSheet?.let { sheet -> shown?.firstOrNull { it.entityId == sheet.entityId }?.let { sheet.refresh(DeviceControls.of(it).slider) } }
-        geraetBlatt?.takeIf { it.dialog.isShowing }?.refresh() // and a vacuum's sheet reads its fresh state
+        bedienung.neu(shown.orEmpty())
     }
 
     private val stilleZeichnen = Runnable { renderDevices() }
-
-    /** A favorite's tap: a light, a switch or a cover switches, a lock opens its chooser, a vacuum its sheet, anything else its page. */
-    private fun tapDevice(card: Card, switching: () -> Unit) {
-        if (card.domain == "vacuum") { // its buttons are on the tile (owner 2026-12-16): a tap starts nothing unseen
-            openGeraet(card)
-        } else if (StartDevices.acts(card)) {
-            // the tap answers at once; the fresh state comes with DeviceTaps.ACTION_DONE
-            if (card.domain != "lock") switching()
-            sendBroadcast(WidgetActionReceiver.tap(this, card.entityId, card.name, card.supportedFeatures))
-        } else {
-            openHomes(HomesPages.item(card.page))
-        }
-    }
 
     /** Read the favorites from Homes, keep them, draw them; a failed read keeps what is shown. */
     private fun refreshDevices() {
@@ -365,36 +341,6 @@ class HomeActivity : AppCompatActivity() {
                 if (paired()) renderDevices()
             }
         }
-    }
-
-    /** A robot vacuum's sheet open now ([GeraetBlatt], owner 2026-12-15): a fresh read redraws it. */
-    private var geraetBlatt: GeraetBlatt? = null
-
-    private fun openGeraet(card: Card) {
-        geraetBlatt?.dialog?.dismiss()
-        val blatt = GeraetBlatt(this, card, { service ->
-            // one room: „vacuum.clean_area#<area>“ is clean_area with that area (owner 2026-12-15)
-            val (call, area) = service.split('#', limit = 2).let { it[0] to it.getOrNull(1) }
-            sendBroadcast(WidgetActionReceiver.call(this, card.entityId, card.name, call, area?.let { mapOf("cleaning_area_id" to listOf(it)) }))
-        }, ::openHomes)
-        blatt.dialog.setOnDismissListener { if (geraetBlatt === blatt) geraetBlatt = null }
-        geraetBlatt = blatt
-        blatt.show()
-    }
-
-    /** The level sheet open now, so a fresh read updates it instead of closing it. */
-    private var levelSheet: LevelSheet? = null
-
-    /** The favorite's level in its sheet (owner, 2026-11-03): each pick is one call through the device receiver. */
-    private fun openLevel(card: Card, level: DeviceControls.Slider, switching: () -> Unit, extra: List<DeviceControls.Button>) {
-        levelSheet?.dialog?.dismiss()
-        val sheet = LevelSheet(this, card.entityId, DeviceLook.shortName(card.name), level, { service, data ->
-            switching()
-            sendBroadcast(WidgetActionReceiver.call(this, card.entityId, card.name, service, data))
-        }, extra)
-        sheet.dialog.setOnDismissListener { if (levelSheet === sheet) levelSheet = null }
-        levelSheet = sheet
-        sheet.show()
     }
 
     /** A sentence where the tiles would be: loading, none yet, not readable. */

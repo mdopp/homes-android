@@ -320,6 +320,11 @@
             android:theme="@style/Theme.Homes"
             android:windowSoftInputMode="stateHidden|adjustResize" />
         <activity
+            android:name=".ui.RaeumeActivity"
+            android:exported="false"
+            android:label="@string/home_devices_all"
+            android:theme="@style/Theme.Homes" />
+        <activity
             android:name=".ui.FuerDichActivity"
             android:exported="false"
             android:label="@string/fuer_dich"

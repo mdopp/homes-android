@@ -266,6 +266,11 @@ class NapiContractTest {
                 body = setOf("tun", "id", "name"), required = setOf("tun"),
                 sends = setOf("karten", "titel", "zu", "zeilen", "text", "mehr", "knoepfe", "wort", "haupt", "laeuft", "frage", "link", "tun", "id", "name", "stumm", "satz", "fehler"),
             ),
+            Route("GET", "/napi/geraete", "internal/napi/raeume.go: raeume", sends = setOf("ok", "error", "lichter", "raeume", "room", "cards", "stern") + CARD),
+            Route(
+                "POST", "/napi/geraete", "internal/napi/raeume.go: raeumeTun; {error} with 400, 409, 500, 502",
+                body = setOf("tun", "entity_id", "an"), required = setOf("tun"), sends = setOf("ok", "error", "lichter", "raeume", "room", "cards", "stern"),
+            ),
             // Platte erfassen and one's Discogs (owner 2026-12-24; mdopp/homes#567)
             Route("GET", "/napi/discogs", "internal/napi/platte.go: stand", sends = setOf("verbunden", "name", "seit", "weiter", "satz", "fehler")),
             Route("POST", "/napi/discogs", "internal/napi/platte.go: konto", body = setOf("tun"), required = setOf("tun"), sends = setOf("verbunden", "name", "seit", "weiter", "satz", "fehler")),
@@ -737,7 +742,7 @@ class NapiContractTest {
             "GET /napi/automationen", "POST /napi/ausloeser/tag/{tag}/verbinden", "POST /napi/ausloeser/tag/{tag}/loesen",
             "POST /napi/ausloeser/tag/{tag}/neu", "GET /napi/ausloeser/freigabe/{id}",
             "POST /napi/netzlaufwerk", "GET /napi/einkauf", "POST /napi/einkauf",
-            "GET /napi/musik", "POST /napi/musik/datei", "GET /napi/gesehen", "GET /napi/fuer-dich", "POST /napi/fuer-dich", "GET /napi/rezepte", "POST /napi/wuensche",
+            "GET /napi/musik", "POST /napi/musik/datei", "GET /napi/gesehen", "GET /napi/fuer-dich", "POST /napi/fuer-dich", "GET /napi/geraete", "POST /napi/geraete", "GET /napi/rezepte", "POST /napi/wuensche",
             "GET /napi/discogs", "POST /napi/discogs", "POST /napi/platte", "POST /napi/platte/dazu", "GET /napi/platte/bild",
             "GET /napi/messen", "POST /napi/messen/{id}/antwort", "POST /napi/messen/{id}/ergebnis",
             "GET /napi/auftraege", "POST /napi/auftraege", "GET /napi/auftraege/{id}", "POST /napi/auftraege/{id}/nachricht",
