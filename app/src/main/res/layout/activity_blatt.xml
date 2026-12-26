@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Hören & Sehen and its own screens (owner 2026-12-24, hoeren/): the title, a quiet line only while Homes does not
+<!-- Sehen, the wishes and the music files (owner 2026-12-24, hoeren/): the title, a quiet line only while Homes does not
      answer, the cards; blatt_fest is a screen's own part that is not drawn anew with them. -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:id="@+id/blatt_root"

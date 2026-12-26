@@ -16,7 +16,6 @@ import android.widget.RemoteViews
 import androidx.core.graphics.scale
 import cloud.dopp.homes.R
 import cloud.dopp.homes.hoeren.musik.Lieder
-import cloud.dopp.homes.hoeren.musik.MusikActivity
 import kotlin.concurrent.thread
 
 /**
@@ -61,10 +60,10 @@ class HoerenWidget : AppWidgetProvider() {
 
         fun ansicht(ctx: Context, s: Stueck?, bild: Bitmap?, breit: Boolean = false): RemoteViews = RemoteViews(ctx.packageName, R.layout.widget_hoeren).apply {
             if (bild == null) setImageViewResource(R.id.wh_bild, R.drawable.widget_hoeren_zeichen) else setImageViewBitmap(R.id.wh_bild, bild.scale(KANTE, KANTE * bild.height / bild.width))
-            setTextViewText(R.id.wh_titel, s?.titel ?: ctx.getString(R.string.hoeren_widget))
+            setTextViewText(R.id.wh_titel, s?.titel ?: ctx.getString(R.string.hoeren_titel))
             setTextViewText(R.id.wh_unten, s?.let { listOfNotNull(if (it.musik == null) Liste.dauer(ctx, Ablage.von(ctx), it) else null, it.von).joinToString(" · ") } ?: ctx.getString(R.string.hoeren_widget_leer))
             setViewVisibility(R.id.wh_spielen, if (s == null) View.GONE else View.VISIBLE)
-            setOnClickPendingIntent(R.id.wh_root, oeffnen(ctx, 0, if (s?.musik == null) PlayerListeActivity.intent(ctx) else MusikActivity.intent(ctx)))
+            setOnClickPendingIntent(R.id.wh_root, oeffnen(ctx, 0, HoerenActivity.intent(ctx, Reiter.von(s?.id))))
             if (s != null) knoepfe(ctx, s, breit)
         }
 

@@ -250,7 +250,7 @@ class NapiContractTest {
             ),
             Route(
                 "GET", "/napi/gesehen", "internal/napi/gesehen.go: get; a card internal/gesehen/zuletzt.go (Karte, Eintrag)",
-                sends = setOf("karten", "titel", "zeilen", "text", "satz", "stumm", "arten", "hinweis", "wunschliste", "fehler"),
+                sends = setOf("karten", "titel", "zeilen", "text", "satz", "stumm", "arten", "hinweis", "wunschliste", "wuensche", "id", "liste", "pfad", "fehler"),
             ),
             Route(
                 "POST", "/napi/gesehen", "internal/napi/gesehen.go: wunsch",
@@ -774,8 +774,9 @@ class NapiContractTest {
             "app/src/main/java/cloud/dopp/homes/laufwerk/LaufwerkClient.kt",
             "app/src/main/java/cloud/dopp/homes/einkauf/EinkaufClient.kt",
             "app/src/main/java/cloud/dopp/homes/ui/Blatt.kt",
-            "app/src/main/java/cloud/dopp/homes/hoeren/HoerenActivity.kt",
-            "app/src/main/java/cloud/dopp/homes/hoeren/GesehenActivity.kt",
+            "app/src/main/java/cloud/dopp/homes/hoeren/MusikDateienActivity.kt",
+            "app/src/main/java/cloud/dopp/homes/hoeren/SehenActivity.kt",
+            "app/src/main/java/cloud/dopp/homes/hoeren/WuenscheActivity.kt",
             "app/src/main/java/cloud/dopp/homes/hoeren/PlatteActivity.kt",
             "app/src/main/java/cloud/dopp/homes/auftraege/AuftraegeClient.kt",
             "app/src/main/java/cloud/dopp/homes/auftraege/Skill.kt",

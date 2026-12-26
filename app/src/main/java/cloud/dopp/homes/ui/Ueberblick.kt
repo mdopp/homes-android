@@ -21,7 +21,10 @@ import cloud.dopp.homes.einkauf.EinkaufActivity
 import cloud.dopp.homes.einrichtung.Abschnitte
 import cloud.dopp.homes.einrichtung.Bilder
 import cloud.dopp.homes.einrichtung.EinrichtungStore
-import cloud.dopp.homes.hoeren.HoerenActivity
+import cloud.dopp.homes.hoeren.PlatteActivity
+import cloud.dopp.homes.hoeren.SehenActivity
+import cloud.dopp.homes.hoeren.player.HoerenActivity
+import cloud.dopp.homes.hoeren.player.Reiter
 import cloud.dopp.homes.kann.Kann
 import cloud.dopp.homes.kann.KannBereich
 import cloud.dopp.homes.kann.KannStore
@@ -45,7 +48,7 @@ object Ueberblick {
     /** One tile: its [key] (for „opened“), picture, name, the line of where it stands, what a tap does. */
     class Bereich(val id: String, val key: String, @DrawableRes val bild: Int, val name: String, val stand: String?, val neu: String? = null, val tap: () -> Unit)
 
-    /** Homes' word for the tile „Hören & Sehen“, and for where its rows are. */
+    /** Homes' word for the tile „Hören“, and for where its rows are. */
     const val HOEREN = "hoeren"
 
     /** How many tiles a row holds. */
@@ -103,15 +106,18 @@ object Ueberblick {
             KannKey.EINKAUF -> EinkaufActivity::class.java
             KannKey.AUFTRAEGE -> AuftraegeActivity::class.java
             KONTAKTE -> AustauschActivity::class.java
-            else -> HoerenActivity.bildschirm(b.id)
+            "gesehen" -> SehenActivity::class.java
+            KannKey.PLATTE, KannKey.DISCOGS -> PlatteActivity::class.java
+            else -> null
         }
-        return schirm?.let { c -> { a.startActivity(Intent(a, c)) } }
+        val i = if (b.id in HOEREN_TEILE) HoerenActivity.intent(a, if (b.id == KannKey.PODCASTS) Reiter.ALLES else Reiter.MUSIK) else schirm?.let { Intent(a, it) }
+        return i?.let { { a.startActivity(it) } }
     }
 
-    /** „Hören & Sehen“: its rows; with only one, that one at once; none (a Homes before them): its page. */
+    /** „Hören“: the one page where the box has a part of it, else its only row; none (a Homes before them): its page. */
     private fun hoeren(a: Activity): (() -> Unit)? {
         val reihen = bereiche(a, HOEREN)
-        return if (reihen.size > 1) ({ a.startActivity(Intent(a, HoerenActivity::class.java)) }) else reihen.singleOrNull()?.tap
+        return if (reihen.any { it.id in HOEREN_TEILE }) ({ a.startActivity(HoerenActivity.intent(a)) }) else reihen.singleOrNull()?.tap
     }
 
     /** Draw the grid into [group], [section] gone without a tile; faint while what it shows is the last thing known. */
@@ -144,12 +150,11 @@ object Ueberblick {
             KannKey.ENERGIE -> R.string.hinweis_energie
             "dokumente" -> R.string.hinweis_dokumente
             STANDORT -> R.string.hinweis_standort
-            "kalender" -> R.string.hinweis_kalender
             KannKey.EINKAUF -> R.string.hinweis_einkauf
             "notizen" -> R.string.hinweis_notizen
             KONTAKTE -> R.string.hinweis_kontakte
-            "fotos" -> R.string.hinweis_fotos
             HOEREN -> R.string.hinweis_hoeren
+            "gesehen" -> R.string.hinweis_sehen
             DATEIEN -> R.string.laufwerk_kachel_an
             else -> R.string.hinweis_seite
         },
@@ -187,6 +192,7 @@ object Ueberblick {
     // --- opened on this phone -----------------------------------------------------------
 
     private const val PREFS = "start_bereiche"
+    private val HOEREN_TEILE = setOf(KannKey.PODCASTS, KannKey.MUSIK, KannKey.MUSIK_FUER_DICH)
     private const val ANGEFANGEN = "angefangen"
     private const val MODUL = "modul:"
     private const val DATEIEN = "netzlaufwerk"

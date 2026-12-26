@@ -44,7 +44,7 @@ object Vorrat {
     /** What is to be on the phone, the most wanted first; together never more than the room there is. */
     fun gewollt(s: Sammlung): List<Lied> {
         var platz = s.grenze * GB
-        val alle = s.fest.flatMap(s::lieder) + s.lieder(s.playlist(s.mix)?.lieder.orEmpty()) + s.lieblinge() + s.zuletzt(ALBEN).flatMap { it.lieder }
+        val alle = s.fest.flatMap(s::lieder) + s.lieder(s.playlist(s.mix)?.lieder.orEmpty()) + s.lieblinge() + s.zuletzt(ALBEN).flatMap { it.first.lieder }
         return alle.distinctBy { it.id }.filter { l -> (bytes(l) <= platz).also { if (it) platz -= bytes(l) } }
     }
 

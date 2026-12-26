@@ -17,8 +17,8 @@ import cloud.dopp.homes.Bereiche.bereich
 import cloud.dopp.homes.Bereiche.kann
 import cloud.dopp.homes.data.TokenStore
 import cloud.dopp.homes.data.Vorrat
-import cloud.dopp.homes.hoeren.HoerenActivity
 import cloud.dopp.homes.hoeren.PlatteActivity
+import cloud.dopp.homes.hoeren.player.HoerenActivity
 import cloud.dopp.homes.kann.KannStore
 import okhttp3.mockwebserver.Dispatcher
 import okhttp3.mockwebserver.MockResponse
@@ -149,15 +149,16 @@ class PlatteTest {
 
     private fun posts(pfad: String) = homes.gefragt.filter { it.startsWith("POST $pfad ") }
 
+    /** Owner 2026-12-25: records are added under the plus of „Hören“; their account is on the same screen. */
     @Test
-    fun oneRowForRecordsAndTheirAccount() {
-        fun reihen(vararg r: String) = listOf(bereich("hoeren", "Hören & Sehen", pfad = "/hoeren-sehen"), *r)
-        KannStore.neu(ctx(), kann(reihen(bereich("platte", "Platte erfassen", "hoeren"), bereich("discogs", "Discogs", "hoeren"), bereich("gesehen", "Gesehen & Gehört", "hoeren"))), "\"k\"")
+    fun recordsAreUnderThePlus() {
+        KannStore.neu(ctx(), kann(listOf(bereich("hoeren", "Hören", pfad = "/hoeren-sehen"), bereich("musik-fuer-dich", "Musik für dich", "hoeren"), bereich("discogs", "Discogs", "hoeren"))), "\"k\"")
         val a = Robolectric.buildActivity(HoerenActivity::class.java).setup().visible().get()
-        assertTrue("Platte erfassen" in worte(a))
-        assertFalse("its account is on the same screen", "Discogs" in worte(a))
-        assertEquals(PlatteActivity::class.java, HoerenActivity.bildschirm("platte"))
-        assertEquals("on its own the way to connect", PlatteActivity::class.java, HoerenActivity.bildschirm("discogs"))
+        a.findViewById<View>(R.id.hoeren_plus).performClick()
+        val zeilen = org.robolectric.shadows.ShadowDialog.getLatestDialog().findViewById<android.view.ViewGroup>(R.id.musik_zeilen)
+        assertEquals("only what this box can take", listOf("Schallplatte"), (0 until zeilen.childCount).map { zeilen.getChildAt(it).findViewById<TextView>(R.id.musik_titel).text.toString() })
+        zeilen.getChildAt(0).performClick()
+        assertEquals(PlatteActivity::class.java.name, shadowOf(a).nextStartedActivity.component?.className)
     }
 
     @Test

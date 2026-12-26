@@ -1693,7 +1693,7 @@ object Napi {
 
     val REZEPTE = Endpoint(Method.GET, "/napi/rezepte", reply = listOf(RezeptJson))
 
-    /** What „Musik“ and „Gesehen & Gehört“ share (owner 2026-12-24; docs/CONTRACT.md (w)): titled rows, what was done, why not. */
+    /** What „Hören“ and „Sehen“ share (owner 2026-12-24; docs/CONTRACT.md (w)): titled rows, what was done, why not. */
     object BlattJson {
         const val ZEILEN = EinkaufJson.ZEILEN
         const val TITEL = ModulJson.TITEL
@@ -1735,6 +1735,8 @@ object Napi {
     }
 
     object WunschWort {
+        const val MUSIK = "Musik"
+        const val BUCH = "Buch"
         const val DAZU = "dazu"
         const val HAKEN = "haken"
         const val OFFEN = TeilenWlan.OFFEN
@@ -1759,7 +1761,7 @@ object Napi {
     }
 
     /** What the device's person watched and listened to last; never anybody else's. */
-    val GESEHEN = Endpoint(Method.GET, "/napi/gesehen", reply = listOf(BlattJson, GesehenJson))
+    val GESEHEN = Endpoint(Method.GET, "/napi/gesehen", reply = listOf(BlattJson, GesehenJson, WunschJson))
 
     /** The device's person's own Discogs: connected as whom, and [WEITER], where the browser goes to say yes. */
     object DiscogsJson {

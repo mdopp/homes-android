@@ -29,7 +29,8 @@ import cloud.dopp.homes.hoeren.musik.Sammlung
 import cloud.dopp.homes.hoeren.player.Ablage
 import cloud.dopp.homes.hoeren.player.Bilder
 import cloud.dopp.homes.hoeren.player.HoerenWidget
-import cloud.dopp.homes.hoeren.player.PlayerListeActivity
+import cloud.dopp.homes.hoeren.player.HoerenActivity
+import cloud.dopp.homes.hoeren.player.Reiter
 import cloud.dopp.homes.hoeren.player.SpielerActivity
 import cloud.dopp.homes.hoeren.player.Stueck
 import cloud.dopp.homes.widget.WidgetPin
@@ -57,8 +58,8 @@ object KachelIcon {
     /** Whether this home screen takes icons from an app. */
     fun geht(ctx: Context) = ShortcutManagerCompat.isRequestPinShortcutSupported(ctx)
 
-    /** Holding [v] offers [b] for the home screen, there called [name]. */
-    fun halten(v: View, b: Ueberblick.Bereich, name: String = b.name) = halten(v) { anheften(v.context, b.id, name, b.bild) }
+    /** Holding [v] offers [b] for the home screen. */
+    fun halten(v: View, b: Ueberblick.Bereich) = halten(v) { anheften(v.context, b.id, b.name, b.bild) }
 
     /** Holding [v] does [tun], where icons can be put. */
     fun halten(v: View, tun: () -> Unit) {
@@ -69,7 +70,7 @@ object KachelIcon {
         }
     }
 
-    /** „Hören & Sehen“ held: what plays, the music, the page, or the widget with its buttons (owner 2026-12-25: „alle drei verschiedenen“). */
+    /** „Hören“ held: what plays, the music, the page, or the widget with its buttons (owner 2026-12-25: „alle drei verschiedenen“). */
     fun hoeren(ctx: Activity, b: Ueberblick.Bereich) {
         fun icon(id: String, name: String, @DrawableRes bild: Int) = name to { anheften(ctx, id, name, bild) }
         val musik = Ueberblick.bereiche(ctx, Ueberblick.HOEREN).firstOrNull { it.id == KannKey.MUSIK_FUER_DICH }?.let { icon(it.id, ctx.getString(R.string.musik), it.bild) }
@@ -133,9 +134,9 @@ class KachelActivity : ComponentActivity() {
         startActivity(Intent(this, HomeActivity::class.java))
         when {
             id == KachelIcon.WEITER -> startActivities(SpielerActivity.hinterListe(this))
-            id?.startsWith(KachelIcon.MUSIK) == true -> startActivities(arrayOf(MusikActivity.intent(this), MusikActivity.intent(this, MOrt(Art.PLAYLIST, id.removePrefix(KachelIcon.MUSIK)))))
-            id?.startsWith(KachelIcon.ALBUM) == true -> startActivities(arrayOf(MusikActivity.intent(this), MusikActivity.intent(this, MOrt(Art.ALBUM, id.removePrefix(KachelIcon.ALBUM)))))
-            id?.startsWith(KachelIcon.SENDER) == true -> startActivities(arrayOf(PlayerListeActivity.intent(this), SpielerActivity.intent(this, id.removePrefix(KachelIcon.SENDER))))
+            id?.startsWith(KachelIcon.MUSIK) == true -> startActivities(arrayOf(HoerenActivity.intent(this, Reiter.MUSIK), MusikActivity.intent(this, MOrt(Art.PLAYLIST, id.removePrefix(KachelIcon.MUSIK)))))
+            id?.startsWith(KachelIcon.ALBUM) == true -> startActivities(arrayOf(HoerenActivity.intent(this, Reiter.MUSIK), MusikActivity.intent(this, MOrt(Art.ALBUM, id.removePrefix(KachelIcon.ALBUM)))))
+            id?.startsWith(KachelIcon.SENDER) == true -> startActivities(arrayOf(HoerenActivity.intent(this, Reiter.RADIO), SpielerActivity.intent(this, id.removePrefix(KachelIcon.SENDER))))
             else -> Ueberblick.fuer(this, id)?.tap?.invoke()
         }
         finish()

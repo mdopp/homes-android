@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- „Podcasts, Bücher, Radio“ (hoeren/player/PlayerListeActivity.kt); one podcast's episodes and one author's books look the same, without the parts. -->
+<!-- „Hören“ (hoeren/player/HoerenActivity.kt); one podcast's episodes and one author's books look the same, without the parts. -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     android:id="@+id/hoeren_root"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
@@ -15,7 +16,7 @@
         style="@style/Text.Homes.Headline"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:text="@string/player_titel" />
+        android:text="@string/hoeren_titel" />
 
     <TextView
         android:id="@+id/hoeren_stand"
@@ -37,54 +38,81 @@
         android:text="@string/hoeren_noch_einmal"
         android:visibility="gone" />
 
-    <EditText
-        android:id="@+id/hoeren_suche"
-        android:layout_width="match_parent"
-        android:layout_height="48dp"
-        android:layout_marginTop="@dimen/space_md"
-        android:background="@drawable/field_homes"
-        android:drawableStart="@drawable/ic_suche"
-        android:drawablePadding="@dimen/space_xs"
-        android:drawableTint="@color/gestaltung_muted"
-        android:hint="@string/hoeren_suche"
-        android:imeOptions="actionSearch"
-        android:importantForAutofill="no"
-        android:inputType="text"
-        android:maxLines="1"
-        android:paddingStart="@dimen/space_sm"
-        android:paddingEnd="@dimen/space_sm"
-        android:textColor="@color/gestaltung_ink"
-        android:textColorHint="@color/gestaltung_muted" />
-
     <LinearLayout
-        android:id="@+id/hoeren_reiter"
+        android:id="@+id/hoeren_feld"
         android:layout_width="match_parent"
-        android:layout_height="48dp"
-        android:layout_marginTop="@dimen/space_sm"
-        android:background="@drawable/seg_homes"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/space_md"
         android:orientation="horizontal">
 
-        <TextView
-            android:id="@+id/hoeren_reiter_weiter"
-            style="@style/Text.Homes.Reiter"
-            android:text="@string/hoeren_reiter_weiter" />
+        <EditText
+            android:id="@+id/hoeren_suche"
+            android:layout_width="0dp"
+            android:layout_height="48dp"
+            android:layout_weight="1"
+            android:background="@drawable/field_homes"
+            android:drawableStart="@drawable/ic_suche"
+            android:drawablePadding="@dimen/space_xs"
+            android:drawableTint="@color/gestaltung_muted"
+            android:hint="@string/hoeren_suche"
+            android:imeOptions="actionSearch"
+            android:importantForAutofill="no"
+            android:inputType="text"
+            android:maxLines="1"
+            android:paddingStart="@dimen/space_sm"
+            android:paddingEnd="@dimen/space_sm"
+            android:textColor="@color/gestaltung_ink"
+            android:textColorHint="@color/gestaltung_muted" />
 
-        <TextView
-            android:id="@+id/hoeren_reiter_podcasts"
-            style="@style/Text.Homes.Reiter"
-            android:text="@string/hoeren_podcasts" />
-
-        <TextView
-            android:id="@+id/hoeren_reiter_buecher"
-            style="@style/Text.Homes.Reiter"
-            android:text="@string/hoeren_buecher" />
-
-        <TextView
-            android:id="@+id/hoeren_reiter_radio"
-            style="@style/Text.Homes.Reiter"
-            android:text="@string/radio"
-            android:visibility="gone" />
+        <ImageButton
+            android:id="@+id/hoeren_plus"
+            android:layout_width="48dp"
+            android:layout_height="48dp"
+            android:layout_marginStart="@dimen/space_xs"
+            android:background="@drawable/musik_knopf"
+            android:contentDescription="@string/hoeren_hinzufuegen"
+            android:src="@drawable/ic_ctl_plus"
+            app:tint="@color/gestaltung_accent_ink" />
     </LinearLayout>
+
+    <HorizontalScrollView
+        android:id="@+id/hoeren_reiter"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/space_sm"
+        android:scrollbars="none">
+
+        <LinearLayout
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal">
+
+            <TextView
+                android:id="@+id/hoeren_reiter_alles"
+                style="@style/Text.Homes.Pille"
+                android:text="@string/hoeren_reiter_alles" />
+
+            <TextView
+                android:id="@+id/hoeren_reiter_musik"
+                style="@style/Text.Homes.Pille"
+                android:text="@string/musik" />
+
+            <TextView
+                android:id="@+id/hoeren_reiter_podcasts"
+                style="@style/Text.Homes.Pille"
+                android:text="@string/hoeren_podcasts" />
+
+            <TextView
+                android:id="@+id/hoeren_reiter_buecher"
+                style="@style/Text.Homes.Pille"
+                android:text="@string/hoeren_reiter_buecher" />
+
+            <TextView
+                android:id="@+id/hoeren_reiter_radio"
+                style="@style/Text.Homes.Pille"
+                android:text="@string/radio" />
+        </LinearLayout>
+    </HorizontalScrollView>
 
     <androidx.swiperefreshlayout.widget.SwipeRefreshLayout
         android:id="@+id/hoeren_ziehen"

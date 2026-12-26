@@ -11,16 +11,25 @@ import java.util.Locale
 /** What a piece's sign says and does; one that is here ([DA]) plays, and pauses while it is heard ([SPIELT]). */
 enum class Tat { LADEN, NOCHMAL, STOPPEN, DA, SPIELT }
 
-/** The parts of the screen; it opens with what the person probably wants now. */
-enum class Reiter { WEITER, PODCASTS, BUECHER, RADIO }
+/** The parts of „Hören“; it opens with what the person probably wants now. */
+enum class Reiter {
+    ALLES, MUSIK, PODCASTS, BUECHER, RADIO;
+
+    companion object {
+        /** Where one looks for the piece [id]. */
+        fun von(id: String?) = if (Stueck.istMusik(id)) MUSIK else if (Stueck.istRadio(id)) RADIO else ALLES
+    }
+}
 
 /** How the books are sorted. */
 enum class Ordnung(val wort: Int) { NAME(R.string.hoeren_nach_name), GEHOERT(R.string.hoeren_nach_gehoert), DAZU(R.string.hoeren_nach_dazu) }
 
-/** Where one is: a part, or the page of one podcast or of one author, or the one to add and delete stations ([sender]). */
-data class Ort(val reiter: Reiter = Reiter.WEITER, val feed: String? = null, val autor: String? = null, val sender: Boolean = false)
+/** Where one is: a part, or the page of one podcast or of one author, the one to add and delete stations ([sender]), or all that was heard ([gehoert]). */
+data class Ort(val reiter: Reiter = Reiter.ALLES, val feed: String? = null, val autor: String? = null, val sender: Boolean = false, val gehoert: Boolean = false) {
+    val teil: Boolean get() = feed == null && autor == null && !sender && !gehoert
+}
 
-/** One line of the screen „Podcasts und Hörbücher“. */
+/** One line about podcasts, books and stations. */
 sealed class Zeile {
     data class Kopf(val text: String) : Zeile()
     data class Satz(val text: String) : Zeile()
@@ -54,11 +63,9 @@ class Liste(private val ctx: Context, private val ablage: Ablage, private val sp
         return when {
             podcast != null -> podcast(podcast, worte)
             ort.autor != null -> gefunden(sortiert(ablage.buecher.filter { it.von == ort.autor && passt(worte, it.titel) }).map { reihe(it, vonWem = false) })
-            worte.isNotEmpty() -> suchen(worte)
-            ort.reiter == Reiter.PODCASTS -> ablage.podcasts.map(::gruppe) + Zeile.Neu
+            ort.reiter == Reiter.PODCASTS -> neue() + abschnitt(R.string.hoeren_podcasts, ablage.podcasts.map(::gruppe)) + Zeile.Neu
             ort.reiter == Reiter.BUECHER -> buecher()
-            ort.reiter == Reiter.RADIO -> radio()
-            else -> weiter()
+            else -> radio()
         }
     }
 
@@ -70,14 +77,11 @@ class Liste(private val ctx: Context, private val ablage: Ablage, private val sp
         return listOf(Zeile.Satz(ctx.getString(R.string.radio_wie))) + abschnitt(R.string.radio_eure, ablage.sender.orEmpty().map { Zeile.Sender(it, eigen = true) })
     }
 
-    /** What is begun, then of every podcast its newest episode, one each. */
-    private fun weiter(): List<Zeile> {
-        val neu = ablage.podcasts.mapNotNull { it.folgen.firstOrNull() }.filter { ablage.neu(it.id) }.sortedByDescending { it.am }
-        return (abschnitt(R.string.hoeren_weiter, ablage.begonnen().take(BEGONNEN).map(::weglegbar)) + abschnitt(R.string.hoeren_neue, neu.map(::weglegbar)))
-            .ifEmpty { listOf(Zeile.Satz(ctx.getString(R.string.hoeren_nichts_begonnen))) }
-    }
+    /** Of every podcast its newest episode, unless begun or heard. */
+    private fun neue() = abschnitt(R.string.hoeren_neue, ablage.podcasts.mapNotNull { it.folgen.firstOrNull() }.filter { ablage.neu(it.id) }.sortedByDescending { it.am }.map { reihe(it).copy(weglegen = true) })
 
-    private fun weglegbar(s: Stueck) = reihe(s).copy(weglegen = true)
+    /** A piece that was heard; [offen]: begun, and to be put out of „Weiter“. */
+    fun gehoert(s: Stueck, offen: Boolean) = reihe(s).copy(weglegen = offen)
 
     private fun podcast(p: Podcast, worte: List<String>): List<Zeile> {
         val folgen = p.folgen.filter { passt(worte, it.titel, it.text) }.map { reihe(it, vonWem = false).copy(text = it.text) }
@@ -112,13 +116,15 @@ class Liste(private val ctx: Context, private val ablage: Ablage, private val sp
         }
     }
 
-    private fun suchen(worte: List<String>): List<Zeile> {
+    /** What has every word of [was], anywhere; empty when nothing has. */
+    fun suchen(was: String): List<Zeile> {
+        val worte = flach(was).split(' ').filter { it.isNotEmpty() }
         val podcasts = ablage.podcasts.filter { passt(worte, it.titel) }.map(::gruppe)
         val autoren = ablage.buecher.groupBy { it.von }.filter { (von, b) -> von.isNotEmpty() && b.size > 1 && passt(worte, von) }
         val buecher = sortiert(ablage.buecher.filter { it.von !in autoren && passt(worte, it.titel, it.von) }).take(TREFFER).map(::reihe)
         val folgen = ablage.podcasts.flatMap { it.folgen }.filter { passt(worte, it.titel, it.text) }.sortedByDescending { it.am }.take(TREFFER).map(::reihe)
         val sender = ablage.sender.orEmpty().filter { passt(worte, it.titel, it.von) }.map(::reihe)
-        return gefunden(abschnitt(R.string.radio, sender) + abschnitt(R.string.hoeren_podcasts, podcasts) + abschnitt(R.string.hoeren_buecher, autoren.map { (von, b) -> autor(von, b) } + buecher) + abschnitt(R.string.hoeren_folgen, folgen))
+        return abschnitt(R.string.radio, sender) + abschnitt(R.string.hoeren_podcasts, podcasts) + abschnitt(R.string.hoeren_buecher, autoren.map { (von, b) -> autor(von, b) } + buecher) + abschnitt(R.string.hoeren_folgen, folgen)
     }
 
     private fun gefunden(z: List<Zeile>): List<Zeile> = z.ifEmpty { listOf(Zeile.Satz(ctx.getString(R.string.hoeren_nichts_gefunden))) }
@@ -150,7 +156,6 @@ class Liste(private val ctx: Context, private val ablage: Ablage, private val sp
     }
 
     companion object {
-        private const val BEGONNEN = 5
         private const val TREFFER = 50
         private const val STUNDE = 3600
         private const val ZIFFERN = 6

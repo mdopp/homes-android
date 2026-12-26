@@ -10,7 +10,6 @@ import android.view.View
 import android.widget.EditText
 import android.widget.TextView
 import androidx.appcompat.app.AlertDialog
-import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.isVisible
 import androidx.core.widget.doAfterTextChanged
 import androidx.recyclerview.widget.LinearLayoutManager
@@ -18,27 +17,43 @@ import androidx.recyclerview.widget.RecyclerView
 import androidx.swiperefreshlayout.widget.SwipeRefreshLayout
 import cloud.dopp.homes.R
 import cloud.dopp.homes.auftraege.AuftraegeClient.Antwort
+import cloud.dopp.homes.data.Napi.KannKey
+import cloud.dopp.homes.data.Napi.WunschWort
+import cloud.dopp.homes.data.Vorrat
+import cloud.dopp.homes.hoeren.MusikDateienActivity
+import cloud.dopp.homes.hoeren.PlatteActivity
+import cloud.dopp.homes.hoeren.WuenscheActivity
+import cloud.dopp.homes.hoeren.musik.Ansicht
+import cloud.dopp.homes.hoeren.musik.Art
+import cloud.dopp.homes.hoeren.musik.LiedBlatt
+import cloud.dopp.homes.hoeren.musik.Lieder
+import cloud.dopp.homes.hoeren.musik.MOrt
+import cloud.dopp.homes.hoeren.musik.MZeile
+import cloud.dopp.homes.hoeren.musik.MusikClient
+import cloud.dopp.homes.hoeren.musik.MusikSeite
+import cloud.dopp.homes.hoeren.musik.Seiten
 import cloud.dopp.homes.hoeren.player.SpielerActivity.Companion.zurueckZu
+import cloud.dopp.homes.kann.KannStore
+import cloud.dopp.homes.laufwerk.Laufwerk
+import cloud.dopp.homes.laufwerk.ZuhauseActivity
 import cloud.dopp.homes.ui.HomeActivity
 import cloud.dopp.homes.ui.KachelIcon
+import cloud.dopp.homes.ui.Ueberblick
 import cloud.dopp.homes.ui.padForSystemBars
-import java.util.concurrent.Executors
 
 /**
- * „Podcasts, Bücher, Radio“ (owner 2026-12-24, -25): what one goes on with first, then the podcasts, the books by
- * author, the house's stations, which are added and deleted on a page of their own ([SENDER]); one field searches them all. With [FEED] one podcast and all its episodes, with [AUTOR] one author's
- * books. It stands at once from what the phone knows and asks Homes and the publishers behind it. A tap plays, the sign
- * beside it keeps the piece on the phone, then plays it right here; stop puts it out of „Weiter“.
+ * „Hören“, the one page for music, podcasts, books and radio (owner 2026-12-25: „Könnte da nicht einiges direkt in die
+ * "Musik" integriert werden?“): its parts ([Reiter]) stay on top, one field searches them all, plus adds. On pages of
+ * their own: what was heard ([GEHOERT]), one podcast ([FEED]), one author's books ([AUTOR]), the stations to add and
+ * delete ([SENDER]). It stands at once from what the phone knows and asks Homes and the publishers behind it. A tap
+ * plays, the sign beside it keeps the piece on the phone, then plays it right here; stop puts it out of „Weiter“.
  */
-class PlayerListeActivity : AppCompatActivity(), ListeTaten {
+class HoerenActivity : MusikSeite(), ListeTaten {
     private lateinit var ablage: Ablage
     private lateinit var stand: TextView
     private lateinit var nochmal: TextView
-    private lateinit var leiste: LaeuftGerade
     private lateinit var ziehen: SwipeRefreshLayout
-    private val ansicht = ListeAnsicht(this)
-    private val hinten = Executors.newSingleThreadExecutor()
-    private val zeichner = Executors.newSingleThreadExecutor()
+    private val ansicht = Ansicht(this, ListeAnsicht(this))
     private val uhr = Handler(Looper.getMainLooper())
     private val geaendert: () -> Unit = { zeichnen() }
     private lateinit var suche: EditText
@@ -47,6 +62,11 @@ class PlayerListeActivity : AppCompatActivity(), ListeTaten {
     private var gefunden: List<Pair<Stueck, Boolean>>? = null
     private val suchUhr = Handler(Looper.getMainLooper())
     private var gezeigt: Pair<Ort, String>? = null
+
+    /** The areas this box has under „Hören“; none known: all are shown. */
+    private val da by lazy { Ueberblick.bereiche(this, Ueberblick.HOEREN).map { it.id } }
+
+    private fun hat(vararg id: String) = da.isEmpty() || id.any(da::contains)
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -64,10 +84,16 @@ class PlayerListeActivity : AppCompatActivity(), ListeTaten {
             adapter = ansicht
             itemAnimator = null
         }
-        ort = Ort(Reiter.entries[savedInstanceState?.getInt(REITER) ?: 0], intent.getStringExtra(FEED), intent.getStringExtra(AUTOR), intent.getBooleanExtra(SENDER, false))
+        ort = Ort(Reiter.entries[(savedInstanceState ?: intent.extras)?.getInt(REITER) ?: 0], intent.getStringExtra(FEED), intent.getStringExtra(AUTOR), intent.getBooleanExtra(SENDER, false), intent.getBooleanExtra(GEHOERT, false))
         (ort.autor ?: ablage.podcasts.firstOrNull { it.feed == ort.feed }?.titel)?.let { findViewById<TextView>(R.id.hoeren_kopf).text = it }
         suche = findViewById(R.id.hoeren_suche)
         zurueckZu(Intent(this, HomeActivity::class.java), suche = suche)
+        if (ort.gehoert) findViewById<TextView>(R.id.hoeren_kopf).setText(R.string.gehoert_titel)
+        findViewById<View>(R.id.hoeren_plus).run {
+            isVisible = ort.teil
+            setOnClickListener { hinzufuegen() }
+        }
+        findViewById<View>(R.id.hoeren_feld).isVisible = !ort.gehoert
         if (ort.sender) {
             findViewById<TextView>(R.id.hoeren_kopf).setText(R.string.radio_sender)
             suche.setHint(R.string.radio_name)
@@ -76,10 +102,6 @@ class PlayerListeActivity : AppCompatActivity(), ListeTaten {
         REITER_KNOEPFE.forEach { (id, r) -> findViewById<View>(id).setOnClickListener { zu(r) } }
         leiste = LaeuftGerade(this) { zeichnen() }
         zu(ort.reiter)
-        if (savedInstanceState == null && intent.getBooleanExtra(NEU, false)) {
-            zu(Reiter.PODCASTS)
-            neu()
-        }
     }
 
     private fun zu(r: Reiter) {
@@ -96,6 +118,7 @@ class PlayerListeActivity : AppCompatActivity(), ListeTaten {
     override fun onStart() {
         super.onStart()
         ablage.hoeren.add(geaendert)
+        sammlung.hoeren.add(geaendert)
         zeichnen()
         if (gefragt == 0L || SystemClock.elapsedRealtime() - gefragt > FRISCH) holen()
     }
@@ -103,14 +126,9 @@ class PlayerListeActivity : AppCompatActivity(), ListeTaten {
     override fun onStop() {
         super.onStop()
         ablage.hoeren.remove(geaendert)
+        sammlung.hoeren.remove(geaendert)
         listOf(uhr, suchUhr).forEach { it.removeCallbacksAndMessages(null) }
         hinten.execute { Laden.aufraeumen(applicationContext) } // what was put away, once it can no longer be taken back
-    }
-
-    override fun onDestroy() {
-        super.onDestroy()
-        hinten.shutdown()
-        zeichner.shutdown()
     }
 
     /**
@@ -121,7 +139,8 @@ class PlayerListeActivity : AppCompatActivity(), ListeTaten {
         sagen(getString(R.string.hoeren_holt), false)
         hinten.execute {
             val vorher = ablage.podcasts
-            val warum = Abgleich.holen(applicationContext)
+            val musik = if (ort.teil) musikHolen() else null
+            val warum = if (hat(KannKey.PODCASTS)) Abgleich.holen(applicationContext) else musik
             uhrzeit(warum)
             val satz = warum ?: if (vonHand) neues(ablage.neuSeit(vorher)) else null
             runOnUiThread {
@@ -132,12 +151,24 @@ class PlayerListeActivity : AppCompatActivity(), ListeTaten {
         }
     }
 
+    /** The music first, it comes at once; what was done without a net goes before it. Why it did not come; null also where the box has none. */
+    private fun musikHolen(): String? {
+        val c = MusikClient.fuer(this) ?: return getString(R.string.share_not_paired)
+        (c.seite() as? Antwort.Ok)?.let { Vorrat.merke(this, Alles.SEITE, it.wert.toString()) }
+        c.nachreichen(sammlung)
+        val a = c.holen(sammlung)
+        if (a is Antwort.Ok) cloud.dopp.homes.hoeren.musik.Vorrat.anstossen(applicationContext)
+        return if (a is Antwort.Ok || (a as? Antwort.Nein)?.code == 404) null else antwort(a)
+    }
+
     private fun neues(n: Int): String = if (n == 0) getString(R.string.hoeren_nichts_neues) else resources.getQuantityString(R.plurals.hoeren_neu_da, n, n)
 
     private fun uhrzeit(warum: String?) {
         ohneNetz = warum == getString(R.string.hoeren_kein_netz)
         gefragt = if (warum == null) SystemClock.elapsedRealtime() else 0
     }
+
+    override fun sagen(satz: String?) = sagen(satz, false)
 
     private fun sagen(satz: String?, wieder: Boolean, knopf: Int = R.string.hoeren_noch_einmal, tat: () -> Unit = { holen() }) {
         stand.text = satz
@@ -148,16 +179,21 @@ class PlayerListeActivity : AppCompatActivity(), ListeTaten {
     }
 
     /** Draws what the phone knows; again each second while something loads. */
-    private fun zeichnen() {
+    override fun zeichnen() {
         if (zeichner.isShutdown) return
         val wo = ort
         val worte = suche.text.toString()
-        findViewById<View>(R.id.hoeren_reiter).isVisible = wo.feed == null && wo.autor == null && !wo.sender && worte.isBlank()
+        findViewById<View>(R.id.hoeren_reiter).isVisible = wo.teil && worte.isBlank()
+        findViewById<View>(R.id.hoeren_reiter_musik).isVisible = hat(KannKey.MUSIK_FUER_DICH, KannKey.MUSIK)
+        listOf(R.id.hoeren_reiter_podcasts, R.id.hoeren_reiter_buecher).forEach { findViewById<View>(it).isVisible = hat(KannKey.PODCASTS) }
         findViewById<View>(R.id.hoeren_reiter_radio).isVisible = ablage.sender != null
         val treffer = gefunden
         val spielt = leiste.spielt
         zeichner.execute {
-            val zeilen = Liste(applicationContext, ablage, Speicher.von(applicationContext), ohneNetz, spielt).run { if (wo.sender) senderSeite(treffer) else zeilen(wo, worte) }
+            val speicher = Speicher.von(applicationContext)
+            val liste = Liste(applicationContext, ablage, speicher, ohneNetz, spielt)
+            val lied = spielt?.takeIf(Stueck::istMusik)?.removePrefix(Stueck.musikId(""))
+            val zeilen = if (wo.sender) liste.senderSeite(treffer).map(MZeile::Andere) else Alles(applicationContext, ablage, sammlung, liste, Seiten(applicationContext, sammlung, lied, speicher.lieder(), ohneNetz || Lieder.ohneNetz(this))).zeilen(wo, worte)
             runOnUiThread {
                 val woanders = gezeigt != wo to worte
                 gezeigt = wo to worte
@@ -195,7 +231,37 @@ class PlayerListeActivity : AppCompatActivity(), ListeTaten {
             .setNegativeButton(R.string.hoeren_nein, null).show()
     }
 
-    override fun oeffnen(o: Ort) = startActivity(Intent(this, PlayerListeActivity::class.java).putExtra(FEED, o.feed).putExtra(AUTOR, o.autor).putExtra(SENDER, o.sender))
+    override fun oeffnen(o: Ort) = startActivity(intent(this, o.reiter).putExtra(FEED, o.feed).putExtra(AUTOR, o.autor).putExtra(SENDER, o.sender).putExtra(GEHOERT, o.gehoert))
+
+    override fun oeffnen(o: MOrt) = when (o.art) {
+        Art.GEHOERT -> oeffnen(Ort(gehoert = true))
+        Art.RADIO -> zu(Reiter.RADIO)
+        Art.WUENSCHE -> startActivity(WuenscheActivity.intent(this, o.was))
+        Art.DATEIEN -> startActivity(Intent(this, MusikDateienActivity::class.java))
+        else -> super.oeffnen(o)
+    }
+
+    override fun wuenschen(was: String) = startActivity(WuenscheActivity.intent(this, WunschWort.MUSIK, WunschWort.BUCH, titel = was))
+
+    /** Plus: everything that can be put here, each where it is done. */
+    private fun hinzufuegen() {
+        val b = LiedBlatt(this, getString(R.string.hoeren_hinzufuegen), getString(R.string.hoeren_was_dazu))
+        if (hat(KannKey.PODCASTS)) b.mit(R.drawable.ic_modul_podcasts, getString(R.string.hoeren_dazu_podcast), ::neu)
+        if (ablage.sender != null) b.mit(R.drawable.ic_lautsprecher, getString(R.string.radio_dazu)) { oeffnen(Ort(sender = true)) }
+        if (hat(KannKey.PLATTE, KannKey.DISCOGS)) b.mit(R.drawable.ic_modul_platte, getString(R.string.hoeren_dazu_platte)) { startActivity(Intent(this, PlatteActivity::class.java)) }
+        if (hat(KannKey.PODCASTS)) b.mit(R.drawable.ic_modul_netzlaufwerk, getString(R.string.hoeren_dazu_buch), ::buchDazu)
+        if (hat(KannKey.MUSIK)) {
+            b.mit(R.drawable.ic_modul_musik, getString(R.string.musik_dateien)) { oeffnen(MOrt(Art.DATEIEN)) }
+            b.mit(R.drawable.ic_wunsch, getString(R.string.hoeren_dazu_wunsch)) { wuenschen("") }
+        }
+        b.dialog.show()
+    }
+
+    private fun buchDazu() {
+        val b = AlertDialog.Builder(this).setTitle(R.string.hoeren_dazu_buch).setMessage(R.string.hoeren_dazu_buch_wie).setNegativeButton(R.string.hoeren_nein, null)
+        if (Laufwerk.angeboten(KannStore.kann(this)) && Laufwerk.an(this)) b.setPositiveButton(R.string.widget_confirm_open) { _, _ -> ZuhauseActivity.oeffnen(this) }
+        b.show()
+    }
 
     override fun sortieren() {
         val worte = Ordnung.entries.map { getString(it.wort) }.toTypedArray()
@@ -221,12 +287,6 @@ class PlayerListeActivity : AppCompatActivity(), ListeTaten {
                 sagen(antwort(a), false)
             }
         }
-    }
-
-    private fun antwort(a: Antwort<*>?): String = when (a) {
-        null -> getString(R.string.share_not_paired)
-        is Antwort.Ok -> a.wert.toString()
-        else -> Abgleich.warum(this, a)
     }
 
     /** Asks Homes for stations once the typing rests; what was typed over meanwhile is dropped. */
@@ -298,8 +358,8 @@ class PlayerListeActivity : AppCompatActivity(), ListeTaten {
         private const val AUTOR = "autor"
         private const val SENDER = "sender"
         private const val REITER = "reiter"
-        private const val NEU = "neu"
-        private val REITER_KNOEPFE = mapOf(R.id.hoeren_reiter_weiter to Reiter.WEITER, R.id.hoeren_reiter_podcasts to Reiter.PODCASTS, R.id.hoeren_reiter_buecher to Reiter.BUECHER, R.id.hoeren_reiter_radio to Reiter.RADIO)
+        private const val GEHOERT = "gehoert"
+        private val REITER_KNOEPFE = mapOf(R.id.hoeren_reiter_alles to Reiter.ALLES, R.id.hoeren_reiter_musik to Reiter.MUSIK, R.id.hoeren_reiter_podcasts to Reiter.PODCASTS, R.id.hoeren_reiter_buecher to Reiter.BUECHER, R.id.hoeren_reiter_radio to Reiter.RADIO)
         private const val SEKUNDE = 1000L
         private const val TIPPT = 500L
         private const val FRISCH = 5 * 60 * 1000L
@@ -309,12 +369,6 @@ class PlayerListeActivity : AppCompatActivity(), ListeTaten {
 
         @Volatile private var ohneNetz = false
 
-        fun intent(ctx: Context) = Intent(ctx, PlayerListeActivity::class.java)
-
-        /** The page to add and delete radio stations. */
-        fun sender(ctx: Context) = intent(ctx).putExtra(SENDER, true)
-
-        /** At once with the question for a podcast's link. */
-        fun dazu(ctx: Context) = intent(ctx).putExtra(NEU, true)
+        fun intent(ctx: Context, r: Reiter = Reiter.ALLES) = Intent(ctx, HoerenActivity::class.java).putExtra(REITER, r.ordinal)
     }
 }

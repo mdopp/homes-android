@@ -96,6 +96,10 @@ class Ablage internal constructor(private val ordner: File) {
     @Synchronized
     fun begonnen(): List<Stueck> = stellen.filter { (id, s) -> !s.fertig && s.sekunden > 0 && id !in weg }.entries.sortedByDescending { it.value.am }.mapNotNull { stueck(it.key) }
 
+    /** Everything ever heard and when, the last first. */
+    @Synchronized
+    fun gehoert(): List<Pair<Stueck, Long>> = stellen.entries.sortedByDescending { it.value.am }.mapNotNull { (id, s) -> stueck(id)?.let { it to s.am } }
+
     /** Neither begun, heard nor put away. */
     @Synchronized
     fun neu(id: String): Boolean = id !in stellen && id !in weg
@@ -205,6 +209,7 @@ class Ablage internal constructor(private val ordner: File) {
     fun spielt(id: String) = aendern(STAND) {
         zuletzt = id
         weg -= id
+        if (Stueck.istRadio(id)) stellen[id] = Stelle(0.0, 0.0, false, System.currentTimeMillis()) // only when
     }
 
     fun ordnen(o: Ordnung) = aendern(STAND) { ordnung = o }

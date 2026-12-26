@@ -38,9 +38,9 @@ class SammlungTest {
         val s = voll()
         assertEquals(listOf("l2", "l1"), s.album("a1")!!.lieder.map { it.id })
         assertEquals(listOf("The Björns", "Cello"), s.baender())
-        assertEquals(listOf("a2", "a1"), s.zuletzt(3).map { it.id })
+        assertEquals(listOf("a2", "a1"), s.zuletzt(3).map { it.first.id })
         s.gehoert("l1", 900)
-        assertEquals("a1", s.zuletzt(3).first().id)
+        assertEquals("a1", s.zuletzt(3).first().first.id)
     }
 
     /** The household's own has 26,000 songs (its first phone, 2026-12-25): each page of it, and a word, without a wait. */
@@ -54,7 +54,7 @@ class SammlungTest {
         val seiten = Seiten(RuntimeEnvironment.getApplication(), Sammlung(tmp.root), null)
         val ab = System.nanoTime()
         Teilung.entries.forEach { assertTrue(seiten.zeilen(MOrt(Art.SAMMLUNG, it.name)).size >= 9) }
-        repeat(20) { assertTrue(seiten.zeilen(MOrt(Art.START), "band 17").size > 20) }
+        repeat(20) { assertTrue(seiten.suchen("band 17").size > 20) }
         val ms = (System.nanoTime() - ab) / 1_000_000
         println("26,000 songs: every list and 20 searches in $ms ms")
         assertTrue("$ms ms", ms < 10_000)

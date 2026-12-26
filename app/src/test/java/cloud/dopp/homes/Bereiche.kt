@@ -16,7 +16,7 @@ internal object Bereiche {
         bereich("start", "Start", null),
         bereich("kalender", "Kalender"), bereich("einkauf", "Einkauf"), bereich("notizen", "Notizen"),
         bereich("kontakte", "Kontakte"), bereich("fotos", "Fotos"), bereich("dokumente", "Dokumente"),
-        bereich("netzlaufwerk", "Dateien"), bereich("hoeren", "Hören & Sehen", pfad = "/hoeren-sehen"), bereich("energie", "Energie"),
+        bereich("netzlaufwerk", "Dateien"), bereich("hoeren", "Hören", pfad = "/hoeren-sehen"), bereich("energie", "Energie"),
         bereich("archiv", "Archiv", pfad = "/meine-daten/archiv"), bereich("standort", "Standort"), bereich("auftraege", "Werkstatt", pfad = null),
         bereich("meine-daten", "Meine Daten", "zahnrad", icon = "daten"), bereich("ausloeser", "Auslöser", "zahnrad", null),
         bereich("austausch", "Kontakt teilen", null, null), bereich("apps", "Apps", "zahnrad"), bereich("box", "Box", "zahnrad"),

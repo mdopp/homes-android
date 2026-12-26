@@ -14,7 +14,6 @@ import cloud.dopp.homes.R
 import cloud.dopp.homes.einrichtung.Abschnitte
 import cloud.dopp.homes.hoeren.musik.LiedBlatt
 import cloud.dopp.homes.hoeren.musik.Lieder
-import cloud.dopp.homes.hoeren.musik.MusikActivity
 import cloud.dopp.homes.hoeren.musik.MusikClient
 import cloud.dopp.homes.hoeren.musik.ReiheBlatt
 import cloud.dopp.homes.hoeren.musik.Sammlung
@@ -64,7 +63,7 @@ class SpielerActivity : AppCompatActivity(), SpielerAnsicht.Taten {
             intent.removeExtra(ID)
             id = gewollt?.id ?: id ?: wiedergabe.laufendes() ?: ablage.zuletzt
             if (stueck == null) { // nothing heard yet: the list to choose from
-                if (isTaskRoot) startActivity(PlayerListeActivity.intent(this)) // else it lies below
+                if (isTaskRoot) startActivity(HoerenActivity.intent(this)) // else it lies below
                 finish()
             } else if (gewollt != null && gewollt.id != wiedergabe.laufendes()) wiedergabe.spielen(gewollt)
         }
@@ -159,8 +158,8 @@ class SpielerActivity : AppCompatActivity(), SpielerAnsicht.Taten {
         private val SCHLAF = listOf(15, 30, 45)
         private const val STUNDE = 60
 
-        /** What lies below the player: the music, or podcasts, books and radio; by [id], else by what played last. */
-        private fun liste(ctx: Context, id: String? = null) = if (Stueck.istMusik(id ?: Ablage.von(ctx).zuletzt)) MusikActivity.intent(ctx) else PlayerListeActivity.intent(ctx)
+        /** What lies below the player: „Hören“, at the part of [id], else of what played last. */
+        private fun liste(ctx: Context, id: String? = null) = HoerenActivity.intent(ctx, Reiter.von(id ?: Ablage.von(ctx).zuletzt))
 
         /** The list, and over it what plays or played last. */
         fun hinterListe(ctx: Context) = arrayOf(liste(ctx), Intent(ctx, SpielerActivity::class.java))

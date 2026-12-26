@@ -112,7 +112,7 @@ class ReiheTest {
     fun theSheetOfWhatComes() {
         c.setMediaItems((1..6).map(::lied), 1, 0)
         bis { c.mediaItemCount == 6 }
-        val a = Robolectric.buildActivity(MusikActivity::class.java).create().get()
+        val a = Robolectric.buildActivity(MusikActivity::class.java, MusikActivity.intent(ApplicationProvider.getApplicationContext(), MOrt(Art.LIEBLINGE))).create().get()
         val w = Wiedergabe(a) {}
         Wiedergabe::class.java.getDeclaredField("player").run {
             isAccessible = true
