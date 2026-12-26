@@ -24,7 +24,7 @@
 
             <TextView
                 android:id="@+id/blatt_titel"
-                style="@style/Text.Homes.Headline"
+                style="@style/Text.Homes.Seite"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:gravity="center_vertical"

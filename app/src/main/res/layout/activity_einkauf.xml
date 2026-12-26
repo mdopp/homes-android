@@ -23,7 +23,7 @@
 
             <TextView
                 android:id="@+id/einkauf_kopf"
-                style="@style/Text.Homes.Headline"
+                style="@style/Text.Homes.Seite"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 app:layout_scrollFlags="scroll|enterAlways|snap"
@@ -44,7 +44,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 app:layout_scrollFlags="scroll|enterAlways|snap"
-                android:background="@drawable/field_homes"
+                android:background="@drawable/hoeren_feld"
                 android:gravity="center_vertical"
                 android:orientation="horizontal">
 

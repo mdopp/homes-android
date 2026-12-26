@@ -29,4 +29,5 @@
     <dimen name="text_body">15sp</dimen>
     <dimen name="text_label">13sp</dimen>
 
+    <dimen name="kachel">144dp</dimen>   <!-- a cover side by side with others -->
 </resources>

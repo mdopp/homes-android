@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The search over everything: round as the covers, no edge. -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
+    <solid android:color="@color/gestaltung_edge" />
+    <corners android:radius="@dimen/radius_md" />
+</shape>

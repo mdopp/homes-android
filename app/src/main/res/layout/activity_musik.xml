@@ -23,7 +23,7 @@
 
             <TextView
                 android:id="@+id/musik_kopf"
-                style="@style/Text.Homes.Headline"
+                style="@style/Text.Homes.Seite"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 app:layout_scrollFlags="scroll|enterAlways|snap"
@@ -41,24 +41,23 @@
 
                 <LinearLayout
                     android:layout_width="0dp"
-                    android:layout_height="40dp"
+                    android:layout_height="48dp"
                     android:layout_weight="1"
-                    android:background="@drawable/seg_homes"
                     android:orientation="horizontal">
 
                     <TextView
                         android:id="@+id/musik_reiter_baender"
-                        style="@style/Text.Homes.Reiter"
+                        style="@style/Text.Homes.Pille"
                         android:text="@string/musik_baender" />
 
                     <TextView
                         android:id="@+id/musik_reiter_alben"
-                        style="@style/Text.Homes.Reiter"
+                        style="@style/Text.Homes.Pille"
                         android:text="@string/musik_alben" />
 
                     <TextView
                         android:id="@+id/musik_reiter_genres"
-                        style="@style/Text.Homes.Reiter"
+                        style="@style/Text.Homes.Pille"
                         android:text="@string/musik_genres" />
                 </LinearLayout>
 

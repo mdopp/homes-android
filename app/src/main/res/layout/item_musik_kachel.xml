@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- One of a row side by side: its picture and two words. -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
-    android:layout_width="124dp"
+    android:layout_width="@dimen/kachel"
     android:layout_height="wrap_content"
-    android:layout_marginEnd="@dimen/space_sm"
+    android:layout_marginEnd="@dimen/space_md"
     android:background="?attr/selectableItemBackground"
     android:orientation="vertical">
 
@@ -17,13 +17,13 @@
 
     <TextView
         android:id="@+id/musik_titel"
-        style="@style/Text.Homes.Label"
+        style="@style/Text.Homes.Title"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginTop="6dp"
+        android:layout_marginTop="@dimen/space_xs"
         android:ellipsize="end"
         android:maxLines="1"
-        android:textColor="@color/gestaltung_ink" />
+        android:textSize="@dimen/text_body" />
 
     <TextView
         android:id="@+id/musik_unten"
