@@ -16,6 +16,7 @@ import cloud.dopp.homes.data.Card
 import cloud.dopp.homes.data.Napi
 import cloud.dopp.homes.data.Napi.RaeumeJson
 import cloud.dopp.homes.data.Napi.RaeumeTunJson
+import cloud.dopp.homes.data.ServerStore
 import cloud.dopp.homes.data.Suche
 import cloud.dopp.homes.widget.ActionDialog
 import cloud.dopp.homes.widget.ActionItem
@@ -87,6 +88,7 @@ class RaeumeActivity : Blatt(R.string.home_devices_all, HomesPages.RAEUME, Napi.
     }
 
     private fun fragen(card: Card, stern: Boolean) {
+        if (ServerStore.zuGast(this)) return // the stars and the pages are the household's
         val items = listOf(
             ActionItem(if (stern) R.string.raeume_stern_weg else R.string.raeume_stern, ActionTone.PRIMARY, icon = if (stern) R.drawable.ic_nicht else R.drawable.ic_check),
             ActionItem(R.string.raeume_alles, ActionTone.NORMAL, icon = R.drawable.ic_weiter_pfeil),

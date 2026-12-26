@@ -902,6 +902,7 @@ object Napi {
         const val STANDORT_IMPORT = "standort-import"
         const val MUSIK = "musik"
         const val PODCASTS = "podcasts"
+        const val RADIO = "radio" // a guest's stations (homes ADR 0007 §11): the household's come with the podcasts
         const val MUSIK_FUER_DICH = "musik-fuer-dich" // Homes' row of the person's mix: here the whole collection
         const val PLATTE = "platte"
         const val DISCOGS = "discogs"
@@ -1789,26 +1790,6 @@ object Napi {
         const val DINGE = "dinge"
         const val WERT = "wert"
         const val FELD = "feld"
-    }
-
-    /** The music a guest may choose, and where (homes `internal/pages/gast_app.go`). */
-    object GastMusikJson {
-        const val BOXEN = "boxen"
-        const val WAHL = "wahl"
-        const val BILD = "bild"
-        const val BILDER = "bilder"
-        const val SPIELT = "spielt"
-    }
-
-    /** What of it this guest started and still plays ([GastMusikJson.SPIELT]). */
-    object GastSpieltJson {
-        const val BOX = "box"
-        const val LIED = "lied"
-        const val VON = "von"
-        const val DAUER = StelleJson.DAUER
-        const val SEKUNDEN = "sekunden"
-        const val SPRINGT = "springt"
-        const val LAUT = "laut"
     }
 
     /** What a new one says ([NEU] as `tun`): the ticked, each under its field, and the last day. */

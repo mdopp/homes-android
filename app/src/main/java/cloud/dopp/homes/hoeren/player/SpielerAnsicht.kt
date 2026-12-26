@@ -12,7 +12,6 @@ import android.widget.LinearLayout
 import android.widget.ScrollView
 import android.widget.SeekBar
 import android.widget.TextView
-import androidx.annotation.StringRes
 import androidx.core.content.ContextCompat
 import androidx.core.view.children
 import androidx.core.view.isInvisible
@@ -28,8 +27,7 @@ import kotlin.math.roundToInt
 
 /**
  * What the player's screen shows: [satz] is how it stands in words, [box] the speaker it plays on, [laut] that one's
- * volume (0 to 1; null: not to be set from here); [herz] a song's heart, [schlaf] when it will stop, [dazu] its wave and words; [springt] false: it cannot go to another place;
- * [wohin] what the button for another place to play says (null: there is none).
+ * volume (0 to 1; null: not to be set from here); [herz] a song's heart, [schlaf] when it will stop, [dazu] its wave and words; [springt] false: it cannot go to another place.
  */
 data class Spielstand(
     val stueck: Stueck,
@@ -45,7 +43,6 @@ data class Spielstand(
     val herz: Boolean? = null,
     val schlaf: String? = null,
     val dazu: Dazu? = null,
-    @StringRes val wohin: Int? = if (box == null) R.string.hoeren_lautsprecher else R.string.hoeren_hier_weiter,
 )
 
 /** The player's screen, drawn from a [Spielstand]; its taps go to the caller. */
@@ -140,10 +137,7 @@ class SpielerAnsicht(private val root: View, private val taten: Taten) {
             text = z.satz
             isVisible = z.satz != null
         }
-        root.findViewById<Button>(R.id.spieler_lautsprecher).apply {
-            isVisible = z.wohin != null
-            z.wohin?.let(::setText)
-        }
+        root.findViewById<Button>(R.id.spieler_lautsprecher).setText(if (z.box == null) R.string.hoeren_lautsprecher else R.string.hoeren_hier_weiter)
     }
 
     /** A song has its neighbours beside pause, else 30 seconds; and its heart, what comes next, the sleep timer. */

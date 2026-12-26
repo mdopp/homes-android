@@ -7,6 +7,8 @@ import androidx.core.net.toUri
 import cloud.dopp.homes.HomesConfig
 import cloud.dopp.homes.einkauf.EinkaufStore
 import cloud.dopp.homes.notizen.Entwurf
+import cloud.dopp.homes.ui.Abmelden
+import cloud.dopp.homes.ui.Gast
 import java.security.MessageDigest
 import java.security.SecureRandom
 
@@ -96,7 +98,9 @@ object Pairing {
      */
     fun store(ctx: Context, server: String, token: String): Outcome {
         if (!PairLinks.isDeviceToken(token)) return Outcome.REFUSED
+        if (ServerStore.zuGast(ctx)) Abmelden.alles(ctx) // nothing of a guest's stays with the household's
         if (!TokenStore.save(ctx, token)) return Outcome.NOT_SAVED
+        Gast.vergessen(ctx)
         if (ServerStore.baseUrl(ctx) != server) {
             ServerStore.setBaseUrl(ctx, server) // at once: the new token is this server's only
             Assistent.clear(ctx)

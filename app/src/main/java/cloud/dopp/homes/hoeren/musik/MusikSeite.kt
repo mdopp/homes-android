@@ -23,6 +23,7 @@ import java.util.concurrent.Executors
 @OptIn(UnstableApi::class)
 abstract class MusikSeite : AppCompatActivity(), MTaten {
     protected val sammlung: Sammlung by lazy { Sammlung.von(this) }
+    private val gast by lazy { ServerStore.zuGast(this) }
     protected lateinit var leiste: LaeuftGerade
     protected val hinten: ExecutorService = Executors.newSingleThreadExecutor()
     protected val zeichner: ExecutorService = Executors.newSingleThreadExecutor()
@@ -62,15 +63,20 @@ abstract class MusikSeite : AppCompatActivity(), MTaten {
     }
 
     override fun halten(l: Lied) {
-        LiedBlatt(this, l.titel, listOf(l.von, l.album).filter { it.isNotEmpty() }.joinToString(" · "), Lieder.bild(l.albumId), sammlung.herz(l.id)) { herz(l.id) }
+        LiedBlatt(this, l.titel, listOf(l.von, l.album).filter { it.isNotEmpty() }.joinToString(" · "), Lieder.bild(l.albumId), sammlung.herz(l.id).takeUnless { gast }) { herz(l.id) }
             .mit(R.drawable.ic_playlist, getString(R.string.musik_als_naechstes)) { dazu(l, false) }
             .mit(R.drawable.ic_ans_ende, getString(R.string.musik_ans_ende)) { dazu(l, true) }
-            .mit(R.drawable.ic_modul_musik, getString(R.string.musik_aus_lied)) { ausLied(l) }
+            .mit(R.drawable.ic_band, getString(R.string.musik_zur_band)) { oeffnen(MOrt(Art.BAND, l.band)) }
+            .apply { if (!gast) meins(l) }
+            .dialog.show()
+    }
+
+    /** What changes the person's own music, or asks for more than a guest has. */
+    private fun LiedBlatt.meins(l: Lied) {
+        mit(R.drawable.ic_modul_musik, getString(R.string.musik_aus_lied)) { ausLied(l) }
             .mit(R.drawable.ic_ctl_plus, getString(R.string.musik_zu_playlist)) { zuPlaylist(l) }
             .mit(R.drawable.ic_laden, getString(if (MOrt(Art.LIED, l.id) in sammlung.fest) R.string.musik_vom_handy else R.string.musik_aufs_handy)) { aufsHandy(MOrt(Art.LIED, l.id)) }
-            .mit(R.drawable.ic_band, getString(R.string.musik_zur_band)) { oeffnen(MOrt(Art.BAND, l.band)) }
             .mit(R.drawable.ic_nicht, getString(R.string.musik_nicht_mix)) { tun(R.string.musik_nicht_mix_da) { it.nicht(l.id) } }
-            .dialog.show()
     }
 
     /** The song, and after it what goes with it. */

@@ -2,6 +2,7 @@
 <resources>
     <string name="app_version_fmt">Version %1$s</string>
     <string name="home_version_gekoppelt">Version %1$s · gekoppelt mit %2$s</string>
+    <string name="home_version_gast">Version %1$s · zu Gast bei %2$s</string>
     <string name="home_version_ungekoppelt">Version %1$s · nicht gekoppelt</string>
     <string name="home_claim">Dein Zuhause, klar im Blick.</string>
     <!-- only while Homes says all is well on the box (`/napi/box/home` gut, owner 2026-11-27) -->
@@ -15,15 +16,10 @@
     <string name="gast_frage">Bei %1$s als Gast anmelden? Du sagst nur deinen Namen, deine Gastgeber lassen dich dann rein.</string>
     <string name="gast_frage_ja">Als Gast anmelden</string>
     <string name="gast_bei">Zu Gast bei %1$s</string>
+    <string name="gast_ende">Nicht mehr zu Gast sein? Um wieder reinzukommen, scannst du den QR-Code noch einmal.</string>
+    <string name="gast_ende_ja">Abmelden</string>
     <string name="gast_name">Wie heißt du?</string>
     <string name="gast_los">Los geht’s</string>
-    <string name="gast_musik">Musik</string>
-    <string name="gast_wo">Wo soll es spielen?</string>
-    <string name="gast_startet">Startet …</string>
-    <string name="gast_tippen">Tippen schaltet.</string>
-    <string name="gast_schaltet">Schaltet …</string>
-    <string name="gast_spielt">Läuft auf „%1$s“.</string>
-    <string name="gast_haelt">Angehalten auf „%1$s“.</string>
     <string name="gast_stumm">Das geht nur im WLAN deiner Gastgeber. Verbinde dich damit, dann geht es hier von selbst weiter.</string>
     <string name="home_url_hint">www.example.org</string>
     <string name="home_connect">Koppeln</string>
@@ -61,6 +57,7 @@
 
     <!-- The start screen's devices (owner, 2026-11-02). -->
     <string name="home_devices_title">Deine Geräte</string>
+    <string name="home_devices_hint_gast">Tippen schaltet.</string>
     <string name="home_devices_hint">Tippen schaltet, lange drücken öffnet das Gerät in Homes.</string>
     <string name="home_devices_none">Noch keine Favoriten. Markiere in Homes ein Gerät mit ☆, dann steht es hier.</string>
     <string name="home_devices_unreadable">Deine Favoriten lassen sich gerade nicht laden.</string>

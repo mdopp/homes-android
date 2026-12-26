@@ -4,6 +4,7 @@ import android.content.Context
 import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
 import cloud.dopp.homes.R
+import cloud.dopp.homes.data.ServerStore
 import cloud.dopp.homes.data.Suche
 import cloud.dopp.homes.hoeren.player.Liste
 import cloud.dopp.homes.hoeren.player.Ordnung
@@ -54,6 +55,9 @@ sealed class MZeile {
 /** The lines of the pages, from the collection on the phone; [spielt]: the song that is heard now, [da]: the songs whose sound is here, and their bytes. */
 class Seiten(private val ctx: Context, private val s: Sammlung, private val spielt: String?, private val da: Map<String, Long> = emptyMap(), private val ohneNetz: Boolean = false) {
 
+    /** A guest has no hearts, nothing to keep and nothing to change here: those are their hosts'. */
+    private val gast = ServerStore.zuGast(ctx)
+
     fun zeilen(o: MOrt): List<MZeile> {
         val alle = nurHier(seite(if (o.art == Art.PLAYLIST && o.was.isEmpty()) o.copy(was = s.mix.orEmpty()) else o))
         return if (ohneNetz && alle.isNotEmpty() && o.art == Art.START) listOf(MZeile.Satz(ctx.getString(R.string.musik_ohne_netz))) + alle else alle
@@ -90,7 +94,7 @@ class Seiten(private val ctx: Context, private val s: Sammlung, private val spie
         o.art == Art.HANDY -> handy()
         o.art == Art.LIEBLINGE -> lieblinge()
         o.art == Art.ZULETZT -> s.zuletzt(ZULETZT).map { eintrag(it.first) }
-        o.art == Art.PLAYLISTS -> playlists().map(::eintrag) + MZeile.NeuePlaylist
+        o.art == Art.PLAYLISTS -> playlists().map(::eintrag) + listOfNotNull(MZeile.NeuePlaylist.takeUnless { gast })
         else -> sammlung(Teilung.valueOf(o.was))
     }
 
@@ -103,7 +107,7 @@ class Seiten(private val ctx: Context, private val s: Sammlung, private val spie
             z.ids.size -> ctx.getString(R.string.musik_ganz_da)
             else -> ctx.getString(R.string.musik_teils_da, n.toString(), z.ids.size.toString())
         }
-        z.copy(unten = listOfNotNull(z.unten, wort).joinToString(" · "), laden = o.takeIf { it.was != s.mix && z.ids.isNotEmpty() }, fest = o in s.fest)
+        z.copy(unten = listOfNotNull(z.unten, wort).joinToString(" · "), herzId = z.herzId.takeUnless { gast }, laden = o.takeIf { it.was != s.mix && z.ids.isNotEmpty() && !gast }, fest = o in s.fest)
     }
 
     /** What plays without a net, and the room it takes. */
@@ -129,8 +133,9 @@ class Seiten(private val ctx: Context, private val s: Sammlung, private val spie
             nebeneinander(R.string.musik_playlists, Art.PLAYLISTS, listen.take(NEBENEINANDER).map { eintrag(it).copy(unten = zahl(R.plurals.musik_lieder_zahl, it.lieder.size)) })
             nebeneinander(R.string.musik_lieblinge, Art.LIEBLINGE, lieblinge.take(NEBENEINANDER).map { MZeile.Eintrag(it.titel, it.band, listOfNotNull(Lieder.bild(it.albumId)), MOrt(Art.LIED, it.id), it) }, lieblinge.map { it.id })
             add(MZeile.Kopf(ctx.getString(R.string.musik_sammlung)))
-            if (lieblinge.isEmpty()) add(MZeile.Punkt(R.drawable.ic_herz, ctx.getString(R.string.musik_lieblinge), null, MOrt(Art.LIEBLINGE)))
+            if (lieblinge.isEmpty() && !gast) add(MZeile.Punkt(R.drawable.ic_herz, ctx.getString(R.string.musik_lieblinge), null, MOrt(Art.LIEBLINGE)))
             add(MZeile.Punkt(R.drawable.ic_band, ctx.getString(R.string.musik_baender_alben), s.baender().size, MOrt(Art.SAMMLUNG, Teilung.BAENDER.name)))
+            if (gast) return@buildList
             if (listen.isEmpty()) add(MZeile.Punkt(R.drawable.ic_playlist, ctx.getString(R.string.musik_playlists), null, MOrt(Art.PLAYLISTS)))
             add(MZeile.Punkt(R.drawable.ic_laden, ctx.getString(R.string.musik_auf_dem_handy), da.size, MOrt(Art.HANDY)))
             add(MZeile.Punkt(R.drawable.ic_ctl_plus, ctx.getString(R.string.musik_entdecken), null, null))

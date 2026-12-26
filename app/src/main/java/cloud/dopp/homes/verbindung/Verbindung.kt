@@ -56,7 +56,7 @@ object Verbindung {
     fun zustand(ctx: Context): Zustand {
         val p = p(ctx)
         return Zustand.aus(
-            gekoppelt = ServerStore.isConfigured(ctx) && TokenStore.isPaired(ctx),
+            gekoppelt = ServerStore.isConfigured(ctx) && TokenStore.drin(ctx),
             bildschirm = ScreenGate.open(ctx),
             gewollt = Live.wanted(ctx),
             live = p.getBoolean(LIVE, false),

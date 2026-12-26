@@ -2,6 +2,7 @@ package cloud.dopp.homes.ui
 
 import android.app.Activity
 import cloud.dopp.homes.data.Card
+import cloud.dopp.homes.data.ServerStore
 import cloud.dopp.homes.verbindung.Verbindung
 import cloud.dopp.homes.widget.DeviceLook
 import cloud.dopp.homes.widget.HomesPages
@@ -31,7 +32,11 @@ class Bedienung(private val a: Activity, private val openHomes: (page: String) -
     )
 
     /** Everything about [card]: a vacuum's sheet (owner 2026-12-15), else its page. */
-    fun seite(card: Card) = if (card.domain == "vacuum") sauger(card) else openHomes(HomesPages.item(card.page))
+    fun seite(card: Card) = when {
+        ServerStore.zuGast(a) -> Unit // a guest has the tile, no more
+        card.domain == "vacuum" -> sauger(card)
+        else -> openHomes(HomesPages.item(card.page))
+    }
 
     /** [cards] were read anew. */
     fun neu(cards: List<Card>) {

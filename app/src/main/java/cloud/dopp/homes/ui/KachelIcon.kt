@@ -26,6 +26,7 @@ import androidx.core.graphics.createBitmap
 import androidx.core.graphics.drawable.IconCompat
 import cloud.dopp.homes.R
 import cloud.dopp.homes.data.Napi.KannKey
+import cloud.dopp.homes.data.ServerStore
 import cloud.dopp.homes.hoeren.musik.Art
 import cloud.dopp.homes.hoeren.musik.Lieder
 import cloud.dopp.homes.hoeren.musik.MOrt
@@ -67,8 +68,8 @@ object KachelIcon {
     private const val RAND = 106 // the picture inside what every mask leaves, its line as thick as the launcher icon's
     private const val SCHEIN = 9f
 
-    /** Whether this home screen takes icons from an app. */
-    fun geht(ctx: Context) = ShortcutManagerCompat.isRequestPinShortcutSupported(ctx)
+    /** Whether this home screen takes icons from an app; a guest's would outlast the visit. */
+    fun geht(ctx: Context) = !ServerStore.zuGast(ctx) && ShortcutManagerCompat.isRequestPinShortcutSupported(ctx)
 
     /** Holding [v] offers [b] for the home screen. */
     fun halten(v: View, b: Ueberblick.Bereich) = halten(v) { anheften(v.context, b.id, b.name, b.bild) }

@@ -12,14 +12,26 @@ import android.widget.EditText
 import android.widget.TextView
 import androidx.core.view.isVisible
 import androidx.test.core.app.ApplicationProvider
+import androidx.work.WorkManager
+import androidx.work.testing.WorkManagerTestInitHelper
+import cloud.dopp.homes.Bereiche.name
+import cloud.dopp.homes.data.HomesHttp
 import cloud.dopp.homes.data.ServerStore
 import cloud.dopp.homes.data.TokenStore
-import cloud.dopp.homes.data.Vorrat
+import cloud.dopp.homes.hoeren.musik.Sammlung
+import cloud.dopp.homes.hoeren.musik.Schlange
+import cloud.dopp.homes.hoeren.player.HoerenActivity
+import cloud.dopp.homes.hoeren.player.HoerenDienst
+import cloud.dopp.homes.hoeren.player.Reiter
+import cloud.dopp.homes.hoeren.player.SpielerActivity
+import cloud.dopp.homes.hoeren.player.Stueck
+import cloud.dopp.homes.kann.KannStore
 import cloud.dopp.homes.teilen.Tresor
+import cloud.dopp.homes.ui.Abmelden
 import cloud.dopp.homes.ui.Gast
 import cloud.dopp.homes.ui.GastActivity
-import cloud.dopp.homes.ui.GastSpielerActivity
 import cloud.dopp.homes.ui.HomeActivity
+import cloud.dopp.homes.ui.StartDevices
 import okhttp3.mockwebserver.Dispatcher
 import okhttp3.mockwebserver.MockResponse
 import okhttp3.mockwebserver.MockWebServer
@@ -40,91 +52,79 @@ import org.robolectric.annotation.GraphicsMode
 import org.robolectric.shadows.ShadowDialog
 import java.io.File
 import java.util.Collections
+import java.util.concurrent.TimeUnit
 import javax.crypto.spec.SecretKeySpec
 
-/** „Zu Gast“ against Homes' answer (homes `internal/pages/gast_app.go`), on a phone that is paired with nothing; invented names only. */
+/**
+ * „Zu Gast“ against Homes' answers (homes `internal/pages/gast_app.go` and `gast_napi.go`): the door, then the app's own
+ * screens with less in them, beside the household's from the same things. Invented names only.
+ */
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 @Config(sdk = [34], qualifiers = "w411dp-h891dp-night-xxhdpi")
 class GastTest {
     private val gefragt: MutableList<String> = Collections.synchronizedList(mutableListOf())
-    private val daneben: MutableList<String> = Collections.synchronizedList(mutableListOf())
-
-    private val cover: ByteArray by lazy {
-        val b = Bitmap.createBitmap(64, 64, Bitmap.Config.ARGB_8888).apply { eraseColor(0xff2e6f8e.toInt()) }
-        java.io.ByteArrayOutputStream().also { b.compress(Bitmap.CompressFormat.PNG, 100, it) }.toByteArray()
-    }
-
-    private fun laeuft() = when (was) {
-        "" -> ""
-        "p1" -> ""","spielt":{"box":"$wo","name":"${if (wo.endsWith("bad")) "Badbox" else "Küchenbox"}","tun":"musik.liste","wert":"p1","lied":"l1","titel":"Lichter am Kai","von":"Nordlicht","bilder":["bild/a2"],"dauer":245,"da":true,"spielt":$spielt,"springt":true,"sekunden":97,"laut":0.35}"""
-        else -> ""","spielt":{"box":"$wo","name":"Küchenbox","tun":"musik.sender","wert":"https://radio.example.org/n","titel":"Radio Nord","von":"Nachrichten","da":true,"spielt":$spielt,"springt":false,"laut":0.35}"""
-    }
 
     @Volatile private var stand = "name"
 
     @Volatile private var licht = false
 
-    @Volatile private var box = "idle"
-
-    @Volatile private var zweite = ""
-
-    /** What this guest started: the playlist or the station, and whether it plays. */
-    @Volatile private var was = ""
-
-    @Volatile private var spielt = true
-
-    @Volatile private var wo = "media_player.kueche"
-
     private val server = MockWebServer().apply {
         dispatcher = object : Dispatcher() {
             override fun dispatch(request: RecordedRequest): MockResponse {
-                val form = request.body.readUtf8()
-                val neben = request.requestUrl!!.encodedPath.substringAfter("$TOKEN", "")
-                if (neben.isNotEmpty()) {
-                    daneben += "$neben ${request.getHeader("Cookie")}"
-                    if (neben.startsWith("/lied/")) return MockResponse().setBody("""{"welle":[${(0 until 60).joinToString { "${20 + it * 37 % 80}" }}],"zeilen":[{"ab":90,"text":"Am Kai gehn die Lichter an"},{"ab":97,"text":"und keiner fragt wohin"}]}""")
-                    return MockResponse().setBody(okio.Buffer().write(cover))
-                }
-                gefragt += "${request.method} ${request.getHeader("Cookie")} $form".trim()
+                val pfad = request.requestUrl!!.encodedPath
+                val gast = pfad.startsWith("/gast/")
+                val body = request.body.readUtf8()
+                gefragt += "${request.method} ${pfad.removePrefix("/gast/$TOKEN")} ${request.getHeader("Cookie") ?: request.getHeader("Authorization")} $body".trim()
                 val r = MockResponse().setHeader("Content-Type", "application/json")
+                if ("/napi/" in pfad) {
+                    if (gast && stand != "drin") return r.setResponseCode(401).setBody("""{"fehler":"Du bist hier nicht mehr angemeldet."}""")
+                    val a = napi(pfad.substringAfter("/napi/"), gast, body) ?: return r.setResponseCode(404).setBody("""{"ok":false,"reason":"not_found"}""")
+                    return r.setBody(a)
+                }
                 if (stand == "draussen") return MockResponse().setResponseCode(302).setHeader("Location", "https://auth.example.org/")
-                assertEquals("application/json", request.getHeader("Accept"))
-                assertNull(request.getHeader("Authorization"))
-                var fehler = ""
-                if (form.startsWith("name=")) {
-                    if (form == "name=") return r.setBody(antwort("Trag bitte deinen Namen ein.")) // as on a name too long
+                if (body.startsWith("name=")) {
+                    if (body == "name=") return r.setBody(seite("Trag bitte deinen Namen ein.")) // as on a name too long
                     stand = "wartet"
                     r.setHeader("Set-Cookie", "homes_gast_1=eigen; Path=/gast/; HttpOnly; Secure")
                 }
-                if ("light.turn" in form) licht = "turn_on" in form
-                if ("musik.liste" in form || "musik.sender" in form) {
-                    was = if ("liste" in form) "p1" else "sender"
-                    wo = form.substringAfter("geraet=").substringBefore('&')
-                    spielt = true
-                }
-                if ("wert=pause" in form) spielt = false
-                if ("wert=weiter" in form) spielt = true
-                if ("cover" in form) fehler = "Das hat nicht geklappt."
-                return r.setBody(antwort(fehler))
+                return r.setBody(seite(""))
             }
         }
     }
 
-    private fun antwort(fehler: String) = when (stand) {
+    private fun seite(fehler: String) = when (stand) {
         "name" -> """{"stand":"name","titel":"Willkommen","text":"Sag kurz, wer du bist.","karten":[],"fehler":"$fehler"}"""
         "wartet" -> """{"stand":"wartet","titel":"Hallo Mia","text":"Deine Gastgeber lassen dich gleich rein.","karten":[],"fehler":""}"""
         "zu" -> """{"stand":"zu","titel":"Du hast hier keinen Zugang.","text":"Frag deine Gastgeber.","karten":[],"fehler":""}"""
-        else -> """{"stand":"drin","titel":"Hallo Mia","text":"Du bist zu Gast bei Am Hang.","fehler":"$fehler","karten":[],"raeume":[
-          {"room":"Gästezimmer","cards":[{"entity_id":"light.gast","name":"Leselampe","domain":"light","state":"off","text":"aus","wort":"aus"}]},
-          {"room":"Küche","cards":[
-            {"entity_id":"light.kueche","name":"Küchenlicht","domain":"light","state":"${if (licht) "on" else "off"}","text":"${if (licht) "an" else "aus"}","wort":"aus"},
-            {"entity_id":"cover.kueche","name":"Küchenrollo","domain":"cover","device_class":"shutter","state":"open","text":"offen","wort":"offen","supported_features":11},
-            {"entity_id":"media_player.kueche","name":"Küchenbox","domain":"media_player","state":"$box","text":"spielt","wort":"spielt","supported_features":17413}]}],
-          "musik":{"boxen":[{"id":"media_player.kueche","name":"Küchenbox","spielt":false}$zweite],"wahl":[
-            {"name":"Küchenparty","tun":"musik.liste","wert":"p1","bilder":["bild/a1"]},
-            {"name":"Hafenradio","text":"Lieder und Wetter","tun":"musik.sender","wert":"https://radio.example.org/a?b=1&c"},
-            {"name":"Radio Nord","text":"Nachrichten","tun":"musik.sender","wert":"https://radio.example.org/n"}]${laeuft()}}}"""
+        else -> """{"stand":"drin","titel":"Hallo Mia","text":"Du bist zu Gast.","fehler":"","karten":[],"raeume":[]}"""
+    }
+
+    /** What Homes says to the household and, with less in it, to a guest. */
+    private fun napi(weg: String, gast: Boolean, body: String): String? {
+        val lampe = """{"entity_id":"light.kueche","name":"Küchenlicht","domain":"light","state":"${if (licht) "on" else "off"}","text":"${if (licht) "an" else "aus"}","wort":"${if (licht) "an" else "aus"}"}"""
+        val rollo = """{"entity_id":"cover.kueche","name":"Küchenrollo","domain":"cover","device_class":"shutter","state":"open","text":"offen","wort":"offen","supported_features":11}"""
+        val box = """{"entity_id":"media_player.kueche","name":"Küchenbox","domain":"media_player","state":"idle","text":"bereit","wort":"bereit","supported_features":4609}"""
+        val tuer = """{"entity_id":"lock.haus","name":"Haustür","domain":"lock","state":"locked","text":"zu","wort":"zu"}"""
+        val karten = listOfNotNull(lampe, tuer.takeUnless { gast }, rollo, box)
+        val lieder = listOf("Leinen los" to "Hafenjahre", "Lichter am Kai" to "Hafenjahre", "Moosgrün" to "Wald").mapIndexed { i, (t, a) ->
+            """{"id":"l$i","titel":"$t","von":"${if (a == "Wald") "Moos" else "Nordlicht"}","band":"${if (a == "Wald") "Moos" else "Nordlicht"}","album":"$a","album_id":"$a","dauer":${200 + i}}"""
+        }
+        return when (weg) {
+            "assistent" -> """{"name":"Homes"}"""
+            "start" -> """{"abschnitte":["jetzt","aufgaben","geraete","bereiche"]}"""
+            "kann" -> if (gast) KANN_GAST else Bereiche.kann(Bereiche.START + listOf("musik" to "Musik", "podcasts" to "Podcasts").map { (id, n) -> Bereiche.bereich(id, n, "hoeren") })
+            "box/home" -> """{"gut":${!gast}}"""
+            "jetzt" -> """{"gut":true,"zeilen":[]}"""
+            "portal/favorites" -> """{"ok":true,"favorites":[${karten.joinToString(",")}]}"""
+            "ha/call" -> """{"ok":true}""".also { licht = "turn_on" in body || "toggle" in body && !licht }
+            "hoeren/radio" -> """{"sender":[{"url":"https://radio.example.org/a","name":"Hafenradio","text":"Lieder und Wetter"},{"url":"https://radio.example.org/n","name":"Radio Nord"}]}"""
+            "hoeren/musik" -> """{"lieder":[${lieder.joinToString(",")}],"herz_alben":[],"playlists":[{"id":"p1","name":"Küchenparty","lieder":["l0","l1","l2"],"eigen":${!gast}}]}"""
+            "hoeren/musik/lautsprecher", "hoeren/lautsprecher" -> """{"lautsprecher":[{"entity_id":"media_player.kueche","name":"Küchenbox","raum":"Küche"}]}"""
+            "hoeren/podcasts" -> if (gast) null else """{"podcasts":[],"stellen":[]}"""
+            "hoeren/buecher" -> if (gast) null else """{"buecher":[]}"""
+            else -> null
+        }
     }
 
     private fun ctx(): Context = ApplicationProvider.getApplicationContext()
@@ -133,187 +133,204 @@ class GastTest {
     fun auf() {
         server.start()
         Tresor.schluessel = { SecretKeySpec(ByteArray(32) { 7 }, "AES") }
-        ServerStore.clear(ctx())
+        if (runCatching { WorkManager.getInstance(ctx()) }.isFailure) WorkManagerTestInitHelper.initializeTestWorkManager(ctx())
         TokenStore.backend = ctx().getSharedPreferences("test_tokens", Context.MODE_PRIVATE).also { it.edit().clear().commit() }
-        Vorrat.leeren(ctx())
-        Gast.zuletzt = null
+        leer()
         Gast.merken(ctx(), server.url("/gast/$TOKEN").toString())
+        shadowOf(Looper.getMainLooper()).idleFor(20, TimeUnit.SECONDS) // the last showing out is long ago
+    }
+
+    private fun leer() {
+        Abmelden.alles(ctx())
     }
 
     @After
     fun zu() {
+        leer()
         runCatching { server.shutdown() }
         ctx().getSharedPreferences("tresor", Context.MODE_PRIVATE).edit().clear().commit()
-        Vorrat.leeren(ctx())
+    }
+
+    /** Lets [drin] ask the test's server: the app itself takes https only, so the address is laid down by hand. */
+    private fun drin(gast: Boolean) {
+        if (gast) stand = "drin" else Gast.vergessen(ctx())
+        TokenStore.save(ctx(), if (gast) "eigen" else "homes_device_TESTTOKEN123")
+        ctx().getSharedPreferences("homes_server", Context.MODE_PRIVATE).edit().putString("base_url", server.url(if (gast) "/gast/$TOKEN" else "/").toString().trimEnd('/')).commit()
     }
 
     private fun bis(was: String, b: () -> Boolean) {
-        repeat(200) {
+        repeat(250) {
             shadowOf(Looper.getMainLooper()).idle()
             if (b()) return
             Thread.sleep(20)
         }
-        throw AssertionError("never: $was; asked $gefragt beside $daneben")
+        throw AssertionError("never: $was; asked $gefragt")
     }
-
-    private fun seite(wort: String): Activity = Robolectric.buildActivity(GastActivity::class.java).setup().visible().get().also { a -> bis("drawn $wort") { sagt(a, wort) } }
-
-    private fun root(a: Activity): View = a.findViewById(R.id.blatt_root)
 
     private fun views(v: View): List<View> = listOf(v) + ((v as? ViewGroup)?.let { g -> (0 until g.childCount).flatMap { views(g.getChildAt(it)) } }.orEmpty())
 
-    private fun texte(v: View) = views(v).filterIsInstance<TextView>().filter { it.isShown && it.text.isNotEmpty() }
+    private fun worte(a: Activity) = views(a.window.decorView).filterIsInstance<TextView>().filter { it.isShown && it.text.isNotEmpty() }.map { it.text.toString() }
 
-    private fun worte(v: View) = texte(v).map { it.text.toString() }
+    private fun tuer(wort: String): Activity = Robolectric.buildActivity(GastActivity::class.java).setup().visible().get().also { a -> bis("drawn $wort") { worte(a).any { wort in it } } }
 
-    private fun tippen(v: View, wort: String) {
-        var ziel: View? = texte(v).last { it.text.toString() == wort }
-        while (ziel != null && !ziel.hasOnClickListeners()) ziel = ziel.parent as? View
-        ziel!!.performClick()
-        shadowOf(Looper.getMainLooper()).idle()
-    }
+    private fun start(): HomeActivity = Robolectric.buildActivity(HomeActivity::class.java).setup().visible().get().also { a -> bis("the start page") { "Küchenbox" in worte(a) && Bereiche.kacheln(a).isNotEmpty() } }
 
-    private fun sagt(a: Activity, wort: String) = worte(root(a)).any { wort in it }
-
-    private fun blatt() = ShadowDialog.getLatestDialog().window!!.decorView
-
-    private fun posts() = gefragt.filter { it.startsWith("POST") }
+    private fun hoeren(r: Reiter, wort: String): Activity =
+        Robolectric.buildActivity(HoerenActivity::class.java, HoerenActivity.intent(ctx(), r)).setup().visible().get().also { a ->
+            bis("Hören with $wort") {
+                malen(a, "gerollt")
+                wort in worte(a)
+            }
+        }
 
     @Test
-    fun aNameThenAYesThenWhatTheInvitationNames() {
-        val a = seite("Willkommen")
-        tippen(root(a), "Los geht’s")
-        bis("said") { "Trag bitte deinen Namen ein." in worte(root(a)) }
-        root(a).findViewById<EditText>(R.id.gast_name).setText(" Mia ")
-        malen(root(a), "name")
-        tippen(root(a), "Los geht’s")
-        bis("waits") { sagt(a, "Deine Gastgeber lassen dich gleich rein.") }
-        assertEquals("POST null name=Mia", posts().last())
-        assertFalse("nothing before the yes", "Küchenlicht" in worte(root(a)))
-        malen(root(a), "wartet")
+    fun aNameThenAYesThenTheAppsOwnStartPage() {
+        val a = tuer("Willkommen")
+        val los = a.findViewById<Button>(R.id.gast_los)
+        los.performClick()
+        bis("said") { "Trag bitte deinen Namen ein." in worte(a) }
+        a.findViewById<EditText>(R.id.gast_name).setText(" Mia ")
+        malen(a, "gast-name")
+        a.findViewById<Button>(R.id.gast_los).performClick()
+        bis("waits") { worte(a).any { "Deine Gastgeber lassen dich gleich rein." in it } }
+        assertEquals("POST  null name=Mia", gefragt.last { it.startsWith("POST") })
+        malen(a, "gast-wartet")
+        assertFalse("nothing before the yes", TokenStore.drin(ctx()))
+        assertTrue(Gast.link(LINK) == LINK)
+        // the yes: the link and what Homes gave stand where the household has address and token
         stand = "drin"
-        val b = seite("Küchenlicht") // as after a moment
-        assertEquals("known from now on", "GET homes_gast_1=eigen", gefragt.last())
-        malen(root(b), "drin")
-        val an = root(b).findViewWithTag<View>("light.kueche").contentDescription
-        root(b).findViewWithTag<View>("light.kueche").performClick()
-        bis("on") { root(b).findViewWithTag<View>("light.kueche").contentDescription != an && licht && "schaltet …" !in worte(root(b)) }
-        assertEquals("POST homes_gast_1=eigen geraet=light.kueche&tun=light.turn_on&wert=", posts().last())
+        Tresor.schreiben(ctx(), "gast_link", LINK)
+        assertTrue(Gast.rein(ctx()))
+        assertEquals(LINK to "eigen", ServerStore.baseUrl(ctx()) to TokenStore.get(ctx()))
+        assertTrue(ServerStore.zuGast(ctx()) && TokenStore.drin(ctx()))
+        assertFalse("nothing of the household's runs for a guest", TokenStore.isPaired(ctx()))
     }
 
     @Test
-    fun aFailureIsSaidAndTheTileSaysHowItIs() {
-        stand = "drin"
-        val a = seite("Küchenrollo")
-        root(a).findViewWithTag<View>("cover.kueche").performClick()
-        bis("said") { "Das hat nicht geklappt." in worte(root(a)) }
-        assertEquals("POST null geraet=cover.kueche&tun=cover.close_cover&wert=", posts().last())
-        assertFalse("schaltet …" in worte(root(a)))
-    }
-
-    /** The start page is the family's: its head, the card of what plays, the tiles, the covers. */
-    @Test
-    fun musicStartsOnTheChosenSpeakerAndOpensThePlayer() {
-        stand = "drin"
-        zweite = """,{"id":"media_player.bad","name":"Badbox","spielt":false}"""
-        val a = seite("Hafenradio")
-        assertTrue(worte(root(a)).containsAll(listOf("Homes", "Deine Geräte", "Küchenparty")))
-        assertFalse(a.findViewById<View>(R.id.laeuft)?.isVisible == true)
-        tippen(root(a), "Küchenparty")
-        malen(blatt(), "wo")
-        tippen(blatt(), "Küchenbox")
-        bis("the player") { shadowOf(a).peekNextStartedActivity()?.component?.className == GastSpielerActivity::class.java.name }
-        assertEquals("POST null geraet=media_player.kueche&tun=musik.liste&wert=p1", posts().last())
-        bis("the card") { "Lichter am Kai" in worte(root(a)) }
-        malen(root(a), "musik")
-        a.findViewById<View>(R.id.laeuft_pause).performClick()
-        bis("held") { !spielt }
-        assertEquals("POST null geraet=media_player.kueche&tun=musik.steuern&wert=pause", posts().last())
-    }
-
-    private fun spieler(wort: String): Activity = Robolectric.buildActivity(GastSpielerActivity::class.java).setup().visible().get().also { a -> bis("player $wort") { wort in worte(a.findViewById(R.id.spieler_root)) } }
-
-    /** The family's player, without what is not a guest's; every tap is Homes' to decide. */
-    @Test
-    fun thePlayerIsTheFamilys() {
-        stand = "drin"
-        was = "p1"
-        zweite = """,{"id":"media_player.bad","name":"Badbox","spielt":false}"""
-        Tresor.schreiben(ctx(), "gast_keks", "homes_gast_1=eigen")
-        val a = spieler("Lichter am Kai")
-        val r = a.findViewById<View>(R.id.spieler_root)
-        bis("the words") { "und keiner fragt wohin" in worte(r) }
-        bis("the cover") { "/bild/a2 homes_gast_1=eigen" in daneben }
-        assertTrue(worte(r).containsAll(listOf("Nordlicht", "Läuft auf „Küchenbox“.", "Lautsprecher")))
-        listOf(R.id.spieler_herz, R.id.spieler_reihe, R.id.spieler_schlaf, R.id.spieler_tempo, R.id.spieler_web).forEach { assertFalse(a.resources.getResourceEntryName(it), a.findViewById<View>(it).isShown) }
-        listOf(R.id.spieler_vor, R.id.spieler_zurueck, R.id.spieler_laut_reihe, R.id.spieler_bar).forEach { assertTrue(a.resources.getResourceEntryName(it), a.findViewById<View>(it).isShown) }
-        malen(r, "player")
-        a.findViewById<View>(R.id.spieler_vor).performClick()
-        bis("next") { posts().last().endsWith("tun=musik.steuern&wert=vor") }
-        a.findViewById<View>(R.id.spieler_pause).performClick()
-        bis("held") { "Angehalten auf „Küchenbox“." in worte(r) }
-        tippen(r, "Lautsprecher")
-        tippen(blatt(), "Badbox")
-        bis("over there") { "Läuft auf „Badbox“." in worte(r) }
-        assertEquals("POST homes_gast_1=eigen geraet=media_player.bad&tun=musik.liste&wert=p1", posts().last())
-        was = "" // the family plays something else
-        a.findViewById<View>(R.id.spieler_vor).performClick()
-        bis("closed") { a.isFinishing }
+    fun theStartPageIsTheHouseholdsWithLessInIt() {
+        drin(gast = false)
+        val haus = start()
+        malen(haus, "gleich-start-haus")
+        assertTrue(haus.findViewById<View>(R.id.zahnrad).isVisible)
+        leer()
+        Gast.merken(ctx(), server.url("/gast/$TOKEN").toString())
+        gefragt.clear()
+        drin(gast = true)
+        val a = start()
+        malen(a, "gleich-start-gast")
+        assertEquals(listOf("Hören"), with(Bereiche) { kacheln(a).map { it.name() } })
+        assertTrue(worte(a).containsAll(listOf("Homes", "Küchenlicht", "Küchenrollo", "Küchenbox")))
+        assertFalse("Haustür" in worte(a))
+        listOf(R.id.zahnrad, R.id.gast_btn).forEach { assertFalse(a.resources.getResourceEntryName(it), a.findViewById<View>(it).isShown) }
+        a.findViewById<View>(R.id.home_root).findViewWithTag<View>("light.kueche").performClick()
+        bis("switched") { licht }
+        val fremd = gefragt.filterNot { it.contains("Bearer eigen") }
+        assertTrue("all with the guest's access: $fremd", fremd.isEmpty())
+        val erlaubt = listOf("assistent", "start", "kann", "box/home", "jetzt", "portal/favorites", "ha/call", "hoeren/radio", "hoeren/musik").map { "/napi/$it" }
+        assertEquals("nothing else is asked", emptyList<String>(), gefragt.map { it.split(' ')[1] }.distinct() - erlaubt.toSet())
     }
 
     @Test
-    fun aStationHasNoPlaceAndNoNext() {
-        stand = "drin"
-        was = "sender"
-        val a = spieler("Radio Nord")
-        listOf(R.id.spieler_bar, R.id.spieler_vor, R.id.spieler_lautsprecher).forEach { assertFalse(a.resources.getResourceEntryName(it), a.findViewById<View>(it).isShown) }
-        malen(a.findViewById(R.id.spieler_root), "player-radio")
-        stand = "draussen"
-        a.findViewById<View>(R.id.spieler_pause).performClick()
-        bis("said") { ctx().getString(R.string.gast_stumm) in worte(a.findViewById(R.id.spieler_root)) }
+    fun hoerenAndThePlayerAreTheHouseholds() {
+        shadowOf(ctx() as android.app.Application).declareComponentUnbindable(android.content.ComponentName(ctx(), HoerenDienst::class.java)) // no player here, only its screen
+        for (gast in listOf(false, true)) {
+            leer()
+            Gast.merken(ctx(), server.url("/gast/$TOKEN").toString())
+            drin(gast)
+            start()
+            val wer = if (gast) "gast" else "haus"
+            val a = hoeren(Reiter.MUSIK, "Küchenparty")
+            malen(a, "gleich-hoeren-$wer")
+            assertEquals(gast, "Entdecken" !in worte(a) && !a.findViewById<View>(R.id.hoeren_plus).isShown)
+            val r = hoeren(Reiter.RADIO, "Hafenradio")
+            malen(r, "gleich-radio-$wer")
+            Sammlung.von(ctx()).mitSchlange(Schlange(listOf("l1", "l2"), 0, 0))
+            val p = Robolectric.buildActivity(SpielerActivity::class.java, SpielerActivity.intent(ctx(), Stueck.musikId("l1"))).setup().visible().get()
+            bis("the player") { "Lichter am Kai" in worte(p) }
+            malen(p, "gleich-player-$wer")
+            assertEquals("a heart is the hosts'", !gast, p.findViewById<View>(R.id.spieler_herz).isShown)
+            assertTrue(listOf("Nordlicht", "Lautsprecher").all { w -> worte(p).any { w in it } })
+        }
     }
 
+    /** Shown out while the app is open: nothing stays, and the door says why. */
     @Test
-    fun shownOutOrNotInTheWifiNothingCanBeSwitched() {
+    fun whoIsShownOutKeepsNothing() {
+        drin(gast = true)
+        start()
+        bis("the music is here") { !KannStore.kann(ctx())?.bereiche.isNullOrEmpty() }
         stand = "zu"
-        val a = seite("Du hast hier keinen Zugang.")
-        assertFalse("Küchenlicht" in worte(root(a)))
-        Vorrat.leeren(ctx())
-        stand = "draussen"
-        seite(ctx().getString(R.string.gast_stumm))
+        val a = Robolectric.buildActivity(HomeActivity::class.java).setup().visible().get()
+        bis("gone") { !TokenStore.drin(ctx()) }
+        assertNull(ServerStore.baseUrl(ctx()))
+        assertTrue(StartDevices.load(ctx()).isNullOrEmpty())
+        assertFalse("not in again at once", Gast.rein(ctx()))
+        bis("the door") { generateSequence { shadowOf(ctx() as android.app.Application).nextStartedActivity ?: shadowOf(a).nextStartedActivity }.any { it.component?.className == GastActivity::class.java.name } }
+        tuer("Du hast hier keinen Zugang.")
+        // another access refused later is not this phone's
+        drin(gast = true)
+        HomesHttp.raus("Bearer fremd")
+        shadowOf(Looper.getMainLooper()).idle()
+        assertTrue(TokenStore.drin(ctx()))
     }
 
     @Test
-    fun aGuestsPhoneStartsAtItsPageAndOnlyARealLinkMakesOne() {
+    fun theWayOutIsBelowTheTiles() {
+        drin(gast = true)
+        val a = start()
+        val zeile = a.findViewById<TextView>(R.id.home_version)
+        assertTrue(zeile.text.toString(), "zu Gast bei" in zeile.text)
+        zeile.performClick()
+        shadowOf(Looper.getMainLooper()).idle()
+        val ja = views(ShadowDialog.getLatestDialog().window!!.decorView).filterIsInstance<TextView>().last { it.text.toString() == a.getString(R.string.gast_ende_ja) }
+        generateSequence<View>(ja) { it.parent as? View }.first { it.hasOnClickListeners() }.performClick()
+        shadowOf(Looper.getMainLooper()).idle()
+        assertFalse(TokenStore.drin(ctx()))
+        assertNull("nobody's guest", Gast.bei(ctx()))
+    }
+
+    @Test
+    fun notInTheWifiIsSaid() {
+        stand = "draussen"
+        tuer(ctx().getString(R.string.gast_stumm))
+    }
+
+    @Test
+    fun aGuestsPhoneStartsAtTheDoorAndOnlyARealLinkMakesOne() {
         val h = Robolectric.buildActivity(HomeActivity::class.java).setup().get()
         assertEquals(GastActivity::class.java.name, shadowOf(h).nextStartedActivity.component?.className)
         assertTrue(h.findViewById<Button>(R.id.gast_btn).isVisible)
-        val gut = "https://homes.example.org/gast/$TOKEN"
-        assertEquals(gut, Gast.link(" $gut\n"))
-        listOf("http://homes.example.org/gast/$TOKEN", "$gut/x", "$gut?a=b", "https://a@homes.example.org/gast/$TOKEN", "https://homes.example.org/gast/kurz", "https://homes.example.org").forEach {
+        assertEquals(LINK, Gast.link(" $LINK\n"))
+        listOf("http://homes.example.org/gast/$TOKEN", "$LINK/x", "$LINK?a=b", "https://a@homes.example.org/gast/$TOKEN", "https://homes.example.org/gast/kurz", "https://homes.example.org").forEach {
             assertNull(it, Gast.link(it))
         }
         Tresor.schreiben(ctx(), "gast_keks", "homes_gast_1=eigen")
-        Gast.merken(ctx(), gut)
+        Gast.merken(ctx(), LINK)
         assertNull("nobody yet elsewhere", Tresor.lesen(ctx(), "gast_keks"))
         assertEquals("homes.example.org", Gast.bei(ctx()))
     }
 
-    private fun malen(v: View, name: String) {
+    private fun malen(a: Activity, name: String) {
+        val v = a.window.decorView
         val w = (411 * v.resources.displayMetrics.density).toInt()
-        val h = if (v.id == R.id.blatt_root || v.id == R.id.spieler_root) (891 * v.resources.displayMetrics.density).toInt() else v.height.coerceAtLeast(1)
+        val h = (891 * v.resources.displayMetrics.density).toInt()
         v.measure(View.MeasureSpec.makeMeasureSpec(w, View.MeasureSpec.EXACTLY), View.MeasureSpec.makeMeasureSpec(h, View.MeasureSpec.EXACTLY))
         v.layout(0, 0, w, h)
-        v.jumpDrawablesToCurrentState()
         views(v).forEach(View::jumpDrawablesToCurrentState)
+        if (name == "gerollt") return
         val bmp = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888)
-        bmp.eraseColor(v.context.getColor(R.color.gestaltung_bg))
+        bmp.eraseColor(a.getColor(R.color.gestaltung_bg))
         v.draw(Canvas(bmp))
         val dir = File(RepoFiles.root, "app/build/widget-preview").apply { mkdirs() }
-        File(dir, "gast-$name.png").outputStream().use { bmp.compress(Bitmap.CompressFormat.PNG, 100, it) }
+        File(dir, "$name.png").outputStream().use { bmp.compress(Bitmap.CompressFormat.PNG, 100, it) }
     }
 
     private companion object {
         const val TOKEN = "abcdefghijklmnopqrstuvwxyz0123456789_-ABCDE"
+        const val LINK = "https://homes.example.org/gast/$TOKEN"
+        const val KANN_GAST = """{"version":1,"module":[],"app":{"widgets":[],"teilen":[],"konto":[],"sicherung":[],"mehr":[]},"bereiche":[
+            {"id":"hoeren","name":"Hören","icon":"hoeren","ort":"kachel","app":false,"nur_telefon":false},
+            {"id":"musik","name":"Musik","icon":"musik","ort":"hoeren","app":false,"nur_telefon":false},
+            {"id":"radio","name":"Radio","icon":"podcasts","ort":"hoeren","app":false,"nur_telefon":false}]}"""
     }
 }

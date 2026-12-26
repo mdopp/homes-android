@@ -1046,8 +1046,8 @@ class NapiContractTest {
         // NapiRequest holds one; the auth header's name and scheme live in Napi.
         // Teilen → Homes (owner 2026-12-08): seite/Bilder.kt asks no Homes at all — a shared page's own picture hosts, with
         // the phone browser's cookies, never the device token (bilderTragenKeinenSchluessel below)
-        // Zu Gast (owner 2026-12-26): ui/Gast.kt asks a guest's link, no /napi, and never with the device token
-        assertFalse("a guest holds no token", file(GAST_FILE).readText().contains("TokenStore"))
+        // Zu Gast (homes ADR 0007 §9): ui/Gast.kt asks the page behind a guest's link with its cookie; once in, the app's own
+        // calls go below that link through NapiRequest like everybody's
         val elsewhere = RepoFiles.mainKotlin().filter { RepoFiles.relative(it) !in setOf(REQUEST_FILE, BILDER_FILE, GAST_FILE) }.flatMap { f ->
             val rel = RepoFiles.relative(f)
             // HomesHttp copies the one OkHttpClient with newBuilder(), a client and no request

@@ -355,11 +355,6 @@
             android:theme="@style/Theme.Homes"
             android:windowSoftInputMode="stateHidden|adjustResize" />
         <activity
-            android:name=".ui.GastSpielerActivity"
-            android:exported="false"
-            android:label="@string/gast_musik"
-            android:theme="@style/Theme.Homes" />
-        <activity
             android:name=".ui.GastActivity"
             android:exported="false"
             android:label="@string/gast"

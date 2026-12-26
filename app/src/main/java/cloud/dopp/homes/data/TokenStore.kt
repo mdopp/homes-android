@@ -142,5 +142,9 @@ object TokenStore {
         runCatching { prefs(ctx).edit().remove(KEY_TOKEN).apply() }
     }
 
-    fun isPaired(ctx: Context): Boolean = !get(ctx).isNullOrBlank()
+    /** The phone of one of the household: what works behind their back, from backups to widgets, asks this and is not for a guest. */
+    fun isPaired(ctx: Context): Boolean = drin(ctx) && !ServerStore.zuGast(ctx)
+
+    /** Homes lets this phone in, as the household's or a guest's. */
+    fun drin(ctx: Context): Boolean = !get(ctx).isNullOrBlank()
 }

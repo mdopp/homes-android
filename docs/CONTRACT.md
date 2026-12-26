@@ -1823,15 +1823,14 @@ to check (`verbindung/BoxWeg.kt`, channel `box`, low importance).
   „Einladen“. **`POST /napi/gaeste`** `{tun: neu, name, raum: [], geraet: [], musik: [], liste: [], bis}` (`bis` a day, empty:
   until ended) or a button's `{tun, name}` → the same with `satz`, and `link` when one was made: shown and handed on, never
   stored. A new account is not made by the app: `/box/personen`, behind the login.
-- **Zu Gast** (owner 2026-12-26, homes ADR 0007 §9 and §10, `ui/Gast.kt`): an unpaired phone scans the QR code of a guest's link,
+- **Zu Gast** (owner 2026-12-26, homes ADR 0007 §9 and §11, `ui/Gast.kt`): an unpaired phone scans the QR code of a guest's link,
   `https://<homes>/gast/<token>`, and asks that address with `Accept: application/json`: `{stand: name | wartet | drin | zu,
-  titel, text, karten, fehler}`, always 200. `POST` as a form: `name`, or a button's `geraet` (its `name`), `tun`, `wert`. The link
-  and Homes' cookie are kept encrypted; no device token, no `/napi`. Who is in has `raeume: [{room, cards}]`, drawn as the
-  family's tiles, and `musik: {boxen: [{id, name, spielt}], wahl: [{name, text?, tun, wert, bild?, bilder?}], spielt?}`;
-  `spielt` is what this guest started and still plays (`{box, name, tun, wert, lied?, titel, von?, bilder?, dauer?, spielt,
-  springt, sekunden?, laut?}`), shown on the family's player (`ui/GastSpielerActivity.kt`) and steered with `tun=musik.steuern`,
-  `wert` one of `pause | weiter | vor | zurueck | springen:<seconds> | laut:<0–1>`. A picture that is no address of its own, and
-  `lied/<id>` → `{welle, zeilen}`, lie below the link and need the cookie.
+  titel, text, fehler}`, always 200; `POST` `name` as a form. The link and Homes' cookie are kept encrypted. With `drin` the link
+  becomes the app's Homes and the cookie's value its token (`ServerStore`, `TokenStore`): the app's own screens ask
+  `/gast/<token>/napi/…` and get `/napi`'s shapes, cut to the invitation; what is not a guest's is a 404. `kann` names only
+  what they have, with the area `radio` for the stations (the household's come with `podcasts`). 401: shown out or over, the
+  app forgets all of it and asks the page why. 403: not in the house's Wi-Fi. `TokenStore.isPaired` is false for a guest, so
+  nothing that works behind the household's back (push, backups, widgets, share targets, the network drive) runs for one.
 - **`GET /napi/notizen`** (owner 2026-12-26: „Alles auf dem Handy“) `?q=` → `{notizen: [{name, titel, text?, art?}], suche?,
   hinweis?}`; `?name=` → one, `{name, titel, art?, text, html, stand, quelle?, fest?, rezept?: {portionen?, zutaten}}`, a recipe
   too. **`POST /napi/notizen`** `{tun, name, titel, text, stand, id}` writes, deletes or brings back; `stand` goes back as it

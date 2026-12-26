@@ -1,46 +1,35 @@
 package cloud.dopp.homes.ui
 
 import android.content.Context
+import android.content.Intent
+import android.os.Handler
+import android.os.Looper
+import android.os.SystemClock
 import androidx.core.net.toUri
-import cloud.dopp.homes.R
 import cloud.dopp.homes.data.HomesHttp
-import cloud.dopp.homes.data.Napi.BlattJson
-import cloud.dopp.homes.data.Napi.FuerDichJson
-import cloud.dopp.homes.data.Napi.GaesteJson
-import cloud.dopp.homes.data.Napi.GastMusikJson
-import cloud.dopp.homes.data.Napi.GastNeu
-import cloud.dopp.homes.data.Napi.GastSpieltJson
-import cloud.dopp.homes.data.Napi.TextJson
-import cloud.dopp.homes.data.Napi.WelleJson
-import cloud.dopp.homes.hoeren.musik.Dazu
-import cloud.dopp.homes.hoeren.player.Box
-import cloud.dopp.homes.hoeren.player.Spielstand
-import cloud.dopp.homes.hoeren.player.Stueck
-import cloud.dopp.homes.hoeren.player.Teil
-import cloud.dopp.homes.hoeren.player.objekte
+import cloud.dopp.homes.data.Napi
+import cloud.dopp.homes.data.ServerStore
+import cloud.dopp.homes.data.TokenStore
 import cloud.dopp.homes.teilen.Tresor
-import okhttp3.FormBody
 import okhttp3.OkHttpClient
 import okhttp3.Request
 import okhttp3.RequestBody
-import org.json.JSONObject
 
 /**
- * A guest's way to the hosts' Homes (homes ADR 0007 §9 and §10): the link behind the QR code and what Homes gave this phone
- * for it (a cookie), both in the [Tresor]; no device token is involved. What plays comes as the player's own [Spielstand].
+ * A guest's way to the hosts' Homes (homes ADR 0007 §9 and §11): the link behind the QR code and what Homes gave this phone
+ * for it (a cookie), both in the [Tresor]. Once a host said yes ([rein]) the link stands where the household's phones have
+ * Homes' address and the cookie's value where they have the token: the app's own screens then ask below the link, and Homes
+ * answers with what the invitation names. Shown out ([raus]), nothing of it stays.
  */
 object Gast {
     private const val LINK = "gast_link"
     private const val KEKS = "gast_keks"
-    private const val COOKIE = "Cookie"
-    private const val SCHEMA = "gast"
-    const val STEUERN = "musik.steuern"
-    const val LISTE = "musik.liste"
+    private const val PAUSE_MS = 9_000L
     private val FORM = Regex("https://[^/?#@]+/gast/[A-Za-z0-9_-]{20,}")
 
-    /** What Homes said last, for the player to begin with. */
+    /** When this phone was shown out last: not let in again in the same breath, whatever the page says. */
     @Volatile
-    var zuletzt: JSONObject? = null
+    private var rausAm = -PAUSE_MS
 
     /** [text] as a guest's link, or null; only https, nothing behind it. */
     fun link(text: String): String? = text.trim().takeIf(FORM::matches)
@@ -54,60 +43,35 @@ object Gast {
         Tresor.schreiben(ctx, LINK, link)
     }
 
+    /** Nobody's guest any more. */
+    fun vergessen(ctx: Context) = listOf(LINK, KEKS).forEach { Tresor.schreiben(ctx, it, null) }
+
     fun http(ctx: Context): OkHttpClient = HomesHttp.client(connect = 8, read = 35).newBuilder().followRedirects(false).addInterceptor { c ->
         val r = c.request().newBuilder().header("Accept", "application/json")
-        Tresor.lesen(ctx, KEKS)?.let { r.header(COOKIE, it) }
+        Tresor.lesen(ctx, KEKS)?.let { r.header("Cookie", it) }
         c.proceed(r.build()).also { a -> a.header("Set-Cookie")?.let { Tresor.schreiben(ctx, KEKS, it.substringBefore(';')) } }
     }.build()
 
-    /** The page, or what lies [unter] it; with a [body] a tap. */
-    fun anfrage(ctx: Context, body: RequestBody? = null, unter: String = ""): Request? =
-        Tresor.lesen(ctx, LINK)?.let { l -> Request.Builder().url(l + unter).apply { body?.let(::post) }.build() }
+    /** The page behind the link, which has the name, the waiting and the reasons; with a [body] the name. */
+    fun anfrage(ctx: Context, body: RequestBody?): Request? =
+        Tresor.lesen(ctx, LINK)?.let { l -> Request.Builder().url(l).apply { body?.let(::post) }.build() }
 
-    /** Where a picture below the page is, and the cookie it needs; null: [uri] is none of a guest's. */
-    fun bild(ctx: Context, uri: String): Pair<String, Map<String, String>>? {
-        if (!uri.startsWith("$SCHEMA:")) return null
-        val l = Tresor.lesen(ctx, LINK) ?: return null
-        return "$l/${uri.substringAfter(':')}" to Tresor.lesen(ctx, KEKS)?.let { mapOf(COOKIE to it) }.orEmpty()
+    /** A host said yes: the app's screens are open. False: not kept, or shown out a moment ago. */
+    fun rein(ctx: Context): Boolean {
+        val link = Tresor.lesen(ctx, LINK)
+        val wert = Tresor.lesen(ctx, KEKS)?.substringAfter('=')
+        if (link == null || wert == null || SystemClock.elapsedRealtime() - rausAm < PAUSE_MS) return false
+        return TokenStore.save(ctx, wert) && ServerStore.setBaseUrl(ctx, link)
     }
 
-    /** One tap: [was] with the thing [id]. */
-    fun tipp(id: String, was: String, wert: String = ""): RequestBody = FormBody.Builder().add(GastNeu.GERAET, id).add(FuerDichJson.TUN, was).add(GaesteJson.WERT, wert).build()
-
-    /** The pictures of [o], a station's or a playlist's: those below the page are asked for with the cookie. */
-    fun bilder(o: JSONObject): List<String> {
-        val a = o.optJSONArray(GastMusikJson.BILDER)
-        val viele = (0 until (a?.length() ?: 0)).map { a!!.getString(it) }.map { if (it.startsWith("http")) it else "$SCHEMA:$it" }
-        return viele.ifEmpty { listOfNotNull(HomesHttp.text(o, GastMusikJson.BILD)) }
-    }
-
-    /** What this guest started and still plays, out of Homes' answer [o]. */
-    fun spielt(o: JSONObject): JSONObject? = o.optJSONObject(GastNeu.MUSIK)?.optJSONObject(GastMusikJson.SPIELT)
-
-    fun boxen(o: JSONObject): List<Box> = o.optJSONObject(GastNeu.MUSIK)?.optJSONArray(GastMusikJson.BOXEN).objekte().map { Box(it.optString(FuerDichJson.ID), it.optString(FuerDichJson.NAME)) }
-
-    /** [s] ([spielt]) as the player shows it, [seit] seconds after Homes said it; the way to another speaker only with several [boxen]. */
-    fun stand(s: JSONObject, boxen: Int, seit: Double = 0.0, dazu: Dazu? = null): Spielstand {
-        val lied = s.optString(GastSpieltJson.LIED)
-        val titel = s.optString(BlattJson.TITEL)
-        val von = s.optString(GastSpieltJson.VON)
-        val dauer = s.optDouble(GastSpieltJson.DAUER, 0.0)
-        val wo = s.optDouble(GastSpieltJson.SEKUNDEN)
-        val laeuft = s.optBoolean(GastMusikJson.SPIELT)
-        val stueck = if (lied.isEmpty()) Stueck.radio(s.optString(GaesteJson.WERT), titel, null, null, von) else Stueck(Stueck.musikId(lied), titel, von, dauer, 0, emptyList<Teil>())
-        return Spielstand(
-            stueck, if (wo.isNaN()) 0.0 else (wo + if (laeuft) seit else 0.0).coerceAtMost(dauer), dauer, laeuft,
-            box = Box(s.optString(GastSpieltJson.BOX), s.optString(FuerDichJson.NAME)), bild = bilder(s), springt = lied.isNotEmpty() && !wo.isNaN() && s.optBoolean(GastSpieltJson.SPRINGT),
-            laut = s.optDouble(GastSpieltJson.LAUT).takeUnless(Double::isNaN), dazu = dazu, wohin = R.string.hoeren_lautsprecher.takeIf { boxen > 1 },
-        )
-    }
-
-    /** The wave and the words of [lied]. Blocking. */
-    fun dazu(ctx: Context, http: OkHttpClient, lied: String): Dazu? {
-        val r = anfrage(ctx, unter = "/lied/$lied") ?: return null
-        val o = HomesHttp.rufe(http, r, null, null) { c, b -> HomesHttp.json(b).takeIf { c == 200 } } ?: return null
-        val w = o.optJSONArray(WelleJson.WELLE)
-        val zeilen = o.optJSONArray(TextJson.ZEILEN).objekte().map { z -> z.optDouble(TextJson.AB).takeUnless(Double::isNaN) to z.optString(TextJson.TEXT) }
-        return Dazu.aus(lied, (0 until (w?.length() ?: 0)).map { w!!.optInt(it) }, zeilen)
+    /** Homes no longer takes the access asked with ([kopf], the header): the page says why, and what this phone kept goes. */
+    fun raus(ctx: Context, kopf: String) {
+        val app = ctx.applicationContext
+        Handler(Looper.getMainLooper()).post {
+            if (!ServerStore.zuGast(app) || TokenStore.get(app)?.let(Napi::bearer) != kopf) return@post
+            rausAm = SystemClock.elapsedRealtime()
+            Abmelden.alles(app)
+            runCatching { app.startActivity(GastActivity.intent(app).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK)) }
+        }
     }
 }
