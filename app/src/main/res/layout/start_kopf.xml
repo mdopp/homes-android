@@ -22,7 +22,7 @@
         android:layout_width="52dp"
         android:layout_height="3dp"
         android:layout_marginTop="10dp"
-        android:background="@color/terminal_green" />
+        android:background="@color/gestaltung_homes" />
 
     <TextView
         android:id="@+id/home_claim"
