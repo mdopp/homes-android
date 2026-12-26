@@ -227,6 +227,6 @@ class EinladenTest {
           "raeume":[{"name":"Flur","wert":"Flur","alles":"Alles in Flur","dinge":[{"id":"light.flur","name":"Flurlicht"},{"id":"light.lese","name":"Leselampe"}]},
             {"name":"Küche","wert":"Küche","alles":"Alles in Küche","dinge":[{"id":"light.kueche","name":"Küchenlicht"},{"id":"media_player.radio","name":"Radio"}]},
             {"name":"Ohne Raum","dinge":[{"id":"switch.stern","name":"Weihnachtsstern"}]}],
-          "musik":[{"feld":"musik","wert":"radio","text":"Eure Radiosender"},{"feld":"liste","wert":"p1","text":"Deine Playlist „Küchenparty“"}]}"""
+          "musik":[{"feld":"musik","wert":"radio","text":"Eure Radiosender"},{"feld":"musik","wert":"podcasts","text":"Deine Podcasts: alle Folgen; wie weit du gehört hast, sieht der Gast nicht. Sein Handy bekommt die Adressen, bei bezahlten Podcasts also auch deine private"},{"feld":"liste","wert":"p1","text":"Deine Playlist „Küchenparty“"}]}"""
     }
 }

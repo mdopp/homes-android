@@ -56,6 +56,7 @@ sealed class Zeile {
 
 /** The screen's lines from what the phone knows; [spielt]: what is heard now. Asks the cache, so not on the main thread. */
 class Liste(private val ctx: Context, private val ablage: Ablage, private val speicher: Speicher, private val ohneNetz: Boolean, private val spielt: String? = null) {
+    private val gast = ServerStore.zuGast(ctx)
 
     /** What is to be seen at [ort]; with words in [suche] only what has them all, anywhere or on the page one is on. */
     fun zeilen(ort: Ort, suche: String = ""): List<Zeile> {
@@ -64,13 +65,14 @@ class Liste(private val ctx: Context, private val ablage: Ablage, private val sp
         return when {
             podcast != null -> podcast(podcast, suche)
             ort.autor != null -> gefunden(sortiert(ablage.buecher.filter { it.von == ort.autor && Suche.passt(worte, it.titel) }).map { reihe(it, vonWem = false) }, suche)
-            ort.reiter == Reiter.PODCASTS -> neue() + abschnitt(R.string.hoeren_podcasts, ablage.podcasts.map(::gruppe)) + Zeile.Neu
+            ort.reiter == Reiter.PODCASTS -> (neue() + abschnitt(R.string.hoeren_podcasts, ablage.podcasts.map(::gruppe)) + listOfNotNull(Zeile.Neu.takeUnless { gast }))
+                .ifEmpty { listOf(Zeile.Satz(ctx.getString(R.string.hoeren_keine_folgen))) }
             ort.reiter == Reiter.BUECHER -> buecher()
             else -> radio()
         }
     }
 
-    private fun radio() = ablage.sender.orEmpty().map(::reihe).ifEmpty { listOf(Zeile.Satz(ctx.getString(R.string.radio_leer))) } + listOfNotNull(Zeile.Aendern.takeUnless { ServerStore.zuGast(ctx) })
+    private fun radio() = ablage.sender.orEmpty().map(::reihe).ifEmpty { listOf(Zeile.Satz(ctx.getString(R.string.radio_leer))) } + listOfNotNull(Zeile.Aendern.takeUnless { gast })
 
     /** The page to add and delete stations: what was [gefunden] for [suche], else the house's own. */
     fun senderSeite(gefunden: List<Pair<Stueck, Boolean>>?, suche: String = ""): List<Zeile> {
@@ -144,9 +146,10 @@ class Liste(private val ctx: Context, private val ablage: Ablage, private val sp
         if (s.radio != null) return sender(s)
         val fehler = Laden.fehler[s.id]
         val wunsch = ablage.gewuenscht(s.id)
+        val hier = speicher.ganz(s)
         val tat = when {
             s.id == spielt -> Tat.SPIELT
-            speicher.ganz(s) -> Tat.DA
+            hier || gast -> Tat.DA // a guest loads nothing: it plays from the net
             fehler != null -> Tat.NOCHMAL
             wunsch != null -> Tat.STOPPEN
             else -> Tat.LADEN
@@ -154,7 +157,7 @@ class Liste(private val ctx: Context, private val ablage: Ablage, private val sp
         val prozent = Laden.laeuft[s.id].takeIf { tat == Tat.STOPPEN }
         val wartet = if (tat == Tat.STOPPEN && prozent == null && wunsch == Wunsch.WLAN) ctx.getString(R.string.hoeren_wartet_wlan) else null
         val unten = fehler ?: listOfNotNull(wartet, unten(ctx, ablage, s, vonWem)).joinToString(" · ")
-        return Zeile.Reihe(s, unten, tat, prozent, ohneNetz && tat != Tat.DA && tat != Tat.SPIELT, Bilder.quellen(ablage, s))
+        return Zeile.Reihe(s, unten, tat, prozent, ohneNetz && !hier && tat != Tat.SPIELT, Bilder.quellen(ablage, s))
     }
 
     companion object {

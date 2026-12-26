@@ -19,6 +19,7 @@ import androidx.work.WorkerParameters
 import androidx.work.workDataOf
 import cloud.dopp.homes.R
 import cloud.dopp.homes.auftraege.AuftraegeClient.Antwort
+import cloud.dopp.homes.data.ServerStore
 import cloud.dopp.homes.hoeren.musik.Dazu
 import cloud.dopp.homes.hoeren.musik.Sammlung
 import cloud.dopp.homes.hoeren.musik.Vorrat
@@ -49,6 +50,7 @@ object Laden {
 
     /** The person wants [s] here. */
     fun holen(ctx: Context, s: Stueck) {
+        if (ServerStore.zuGast(ctx)) return // a guest hears it, and takes nothing along
         fehler.remove(s.id)
         Ablage.von(ctx).wuenschen(s.id, Wunsch.JETZT)
         anstossen(ctx, JETZT, NetworkType.CONNECTED)

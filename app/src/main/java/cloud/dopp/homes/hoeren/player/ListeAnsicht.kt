@@ -14,6 +14,7 @@ import androidx.recyclerview.widget.DiffUtil
 import androidx.recyclerview.widget.ListAdapter
 import androidx.recyclerview.widget.RecyclerView
 import cloud.dopp.homes.R
+import cloud.dopp.homes.data.ServerStore
 import cloud.dopp.homes.ui.KachelIcon
 
 /** What the lines do when tapped. */
@@ -204,6 +205,8 @@ class ListeAnsicht(private val taten: ListeTaten) : ListAdapter<Zeile, RecyclerV
             isChecked = z.immer
             setOnCheckedChangeListener { _, an -> taten.immer(z.podcast, an) }
         }
+        val gast = ServerStore.zuGast(v.context) // reads what it is and its website; the subscription is the hosts'
+        listOf(R.id.hoeren_immer, R.id.hoeren_immer_was, R.id.hoeren_beenden).forEach { v.findViewById<View>(it).isVisible = !gast }
         v.findViewById<View>(R.id.hoeren_beenden).setOnClickListener { taten.beenden(z.podcast) }
         v.findViewById<View>(R.id.hoeren_web).apply {
             isVisible = z.podcast.seite != null
