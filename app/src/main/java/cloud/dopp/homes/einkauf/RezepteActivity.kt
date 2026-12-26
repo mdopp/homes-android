@@ -12,6 +12,7 @@ import cloud.dopp.homes.R
 import cloud.dopp.homes.data.HomesHttp
 import cloud.dopp.homes.data.Napi
 import cloud.dopp.homes.data.Napi.RezeptJson
+import cloud.dopp.homes.data.Suche
 import cloud.dopp.homes.ui.Blatt
 import cloud.dopp.homes.ui.Kopf
 import cloud.dopp.homes.ui.karte
@@ -43,11 +44,11 @@ class RezepteActivity : Blatt(R.string.einkauf_titel, HomesPages.REZEPTE, Napi.R
     override fun zeichnen(o: JSONObject, inhalt: ViewGroup, unten: ViewGroup) {
         val alle = objekte(o, RezeptJson.REZEPTE)
         val q = feld.text.toString().trim()
-        val zeigen = alle.filter { it.optString(RezeptJson.TITEL).contains(q, ignoreCase = true) }
+        val zeigen = Suche.worte(q).let { w -> alle.filter { Suche.passt(w, it.optString(RezeptJson.TITEL)) } }
         val k = karte(inhalt, null)
         if (zeigen.isEmpty()) {
             layoutInflater.inflate(R.layout.item_rezept, k, false).also(k::addView).apply {
-                findViewById<TextView>(R.id.rezept_titel).text = if (alle.isEmpty()) getString(R.string.rezepte_keine) else getString(R.string.rezepte_nichts, q)
+                findViewById<TextView>(R.id.rezept_titel).text = if (alle.isEmpty()) getString(R.string.rezepte_keine) else getString(R.string.suche_nichts, q)
                 findViewById<View>(R.id.rezept_drauf).isVisible = false
             }
         }

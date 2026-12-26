@@ -169,7 +169,7 @@ internal class TagAutomationen(
         if (antwort !is Ausgang.Automationen) return treffer.addView(zeile(Ausloeser.fehler(antwort) ?: AusloeserClient.UNLESBAR))
         val schon = t.automationen.map { it.id }.toSet()
         val frei = antwort.automationen.filter { it.id !in schon }
-        if (frei.isEmpty()) treffer.addView(zeile(a.getString(R.string.ausloeser_auto_nichts)))
+        if (frei.isEmpty()) treffer.addView(zeile(a.getString(R.string.suche_nichts, suche.text.toString())))
         frei.forEach { auto ->
             val name = if (auto.an) auto.name else a.getString(R.string.ausloeser_auto_aus, auto.name)
             treffer.addView(knopf(name) { fragen(AusloeserClient.Art.VERBINDEN, t, auto.id, null) })

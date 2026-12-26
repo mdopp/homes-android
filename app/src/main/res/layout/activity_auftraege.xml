@@ -57,23 +57,12 @@
 
             <EditText
                 android:id="@+id/skills_suche"
+                style="@style/Widget.Homes.Suche"
+                android:importantForAutofill="no"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginBottom="@dimen/space_xs"
-                android:autofillHints=""
-                android:background="@drawable/hoeren_feld"
-                android:drawableStart="@drawable/ic_suche"
-                android:drawablePadding="@dimen/space_sm"
-                android:hint="@string/skills_suchen"
-                android:imeOptions="actionSearch"
-                android:inputType="text"
-                android:maxLines="1"
-                android:minHeight="@dimen/auftrag_knopf"
-                android:paddingStart="@dimen/space_md"
-                android:paddingEnd="@dimen/space_md"
-                android:textColor="@color/gestaltung_ink"
-                android:textColorHint="@color/gestaltung_muted"
-                android:textSize="15sp" />
+                android:hint="@string/skills_suchen" />
 
             <TextView
                 android:id="@+id/skills_status"

@@ -29,19 +29,13 @@
 
     <EditText
         android:id="@+id/config_search"
+        style="@style/Widget.Homes.Suche"
+        android:importantForAutofill="no"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginBottom="12dp"
-        android:background="@drawable/field_homes"
         android:hint="@string/widget_config_search_hint"
-        android:inputType="text"
-        android:imeOptions="actionSearch"
-        android:maxLines="1"
-        android:textColor="@color/gestaltung_ink"
-        android:textColorHint="@color/gestaltung_muted"
-        android:drawablePadding="8dp"
-        android:visibility="gone"
-        android:importantForAutofill="no" />
+        android:visibility="gone" />
 
     <ListView
         android:id="@+id/config_list"

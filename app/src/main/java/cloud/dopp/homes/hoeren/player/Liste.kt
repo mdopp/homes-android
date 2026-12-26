@@ -2,9 +2,9 @@ package cloud.dopp.homes.hoeren.player
 
 import android.content.Context
 import cloud.dopp.homes.R
+import cloud.dopp.homes.data.Suche
 import java.text.Collator
 import java.text.DateFormat
-import java.text.Normalizer
 import java.util.Date
 import java.util.Locale
 
@@ -58,11 +58,11 @@ class Liste(private val ctx: Context, private val ablage: Ablage, private val sp
 
     /** What is to be seen at [ort]; with words in [suche] only what has them all, anywhere or on the page one is on. */
     fun zeilen(ort: Ort, suche: String = ""): List<Zeile> {
-        val worte = flach(suche).split(' ').filter { it.isNotEmpty() }
+        val worte = Suche.worte(suche)
         val podcast = ablage.podcasts.firstOrNull { it.feed == ort.feed }
         return when {
-            podcast != null -> podcast(podcast, worte)
-            ort.autor != null -> gefunden(sortiert(ablage.buecher.filter { it.von == ort.autor && passt(worte, it.titel) }).map { reihe(it, vonWem = false) })
+            podcast != null -> podcast(podcast, suche)
+            ort.autor != null -> gefunden(sortiert(ablage.buecher.filter { it.von == ort.autor && Suche.passt(worte, it.titel) }).map { reihe(it, vonWem = false) }, suche)
             ort.reiter == Reiter.PODCASTS -> neue() + abschnitt(R.string.hoeren_podcasts, ablage.podcasts.map(::gruppe)) + Zeile.Neu
             ort.reiter == Reiter.BUECHER -> buecher()
             else -> radio()
@@ -71,9 +71,9 @@ class Liste(private val ctx: Context, private val ablage: Ablage, private val sp
 
     private fun radio() = ablage.sender.orEmpty().map(::reihe).ifEmpty { listOf(Zeile.Satz(ctx.getString(R.string.radio_leer))) } + Zeile.Aendern
 
-    /** The page to add and delete stations: what was [gefunden], else the house's own. */
-    fun senderSeite(gefunden: List<Pair<Stueck, Boolean>>?): List<Zeile> {
-        if (gefunden != null) return gefunden(gefunden.map { (s, da) -> Zeile.Sender(s, eigen = false, da = da || ablage.stueck(s.id) != null) })
+    /** The page to add and delete stations: what was [gefunden] for [suche], else the house's own. */
+    fun senderSeite(gefunden: List<Pair<Stueck, Boolean>>?, suche: String = ""): List<Zeile> {
+        if (gefunden != null) return gefunden(gefunden.map { (s, da) -> Zeile.Sender(s, eigen = false, da = da || ablage.stueck(s.id) != null) }, suche)
         return listOf(Zeile.Satz(ctx.getString(R.string.radio_wie))) + abschnitt(R.string.radio_eure, ablage.sender.orEmpty().map { Zeile.Sender(it, eigen = true) })
     }
 
@@ -83,9 +83,10 @@ class Liste(private val ctx: Context, private val ablage: Ablage, private val sp
     /** A piece that was heard; [offen]: begun, and to be put out of „Weiter“. */
     fun gehoert(s: Stueck, offen: Boolean) = reihe(s).copy(weglegen = offen)
 
-    private fun podcast(p: Podcast, worte: List<String>): List<Zeile> {
-        val folgen = p.folgen.filter { passt(worte, it.titel, it.text) }.map { reihe(it, vonWem = false).copy(text = it.text) }
-        return if (worte.isEmpty()) listOf(Zeile.Abo(p, ablage.immerNeueste(p.feed))) + folgen.ifEmpty { listOf(Zeile.Satz(ctx.getString(R.string.hoeren_keine_folgen))) } else gefunden(folgen)
+    private fun podcast(p: Podcast, suche: String): List<Zeile> {
+        val worte = Suche.worte(suche)
+        val folgen = p.folgen.filter { Suche.passt(worte, it.titel, it.text) }.map { reihe(it, vonWem = false).copy(text = it.text) }
+        return if (worte.isEmpty()) listOf(Zeile.Abo(p, ablage.immerNeueste(p.feed))) + folgen.ifEmpty { listOf(Zeile.Satz(ctx.getString(R.string.hoeren_keine_folgen))) } else gefunden(folgen, suche)
     }
 
     private fun gruppe(p: Podcast): Zeile.Gruppe {
@@ -118,16 +119,16 @@ class Liste(private val ctx: Context, private val ablage: Ablage, private val sp
 
     /** What has every word of [was], anywhere; empty when nothing has. */
     fun suchen(was: String): List<Zeile> {
-        val worte = flach(was).split(' ').filter { it.isNotEmpty() }
-        val podcasts = ablage.podcasts.filter { passt(worte, it.titel) }.map(::gruppe)
-        val autoren = ablage.buecher.groupBy { it.von }.filter { (von, b) -> von.isNotEmpty() && b.size > 1 && passt(worte, von) }
-        val buecher = sortiert(ablage.buecher.filter { it.von !in autoren && passt(worte, it.titel, it.von) }).take(TREFFER).map(::reihe)
-        val folgen = ablage.podcasts.flatMap { it.folgen }.filter { passt(worte, it.titel, it.text) }.sortedByDescending { it.am }.take(TREFFER).map(::reihe)
-        val sender = ablage.sender.orEmpty().filter { passt(worte, it.titel, it.von) }.map(::reihe)
+        val worte = Suche.worte(was)
+        val podcasts = ablage.podcasts.filter { Suche.passt(worte, it.titel) }.map(::gruppe)
+        val autoren = ablage.buecher.groupBy { it.von }.filter { (von, b) -> von.isNotEmpty() && b.size > 1 && Suche.passt(worte, von) }
+        val buecher = sortiert(ablage.buecher.filter { it.von !in autoren && Suche.passt(worte, it.titel, it.von) }).take(TREFFER).map(::reihe)
+        val folgen = ablage.podcasts.flatMap { it.folgen }.filter { Suche.passt(worte, it.titel, it.text) }.sortedByDescending { it.am }.take(TREFFER).map(::reihe)
+        val sender = ablage.sender.orEmpty().filter { Suche.passt(worte, it.titel, it.von) }.map(::reihe)
         return abschnitt(R.string.radio, sender) + abschnitt(R.string.hoeren_podcasts, podcasts) + abschnitt(R.string.hoeren_buecher, autoren.map { (von, b) -> autor(von, b) } + buecher) + abschnitt(R.string.hoeren_folgen, folgen)
     }
 
-    private fun gefunden(z: List<Zeile>): List<Zeile> = z.ifEmpty { listOf(Zeile.Satz(ctx.getString(R.string.hoeren_nichts_gefunden))) }
+    private fun gefunden(z: List<Zeile>, suche: String): List<Zeile> = z.ifEmpty { listOf(Zeile.Satz(ctx.getString(R.string.suche_nichts, suche.trim()))) }
 
     private fun abschnitt(kopf: Int, zeilen: List<Zeile>): List<Zeile> = if (zeilen.isEmpty()) emptyList() else listOf(Zeile.Kopf(ctx.getString(kopf))) + zeilen
 
@@ -161,17 +162,7 @@ class Liste(private val ctx: Context, private val ablage: Ablage, private val sp
         private const val ZIFFERN = 6
         private const val NEU_MS = 14 * 24 * 3600 * 1000L
         private val ZAHL = Regex("\\d+")
-        private val AKZENTE = Regex("\\p{Mn}+")
         private val DEUTSCH: Comparator<Any> = Collator.getInstance(Locale.GERMANY)
-
-        /** Lower case and without dots and accents: „Bücher“ is found by „bucher“. */
-        internal fun flach(t: String) = AKZENTE.replace(Normalizer.normalize(t, Normalizer.Form.NFD), "").lowercase(Locale.ROOT)
-
-        private fun passt(worte: List<String>, vararg texte: String): Boolean {
-            if (worte.isEmpty()) return true
-            val t = flach(texte.joinToString(" "))
-            return worte.all { it in t }
-        }
 
         private fun tag(am: Long): String = DateFormat.getDateInstance(DateFormat.SHORT, Locale.GERMANY).format(Date(am))
 

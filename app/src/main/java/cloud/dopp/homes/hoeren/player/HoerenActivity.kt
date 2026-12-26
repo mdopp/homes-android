@@ -198,7 +198,7 @@ class HoerenActivity : MusikSeite(), ListeTaten {
             val speicher = Speicher.von(applicationContext)
             val liste = Liste(applicationContext, ablage, speicher, ohneNetz, spielt)
             val lied = spielt?.takeIf(Stueck::istMusik)?.removePrefix(Stueck.musikId(""))
-            val zeilen = if (wo.sender) liste.senderSeite(treffer).map(MZeile::Andere) else Alles(applicationContext, ablage, sammlung, liste, Seiten(applicationContext, sammlung, lied, speicher.lieder(), ohneNetz || Lieder.ohneNetz(this))).zeilen(wo, worte)
+            val zeilen = if (wo.sender) liste.senderSeite(treffer, worte).map(MZeile::Andere) else Alles(applicationContext, ablage, sammlung, liste, Seiten(applicationContext, sammlung, lied, speicher.lieder(), ohneNetz || Lieder.ohneNetz(this))).zeilen(wo, worte)
             runOnUiThread {
                 val woanders = gezeigt != wo to worte
                 gezeigt = wo to worte

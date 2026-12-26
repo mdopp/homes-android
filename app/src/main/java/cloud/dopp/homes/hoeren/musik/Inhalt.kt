@@ -4,7 +4,7 @@ import android.util.JsonReader
 import android.util.JsonToken
 import cloud.dopp.homes.data.Napi.LiedJson
 import cloud.dopp.homes.data.Napi.SammlungJson
-import cloud.dopp.homes.hoeren.player.Liste
+import cloud.dopp.homes.data.Suche
 import java.io.IOException
 import java.io.InputStream
 
@@ -22,8 +22,8 @@ internal class Inhalt(val lieder: List<Lied>, val playlists: List<Playlist>, val
     val baender by lazy { nachBand.keys.filter { it.isNotEmpty() }.sortedBy(Sammlung::sortiert) }
     val genres by lazy { nachGenre.keys.filter { it.isNotEmpty() }.sortedBy(Sammlung::sortiert) }
 
-    /** What a song is found by, as [Liste.flach] has it. */
-    val worte by lazy { lieder.map { it to Liste.flach("${it.titel} ${it.von} ${it.album}") } }
+    /** What a song is found by, as [Suche.flach] has it. */
+    val worte by lazy { lieder.map { it to Suche.flach("${it.titel} ${it.von} ${it.album}") } }
 
     fun lied(id: String): Lied? = nachId[id]
 

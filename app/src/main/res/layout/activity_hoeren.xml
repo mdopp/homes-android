@@ -38,25 +38,13 @@
 
                     <EditText
                         android:id="@+id/hoeren_suche"
+                        style="@style/Widget.Homes.Suche"
+                        android:importantForAutofill="no"
                         android:layout_width="0dp"
                         android:layout_height="match_parent"
                         android:layout_weight="1"
                         android:background="@null"
-                        android:drawableStart="@drawable/ic_suche"
-                        android:drawablePadding="@dimen/space_sm"
-                        android:drawableTint="@color/gestaltung_muted"
-                        android:gravity="center_vertical"
-                        android:hint="@string/hoeren_suche"
-                        android:imeOptions="actionSearch"
-                        android:importantForAutofill="no"
-                        android:inputType="text"
-                        android:maxLines="1"
-                        android:paddingStart="@dimen/space_md"
-                        android:paddingTop="0dp"
-                        android:paddingEnd="@dimen/space_md"
-                        android:paddingBottom="0dp"
-                        android:textColor="@color/gestaltung_ink"
-                        android:textColorHint="@color/gestaltung_muted" />
+                        android:hint="@string/hoeren_suche" />
 
                     <ImageButton
                         android:id="@+id/hoeren_plus"

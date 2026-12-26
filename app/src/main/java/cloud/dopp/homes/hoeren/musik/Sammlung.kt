@@ -6,8 +6,8 @@ import android.os.Looper
 import android.util.AtomicFile
 import cloud.dopp.homes.data.Napi.LiedJson
 import cloud.dopp.homes.data.Napi.SammlungJson
+import cloud.dopp.homes.data.Suche
 import cloud.dopp.homes.hoeren.player.Ablage
-import cloud.dopp.homes.hoeren.player.Liste
 import cloud.dopp.homes.hoeren.player.Ordnung
 import cloud.dopp.homes.hoeren.player.objekte
 import org.json.JSONArray
@@ -171,14 +171,13 @@ class Sammlung internal constructor(private val ordner: File) {
 
     /** Every word must be in the title, the band or the album; what begins with the first comes first, then what is heard most. */
     fun suchen(was: String): Treffer {
-        val worte = Liste.flach(was).split(' ').filter { it.isNotEmpty() }
+        val worte = Suche.worte(was)
         if (worte.isEmpty()) return Treffer(emptyList(), emptyList(), emptyList())
-        fun passt(text: String) = Liste.flach(text).let { t -> worte.all { it in t } }
-        fun vorn(text: String) = if (Liste.flach(text).startsWith(worte[0])) 0 else 1
+        fun vorn(text: String) = if (Suche.flach(text).startsWith(worte[0])) 0 else 1
         return Treffer(
             synchronized(this) { da.worte }.filter { (_, t) -> worte.all { it in t } }.map { it.first }.sortedWith(compareBy<Lied> { vorn(it.titel) }.thenByDescending { it.mal }).take(HOECHSTENS),
-            baender().filter(::passt).sortedBy(::vorn).take(HOECHSTENS),
-            alben().filter { passt("${it.name} ${it.band}") }.sortedBy { vorn(it.name) }.take(HOECHSTENS),
+            baender().filter { Suche.passt(worte, it) }.sortedBy(::vorn).take(HOECHSTENS),
+            alben().filter { Suche.passt(worte, it.name, it.band) }.sortedBy { vorn(it.name) }.take(HOECHSTENS),
         )
     }
 
@@ -317,7 +316,7 @@ class Sammlung internal constructor(private val ordner: File) {
         private val ARTIKEL = Regex("^(the|die|der|das) ")
 
         /** „The Beatles“ stands under B. */
-        fun sortiert(s: String): String = Liste.flach(s).replace(ARTIKEL, "")
+        fun sortiert(s: String): String = Suche.flach(s).replace(ARTIKEL, "")
 
         private fun JSONArray?.worte(): List<String> = this?.let { a -> (0 until a.length()).map { a.getString(it) } }.orEmpty()
 
