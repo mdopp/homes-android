@@ -271,7 +271,7 @@ class EinkaufTest {
         assertEquals("the other one, quiet below", listOf("Geschenke", "nur du siehst sie · 0 offen"), worte(wahl))
         assertEquals(View.VISIBLE, a.findViewById<View>(R.id.einkauf_reiter).visibility)
         wahl.getChildAt(0).performClick()
-        assertEquals("Geschenke", a.findViewById<TextView>(R.id.einkauf_kopf).text.toString())
+        assertEquals("Geschenke", a.findViewById<cloud.dopp.homes.ui.Kopf>(R.id.einkauf_kopf).text.toString())
         assertEquals("recipes are for the shopping", View.GONE, a.findViewById<View>(R.id.einkauf_reiter).visibility)
         assertEquals(0, offen(a).childCount)
         assertEquals(View.VISIBLE, a.findViewById<View>(R.id.einkauf_leer).visibility)
@@ -279,7 +279,7 @@ class EinkaufTest {
         a.findViewById<View>(R.id.einkauf_dazu).performClick()
         bis("on the own list") { homes.listen.getValue("anna.geschenke").map { it.text } == listOf("Buch") }
         a.onBackPressedDispatcher.onBackPressed()
-        assertEquals("back is the household's list, not out", "Einkauf", a.findViewById<TextView>(R.id.einkauf_kopf).text.toString())
+        assertEquals("back is the household's list, not out", "Einkauf", a.findViewById<cloud.dopp.homes.ui.Kopf>(R.id.einkauf_kopf).text.toString())
         assertFalse(a.isFinishing)
     }
 
@@ -381,10 +381,11 @@ class EinkaufPreviewTest {
         assertEquals(View.VISIBLE, a.findViewById<View>(R.id.einkauf_kopf).visibility)
         malen(a, "platz-ruhe")
         val oben = a.findViewById<com.google.android.material.appbar.AppBarLayout>(R.id.einkauf_oben)
-        assertEquals("all of it gives way", oben.height, oben.totalScrollRange)
+        assertTrue("the large head gives way", oben.totalScrollRange > 0)
         oben.setExpanded(false, false)
         (offen(a).parent.parent as View).scrollBy(0, 300)
-        bis("away") { oben.bottom <= 0 }
+        bis("small") { oben.bottom == oben.height - oben.totalScrollRange }
+        repeat(5) { org.robolectric.Shadows.shadowOf(android.os.Looper.getMainLooper()).idle() }
         malen(a, "platz-weiter")
     }
 

@@ -2,60 +2,75 @@
 <!-- Sehen, the wishes and the music files (owner 2026-12-24, hoeren/): the title, a quiet line only while Homes does not
      answer, the cards; blatt_fest is a screen's own part that is not drawn anew with them. -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     android:id="@+id/blatt_root"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
+    android:focusableInTouchMode="true"
     android:orientation="vertical">
 
-    <ScrollView
+    <androidx.coordinatorlayout.widget.CoordinatorLayout
         android:layout_width="match_parent"
         android:layout_height="0dp"
-        android:layout_weight="1"
-        android:scrollbars="none">
+        android:layout_weight="1">
 
-        <LinearLayout
+        <com.google.android.material.appbar.AppBarLayout
+            android:id="@+id/blatt_oben"
+            style="@style/Widget.Homes.Rutschkopf"
             android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:orientation="vertical"
-            android:paddingStart="@dimen/screen_gutter"
-            android:paddingTop="@dimen/space_md"
-            android:paddingEnd="@dimen/screen_gutter"
-            android:paddingBottom="@dimen/space_xl">
+            android:layout_height="wrap_content">
 
-            <TextView
+            <cloud.dopp.homes.ui.Kopf
                 android:id="@+id/blatt_titel"
-                style="@style/Text.Homes.Seite"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:gravity="center_vertical"
-                android:minHeight="48dp" />
+                android:src="@drawable/ic_modul_hoeren"
+                android:tint="@color/bereich_hoeren"
+                app:layout_scrollFlags="scroll|exitUntilCollapsed|snap" />
+        </com.google.android.material.appbar.AppBarLayout>
 
-            <TextView
-                android:id="@+id/blatt_stand"
-                style="@style/Text.Homes.Label"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:accessibilityLiveRegion="polite"
-                android:visibility="gone" />
-
-            <LinearLayout
-                android:id="@+id/blatt_inhalt"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:orientation="vertical" />
-
-            <FrameLayout
-                android:id="@+id/blatt_fest"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content" />
+        <androidx.core.widget.NestedScrollView
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:scrollbars="none"
+            app:layout_behavior="@string/appbar_scrolling_view_behavior">
 
             <LinearLayout
-                android:id="@+id/blatt_unten"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:orientation="vertical" />
-        </LinearLayout>
-    </ScrollView>
+                android:orientation="vertical"
+                android:paddingStart="@dimen/screen_gutter"
+                android:paddingTop="@dimen/space_xs"
+                android:paddingEnd="@dimen/screen_gutter"
+                android:paddingBottom="@dimen/space_xl">
+
+                <TextView
+                    android:id="@+id/blatt_stand"
+                    style="@style/Text.Homes.Label"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:accessibilityLiveRegion="polite"
+                    android:visibility="gone" />
+
+                <LinearLayout
+                    android:id="@+id/blatt_inhalt"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical" />
+
+                <FrameLayout
+                    android:id="@+id/blatt_fest"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content" />
+
+                <LinearLayout
+                    android:id="@+id/blatt_unten"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical" />
+            </LinearLayout>
+        </androidx.core.widget.NestedScrollView>
+    </androidx.coordinatorlayout.widget.CoordinatorLayout>
 
     <include layout="@layout/leiste" />
 

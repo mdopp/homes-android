@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- A page's head (ui/Kopf.kt): its name, its area's sign and colour. -->
+    <declare-styleable name="Kopf">
+        <attr name="android:text" />
+        <attr name="android:src" />
+        <attr name="android:tint" />
+    </declare-styleable>
+</resources>

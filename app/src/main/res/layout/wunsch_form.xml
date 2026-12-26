@@ -9,7 +9,7 @@
 
     <TextView
         android:id="@+id/wunsch_kopf"
-        style="@style/Text.Homes.Title"
+        style="@style/Text.Homes.Headline"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginBottom="@dimen/space_xs"
@@ -25,7 +25,7 @@
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:background="@drawable/field_homes"
+        android:background="@drawable/hoeren_feld"
         android:gravity="center_vertical"
         android:orientation="horizontal">
 

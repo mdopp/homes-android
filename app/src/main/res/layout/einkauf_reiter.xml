@@ -4,7 +4,6 @@
     android:id="@+id/einkauf_reiter"
     android:layout_width="match_parent"
     android:layout_height="48dp"
-    android:layout_marginBottom="@dimen/space_sm"
     android:orientation="horizontal">
 
     <TextView

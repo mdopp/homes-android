@@ -1,26 +1,20 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Above the recipes: Einkauf's tabs and the search. -->
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<!-- The search in the recipes' head. -->
+<EditText xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/rezepte_feld"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:orientation="vertical">
-
-    <include layout="@layout/einkauf_reiter" />
-
-    <EditText
-        android:id="@+id/rezepte_feld"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:background="@drawable/hoeren_feld"
-        android:hint="@string/rezepte_feld"
-        android:imeOptions="actionSearch"
-        android:importantForAutofill="no"
-        android:inputType="text"
-        android:maxLines="1"
-        android:minHeight="52dp"
-        android:paddingStart="@dimen/space_md"
-        android:paddingEnd="@dimen/space_md"
-        android:textColor="@color/gestaltung_ink"
-        android:textColorHint="@color/gestaltung_muted"
-        android:textSize="@dimen/text_title" />
-</LinearLayout>
+    android:background="@drawable/hoeren_feld"
+    android:gravity="center_vertical"
+    android:hint="@string/rezepte_feld"
+    android:imeOptions="actionSearch"
+    android:importantForAutofill="no"
+    android:inputType="text"
+    android:maxLines="1"
+    android:paddingStart="@dimen/space_md"
+    android:paddingTop="0dp"
+    android:paddingEnd="@dimen/space_md"
+    android:paddingBottom="0dp"
+    android:textColor="@color/gestaltung_ink"
+    android:textColorHint="@color/gestaltung_muted"
+    android:textSize="@dimen/text_title" />

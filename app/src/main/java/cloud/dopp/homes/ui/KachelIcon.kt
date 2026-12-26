@@ -179,7 +179,10 @@ class KachelActivity : ComponentActivity() {
             id?.startsWith(KachelIcon.MUSIK) == true -> startActivities(arrayOf(HoerenActivity.intent(this, Reiter.MUSIK), MusikActivity.intent(this, MOrt(Art.PLAYLIST, id.removePrefix(KachelIcon.MUSIK)))))
             id?.startsWith(KachelIcon.ALBUM) == true -> startActivities(arrayOf(HoerenActivity.intent(this, Reiter.MUSIK), MusikActivity.intent(this, MOrt(Art.ALBUM, id.removePrefix(KachelIcon.ALBUM)))))
             id?.startsWith(KachelIcon.SENDER) == true -> startActivities(arrayOf(HoerenActivity.intent(this, Reiter.RADIO), SpielerActivity.intent(this, id.removePrefix(KachelIcon.SENDER))))
-            else -> Ueberblick.fuer(this, id)?.tap?.invoke()
+            else -> {
+                Kopf.kommtVonAussen()
+                Ueberblick.fuer(this, id)?.tap?.invoke()
+            }
         }
         finish()
     }

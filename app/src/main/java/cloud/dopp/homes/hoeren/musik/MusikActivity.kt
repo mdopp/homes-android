@@ -29,6 +29,7 @@ import cloud.dopp.homes.hoeren.player.Speicher
 import cloud.dopp.homes.hoeren.player.SpielerActivity.Companion.zurueckZu
 import cloud.dopp.homes.hoeren.player.Stueck
 import cloud.dopp.homes.ui.HomeActivity
+import cloud.dopp.homes.ui.Kopf
 import cloud.dopp.homes.ui.padForSystemBars
 
 /**
@@ -53,10 +54,10 @@ class MusikActivity : MusikSeite() {
         ort = MOrt(Art.entries[was?.getInt(ART) ?: Art.SAMMLUNG.ordinal], was?.getString(WAS).orEmpty())
         stand = findViewById(R.id.musik_stand)
         zurueckZu(Intent(this, HomeActivity::class.java), HoerenActivity.intent(this, Reiter.MUSIK))
-        findViewById<TextView>(R.id.musik_kopf).apply {
+        findViewById<Kopf>(R.id.musik_kopf).apply {
             val wort = KOPF[ort.art]
             isVisible = wort != null
-            wort?.let(::setText)
+            wort?.let { text = getString(it) }
         }
         findViewById<SwipeRefreshLayout>(R.id.musik_ziehen).apply {
             setColorSchemeResources(R.color.gestaltung_accent)

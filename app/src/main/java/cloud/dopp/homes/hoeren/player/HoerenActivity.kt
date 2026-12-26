@@ -39,9 +39,9 @@ import cloud.dopp.homes.laufwerk.Laufwerk
 import cloud.dopp.homes.laufwerk.ZuhauseActivity
 import cloud.dopp.homes.ui.HomeActivity
 import cloud.dopp.homes.ui.KachelIcon
+import cloud.dopp.homes.ui.Kopf
 import cloud.dopp.homes.ui.Ueberblick
 import cloud.dopp.homes.ui.padForSystemBars
-import com.google.android.material.appbar.AppBarLayout
 
 /**
  * „Hören“, the one page for music, podcasts, books and radio (owner 2026-12-25: „Könnte da nicht einiges direkt in die
@@ -87,18 +87,19 @@ class HoerenActivity : MusikSeite(), ListeTaten {
             itemAnimator = null
         }
         ort = Ort(Reiter.entries[(savedInstanceState ?: intent.extras)?.getInt(REITER) ?: 0], intent.getStringExtra(FEED), intent.getStringExtra(AUTOR), intent.getBooleanExtra(SENDER, false), intent.getBooleanExtra(GEHOERT, false))
-        val kopf = findViewById<TextView>(R.id.hoeren_kopf)
+        val kopf = findViewById<Kopf>(R.id.hoeren_kopf)
+        kopf.gross = Kopf.vonAussen(this, savedInstanceState) && ort.teil
         (ort.autor ?: ablage.podcasts.firstOrNull { it.feed == ort.feed }?.titel)?.let { kopf.text = it }
         suche = findViewById(R.id.hoeren_suche)
         zurueckZu(Intent(this, HomeActivity::class.java), suche = suche)
-        if (ort.gehoert) kopf.setText(R.string.gehoert_titel)
+        if (ort.gehoert) kopf.text = getString(R.string.gehoert_titel)
         findViewById<View>(R.id.hoeren_plus).run {
             isVisible = ort.teil
             setOnClickListener { hinzufuegen() }
         }
         findViewById<View>(R.id.hoeren_feld).isVisible = !ort.gehoert
         if (ort.sender) {
-            kopf.setText(R.string.radio_sender)
+            kopf.text = getString(R.string.radio_sender)
             suche.setHint(R.string.radio_name)
         }
         suche.doAfterTextChanged { if (ort.sender) senderSuchen() else zeichnen() }
@@ -201,16 +202,11 @@ class HoerenActivity : MusikSeite(), ListeTaten {
             runOnUiThread {
                 val woanders = gezeigt != wo to worte
                 gezeigt = wo to worte
-                ansicht.submitList(zeilen) { if (woanders) oben() }
+                ansicht.submitList(zeilen) { if (woanders) findViewById<RecyclerView>(R.id.hoeren_liste).scrollToPosition(0) }
                 uhr.removeCallbacksAndMessages(null)
                 if (Laden.laeuft.isNotEmpty() || ablage.wuensche().containsValue(Wunsch.JETZT)) uhr.postDelayed({ zeichnen() }, SEKUNDE)
             }
         }
-    }
-
-    private fun oben() {
-        findViewById<RecyclerView>(R.id.hoeren_liste).scrollToPosition(0)
-        findViewById<AppBarLayout>(R.id.hoeren_oben).setExpanded(true)
     }
 
     override fun schein(b: Bitmap?) = Bilder.schein(findViewById(R.id.hoeren_root), b)
