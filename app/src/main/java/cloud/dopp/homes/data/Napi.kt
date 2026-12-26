@@ -1782,6 +1782,27 @@ object Napi {
     val FUER_DICH = Endpoint(Method.GET, "/napi/fuer-dich", reply = listOf(BlattJson, FuerDichJson))
     val FUER_DICH_TUN = Endpoint(Method.POST, "/napi/fuer-dich", body = listOf(FuerDichJson.TUN, FuerDichJson.ID, FuerDichJson.NAME), reply = listOf(BlattJson, FuerDichJson))
 
+    /** „Alle Geräte“: the rooms with the favourites' cards, each with its [STERN]; [LICHTER] lamps are on. */
+    object RaeumeJson {
+        const val LICHTER = "lichter"
+        const val RAEUME = "raeume"
+        const val ROOM = AddableJson.ROOM
+        const val CARDS = AddableJson.CARDS
+        const val STERN = "stern"
+    }
+
+    /** What „Alle Geräte“ asks for: [LICHT_AUS], or [STERN] with the device and whether it is [AN] the start screen. */
+    object RaeumeTunJson {
+        const val TUN = "tun"
+        const val LICHT_AUS = "licht_aus"
+        const val STERN = RaeumeJson.STERN
+        const val ENTITY_ID = AddableJson.ENTITY_ID
+        const val AN = "an"
+    }
+
+    val GERAETE = Endpoint(Method.GET, "/napi/geraete", reply = listOf(RaeumeJson, CardJson))
+    val GERAETE_TUN = Endpoint(Method.POST, "/napi/geraete", body = listOf(RaeumeTunJson.TUN, RaeumeTunJson.ENTITY_ID, RaeumeTunJson.AN), reply = listOf(RaeumeJson))
+
     /** The device's person's own Discogs: connected as whom, and [WEITER], where the browser goes to say yes. */
     object DiscogsJson {
         const val VERBUNDEN = "verbunden"

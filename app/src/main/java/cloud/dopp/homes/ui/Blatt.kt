@@ -104,7 +104,7 @@ abstract class Blatt(@StringRes private val titel: Int, private val seite: Strin
 
     // --- with Homes -----------------------------------------------------------------
 
-    private fun holen() {
+    protected fun holen() {
         haupt.removeCallbacks(nochmal)
         if (!laeuft) rufe(lesen, null, ::angekommen) // else what is being done brings the new state
     }

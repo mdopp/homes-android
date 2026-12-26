@@ -129,4 +129,18 @@
 
     <!-- One sentence for every search (gestaltung ADR 0002, 2). -->
     <string name="suche_nichts">Nichts gefunden für „%1$s“. Ein Stück vom Wort reicht.</string>
+    <!-- „Alle Geräte“ (ui/RaeumeActivity.kt) -->
+    <string name="raeume_feld">Gerät oder Raum suchen</string>
+    <string name="raeume_leer">Hier steht noch kein Gerät.</string>
+    <plurals name="raeume_lichter">
+        <item quantity="one">%1$d Licht an</item>
+        <item quantity="other">%1$d Lichter an</item>
+    </plurals>
+    <string name="raeume_alle_aus">Alle aus</string>
+    <string name="raeume_schaltet">schaltet …</string>
+    <string name="raeume_stern">Auf der Startseite zeigen</string>
+    <string name="raeume_stern_weg">Von der Startseite nehmen</string>
+    <string name="raeume_stern_ist">Steht jetzt auf deiner Startseite.</string>
+    <string name="raeume_stern_ist_weg">Steht nicht mehr auf deiner Startseite.</string>
+    <string name="raeume_alles">Alles zu diesem Gerät</string>
 </resources>

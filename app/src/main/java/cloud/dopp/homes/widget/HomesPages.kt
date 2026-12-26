@@ -8,6 +8,7 @@ import cloud.dopp.homes.auftraege.AuftraegeActivity
 import cloud.dopp.homes.data.ServerStore
 import cloud.dopp.homes.ui.FuerDichActivity
 import cloud.dopp.homes.ui.HomeActivity
+import cloud.dopp.homes.ui.RaeumeActivity
 
 /**
  * Where a widget's body tap goes: one of Homes' own pages, in the person's
@@ -84,6 +85,7 @@ object HomesPages {
         val schirm = when {
             uri.host != ServerStore.host(ctx) || uri.fragment != null -> null
             uri.path == FUER_DICH -> FuerDichActivity::class.java
+            uri.path == RAEUME -> RaeumeActivity::class.java
             AuftraegeActivity.idAus(uri) != null -> AuftraegeActivity::class.java
             else -> null
         }
