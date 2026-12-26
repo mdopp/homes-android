@@ -24,7 +24,8 @@ import java.util.Locale
 object PhotoShare {
 
     /** What Homes takes as it comes (`uploadTypes` in Homes' upload.go), with the extension it gets. */
-    private val TAKEN = mapOf("image/jpeg" to "jpg", "image/png" to "png", "image/webp" to "webp", "image/gif" to "gif")
+    private const val PDF = "application/pdf"
+    private val TAKEN = mapOf("image/jpeg" to "jpg", "image/png" to "png", "image/webp" to "webp", "image/gif" to "gif", PDF to "pdf")
 
     /** Homes' limit per file. */
     private const val MAX_BYTES = 25L shl 20
@@ -65,7 +66,8 @@ object PhotoShare {
     /** The name Homes files it under: `Foto-<date>-<time>`, numbered when several came. */
     fun name(at: Date, index: Int, count: Int, ext: String): String {
         val stamp = SimpleDateFormat("yyyyMMdd-HHmmss", Locale.ROOT).format(at)
-        return if (count > 1) "Foto-$stamp-${index + 1}.$ext" else "Foto-$stamp.$ext"
+        val was = if (ext == "pdf") "Dokument" else "Foto"
+        return if (count > 1) "$was-$stamp-${index + 1}.$ext" else "$was-$stamp.$ext"
     }
 
     /** [uri] read and, when Homes would not take it as it is, made a JPEG. Null when it cannot be read. */

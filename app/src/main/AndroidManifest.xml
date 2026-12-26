@@ -325,11 +325,40 @@
             android:label="@string/home_devices_all"
             android:theme="@style/Theme.Homes" />
         <activity
+            android:name=".notizen.NotizenActivity"
+            android:exported="false"
+            android:label="@string/notizen_titel"
+            android:theme="@style/Theme.Homes"
+            android:windowSoftInputMode="stateHidden|adjustResize" />
+        <activity
+            android:name=".notizen.NotizActivity"
+            android:exported="false"
+            android:label="@string/notiz"
+            android:theme="@style/Theme.Homes"
+            android:windowSoftInputMode="stateHidden|adjustResize" />
+        <activity
+            android:name=".dokumente.DokumenteActivity"
+            android:exported="false"
+            android:label="@string/dokumente_titel"
+            android:theme="@style/Theme.Homes"
+            android:windowSoftInputMode="stateHidden|adjustResize" />
+        <activity
+            android:name=".energie.EnergieActivity"
+            android:exported="false"
+            android:label="@string/energie_titel"
+            android:theme="@style/Theme.Homes"
+            android:windowSoftInputMode="stateHidden|adjustResize" />
+        <activity
             android:name=".teilen.EinladenActivity"
             android:exported="false"
             android:label="@string/einladen"
             android:theme="@style/Theme.Homes"
             android:windowSoftInputMode="stateHidden|adjustResize" />
+        <activity
+            android:name=".ui.GastSpielerActivity"
+            android:exported="false"
+            android:label="@string/gast_musik"
+            android:theme="@style/Theme.Homes" />
         <activity
             android:name=".ui.GastActivity"
             android:exported="false"

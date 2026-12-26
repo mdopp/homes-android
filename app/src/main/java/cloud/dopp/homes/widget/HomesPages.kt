@@ -6,6 +6,10 @@ import android.content.Intent
 import android.net.Uri
 import cloud.dopp.homes.auftraege.AuftraegeActivity
 import cloud.dopp.homes.data.ServerStore
+import cloud.dopp.homes.dokumente.DokumenteActivity
+import cloud.dopp.homes.energie.EnergieActivity
+import cloud.dopp.homes.notizen.NotizActivity
+import cloud.dopp.homes.notizen.NotizenActivity
 import cloud.dopp.homes.ui.FuerDichActivity
 import cloud.dopp.homes.ui.HomeActivity
 import cloud.dopp.homes.ui.RaeumeActivity
@@ -55,6 +59,14 @@ object HomesPages {
     const val PLATTE = "/platte"
     const val REZEPTE = "/rezepte"
 
+    /** The household's notes, one of them below [NOTIZ], and its documents. */
+    const val NOTIZEN = "/notizen"
+    private const val NOTIZ = "$NOTIZEN/n/"
+    const val DOKUMENTE = "/dokumente"
+
+    /** The note's name in [pfad], the page of one; null: not one. */
+    fun notiz(pfad: String?): String? = pfad?.takeIf { it.startsWith(NOTIZ) }?.removePrefix(NOTIZ)?.takeIf { it.isNotEmpty() }
+
     /** Meine Daten: every source with its last arrival (homes#342, Homes' internal/pages/meine_daten.go). */
     const val MEINE_DATEN = "/meine-daten"
 
@@ -88,6 +100,11 @@ object HomesPages {
             uri.host != ServerStore.host(ctx) || uri.fragment != null -> null
             uri.path == FUER_DICH -> FuerDichActivity::class.java
             uri.path == RAEUME -> RaeumeActivity::class.java
+            uri.queryParameterNames.any { it != "von" } -> null // a page narrowed there
+            uri.path == NOTIZEN -> NotizenActivity::class.java
+            uri.path == DOKUMENTE -> DokumenteActivity::class.java
+            uri.path == ENERGIE -> EnergieActivity::class.java
+            notiz(uri.path) != null -> return NotizActivity.intent(ctx, notiz(uri.path))
             AuftraegeActivity.idAus(uri) != null -> AuftraegeActivity::class.java
             else -> null
         }

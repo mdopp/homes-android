@@ -84,6 +84,9 @@ each row naming the Homes file and lines it came from.
 | Einkauf | `GET /napi/einkauf`, `POST /napi/einkauf`, `GET /napi/rezepte`: the lists, and the changes made on the phone: see (v) |
 | Für dich (the screen) | `GET /napi/fuer-dich`, `POST /napi/fuer-dich`: see (w) |
 | Einladen | `GET /napi/gaeste`, `POST /napi/gaeste`: see (w) |
+| Notizen, Rezepte | `GET /napi/notizen`, `POST /napi/notizen`: see (w) |
+| Dokumente | `GET /napi/dokumente`, `POST /napi/dokumente`: see (w) |
+| Energie | `GET /napi/energie`: see (w) |
 | Alle Geräte | `GET /napi/geraete`, `POST /napi/geraete`: see (w) |
 | Hören, Sehen | `GET /napi/musik`, `POST /napi/musik/datei`, `GET /napi/gesehen`, `POST /napi/wuensche`: see (w) |
 | Share → Musik, Hochladen | `POST /napi/musik`, multipart, one `file` part a request, streamed from the app's copy: see (j) |
@@ -1820,10 +1823,24 @@ to check (`verbindung/BoxWeg.kt`, channel `box`, low importance).
   „Einladen“. **`POST /napi/gaeste`** `{tun: neu, name, raum: [], geraet: [], musik: [], liste: [], bis}` (`bis` a day, empty:
   until ended) or a button's `{tun, name}` → the same with `satz`, and `link` when one was made: shown and handed on, never
   stored. A new account is not made by the app: `/box/personen`, behind the login.
-- **Zu Gast** (owner 2026-12-26, homes ADR 0007 §9, `ui/GastActivity.kt`): an unpaired phone scans the QR code of a guest's link,
+- **Zu Gast** (owner 2026-12-26, homes ADR 0007 §9 and §10, `ui/Gast.kt`): an unpaired phone scans the QR code of a guest's link,
   `https://<homes>/gast/<token>`, and asks that address with `Accept: application/json`: `{stand: name | wartet | drin | zu,
   titel, text, karten, fehler}`, always 200. `POST` as a form: `name`, or a button's `geraet` (its `name`), `tun`, `wert`. The link
-  and Homes' cookie are kept encrypted; no device token, no `/napi`.
+  and Homes' cookie are kept encrypted; no device token, no `/napi`. Who is in has `raeume: [{room, cards}]`, drawn as the
+  family's tiles, and `musik: {boxen: [{id, name, spielt}], wahl: [{name, text?, tun, wert, bild?, bilder?}], spielt?}`;
+  `spielt` is what this guest started and still plays (`{box, name, tun, wert, lied?, titel, von?, bilder?, dauer?, spielt,
+  springt, sekunden?, laut?}`), shown on the family's player (`ui/GastSpielerActivity.kt`) and steered with `tun=musik.steuern`,
+  `wert` one of `pause | weiter | vor | zurueck | springen:<seconds> | laut:<0–1>`. A picture that is no address of its own, and
+  `lied/<id>` → `{welle, zeilen}`, lie below the link and need the cookie.
+- **`GET /napi/notizen`** (owner 2026-12-26: „Alles auf dem Handy“) `?q=` → `{notizen: [{name, titel, text?, art?}], suche?,
+  hinweis?}`; `?name=` → one, `{name, titel, art?, text, html, stand, quelle?, fest?, rezept?: {portionen?, zutaten}}`, a recipe
+  too. **`POST /napi/notizen`** `{tun, name, titel, text, stand, id}` writes, deletes or brings back; `stand` goes back as it
+  came, so a change made elsewhere is not overwritten. `fest`: why it cannot be changed here.
+- **`GET /napi/dokumente`** `?q=` and a part's `feld=wert` → `{dokumente: [{titel, text?, link?}], suche?, hinweis?, teile?: [{titel,
+  wahl: [{wort, feld, wert}]}], ablegen?, scan?: {titel, text?, laeuft?, tun?: [{wort, tun}], eins?}, satz?, tut?, seit?}`. A document
+  opens in Paperless. **`POST /napi/dokumente`** `{tun}` is a button of the scanner; `tut` and `seit` are asked with until it is done.
+- **`GET /napi/energie`** `?zeitraum=` → `{hinweis?, jetzt?, zeitraum, titel?, summe?, balken?, wahl, heute, vergleich?}`: what
+  flows now, a span's bars and sums; every word and number is Homes'.
 - **`GET /napi/geraete`** (owner 2026-12-26) → `{ok, lichter, raeume: [{room, cards: [card + stern]}]}`: „Alle Geräte“ as the
   app's own screen, the cards as the favourites'; `lichter`: how many lamps are on, `stern`: on the person's start screen.
   **`POST /napi/geraete`** `{tun: licht_aus}` turns those lamps off, `{tun: stern, entity_id, an}` pins a device or takes it off.

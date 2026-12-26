@@ -30,7 +30,7 @@ class SeitenfensterTest {
 
     private fun ctx(): Context = ApplicationProvider.getApplicationContext()
     private val netz get() = shadowOf(ctx().getSystemService(ConnectivityManager::class.java))
-    private val seite = Uri.parse("https://homes.example/notizen")
+    private val seite = Uri.parse("https://homes.example/meine-daten")
 
     @Before
     fun auf() {

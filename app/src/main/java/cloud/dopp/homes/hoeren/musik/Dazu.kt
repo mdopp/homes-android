@@ -26,6 +26,11 @@ class Dazu(val lied: String, val welle: List<Int> = emptyList(), val zeilen: Lis
         fun holen(ctx: Context, lied: String): Dazu {
             val welle = welle(ctx, lied)
             val zeilen = (MusikClient.fuer(ctx)?.text(lied) as? Antwort.Ok)?.wert.orEmpty()
+            return aus(lied, welle, zeilen)
+        }
+
+        /** [zeilen]: a line and when it is sung. */
+        fun aus(lied: String, welle: List<Int>, zeilen: List<Pair<Double?, String>>): Dazu {
             val mitZeit = zeilen.isNotEmpty() && zeilen.all { it.first != null }
             return Dazu(lied, welle, if (mitZeit) zeilen.map { Kapitel(it.first!!, it.second) } else emptyList(), if (mitZeit) "" else zeilen.joinToString("\n") { it.second })
         }

@@ -48,7 +48,9 @@ abstract class Blatt(@StringRes private val titel: Int, private val seite: Strin
     protected lateinit var leiste: Leiste
     private val haupt = Handler(Looper.getMainLooper())
     private val nochmal = Runnable { holen() }
-    private val vorrat = seite.trim('/')
+
+    /** The name what Homes said is kept under on the phone. */
+    protected open val vorrat: String get() = seite.trim('/')
     private var gezeigt: JSONObject? = null
     private var gezeichnet: String? = null
     private var antwort: Antwort? = null
@@ -60,8 +62,14 @@ abstract class Blatt(@StringRes private val titel: Int, private val seite: Strin
 
     /** What is asked of whom: Homes, as this phone's person; null while there is none. [e] null: a page that is not Homes' own API. */
     protected open fun anfrage(e: Napi.Endpoint?, body: RequestBody?): Request? {
-        return e?.request(ServerStore.baseUrl(this) ?: return null, TokenStore.get(this) ?: return null, body = body)
+        return e?.request(ServerStore.baseUrl(this) ?: return null, TokenStore.get(this) ?: return null, if (e === lesen) pfad(e) else e.path, body)
     }
+
+    /** What is asked for: [e]'s path with what narrows it. */
+    protected open fun pfad(e: Napi.Endpoint): String = e.path
+
+    /** Whether [o] is kept for the next time. */
+    protected open fun behalten(o: JSONObject): Boolean = true
 
     /** What to say when nobody answered as Homes does; none: that it is silent. */
     protected open val stumm: Int? = null
@@ -85,7 +93,12 @@ abstract class Blatt(@StringRes private val titel: Int, private val seite: Strin
         Leiste.einruecken(findViewById(R.id.blatt_root))
         findViewById<Kopf>(R.id.blatt_titel).text = getString(titel)
         leiste = Leiste(this)
-        gezeigt = HomesHttp.json(Vorrat.lies(this, vorrat)) ?: ohne
+        ausVorrat()
+    }
+
+    /** What the phone kept of this page is what it shows, until Homes answers. */
+    protected fun ausVorrat() {
+        gezeigt = HomesHttp.json(Vorrat.lies(this, vorrat)) ?: ohne ?: gezeigt
     }
 
     override fun onResume() {
@@ -113,7 +126,7 @@ abstract class Blatt(@StringRes private val titel: Int, private val seite: Strin
 
     // --- with Homes -----------------------------------------------------------------
 
-    protected fun holen() {
+    protected open fun holen() {
         haupt.removeCallbacks(nochmal)
         if (!laeuft) rufe(lesen, null, ::angekommen) // else what is being done brings the new state
     }
@@ -141,7 +154,7 @@ abstract class Blatt(@StringRes private val titel: Int, private val seite: Strin
     private fun merken(neu: JSONObject) {
         gezeigt?.let { ergaenzen(neu, it) }
         gezeigt = neu
-        Vorrat.merke(this, vorrat, neu.toString())
+        if (behalten(neu)) Vorrat.merke(this, vorrat, neu.toString())
     }
 
     /**

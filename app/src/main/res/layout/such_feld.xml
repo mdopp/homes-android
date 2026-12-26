@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The one field in a page's head: typing finds, the plus makes a new one (ui/SuchBlatt.kt). -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:background="@drawable/hoeren_feld"
+    android:gravity="center_vertical"
+    android:orientation="horizontal">
+
+    <EditText
+        android:id="@+id/such_feld"
+        style="@style/Widget.Homes.Suche"
+        android:layout_width="0dp"
+        android:layout_height="match_parent"
+        android:layout_weight="1"
+        android:background="@null"
+        android:hint="@string/platte_suchen"
+        android:importantForAutofill="no"
+        android:maxLength="200" />
+
+    <ImageButton
+        android:id="@+id/such_dazu"
+        android:layout_width="52dp"
+        android:layout_height="match_parent"
+        android:background="?android:attr/selectableItemBackgroundBorderless"
+        android:contentDescription="@string/notizen_neu"
+        android:src="@drawable/ic_ctl_plus"
+        app:tint="@color/gestaltung_accent" />
+</LinearLayout>

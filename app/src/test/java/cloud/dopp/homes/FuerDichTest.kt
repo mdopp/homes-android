@@ -136,7 +136,7 @@ class FuerDichTest {
         ServerStore.setBaseUrl(ctx(), "https://homes.example")
         assertEquals(AuftraegeActivity::class.java.name, HomesPages.eigener(ctx(), "https://homes.example/auftraege/t_12".toUri())?.component?.className)
         assertEquals(FuerDichActivity::class.java.name, HomesPages.eigener(ctx(), "https://homes.example/fuer-dich".toUri())?.component?.className)
-        for (fremd in listOf("https://laib.example/auftraege/t_12", "https://homes.example/fuer-dich#aufgabe-3", "https://homes.example/notizen")) {
+        for (fremd in listOf("https://laib.example/auftraege/t_12", "https://homes.example/fuer-dich#aufgabe-3", "https://homes.example/meine-daten")) {
             assertEquals(fremd, null, HomesPages.eigener(ctx(), fremd.toUri()))
         }
     }

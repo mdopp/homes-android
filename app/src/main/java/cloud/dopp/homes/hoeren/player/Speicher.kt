@@ -20,6 +20,7 @@ import cloud.dopp.homes.data.Napi
 import cloud.dopp.homes.data.ServerStore
 import cloud.dopp.homes.data.TokenStore
 import cloud.dopp.homes.hoeren.musik.Lieder
+import cloud.dopp.homes.ui.Gast
 import java.io.ByteArrayOutputStream
 import java.io.File
 import java.io.IOException
@@ -42,6 +43,7 @@ class Speicher private constructor(private val ctx: Context) {
 
     @Throws(IOException::class)
     private fun aufloesen(spec: DataSpec): DataSpec {
+        Gast.bild(ctx, spec.uri.toString())?.let { (url, kopf) -> return spec.withUri(url.toUri()).withAdditionalHeaders(kopf) }
         if (spec.uri.scheme != null) return spec
         val base = ServerStore.baseUrl(ctx)?.trimEnd('/')
         val token = TokenStore.get(ctx)

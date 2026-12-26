@@ -1791,6 +1791,26 @@ object Napi {
         const val FELD = "feld"
     }
 
+    /** The music a guest may choose, and where (homes `internal/pages/gast_app.go`). */
+    object GastMusikJson {
+        const val BOXEN = "boxen"
+        const val WAHL = "wahl"
+        const val BILD = "bild"
+        const val BILDER = "bilder"
+        const val SPIELT = "spielt"
+    }
+
+    /** What of it this guest started and still plays ([GastMusikJson.SPIELT]). */
+    object GastSpieltJson {
+        const val BOX = "box"
+        const val LIED = "lied"
+        const val VON = "von"
+        const val DAUER = StelleJson.DAUER
+        const val SEKUNDEN = "sekunden"
+        const val SPRINGT = "springt"
+        const val LAUT = "laut"
+    }
+
     /** What a new one says ([NEU] as `tun`): the ticked, each under its field, and the last day. */
     object GastNeu {
         const val NEU = "neu"
@@ -1807,6 +1827,118 @@ object Napi {
         body = listOf(FuerDichJson.TUN, FuerDichJson.NAME, GastNeu.RAUM, GastNeu.GERAET, GastNeu.MUSIK, GastNeu.LISTE, GastNeu.BIS),
         reply = listOf(BlattJson, FuerDichJson, GaesteJson),
     )
+
+    /** What Notizen, Dokumente and Energie say alike (owner 2026-12-26): [HINWEIS] why there is nothing, [SUCHE] what was looked for. */
+    object SeiteJson {
+        const val TITEL = BlattJson.TITEL
+        const val TEXT = BlattJson.TEXT
+        const val HINWEIS = ModellJson.HINWEIS
+    }
+
+    /** The household's notes (homes `internal/pages/notizen_app.go`): the list, or one of them. */
+    object NotizJson {
+        const val NOTIZEN = "notizen"
+        const val SUCHE = "suche"
+        const val HINWEIS = SeiteJson.HINWEIS
+        const val SATZ = BlattJson.SATZ
+        const val ZUTATEN = RezeptJson.ZUTATEN
+        const val NAME = ModulJson.NAME
+        const val ART = "art"
+        const val HTML = "html"
+        const val STAND = ImportStandJson.STAND
+        const val QUELLE = "quelle"
+        const val FEST = "fest"
+        const val REZEPT = ART_REZEPT
+        const val KORB = "korb"
+    }
+
+    /** What is done with one: its [NEU], [SPEICHERN], [LOESCHEN] or [HOLEN] as `tun`. */
+    object NotizTun {
+        const val NEU = "neu"
+        const val SPEICHERN = "speichern"
+        const val LOESCHEN = MusikSeiteJson.LOESCHEN
+        const val HOLEN = "zurueckholen"
+    }
+
+    val NOTIZEN_LISTE = Endpoint(Method.GET, "/napi/notizen", query = listOf("q"), reply = listOf(SeiteJson, NotizJson))
+    val NOTIZ = Endpoint(Method.GET, NOTIZEN_LISTE.path, query = listOf(NotizJson.NAME), reply = listOf(SeiteJson, NotizJson))
+    val NOTIZ_TUN = Endpoint(
+        Method.POST, NOTIZEN_LISTE.path, body = listOf(FuerDichJson.TUN, NotizJson.NAME, BlattJson.TITEL, BlattJson.TEXT, NotizJson.STAND, FuerDichJson.ID),
+        reply = listOf(SeiteJson, NotizJson),
+    )
+
+    /** The documents, what narrows them, the scanner (owner 2026-12-26, homes `internal/pages/dokumente_app.go`). */
+    object DokumenteJson {
+        const val DOKUMENTE = "dokumente"
+        const val SUCHE = NotizJson.SUCHE
+        const val SATZ = BlattJson.SATZ
+        const val LINK = FuerDichJson.LINK
+        const val WORT = FuerDichJson.WORT
+        const val TUN = FuerDichJson.TUN
+        const val TEILE = "teile"
+        const val WAHL = "wahl"
+        const val FELD = GaesteJson.FELD
+        const val WERT = GaesteJson.WERT
+        const val ABLEGEN = "ablegen"
+        const val SCAN = "scan"
+        const val LAEUFT = Brett.LAEUFT
+        const val EINS = "eins"
+        const val TUT = "tut"
+        const val SEIT = "seit"
+    }
+
+    /** What the scanner is told: [START] as `tun`, for [MICH] alone, the stack as [DokumenteJson.EINS]. */
+    object ScanTun {
+        const val START = "start"
+        const val MICH = "mich"
+    }
+
+    val DOKUMENTE = Endpoint(
+        Method.GET, "/napi/dokumente", query = listOf("q", "bereich", "typ", "person", "nur", DokumenteJson.TUT, DokumenteJson.SEIT),
+        reply = listOf(SeiteJson, DokumenteJson),
+    )
+    val DOKUMENTE_TUN = Endpoint(
+        Method.POST, "/napi/dokumente", body = listOf(FuerDichJson.TUN, "fuer", "wie"), reply = listOf(SeiteJson, DokumenteJson),
+    )
+
+    /** The house's power (owner 2026-12-26, homes `internal/pages/energie_app.go`): now, a span's bars, what they compare to. */
+    object EnergieJson {
+        const val JETZT = AuftragJson.JETZT
+        const val ZEITRAUM = "zeitraum"
+        const val SUMME = "summe"
+        const val BALKEN = "balken"
+        const val WAHL = DokumenteJson.WAHL
+        const val HEUTE = "heute"
+        const val VERGLEICH = "vergleich"
+        const val ZEILEN = BlattJson.ZEILEN
+        const val KNOTEN = "knoten"
+        const val WEGE = "wege"
+        const val AUTARKIE = "autarkie"
+        const val ID = FuerDichJson.ID
+        const val ZAHL = "zahl"
+        const val MEHR = FuerDichJson.MEHR
+        const val VOLL = "voll"
+        const val VON = "von"
+        const val NACH = "nach"
+        const val TEIL = "teil"
+        const val KURZ = "kurz"
+        const val LANG = "lang"
+        const val HAUS = "haus"
+        const val DINGE = GaesteJson.DINGE
+        const val KWH = "kwh"
+        const val GESCHAETZT = "geschaetzt"
+        const val VORJAHR = "vorjahr"
+        const val NAME = ModulJson.NAME
+        const val GEGEN = "gegen"
+        const val GUT = "gut"
+        const val SOLAR = "solar"
+        const val BEZUG = "bezug"
+        const val EINSP = "einsp"
+        const val NETZ = "netz"
+        const val AKKU = "akku"
+    }
+
+    val ENERGIE = Endpoint(Method.GET, "/napi/energie", query = listOf(EnergieJson.ZEITRAUM), allowed = mapOf(EnergieJson.ZEITRAUM to listOf("tag", "woche", "monat", "jahr")), reply = listOf(SeiteJson, EnergieJson))
 
     /** „Alle Geräte“: the rooms with the favourites' cards, each with its [STERN]; [LICHTER] lamps are on. */
     object RaeumeJson {

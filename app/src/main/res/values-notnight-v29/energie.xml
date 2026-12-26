@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The energy picture's series on a light ground (values/colors.xml). -->
+<resources>
+    <color name="energie_solar">#B07D00</color>
+    <color name="energie_netz">#2F6FD6</color>
+    <color name="energie_einsp">#0F8A78</color>
+    <color name="energie_akku">#7C4DDB</color>
+</resources>

@@ -275,6 +275,24 @@ class NapiContractTest {
                 body = setOf("tun", "name", "raum", "geraet", "musik", "liste", "bis"), required = setOf("tun"),
                 sends = setOf("karten", "titel", "zu", "zeilen", "text", "mehr", "knoepfe", "wort", "haupt", "laeuft", "frage", "link", "tun", "id", "name", "stumm", "satz", "raeume", "wert", "alles", "dinge", "musik", "feld", "fehler"),
             ),
+            // Notizen, Dokumente, Energie as the app's own screens (owner 2026-12-26; mdopp/homes#595)
+            Route("GET", "/napi/notizen", "internal/pages/notizen_app.go: noListe; one by name; 410 gone", query = mapOf("q" to null, "art" to null, "name" to null), sends = setOf("notizen", "name", "titel", "text", "art", "suche", "hinweis", "satz", "korb", "html", "stand", "quelle", "fest", "rezept", "portionen", "zutaten", "fehler")),
+            Route(
+                "POST", "/napi/notizen", "internal/pages/notizen_app.go: noFrage; {fehler} with 400, 409, 410",
+                body = setOf("tun", "name", "titel", "text", "stand", "id"), required = setOf("tun"), sends = setOf("notizen", "name", "titel", "text", "art", "suche", "hinweis", "satz", "korb", "html", "stand", "quelle", "fest", "rezept", "portionen", "zutaten", "fehler"),
+            ),
+            Route(
+                "GET", "/napi/dokumente", "internal/pages/dokumente_app.go: doAntwort",
+                query = mapOf("q" to null, "bereich" to null, "typ" to null, "person" to null, "nur" to null, "tut" to null, "seit" to null), sends = setOf("dokumente", "titel", "text", "link", "suche", "hinweis", "teile", "wahl", "wort", "feld", "wert", "ablegen", "scan", "laeuft", "tun", "eins", "satz", "tut", "seit", "fehler"),
+            ),
+            Route(
+                "POST", "/napi/dokumente", "internal/pages/dokumente_app.go: doFrage; {fehler} with 400",
+                body = setOf("tun", "fuer", "wie", "titel"), required = setOf("tun"), sends = setOf("dokumente", "titel", "text", "link", "suche", "hinweis", "teile", "wahl", "wort", "feld", "wert", "ablegen", "scan", "laeuft", "tun", "eins", "satz", "tut", "seit", "fehler"),
+            ),
+            Route(
+                "GET", "/napi/energie", "internal/pages/energie_app.go: enAntwort", query = mapOf("zeitraum" to setOf("tag", "woche", "monat", "jahr")),
+                sends = setOf("hinweis", "jetzt", "titel", "knoten", "id", "zahl", "text", "mehr", "voll", "wege", "von", "nach", "teil", "autarkie", "zeitraum", "summe", "wahl", "balken", "kurz", "lang", "haus", "dinge", "kwh", "solar", "bezug", "einsp", "geschaetzt", "vorjahr", "heute", "vergleich", "zeilen", "name", "gegen", "gut", "netz", "akku"),
+            ),
             Route("GET", "/napi/geraete", "internal/napi/raeume.go: raeume", sends = setOf("ok", "error", "lichter", "raeume", "room", "cards", "stern") + CARD),
             Route(
                 "POST", "/napi/geraete", "internal/napi/raeume.go: raeumeTun; {error} with 400, 409, 500, 502",
@@ -723,7 +741,7 @@ class NapiContractTest {
          * and every path Homes does not serve land on Start (main.go:77), so a
          * wrong page would never fail loudly — only this list catches it.
          */
-        val PAGES = setOf("/start", "/raeume", "/energie", "/kalender", "/notizen", "/box", "/box/geraete", "/pair-device", "/standort", "/daten-sichern", "/meine-daten", "/fuer-dich", "/einkauf", "/musik", "/gesehen", "/musik-fuer-dich", "/platte", "/rezepte", "/kontakte", "/box/gaeste", "/box/personen")
+        val PAGES = setOf("/start", "/raeume", "/energie", "/kalender", "/notizen", "/dokumente", "/box", "/box/geraete", "/pair-device", "/standort", "/daten-sichern", "/meine-daten", "/fuer-dich", "/einkauf", "/musik", "/gesehen", "/musik-fuer-dich", "/platte", "/rezepte", "/kontakte", "/box/gaeste", "/box/personen")
 
         /** What the widgets and the pairing need: each must be declared. */
         val NEEDED = setOf(
@@ -751,7 +769,7 @@ class NapiContractTest {
             "GET /napi/automationen", "POST /napi/ausloeser/tag/{tag}/verbinden", "POST /napi/ausloeser/tag/{tag}/loesen",
             "POST /napi/ausloeser/tag/{tag}/neu", "GET /napi/ausloeser/freigabe/{id}",
             "POST /napi/netzlaufwerk", "GET /napi/einkauf", "POST /napi/einkauf",
-            "GET /napi/musik", "POST /napi/musik/datei", "GET /napi/gesehen", "GET /napi/fuer-dich", "POST /napi/fuer-dich", "GET /napi/gaeste", "POST /napi/gaeste", "GET /napi/geraete", "POST /napi/geraete", "GET /napi/rezepte", "POST /napi/wuensche",
+            "GET /napi/musik", "POST /napi/musik/datei", "GET /napi/gesehen", "GET /napi/fuer-dich", "POST /napi/fuer-dich", "GET /napi/gaeste", "POST /napi/gaeste", "GET /napi/notizen", "POST /napi/notizen", "GET /napi/dokumente", "POST /napi/dokumente", "GET /napi/energie", "GET /napi/geraete", "POST /napi/geraete", "GET /napi/rezepte", "POST /napi/wuensche",
             "GET /napi/discogs", "POST /napi/discogs", "POST /napi/platte", "POST /napi/platte/dazu", "GET /napi/platte/bild",
             "GET /napi/messen", "POST /napi/messen/{id}/antwort", "POST /napi/messen/{id}/ergebnis",
             "GET /napi/auftraege", "POST /napi/auftraege", "GET /napi/auftraege/{id}", "POST /napi/auftraege/{id}/nachricht",
@@ -775,7 +793,7 @@ class NapiContractTest {
         /** The one file that turns an endpoint into an HTTP request. */
         const val REQUEST_FILE = "app/src/main/java/cloud/dopp/homes/data/NapiRequest.kt"
         const val BILDER_FILE = "app/src/main/java/cloud/dopp/homes/seite/Bilder.kt"
-        const val GAST_FILE = "app/src/main/java/cloud/dopp/homes/ui/GastActivity.kt"
+        const val GAST_FILE = "app/src/main/java/cloud/dopp/homes/ui/Gast.kt"
 
         /** The files that read Homes' replies: their keys come from Napi, never spelled here. */
         val PARSERS = listOf(
@@ -1028,7 +1046,7 @@ class NapiContractTest {
         // NapiRequest holds one; the auth header's name and scheme live in Napi.
         // Teilen → Homes (owner 2026-12-08): seite/Bilder.kt asks no Homes at all — a shared page's own picture hosts, with
         // the phone browser's cookies, never the device token (bilderTragenKeinenSchluessel below)
-        // Zu Gast (owner 2026-12-26): ui/GastActivity.kt asks a guest's link, no /napi, and never with the device token
+        // Zu Gast (owner 2026-12-26): ui/Gast.kt asks a guest's link, no /napi, and never with the device token
         assertFalse("a guest holds no token", file(GAST_FILE).readText().contains("TokenStore"))
         val elsewhere = RepoFiles.mainKotlin().filter { RepoFiles.relative(it) !in setOf(REQUEST_FILE, BILDER_FILE, GAST_FILE) }.flatMap { f ->
             val rel = RepoFiles.relative(f)
@@ -1126,7 +1144,7 @@ class NapiContractTest {
         HOMES.forEach { r ->
             assertTrue(r.toString(), r.method in setOf("GET", "POST", "HEAD", "PATCH", "PUT", "DELETE"))
             assertTrue(r.toString(), r.path.startsWith("/napi/"))
-            assertTrue(r.toString(), r.at.startsWith("internal/napi/") || r.path in setOf("/napi/koppeln", "/napi/fuer-dich", "/napi/gaeste"))
+            assertTrue(r.toString(), r.at.startsWith("internal/napi/") || r.path in setOf("/napi/koppeln", "/napi/fuer-dich", "/napi/gaeste", "/napi/notizen", "/napi/dokumente", "/napi/energie"))
         }
         assertEquals(HOMES.size, HOMES.map { "${it.method} ${it.path}" }.toSet().size)
         assertTrue(same("/napi/portal/camera/{x}/snapshot", "/napi/portal/camera/{entity_id}/snapshot"))
