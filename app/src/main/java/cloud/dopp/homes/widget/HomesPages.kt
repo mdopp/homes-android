@@ -4,7 +4,9 @@ import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
+import cloud.dopp.homes.auftraege.AuftraegeActivity
 import cloud.dopp.homes.data.ServerStore
+import cloud.dopp.homes.ui.FuerDichActivity
 import cloud.dopp.homes.ui.HomeActivity
 
 /**
@@ -77,13 +79,25 @@ object HomesPages {
     /** An item's tap: its own page when Homes named one, else [START]. */
     fun item(raw: String?): String = page(raw) ?: START
 
+    /** The app's own screen for [uri], Homes' page of the same: „Für dich“, an Auftrag; null: only the page there is. */
+    fun eigener(ctx: Context, uri: Uri): Intent? {
+        val schirm = when {
+            uri.host != ServerStore.host(ctx) || uri.fragment != null -> null
+            uri.path == FUER_DICH -> FuerDichActivity::class.java
+            AuftraegeActivity.idAus(uri) != null -> AuftraegeActivity::class.java
+            else -> null
+        }
+        return schirm?.let { Intent(ctx, it).setData(uri) }
+    }
+
     /** The intent that shows [page] of the paired Homes, or the app when there is none. */
     fun intent(ctx: Context, page: String, from: WidgetKind? = null): Intent {
         val base = ServerStore.baseUrl(ctx)
         val i = if (base.isNullOrBlank()) {
             Intent(ctx.applicationContext, HomeActivity::class.java).setAction(Intent.ACTION_MAIN)
         } else {
-            Intent(Intent.ACTION_VIEW, Uri.parse(url(base, page, from))).addCategory(Intent.CATEGORY_BROWSABLE)
+            val uri = Uri.parse(url(base, page, from))
+            eigener(ctx, uri) ?: Intent(Intent.ACTION_VIEW, uri).addCategory(Intent.CATEGORY_BROWSABLE)
         }
         return i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
     }

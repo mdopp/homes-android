@@ -22,6 +22,7 @@ import cloud.dopp.homes.data.Vorrat
 import cloud.dopp.homes.data.asBody
 import cloud.dopp.homes.data.request
 import cloud.dopp.homes.einrichtung.Abschnitte
+import cloud.dopp.homes.einrichtung.Seitenfenster
 import cloud.dopp.homes.widget.HomesPages
 import okhttp3.OkHttpClient
 import okhttp3.RequestBody
@@ -125,7 +126,7 @@ abstract class Blatt(@StringRes private val titel: Int, private val seite: Strin
     private fun angekommen(a: Antwort) {
         if (a.code in ALT) {
             if (!vorn || ohne != null) return
-            oeffnen(seite)
+            ServerStore.baseUrl(this)?.let { Seitenfenster.oeffnen(this, HomesPages.url(it, seite).toUri()) } // the page, not this screen again
             return finish()
         }
         antwort = a

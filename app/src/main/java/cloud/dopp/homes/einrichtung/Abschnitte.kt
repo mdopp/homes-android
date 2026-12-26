@@ -31,7 +31,7 @@ import java.util.Locale
  *
  * **Für dich** is one row (owner 2026-12-22: „nur noch eine Stelle“): what goes on only when the person says so, the
  * badge's number and Homes' words for it, from the kept answer of `/napi/jetzt` ([LageLeser]); with nothing to
- * decide no row at all (owner 2026-12-23). A tap opens Homes' page of it.
+ * decide no row at all (owner 2026-12-23). A tap opens its screen.
  *
  * The areas are the tiles ([cloud.dopp.homes.ui.Ueberblick]), drawn with it.
  *
@@ -86,8 +86,11 @@ object Abschnitte {
         }
     }
 
-    /** [uri] as a page of the app ([Seitenfenster]). */
-    fun oeffnen(ctx: Context, uri: Uri) = Seitenfenster.oeffnen(ctx, uri)
+    /** [uri]: the app's own screen for it, else Homes' page ([Seitenfenster]). */
+    fun oeffnen(ctx: Context, uri: Uri) {
+        val eigen = HomesPages.eigener(ctx, uri) ?: return Seitenfenster.oeffnen(ctx, uri)
+        ctx.startActivity(eigen)
+    }
 
     /** How faint the sections are while what they show is the last thing known. */
     private const val GRAU = 0.45f

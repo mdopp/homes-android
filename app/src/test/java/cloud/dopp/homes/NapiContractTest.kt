@@ -257,6 +257,15 @@ class NapiContractTest {
                 body = setOf("titel", "art"), required = setOf("titel"),
                 sends = setOf("karten", "titel", "zeilen", "text", "satz", "stumm", "arten", "hinweis", "wunschliste", "fehler"),
             ),
+            Route(
+                "GET", "/napi/fuer-dich", "internal/pages/fuer_dich_app.go: fdAntwort",
+                sends = setOf("karten", "titel", "zu", "zeilen", "text", "mehr", "knoepfe", "wort", "haupt", "laeuft", "frage", "link", "tun", "id", "name", "stumm", "satz", "fehler"),
+            ),
+            Route(
+                "POST", "/napi/fuer-dich", "internal/pages/fuer_dich_app.go: a fdKnopf back; {fehler} with 400, 403, 409, 502",
+                body = setOf("tun", "id", "name"), required = setOf("tun"),
+                sends = setOf("karten", "titel", "zu", "zeilen", "text", "mehr", "knoepfe", "wort", "haupt", "laeuft", "frage", "link", "tun", "id", "name", "stumm", "satz", "fehler"),
+            ),
             // Platte erfassen and one's Discogs (owner 2026-12-24; mdopp/homes#567)
             Route("GET", "/napi/discogs", "internal/napi/platte.go: stand", sends = setOf("verbunden", "name", "seit", "weiter", "satz", "fehler")),
             Route("POST", "/napi/discogs", "internal/napi/platte.go: konto", body = setOf("tun"), required = setOf("tun"), sends = setOf("verbunden", "name", "seit", "weiter", "satz", "fehler")),
@@ -728,7 +737,7 @@ class NapiContractTest {
             "GET /napi/automationen", "POST /napi/ausloeser/tag/{tag}/verbinden", "POST /napi/ausloeser/tag/{tag}/loesen",
             "POST /napi/ausloeser/tag/{tag}/neu", "GET /napi/ausloeser/freigabe/{id}",
             "POST /napi/netzlaufwerk", "GET /napi/einkauf", "POST /napi/einkauf",
-            "GET /napi/musik", "POST /napi/musik/datei", "GET /napi/gesehen", "GET /napi/rezepte", "POST /napi/wuensche",
+            "GET /napi/musik", "POST /napi/musik/datei", "GET /napi/gesehen", "GET /napi/fuer-dich", "POST /napi/fuer-dich", "GET /napi/rezepte", "POST /napi/wuensche",
             "GET /napi/discogs", "POST /napi/discogs", "POST /napi/platte", "POST /napi/platte/dazu", "GET /napi/platte/bild",
             "GET /napi/messen", "POST /napi/messen/{id}/antwort", "POST /napi/messen/{id}/ergebnis",
             "GET /napi/auftraege", "POST /napi/auftraege", "GET /napi/auftraege/{id}", "POST /napi/auftraege/{id}/nachricht",
@@ -1100,7 +1109,7 @@ class NapiContractTest {
         HOMES.forEach { r ->
             assertTrue(r.toString(), r.method in setOf("GET", "POST", "HEAD", "PATCH", "PUT", "DELETE"))
             assertTrue(r.toString(), r.path.startsWith("/napi/"))
-            assertTrue(r.toString(), r.at.startsWith("internal/napi/") || r.path == "/napi/koppeln")
+            assertTrue(r.toString(), r.at.startsWith("internal/napi/") || r.path in setOf("/napi/koppeln", "/napi/fuer-dich"))
         }
         assertEquals(HOMES.size, HOMES.map { "${it.method} ${it.path}" }.toSet().size)
         assertTrue(same("/napi/portal/camera/{x}/snapshot", "/napi/portal/camera/{entity_id}/snapshot"))
