@@ -129,4 +129,32 @@
     <string name="link_keine_app">Auf diesem Telefon ist keine App zum Verschicken.</string>
     <string name="link_aus">Kontakte sind auf dieser Box nicht eingeschaltet.</string>
     <string name="kurz_erfragen">Kontaktdaten erfragen</string>
+
+    <!-- „Einladen“ (EinladenActivity, an admin's) -->
+    <string name="austausch_einladen">Jemanden zu Homes einladen ›</string>
+    <string name="einladen">Einladen</string>
+    <string name="einladen_besuch">Zu Besuch</string>
+    <string name="einladen_besuch_was">Schaltet Licht und Musik, nur in eurem WLAN und erst nach deinem Ja</string>
+    <string name="einladen_konto">Gehört zu uns</string>
+    <string name="einladen_konto_was">Eigenes Konto für alle Apps. Öffnet Homes im Browser, zur Sicherheit mit Anmeldung</string>
+    <string name="einladen_name">Für wen?</string>
+    <string name="einladen_name_bsp">Oma (freiwillig)</string>
+    <string name="einladen_was">Was darf der Gast schalten?</string>
+    <string name="einladen_was_mehr">Türen und Garage sind nie dabei. Für einzelne Geräte tippe auf ihre Namen.</string>
+    <string name="einladen_musik">Welche Musik darf er aussuchen?</string>
+    <string name="einladen_musik_mehr">Sie spielt nur auf den Lautsprechern, die du oben freigibst.</string>
+    <string name="einladen_dauer">Wie lange?</string>
+    <string name="einladen_heute">Nur heute</string>
+    <string name="einladen_drei">Noch drei Tage</string>
+    <string name="einladen_woche">Noch eine Woche</string>
+    <string name="einladen_immer">Bis ich es beende</string>
+    <string name="einladen_los">Einladen</string>
+    <string name="einladen_laeuft">Lädt ein …</string>
+    <string name="einladen_qr">QR-Code zeigen</string>
+    <string name="einladen_qr_was">Dein Gast scannt ihn mit der Kamera</string>
+    <string name="einladen_qr_titel">Im WLAN mit der Kamera scannen</string>
+    <string name="einladen_schicken">Link schicken</string>
+    <string name="einladen_schicken_was">Er geht erst, wenn dein Gast in eurem WLAN ist</string>
+    <string name="einladen_nfc">Handy an Handy halten</string>
+    <string name="einladen_nfc_was">Rückseite an Rückseite, mit NFC</string>
 </resources>

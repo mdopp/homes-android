@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- A room a guest may have as a whole; a tap on its things' names shows them one by one. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical">
+
+    <CheckBox
+        android:id="@+id/raum_ganz"
+        style="@style/Text.Homes.Title"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:minHeight="48dp"
+        android:textColor="@color/gestaltung_ink" />
+
+    <TextView
+        android:id="@+id/raum_dinge"
+        style="@style/Text.Homes.Label"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:background="?attr/selectableItemBackground"
+        android:ellipsize="end"
+        android:maxLines="2"
+        android:minHeight="32dp"
+        android:paddingStart="32dp"
+        android:paddingEnd="0dp" />
+
+    <LinearLayout
+        android:id="@+id/raum_einzeln"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:paddingStart="32dp"
+        android:paddingEnd="0dp" />
+</LinearLayout>

@@ -1,5 +1,6 @@
 package cloud.dopp.homes.teilen
 
+import android.content.Intent
 import android.nfc.NdefMessage
 import android.nfc.NdefRecord
 import android.os.Bundle
@@ -17,9 +18,12 @@ import androidx.core.widget.doAfterTextChanged
 import cloud.dopp.homes.R
 import cloud.dopp.homes.ausloeser.WlanAnbietenActivity
 import cloud.dopp.homes.ausloeser.WlanAngebot
+import cloud.dopp.homes.data.Napi.KannKey
 import cloud.dopp.homes.data.ServerStore
 import cloud.dopp.homes.einrichtung.Abschnitte
 import cloud.dopp.homes.fragen.KontaktWahl
+import cloud.dopp.homes.kann.KannStore
+import cloud.dopp.homes.kann.Liste
 import cloud.dopp.homes.teilen.AustauschClient.Antwort
 import cloud.dopp.homes.ui.Kopf
 import cloud.dopp.homes.ui.padForSystemBars
@@ -106,6 +110,10 @@ class AustauschActivity : AppCompatActivity() {
         meldung.doAfterTextChanged { meldung.isVisible = !it.isNullOrEmpty() }
         findViewById<View>(R.id.austausch_wer).setOnClickListener { wahl.fragen() }
         findViewById<View>(R.id.austausch_buch).setOnClickListener { ServerStore.baseUrl(this)?.let { Abschnitte.oeffnen(this, HomesPages.url(it, HomesPages.KONTAKTE).toUri()) } }
+        findViewById<View>(R.id.austausch_einladen).apply {
+            isVisible = KannStore.kann(this@AustauschActivity)?.nennt(Liste.MEHR, KannKey.GAESTE) == true
+            setOnClickListener { startActivity(Intent(this@AustauschActivity, EinladenActivity::class.java)) }
+        }
         freigeben.setOnClickListener { freigeben() }
         findViewById<Button>(R.id.austausch_link).setOnClickListener { link.los() }
         findViewById<Button>(R.id.austausch_fragen).setOnClickListener { // „Kontakt fragen“ (owner field test 2026-11-29)

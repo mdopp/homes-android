@@ -104,7 +104,23 @@ class StartNeuTest {
         val nachher = manager.pinnedShortcuts.single()
         assertEquals(vorher.id to vorher.intent!!.dataString, nachher.id to nachher.intent!!.dataString)
         assertEquals("Einkauf", nachher.shortLabel)
-        assertEquals(true, ctx().getSharedPreferences("kachel", Context.MODE_PRIVATE).getBoolean("farbig2", false))
+        assertEquals(true, ctx().getSharedPreferences("kachel", Context.MODE_PRIVATE).getBoolean("farbig3", false))
+    }
+
+    /** Owner, 2026-12-26: „immer die gleichen Icons und Namen“; what was put there as „Zuhause“ becomes its tile. */
+    @Test
+    fun dateienIsCalledAsItsTileOnTheHomeScreenToo() {
+        val manager = ctx().getSystemService(android.content.pm.ShortcutManager::class.java)
+        shadowOf(manager).setIsRequestPinShortcutSupported(true)
+        KannStore.neu(ctx(), Bereiche.kann(Bereiche.START), "\"z\"")
+        val a = Robolectric.buildActivity(HomeActivity::class.java).setup().get()
+        val alt = android.content.pm.ShortcutInfo.Builder(ctx(), "zuhause").setShortLabel("Zuhause").setIntent(android.content.Intent(android.content.Intent.ACTION_VIEW)).build()
+        manager.requestPinShortcut(alt, null)
+        cloud.dopp.homes.ui.KachelIcon.anbieten(a, "netzlaufwerk")
+        assertEquals("not a second time", listOf("zuhause"), manager.pinnedShortcuts.map { it.id })
+        ctx().getSharedPreferences("kachel", Context.MODE_PRIVATE).edit().clear().commit()
+        cloud.dopp.homes.ui.KachelIcon.faerben(a)
+        assertEquals(listOf("Dateien" to "kachel:netzlaufwerk"), manager.pinnedShortcuts.map { it.shortLabel to it.intent!!.dataString })
     }
 
     /** Owner, 2026-12-24: „Eines das direkt in die aktuellen Wiedergaben geht. Und ein generelles … beide anbieten“. */
@@ -138,7 +154,7 @@ class StartNeuTest {
         cloud.dopp.homes.laufwerk.Laufwerk.merken(ctx(), cloud.dopp.homes.laufwerk.Zugang("192.168.1.10", "geraet-0a1b2c3d4e5f", "geheim"))
         fun dateien() = with(Bereiche) { kacheln(Robolectric.buildActivity(HomeActivity::class.java).setup().get()).first { it.name() == "Dateien" } }
         dateien().performLongClick()
-        assertEquals("zuhause", manager.pinnedShortcuts.single().id)
+        assertEquals("kachel:netzlaufwerk" to "Dateien", manager.pinnedShortcuts.single().let { it.id to it.shortLabel })
         dateien() // still there
         cloud.dopp.homes.laufwerk.Laufwerk.ausschalten(ctx())
     }

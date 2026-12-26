@@ -66,7 +66,7 @@
     <string name="laufwerk_zuhause">Zuhause</string>
     <string name="laufwerk_was">„Meine Dateien“ siehst nur du, „Gemeinsam“ sehen alle im Haus. Gelöschtes liegt noch 30 Tage im Papierkorb. Es geht zu Hause im WLAN oder mit eingeschaltetem VPN.\n\nAndere Apps finden sie beim Öffnen und Speichern im Menü (☰) unter „Zuhause“.</string>
     <string name="laufwerk_aus">Aus</string>
-    <string name="laufwerk_an">An. Du öffnest sie mit der Kachel „Dateien“. Halte sie gedrückt, dann kommt sie als „Zuhause“ auf den Startbildschirm.</string>
+    <string name="laufwerk_an">An. Du öffnest sie mit der Kachel „Dateien“. Halte sie gedrückt, dann kommt sie auch auf den Startbildschirm.</string>
     <string name="laufwerk_verbindet">Verbindet …</string>
     <string name="laufwerk_draussen">Deine Dateien von zu Hause erreichst du nur im WLAN zu Hause oder mit eingeschaltetem VPN.</string>
     <string name="laufwerk_homes_weg">Homes antwortet gerade nicht. Versuch es gleich noch einmal.</string>

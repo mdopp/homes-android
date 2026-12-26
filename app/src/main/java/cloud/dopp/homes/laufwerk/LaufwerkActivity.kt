@@ -6,6 +6,8 @@ import android.widget.TextView
 import androidx.appcompat.app.AppCompatActivity
 import androidx.appcompat.widget.SwitchCompat
 import cloud.dopp.homes.R
+import cloud.dopp.homes.ui.KachelIcon
+import cloud.dopp.homes.ui.Ueberblick
 import cloud.dopp.homes.ui.padForSystemBars
 import kotlin.concurrent.thread
 
@@ -37,7 +39,7 @@ class LaufwerkActivity : AppCompatActivity() {
             val fehler = Laufwerk.einschalten(applicationContext)
             runOnUiThread {
                 zeigen(fehler)
-                if (fehler == null && !isFinishing && ZuhauseIcon.fehlt(this)) ZuhauseIcon.anheften(this)
+                if (fehler == null && !isFinishing) KachelIcon.anbieten(this, Ueberblick.DATEIEN)
             }
         }
     }

@@ -45,6 +45,8 @@ object HomesPages {
     /** The lists on Homes: making and deleting one; and the shopping list where Homes has none for the app yet. */
     const val EINKAUF = "/einkauf"
     const val KONTAKTE = "/kontakte" // the household's address book
+    const val GAESTE = "/box/gaeste" // guests' invitations, where Homes has none for the app yet
+    const val PERSONEN = "/box/personen" // a new account, behind the login
 
     /** Musik, Sehen and the recipes, where Homes has no answer for the app's own screens yet (ui/Blatt.kt). */
     const val MUSIK = "/musik"

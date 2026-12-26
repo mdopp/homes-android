@@ -912,6 +912,7 @@ object Napi {
         const val EINKAUF = "einkauf" // the area whose tile is the app's own screen (owner 2026-12-24)
         const val AUSLOESER = "ausloeser" // the geraete module's Mehr row: NFC tags and the charger (homes ADR 0004)
         const val APPS = "apps" // the area „apps“: Laib's list of the box's pages at apps.<domain>/ (owner 2026-12-09)
+        const val GAESTE = "gaeste" // „Einladen“ on Kontakte, an admin's device only (homes ADR 0007 §8)
         const val AUFTRAEGE = "auftraege" // the Aufträge, an admin's device only (laib ADR 0038 §4): the screen and „An die Werkstatt“
     }
 
@@ -1781,6 +1782,31 @@ object Napi {
 
     val FUER_DICH = Endpoint(Method.GET, "/napi/fuer-dich", reply = listOf(BlattJson, FuerDichJson))
     val FUER_DICH_TUN = Endpoint(Method.POST, "/napi/fuer-dich", body = listOf(FuerDichJson.TUN, FuerDichJson.ID, FuerDichJson.NAME), reply = listOf(BlattJson, FuerDichJson))
+
+    /** „Einladen“ (homes ADR 0007 §8): the invitations as [FuerDichJson]'s parts, what the form offers, a new [FuerDichJson.LINK] once. */
+    object GaesteJson {
+        const val RAEUME = RaeumeJson.RAEUME
+        const val DINGE = "dinge"
+        const val WERT = "wert"
+        const val FELD = "feld"
+    }
+
+    /** What a new one says ([NEU] as `tun`): the ticked, each under its field, and the last day. */
+    object GastNeu {
+        const val NEU = "neu"
+        const val RAUM = "raum"
+        const val GERAET = "geraet"
+        const val MUSIK = "musik"
+        const val LISTE = EinkaufWunsch.LISTE
+        const val BIS = "bis"
+    }
+
+    val GAESTE = Endpoint(Method.GET, "/napi/gaeste", reply = listOf(BlattJson, FuerDichJson, GaesteJson))
+    val GAESTE_TUN = Endpoint(
+        Method.POST, "/napi/gaeste",
+        body = listOf(FuerDichJson.TUN, FuerDichJson.NAME, GastNeu.RAUM, GastNeu.GERAET, GastNeu.MUSIK, GastNeu.LISTE, GastNeu.BIS),
+        reply = listOf(BlattJson, FuerDichJson, GaesteJson),
+    )
 
     /** „Alle Geräte“: the rooms with the favourites' cards, each with its [STERN]; [LICHTER] lamps are on. */
     object RaeumeJson {
