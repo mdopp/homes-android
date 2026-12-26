@@ -148,10 +148,14 @@ class MusikPreviewTest {
         listOf(R.id.hoeren_stand, R.id.hoeren_nochmal).forEach { h.findViewById<View>(it).visibility = View.GONE } // no Homes here
         val lied = Lieder.finden(app, Stueck.musikId("l2"))!!
         h.findViewById<View>(R.id.laeuft).visibility = View.VISIBLE
+        val bar = (24 * h.resources.displayMetrics.density).toInt()
+        h.findViewById<View>(R.id.hoeren_root).run { setPadding(0, bar, 0, bar) }
+        cloud.dopp.homes.hoeren.player.LaeuftGerade.fuss(h.findViewById(R.id.laeuft), bar, 0)
         cloud.dopp.homes.hoeren.player.LaeuftGerade.zeigen(h.findViewById(R.id.laeuft), cloud.dopp.homes.hoeren.player.Spielstand(lied, 90.0, 245.0, spielt = true, bild = listOfNotNull(lied.bild)))
         repeat(5) { shadowOf(Looper.getMainLooper()).idle() }
         malen(h.window.decorView, "platz-ruhe")
-        assertEquals(View.GONE, h.findViewById<View>(R.id.hoeren_kopf).visibility)
+        assertEquals("owner: „Grundsätzlich sollte so etwas da sein!“", "Hören", h.findViewById<TextView>(R.id.hoeren_kopf).run { if (visibility == View.VISIBLE) text.toString() else null })
+        assertEquals("down to the edge", h.findViewById<View>(R.id.hoeren_root).height, h.findViewById<View>(R.id.laeuft).bottom)
         val (vor, nach) = weiter(h, R.id.hoeren_liste, R.id.hoeren_oben, "platz-weiter")
         assertTrue("$vor -> $nach", nach < vor)
         val b = seite(MOrt(Art.SAMMLUNG, Teilung.BAENDER.name), "platz-baender")

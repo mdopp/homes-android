@@ -378,7 +378,7 @@ class EinkaufPreviewTest {
         Nachtrag.abgleichen(ctx())
         val a = Robolectric.buildActivity(EinkaufActivity::class.java).setup().visible().get()
         bis("drawn") { offen(a).childCount == 14 }
-        assertEquals("the two halves say it", View.GONE, a.findViewById<View>(R.id.einkauf_kopf).visibility)
+        assertEquals(View.VISIBLE, a.findViewById<View>(R.id.einkauf_kopf).visibility)
         malen(a, "platz-ruhe")
         val oben = a.findViewById<com.google.android.material.appbar.AppBarLayout>(R.id.einkauf_oben)
         assertEquals("all of it gives way", oben.height, oben.totalScrollRange)

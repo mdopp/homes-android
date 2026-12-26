@@ -204,7 +204,7 @@ class MusikActivity : MusikSeite() {
 
         /** Homes did not answer last. */
         @Volatile private var ohneNetz = false
-        private val KOPF = mapOf(Art.ZULETZT to R.string.musik_zuletzt, Art.PLAYLISTS to R.string.musik_playlists, Art.HANDY to R.string.musik_auf_dem_handy)
+        private val KOPF = mapOf(Art.SAMMLUNG to R.string.musik_baender_alben, Art.ZULETZT to R.string.musik_zuletzt, Art.PLAYLISTS to R.string.musik_playlists, Art.HANDY to R.string.musik_auf_dem_handy)
         private val REITER = mapOf(R.id.musik_reiter_baender to Teilung.BAENDER, R.id.musik_reiter_alben to Teilung.ALBEN, R.id.musik_reiter_genres to Teilung.GENRES)
 
         fun intent(ctx: Context, o: MOrt) = Intent(ctx, MusikActivity::class.java).putExtra(ART, o.art.ordinal).putExtra(WAS, o.was)
