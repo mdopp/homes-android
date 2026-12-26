@@ -165,6 +165,24 @@ class SpielerAnsicht(private val root: View, private val taten: Taten) {
         root.background = GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM, intArrayOf(oben, unten))
     }
 
+    /** The marks to jump to, with their time; a song's lines ([worte]) stand close, as a text. */
+    private fun auflisten(ks: List<Kapitel>, worte: Boolean) {
+        gelistet = ks
+        liste.removeAllViews()
+        ks.forEach { k ->
+            val v = LayoutInflater.from(liste.context).inflate(R.layout.item_kapitel, liste, false)
+            v.findViewById<TextView>(R.id.kapitel_wann).run {
+                text = Liste.uhr(k.start)
+                isVisible = !worte
+            }
+            v.findViewById<TextView>(R.id.kapitel_titel).text = k.titel
+            if (worte) v.minimumHeight = 0 // a song's lines stand close, as a text
+            v.isVisible = k.titel.isNotBlank() // a pause in the singing is no line
+            v.setOnClickListener { taten.suchen(k.start) }
+            liste.addView(v)
+        }
+    }
+
     /** The chapters, or a song's lines, to jump to, the one playing marked; nothing of it without chapters or where it cannot jump. */
     private fun kapitel(z: Spielstand) {
         val ks = (z.dazu?.zeilen ?: z.stueck.kapitel.orEmpty()).takeIf { z.springt }.orEmpty()
@@ -175,22 +193,7 @@ class SpielerAnsicht(private val root: View, private val taten: Taten) {
             alpha = if (isEnabled) 1f else BLASS
             setText(if (z.stueck.musik == null) R.string.hoeren_kapitel else R.string.musik_text)
         }
-        if (ks != gelistet) {
-            gelistet = ks
-            liste.removeAllViews()
-            ks.forEach { k ->
-                val v = LayoutInflater.from(liste.context).inflate(R.layout.item_kapitel, liste, false)
-                v.findViewById<TextView>(R.id.kapitel_wann).run {
-                    text = Liste.uhr(k.start)
-                    isVisible = z.dazu == null
-                }
-                v.findViewById<TextView>(R.id.kapitel_titel).text = k.titel
-                if (z.dazu != null) v.minimumHeight = 0 // a song's lines stand close, as a text
-                v.isVisible = k.titel.isNotBlank() // a pause in the singing is no line
-                v.setOnClickListener { taten.suchen(k.start) }
-                liste.addView(v)
-            }
-        }
+        if (ks != gelistet) auflisten(ks, worte = z.dazu != null)
         val jetzt = Kapitel.jetzt(ks, z.wo)
         liste.children.forEachIndexed { i, v -> v.isSelected = i == jetzt }
         root.findViewById<TextView>(R.id.spieler_kapitel_jetzt).run {

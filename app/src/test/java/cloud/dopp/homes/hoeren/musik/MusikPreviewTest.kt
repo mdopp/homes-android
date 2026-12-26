@@ -154,10 +154,13 @@ class MusikPreviewTest {
             Bilder.farben(app, bild(f.toInt())).let { assertEquals(2, it.size); it.forEach { c -> assertEquals(hier, ton(c)[0], 3f) } }
         }
         assertEquals(ton(0xffd9653b.toInt())[0], ton(Bilder.farbe(app, bild(0xffd9653b.toInt())))[0], 3f)
-        listOf("Hafenjahre" to 0xffd0ccc8, "Zu Fuß" to 0xff181818, "Montag" to 0xff5c4942, "Wald" to 0xff303030).forEach { (a, f) ->
-            Bilder.behalten(app, Lieder.bild(a)!!, bild(f.toInt()))
-            Bilder.holen(app, listOf(Lieder.bild(a)!!))
+        val grau = listOf(0xffd0ccc8, 0xff181818, 0xff5c4942, 0xff303030).mapIndexed { i, f ->
+            Bilder.behalten(app, Lieder.bild("Grau $i")!!, bild(f.toInt()))
+            Bilder.holen(app, listOf(Lieder.bild("Grau $i")!!))
+            lied(60 + i, "Lied $i", "Band $i", "Grau $i", 1, 2020, 200)
         }
+        val listen = JSONArray().put(JSONObject().put("id", "p0").put("name", "Homes: Dein Mix").put("eigen", true).put("lieder", JSONArray(grau.map { it.getString("id") })))
+        Sammlung.von(app).vonHomes(JSONObject().put("lieder", JSONArray(grau)).put("playlists", listen).put("mix", "p0").toString().byteInputStream(), "y")
         teil("blass")
     }
 
