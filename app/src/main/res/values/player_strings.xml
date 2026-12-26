@@ -58,6 +58,8 @@
     <string name="hoeren_immer">Die neueste Folge immer laden</string>
     <string name="hoeren_immer_was">Von selbst, nur im WLAN. Gehörtes löscht sich.</string>
     <string name="hoeren_beenden">Abo beenden</string>
+    <string name="hoeren_icon">Icon anlegen</string>
+    <string name="hoeren_sucht_neueste">Sucht die neueste Folge …</string>
     <string name="hoeren_ende_frage">„%1$s“ nicht mehr abonnieren? Seine geladenen Folgen verschwinden vom Handy.</string>
     <string name="hoeren_endet">Beendet das Abo …</string>
 

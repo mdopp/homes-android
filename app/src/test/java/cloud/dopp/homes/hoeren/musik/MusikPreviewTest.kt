@@ -25,6 +25,8 @@ import org.json.JSONObject
 import org.junit.Assert.assertEquals
 import cloud.dopp.homes.ui.KachelIcon
 import cloud.dopp.homes.ui.KachelActivity
+import cloud.dopp.homes.hoeren.player.Podcast
+import cloud.dopp.homes.hoeren.player.Wissen
 import cloud.dopp.homes.hoeren.player.Stueck
 import cloud.dopp.homes.hoeren.player.SpielerActivity
 import org.junit.Assert.assertTrue
@@ -232,7 +234,9 @@ class MusikPreviewTest {
         val alben = seite(MOrt(Art.SAMMLUNG, Teilung.ALBEN.name), "alben-halten").findViewById<RecyclerView>(R.id.musik_liste)
         val album = generateSequence(0) { it + 1 }.map { alben.findViewHolderForAdapterPosition(it)!!.itemView }.first { it.findViewById<TextView>(R.id.musik_titel)?.text == "Hafenjahre" || it.isLongClickable }
         val name = album.findViewById<TextView>(R.id.musik_titel).text.toString()
-        val soll = listOf(name, "Hafenjahre", "Fürs Kochen", "Dein Mix", "Radio Nord")
+        val soll = listOf(name, "Hafenjahre", "Fürs Kochen", "Dein Mix", "Radio Nord", "Hafenfunk")
+        val funk = "https://funk.example/rss"
+        Ablage.von(app).podcastsVonHomes(Wissen(listOf(Podcast(funk, "Hafenfunk", emptyList())), emptyList(), emptyMap()))
         fun da() = manager.pinnedShortcuts.map { it.shortLabel.toString() }
 
         // one after the other, as a finger does
@@ -247,6 +251,7 @@ class MusikPreviewTest {
         halten(soll[2]) { KachelIcon.musik(app, MOrt(Art.PLAYLIST, "p1"), "Fürs Kochen") }
         halten(soll[3]) { KachelIcon.musik(app, MOrt(Art.PLAYLIST), "Dein Mix") }
         halten(soll[4]) { KachelIcon.sender(app, nord) }
+        halten(soll[5]) { KachelIcon.podcast(app, funk) }
         val out = Bitmap.createBitmap(soll.size * 200 + 40, 240, Bitmap.Config.ARGB_8888)
         manager.pinnedShortcuts.forEachIndexed { i, s ->
             val icon = android.content.pm.ShortcutInfo::class.java.getMethod("getIcon").invoke(s) as android.graphics.drawable.Icon
@@ -258,6 +263,7 @@ class MusikPreviewTest {
         assertEquals(MusikActivity.intent(app, MOrt(Art.ALBUM, "Hafenjahre")).extras.toString(), hin("Hafenjahre").extras.toString())
         assertEquals(MusikActivity.intent(app, MOrt(Art.PLAYLIST, "p1")).extras.toString(), hin("Fürs Kochen").extras.toString())
         assertEquals(SpielerActivity.intent(app, nord.id).extras.toString(), hin("Radio Nord").extras.toString())
+        assertEquals(SpielerActivity.neueste(app, funk).extras.toString(), hin("Hafenfunk").extras.toString())
     }
 
     /** Owner, 2026-12-25: „öffnet es und schließt sofort wieder“: the pictures' cleanup and every row asked for the cover of no album. */

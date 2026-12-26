@@ -14,6 +14,7 @@ import androidx.recyclerview.widget.DiffUtil
 import androidx.recyclerview.widget.ListAdapter
 import androidx.recyclerview.widget.RecyclerView
 import cloud.dopp.homes.R
+import cloud.dopp.homes.ui.KachelIcon
 
 /** What the lines do when tapped. */
 interface ListeTaten {
@@ -33,6 +34,11 @@ interface ListeTaten {
     fun sortieren()
     fun immer(p: Podcast, an: Boolean)
     fun beenden(p: Podcast)
+
+    fun webseite(p: Podcast)
+
+    /** Its newest episode as an icon on the home screen. */
+    fun alsIcon(feed: String)
 }
 
 /** Draws [Zeile]s. */
@@ -186,7 +192,8 @@ class ListeAnsicht(private val taten: ListeTaten) : ListAdapter<Zeile, RecyclerV
         v.findViewById<View>(R.id.hoeren_stopp).isVisible = false
         v.alpha = 1f
         v.setOnClickListener { taten.oeffnen(z.ort) }
-        v.isLongClickable = false
+        v.setOnLongClickListener { z.ort.feed?.let(taten::alsIcon) != null }
+        v.isLongClickable = z.ort.feed != null
     }
 
     private fun abo(v: View, z: Zeile.Abo) {
@@ -198,6 +205,14 @@ class ListeAnsicht(private val taten: ListeTaten) : ListAdapter<Zeile, RecyclerV
             setOnCheckedChangeListener { _, an -> taten.immer(z.podcast, an) }
         }
         v.findViewById<View>(R.id.hoeren_beenden).setOnClickListener { taten.beenden(z.podcast) }
+        v.findViewById<View>(R.id.hoeren_web).apply {
+            isVisible = z.podcast.seite != null
+            setOnClickListener { taten.webseite(z.podcast) }
+        }
+        v.findViewById<View>(R.id.hoeren_icon).apply {
+            isVisible = KachelIcon.geht(context)
+            setOnClickListener { taten.alsIcon(z.podcast.feed) }
+        }
     }
 
     internal object Vergleich : DiffUtil.ItemCallback<Zeile>() {

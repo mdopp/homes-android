@@ -155,6 +155,9 @@ class Ablage internal constructor(private val ordner: File) {
         aufraeumen()
     }
 
+    /** The web page of a station, or of the podcast [s] belongs to. */
+    fun seite(s: Stueck): String? = s.web ?: podcasts.firstOrNull { it.feed == s.feed }?.seite
+
     fun senderVonHomes(s: List<Stueck>?) = aendern(REGAL) { sender = s }
 
     /** A feed as just read; the episodes begun or kept here stay although it no longer has them. */

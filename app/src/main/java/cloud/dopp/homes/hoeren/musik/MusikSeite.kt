@@ -117,7 +117,7 @@ abstract class MusikSeite : AppCompatActivity(), MTaten {
         Vorrat.anstossen(applicationContext, jetzt)
     }
 
-    override fun alsIcon(o: MOrt, name: String) = KachelIcon.musik(this, o, name)
+    override fun alsIcon(o: MOrt, name: String) = if (o.art == Art.PODCAST) KachelIcon.podcast(this, o.was) else KachelIcon.musik(this, o, name)
 
     private fun zuPlaylist(l: Lied) {
         val meine = sammlung.playlists.filter(Playlist::meine).sortedBy { it.name }

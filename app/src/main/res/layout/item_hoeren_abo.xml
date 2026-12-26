@@ -24,14 +24,31 @@
             android:importantForAccessibility="no"
             android:scaleType="centerCrop" />
 
-        <TextView
-            android:id="@+id/hoeren_text"
-            style="@style/Text.Homes.Body"
+        <LinearLayout
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_weight="1"
-            android:ellipsize="end"
-            android:maxLines="5" />
+            android:orientation="vertical">
+
+            <TextView
+                android:id="@+id/hoeren_text"
+                style="@style/Text.Homes.Body"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:ellipsize="end"
+                android:maxLines="5" />
+
+            <TextView
+                android:id="@+id/hoeren_web"
+                style="@style/Text.Homes.Body"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:background="?attr/selectableItemBackground"
+                android:gravity="center_vertical"
+                android:minHeight="48dp"
+                android:text="@string/radio_webseite"
+                android:textColor="@color/gestaltung_accent" />
+        </LinearLayout>
     </LinearLayout>
 
     <androidx.appcompat.widget.SwitchCompat
@@ -48,13 +65,29 @@
         android:layout_height="wrap_content"
         android:text="@string/hoeren_immer_was" />
 
-    <Button
-        android:id="@+id/hoeren_beenden"
-        style="@style/Widget.Homes.Button.Control"
-        android:layout_width="wrap_content"
-        android:layout_height="48dp"
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
         android:layout_marginTop="@dimen/space_xs"
-        android:paddingStart="@dimen/space_md"
-        android:paddingEnd="@dimen/space_md"
-        android:text="@string/hoeren_beenden" />
+        android:orientation="horizontal">
+
+        <Button
+            android:id="@+id/hoeren_icon"
+            style="@style/Widget.Homes.Button.Control"
+            android:layout_width="wrap_content"
+            android:layout_height="48dp"
+            android:layout_marginEnd="@dimen/space_sm"
+            android:paddingStart="@dimen/space_md"
+            android:paddingEnd="@dimen/space_md"
+            android:text="@string/hoeren_icon" />
+
+        <Button
+            android:id="@+id/hoeren_beenden"
+            style="@style/Widget.Homes.Button.Control"
+            android:layout_width="wrap_content"
+            android:layout_height="48dp"
+            android:paddingStart="@dimen/space_md"
+            android:paddingEnd="@dimen/space_md"
+            android:text="@string/hoeren_beenden" />
+    </LinearLayout>
 </LinearLayout>

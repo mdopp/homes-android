@@ -58,6 +58,9 @@ object KachelIcon {
     const val MUSIK = "musik/"
     const val ALBUM = "album/"
     const val SENDER = "sender/"
+
+    /** Before a podcast's feed: its newest episode. */
+    const val PODCAST = "podcast/"
     private const val FARBIG = "farbig3"
 
     /** What „Dateien“ was on the home screen until 2026-12-26 (owner: „immer die gleichen Icons und Namen“). */
@@ -110,6 +113,9 @@ object KachelIcon {
 
     /** A station held in the list; its logo whole inside every mask. */
     fun sender(ctx: Context, s: Stueck) = cover(ctx, SENDER + s.id, s.titel, R.drawable.ic_lautsprecher, LOGO) { Bilder.quellen(Ablage.von(ctx), s) }
+
+    /** A podcast: its icon plays the newest episode (owner 2026-12-26: „direkt in die neueste Folge“). */
+    fun podcast(ctx: Context, feed: String) = Ablage.von(ctx).podcasts.firstOrNull { it.feed == feed }?.let { p -> cover(ctx, PODCAST + feed, p.titel, R.drawable.ic_modul_podcasts, COVER) { Bilder.quellen(p) } } ?: Unit
 
     /** An icon that looks like what it opens; [zeichen] where no picture is to be had. */
     private fun cover(ctx: Context, id: String, name: String, @DrawableRes zeichen: Int, rand: Int, quellen: () -> List<String>) {
@@ -192,6 +198,7 @@ class KachelActivity : ComponentActivity() {
             id?.startsWith(KachelIcon.MUSIK) == true -> startActivities(arrayOf(HoerenActivity.intent(this, Reiter.MUSIK), MusikActivity.intent(this, MOrt(Art.PLAYLIST, id.removePrefix(KachelIcon.MUSIK)))))
             id?.startsWith(KachelIcon.ALBUM) == true -> startActivities(arrayOf(HoerenActivity.intent(this, Reiter.MUSIK), MusikActivity.intent(this, MOrt(Art.ALBUM, id.removePrefix(KachelIcon.ALBUM)))))
             id?.startsWith(KachelIcon.SENDER) == true -> startActivities(arrayOf(HoerenActivity.intent(this, Reiter.RADIO), SpielerActivity.intent(this, id.removePrefix(KachelIcon.SENDER))))
+            id?.startsWith(KachelIcon.PODCAST) == true -> id.removePrefix(KachelIcon.PODCAST).let { startActivities(arrayOf(HoerenActivity.podcast(this, it), SpielerActivity.neueste(this, it))) }
             else -> {
                 Kopf.kommtVonAussen()
                 Ueberblick.fuer(this, id)?.tap?.invoke()
