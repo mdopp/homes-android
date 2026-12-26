@@ -4,18 +4,25 @@ import android.app.Activity
 import android.app.AlertDialog
 import android.content.Context
 import android.content.Intent
+import android.content.res.Configuration
 import android.graphics.Bitmap
+import android.graphics.BlurMaskFilter
 import android.graphics.Canvas
 import android.graphics.Paint
+import android.graphics.RadialGradient
 import android.graphics.RectF
+import android.graphics.Shader
 import android.net.Uri
 import android.os.Bundle
 import android.view.View
 import androidx.activity.ComponentActivity
+import androidx.annotation.ColorRes
 import androidx.annotation.DrawableRes
 import androidx.core.content.ContextCompat
 import androidx.core.content.pm.ShortcutInfoCompat
 import androidx.core.content.pm.ShortcutManagerCompat
+import androidx.core.content.edit
+import androidx.core.graphics.ColorUtils
 import androidx.core.graphics.applyCanvas
 import androidx.core.graphics.createBitmap
 import androidx.core.graphics.drawable.IconCompat
@@ -33,12 +40,15 @@ import cloud.dopp.homes.hoeren.player.HoerenActivity
 import cloud.dopp.homes.hoeren.player.Reiter
 import cloud.dopp.homes.hoeren.player.SpielerActivity
 import cloud.dopp.homes.hoeren.player.Stueck
+import cloud.dopp.homes.kann.KannStore
+import cloud.dopp.homes.laufwerk.ZuhauseIcon
 import cloud.dopp.homes.widget.WidgetPin
 import kotlin.concurrent.thread
 
 /**
  * Every tile can become an icon (owner 2026-12-24: „jede Kachel kann zu einem Icon werden, indem man es lange drückt. Als
- * einheitliches pattern.“): held, Android asks whether to put it on the home screen, drawn as Homes' own icon.
+ * einheitliches pattern.“): held, Android asks whether to put it on the home screen, drawn as Homes' own icon in its
+ * area's colour, its line glowing (owner 2026-12-25: „das cooperate Design behalten aber etwas weniger langweilig“).
  */
 object KachelIcon {
     private const val ART = "kachel"
@@ -50,10 +60,12 @@ object KachelIcon {
     const val MUSIK = "musik/"
     const val ALBUM = "album/"
     const val SENDER = "sender/"
+    private const val FARBIG = "farbig"
     private const val GANZ = 432 // an adaptive icon's 108 dp, at the densest screen
     private const val COVER = 60 // a little over the 72 dp every mask shows
     private const val LOGO = 96
     private const val RAND = 106 // the picture inside what every mask leaves, its line as thick as the launcher icon's
+    private const val SCHEIN = 22f
 
     /** Whether this home screen takes icons from an app. */
     fun geht(ctx: Context) = ShortcutManagerCompat.isRequestPinShortcutSupported(ctx)
@@ -102,7 +114,7 @@ object KachelIcon {
         }
     }
 
-    private fun anheften(ctx: Context, id: String, name: String, @DrawableRes bild: Int) = anheften(ctx, id, name, bild(ctx, bild))
+    private fun anheften(ctx: Context, id: String, name: String, @DrawableRes bild: Int) = anheften(ctx, id, name, bild(ctx, bild, farbe(id)))
 
     private fun anheften(ctx: Context, id: String, name: String, bild: Bitmap) {
         // each its own task, opened anew: a tap never brings back another tile's screen
@@ -111,13 +123,47 @@ object KachelIcon {
         ShortcutManagerCompat.requestPinShortcut(ctx, ShortcutInfoCompat.Builder(ctx, "$ART:$id").setShortLabel(name).setIcon(IconCompat.createWithAdaptiveBitmap(bild)).setIntent(i).build(), null)
     }
 
-    /** The tile's picture in the launcher icon's green on its ground. */
-    fun bild(ctx: Context, @DrawableRes bild: Int): Bitmap = ganz(ctx) { c ->
-        ContextCompat.getDrawable(ctx, bild)?.mutate()?.apply {
-            setTint(ctx.getColor(R.color.terminal_green))
-            setBounds(RAND, RAND, GANZ - RAND, GANZ - RAND)
-            draw(c)
+    /** The colour of the area [id], or of what an icon [id] opens in it. */
+    @ColorRes
+    fun farbe(id: String): Int = when (id) {
+        "gesehen" -> R.color.bereich_sehen
+        "netzlaufwerk", "dokumente", "notizen", KannKey.ARCHIV -> R.color.bereich_papier
+        KannKey.EINKAUF -> R.color.bereich_einkauf
+        "kontakte", "standort" -> R.color.bereich_menschen
+        KannKey.ENERGIE, KannKey.AUFTRAEGE -> R.color.bereich_haus
+        else -> R.color.bereich_hoeren // the page, its parts, a playlist, an album, a station
+    }
+
+    /** The tile's picture as an icon: its line in [farbe], glowing, on the launcher icon's ground with a breath of it. */
+    fun bild(ctx: Context, @DrawableRes bild: Int, @ColorRes farbe: Int): Bitmap = ganz(ctx) { c ->
+        val nacht = Configuration(ctx.resources.configuration).apply { uiMode = Configuration.UI_MODE_NIGHT_YES }
+        val f = ctx.createConfigurationContext(nacht).getColor(farbe) // the ground is dark in both themes
+        val grund = ctx.getColor(R.color.terminal_ground)
+        c.drawPaint(Paint().apply { shader = RadialGradient(GANZ / 2f, GANZ / 2f, GANZ / 2.4f, ColorUtils.blendARGB(grund, f, 0.32f), ColorUtils.blendARGB(grund, f, 0.05f), Shader.TileMode.CLAMP) })
+        val linie = createBitmap(GANZ, GANZ).applyCanvas {
+            ContextCompat.getDrawable(ctx, bild)?.mutate()?.apply {
+                setTint(f)
+                setBounds(RAND, RAND, GANZ - RAND, GANZ - RAND)
+                draw(this@applyCanvas)
+            }
         }
+        val wo = IntArray(2)
+        val schein = linie.extractAlpha(Paint().apply { maskFilter = BlurMaskFilter(SCHEIN, BlurMaskFilter.Blur.NORMAL) }, wo)
+        c.drawBitmap(schein, wo[0].toFloat(), wo[1].toFloat(), Paint().apply { color = ColorUtils.setAlphaComponent(f, 190) })
+        c.drawBitmap(linie, 0f, 0f, null)
+    }
+
+    /** The icons already on the home screen take their colour too, once; those with a cover have their own. */
+    fun faerben(a: Activity) {
+        val p = a.getSharedPreferences(ART, Context.MODE_PRIVATE)
+        if (p.getBoolean(FARBIG, false) || KannStore.kann(a) == null) return
+        p.edit { putBoolean(FARBIG, true) }
+        val neu = ShortcutManagerCompat.getShortcuts(a, ShortcutManagerCompat.FLAG_MATCH_PINNED).mapNotNull { s ->
+            val id = if (s.id == ZuhauseIcon.ID) "netzlaufwerk" else s.id.removePrefix("$ART:")
+            val bild = if (s.id == ZuhauseIcon.ID) R.drawable.ic_zuhause else if (id == WEITER) R.drawable.ic_weiterhoeren else Ueberblick.fuer(a, id)?.bild
+            bild?.let { ShortcutInfoCompat.Builder(a, s.id).setShortLabel(s.shortLabel).setIntents(s.intents).setIcon(IconCompat.createWithAdaptiveBitmap(bild(a, it, farbe(id)))).build() }
+        }
+        if (neu.isNotEmpty()) ShortcutManagerCompat.updateShortcuts(a, neu)
     }
 
     private fun ganz(ctx: Context, malen: (Canvas) -> Unit): Bitmap = createBitmap(GANZ, GANZ).applyCanvas {

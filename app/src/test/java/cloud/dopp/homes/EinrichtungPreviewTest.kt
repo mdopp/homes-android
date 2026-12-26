@@ -58,9 +58,8 @@ class EinrichtungPreviewTest {
     /** The tiles as icons ([cloud.dopp.homes.ui.KachelIcon]), under the round-cornered mask of a launcher, beside „Zuhause“. */
     @Test
     fun drawTheTilesAsIcons() {
-        val bilder = listOf("einkauf", "notizen", "kontakte", "dokumente", "hoeren", "podcasts", "energie", "archiv", "standort", "auftraege").map { cloud.dopp.homes.einrichtung.Bilder.fuer(it) } + R.drawable.ic_weiterhoeren
-        val icons = bilder.map { android.graphics.drawable.AdaptiveIconDrawable(null, android.graphics.drawable.BitmapDrawable(ctx().resources, cloud.dopp.homes.ui.KachelIcon.bild(ctx(), it))) } +
-            (ctx().getDrawable(R.drawable.ic_zuhause) as android.graphics.drawable.AdaptiveIconDrawable)
+        val bilder = listOf("einkauf", "notizen", "kontakte", "dokumente", "hoeren", "gesehen", "energie", "archiv", "standort", "auftraege", "musik").map { it to cloud.dopp.homes.einrichtung.Bilder.fuer(it) } + ("weiterhoeren" to R.drawable.ic_weiterhoeren) + ("netzlaufwerk" to R.drawable.ic_zuhause)
+        val icons = bilder.map { (id, it) -> android.graphics.drawable.AdaptiveIconDrawable(null, android.graphics.drawable.BitmapDrawable(ctx().resources, cloud.dopp.homes.ui.KachelIcon.bild(ctx(), it, cloud.dopp.homes.ui.KachelIcon.farbe(id)))) }
         val out = Bitmap.createBitmap(icons.size * 200 + 40, 240, Bitmap.Config.ARGB_8888)
         out.eraseColor(0xFF3B2A5C.toInt())
         icons.forEachIndexed { n, d ->

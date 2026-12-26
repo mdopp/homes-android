@@ -168,7 +168,10 @@ object Ueberblick {
     private fun kachel(a: Activity, zeile: ViewGroup, b: Bereich, neu: Boolean): View =
         a.layoutInflater.inflate(R.layout.item_bereich, zeile, false).apply {
             layoutParams = zelle(a)
-            findViewById<ImageView>(R.id.bereich_bild).setImageResource(b.bild)
+            findViewById<ImageView>(R.id.bereich_bild).run {
+                setImageResource(b.bild)
+                imageTintList = a.getColorStateList(KachelIcon.farbe(b.id))
+            }
             findViewById<TextView>(R.id.bereich_name).text = b.name
             // once, while new: what is new („neu: Tags benennen …“), else its line
             val stand = if (neu) {

@@ -1839,6 +1839,8 @@ los“.) `hoeren/musik/`, played by (x)'s service; Homes' side is homes `docs/RE
   have no `album_id`: then it has no cover (`Lieder.bild` is null).
 - **„Hören“ held** on the start offers „Weiterhören“, „Musik“, itself and the widget (`KachelIcon.hoeren`); a
   playlist, an album or a station held becomes an icon with its cover or logo, and opens there; a station plays.
+- **Every area has a colour** (the owner, 2026-12-25; `KachelIcon.farbe`, `bereich_…` in `values/colors.xml`), its tile's
+  and its icon's, six in all: what belongs together has the same. The house in an icon's corner is the launcher's own.
 - **The widget** (`HoerenWidget.kt`) shows the song with the ones beside it where it is wide enough; its buttons go to
   `HoerenTaste`, which no other app can call. „Dein Mix“ and a playlist held down become icons on the home screen.
 - **The sleep timer** (`Schlafuhr.kt`) lets the sound fade, after some minutes or at the song's end.

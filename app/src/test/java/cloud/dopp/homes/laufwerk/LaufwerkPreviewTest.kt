@@ -4,7 +4,6 @@ import android.content.Context
 import android.content.pm.ShortcutManager
 import android.graphics.Bitmap
 import android.graphics.Canvas
-import android.graphics.drawable.AdaptiveIconDrawable
 import android.view.View
 import android.widget.TextView
 import androidx.appcompat.widget.SwitchCompat
@@ -14,7 +13,6 @@ import cloud.dopp.homes.RepoFiles
 import cloud.dopp.homes.teilen.Tresor
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
-import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -66,17 +64,6 @@ class LaufwerkPreviewTest {
         ZuhauseIcon.anheften(ctx)
         assertFalse("there now", ZuhauseIcon.fehlt(ctx))
         Laufwerk.ausschalten(ctx)
-    }
-
-    /** The icon, drawn as a launcher masks it, and as a themed one. */
-    @Test
-    fun theIcon() {
-        val i = ctx.getDrawable(R.drawable.ic_zuhause) as AdaptiveIconDrawable
-        val b = Bitmap.createBitmap(432, 432, Bitmap.Config.ARGB_8888)
-        i.setBounds(0, 0, 432, 432)
-        i.draw(Canvas(b))
-        schreiben(b, "icon-zuhause")
-        assertNotNull("themed", i.monochrome)
     }
 
     private fun malen(v: View, name: String) {

@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The areas' colours (values/colors.xml) on the light start screen: darker, or the lines vanish. -->
+<resources>
+    <color name="bereich_hoeren">#0E7490</color>
+    <color name="bereich_sehen">#6D28D9</color>
+    <color name="bereich_papier">#A16207</color>
+    <color name="bereich_einkauf">#C2410C</color>
+    <color name="bereich_menschen">#BE185D</color>
+    <color name="bereich_haus">#15803D</color>
+</resources>
