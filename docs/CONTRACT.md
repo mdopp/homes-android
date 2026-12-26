@@ -82,6 +82,7 @@ each row naming the Homes file and lines it came from.
 | what the box can do | `GET /napi/kann`, `POST /napi/kann/anfordern`, Start's order `GET /napi/start`: see (h) |
 | Öffnen, Für dich | `GET /napi/einrichtung`, `POST /napi/einrichtung/apps`: see (i) |
 | Einkauf | `GET /napi/einkauf`, `POST /napi/einkauf`, `GET /napi/rezepte`: the lists, and the changes made on the phone: see (v) |
+| Für dich (the screen) | `GET /napi/fuer-dich`, `POST /napi/fuer-dich`: see (w) |
 | Hören, Sehen | `GET /napi/musik`, `POST /napi/musik/datei`, `GET /napi/gesehen`, `POST /napi/wuensche`: see (w) |
 | Share → Musik, Hochladen | `POST /napi/musik`, multipart, one `file` part a request, streamed from the app's copy: see (j) |
 | Share → Homes, photos | `POST /napi/upload`, multipart `filename` then `file`, one photo a request → `{ok, id}`: the camera app's photos (one or several, `image/*`) into the folder Paperless consumes (owner, 2026-11-02). JPEG, PNG, WebP and GIF of at most 25 MB go as they are; HEIC/HEIF or anything larger is made a JPEG on the phone (long edge ≤ 4096). At most 20 a share. Homes' refusals are codes; the app says them in German by status (404 no folder, 413, 415, 429 busy, 503, 507 full) |
@@ -1803,6 +1804,10 @@ to check (`verbindung/BoxWeg.kt`, channel `box`, low importance).
   art}` or `{tun: haken | offen, liste, id}` → `{satz?, wuensche}`. `pfad`: Homes' page of where to get it.
 - **`GET /napi/gesehen`** → `{karten: [{titel, zeilen: [{titel, text?}], satz?, stumm?}], wuensche?}`: the device's person's own. A
   card that is `stumm` keeps the entries the phone had.
+- **`GET /napi/fuer-dich`** (owner 2026-12-26) → `{karten: [{titel?, zu?, zeilen: [{titel?, text?, mehr?, knoepfe: [{wort, haupt?,
+  laeuft?, frage?, link? | tun, id?, name?}]}]}], stumm?: [satz]}`: „Für dich“ as the app's own screen; words, order and
+  buttons are Homes'. A `link` is opened (an Auftrag on its own screen); else **`POST /napi/fuer-dich`** `{tun, id, name}`,
+  after its `frage`, → the same with `satz`. `zu`: folded until tapped.
 - **Platte erfassen and Discogs are one screen** (the owner, 2026-12-24: „Ja“ to both in the app; mdopp/homes#567): the
   rows `platte` and `discogs` both open it, and `discogs` is not drawn beside `platte`. **`GET /napi/discogs`** →
   `{verbunden, name?, seit?}`; **`POST /napi/discogs`** `{tun: verbinden | trennen}` → the same with `weiter`, an https

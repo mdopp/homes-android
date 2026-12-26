@@ -27,6 +27,8 @@ data class ActionItem(
     val service: String? = null,
     /** Its sign before the word (owner 2026-12-26: „ich würde auch Icons dazu malen“). */
     val icon: Int = R.drawable.ic_check,
+    /** Homes' own word for it, instead of [labelRes]. */
+    val wort: String? = null,
 )
 
 /** A rendered line of the dialog, in the order it is drawn. */

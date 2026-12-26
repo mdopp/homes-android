@@ -1763,6 +1763,25 @@ object Napi {
     /** What the device's person watched and listened to last; never anybody else's. */
     val GESEHEN = Endpoint(Method.GET, "/napi/gesehen", reply = listOf(BlattJson, GesehenJson, WunschJson))
 
+    /** „Für dich“: the parts, each row's buttons; one with [LINK] opens it, one with [TUN] goes back, after its [FRAGE]. */
+    object FuerDichJson {
+        const val KARTEN = GesehenJson.KARTEN
+        const val STUMM = GesehenJson.STUMM
+        const val ZU = "zu"
+        const val MEHR = "mehr"
+        const val KNOEPFE = "knoepfe"
+        const val WORT = "wort"
+        const val HAUPT = "haupt"
+        const val FRAGE = "frage"
+        const val LINK = "link"
+        const val TUN = "tun"
+        const val ID = "id"
+        const val NAME = "name"
+    }
+
+    val FUER_DICH = Endpoint(Method.GET, "/napi/fuer-dich", reply = listOf(BlattJson, FuerDichJson))
+    val FUER_DICH_TUN = Endpoint(Method.POST, "/napi/fuer-dich", body = listOf(FuerDichJson.TUN, FuerDichJson.ID, FuerDichJson.NAME), reply = listOf(BlattJson, FuerDichJson))
+
     /** The device's person's own Discogs: connected as whom, and [WEITER], where the browser goes to say yes. */
     object DiscogsJson {
         const val VERBUNDEN = "verbunden"

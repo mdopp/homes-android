@@ -108,6 +108,8 @@
     <string name="bereich_punkt">●</string>
     <!-- Für dich: Homes' one count of what waits for his decision (the badge's), gone while nothing does -->
     <string name="fuer_dich">Für dich</string>
+    <string name="fuer_dich_zu">%1$s · %2$d</string>
+    <string name="fuer_dich_moment">Einen Moment …</string>
     <!-- what this phone does with the box, behind the gear -->
     <string name="telefon_nie_kurz">noch nie</string>
     <string name="telefon_synchron">%1$s synchron</string>

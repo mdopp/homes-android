@@ -142,7 +142,7 @@ object ActionDialog {
             ActionTone.DANGEROUS -> R.drawable.btn_homes_warn to R.color.gestaltung_bad
         }
         v.findViewById<TextView>(R.id.ar_label).apply {
-            setText(item.labelRes)
+            text = item.wort ?: ctx.getString(item.labelRes)
             setTextColor(ctx.getColor(tinte))
         }
         v.findViewById<ImageView>(R.id.ar_zeichen).apply {
