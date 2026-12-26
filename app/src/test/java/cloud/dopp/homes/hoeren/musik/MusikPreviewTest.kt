@@ -259,6 +259,12 @@ class MusikPreviewTest {
             android.graphics.drawable.AdaptiveIconDrawable(null, android.graphics.drawable.BitmapDrawable(app.resources, b)).apply { setBounds(40 + i * 200, 40, 200 + i * 200, 200) }.draw(Canvas(out))
         }
         File("build/widget-preview/musik-icons.png").outputStream().use { out.compress(Bitmap.CompressFormat.PNG, 100, it) }
+        val logo = Bitmap.createBitmap(100, 100, Bitmap.Config.ARGB_8888)
+        fun rand(b: Bitmap, rand: Int = 96) = KachelIcon.cover(app, b, rand).getPixel(80, 216)
+        assertEquals("the logo's own white to the edge", 0xffffffff.toInt(), rand(logo.apply { eraseColor(0xffffffff.toInt()) }))
+        Canvas(logo).drawRect(0f, 0f, 50f, 100f, android.graphics.Paint().apply { color = 0xff00aa00.toInt() })
+        assertEquals("one with differing edges fills it", 0xff00aa00.toInt(), rand(logo))
+        assertEquals("a see-through one keeps our ground", app.getColor(cloud.dopp.homes.R.color.terminal_ground), rand(logo.apply { eraseColor(0) }))
         fun hin(was: String) = Robolectric.buildActivity(KachelActivity::class.java, manager.pinnedShortcuts.first { it.shortLabel == was }.intent!!).create().get().let { a -> generateSequence { shadowOf(a).nextStartedActivity }.toList() }.also { assertEquals("Homes, its list, then it", 3, it.size) }.first()
         assertEquals(MusikActivity.intent(app, MOrt(Art.ALBUM, "Hafenjahre")).extras.toString(), hin("Hafenjahre").extras.toString())
         assertEquals(MusikActivity.intent(app, MOrt(Art.PLAYLIST, "p1")).extras.toString(), hin("Fürs Kochen").extras.toString())

@@ -104,7 +104,7 @@ class StartNeuTest {
         val nachher = manager.pinnedShortcuts.single()
         assertEquals(vorher.id to vorher.intent!!.dataString, nachher.id to nachher.intent!!.dataString)
         assertEquals("Einkauf", nachher.shortLabel)
-        assertEquals(true, ctx().getSharedPreferences("kachel", Context.MODE_PRIVATE).getBoolean("farbig3", false))
+        assertEquals(true, ctx().getSharedPreferences("kachel", Context.MODE_PRIVATE).getBoolean("farbig4", false))
     }
 
     /** Owner, 2026-12-26: „immer die gleichen Icons und Namen“; what was put there as „Zuhause“ becomes its tile. */
