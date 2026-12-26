@@ -32,7 +32,7 @@ import java.util.concurrent.Executors
 
 /**
  * The daily backup run is there only while something is to be backed up: a
- * granted folder, or the contacts' or the SMS and calls' switch on. With
+ * granted folder, or the contacts' or the calls' switch on. With
  * nothing on it is cancelled — by the switch that turned the last thing off,
  * and by a run that finds nothing on — and it comes back when one is on again.
  */
@@ -56,7 +56,7 @@ class SicherungPlanTest {
         TokenStore.save(ctx(), "homes_device_TESTTOKEN123")
         shadowOf(ctx() as Application).grantPermissions(
             Manifest.permission.READ_CONTACTS, Manifest.permission.WRITE_CONTACTS,
-            Manifest.permission.READ_SMS, Manifest.permission.READ_CALL_LOG,
+            Manifest.permission.READ_CALL_LOG,
         )
     }
 
@@ -93,7 +93,7 @@ class SicherungPlanTest {
     @Test
     fun theSmsSwitchToo() {
         val a = Robolectric.buildActivity(SicherungActivity::class.java).setup().get()
-        val schalter = a.findViewById<SwitchCompat>(R.id.handy_sms)
+        val schalter = a.findViewById<SwitchCompat>(R.id.handy_anrufe)
         schalter.performClick()
         assertTrue("on: planned", geplant())
         schalter.performClick()
@@ -104,9 +104,9 @@ class SicherungPlanTest {
     fun oneSwitchOffKeepsItWhileTheOtherIsOn() {
         val a = Robolectric.buildActivity(SicherungActivity::class.java).setup().get()
         a.findViewById<SwitchCompat>(R.id.handy_kontakte).performClick()
-        a.findViewById<SwitchCompat>(R.id.handy_sms).performClick()
+        a.findViewById<SwitchCompat>(R.id.handy_anrufe).performClick()
         a.findViewById<SwitchCompat>(R.id.handy_kontakte).performClick()
-        assertTrue("the SMS are still on", geplant())
+        assertTrue("the calls are still on", geplant())
     }
 
     @Test

@@ -41,7 +41,7 @@ contacts and calendar are on the phone.
   file) goes into your location history.
 - **Daten sichern:** every day, on Wi-Fi while charging, your WhatsApp and
   Signal backups go to the box. If you want, also your contacts, and your
-  SMS and call log, encrypted on the phone before they leave it. On a new
+  call log, encrypted on the phone before it leaves it. On a new
   phone the app brings the Signal and WhatsApp backups back. The screen
   shows one line per source; everything at a glance is Homes' page
   „Daten sichern“, one tap away.
@@ -58,7 +58,7 @@ contacts and calendar are on the phone.
   it found.
 - **Without Google:** no Google Play services, no Firebase, no ads. The
   app talks to your box and nothing else, but for podcasts, which it loads
-  from their publishers, and a measurement you allowed. Contacts, SMS, calls and
+  from their publishers, and a measurement you allowed. Contacts, calls and
   location are asked for only when you switch on the part that needs
   them.
 

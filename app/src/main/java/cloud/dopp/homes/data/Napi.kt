@@ -42,9 +42,9 @@ object Napi {
 
     /**
      * Where a backup comes from, as Homes names it (`quelle`, #194). `sms` is
-     * the phone's SMS, MMS and call log, age-encrypted on the phone (laib ADR 0029).
+     * the phone's call log, age-encrypted on the phone (laib ADR 0029; no SMS any more).
      */
-    enum class Quelle(val wire: String) { WHATSAPP("whatsapp"), SIGNAL("signal"), SMS("sms"), SOZIAL("sozial") }
+    enum class Quelle(val wire: String) { WHATSAPP("whatsapp"), SIGNAL("signal"), ANRUFE("sms"), SOZIAL("sozial") }
 
     /** The body of `POST /napi/kontakte`: the contacts as concatenated vCards. */
     const val VCARD = "text/vcard"
@@ -1102,7 +1102,7 @@ object Napi {
     )
 
     /**
-     * The person's archive Briefkasten as an age X25519 recipient: SMS and
+     * The person's archive Briefkasten as an age X25519 recipient: the
      * calls are encrypted to it on the phone before they go up as `quelle`
      * `sms` (laib ADR 0029). 404 with Homes' sentence when there is none.
      */

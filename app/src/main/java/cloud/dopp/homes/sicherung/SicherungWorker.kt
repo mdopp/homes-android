@@ -30,8 +30,8 @@ import java.util.concurrent.atomic.AtomicBoolean
  * Daten sichern's one job (#194, laib ADR 0029): a [Lauf] over the
  * folders the person granted, then, each when its switch is on and its
  * permission granted, the contacts ([KontakteLauf], after the corrections
- * of them the person accepted on Homes, [KorrekturenLauf]) and the SMS and calls
- * ([NachrichtenLauf]). Daily on an unmetered network while the phone
+ * of them the person accepted on Homes, [KorrekturenLauf]) and the calls
+ * ([AnrufLauf]). Daily on an unmetered network while the phone
  * charges and its battery is not low, and once at once on "Jetzt sichern".
  *
  * The one background job of the app (the owner's call in #194; CLAUDE.md,
@@ -56,16 +56,16 @@ class SicherungWorker(ctx: Context, params: WorkerParameters) : Worker(ctx, para
                 store.ordner(q)?.takeIf { kann.hat(Liste.SICHERUNG, q.wire) }?.let { SafOrdner(ctx, it) }
             }
             val kontakte = store.kontakteAn() && kann.hat(Liste.SICHERUNG, Napi.TEIL_KONTAKTE)
-            val sms = store.smsAn() && kann.hat(Liste.SICHERUNG, Quelle.SMS.wire)
+            val anrufe = store.anrufeAn() && kann.hat(Liste.SICHERUNG, Quelle.ANRUFE.wire)
             // Nothing granted, nothing switched on: no request at all, and the daily run only while something is on.
-            if (ordner.values.all { it == null } && !kontakte && !sms) return Result.success().also { planen(ctx) }
+            if (ordner.values.all { it == null } && !kontakte && !anrufe) return Result.success().also { planen(ctx) }
             val base = ServerStore.baseUrl(ctx)
             val token = TokenStore.get(ctx)
             if (base == null || token.isNullOrBlank()) {
                 val jetzt = System.currentTimeMillis()
                 ordner.filterValues { it != null }.keys.forEach { q -> store.melde(q, Meldung(jetzt, Meldung.Art.HOMES, Lauf.NICHT_GEKOPPELT)) }
                 if (kontakte) store.meldeKontakte(Meldung(jetzt, Meldung.Art.HOMES, Lauf.NICHT_GEKOPPELT))
-                if (sms) store.melde(Quelle.SMS, Meldung(jetzt, Meldung.Art.HOMES, Lauf.NICHT_GEKOPPELT))
+                if (anrufe) store.melde(Quelle.ANRUFE, Meldung(jetzt, Meldung.Art.HOMES, Lauf.NICHT_GEKOPPELT))
                 return Result.success()
             }
             val c = SicherungClient(base, token)
@@ -98,22 +98,22 @@ class SicherungWorker(ctx: Context, params: WorkerParameters) : Worker(ctx, para
                     Lauf.Ergebnis.FERTIG
                 }
             }
-            if (sms && halt()) ausgelassen = true
-            if (sms && weiter(ergebnisse) && !halt()) {
-                ergebnisse += if (Erlaubnis.hat(ctx, Erlaubnis.SMS)) {
-                    sicher({ store.melde(Quelle.SMS, it) }) {
-                        NachrichtenLauf(
+            if (anrufe && halt()) ausgelassen = true
+            if (anrufe && weiter(ergebnisse) && !halt()) {
+                ergebnisse += if (Erlaubnis.hat(ctx, Erlaubnis.ANRUFE)) {
+                    sicher({ store.melde(Quelle.ANRUFE, it) }) {
+                        AnrufLauf(
                             client = c,
                             gedaechtnis = store,
                             marken = store,
                             telefon = HandyTelefon(ctx),
-                            ordner = File(cache, NachrichtenLauf.SMS),
+                            ordner = File(cache, AnrufLauf.ORDNER),
                             halt = halt,
                             melde = { f -> setProgressAsync(daten(f)) },
                         ).laufen()
                     }
                 } else {
-                    store.melde(Quelle.SMS, Meldung(System.currentTimeMillis(), Meldung.Art.KEINE, NachrichtenLauf.KEINE_ERLAUBNIS))
+                    store.melde(Quelle.ANRUFE, Meldung(System.currentTimeMillis(), Meldung.Art.KEINE, AnrufLauf.KEINE_ERLAUBNIS))
                     Lauf.Ergebnis.FERTIG
                 }
             }
@@ -150,7 +150,7 @@ class SicherungWorker(ctx: Context, params: WorkerParameters) : Worker(ctx, para
     companion object {
         private val LAEUFT = AtomicBoolean(false)
 
-        /** The app's cache folder for the files under way: the contacts' vCards, the encrypted SMS and calls. */
+        /** The app's cache folder for the files under way: the contacts' vCards, the encrypted calls. */
         private const val CACHE = "sicherung"
 
         const val AUF_DEM_HANDY = "Beim Lesen auf dem Handy ging etwas schief: die App versucht es beim nächsten Mal wieder."

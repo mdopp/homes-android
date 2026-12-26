@@ -75,7 +75,7 @@ data class Fortschritt(
  * when [halt] says so or [frist] is up; the next run goes on.
  *
  * Every file goes up age-encrypted to the person's archive (archiv#64, `GET
- * /napi/sicherung/schluessel`, as the SMS): as `<its path>.age`, encrypted
+ * /napi/sicherung/schluessel`, as the calls): as `<its path>.age`, encrypted
  * while it is read ([Uploader]), so Homes relays only bytes it cannot read
  * and no copy is made on the phone. The archive opens it when it is open.
  *
@@ -138,8 +138,8 @@ class Lauf(
                 when (q) {
                     Quelle.WHATSAPP -> whatsapp(o)
                     Quelle.SIGNAL -> signal(o)
-                    // SMS and calls have their own run (NachrichtenLauf), an export its share (archiv/InsArchiv)
-                    Quelle.SMS, Quelle.SOZIAL -> Ergebnis.FERTIG
+                    // the calls have their own run (AnrufLauf), an export its share (archiv/InsArchiv)
+                    Quelle.ANRUFE, Quelle.SOZIAL -> Ergebnis.FERTIG
                 }
             } catch (e: Ende) {
                 schluss(q, 0, e.ergebnis)
@@ -284,7 +284,7 @@ class Lauf(
     private fun zumArchiv(q: Quelle): Uploader {
         uploader?.let { return it }
         val text = frage(q, HOMES_NEIN + 507 + HTTP_404) { client.schluessel() }
-        val an = runCatching { Age.empfaenger(text) }.getOrNull() ?: throw homes(q, NachrichtenLauf.KEIN_SCHLUESSEL)
+        val an = runCatching { Age.empfaenger(text) }.getOrNull() ?: throw homes(q, AnrufLauf.KEIN_SCHLUESSEL)
         return Uploader(client, gedaechtnis, teilGroesse, an).also { uploader = it }
     }
 

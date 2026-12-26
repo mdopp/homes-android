@@ -9,8 +9,8 @@ import cloud.dopp.homes.data.SicherungClient
 /**
  * Daten sichern's own prefs (#194): the granted folders, the backup sent
  * last per source, each source's last word and when a file last arrived, and
- * the ids of unfinished uploads; the two switches for contacts and for SMS and
- * calls, the high-water marks of SMS, MMS and calls, and the contacts' last
+ * the ids of unfinished uploads; the two switches for contacts and for
+ * calls, the high-water mark of the calls, and the contacts' last
  * result (laib ADR 0029). Plain prefs: nothing here is a secret, and the app
  * never stores a messenger's key; the archive key is a public one, asked anew
  * each run.
@@ -62,7 +62,7 @@ class SicherungStore(ctx: Context) : Gedaechtnis, Marken, Kontaktgedaechtnis {
 
     private fun upload(quelle: String, pfad: String) = "$UPLOAD$quelle|$pfad"
 
-    // --- contacts, SMS and calls (laib ADR 0029) ---------------------------------
+    // --- contacts and calls (laib ADR 0029) ---------------------------------
 
     /** „Kontakte übertragen“: off until the person turns it on. */
     fun kontakteAn(): Boolean = p.getBoolean(KONTAKTE_AN, false)
@@ -71,54 +71,44 @@ class SicherungStore(ctx: Context) : Gedaechtnis, Marken, Kontaktgedaechtnis {
         p.edit().putBoolean(KONTAKTE_AN, an).remove(KONTAKTE_MELDUNG).apply()
     }
 
-    /** „SMS und Anrufliste übertragen“: off until the person turns it on. */
-    fun smsAn(): Boolean = p.getBoolean(SMS_AN, false)
+    /** „Anrufe übertragen“: off until the person turns it on. */
+    fun anrufeAn(): Boolean = p.getBoolean(ANRUFE_AN, false)
 
-    fun setzeSmsAn(an: Boolean) {
-        p.edit().putBoolean(SMS_AN, an).remove(MELDUNG + Quelle.SMS.wire).apply()
+    fun setzeAnrufeAn(an: Boolean) {
+        p.edit().putBoolean(ANRUFE_AN, an).remove(MELDUNG + Quelle.ANRUFE.wire).apply()
     }
 
-    /** Something to back up: a granted folder, or the contacts' or the SMS and calls' switch on. */
-    fun etwasAn(): Boolean = Lauf.QUELLEN.any { ordner(it) != null } || kontakteAn() || smsAn()
+    /** Something to back up: a granted folder, or the contacts' or the calls' switch on. */
+    fun etwasAn(): Boolean = Lauf.QUELLEN.any { ordner(it) != null } || kontakteAn() || anrufeAn()
 
-    override fun marke(art: Art): Long = p.getLong(MARKE + art.wire, 0L)
+    override fun marke(): Long = p.getLong(MARKE, 0L)
 
-    override fun setzeMarke(art: Art, wert: Long) {
-        p.edit().putLong(MARKE + art.wire, wert).commit()
+    override fun setzeMarke(wert: Long) {
+        p.edit().putLong(MARKE, wert).commit()
     }
 
-    override fun ausstehend(name: String): Map<Art, Long>? = ausstehendAus(p.getString(AUSSTEHEND + name, null))
+    override fun ausstehend(name: String): Auszug? =
+        p.getString(AUSSTEHEND + name, null)?.let { Auszug(anrufe(it), anrufe(p.getString(ZAHLEN + name, null)).toInt()) }
 
-    override fun merkeAusstehend(name: String, marken: Map<Art, Long>?) {
+    override fun merkeAusstehend(name: String, was: Auszug?) {
         // commit, not apply: a file on its way must still be known after the process was killed
-        if (marken == null) {
-            p.edit().remove(AUSSTEHEND + name).commit()
+        val e = p.edit()
+        if (was == null) {
+            e.remove(AUSSTEHEND + name).remove(ZAHLEN + name)
         } else {
-            p.edit().putString(AUSSTEHEND + name, ausstehendZeile(marken)).commit()
+            e.putString(AUSSTEHEND + name, "$ANRUFE${was.marke}").putString(ZAHLEN + name, "$ANRUFE${was.neu}")
         }
+        e.commit()
     }
 
-    override fun zahlen(name: String): Map<Art, Int> =
-        ausstehendAus(p.getString(ZAHLEN + name, null))?.mapValues { it.value.toInt() }.orEmpty()
-
-    override fun merkeZahlen(name: String, zahlen: Map<Art, Int>?) {
-        if (zahlen == null) {
-            p.edit().remove(ZAHLEN + name).commit()
-        } else {
-            p.edit().putString(ZAHLEN + name, ausstehendZeile(zahlen.mapValues { it.value.toLong() })).commit()
-        }
+    override fun merkeLetzte(zeit: Long, anrufe: Int) {
+        p.edit().putString(LETZTE, "$zeit|$ANRUFE$anrufe").apply()
     }
 
-    override fun merkeLetzte(zeit: Long, zahlen: Map<Art, Int>) {
-        p.edit().putString(LETZTE, "$zeit|" + ausstehendZeile(zahlen.mapValues { it.value.toLong() })).apply()
-    }
-
-    /** The last transfer of SMS and calls: when, and how many of each; null when never. */
-    fun letzte(): Pair<Long, Map<Art, Int>>? {
-        val t = p.getString(LETZTE, null)?.split('|', limit = 2) ?: return null
-        if (t.size != 2) return null
-        val zahlen = ausstehendAus(t[1]) ?: return null
-        return (t[0].toLongOrNull() ?: return null) to zahlen.mapValues { it.value.toInt() }
+    /** The last transfer of calls: when, and how many; null when never. */
+    fun letzte(): Pair<Long, Int>? {
+        val t = p.getString(LETZTE, null) ?: return null
+        return (t.substringBefore('|').toLongOrNull() ?: return null) to anrufe(t.substringAfter('|')).toInt()
     }
 
     override fun meldeKontakte(meldung: Meldung) {
@@ -141,25 +131,14 @@ class SicherungStore(ctx: Context) : Gedaechtnis, Marken, Kontaktgedaechtnis {
     }
 
     companion object {
-        /** `sms=1730000000000;mms=…`: the marks a file under way moves. */
-        fun ausstehendZeile(marken: Map<Art, Long>): String =
-            marken.entries.sortedBy { it.key.ordinal }.joinToString(";") { "${it.key.wire}=${it.value}" }
+        /** The calls' number in a kept line `anrufe=…`; 0 where it has none, as an older app's line of SMS (`sms=…;mms=…`). */
+        private fun anrufe(zeile: String?): Long =
+            zeile?.split(';')?.firstOrNull { it.startsWith(ANRUFE) }?.removePrefix(ANRUFE)?.toLongOrNull() ?: 0L
 
-        fun ausstehendAus(zeile: String?): Map<Art, Long>? {
-            zeile ?: return null
-            if (zeile.isEmpty()) return emptyMap()
-            val out = LinkedHashMap<Art, Long>()
-            for (teil in zeile.split(';')) {
-                val (k, v) = teil.split('=', limit = 2).takeIf { it.size == 2 } ?: return null
-                val art = Art.entries.firstOrNull { it.wire == k } ?: return null
-                out[art] = v.toLongOrNull() ?: return null
-            }
-            return out
-        }
-
+        private const val ANRUFE = "anrufe="
         private const val KONTAKTE_AN = "kontakte_an"
-        private const val SMS_AN = "sms_an"
-        private const val MARKE = "marke."
+        private const val ANRUFE_AN = "sms_an" // its name since it stood for SMS too
+        private const val MARKE = "marke.anrufe"
         private const val AUSSTEHEND = "ausstehend."
         private const val ZAHLEN = "zahlen."
         private const val LETZTE = "letzte"

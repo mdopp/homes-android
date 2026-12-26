@@ -30,7 +30,7 @@ import java.io.File
  * goes to Homes when there is one again; silent, never foreground. The folders come through the
  * system picker: no storage permission. Beside it, optional and each behind
  * its own switch and permission (laib ADR 0029): the contacts (READ_CONTACTS),
- * the SMS and the call log (READ_SMS, READ_CALL_LOG). Read only: never a
+ * the call log (READ_CALL_LOG). Read only: never a
  * permission to write or send them.
  *
  * Standortverlauf (owner 2026-11-02), optional behind its own switch: the
@@ -124,8 +124,8 @@ class ManifestTest {
         "POST_NOTIFICATIONS", // its notification, shown on Android 13+
         // its restart after the process died: on the exemption list a restart may go foreground
         "REQUEST_IGNORE_BATTERY_OPTIMIZATIONS",
-        // Kontakte, SMS und Anrufe (laib ADR 0029): read only, each behind its own switch
-        "READ_CONTACTS", "READ_SMS", "READ_CALL_LOG",
+        // Kontakte und Anrufe (laib ADR 0029): read only, each behind its own switch
+        "READ_CONTACTS", "READ_CALL_LOG",
         // Standortverlauf (owner 2026-11-02): behind its own switch
         "ACCESS_FINE_LOCATION", "ACCESS_COARSE_LOCATION", "ACCESS_BACKGROUND_LOCATION",
         "ACCESS_NETWORK_STATE", // whether the phone is on a Wi-Fi
@@ -138,7 +138,7 @@ class ManifestTest {
 
     /**
      * Exactly these permissions: the network, what the live service needs,
-     * reading contacts, SMS and calls, and the Homes account's contacts and
+     * reading contacts and calls, and the Homes account's contacts and
      * calendars. No camera of the app's own: its capture screen is gone
      * (owner, 2026-11-02); the QR scanner brings its own. No storage, and
      * nothing that sends messages.
@@ -163,6 +163,10 @@ class ManifestTest {
         )
         listOf("STORAGE", "READ_MEDIA", "ACCESS_MEDIA_LOCATION", "SEND_SMS", "WRITE_CALL_LOG", "RECEIVE_SMS", "WRITE_SMS").forEach { word ->
             assertFalse("a storage permission: $word", permissions(merged).any { it.contains(word) })
+        }
+        // Google Play Protect refuses to install an app from a browser that names one of these (owner's tablet, 2026-12-26)
+        listOf("READ_SMS", "RECEIVE_SMS", "BIND_NOTIFICATION_LISTENER_SERVICE", "BIND_ACCESSIBILITY_SERVICE").forEach { word ->
+            assertFalse("Play Protect blocks a sideloaded app with it: $word", merged.contains("\"android.permission.$word\""))
         }
         val foreground = Regex("""android:foregroundServiceType="([^"]+)"""").findAll(merged).map { it.groupValues[1] }.toList()
         assertEquals("three foreground services, the live one, the uploads' and the player's", 3, foreground.size)

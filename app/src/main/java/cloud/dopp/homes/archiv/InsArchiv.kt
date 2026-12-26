@@ -3,7 +3,7 @@ package cloud.dopp.homes.archiv
 import cloud.dopp.homes.data.Napi
 import cloud.dopp.homes.data.SicherungClient
 import cloud.dopp.homes.sicherung.Age
-import cloud.dopp.homes.sicherung.NachrichtenLauf
+import cloud.dopp.homes.sicherung.AnrufLauf
 import cloud.dopp.homes.sicherung.Stueckweise
 import java.io.File
 import java.io.IOException
@@ -11,7 +11,7 @@ import java.io.IOException
 /**
  * One shared export into the person's archive (owner, 2026-11-11): its one
  * file ([Export]) encrypted on the phone to the archive's key (`GET
- * /napi/sicherung/schluessel`, as the SMS), into [ordner] in the app's cache,
+ * /napi/sicherung/schluessel`, as the calls), into [ordner] in the app's cache,
  * then uploaded as source `sozial` (`facebook-<UTC>.json.age`,
  * `linkedin-<UTC>.csv.age`) through Homes' resumable upload. Homes keeps the
  * ciphertext in the archive's inbox; the archive reads it when it is opened.
@@ -40,7 +40,7 @@ class InsArchiv(
             Export.Erkannt.Fremd -> return Ausgang.Fremd
         }
         ordner.mkdirs()
-        val aus = File(ordner, "${ja.art.wire}-${NachrichtenLauf.stempel(uhr())}.${ja.art.endung}.age")
+        val aus = File(ordner, "${ja.art.wire}-${AnrufLauf.stempel(uhr())}.${ja.art.endung}.age")
         return try {
             val an = Age.empfaenger(client.schluessel())
             Export.lesen(datei, ja) { ein -> aus.outputStream().use { Age.verschluesseln(an, ein, it) } }

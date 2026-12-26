@@ -13,7 +13,7 @@ import java.security.MessageDigest
 import java.util.zip.InflaterInputStream
 
 /**
- * The SMS and the call log leave the phone age-encrypted (laib ADR 0029).
+ * The call log leaves the phone age-encrypted (laib ADR 0029).
  * Three proofs that [Age] writes age v1:
  *
  * 1. For fixed randomness its bytes are exactly [FIXTURES]: files made by a

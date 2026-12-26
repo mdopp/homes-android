@@ -173,17 +173,17 @@ class KannTeileTest {
     @Test
     fun theBackupScreenShowsMissingPartsDisabledWithTheirTrace() {
         KannStore.neu(app, ohneKalender, null)
-        SicherungStore(app).setzeSmsAn(true)
+        SicherungStore(app).setzeAnrufeAn(true)
         val a = Robolectric.buildActivity(SicherungActivity::class.java).setup().get()
         shadowOf(Looper.getMainLooper()).idle()
-        val sms = a.findViewById<SwitchCompat>(R.id.handy_sms)
+        val sms = a.findViewById<SwitchCompat>(R.id.handy_anrufe)
         assertFalse(sms.isChecked)
         assertFalse(sms.isEnabled)
-        val spur = a.findViewById<ViewGroup>(R.id.handy_sms_spur)
+        val spur = a.findViewById<ViewGroup>(R.id.handy_anrufe_spur)
         assertEquals(View.VISIBLE, spur.visibility)
         assertEquals("wartet auf Freigabe", spur.findViewById<TextView>(R.id.spur_stand).text.toString())
         assertEquals("a wish waits: no button", View.GONE, spur.findViewById<View>(R.id.spur_anfordern).visibility)
-        assertEquals("no orange line beside the trace", View.GONE, a.findViewById<View>(R.id.handy_sms_meldung).visibility)
+        assertEquals("no orange line beside the trace", View.GONE, a.findViewById<View>(R.id.handy_anrufe_meldung).visibility)
         assertTrue("contacts are offered", a.findViewById<SwitchCompat>(R.id.handy_kontakte).isEnabled)
         val whatsapp = a.findViewById<View>(R.id.sicherung_whatsapp)
         assertFalse(whatsapp.findViewById<Button>(R.id.quelle_waehlen).isEnabled)
@@ -195,14 +195,14 @@ class KannTeileTest {
     fun theJobSkipsAPartTheBoxLacks() {
         val store = SicherungStore(app)
         store.setzeKontakteAn(true)
-        store.setzeSmsAn(true)
-        // no SMS permission: a run of the part would leave its sentence
+        store.setzeAnrufeAn(true)
+        // no call log permission: a run of the part would leave its sentence
         KannStore.neu(app, ohneKalender, null)
         run()
-        assertNull("sms skipped: no word from it", store.meldung(cloud.dopp.homes.data.Napi.Quelle.SMS))
+        assertNull("the calls skipped: no word from it", store.meldung(cloud.dopp.homes.data.Napi.Quelle.ANRUFE))
         KannStore.neu(app, alles, null)
         run()
-        assertNotNull("offered again: the part runs", store.meldung(cloud.dopp.homes.data.Napi.Quelle.SMS))
+        assertNotNull("offered again: the part runs", store.meldung(cloud.dopp.homes.data.Napi.Quelle.ANRUFE))
     }
 
     private fun run() {

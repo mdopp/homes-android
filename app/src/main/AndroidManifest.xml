@@ -21,11 +21,11 @@
     <!-- Exempt from battery optimization, the restart of the live service after its
          process died may go foreground on Android 12+ (asked once after pairing). -->
     <uses-permission android:name="android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS" />
-    <!-- Kontakte, SMS und Anrufe (laib ADR 0029): optional, each asked for only when
+    <!-- Kontakte und Anrufe (laib ADR 0029): optional, each asked for only when
          its switch on „Daten sichern“ is turned on; read only. On Android 13+
-         a sideloaded app must first be allowed "restricted settings" for SMS and calls. -->
+         a sideloaded app must first be allowed "restricted settings" for calls.
+         Never READ_SMS or RECEIVE_SMS: Play Protect blocks a sideloaded app that names one (owner 2026-12-26). -->
     <uses-permission android:name="android.permission.READ_CONTACTS" />
-    <uses-permission android:name="android.permission.READ_SMS" />
     <uses-permission android:name="android.permission.READ_CALL_LOG" />
     <!-- Standortverlauf (owner 2026-11-02): optional, asked for only when its switch is
          turned on. The location, in the background too („Immer zulassen“), from
