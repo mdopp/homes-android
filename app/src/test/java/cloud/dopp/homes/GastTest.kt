@@ -10,6 +10,7 @@ import android.view.ViewGroup
 import android.widget.Button
 import android.widget.EditText
 import android.widget.TextView
+import androidx.appcompat.app.AlertDialog
 import androidx.core.view.isVisible
 import androidx.test.core.app.ApplicationProvider
 import androidx.work.WorkManager
@@ -18,6 +19,9 @@ import cloud.dopp.homes.Bereiche.name
 import cloud.dopp.homes.data.HomesHttp
 import cloud.dopp.homes.data.ServerStore
 import cloud.dopp.homes.data.TokenStore
+import cloud.dopp.homes.hoeren.musik.Art
+import cloud.dopp.homes.hoeren.musik.MOrt
+import cloud.dopp.homes.hoeren.musik.MusikActivity
 import cloud.dopp.homes.hoeren.musik.Sammlung
 import cloud.dopp.homes.hoeren.musik.Schlange
 import cloud.dopp.homes.hoeren.player.HoerenActivity
@@ -36,6 +40,7 @@ import okhttp3.mockwebserver.Dispatcher
 import okhttp3.mockwebserver.MockResponse
 import okhttp3.mockwebserver.MockWebServer
 import okhttp3.mockwebserver.RecordedRequest
+import org.json.JSONObject
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -68,6 +73,9 @@ class GastTest {
     @Volatile private var stand = "name"
 
     @Volatile private var licht = false
+
+    /** A guest's own playlist, once made. */
+    @Volatile private var eigene = ""
 
     private val server = MockWebServer().apply {
         dispatcher = object : Dispatcher() {
@@ -119,7 +127,8 @@ class GastTest {
             "portal/favorites" -> """{"ok":true,"favorites":[${karten.joinToString(",")}]}"""
             "ha/call" -> """{"ok":true}""".also { licht = "turn_on" in body || "toggle" in body && !licht }
             "hoeren/radio" -> """{"sender":[{"url":"https://radio.example.org/a","name":"Hafenradio","text":"Lieder und Wetter"},{"url":"https://radio.example.org/n","name":"Radio Nord"}]}"""
-            "hoeren/musik" -> """{"lieder":[${lieder.joinToString(",")}],"herz_alben":[],"playlists":[{"id":"p1","name":"Küchenparty","lieder":["l0","l1","l2"],"eigen":${!gast}}]}"""
+            "hoeren/musik" -> """{"lieder":[${lieder.joinToString(",")}],"herz_alben":[],"playlists":[{"id":"p1","name":"Küchenparty","lieder":["l0","l1","l2"],"eigen":${!gast}}$eigene]}"""
+            "hoeren/musik/playlist" -> """{"id":"gast-1"}""".also { eigene = """,{"id":"gast-1","name":"${JSONObject(body).getString("name")}","lieder":["l1"],"eigen":true}""" }
             "hoeren/musik/lautsprecher", "hoeren/lautsprecher" -> """{"lautsprecher":[{"entity_id":"media_player.kueche","name":"Küchenbox","raum":"Küche"}]}"""
             "hoeren/podcasts" -> if (gast) null else """{"podcasts":[],"stellen":[]}"""
             "hoeren/buecher" -> if (gast) null else """{"buecher":[]}"""
@@ -251,6 +260,36 @@ class GastTest {
             assertEquals("a heart is the hosts'", !gast, p.findViewById<View>(R.id.spieler_herz).isShown)
             assertTrue(listOf("Nordlicht", "Lautsprecher").all { w -> worte(p).any { w in it } })
         }
+    }
+
+    /** A guest makes playlists as the household does; what needs an account of theirs is not offered. */
+    @Test
+    fun aGuestMakesAPlaylist() {
+        drin(gast = true)
+        start()
+        hoeren(Reiter.MUSIK, "Küchenparty")
+        val a = Robolectric.buildActivity(MusikActivity::class.java, MusikActivity.intent(ctx(), MOrt(Art.PLAYLISTS))).setup().visible().get()
+        bis("a new one is offered") {
+            malen(a, "gerollt")
+            "Neue Playlist" in worte(a)
+        }
+        fun dialog() = views(ShadowDialog.getLatestDialog().window!!.decorView)
+        a.halten(Sammlung.von(ctx()).lieder.first { it.id == "l1" })
+        shadowOf(Looper.getMainLooper()).idle()
+        val worte = dialog().filterIsInstance<TextView>().map { it.text.toString() }
+        assertTrue("$worte", a.getString(R.string.musik_zu_playlist) in worte)
+        listOf(R.string.musik_aus_lied, R.string.musik_aufs_handy, R.string.musik_nicht_mix).forEach { assertFalse(a.getString(it) in worte) }
+        a.neuePlaylist()
+        shadowOf(Looper.getMainLooper()).idle()
+        dialog().filterIsInstance<EditText>().single().setText("Zum Tanzen")
+        (ShadowDialog.getLatestDialog() as AlertDialog).getButton(AlertDialog.BUTTON_POSITIVE).performClick()
+        bis("it is there") {
+            malen(a, "gerollt")
+            "Zum Tanzen" in worte(a)
+        }
+        malen(a, "gast-playlists")
+        assertTrue("$gefragt", gefragt.any { it.startsWith("POST /napi/hoeren/musik/playlist Bearer eigen") && "\"was\":\"neu\"" in it })
+        assertTrue(Sammlung.von(ctx()).playlist("gast-1")!!.meine)
     }
 
     /** Shown out while the app is open: nothing stays, and the door says why. */

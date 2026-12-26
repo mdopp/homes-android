@@ -55,7 +55,7 @@ sealed class MZeile {
 /** The lines of the pages, from the collection on the phone; [spielt]: the song that is heard now, [da]: the songs whose sound is here, and their bytes. */
 class Seiten(private val ctx: Context, private val s: Sammlung, private val spielt: String?, private val da: Map<String, Long> = emptyMap(), private val ohneNetz: Boolean = false) {
 
-    /** A guest has no hearts, nothing to keep and nothing to change here: those are their hosts'. */
+    /** A guest has no hearts and keeps nothing on the phone; the playlists they make are theirs, at Homes until they leave. */
     private val gast = ServerStore.zuGast(ctx)
 
     fun zeilen(o: MOrt): List<MZeile> {
@@ -94,7 +94,7 @@ class Seiten(private val ctx: Context, private val s: Sammlung, private val spie
         o.art == Art.HANDY -> handy()
         o.art == Art.LIEBLINGE -> lieblinge()
         o.art == Art.ZULETZT -> s.zuletzt(ZULETZT).map { eintrag(it.first) }
-        o.art == Art.PLAYLISTS -> playlists().map(::eintrag) + listOfNotNull(MZeile.NeuePlaylist.takeUnless { gast })
+        o.art == Art.PLAYLISTS -> playlists().map(::eintrag) + MZeile.NeuePlaylist
         else -> sammlung(Teilung.valueOf(o.was))
     }
 
@@ -135,8 +135,8 @@ class Seiten(private val ctx: Context, private val s: Sammlung, private val spie
             add(MZeile.Kopf(ctx.getString(R.string.musik_sammlung)))
             if (lieblinge.isEmpty() && !gast) add(MZeile.Punkt(R.drawable.ic_herz, ctx.getString(R.string.musik_lieblinge), null, MOrt(Art.LIEBLINGE)))
             add(MZeile.Punkt(R.drawable.ic_band, ctx.getString(R.string.musik_baender_alben), s.baender().size, MOrt(Art.SAMMLUNG, Teilung.BAENDER.name)))
-            if (gast) return@buildList
             if (listen.isEmpty()) add(MZeile.Punkt(R.drawable.ic_playlist, ctx.getString(R.string.musik_playlists), null, MOrt(Art.PLAYLISTS)))
+            if (gast) return@buildList
             add(MZeile.Punkt(R.drawable.ic_laden, ctx.getString(R.string.musik_auf_dem_handy), da.size, MOrt(Art.HANDY)))
             add(MZeile.Punkt(R.drawable.ic_ctl_plus, ctx.getString(R.string.musik_entdecken), null, null))
         }

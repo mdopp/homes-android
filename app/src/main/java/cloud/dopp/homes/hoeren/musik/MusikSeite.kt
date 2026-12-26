@@ -67,14 +67,14 @@ abstract class MusikSeite : AppCompatActivity(), MTaten {
             .mit(R.drawable.ic_playlist, getString(R.string.musik_als_naechstes)) { dazu(l, false) }
             .mit(R.drawable.ic_ans_ende, getString(R.string.musik_ans_ende)) { dazu(l, true) }
             .mit(R.drawable.ic_band, getString(R.string.musik_zur_band)) { oeffnen(MOrt(Art.BAND, l.band)) }
+            .mit(R.drawable.ic_ctl_plus, getString(R.string.musik_zu_playlist)) { zuPlaylist(l) }
             .apply { if (!gast) meins(l) }
             .dialog.show()
     }
 
-    /** What changes the person's own music, or asks for more than a guest has. */
+    /** What needs the person's own account, or asks for more than a guest has. */
     private fun LiedBlatt.meins(l: Lied) {
         mit(R.drawable.ic_modul_musik, getString(R.string.musik_aus_lied)) { ausLied(l) }
-            .mit(R.drawable.ic_ctl_plus, getString(R.string.musik_zu_playlist)) { zuPlaylist(l) }
             .mit(R.drawable.ic_laden, getString(if (MOrt(Art.LIED, l.id) in sammlung.fest) R.string.musik_vom_handy else R.string.musik_aufs_handy)) { aufsHandy(MOrt(Art.LIED, l.id)) }
             .mit(R.drawable.ic_nicht, getString(R.string.musik_nicht_mix)) { tun(R.string.musik_nicht_mix_da) { it.nicht(l.id) } }
     }
