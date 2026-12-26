@@ -25,6 +25,8 @@ data class ActionItem(
     val labelRes: Int,
     val tone: ActionTone = ActionTone.NORMAL,
     val service: String? = null,
+    /** Its sign before the word (owner 2026-12-26: „ich würde auch Icons dazu malen“). */
+    val icon: Int = R.drawable.ic_check,
 )
 
 /** A rendered line of the dialog, in the order it is drawn. */
@@ -63,6 +65,8 @@ data class ActionSheet(
     val items: List<ActionItem>,
     /** Warning shown above the first dangerous item; required when there is one. */
     val noteRes: Int? = null,
+    /** The ordinary ones side by side: two short words, one pair (a lock's). */
+    val nebeneinander: Boolean = false,
 ) {
     init {
         val firstDanger = items.indexOfFirst { it.tone == ActionTone.DANGEROUS }
@@ -114,6 +118,7 @@ object ActionSheets {
                 ActionItem(
                     labelRes = ConfirmWording.positiveRes(verb),
                     tone = if (dangerous) ActionTone.DANGEROUS else ActionTone.PRIMARY,
+                    icon = ConfirmWording.iconRes(verb),
                 ),
             ),
             noteRes = if (dangerous) R.string.widget_open_door_note else null,
@@ -125,22 +130,31 @@ object ActionSheets {
      * [LockChooser] — the latch appears only for a lock that advertises one — and
      * the pick is the confirmation, so no second dialog is stacked on top.
      *
+     * Only the one that fits [state] is orange; while the state is not known, neither is.
+     *
      * "Tür öffnen" is the last entry, marked dangerous and preceded by its
      * warning. It used to be the neutral button, i.e. the far-left slot, which is
      * where other dialogs put nothing at all and where the eye looks for the safe
      * answer.
      */
-    fun lock(supportedFeatures: Int?): ActionSheet {
+    fun lock(supportedFeatures: Int?, state: String? = null): ActionSheet {
         val entries = LockChooser.entries(supportedFeatures)
+        val passend = state?.let(WidgetActionReceiver::lockToggleService)
         return ActionSheet(
             items = entries.map {
                 ActionItem(
                     labelRes = it.labelRes,
-                    tone = if (it == LockChoice.OPEN) ActionTone.DANGEROUS else ActionTone.PRIMARY,
+                    tone = when {
+                        it == LockChoice.OPEN -> ActionTone.DANGEROUS
+                        it.service == passend -> ActionTone.PRIMARY
+                        else -> ActionTone.NORMAL
+                    },
                     service = it.service,
+                    icon = ConfirmWording.iconRes(it.verb),
                 )
             },
             noteRes = R.string.widget_open_door_note,
+            nebeneinander = true,
         )
     }
 }

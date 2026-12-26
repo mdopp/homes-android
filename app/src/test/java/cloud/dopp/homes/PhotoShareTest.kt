@@ -1,6 +1,5 @@
 package cloud.dopp.homes
 
-import android.app.AlertDialog
 import android.content.Intent
 import android.net.Uri
 import android.widget.TextView
@@ -9,6 +8,9 @@ import cloud.dopp.homes.data.ApiClient.Upload
 import cloud.dopp.homes.data.Napi
 import cloud.dopp.homes.ui.PhotoShare
 import cloud.dopp.homes.ui.ShareActivity
+import com.google.android.material.bottomsheet.BottomSheetDialog
+import java.io.File
+import java.util.Date
 import okio.Buffer
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -19,8 +21,6 @@ import org.robolectric.Robolectric
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 import org.robolectric.shadows.ShadowDialog
-import java.io.File
-import java.util.Date
 
 /**
  * A photo shared to Homes (owner, 2026-11-02: „Foto machen und mit der Homes
@@ -108,7 +108,7 @@ class PhotoShareTest {
         val i = Intent(Intent.ACTION_SEND).setType("image/jpeg")
             .putExtra(Intent.EXTRA_STREAM, Uri.parse("content://media/external/images/1"))
         Robolectric.buildActivity(ShareActivity::class.java, i).create()
-        val d = ShadowDialog.getLatestDialog() as AlertDialog
+        val d = ShadowDialog.getLatestDialog() as BottomSheetDialog
         assertEquals("Legt das Foto ab …", d.findViewById<TextView>(R.id.ad_message)?.text.toString())
     }
 }

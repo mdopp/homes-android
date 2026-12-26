@@ -1,9 +1,9 @@
 package cloud.dopp.homes.widget
 
 import android.app.Activity
-import android.app.AlertDialog
 import cloud.dopp.homes.R
 import cloud.dopp.homes.data.ApiClient
+import com.google.android.material.bottomsheet.BottomSheetDialog
 import java.lang.ref.WeakReference
 
 /**
@@ -13,7 +13,7 @@ import java.lang.ref.WeakReference
  * The app does not decide it: it asks nothing about the network, it reads Homes' answer.
  */
 object Unterwegs {
-    private var offen = WeakReference<AlertDialog>(null)
+    private var offen = WeakReference<BottomSheetDialog>(null)
 
     /** The one question, on [activity]'s screen; a second refusal while it is open adds none. [ende] once it is answered. */
     fun fragen(activity: Activity, entityId: String, satz: String, paintScrim: Boolean = true, ende: () -> Unit = {}) {
@@ -23,7 +23,7 @@ object Unterwegs {
                 activity = activity,
                 title = activity.getString(R.string.unterwegs_titel),
                 message = satz.ifBlank { activity.getString(R.string.unterwegs_satz) },
-                sheet = ActionSheet(listOf(ActionItem(R.string.unterwegs_browser, ActionTone.PRIMARY))),
+                sheet = ActionSheet(listOf(ActionItem(R.string.unterwegs_browser, ActionTone.PRIMARY, icon = R.drawable.ic_webseite))),
                 onPick = {
                     activity.startActivity(HomesPages.intent(activity, HomesPages.geraet(entityId)))
                     ende()

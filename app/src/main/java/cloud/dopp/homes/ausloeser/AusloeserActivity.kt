@@ -473,7 +473,7 @@ class AusloeserActivity : AppCompatActivity() {
             activity = this,
             title = getString(R.string.ausloeser_entfernen_titel, name),
             message = getString(R.string.ausloeser_entfernen_frage, name),
-            sheet = ActionSheet(listOf(ActionItem(R.string.ausloeser_entfernen, ActionTone.DANGEROUS)), R.string.ausloeser_entfernen_hinweis),
+            sheet = ActionSheet(listOf(ActionItem(R.string.ausloeser_entfernen, ActionTone.DANGEROUS, icon = R.drawable.ic_nicht)), R.string.ausloeser_entfernen_hinweis),
             onPick = { entfernen(tag, name) },
             onCancel = {},
             paintScrim = false,

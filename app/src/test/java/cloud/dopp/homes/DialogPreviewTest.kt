@@ -7,6 +7,8 @@ import android.view.View
 import android.view.ViewGroup
 import android.widget.Button
 import android.widget.TextView
+import androidx.core.view.isVisible
+import cloud.dopp.homes.data.Card
 import cloud.dopp.homes.widget.ActionDialog
 import cloud.dopp.homes.widget.ActionItem
 import cloud.dopp.homes.widget.ActionSheet
@@ -28,8 +30,8 @@ import java.io.File
 /**
  * Every confirmation of the app looks alike (owner, 2026-11-03: „sehr
  * unterschiedlich optisch aufgebaut“): the pairing, the battery question,
- * Share → Homes, a garage's confirm, a lock's chooser — one card, the
- * question, the positive action filled, the neutral footer last, no capitals.
+ * Share → Homes, a garage's confirm, a lock's chooser — one sheet from below,
+ * the fitting action filled, a sign on every button, no capitals.
  * Drawn into `build/widget-preview/` (and `$WIDGET_PREVIEW_DIR`) to be looked at.
  */
 @RunWith(RobolectricTestRunner::class)
@@ -52,29 +54,42 @@ class DialogPreviewTest {
         return v
     }
 
-    /** One shape: a title, the question, the actions, then the neutral footer; nothing in capitals. */
-    private fun sameShape(v: View, footer: String) {
-        assertEquals(footer, v.findViewById<Button>(R.id.ad_cancel).text.toString())
+    /** One shape: a title, the question, the actions with their signs; a footer only where its word says more. */
+    private fun sameShape(v: View, footer: String?) {
+        assertEquals(footer, v.findViewById<Button>(R.id.ad_cancel).takeIf { it.isVisible }?.text?.toString())
         fun texts(x: View): List<TextView> = if (x is ViewGroup) (0 until x.childCount).flatMap { texts(x.getChildAt(it)) } else listOfNotNull(x as? TextView)
         texts(v).forEach { assertFalse("capitals on „${it.text}“", it.isAllCaps) }
     }
 
-    @Test
-    fun theDialogsLookAlike() {
+    private fun geraet(name: String, id: String, klasse: String?, state: String, wort: String, sheet: ActionSheet) {
+        val d = ActionDialog.show(activity, name, null, sheet, {}, {})
+        ActionDialog.geraet(d, id, Card(id, name, id.substringBefore('.'), klasse, state, null, wort = wort))
+    }
+
+    private fun alle(art: String) {
         val c = activity
         ActionDialog.show(c, c.getString(R.string.pairing_confirm_title), c.getString(R.string.pairing_confirm_link, "homes.example"),
-            ActionSheet(listOf(ActionItem(R.string.pairing_confirm_yes, ActionTone.PRIMARY))), {}, {}, footer = c.getString(R.string.pairing_confirm_no), paintScrim = false)
-        sameShape(shown("dialog-nachher-koppeln"), "Abbrechen")
+            ActionSheet(listOf(ActionItem(R.string.pairing_confirm_yes, ActionTone.PRIMARY))), {}, {}, paintScrim = false)
+        sameShape(shown("dialog-$art-koppeln"), null)
         ActionDialog.show(c, c.getString(R.string.live_battery_title), c.getString(R.string.live_battery_why),
             ActionSheet(listOf(ActionItem(R.string.live_battery_yes, ActionTone.PRIMARY))), {}, {}, footer = c.getString(R.string.live_battery_no), paintScrim = false)
-        sameShape(shown("dialog-nachher-akku"), "Später")
-        ActionDialog.show(c, c.getString(R.string.widget_confirm_title), c.getString(R.string.widget_confirm_msg, "Garage", "öffnen"),
-            ActionSheets.confirm(ConfirmVerb.of("cover.open_cover")), {}, {})
-        sameShape(shown("dialog-nachher-garage"), "Abbrechen")
-        ActionDialog.show(c, c.getString(R.string.widget_lock_title, "Haustür"), null, ActionSheets.lock(1), {}, {})
-        sameShape(shown("dialog-nachher-schloss"), "Abbrechen")
+        sameShape(shown("dialog-$art-akku"), "Später")
+        geraet("Garagentor", "cover.garage", "garage", "closed", "zu", ActionSheets.confirm(ConfirmVerb.of("cover.open_cover")))
+        sameShape(shown("dialog-$art-garage"), null)
+        geraet("Haustür", "lock.haustuer", null, "locked", "abgeschlossen", ActionSheets.lock(1, "locked"))
+        sameShape(shown("dialog-$art-schloss"), null)
+        ActionDialog.show(c, c.getString(R.string.behalten_weg_titel, "Bürotür"), null,
+            ActionSheet(listOf(ActionItem(R.string.ausloeser_entfernen, ActionTone.DANGEROUS, icon = R.drawable.ic_nicht)), R.string.behalten_weg_hinweis), {}, {})
+        sameShape(shown("dialog-$art-entfernen"), null)
         ActionDialog.show(c, c.getString(R.string.share_kept), "Rezept gemerkt: Kürbissuppe, 2 Zutaten, 1 Schritt.",
-            ActionSheet(listOf(ActionItem(R.string.share_open, ActionTone.PRIMARY))), {}, {}, footer = c.getString(R.string.share_done))
-        sameShape(shown("dialog-nachher-teilen"), "Fertig")
+            ActionSheet(listOf(ActionItem(R.string.share_open, ActionTone.PRIMARY, icon = R.drawable.ic_weiter_pfeil))), {}, {}, footer = c.getString(R.string.share_done))
+        sameShape(shown("dialog-$art-teilen"), "Fertig")
     }
+
+    @Test
+    @Config(qualifiers = "w411dp-h891dp-night-xxhdpi")
+    fun theDialogsLookAlike() = alle("nachher")
+
+    @Test
+    fun andInTheLightTheme() = alle("hell")
 }

@@ -1,43 +1,41 @@
 package cloud.dopp.homes.widget
 
 import android.app.Activity
-import android.app.AlertDialog
 import android.content.Context
 import android.content.Intent
+import android.content.res.ColorStateList
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import android.widget.Button
+import android.widget.FrameLayout
+import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.TextView
 import androidx.core.graphics.ColorUtils
 import androidx.core.graphics.drawable.toDrawable
+import androidx.core.view.isNotEmpty
+import androidx.core.view.isVisible
 import cloud.dopp.homes.R
+import cloud.dopp.homes.data.Card
+import com.google.android.material.bottomsheet.BottomSheetBehavior
+import com.google.android.material.bottomsheet.BottomSheetDialog
 
 /**
- * Draws an [ActionSheet] — the one dialog of the whole app (#113/#114; owner,
- * 2026-11-03: every confirmation looks alike). What — the title; why and what
- * it means — the question; then the actions: the positive one filled in the
- * accent, a secondary one outlined, the one that opens the house outlined in
- * the warning colour; and the neutral footer („Abbrechen“, „Später“,
- * „Fertig“) last. Used by the device actions, the pairing,
- * the battery question and Share → Homes.
+ * Draws an [ActionSheet] — the one question of the whole app (#113/#114; owner, 2026-11-03: every
+ * confirmation looks alike), since 2026-12-26 a sheet from below, where the thumb is: the thing with its
+ * sign and how it is now ([geraet]), or a title and the question; then the actions, each with its sign: the
+ * fitting one filled in the accent, another one quiet, the one that opens the house last, apart, in the
+ * warning colour, its warning right beside it (#92). Swiping it away, the back gesture and a tap beside do
+ * the same nothing, so there is no „Abbrechen“; a footer stands only where its word says more („Später“).
  *
- * The bare `AlertDialog` button row is gone: a sheet is a Homes card with the
- * actions stacked as full-width rows and **Abbrechen pinned underneath them**,
- * outside the scrolling part, so it keeps its place whether the sheet offers one
- * action or ten. The dangerous row (there is exactly one today, `lock.open`)
- * sits last in the stack, in the warning colour, behind its own line of warning
- * — set apart as #92 demanded, but never in the slot the eye has learned to read
- * as "Abbrechen".
- *
- * It also owns the **backdrop** (#114). The action activities are translucent, so
- * without this they showed whatever happened to be on top of the app's task —
- * the last screen the user had open, or the homescreen when no task existed.
- * [scrim] paints the activity's own window instead, so the dialog looks the same
- * whether the app is closed, backgrounded or in front.
+ * It also owns the **backdrop** (#114). The action activities are translucent, so without this they showed
+ * whatever happened to be on top of the app's task. [scrim] paints the activity's own window instead, so the
+ * sheet looks the same whether the app is closed, backgrounded or in front.
  */
 object ActionDialog {
     private const val SCRIM_ALPHA = 0xB3
+    private const val ZEICHEN_ALPHA = 0x24
 
     /**
      * How a dialog activity must be launched (#114). `NEW_TASK` alone let the
@@ -47,13 +45,9 @@ object ActionDialog {
      */
     const val TASK_FLAGS = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_MULTIPLE_TASK
 
-    /** At most this share of the screen goes to the scrolling action stack. */
-    private const val MAX_STACK_FRACTION = 0.55f
-
     /**
-     * Show [sheet] on [activity]. [onPick] gets the index into [ActionSheet.items];
-     * [onCancel] runs for Abbrechen, the back gesture and a tap outside — all
-     * three do the same nothing, which is what makes the footer the safe default.
+     * Show [sheet] on [activity]. [onPick] gets the index into [ActionSheet.items]; [onCancel] runs for the
+     * footer, a swipe, the back gesture and a tap beside.
      */
     fun show(
         activity: Activity,
@@ -62,51 +56,70 @@ object ActionDialog {
         sheet: ActionSheet,
         onPick: (Int) -> Unit,
         onCancel: () -> Unit,
-        /** The neutral footer's word; null: no footer (a dialog that waits for an answer). */
-        footer: CharSequence? = activity.getString(R.string.widget_confirm_no),
+        /** A neutral footer that says more than „Abbrechen“ („Später“, „Fertig“); null: none. */
+        footer: CharSequence? = null,
         /** A translucent action activity paints its window ([scrim]); a screen of the app does not. */
         paintScrim: Boolean = true,
         cancelable: Boolean = true,
-    ): AlertDialog {
+    ): BottomSheetDialog {
         if (paintScrim) scrim(activity)
-        val view = LayoutInflater.from(activity).inflate(R.layout.dialog_action, null)
+        val dialog = BottomSheetDialog(activity, R.style.Theme_Homes_Sheet)
+        val view = LayoutInflater.from(dialog.context).inflate(R.layout.dialog_action, FrameLayout(dialog.context), false)
         view.findViewById<TextView>(R.id.ad_title).text = title
-        val msg = view.findViewById<TextView>(R.id.ad_message)
-        if (message.isNullOrBlank()) msg.visibility = View.GONE else msg.text = message
-
-        val dialog = AlertDialog.Builder(activity, R.style.Theme_Homes_ActionDialog)
-            .setView(view)
-            .setOnCancelListener { onCancel() }
-            .setCancelable(cancelable)
-            .create()
-
-        val stack = view.findViewById<LinearLayout>(R.id.ad_items)
-        for (row in sheet.rows) when (row) {
-            is ActionRow.Note -> stack.addView(note(stack, row.textRes))
-            is ActionRow.Pick -> stack.addView(
-                pick(stack, row.item) {
-                    dialog.dismiss()
-                    onPick(row.index)
-                },
-            )
-            // The footer is part of the layout, not of the stack — that is
-            // precisely what keeps it in one place across every sheet.
-            ActionRow.Cancel -> Unit
+        view.findViewById<TextView>(R.id.ad_message).apply {
+            text = message
+            isVisible = !message.isNullOrBlank()
         }
-        val cancel = view.findViewById<android.widget.Button>(R.id.ad_cancel)
-        if (footer == null) {
-            cancel.visibility = View.GONE
-            view.findViewById<View>(R.id.ad_divider).visibility = View.GONE
-        } else {
-            cancel.text = footer
+        view.findViewById<Button>(R.id.ad_cancel).apply {
+            text = footer
+            isVisible = footer != null
+            setOnClickListener { dialog.cancel() }
         }
-        cancel.setOnClickListener {
-            dialog.dismiss()
-            onCancel()
-        }
-        capStack(activity, view.findViewById(R.id.ad_scroll))
+        dialog.setContentView(view)
+        dialog.setOnCancelListener { onCancel() }
+        dialog.setCancelable(cancelable)
+        dialog.behavior.state = BottomSheetBehavior.STATE_EXPANDED
+        dialog.behavior.skipCollapsed = true
+        aktionen(dialog, sheet, onPick)
         dialog.show()
         return dialog
+    }
+
+    /** The actions of [sheet], in its order; again when the device's state says which one fits. */
+    fun aktionen(dialog: BottomSheetDialog, sheet: ActionSheet, onPick: (Int) -> Unit) {
+        val stack = dialog.findViewById<LinearLayout>(R.id.ad_items) ?: return
+        stack.removeAllViews()
+        val paar = if (sheet.nebeneinander) LinearLayout(stack.context).also(stack::addView) else null
+        for (row in sheet.rows.filterIsInstance<ActionRow.Pick>()) {
+            val gefahr = row.item.tone == ActionTone.DANGEROUS
+            val v = pick(if (gefahr) stack else paar ?: stack, row.item, sheet.noteRes) {
+                dialog.dismiss()
+                onPick(row.index)
+            }
+            if (paar == null || gefahr) {
+                stack.addView(v)
+            } else {
+                val lp = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.MATCH_PARENT, 1f)
+                if (paar.isNotEmpty()) lp.marginStart = stack.resources.getDimensionPixelSize(R.dimen.space_sm)
+                paar.addView(v, lp)
+            }
+        }
+    }
+
+    /** The device's sign in its colour, and how it is now in Homes' words; [card] null: not known (yet), so nothing claimed. */
+    fun geraet(dialog: BottomSheetDialog, entityId: String, card: Card?) {
+        val domain = DeviceShortcuts.domainOf(entityId)
+        val farbe = dialog.context.getColor(DeviceLook.tint(domain, card?.deviceClass, card).farbe)
+        dialog.findViewById<ImageView>(R.id.ad_zeichen)?.apply {
+            isVisible = true
+            setImageResource(DeviceLook.icon(domain, card?.deviceClass, card?.state))
+            imageTintList = ColorStateList.valueOf(farbe)
+            backgroundTintList = ColorStateList.valueOf(ColorUtils.setAlphaComponent(farbe, ZEICHEN_ALPHA))
+        }
+        dialog.findViewById<TextView>(R.id.ad_message)?.apply {
+            isVisible = true // the line keeps its place: nothing moves under the thumb when the word comes
+            text = (card?.wort ?: card?.text)?.let { context.getString(R.string.widget_ist, it) }.orEmpty()
+        }
     }
 
     /**
@@ -117,47 +130,29 @@ object ActionDialog {
     fun scrim(activity: Activity) = activity.window?.setBackgroundDrawable(scrimFarbe(activity).toDrawable())
     fun scrimFarbe(ctx: Context): Int = ColorUtils.setAlphaComponent(ctx.getColor(R.color.gestaltung_bg), SCRIM_ALPHA)
 
-    /** One pickable row: ghost by default, filled for the yes, warned for the door. */
-    private fun pick(parent: ViewGroup, item: ActionItem, onClick: () -> Unit): View {
+    /** One action: quiet by default, filled for the fitting one, outlined red and beside its [note] for the door. */
+    private fun pick(parent: ViewGroup, item: ActionItem, note: Int?, onClick: () -> Unit): View {
         val ctx = parent.context
-        val v = LayoutInflater.from(ctx).inflate(R.layout.item_action_row, parent, false)
-        val label = v.findViewById<TextView>(R.id.ar_label)
-        label.setText(item.labelRes)
-        when (item.tone) {
-            ActionTone.PRIMARY -> {
-                v.setBackgroundResource(R.drawable.btn_homes)
-                label.setTextColor(ctx.getColor(R.color.gestaltung_accent_ink))
-            }
-            ActionTone.NORMAL -> {
-                v.setBackgroundResource(R.drawable.btn_homes_ghost)
-                label.setTextColor(ctx.getColor(R.color.gestaltung_ink))
-            }
-            ActionTone.DANGEROUS -> {
-                v.setBackgroundResource(R.drawable.btn_homes_warn)
-                label.setTextColor(ctx.getColor(R.color.gestaltung_bad))
-            }
+        val gefahr = item.tone == ActionTone.DANGEROUS
+        val v = LayoutInflater.from(ctx).inflate(if (gefahr) R.layout.item_action_note else R.layout.item_action_row, parent, false)
+        if (gefahr && note != null) v.findViewById<TextView>(R.id.ar_hinweis).setText(note)
+        val (grund, tinte) = when (item.tone) {
+            ActionTone.PRIMARY -> R.drawable.btn_homes to R.color.gestaltung_accent_ink
+            ActionTone.NORMAL -> R.drawable.btn_homes_ruhig to R.color.gestaltung_ink
+            ActionTone.DANGEROUS -> R.drawable.btn_homes_warn to R.color.gestaltung_bad
         }
-        v.setOnClickListener { onClick() }
+        v.findViewById<TextView>(R.id.ar_label).apply {
+            setText(item.labelRes)
+            setTextColor(ctx.getColor(tinte))
+        }
+        v.findViewById<ImageView>(R.id.ar_zeichen).apply {
+            setImageResource(item.icon)
+            imageTintList = ColorStateList.valueOf(ctx.getColor(tinte))
+        }
+        v.findViewById<View>(R.id.ar_knopf).apply {
+            setBackgroundResource(grund)
+            setOnClickListener { onClick() }
+        }
         return v
-    }
-
-    /** The warning line above the dangerous block (#92) — not pickable. */
-    private fun note(parent: ViewGroup, textRes: Int): View =
-        (LayoutInflater.from(parent.context)
-            .inflate(R.layout.item_action_note, parent, false) as TextView)
-            .apply { setText(textRes) }
-
-    /**
-     * Keep the stack from pushing Abbrechen off the screen: a sheet may offer
-     * many actions, and a footer that has scrolled away is a footer that has moved.
-     */
-    private fun capStack(activity: Activity, scroll: View) {
-        val max = (activity.resources.displayMetrics.heightPixels * MAX_STACK_FRACTION).toInt()
-        scroll.addOnLayoutChangeListener { v, _, top, _, bottom, _, _, _, _ ->
-            if (bottom - top > max && v.layoutParams.height != max) {
-                v.layoutParams.height = max
-                v.requestLayout()
-            }
-        }
     }
 }

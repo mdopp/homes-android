@@ -1,6 +1,5 @@
 package cloud.dopp.homes.messen
 
-import android.app.AlertDialog
 import android.content.Context
 import android.content.Intent
 import android.os.Bundle
@@ -11,6 +10,7 @@ import cloud.dopp.homes.widget.ActionDialog
 import cloud.dopp.homes.widget.ActionItem
 import cloud.dopp.homes.widget.ActionSheet
 import cloud.dopp.homes.widget.ActionTone
+import com.google.android.material.bottomsheet.BottomSheetDialog
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
@@ -24,7 +24,7 @@ import kotlin.concurrent.thread
  */
 class MessungActivity : ComponentActivity() {
 
-    private var offen: AlertDialog? = null
+    private var offen: BottomSheetDialog? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -50,7 +50,7 @@ class MessungActivity : ComponentActivity() {
                 listOf(
                     ActionItem(R.string.messung_erlauben, ActionTone.PRIMARY),
                     ActionItem(R.string.messung_alle),
-                    ActionItem(R.string.messung_ablehnen),
+                    ActionItem(R.string.messung_ablehnen, icon = R.drawable.ic_nicht),
                 ),
             ),
             onPick = { i ->

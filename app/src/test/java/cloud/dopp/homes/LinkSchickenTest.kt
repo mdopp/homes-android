@@ -20,6 +20,11 @@ import cloud.dopp.homes.teilen.LinkSchicken
 import cloud.dopp.homes.teilen.LinkSchickenActivity
 import cloud.dopp.homes.teilen.Tresor
 import cloud.dopp.homes.teilen.Visitenkarte
+import com.google.android.material.bottomsheet.BottomSheetDialog
+import java.time.Duration
+import java.util.concurrent.CopyOnWriteArrayList
+import java.util.concurrent.TimeUnit
+import javax.crypto.KeyGenerator
 import okhttp3.OkHttpClient
 import okhttp3.mockwebserver.Dispatcher
 import okhttp3.mockwebserver.MockResponse
@@ -40,10 +45,6 @@ import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
 import org.robolectric.shadows.ShadowDialog
 import org.robolectric.shadows.ShadowToast
-import java.time.Duration
-import java.util.concurrent.CopyOnWriteArrayList
-import java.util.concurrent.TimeUnit
-import javax.crypto.KeyGenerator
 
 /**
  * „Link schicken“ on „Kontakt austauschen“ and the launcher's „Kontaktdaten erfragen“ (owner 2026-11-28):
@@ -263,7 +264,7 @@ class LinkSchickenTest {
     @Test
     fun theShortcutAsksWhomFirst() {
         val a = Robolectric.buildActivity(LinkSchickenActivity::class.java, Intent("cloud.dopp.homes.teilen.LINK_SCHICKEN")).setup().get()
-        val d = ShadowDialog.getLatestDialog() as android.app.AlertDialog
+        val d = ShadowDialog.getLatestDialog() as BottomSheetDialog
         assertEquals("Kontaktdaten erfragen", d.findViewById<TextView>(R.id.ad_title)!!.text.toString())
         assertTrue(d.findViewById<TextView>(R.id.ad_message)!!.text.startsWith("Wen möchtest du fragen?"))
         val stapel = d.findViewById<ViewGroup>(R.id.ad_items)!!
@@ -321,7 +322,7 @@ class LinkSchickenTest {
 
     /** The shortcut's question answered: [i] 0 „Neue Person“, 1 „Bestehender Kontakt“. */
     private fun waehle(i: Int) {
-        val d = ShadowDialog.getLatestDialog() as android.app.AlertDialog
+        val d = ShadowDialog.getLatestDialog() as BottomSheetDialog
         d.findViewById<ViewGroup>(R.id.ad_items)!!.getChildAt(i).performClick()
         shadowOf(Looper.getMainLooper()).idle()
     }

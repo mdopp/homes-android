@@ -56,7 +56,7 @@ object Uebergabe {
         val wohin = if (takeout) Ziel.STANDORT else Ziel.MUSIK
         ActionDialog.show(
             activity = a, title = titel, message = a.getString(if (takeout) R.string.musik_zip_takeout else R.string.musik_zip_fremd),
-            sheet = ActionSheet(listOf(ActionItem(if (takeout) R.string.musik_zip_standort else R.string.musik_zip_trotzdem, ActionTone.PRIMARY))),
+            sheet = ActionSheet(listOf(ActionItem(if (takeout) R.string.musik_zip_standort else R.string.musik_zip_trotzdem, ActionTone.PRIMARY, icon = if (takeout) R.drawable.ic_standort else R.drawable.ic_ctl_up))),
             onPick = {
                 fraglich.forEach { (f, n) -> Hochladen.anstellen(a.applicationContext, f, n, wohin) }
                 weiter(fraglich.size, wohin)

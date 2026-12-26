@@ -584,7 +584,6 @@ class HomeActivity : AppCompatActivity() {
             sheet = ActionSheet(listOf(ActionItem(R.string.pairing_confirm_yes, ActionTone.PRIMARY))),
             onPick = { onYes() },
             onCancel = onNo,
-            footer = getString(R.string.pairing_confirm_no),
             paintScrim = false,
         )
     }

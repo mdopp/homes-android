@@ -1,7 +1,6 @@
 package cloud.dopp.homes
 
 import android.app.Activity
-import android.app.AlertDialog
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
@@ -22,6 +21,9 @@ import cloud.dopp.homes.ausloeser.TagActivity
 import cloud.dopp.homes.ausloeser.TagAutomationen
 import cloud.dopp.homes.ausloeser.TagSchreiber
 import cloud.dopp.homes.data.TokenStore
+import com.google.android.material.bottomsheet.BottomSheetDialog
+import java.util.concurrent.CopyOnWriteArrayList
+import java.util.concurrent.TimeUnit
 import okhttp3.OkHttpClient
 import okhttp3.mockwebserver.Dispatcher
 import okhttp3.mockwebserver.MockResponse
@@ -42,8 +44,6 @@ import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
 import org.robolectric.shadows.ShadowDialog
 import org.robolectric.shadows.ShadowToast
-import java.util.concurrent.CopyOnWriteArrayList
-import java.util.concurrent.TimeUnit
 
 /**
  * The tag's own address and what a tag can do (homes ADR 0004 §5, §8, owner
@@ -270,12 +270,12 @@ class TagStandardTest {
         return (0 until g.childCount).map { g.getChildAt(it) }.filterIsInstance<Button>().first { it.text.toString() == text }
     }
 
-    private fun dialog(): AlertDialog = ShadowDialog.getLatestDialog() as AlertDialog
+    private fun dialog(): BottomSheetDialog = ShadowDialog.getLatestDialog() as BottomSheetDialog
 
-    private fun AlertDialog.waehle(text: String) {
+    private fun BottomSheetDialog.waehle(text: String) {
         val stapel = findViewById<LinearLayout>(R.id.ad_items)!!
         (0 until stapel.childCount).map { stapel.getChildAt(it) }
-            .first { it.findViewById<TextView>(R.id.ar_label)?.text?.toString() == text }.performClick()
+            .first { it.findViewById<TextView>(R.id.ar_label)?.text?.toString() == text }.findViewById<android.view.View>(R.id.ar_knopf).performClick()
     }
 
     @Test

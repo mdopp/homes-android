@@ -1,12 +1,15 @@
 package cloud.dopp.homes
 
-import android.app.AlertDialog
 import android.content.Context
 import android.content.Intent
 import android.graphics.drawable.ColorDrawable
+import android.view.View
 import android.widget.Button
 import android.widget.LinearLayout
+import android.widget.TextView
+import androidx.core.view.isVisible
 import androidx.test.core.app.ApplicationProvider
+import cloud.dopp.homes.data.Card
 import cloud.dopp.homes.widget.ActionDialog
 import cloud.dopp.homes.widget.ActionItem
 import cloud.dopp.homes.widget.ActionRow
@@ -17,6 +20,8 @@ import cloud.dopp.homes.widget.ConfirmVerb
 import cloud.dopp.homes.widget.LockChoice
 import cloud.dopp.homes.widget.WidgetActionActivity
 import cloud.dopp.homes.widget.WidgetActionReceiver
+import com.google.android.material.bottomsheet.BottomSheetDialog
+import java.io.File
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotEquals
@@ -28,7 +33,7 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
 import org.robolectric.annotation.Config
 import org.robolectric.shadows.ShadowDialog
-import java.io.File
+import org.robolectric.shadows.ShadowLooper
 
 /**
  * The common shape of every widget action dialog (#113) and the task they run in
@@ -107,8 +112,11 @@ class ActionSheetTest {
         assertEquals(LockChoice.OPEN.service, sheet.items.last().service)
         assertEquals(ActionTone.DANGEROUS, sheet.items.last().tone)
         assertTrue(sheet.hasDangerous)
-        // The bolt directions are positive actions: the one primary style (owner, 2026-11-03).
-        for (item in sheet.items.dropLast(1)) assertEquals(ActionTone.PRIMARY, item.tone)
+        // The one that fits the state is orange, the other quiet; while the state is not known, neither (owner 2026-12-26).
+        fun orange(state: String?) = ActionSheets.lock(1, state).items.filter { it.tone == ActionTone.PRIMARY }.map { it.service }
+        assertEquals(emptyList<String>(), orange(null))
+        assertEquals(listOf("lock.unlock"), orange("locked"))
+        assertEquals(listOf("lock.lock"), orange("unlocked"))
 
         val rows = sheet.rows
         val note = rows.filterIsInstance<ActionRow.Note>().single()
@@ -168,8 +176,6 @@ class ActionSheetTest {
     @Test fun theWordsComeFromTheConfirmTable() {
         assertEquals("Tür öffnen", ctx.getString(ActionSheets.confirm(ConfirmVerb.UNLATCH).items.single().labelRes))
         assertEquals("Abschließen", ctx.getString(ActionSheets.lock(null).items[1].labelRes))
-        // Abbrechen is one string for every sheet — one place, one word.
-        assertEquals("Abbrechen", ctx.getString(R.string.widget_confirm_no))
     }
 
     // --- the task the dialog runs in (#114) -----------------------------------
@@ -220,36 +226,49 @@ class ActionSheetTest {
 
     // --- the drawn dialog -----------------------------------------------------
 
-    /**
-     * The lock chooser as it actually renders: one card, the actions stacked, and
-     * the cancel footer under them. The framework button bar — where the neutral
-     * slot used to put "Tür öffnen" far left and "Abbrechen" right — is empty, so
-     * the old three-forms problem cannot come back through a builder call.
-     */
-    @Test fun theLockChooserRendersAsOneCardWithACancelFooter() {
+    /** The lock chooser as it renders: a sheet with the lock's sign, the two directions side by side, no „Abbrechen“ (owner 2026-12-26). */
+    @Test fun theLockChooserIsASheetWithThePairSideBySide() {
         val intent = Intent(RuntimeEnvironment.getApplication(), WidgetActionActivity::class.java)
             .putExtra(WidgetActionReceiver.EXTRA_ENTITY, "lock.haustuer")
             .putExtra(WidgetActionActivity.EXTRA_LOCK_CHOOSE, true)
         val activity = Robolectric.buildActivity(WidgetActionActivity::class.java, intent).setup().get()
 
-        val dialog = ShadowDialog.getLatestDialog() as AlertDialog
+        val dialog = ShadowDialog.getLatestDialog() as BottomSheetDialog
         assertTrue("a dialog is on screen", dialog.isShowing)
-        for (button in listOf(AlertDialog.BUTTON_NEUTRAL, AlertDialog.BUTTON_POSITIVE, AlertDialog.BUTTON_NEGATIVE)) {
-            val b = dialog.getButton(button)
-            assertTrue("the framework button bar stays empty (#113)", b == null || !b.isShown)
-        }
-        val cancel = dialog.findViewById<Button>(R.id.ad_cancel)!!
-        assertEquals("Abbrechen", cancel.text.toString())
+        assertFalse(dialog.findViewById<Button>(R.id.ad_cancel)!!.isVisible)
+        assertTrue(dialog.findViewById<View>(R.id.ad_zeichen)!!.isVisible)
+        // Without a widget there is no latch bit, so one pair and no warning.
         val stack = dialog.findViewById<LinearLayout>(R.id.ad_items)!!
-        // Without a widget there is no latch bit, so two rows and no warning.
-        assertEquals(2, stack.childCount)
-        // The footer is not inside the scrolling stack — that is what pins it.
-        assertNotEquals(stack, cancel.parent)
+        val paar = stack.getChildAt(0) as LinearLayout
+        assertEquals(listOf(1, 2), listOf(stack.childCount, paar.childCount))
+        assertEquals(LinearLayout.HORIZONTAL, paar.orientation)
 
         // #114: the activity paints its own backdrop instead of showing the app.
         val bg = activity.window.decorView.background
         assertTrue("the dialog gets a defined scrim", bg is ColorDrawable)
         assertEquals(ActionDialog.scrimFarbe(activity), (bg as ColorDrawable).color)
+
+        // swiped away, back, a tap beside: nothing is called, the screen goes
+        dialog.cancel()
+        ShadowLooper.idleMainLooper()
+        assertTrue(activity.isFinishing)
+    }
+
+    /** The state comes later: the sign, the word and the orange change, the buttons keep their places and none is added. */
+    @Test fun theStateNeverMovesAButton() {
+        val a = Robolectric.buildActivity(android.app.Activity::class.java).setup().get()
+        val dialog = ActionDialog.show(a, "Haustür", null, ActionSheets.lock(null), {}, {})
+        ActionDialog.geraet(dialog, "lock.haustuer", null)
+        val stack = dialog.findViewById<LinearLayout>(R.id.ad_items)!!
+        fun worte() = (stack.getChildAt(0) as LinearLayout).let { p -> (0 until p.childCount).map { p.getChildAt(it).findViewById<TextView>(R.id.ar_label).text.toString() } }
+        val vorher = worte()
+        assertEquals("", dialog.findViewById<TextView>(R.id.ad_message)!!.text.toString())
+        assertTrue("the line keeps its place", dialog.findViewById<TextView>(R.id.ad_message)!!.isVisible)
+        ActionDialog.geraet(dialog, "lock.haustuer", Card("lock.haustuer", "Haustür", "lock", null, "locked", null, supportedFeatures = 1, wort = "abgeschlossen"))
+        ActionDialog.aktionen(dialog, ActionSheets.lock(null, "locked")) {}
+        assertEquals("ist abgeschlossen", dialog.findViewById<TextView>(R.id.ad_message)!!.text.toString())
+        assertEquals(vorher, worte())
+        assertEquals(1, stack.childCount)
     }
 
     /**

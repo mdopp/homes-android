@@ -1,22 +1,22 @@
 package cloud.dopp.homes.ui
 
 import android.app.Activity
-import android.app.AlertDialog
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
 import android.os.Bundle
 import cloud.dopp.homes.R
+import cloud.dopp.homes.ausloeser.Ausloeser
 import cloud.dopp.homes.data.ApiClient
 import cloud.dopp.homes.data.ApiClient.Merken
 import cloud.dopp.homes.data.ApiClient.Upload
 import cloud.dopp.homes.data.Napi
 import cloud.dopp.homes.data.ServerStore
-import cloud.dopp.homes.ausloeser.Ausloeser
 import cloud.dopp.homes.widget.ActionDialog
 import cloud.dopp.homes.widget.ActionItem
 import cloud.dopp.homes.widget.ActionSheet
 import cloud.dopp.homes.widget.ActionTone
+import com.google.android.material.bottomsheet.BottomSheetDialog
 import kotlin.concurrent.thread
 
 /**
@@ -36,7 +36,7 @@ import kotlin.concurrent.thread
  */
 class ShareActivity : Activity() {
 
-    private var busy: AlertDialog? = null
+    private var busy: BottomSheetDialog? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -106,7 +106,7 @@ class ShareActivity : Activity() {
     }
 
     /** The one dialog of the app ([ActionDialog]) while Homes works: what happens, no buttons. */
-    private fun waiting(message: String): AlertDialog =
+    private fun waiting(message: String): BottomSheetDialog =
         ActionDialog.show(
             activity = this, title = getString(R.string.share_title), message = message,
             sheet = ActionSheet(emptyList()), onPick = {}, onCancel = {}, footer = null, cancelable = false,
@@ -114,7 +114,7 @@ class ShareActivity : Activity() {
 
     /** What became of the share, in the same dialog: [open] adds „Notiz öffnen“; „Fertig“ closes. */
     private fun said(title: String, message: String, open: String? = null, knopf: Int = R.string.share_open) {
-        val sheet = ActionSheet(listOfNotNull(open?.let { ActionItem(knopf, ActionTone.PRIMARY) }))
+        val sheet = ActionSheet(listOfNotNull(open?.let { ActionItem(knopf, ActionTone.PRIMARY, icon = R.drawable.ic_weiter_pfeil) }))
         ActionDialog.show(
             activity = this, title = title, message = message, sheet = sheet,
             onPick = {

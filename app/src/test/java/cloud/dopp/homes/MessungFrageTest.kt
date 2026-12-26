@@ -16,6 +16,7 @@ import cloud.dopp.homes.messen.Messung
 import cloud.dopp.homes.messen.MessungActivity
 import cloud.dopp.homes.messen.MessungFrage
 import cloud.dopp.homes.messen.MessungFrage.Stand
+import com.google.android.material.bottomsheet.BottomSheetDialog
 import okhttp3.OkHttpClient
 import okhttp3.mockwebserver.Dispatcher
 import okhttp3.mockwebserver.MockResponse
@@ -32,7 +33,7 @@ import org.robolectric.Robolectric
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
-import org.robolectric.shadows.ShadowAlertDialog
+import org.robolectric.shadows.ShadowDialog
 
 /**
  * Homes ADR 0006 §5: nothing is measured before the person's yes on this phone; the question is the notification
@@ -179,9 +180,9 @@ class MessungFrageTest {
         val i = MessungActivity.intent(ctx(), messung)
         assertEquals(messung, MessungActivity.messungAus(i))
         Robolectric.buildActivity(MessungActivity::class.java, i).setup()
-        val d = ShadowAlertDialog.getLatestAlertDialog()
-        assertEquals("Die Werkstatt möchte vom Telefon aus prüfen:", d.findViewById<TextView>(R.id.ad_title).text.toString())
-        assertTrue(d.findViewById<TextView>(R.id.ad_message).text.startsWith("Ist drucker.local auf Port 631 erreichbar?"))
+        val d = (ShadowDialog.getLatestDialog() as BottomSheetDialog)
+        assertEquals("Die Werkstatt möchte vom Telefon aus prüfen:", d.findViewById<TextView>(R.id.ad_title)!!.text.toString())
+        assertTrue(d.findViewById<TextView>(R.id.ad_message)!!.text.startsWith("Ist drucker.local auf Port 631 erreichbar?"))
         assertTrue("asking answers nothing", posts.isEmpty())
     }
 }

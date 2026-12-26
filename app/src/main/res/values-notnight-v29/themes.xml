@@ -3,7 +3,6 @@
      Theme.Homes and its dialogs; the colours themselves are gestaltung.xml beside this file. -->
 <resources>
     <style name="Base.Theme.Homes" parent="Theme.AppCompat.Light.NoActionBar" />
-    <style name="Base.Homes.ActionDialog" parent="android:Theme.Material.Light.Dialog.Alert" />
     <style name="Base.Homes.Material" parent="Theme.MaterialComponents.Light.NoActionBar.Bridge" />
     <style name="Base.Homes.Sheet" parent="Theme.MaterialComponents.Light.BottomSheetDialog" />
 </resources>

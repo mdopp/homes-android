@@ -40,7 +40,7 @@ class LinkSchickenActivity : ComponentActivity() {
             activity = this,
             title = getString(R.string.kurz_erfragen),
             message = getString(R.string.erfragen_frage) + "\n\n" + getString(R.string.erfragen_erklaerung),
-            sheet = ActionSheet(listOf(ActionItem(R.string.erfragen_neu), ActionItem(R.string.erfragen_bestehend))),
+            sheet = ActionSheet(listOf(ActionItem(R.string.erfragen_neu, icon = R.drawable.ic_ctl_plus), ActionItem(R.string.erfragen_bestehend, icon = R.drawable.ic_modul_kontakte))),
             onPick = { i -> if (i == 0) schicken.los() else bestehend() },
             onCancel = { finish() },
         )

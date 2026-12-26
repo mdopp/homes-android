@@ -1,12 +1,10 @@
 package cloud.dopp.homes
 
 import android.app.Activity
-import android.app.AlertDialog
 import android.app.Application
 import android.content.Context
 import android.content.Intent
 import android.os.Looper
-import android.widget.Button
 import android.widget.LinearLayout
 import android.widget.TextView
 import androidx.test.core.app.ApplicationProvider
@@ -16,6 +14,7 @@ import cloud.dopp.homes.widget.HomesPages
 import cloud.dopp.homes.widget.Unterwegs
 import cloud.dopp.homes.widget.WidgetActionActivity
 import cloud.dopp.homes.widget.WidgetActionReceiver
+import com.google.android.material.bottomsheet.BottomSheetDialog
 import okhttp3.mockwebserver.MockResponse
 import okhttp3.mockwebserver.MockWebServer
 import org.junit.After
@@ -58,7 +57,7 @@ class UnterwegsTest {
 
     @After
     fun zu() {
-        (ShadowDialog.getLatestDialog() as? AlertDialog)?.dismiss()
+        (ShadowDialog.getLatestDialog() as? BottomSheetDialog)?.dismiss()
         ctx.getSharedPreferences("homes_server", Context.MODE_PRIVATE).edit().clear().commit()
         TokenStore.clear(ctx)
         server.shutdown()
@@ -76,7 +75,7 @@ class UnterwegsTest {
         }
     }
 
-    private fun frage(): AlertDialog = ShadowDialog.getLatestDialog() as AlertDialog
+    private fun frage(): BottomSheetDialog = ShadowDialog.getLatestDialog() as BottomSheetDialog
 
     private fun satz() = frage().findViewById<TextView>(R.id.ad_message)!!.text.toString()
 
@@ -129,19 +128,21 @@ class UnterwegsTest {
     /** A lock's choice, sent confirmed: refused all the same, and said in the same dialog. */
     @Test
     fun aLocksChoiceOffersTheBrowser() {
+        draussen() // the sheet reads how the lock is
         draussen()
         val i = Intent(ctx, WidgetActionActivity::class.java)
             .putExtra(WidgetActionReceiver.EXTRA_ENTITY, "lock.haustuer")
             .putExtra(WidgetActionActivity.EXTRA_LOCK_CHOOSE, true)
         val screen = Robolectric.buildActivity(WidgetActionActivity::class.java, i).setup().get()
         val wahl = frage()
-        wahl.findViewById<LinearLayout>(R.id.ad_items)!!.getChildAt(0).performClick()
+        (wahl.findViewById<LinearLayout>(R.id.ad_items)!!.getChildAt(0) as LinearLayout).getChildAt(0).performClick()
         bis("the question") { frage() !== wahl }
         assertEquals(SATZ, satz())
         assertFalse("the screen waits for the answer", screen.isFinishing)
-        frage().findViewById<Button>(R.id.ad_cancel)!!.performClick()
+        frage().cancel()
+        shadowOf(Looper.getMainLooper()).idle()
         assertTrue(screen.isFinishing)
-        assertNull("Abbrechen opens nothing", app.nextStartedActivity)
+        assertNull("swiped away opens nothing", app.nextStartedActivity)
     }
 
     /** The vacuum's sheet drives in steps of 250 ms: one question, however many of them are refused. */

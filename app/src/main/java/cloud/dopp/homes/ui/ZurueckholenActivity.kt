@@ -219,7 +219,7 @@ class ZurueckholenActivity : AppCompatActivity() {
             title = getString(R.string.zurueck_schon_da_titel),
             message = resources.getQuantityString(R.plurals.zurueck_schon_da, n, n, plan.konflikte.first().ziel.substringAfterLast('/')),
             sheet = ActionSheet(
-                listOf(ActionItem(R.string.zurueck_ersetzen, ActionTone.PRIMARY), ActionItem(R.string.zurueck_behalten)),
+                listOf(ActionItem(R.string.zurueck_ersetzen, ActionTone.PRIMARY, icon = R.drawable.ic_refresh), ActionItem(R.string.zurueck_behalten)),
             ),
             onPick = { i -> starten(c, q, plan, baum, if (i == 0) plan.konflikte.map { it.ziel }.toSet() else emptySet()) },
             onCancel = { render() },

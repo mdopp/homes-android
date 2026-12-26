@@ -1,7 +1,6 @@
 package cloud.dopp.homes.ui
 
 import android.app.Activity
-import android.app.AlertDialog
 import android.content.ContentResolver
 import android.content.Intent
 import android.net.Uri
@@ -22,6 +21,7 @@ import cloud.dopp.homes.widget.ActionItem
 import cloud.dopp.homes.widget.ActionSheet
 import cloud.dopp.homes.widget.ActionTone
 import cloud.dopp.homes.widget.HomesPages
+import com.google.android.material.bottomsheet.BottomSheetDialog
 import java.io.File
 import java.io.FileInputStream
 import java.io.IOException
@@ -46,7 +46,7 @@ import kotlin.concurrent.thread
  */
 class StandortImportActivity : Activity() {
 
-    private var dialog: AlertDialog? = null
+    private var dialog: BottomSheetDialog? = null
 
     @Volatile
     private var halt = false

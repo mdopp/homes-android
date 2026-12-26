@@ -1,7 +1,6 @@
 package cloud.dopp.homes
 
 import android.app.Activity
-import android.app.AlertDialog
 import android.content.ClipboardManager
 import android.content.Context
 import android.nfc.NdefMessage
@@ -19,6 +18,8 @@ import cloud.dopp.homes.ausloeser.Karte
 import cloud.dopp.homes.ausloeser.NfcSchreiber
 import cloud.dopp.homes.ausloeser.TagBefund
 import cloud.dopp.homes.ausloeser.TagSchreiber
+import com.google.android.material.bottomsheet.BottomSheetDialog
+import java.io.IOException
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -32,7 +33,6 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
 import org.robolectric.shadows.ShadowDialog
-import java.io.IOException
 
 /**
  * A card with data of its own is never written (owner 2026-11-28, a field
@@ -244,7 +244,7 @@ class TagKarteTest {
         val frage = a.findViewById<Button>(R.id.inhalt_eins)
         assertEquals("Ist ein leerer Aufkleber …", frage.text.toString())
         frage.performClick()
-        val d = ShadowDialog.getLatestDialog() as AlertDialog
+        val d = ShadowDialog.getLatestDialog() as BottomSheetDialog
         assertEquals(
             "Falls das eine Zugangskarte ist, gehen ihre Daten verloren. Ist es wirklich ein leerer Aufkleber?",
             d.findViewById<TextView>(R.id.ad_message)!!.text.toString(),
@@ -254,9 +254,9 @@ class TagKarteTest {
         assertNull("Abbrechen: nothing", schreiber.erlaubt)
         assertEquals(View.GONE, a.findViewById<View>(R.id.ausloeser_formular).visibility)
         frage.performClick()
-        val stapel = (ShadowDialog.getLatestDialog() as AlertDialog).findViewById<LinearLayout>(R.id.ad_items)!!
+        val stapel = (ShadowDialog.getLatestDialog() as BottomSheetDialog).findViewById<LinearLayout>(R.id.ad_items)!!
         (0 until stapel.childCount).map { stapel.getChildAt(it) }
-            .first { it.findViewById<TextView>(R.id.ar_label)?.text?.toString() == "Ja, leerer Aufkleber" }.performClick()
+            .first { it.findViewById<TextView>(R.id.ar_label)?.text?.toString() == "Ja, leerer Aufkleber" }.findViewById<android.view.View>(R.id.ar_knopf).performClick()
         shadowOf(Looper.getMainLooper()).idle()
         assertTrue(id.contentEquals(schreiber.erlaubt))
         assertEquals("Neuer Tag erkannt – wie soll er heißen?", a.findViewById<TextView>(R.id.ausloeser_name_titel).text.toString())

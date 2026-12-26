@@ -208,7 +208,8 @@ fails keeps it. A tap acts as the device widget's did, through
 `widget/WidgetActionReceiver`: a light or a switch toggles, a garage, a door
 or a gate opens or closes (asking first: Homes' 403), a lock opens its
 chooser (#92: „Tür öffnen“ only when the card's `supported_features` names a
-latch); a cover with a position opens its level sheet; anything else opens
+latch); both questions are a sheet from below (`widget/ActionDialog`) that
+reads `/napi/portal/state` for how the device is now and which action fits; a cover with a position opens its level sheet; anything else opens
 its page. A long press opens the device's page. When the call is done the
 list is read again. With no favorites the screen says in one sentence how to
 get some.
