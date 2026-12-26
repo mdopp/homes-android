@@ -15,4 +15,13 @@
     <!-- The app-icon shortcut glyphs sit among foreign icons on the home screen;
          they keep the brand blue (#130). -->
     <color name="homes_brand_blue">#3B82F6</color>
+
+    <!-- An area's colour, on its tile and its icon (owner 2026-12-25: „Farbe je Bereich“): six, so one can learn them;
+         what belongs together has the same. The light start screen's are in values-notnight-v29/bereiche.xml. -->
+    <color name="bereich_hoeren">#22D3EE</color>
+    <color name="bereich_sehen">#A78BFA</color>
+    <color name="bereich_papier">#FBBF24</color>
+    <color name="bereich_einkauf">#FB923C</color>
+    <color name="bereich_menschen">#F472B6</color>
+    <color name="bereich_haus">@color/terminal_green</color>
 </resources>

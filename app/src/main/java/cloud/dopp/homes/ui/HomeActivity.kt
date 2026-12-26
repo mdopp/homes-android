@@ -420,6 +420,7 @@ class HomeActivity : AppCompatActivity() {
     /** The tiles ([Ueberblick]), and the head's mic: what the box can do changed. */
     private fun renderBereiche() {
         Ueberblick.zeichnen(this, findViewById(R.id.ueberblick_section), findViewById(R.id.ueberblick_group))
+        KachelIcon.faerben(this)
         mikro()
     }
 

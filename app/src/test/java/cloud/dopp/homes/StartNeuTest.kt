@@ -87,6 +87,26 @@ class StartNeuTest {
         assertEquals("gone from the box: the start screen", listOf(HomeActivity::class.java.name), auf(i).first)
     }
 
+    /** Owner, 2026-12-25: „Farbe je Bereich“; an icon put there before takes its colour once, and still opens the same. */
+    @Test
+    fun iconsOnTheHomeScreenTakeTheirColour() {
+        val manager = ctx().getSystemService(android.content.pm.ShortcutManager::class.java)
+        shadowOf(manager).setIsRequestPinShortcutSupported(true)
+        fun icon() = cloud.dopp.homes.ui.KachelIcon
+        assertEquals(1, listOf("hoeren", "weiterhoeren", "musik-fuer-dich", "album/x").map { icon().farbe(it) }.toSet().size)
+        assertEquals(6, listOf("hoeren", "gesehen", "dokumente", "einkauf", "kontakte", "energie").map { icon().farbe(it) }.toSet().size)
+        KannStore.neu(ctx(), Bereiche.kann(Bereiche.START), "\"h\"")
+        val a = Robolectric.buildActivity(HomeActivity::class.java).setup().get()
+        with(Bereiche) { kacheln(a).first { it.name() == "Einkauf" } }.performLongClick()
+        val vorher = manager.pinnedShortcuts.single()
+        ctx().getSharedPreferences("kachel", Context.MODE_PRIVATE).edit().clear().commit()
+        icon().faerben(a)
+        val nachher = manager.pinnedShortcuts.single()
+        assertEquals(vorher.id to vorher.intent!!.dataString, nachher.id to nachher.intent!!.dataString)
+        assertEquals("Einkauf", nachher.shortLabel)
+        assertEquals(true, ctx().getSharedPreferences("kachel", Context.MODE_PRIVATE).getBoolean("farbig", false))
+    }
+
     /** Owner, 2026-12-24: „Eines das direkt in die aktuellen Wiedergaben geht. Und ein generelles … beide anbieten“. */
     @Test
     fun hoerenHeldOffersWhatPlaysAndTheWhole() {
