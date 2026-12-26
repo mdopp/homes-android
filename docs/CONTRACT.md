@@ -1837,6 +1837,11 @@ los“.) `hoeren/musik/`, played by (x)'s service; Homes' side is homes `docs/RE
 - **The part „Musik“** has rows to push along, eight each: heard last, playlists, favourites; a heading opens the whole list.
   A playlist's picture is four of its covers in one (`Bilder.vier`), also as an icon on the home screen. A song may
   have no `album_id`: then it has no cover (`Lieder.bild` is null).
+- **The time bar** (the owner, 2026-12-26: „auf dem Zeitstrahl die Lautstärke darstellen, damit man schätzen kann wo die
+  richtige Stelle ist“; `Zeitstrahl.kt`) is a song's loudness, `GET …/musik/welle/{id}`, kept on the phone; a piece with
+  chapters has a small gap where each begins. A song's words (`…/text/{id}`) stand below its cover, the line sung marked,
+  a tap jumps there. `db` makes songs equally loud, never louder than their file. „Mix aus diesem Lied“ and what comes
+  behind the last song of a row are `…/mix/{id}`.
 - **„Hören“ held** on the start offers „Weiterhören“, „Musik“, itself and the widget (`KachelIcon.hoeren`); a
   playlist, an album or a station held becomes an icon with its cover or logo, and opens there; a station plays.
 - **Every area has a colour** (the owner, 2026-12-25; `KachelIcon.farbe`, `bereich_…` in `values/colors.xml`), its tile's

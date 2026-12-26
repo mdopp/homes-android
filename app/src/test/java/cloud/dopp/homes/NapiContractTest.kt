@@ -294,12 +294,16 @@ class NapiContractTest {
             Route(
                 "GET", "/napi/hoeren/musik", "internal/napi/musik_spieler.go: alles", headers = setOf("If-None-Match", "ETag"),
                 sends = setOf(
-                    "lieder", "id", "titel", "von", "band", "album", "album_id", "band_id", "cd", "nr", "jahr", "genre", "dauer", "groesse", "dazu_ms", "mal", "zuletzt_ms", "herz",
+                    "lieder", "id", "titel", "von", "band", "album", "album_id", "band_id", "cd", "nr", "jahr", "genre", "dauer", "groesse", "dazu_ms", "mal", "zuletzt_ms", "herz", "db",
                     "herz_alben", "playlists", "name", "eigen", "mix", "fehler",
                 ),
             ),
             Route("GET", "/napi/hoeren/musik/lied/{id}", "internal/napi/musik_spieler.go: lied", query = mapOf("klein" to setOf("1")), headers = setOf("Range")),
             Route("GET", "/napi/hoeren/musik/bild/{id}", "internal/napi/musik_spieler.go: bild"),
+            // the time bar's wave, the words and the mix from one song (owner 2026-12-26; mdopp/homes#585)
+            Route("GET", "/napi/hoeren/musik/welle/{id}", "internal/napi/musik_spieler.go: welle", sends = setOf("welle", "fehler")),
+            Route("GET", "/napi/hoeren/musik/text/{id}", "internal/napi/musik_spieler.go: text", sends = setOf("zeilen", "ab", "text", "fehler")),
+            Route("GET", "/napi/hoeren/musik/mix/{id}", "internal/napi/musik_spieler.go: ausLied", sends = setOf("lieder", "fehler")),
             Route("POST", "/napi/hoeren/musik/herz", "internal/napi/musik_spieler.go: herz", body = setOf("id", "an"), required = setOf("id", "an"), sends = setOf("ok", "fehler")),
             Route("POST", "/napi/hoeren/musik/gehoert", "internal/napi/musik_spieler.go: gehoert", body = setOf("lieder"), required = setOf("lieder"), sends = setOf("genommen", "fehler")),
             Route("POST", "/napi/hoeren/musik/nicht", "internal/napi/musik_spieler.go: nicht", body = setOf("id"), required = setOf("id"), sends = setOf("ok", "fehler")),

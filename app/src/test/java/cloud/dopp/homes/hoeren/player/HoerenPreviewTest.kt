@@ -1,5 +1,7 @@
 package cloud.dopp.homes.hoeren.player
 
+import cloud.dopp.homes.hoeren.musik.Dazu
+import android.widget.Button
 import android.app.Application
 import android.content.Context
 import android.content.res.Configuration
@@ -393,6 +395,15 @@ class HoerenPreviewTest {
         assertEquals("Nächstes Lied", v.findViewById<View>(R.id.spieler_vor).contentDescription)
         listOf(R.id.spieler_vor, R.id.spieler_herz, R.id.spieler_reihe, R.id.spieler_schlaf).forEach { v.findViewById<View>(it).performClick() }
         assertEquals(listOf("springen true", "herz", "reihe", "schlaf"), getippt)
+        // owner 2026-12-26: „auf dem Zeitstrahl die Lautstärke darstellen“
+        val welle = List(120) { i -> (if (i in 40..55 || i in 80..100) 85 else if (i < 8 || i > 112) 15 else 50) + (i * 37) % 15 }
+        val zeilen = listOf("Leinen los, die Nacht ist weit", "Lichter am Kai", "Und keiner fragt, wohin wir gehn").mapIndexed { i, t -> Kapitel(60.0 + 30 * i, t) }
+        val mit = spieler(Spielstand(lied, 97.0, 245.0, spielt = true, bild = listOf("/lied"), herz = true, dazu = Dazu("l1", welle, zeilen)), "lied-welle")
+        assertEquals("Liedtext", mit.findViewById<Button>(R.id.spieler_kapitel).text)
+        assertFalse("lines are no chapters", mit.findViewById<View>(R.id.spieler_kapitel_vor).isVisible)
+        assertEquals("Lichter am Kai", mit.findViewById<TextView>(R.id.spieler_kapitel_jetzt).text)
+        mit.findViewById<View>(R.id.spieler_rolle).scrollTo(0, 2000)
+        malen(mit, "lied-text")
         val dort = spieler(Spielstand(lied, 97.0, 245.0, spielt = true, box = Box("x", "Küche"), laut = 0.4, herz = false, satz = "Läuft auf „Küche“."), "lied-box")
         assertFalse("the phone's own two", dort.findViewById<View>(R.id.spieler_reihe).isVisible)
         assertTrue(dort.findViewById<View>(R.id.spieler_vor).isVisible)

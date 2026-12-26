@@ -19,6 +19,7 @@ import androidx.work.WorkerParameters
 import androidx.work.workDataOf
 import cloud.dopp.homes.R
 import cloud.dopp.homes.auftraege.AuftraegeClient.Antwort
+import cloud.dopp.homes.hoeren.musik.Dazu
 import cloud.dopp.homes.hoeren.musik.Sammlung
 import cloud.dopp.homes.hoeren.musik.Vorrat
 import java.io.IOException
@@ -103,6 +104,7 @@ object Laden {
         thread {
             Speicher.von(ctx).aufraeumen(emptySet(), musik = false)
             Bilder.vergessen(ctx)
+            Dazu.vergessen(ctx)
         }
     }
 }

@@ -98,6 +98,7 @@ class VorratWorker(ctx: Context, params: WorkerParameters) : Worker(ctx, params)
 
     private fun laden(l: Lied, teuer: Boolean): Boolean = try {
         val ganz = Lieder.teil(l)
+        Dazu.welle(applicationContext, l.id)
         Speicher.von(applicationContext).laden(Lieder.stueck(l), Lieder.klein(ganz).takeIf { teuer } ?: ganz) { !isStopped }
         true
     } catch (ignored: IOException) {

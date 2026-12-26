@@ -65,11 +65,21 @@ abstract class MusikSeite : AppCompatActivity(), MTaten {
         LiedBlatt(this, l.titel, listOf(l.von, l.album).filter { it.isNotEmpty() }.joinToString(" · "), Lieder.bild(l.albumId), sammlung.herz(l.id)) { herz(l.id) }
             .mit(R.drawable.ic_playlist, getString(R.string.musik_als_naechstes)) { dazu(l, false) }
             .mit(R.drawable.ic_ans_ende, getString(R.string.musik_ans_ende)) { dazu(l, true) }
+            .mit(R.drawable.ic_modul_musik, getString(R.string.musik_aus_lied)) { ausLied(l) }
             .mit(R.drawable.ic_ctl_plus, getString(R.string.musik_zu_playlist)) { zuPlaylist(l) }
             .mit(R.drawable.ic_laden, getString(if (MOrt(Art.LIED, l.id) in sammlung.fest) R.string.musik_vom_handy else R.string.musik_aufs_handy)) { aufsHandy(MOrt(Art.LIED, l.id)) }
             .mit(R.drawable.ic_band, getString(R.string.musik_zur_band)) { oeffnen(MOrt(Art.BAND, l.band)) }
             .mit(R.drawable.ic_nicht, getString(R.string.musik_nicht_mix)) { tun(R.string.musik_nicht_mix_da) { it.nicht(l.id) } }
             .dialog.show()
+    }
+
+    /** The song, and after it what goes with it. */
+    private fun ausLied(l: Lied) {
+        sagen(getString(R.string.musik_mischt))
+        fragen({ it.ausLied(l.id) }) { a ->
+            sagen(if (a is Antwort.Ok) getString(R.string.musik_mix_da, l.titel) else antwort(a))
+            if (a is Antwort.Ok) spielen(a.wert, 0, gemischt = false)
+        }
     }
 
     private fun dazu(l: Lied, amEnde: Boolean) {

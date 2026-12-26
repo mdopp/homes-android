@@ -169,6 +169,10 @@
     <string name="musik_ans_ende_da">„%s“ kommt am Ende der Liste.</string>
     <string name="musik_zu_playlist">Zu einer Playlist</string>
     <string name="musik_zur_band">Zur Band</string>
+    <string name="musik_aus_lied">Mix aus diesem Lied</string>
+    <string name="musik_mischt">Homes sucht, was dazu passt …</string>
+    <string name="musik_mix_da">Danach kommt, was zu „%1$s“ passt.</string>
+    <string name="musik_text">Liedtext</string>
     <string name="musik_nicht_mix">Nicht mehr in meinen Mix</string>
     <string name="musik_nicht_mix_da">Das Lied kommt nicht mehr in deinen nächsten Mix.</string>
     <string name="musik_playlist_da">Steht in der Playlist.</string>

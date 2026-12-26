@@ -14,6 +14,13 @@ import cloud.dopp.homes.R
 class Schlafuhr(private val player: () -> ExoPlayer) {
     private val uhr = Handler(Looper.getMainLooper())
 
+    /** How loud what plays now is played, so that all are equally loud. */
+    var laut = 1f
+        set(neu) {
+            field = neu
+            player().volume = neu
+        }
+
     /** [minuten] from now; [NACH_DIESEM]: at the end of this piece; [AUS]: not at all. */
     fun stellen(minuten: Int) {
         aus()
@@ -24,7 +31,7 @@ class Schlafuhr(private val player: () -> ExoPlayer) {
 
     fun aus() {
         uhr.removeCallbacksAndMessages(null)
-        player().volume = 1f
+        player().volume = laut
         player().pauseAtEndOfMediaItems = false
         bis = AUS.toLong()
     }
@@ -34,7 +41,7 @@ class Schlafuhr(private val player: () -> ExoPlayer) {
             player().pause()
             return aus()
         }
-        player().volume = noch.toFloat() / SCHRITTE
+        player().volume = laut * noch / SCHRITTE
         uhr.postDelayed({ leiser(noch - 1) }, SCHRITT)
     }
 
