@@ -89,7 +89,7 @@ class Liste(private val ctx: Context, private val ablage: Ablage, private val sp
         return if (worte.isEmpty()) listOf(Zeile.Abo(p, ablage.immerNeueste(p.feed))) + folgen.ifEmpty { listOf(Zeile.Satz(ctx.getString(R.string.hoeren_keine_folgen))) } else gefunden(folgen, suche)
     }
 
-    private fun gruppe(p: Podcast): Zeile.Gruppe {
+    fun gruppe(p: Podcast): Zeile.Gruppe {
         val seit = System.currentTimeMillis() - NEU_MS
         val neu = p.folgen.count { it.am > seit && ablage.neu(it.id) }
         val unten = if (neu > 0) ctx.resources.getQuantityString(R.plurals.hoeren_neu, neu, neu) else p.folgen.firstOrNull()?.let { ctx.getString(R.string.hoeren_zuletzt, tag(it.am)) }.orEmpty()

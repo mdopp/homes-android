@@ -243,6 +243,9 @@ class HoerenActivity : MusikSeite(), ListeTaten {
     override fun oeffnen(o: MOrt) = when (o.art) {
         Art.GEHOERT -> oeffnen(Ort(gehoert = true))
         Art.RADIO -> zu(Reiter.RADIO)
+        Art.PODCASTS -> zu(Reiter.PODCASTS)
+        Art.BUECHER -> zu(Reiter.BUECHER)
+        Art.PODCAST -> oeffnen(Ort(feed = o.was))
         Art.WUENSCHE -> startActivity(WuenscheActivity.intent(this, o.was))
         Art.DATEIEN -> startActivity(Intent(this, MusikDateienActivity::class.java))
         else -> super.oeffnen(o)

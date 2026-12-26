@@ -124,10 +124,10 @@ class Ansicht(private val taten: MTaten, private val andere: ListeAnsicht? = nul
 
     /** A song is played and held as everywhere, the rest opens. */
     private fun kachel(v: View, z: MZeile.Eintrag, ids: List<String>) {
-        worte(v, z.titel, z.unten, z.bild, if (z.stueck == null) R.drawable.ic_modul_musik else R.drawable.ic_modul_podcasts)
+        worte(v, z.titel, z.unten, z.bild, if (z.stueck == null && z.ort.art != Art.PODCAST) R.drawable.ic_modul_musik else R.drawable.ic_modul_podcasts)
         v.setOnClickListener { if (z.stueck != null) andere?.spielen(z.stueck) else if (z.lied != null) taten.spielen(ids, ids.indexOf(z.lied.id)) else taten.oeffnen(z.ort) }
         v.setOnLongClickListener {
-            if (z.stueck != null) andere?.halten(z.stueck) else if (z.lied != null) taten.halten(z.lied) else taten.alsIcon(z.ort, z.titel)
+            if (z.stueck != null) andere?.halten(z.stueck) else if (z.lied != null) taten.halten(z.lied) else if (z.ort.art == Art.PODCAST) taten.oeffnen(z.ort) else taten.alsIcon(z.ort, z.titel)
             true
         }
     }
