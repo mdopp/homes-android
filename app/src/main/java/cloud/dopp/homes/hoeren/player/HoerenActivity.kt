@@ -87,7 +87,6 @@ class HoerenActivity : MusikSeite(), ListeTaten {
         }
         ort = Ort(Reiter.entries[(savedInstanceState ?: intent.extras)?.getInt(REITER) ?: 0], intent.getStringExtra(FEED), intent.getStringExtra(AUTOR), intent.getBooleanExtra(SENDER, false), intent.getBooleanExtra(GEHOERT, false))
         val kopf = findViewById<TextView>(R.id.hoeren_kopf)
-        kopf.isVisible = !ort.teil // „Hören“ was just tapped
         (ort.autor ?: ablage.podcasts.firstOrNull { it.feed == ort.feed }?.titel)?.let { kopf.text = it }
         suche = findViewById(R.id.hoeren_suche)
         zurueckZu(Intent(this, HomeActivity::class.java), suche = suche)

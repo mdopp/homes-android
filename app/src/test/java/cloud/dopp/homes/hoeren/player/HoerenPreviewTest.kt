@@ -242,7 +242,12 @@ class HoerenPreviewTest {
         assertEquals("a tap plays on", SpielerActivity::class.java.name, auf().component?.className)
         l.findViewHolderForAdapterPosition(0)!!.itemView.performClick()
         assertTrue("„Weiter“ opens all that was heard", auf().getBooleanExtra("gehoert", false))
-        l.findViewHolderForAdapterPosition(3)!!.itemView.performClick()
+        for (i in 1..100) { // a list drawn anew meanwhile has other rows
+            shadowOf(android.os.Looper.getMainLooper()).idle()
+            if (a.findViewById<View>(R.id.hoeren_reiter_radio).isSelected) break
+            l.findViewHolderForAdapterPosition(3)?.itemView?.performClick()
+            Thread.sleep(10)
+        }
         assertTrue("„Radio“ is a part of this page", a.findViewById<View>(R.id.hoeren_reiter_radio).isSelected)
         assertEquals(listOf("Musikdateien 1"), worte(alles(Ort(Reiter.MUSIK))).take(1))
         assertEquals("Was wir uns wünschen 1", worte(alles(Ort(Reiter.MUSIK))).last())

@@ -57,10 +57,10 @@
         </LinearLayout>
     </ScrollView>
 
+    <include layout="@layout/leiste" />
+
     <include
         layout="@layout/laeuft_gerade"
         android:layout_width="match_parent"
         android:layout_height="wrap_content" />
-
-    <include layout="@layout/leiste" />
 </LinearLayout>

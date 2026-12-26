@@ -1,11 +1,16 @@
 package cloud.dopp.homes.hoeren.player
 
 import android.view.View
+import android.view.ViewGroup
 import android.widget.ImageButton
 import android.widget.ProgressBar
 import android.widget.TextView
 import androidx.activity.ComponentActivity
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowInsetsCompat.Type
 import androidx.core.view.isVisible
+import androidx.core.view.updateLayoutParams
+import androidx.core.view.updatePadding
 import androidx.lifecycle.DefaultLifecycleObserver
 import androidx.lifecycle.LifecycleOwner
 import cloud.dopp.homes.R
@@ -50,6 +55,9 @@ class LaeuftGerade(private val activity: ComponentActivity, private val anders: 
     private fun zeichnen() {
         val s = wiedergabe.laufendes()?.let { Lieder.finden(activity, it) }
         root.isVisible = s != null
+        if (!root.clipToOutline) ViewCompat.getRootWindowInsets(root)?.let { i -> // a card on the start page, else the foot
+            fuss(root, i.getInsets(Type.navigationBars()).bottom, i.getInsets(Type.tappableElement()).bottom)
+        }
         val jetzt = s?.id?.takeIf { wiedergabe.stand(s).spielt }
         if (jetzt != spielt) {
             spielt = jetzt
@@ -63,6 +71,13 @@ class LaeuftGerade(private val activity: ComponentActivity, private val anders: 
     }
 
     companion object {
+        /** Down to the screen's edge, under the system's [bar]; over its line for gestures only half of it is kept free, [knoepfe] all. */
+        fun fuss(v: View, bar: Int, knoepfe: Int) {
+            (v.parent as ViewGroup).clipToPadding = false
+            v.updatePadding(bottom = maxOf(bar / 2, knoepfe))
+            v.updateLayoutParams<ViewGroup.MarginLayoutParams> { bottomMargin = -bar }
+        }
+
         fun zeigen(v: View, z: Spielstand) {
             val ctx = v.context
             val musik = z.stueck.musik != null
