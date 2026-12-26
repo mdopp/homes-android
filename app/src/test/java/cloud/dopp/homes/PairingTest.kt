@@ -1,6 +1,5 @@
 package cloud.dopp.homes
 
-import android.app.AlertDialog
 import android.content.Context
 import android.content.Intent
 import android.content.SharedPreferences
@@ -13,6 +12,7 @@ import cloud.dopp.homes.data.Pairing
 import cloud.dopp.homes.data.ServerStore
 import cloud.dopp.homes.data.TokenStore
 import cloud.dopp.homes.ui.HomeActivity
+import com.google.android.material.bottomsheet.BottomSheetDialog
 import org.json.JSONObject
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -26,7 +26,7 @@ import org.robolectric.Robolectric
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
-import org.robolectric.shadows.ShadowAlertDialog
+import org.robolectric.shadows.ShadowDialog
 import org.robolectric.shadows.ShadowToast
 
 /**
@@ -103,16 +103,16 @@ class PairingTest {
             .apply { isAccessible = true }.invoke(a, text)
     }
 
-    private fun dialog(): AlertDialog? = ShadowAlertDialog.getLatestAlertDialog()
+    private fun dialog(): BottomSheetDialog? = (ShadowDialog.getLatestDialog() as? BottomSheetDialog)
 
     /** The question the app's one dialog asks (ActionDialog: the card's message). */
-    private fun message(d: AlertDialog): String = d.findViewById<android.widget.TextView>(R.id.ad_message)?.text.toString()
+    private fun message(d: BottomSheetDialog): String = d.findViewById<android.widget.TextView>(R.id.ad_message)?.text.toString()
 
     /** The dialog's yes: its first action. */
-    private fun yes(d: AlertDialog) = d.findViewById<android.view.ViewGroup>(R.id.ad_items)!!.getChildAt(0).performClick()
+    private fun yes(d: BottomSheetDialog) = d.findViewById<android.view.ViewGroup>(R.id.ad_items)!!.getChildAt(0).performClick()
 
     /** Its footer: Abbrechen, Später. */
-    private fun no(d: AlertDialog) = d.findViewById<android.view.View>(R.id.ad_cancel)!!.performClick()
+    private fun no(d: BottomSheetDialog) = d.cancel()
 
     /** Say yes; the dialog delivers the click through the main looper. */
     private fun confirm() {

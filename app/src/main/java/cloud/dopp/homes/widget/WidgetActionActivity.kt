@@ -4,7 +4,6 @@ import android.app.Activity
 import android.content.Context
 import android.content.Intent
 import android.os.Bundle
-import cloud.dopp.homes.R
 import cloud.dopp.homes.data.ApiClient
 import kotlin.concurrent.thread
 
@@ -66,45 +65,35 @@ class WidgetActionActivity : Activity() {
         showConfirm(entityId, service)
     }
 
-    /**
-     * The confirm dialog for one service call — the single shape every action
-     * dialog wears (#113): the question on a Homes card, the yes as a full-width
-     * row, Abbrechen underneath it. Wording follows the service's own direction
-     * (#85, [ConfirmVerb]).
-     */
-    private fun showConfirm(entityId: String, service: String) {
-        val action = ConfirmVerb.of(service)
-        val verb = getString(ConfirmWording.verbRes(action))
-        ActionDialog.show(
-            activity = this,
-            title = getString(R.string.widget_confirm_title),
-            message = getString(R.string.widget_confirm_msg, label(entityId), verb),
-            sheet = ActionSheets.confirm(action),
-            onPick = { runService(entityId, service) },
-            onCancel = { finish() },
-        )
-    }
+    /** The question for one service call: the device, how it is now, and the one button that names the service's own direction (#85). */
+    private fun showConfirm(entityId: String, service: String) =
+        fragen(entityId, { runService(entityId, service) }) { ActionSheets.confirm(ConfirmVerb.of(service)) }
 
     /**
-     * A lock's chooser (#92). **This pick is the confirmation** — the user named
-     * the direction in a dialog that carries the device's name, so the call goes
-     * out `confirmed = true`. "Tür öffnen" appears only when the lock's card
-     * said it has a latch ([EXTRA_FEATURES], read from the card the start screen
-     * shows); without it — an app-icon shortcut carries none — [LockChooser]
-     * offers the two bolt directions only, the conservative side.
+     * A lock's chooser (#92). **This pick is the confirmation** — the user named the direction in a sheet that
+     * carries the device's name, so the call goes out `confirmed = true`. „Tür öffnen“ appears only when the
+     * lock's card said it has a latch ([EXTRA_FEATURES], read from the card the start screen shows); without
+     * it — an app-icon shortcut carries none — [LockChooser] offers the two bolt directions only. The card read
+     * here never adds a button: one that comes late would push the others from under the thumb.
      */
     private fun showLockChooser(entityId: String) {
         val features = intent.getIntExtra(EXTRA_FEATURES, -1).takeIf { it >= 0 }
-        val sheet = ActionSheets.lock(features)
-        ActionDialog.show(
-            activity = this,
-            title = getString(R.string.widget_lock_title, label(entityId)),
-            message = null,
-            sheet = sheet,
-            onPick = { i -> sheet.items[i].service?.let { runService(entityId, it) } ?: finish() },
-            // Abbrechen does nothing at all — no call.
-            onCancel = { finish() },
-        )
+        val dienste = ActionSheets.lock(features).items.map { it.service }
+        fragen(entityId, { i -> dienste[i]?.let { runService(entityId, it) } ?: finish() }) { ActionSheets.lock(features, it) }
+    }
+
+    /** The sheet at once by the device's name; how it is now, and which action fits, as soon as Homes says it. */
+    private fun fragen(entityId: String, onPick: (Int) -> Unit, sheet: (state: String?) -> ActionSheet) {
+        val dialog = ActionDialog.show(this, label(entityId), null, sheet(null), onPick, { finish() })
+        ActionDialog.geraet(dialog, entityId, null)
+        thread {
+            val card = runCatching { ApiClient(applicationContext).getCard(entityId) }.getOrNull() ?: return@thread
+            runOnUiThread {
+                if (!dialog.isShowing) return@runOnUiThread
+                ActionDialog.geraet(dialog, entityId, card)
+                ActionDialog.aktionen(dialog, sheet(card.state), onPick)
+            }
+        }
     }
 
     /**

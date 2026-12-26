@@ -1,7 +1,6 @@
 package cloud.dopp.homes
 
 import android.app.Activity
-import android.app.AlertDialog
 import android.content.Context
 import android.content.Intent
 import android.nfc.NdefMessage
@@ -22,6 +21,8 @@ import cloud.dopp.homes.ausloeser.TagSchreiber
 import cloud.dopp.homes.ausloeser.WlanTag
 import cloud.dopp.homes.ausloeser.WlanUebernahme
 import cloud.dopp.homes.data.TokenStore
+import com.google.android.material.bottomsheet.BottomSheetDialog
+import java.util.concurrent.CopyOnWriteArrayList
 import okhttp3.mockwebserver.Dispatcher
 import okhttp3.mockwebserver.MockResponse
 import okhttp3.mockwebserver.MockWebServer
@@ -41,7 +42,6 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
 import org.robolectric.shadows.ShadowDialog
-import java.util.concurrent.CopyOnWriteArrayList
 
 /**
  * A written tag held to the Auslöser screen says what is on it before
@@ -215,12 +215,12 @@ class TagInhaltTest {
 
     /** The question's message, and its „Überschreiben“ row. */
     private fun frage(): Pair<String, View> {
-        val d = ShadowDialog.getLatestDialog() as AlertDialog
+        val d = ShadowDialog.getLatestDialog() as BottomSheetDialog
         assertTrue(d.isShowing)
         val stapel = d.findViewById<LinearLayout>(R.id.ad_items)!!
         val ja = (0 until stapel.childCount).map { stapel.getChildAt(it) }
             .first { it.findViewById<TextView>(R.id.ar_label)?.text?.toString() == "Überschreiben" }
-        return d.findViewById<TextView>(R.id.ad_message)!!.text.toString() to ja
+        return d.findViewById<TextView>(R.id.ad_message)!!.text.toString() to ja.findViewById(R.id.ar_knopf)
     }
 
     @Test
@@ -329,7 +329,7 @@ class TagInhaltTest {
         assertEquals("Überschreiben", a.eins().text.toString())
         assertEquals(View.GONE, a.zwei().visibility)
         a.eins().performClick()
-        (ShadowDialog.getLatestDialog() as AlertDialog).cancel()
+        (ShadowDialog.getLatestDialog() as BottomSheetDialog).cancel()
         shadowOf(Looper.getMainLooper()).idle()
         assertNull("no: nothing allowed", schreiber.erlaubt)
         a.eins().performClick()

@@ -23,6 +23,9 @@ import cloud.dopp.homes.data.Napi
 import cloud.dopp.homes.data.TokenStore
 import cloud.dopp.homes.kann.Kann
 import cloud.dopp.homes.kann.Liste
+import com.google.android.material.bottomsheet.BottomSheetDialog
+import java.util.concurrent.CopyOnWriteArrayList
+import java.util.concurrent.TimeUnit
 import okhttp3.OkHttpClient
 import okhttp3.mockwebserver.Dispatcher
 import okhttp3.mockwebserver.MockResponse
@@ -41,8 +44,6 @@ import org.robolectric.Robolectric
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
-import java.util.concurrent.CopyOnWriteArrayList
-import java.util.concurrent.TimeUnit
 
 /**
  * The phone as a trigger (homes ADR 0004 §1): what a tag says in both forms,
@@ -475,7 +476,7 @@ class AusloeserTest {
         val a = bildschirm()
         a.ersteZeile().performClick()
         a.findViewById<Button>(R.id.ausloeser_entfernen).performClick()
-        val dialog = org.robolectric.shadows.ShadowDialog.getLatestDialog() as android.app.AlertDialog
+        val dialog = org.robolectric.shadows.ShadowDialog.getLatestDialog() as BottomSheetDialog
         assertTrue(dialog.isShowing)
         val stapel = dialog.findViewById<LinearLayout>(R.id.ad_items)!!
         val texte = (0 until stapel.childCount).map { i ->
@@ -484,7 +485,7 @@ class AusloeserTest {
         assertTrue("one question before: $texte", homes.anfragen.none { it.first.startsWith("DELETE") })
         val zeile = (0 until stapel.childCount).map { stapel.getChildAt(it) }
             .first { it.findViewById<TextView>(R.id.ar_label)?.text?.toString() == "Entfernen" }
-        zeile.performClick()
+        zeile.findViewById<android.view.View>(R.id.ar_knopf).performClick()
         warte { a.stand() == "„Bürotür“ ist entfernt." }
         assertEquals("„Bürotür“ ist entfernt.", a.stand())
         assertEquals("DELETE /napi/ausloeser/tag/homes-0123456789ab", homes.anfragen.last { it.first.startsWith("DELETE") }.first)

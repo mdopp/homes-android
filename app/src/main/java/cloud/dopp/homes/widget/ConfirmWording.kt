@@ -3,26 +3,22 @@ package cloud.dopp.homes.widget
 import cloud.dopp.homes.R
 
 /**
- * String resources for a [ConfirmVerb] (#85) — the question's verb and the
- * matching positive button. Kept next to the mapping (and off the Activity) so a
+ * The word and the sign of a [ConfirmVerb]'s button (#85). Kept next to the mapping (and off the Activity) so a
  * JVM test can assert that the button never contradicts the stated direction.
  */
 object ConfirmWording {
 
-    /** Lower-case verb for `widget_confirm_msg` ("… wirklich %2$s?"). */
-    fun verbRes(verb: ConfirmVerb): Int = when (verb) {
-        ConfirmVerb.LOCK -> R.string.widget_verb_lock
-        ConfirmVerb.UNLOCK -> R.string.widget_verb_unlock
-        ConfirmVerb.UNLATCH -> R.string.widget_verb_unlatch
-        ConfirmVerb.CLOSE -> R.string.widget_verb_close
-        ConfirmVerb.OPEN -> R.string.widget_verb_open
-        ConfirmVerb.ARM -> R.string.widget_verb_arm
-        ConfirmVerb.DISARM -> R.string.widget_verb_disarm
-        ConfirmVerb.TOGGLE -> R.string.widget_verb_toggle
-        ConfirmVerb.NEUTRAL -> R.string.widget_verb_neutral
+    /** The sign beside the word: what the device looks like afterwards. */
+    fun iconRes(verb: ConfirmVerb): Int = when (verb) {
+        ConfirmVerb.LOCK, ConfirmVerb.ARM -> R.drawable.ic_lock_locked
+        ConfirmVerb.UNLOCK, ConfirmVerb.DISARM -> R.drawable.ic_lock_unlocked
+        ConfirmVerb.UNLATCH -> R.drawable.ic_lock_open
+        ConfirmVerb.CLOSE -> R.drawable.ic_garage_closed
+        ConfirmVerb.OPEN -> R.drawable.ic_garage_open
+        ConfirmVerb.TOGGLE, ConfirmVerb.NEUTRAL -> R.drawable.ic_switch
     }
 
-    /** Label of the confirming button — same verb, capitalised. */
+    /** Label of the confirming button. */
     fun positiveRes(verb: ConfirmVerb): Int = when (verb) {
         ConfirmVerb.LOCK -> R.string.widget_confirm_lock
         ConfirmVerb.UNLOCK -> R.string.widget_confirm_unlock

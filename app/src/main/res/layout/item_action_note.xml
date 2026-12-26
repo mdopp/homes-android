@@ -1,12 +1,47 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- The warning above the dangerous block of an action sheet (#92/#113). -->
-<TextView xmlns:android="http://schemas.android.com/apk/res/android"
-    style="@style/Text.Homes.Body"
+<!-- The one that opens the house or takes something away (#92/#113): set apart, its warning right beside it. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:layout_marginTop="@dimen/space_xs"
-    android:layout_marginBottom="@dimen/space_xs"
-    android:paddingStart="4dp"
-    android:paddingEnd="4dp"
-    android:textSize="@dimen/text_label"
-    android:textColor="@color/gestaltung_bad" />
+    android:layout_marginTop="@dimen/space_md"
+    android:layout_marginBottom="@dimen/space_sm"
+    android:gravity="center_vertical"
+    android:orientation="horizontal">
+
+    <TextView
+        android:id="@+id/ar_hinweis"
+        style="@style/Text.Homes.Label"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_marginEnd="@dimen/space_md"
+        android:layout_weight="1" />
+
+    <LinearLayout
+        android:id="@+id/ar_knopf"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:minHeight="56dp"
+        android:gravity="center"
+        android:orientation="horizontal"
+        android:paddingStart="12dp"
+        android:paddingEnd="12dp"
+        android:clickable="true"
+        android:focusable="true"
+        tools:ignore="UseCompoundDrawables">
+
+        <ImageView
+            android:id="@+id/ar_zeichen"
+            android:layout_width="24dp"
+            android:layout_height="24dp"
+            android:layout_marginEnd="@dimen/space_xs"
+            android:importantForAccessibility="no"
+            tools:src="@drawable/ic_check" />
+
+        <TextView
+            android:id="@+id/ar_label"
+            style="@style/Text.Homes.Title"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content" />
+    </LinearLayout>
+</LinearLayout>

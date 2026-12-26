@@ -1,19 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="widget_confirm_title">Bestätigen</string>
-    <!-- %1$s = Gerätename, %2$s = Verb aus widget_verb_* (#85). -->
-    <string name="widget_confirm_msg">%1$s wirklich %2$s?</string>
-    <!-- Verben: aus dem Dienst domain.action abgeleitet, siehe ConfirmVerb. -->
-    <string name="widget_verb_open">öffnen</string>
-    <string name="widget_verb_close">schließen</string>
-    <string name="widget_verb_lock">abschließen</string>
-    <string name="widget_verb_unlock">aufschließen</string>
-    <string name="widget_verb_unlatch">per Türöffner öffnen</string>
-    <string name="widget_verb_arm">scharf schalten</string>
-    <string name="widget_verb_disarm">unscharf schalten</string>
-    <string name="widget_verb_toggle">umschalten</string>
-    <!-- Unbekannter Dienst: keine Richtung behaupten. -->
-    <string name="widget_verb_neutral">schalten</string>
+    <!-- How a device is now, under its name. %1$s = Homes' word („zu“, „abgeschlossen“). -->
+    <string name="widget_ist">ist %1$s</string>
     <!-- Bestätigen-Knopf: dasselbe Verb, groß. -->
     <string name="widget_confirm_open">Öffnen</string>
     <string name="widget_confirm_close">Schließen</string>
@@ -26,7 +14,6 @@
     <string name="widget_confirm_disarm">Unscharf schalten</string>
     <string name="widget_confirm_toggle">Umschalten</string>
     <string name="widget_confirm_neutral">Schalten</string>
-    <string name="widget_confirm_no">Abbrechen</string>
 
     <!-- Warnung ueber dem folgenschweren Eintrag eines Aktionsdialogs (#92/#113).
          Steht direkt ueber "Tuer oeffnen", nie ueber einem harmlosen Eintrag. -->
@@ -43,9 +30,6 @@
     <string name="unterwegs_satz">Unterwegs geht Schalten nur mit VPN oder im Browser, mit dem zweiten Faktor.</string>
     <string name="unterwegs_browser">Im Browser schalten</string>
 
-    <!-- Die Auswahl eines Schlosses (#92). %1$s = Gerätename. Die Wörter der
-         Einträge kommen aus widget_confirm_* (#85), nicht von hier. -->
-    <string name="widget_lock_title">%1$s · Schloss</string>
 
     <!-- The device widget (restored by the owner, 2026-11-03): one device per widget. -->
     <string name="widget_device_label">Gerät</string>

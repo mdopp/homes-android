@@ -3,6 +3,8 @@ package cloud.dopp.homes
 import android.app.Notification
 import android.app.NotificationManager
 import android.content.Context
+import android.view.View
+import android.widget.TextView
 import androidx.test.core.app.ApplicationProvider
 import androidx.work.ListenableWorker
 import androidx.work.WorkInfo
@@ -15,11 +17,11 @@ import cloud.dopp.homes.hochladen.HochladenWorker
 import cloud.dopp.homes.hochladen.MusikClient
 import cloud.dopp.homes.hochladen.MusikDatei
 import cloud.dopp.homes.hochladen.Stand
-import cloud.dopp.homes.ui.HomeActivity
-import android.view.View
-import android.widget.TextView
-import org.robolectric.Robolectric
 import cloud.dopp.homes.hochladen.Ziel
+import cloud.dopp.homes.ui.HomeActivity
+import com.google.android.material.bottomsheet.BottomSheetDialog
+import java.io.File
+import java.util.concurrent.Executors
 import okhttp3.mockwebserver.MockResponse
 import okhttp3.mockwebserver.MockWebServer
 import org.junit.After
@@ -29,11 +31,10 @@ import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
+import org.robolectric.Robolectric
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
-import java.io.File
-import java.util.concurrent.Executors
 
 /**
  * Hochladen, the app's second background job (owner, 2026-11-04): what
@@ -97,21 +98,21 @@ class HochladenTest {
         assertEquals("not a ZIP at all", MusikDatei.Zip.FREMD, MusikDatei.zip(lied(100)))
     }
 
-    private fun teilen(datei: File): android.app.AlertDialog {
+    private fun teilen(datei: File): BottomSheetDialog {
         koppeln("https://homes.example")
         val i = android.content.Intent(android.content.Intent.ACTION_SEND).setType("application/zip")
             .putExtra(android.content.Intent.EXTRA_STREAM, android.net.Uri.fromFile(datei))
         Robolectric.buildActivity(cloud.dopp.homes.hochladen.MusikTeilenActivity::class.java, i).create()
         repeat(40) {
             org.robolectric.shadows.ShadowLooper.idleMainLooper()
-            val d = org.robolectric.shadows.ShadowDialog.getLatestDialog() as android.app.AlertDialog?
+            val d = org.robolectric.shadows.ShadowDialog.getLatestDialog() as BottomSheetDialog?
             if (d != null && d.findViewById<TextView>(R.id.ad_message)?.text?.contains("?") == true) return d
             Thread.sleep(50)
         }
         throw AssertionError("no question")
     }
 
-    private fun ja(d: android.app.AlertDialog) = d.findViewById<android.view.ViewGroup>(R.id.ad_items)!!.getChildAt(0).performClick()
+    private fun ja(d: BottomSheetDialog) = d.findViewById<android.view.ViewGroup>(R.id.ad_items)!!.getChildAt(0).performClick()
 
     @Test fun aZipWithoutMusicIsAskedAboutFirst() {
         val d = teilen(zip("urlaub.zip", "Urlaub/IMG_0001.jpg"))
@@ -130,7 +131,8 @@ class HochladenTest {
 
     @Test fun cancelledTheCopyGoesAndNothingIsQueued() {
         val d = teilen(zip("urlaub.zip", "Urlaub/IMG_0001.jpg"))
-        d.findViewById<android.view.View>(R.id.ad_cancel)!!.performClick()
+        d.cancel()
+        org.robolectric.shadows.ShadowLooper.idleMainLooper()
         assertTrue(Auftraege.alle(ctx()).isEmpty())
         assertTrue("no copy left", File(ctx().filesDir, "hochladen").listFiles().orEmpty().isEmpty())
     }

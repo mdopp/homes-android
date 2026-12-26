@@ -1,59 +1,78 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- The one shape every widget action dialog has (#113). Title + optional
-     question, the actions as a scrollable stack, and "Abbrechen" pinned below
-     the divider — outside the scroll, so the safe answer sits in the same place
-     whether the sheet offers one action or ten. -->
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<!-- The app's one question (#113), a sheet from below, where the thumb is: the thing with its sign, its name and
+     how it is now (or a title and the question), then the actions. Swiped away or tapped beside: nothing happens. -->
+<androidx.core.widget.NestedScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
-    android:layout_height="wrap_content"
-    android:orientation="vertical"
-    android:background="@drawable/card_homes"
-    android:padding="@dimen/space_md">
+    android:layout_height="wrap_content">
 
-    <TextView
-        android:id="@+id/ad_title"
-        style="@style/Text.Homes.Headline"
+    <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:paddingStart="4dp"
-        android:paddingEnd="4dp"
-        android:layout_marginBottom="@dimen/space_xs" />
+        android:orientation="vertical"
+        android:paddingStart="@dimen/space_lg"
+        android:paddingEnd="@dimen/space_lg"
+        android:paddingTop="@dimen/space_sm"
+        android:paddingBottom="@dimen/space_lg">
 
-    <TextView
-        android:id="@+id/ad_message"
-        style="@style/Text.Homes.Body"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:paddingStart="4dp"
-        android:paddingEnd="4dp"
-        android:layout_marginBottom="@dimen/space_sm" />
+        <View
+            android:layout_width="36dp"
+            android:layout_height="4dp"
+            android:layout_gravity="center_horizontal"
+            android:layout_marginBottom="20dp"
+            android:background="@drawable/blatt_griff" />
 
-    <ScrollView
-        android:id="@+id/ad_scroll"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:scrollbars="none">
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="@dimen/space_lg"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <ImageView
+                android:id="@+id/ad_zeichen"
+                android:layout_width="56dp"
+                android:layout_height="56dp"
+                android:layout_marginEnd="@dimen/space_md"
+                android:background="@drawable/blatt_kreis"
+                android:padding="13dp"
+                android:importantForAccessibility="no"
+                android:visibility="gone"
+                tools:src="@drawable/ic_garage_closed" />
+
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:orientation="vertical">
+
+                <TextView
+                    android:id="@+id/ad_title"
+                    style="@style/Text.Homes.Headline"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content" />
+
+                <TextView
+                    android:id="@+id/ad_message"
+                    style="@style/Text.Homes.Body"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="4dp"
+                    android:accessibilityLiveRegion="polite" />
+            </LinearLayout>
+        </LinearLayout>
 
         <LinearLayout
             android:id="@+id/ad_items"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:orientation="vertical" />
-    </ScrollView>
 
-    <View
-        android:id="@+id/ad_divider"
-        android:layout_width="match_parent"
-        android:layout_height="1dp"
-        android:layout_marginTop="@dimen/space_xs"
-        android:layout_marginBottom="@dimen/space_sm"
-        android:background="@color/gestaltung_line" />
-
-    <Button
-        android:id="@+id/ad_cancel"
-        style="@style/Widget.Homes.Button.Ghost"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:text="@string/widget_confirm_no" />
-
-</LinearLayout>
+        <Button
+            android:id="@+id/ad_cancel"
+            style="@style/Widget.Homes.Button.Ghost"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:visibility="gone" />
+    </LinearLayout>
+</androidx.core.widget.NestedScrollView>

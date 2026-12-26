@@ -25,7 +25,6 @@
     <string name="pairing_confirm_setup">Mit %1$s koppeln? Die App wechselt dann zu Homes unter dieser Adresse und speichert den Zugang.</string>
     <string name="pairing_confirm_server">Mit %1$s verbinden und dort koppeln?</string>
     <string name="pairing_confirm_yes">Koppeln</string>
-    <string name="pairing_confirm_no">Abbrechen</string>
     <string name="pairing_refused">Homes hat diese Kopplung nicht angenommen. Tippe noch einmal auf „Koppeln“.</string>
     <string name="pairing_unreachable">Homes ist gerade nicht erreichbar. Tippe in ein paar Minuten noch einmal auf „Koppeln“.</string>
     <string name="pairing_not_saved">Der Zugang ließ sich auf diesem Telefon nicht speichern. Die App ist nicht gekoppelt; bitte neu koppeln.</string>

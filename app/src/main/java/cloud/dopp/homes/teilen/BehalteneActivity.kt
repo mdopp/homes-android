@@ -55,7 +55,7 @@ class BehalteneActivity : AppCompatActivity() {
             activity = this,
             title = getString(R.string.behalten_weg_titel, name),
             message = null,
-            sheet = ActionSheet(listOf(ActionItem(R.string.ausloeser_entfernen, ActionTone.DANGEROUS)), R.string.behalten_weg_hinweis),
+            sheet = ActionSheet(listOf(ActionItem(R.string.ausloeser_entfernen, ActionTone.DANGEROUS, icon = R.drawable.ic_nicht)), R.string.behalten_weg_hinweis),
             onPick = {
                 Behalten.weg(this, i)
                 render()

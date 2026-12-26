@@ -7,7 +7,6 @@
          Applied in AndroidManifest to the application + activities so the
          onboarding/pairing/config screens stop looking like stock Android. -->
     <style name="Base.Theme.Homes" parent="Theme.AppCompat.NoActionBar" />
-    <style name="Base.Homes.ActionDialog" parent="android:Theme.Material.Dialog.Alert" />
     <style name="Base.Homes.Material" parent="Theme.MaterialComponents.NoActionBar.Bridge" />
     <style name="Base.Homes.Sheet" parent="Theme.MaterialComponents.BottomSheetDialog" />
 
@@ -50,10 +49,6 @@
         <item name="textAllCaps">false</item>
     </style>
 
-    <style name="Widget.Homes.DialogButton.Platform" parent="android:Widget.Material.Button.Borderless.Colored">
-        <item name="android:textAllCaps">false</item>
-    </style>
-
     <!-- Same theme, but drawn over whatever is behind (used by the widget config
          activity so the picker floats on a dimmed backdrop). -->
     <style name="Theme.Homes.Config" parent="Theme.Homes" />
@@ -63,18 +58,6 @@
          of them — the confirm, the lock chooser, the colour palette and whatever
          sheet comes next — because the point of the ticket is that they stop
          looking like three different dialogs. -->
-    <style name="Theme.Homes.ActionDialog" parent="Base.Homes.ActionDialog">
-        <item name="android:colorAccent">@color/gestaltung_accent</item>
-        <item name="android:colorBackground">@color/gestaltung_panel</item>
-        <item name="android:windowBackground">@android:color/transparent</item>
-        <item name="android:backgroundDimAmount">0.55</item>
-        <item name="android:windowMinWidthMajor">80%</item>
-        <item name="android:windowMinWidthMinor">92%</item>
-        <item name="android:textColorPrimary">@color/gestaltung_ink</item>
-        <item name="android:textColorSecondary">@color/gestaltung_muted</item>
-        <item name="android:buttonBarButtonStyle">@style/Widget.Homes.DialogButton.Platform</item>
-    </style>
-
 
     <!-- Filled, rounded primary button: the accent, its words in accent-ink (gestaltung's .button). -->
     <style name="Widget.Homes.Button" parent="Widget.AppCompat.Button">

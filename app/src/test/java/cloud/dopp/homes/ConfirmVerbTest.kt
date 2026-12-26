@@ -78,7 +78,7 @@ class ConfirmVerbTest {
     @Test
     fun everyVerbHasItsOwnWording() {
         val verbs = ConfirmVerb.values().toList()
-        assertEquals(verbs.size, verbs.map { ConfirmWording.verbRes(it) }.distinct().size)
+        assertEquals("a word and a sign for each", verbs.size, verbs.map { ConfirmWording.positiveRes(it) to ConfirmWording.iconRes(it) }.distinct().size)
         // The button label may repeat ("Öffnen" for cover open and the latch)
         // but must never carry the opposite direction's label.
         for (a in verbs) {
@@ -92,9 +92,8 @@ class ConfirmVerbTest {
 
     @Test
     fun positiveButtonFollowsTheStatedVerb() {
-        // Same lookup key for question and button — they cannot drift apart.
         assertEquals(R.string.widget_confirm_lock, ConfirmWording.positiveRes(ConfirmVerb.of("lock.lock")))
-        assertEquals(R.string.widget_verb_lock, ConfirmWording.verbRes(ConfirmVerb.of("lock.lock")))
+        assertEquals(R.drawable.ic_lock_locked, ConfirmWording.iconRes(ConfirmVerb.of("lock.lock")))
         assertEquals(
             R.string.widget_confirm_disarm,
             ConfirmWording.positiveRes(ConfirmVerb.of("alarm_control_panel.alarm_disarm")),
