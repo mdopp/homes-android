@@ -33,7 +33,7 @@ import cloud.dopp.homes.sicherung.Erlaubnis
 import cloud.dopp.homes.sicherung.KontakteLauf
 import cloud.dopp.homes.sicherung.Lauf
 import cloud.dopp.homes.sicherung.Meldung
-import cloud.dopp.homes.sicherung.NachrichtenLauf
+import cloud.dopp.homes.sicherung.AnrufLauf
 import cloud.dopp.homes.sicherung.Rueckholung
 import cloud.dopp.homes.sicherung.SafOrdner
 import cloud.dopp.homes.sicherung.SicherungStore
@@ -52,10 +52,10 @@ import kotlin.concurrent.thread
  * „Meine Daten“ opens Homes' page of that name (homes#342): every source,
  * E-Mail and the scans too, with when it last arrived on the box.
  *
- * Kontakte and SMS und Anrufe are switches (laib ADR 0029), off until the
- * person turns one on: READ_CONTACTS, and READ_SMS with READ_CALL_LOG.
+ * Kontakte and Anrufe are switches (laib ADR 0029), off until the
+ * person turns one on: READ_CONTACTS, and READ_CALL_LOG.
  * Turning one on asks for its permission; refused, it stays off with a
- * sentence. A sideloaded app on Android 13+ cannot even ask for SMS and the
+ * sentence. A sideloaded app on Android 13+ cannot even ask for the
  * call log ("restricted settings"): then the sentence says how to allow
  * them in App-Info. „Jetzt sichern“ starts a run at once and shows its progress.
  */
@@ -79,7 +79,7 @@ class SicherungActivity : AppCompatActivity() {
     /** A switch: its permissions, and its key in `/napi/kann`'s `sicherung` (homes ADR 0001 §2). */
     private enum class Schalter(val rechte: Array<String>, val key: String) {
         KONTAKTE(Erlaubnis.KONTAKTE_SCHALTER, Napi.TEIL_KONTAKTE),
-        SMS(Erlaubnis.SMS, Quelle.SMS.wire),
+        ANRUFE(Erlaubnis.ANRUFE, Quelle.ANRUFE.wire),
     }
 
     /** Why a switch stayed off, until the next try; [appInfo]: a tap opens the app's settings. */
@@ -94,8 +94,8 @@ class SicherungActivity : AppCompatActivity() {
         antwort(Schalter.KONTAKTE)
     }
 
-    private val erlaubeSms = registerForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) {
-        antwort(Schalter.SMS)
+    private val erlaubeAnrufe = registerForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) {
+        antwort(Schalter.ANRUFE)
     }
 
     /** True while the screen sets a switch itself: that is no tap. */
@@ -274,7 +274,7 @@ class SicherungActivity : AppCompatActivity() {
     // --- „Jetzt sichern“ ------------------------------------------------------
 
     private fun jetzt() {
-        if (Lauf.QUELLEN.none(::freigegeben) && !an(Schalter.KONTAKTE) && !an(Schalter.SMS)) {
+        if (Lauf.QUELLEN.none(::freigegeben) && !an(Schalter.KONTAKTE) && !an(Schalter.ANRUFE)) {
             zustand(getString(R.string.sicherung_jetzt_ohne_ordner))
             return
         }
@@ -299,7 +299,7 @@ class SicherungActivity : AppCompatActivity() {
                     val quelle = getString(
                         when (f.quelle) {
                             Quelle.SIGNAL -> R.string.sicherung_signal
-                            Quelle.SMS -> R.string.sicherung_sms
+                            Quelle.ANRUFE -> R.string.sicherung_anrufe
                             else -> R.string.sicherung_whatsapp
                         },
                     )
@@ -332,24 +332,24 @@ class SicherungActivity : AppCompatActivity() {
         findViewById<TextView>(R.id.sicherung_zustand).text = text
     }
 
-    // --- Kontakte, SMS und Anrufe (laib ADR 0029) --------------------------------
+    // --- Kontakte und Anrufe (laib ADR 0029) --------------------------------
 
     private fun schalterView(art: Schalter): SwitchCompat =
-        findViewById(if (art == Schalter.KONTAKTE) R.id.handy_kontakte else R.id.handy_sms)
+        findViewById(if (art == Schalter.KONTAKTE) R.id.handy_kontakte else R.id.handy_anrufe)
 
     private fun meldungView(art: Schalter): TextView =
-        findViewById(if (art == Schalter.KONTAKTE) R.id.handy_kontakte_meldung else R.id.handy_sms_meldung)
+        findViewById(if (art == Schalter.KONTAKTE) R.id.handy_kontakte_meldung else R.id.handy_anrufe_meldung)
 
     private fun standView(art: Schalter): TextView =
-        findViewById(if (art == Schalter.KONTAKTE) R.id.handy_kontakte_stand else R.id.handy_sms_stand)
+        findViewById(if (art == Schalter.KONTAKTE) R.id.handy_kontakte_stand else R.id.handy_anrufe_stand)
 
     /** On in the app, and still allowed by Android. */
     private fun an(art: Schalter): Boolean = gewollt(art) && Erlaubnis.hat(this, art.rechte)
 
-    private fun gewollt(art: Schalter): Boolean = if (art == Schalter.KONTAKTE) store.kontakteAn() else store.smsAn()
+    private fun gewollt(art: Schalter): Boolean = if (art == Schalter.KONTAKTE) store.kontakteAn() else store.anrufeAn()
 
     private fun merke(art: Schalter, an: Boolean) {
-        if (art == Schalter.KONTAKTE) store.setzeKontakteAn(an) else store.setzeSmsAn(an)
+        if (art == Schalter.KONTAKTE) store.setzeKontakteAn(an) else store.setzeAnrufeAn(an)
         SicherungWorker.planen(applicationContext)
     }
 
@@ -371,7 +371,7 @@ class SicherungActivity : AppCompatActivity() {
         }
         gefragt = SystemClock.elapsedRealtime()
         try {
-            (if (art == Schalter.KONTAKTE) erlaubeKontakte else erlaubeSms).launch(art.rechte)
+            (if (art == Schalter.KONTAKTE) erlaubeKontakte else erlaubeAnrufe).launch(art.rechte)
         } catch (e: Exception) {
             antwort(art)
         }
@@ -393,14 +393,14 @@ class SicherungActivity : AppCompatActivity() {
         val ohneDialog = SystemClock.elapsedRealtime() - gefragt < OHNE_DIALOG_MS &&
             art.rechte.none { shouldShowRequestPermissionRationale(it) }
         hinweise[art] = when {
-            art == Schalter.SMS && (gesperrt() || (Build.VERSION.SDK_INT >= 33 && ohneDialog)) ->
-                Hinweis(getString(R.string.handy_sms_gesperrt), appInfo = true)
+            art == Schalter.ANRUFE && (gesperrt() || (Build.VERSION.SDK_INT >= 33 && ohneDialog)) ->
+                Hinweis(getString(R.string.handy_anrufe_gesperrt), appInfo = true)
             ohneDialog -> Hinweis(
-                getString(if (art == Schalter.KONTAKTE) R.string.handy_kontakte_einstellungen else R.string.handy_sms_einstellungen),
+                getString(if (art == Schalter.KONTAKTE) R.string.handy_kontakte_einstellungen else R.string.handy_anrufe_einstellungen),
                 appInfo = true,
             )
             else -> Hinweis(
-                getString(if (art == Schalter.KONTAKTE) R.string.handy_kontakte_abgelehnt else R.string.handy_sms_abgelehnt),
+                getString(if (art == Schalter.KONTAKTE) R.string.handy_kontakte_abgelehnt else R.string.handy_anrufe_abgelehnt),
                 appInfo = false,
             )
         }
@@ -408,7 +408,7 @@ class SicherungActivity : AppCompatActivity() {
     }
 
     /**
-     * Android 13+ keeps SMS and the call log from an app installed outside a
+     * Android 13+ keeps the call log from an app installed outside a
      * store ("restricted settings") until the person allows it in App-Info.
      * The app op says so where Android has it; elsewhere the instant refusal does.
      */
@@ -434,7 +434,7 @@ class SicherungActivity : AppCompatActivity() {
     }
 
     private fun renderSchalter(art: Schalter) {
-        val spur: ViewGroup = findViewById(if (art == Schalter.KONTAKTE) R.id.handy_kontakte_spur else R.id.handy_sms_spur)
+        val spur: ViewGroup = findViewById(if (art == Schalter.KONTAKTE) R.id.handy_kontakte_spur else R.id.handy_anrufe_spur)
         val fehlt = Spuren.teil(this, spur, KannStore.kann(this), Liste.SICHERUNG, art.key, ::render)
         setzt = true
         schalterView(art).isChecked = an(art) && !fehlt
@@ -456,10 +456,10 @@ class SicherungActivity : AppCompatActivity() {
 
     /** The line under [art]'s switch: why it stayed off, or its last word when that was not good. */
     private fun meldungSatz(art: Schalter): String? {
-        val m = if (art == Schalter.KONTAKTE) store.kontakteMeldung() else store.meldung(Quelle.SMS)
+        val m = if (art == Schalter.KONTAKTE) store.kontakteMeldung() else store.meldung(Quelle.ANRUFE)
         return hinweise[art]?.satz
             ?: if (gewollt(art) && !Erlaubnis.hat(this, art.rechte)) {
-                if (art == Schalter.KONTAKTE) KontakteLauf.KEINE_ERLAUBNIS else NachrichtenLauf.KEINE_ERLAUBNIS
+                if (art == Schalter.KONTAKTE) KontakteLauf.KEINE_ERLAUBNIS else AnrufLauf.KEINE_ERLAUBNIS
             } else if (gewollt(art) && m != null && m.art != Meldung.Art.OK) {
                 m.satz
             } else {
@@ -472,8 +472,8 @@ class SicherungActivity : AppCompatActivity() {
         val letzte: Pair<Long, String>? = if (art == Schalter.KONTAKTE) {
             store.kontakte()?.let { (zeit, e) -> zeit to Anzeige.kontakte(e.kontakte, e.neu, e.geaendert, e.entfernt) }
         } else {
-            store.letzte()?.let { (zeit, zahlen) -> zeit to Anzeige.nachrichten(zahlen) }
-                ?: store.uebertragen(Quelle.SMS)?.let { (zeit, _) -> zeit to "" }
+            store.letzte()?.let { (zeit, n) -> zeit to Anzeige.anrufe(n) }
+                ?: store.uebertragen(Quelle.ANRUFE)?.let { (zeit, _) -> zeit to "" }
         }
         return when {
             letzte == null -> getString(R.string.sicherung_bereit)

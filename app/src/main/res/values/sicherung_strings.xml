@@ -8,7 +8,7 @@
 
     <string name="sicherung_whatsapp">WhatsApp</string>
     <string name="sicherung_signal">Signal</string>
-    <string name="sicherung_sms">SMS und Anrufe</string>
+    <string name="sicherung_anrufe">Anrufe</string>
     <!-- the one line of a source: ✓ and when, or ⚠ and why -->
     <string name="sicherung_ok">✓ Zuletzt übertragen: %1$s</string>
     <string name="sicherung_bereit">✓ Bereit – kommt beim nächsten Sichern</string>

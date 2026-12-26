@@ -26,56 +26,23 @@
     <issue
         id="ApplySharedPref"
         message="Consider using `apply()` instead; `commit` writes its data to persistent storage immediately, whereas `apply` will handle it in the background"
-        errorLine1="        p.edit().putLong(MARKE + art.wire, wert).commit()"
-        errorLine2="                                                 ~~~~~~~~">
+        errorLine1="        p.edit().putLong(MARKE, wert).commit()"
+        errorLine2="                                      ~~~~~~~~">
         <location
             file="src/main/java/cloud/dopp/homes/sicherung/SicherungStore.kt"
             line="87"
-            column="50"/>
+            column="39"/>
     </issue>
 
     <issue
         id="ApplySharedPref"
         message="Consider using `apply()` instead; `commit` writes its data to persistent storage immediately, whereas `apply` will handle it in the background"
-        errorLine1="            p.edit().remove(AUSSTEHEND + name).commit()"
-        errorLine2="                                               ~~~~~~~~">
+        errorLine1="        e.commit()"
+        errorLine2="          ~~~~~~~~">
         <location
             file="src/main/java/cloud/dopp/homes/sicherung/SicherungStore.kt"
-            line="95"
-            column="48"/>
-    </issue>
-
-    <issue
-        id="ApplySharedPref"
-        message="Consider using `apply()` instead; `commit` writes its data to persistent storage immediately, whereas `apply` will handle it in the background"
-        errorLine1="            p.edit().putString(AUSSTEHEND + name, ausstehendZeile(marken)).commit()"
-        errorLine2="                                                                           ~~~~~~~~">
-        <location
-            file="src/main/java/cloud/dopp/homes/sicherung/SicherungStore.kt"
-            line="97"
-            column="76"/>
-    </issue>
-
-    <issue
-        id="ApplySharedPref"
-        message="Consider using `apply()` instead; `commit` writes its data to persistent storage immediately, whereas `apply` will handle it in the background"
-        errorLine1="            p.edit().remove(ZAHLEN + name).commit()"
-        errorLine2="                                           ~~~~~~~~">
-        <location
-            file="src/main/java/cloud/dopp/homes/sicherung/SicherungStore.kt"
-            line="106"
-            column="44"/>
-    </issue>
-
-    <issue
-        id="ApplySharedPref"
-        message="Consider using `apply()` instead; `commit` writes its data to persistent storage immediately, whereas `apply` will handle it in the background"
-        errorLine1="            p.edit().putString(ZAHLEN + name, ausstehendZeile(zahlen.mapValues { it.value.toLong() })).commit()"
-        errorLine2="                                                                                                       ~~~~~~~~">
-        <location
-            file="src/main/java/cloud/dopp/homes/sicherung/SicherungStore.kt"
-            line="108"
-            column="104"/>
+            line="101"
+            column="11"/>
     </issue>
 
     <issue
@@ -228,7 +195,7 @@
         errorLine2="                                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
             file="src/main/java/cloud/dopp/homes/ui/HomeActivity.kt"
-            line="646"
+            line="591"
             column="33"/>
     </issue>
 
@@ -376,17 +343,6 @@
     </issue>
 
     <issue
-        id="PermissionImpliesUnsupportedChromeOsHardware"
-        message="Permission exists without corresponding hardware `&lt;uses-feature android:name=&quot;android.hardware.telephony&quot; required=&quot;false&quot;>` tag"
-        errorLine1="    &lt;uses-permission android:name=&quot;android.permission.READ_SMS&quot; />"
-        errorLine2="     ~~~~~~~~~~~~~~~">
-        <location
-            file="src/main/AndroidManifest.xml"
-            line="28"
-            column="6"/>
-    </issue>
-
-    <issue
         id="DataExtractionRules"
         message="The attribute `android:allowBackup` is deprecated from Android 12 and higher and may be removed in future versions. Consider adding the attribute `android:dataExtractionRules` specifying an `@xml` resource which configures cloud backups and device transfers on Android 12 and higher."
         errorLine1="        android:allowBackup=&quot;false&quot;"
@@ -444,44 +400,11 @@
     <issue
         id="UseKtx"
         message="Use the KTX extension function `String.toUri` instead?"
-        errorLine1="        cr.query(Uri.parse(&quot;content://mms/$id/addr&quot;), arrayOf(&quot;address&quot;, &quot;type&quot;, &quot;charset&quot;), null, null, null)?.use { c ->"
-        errorLine2="                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
-        <location
-            file="src/main/java/cloud/dopp/homes/sicherung/Handy.kt"
-            line="430"
-            column="18"/>
-    </issue>
-
-    <issue
-        id="UseKtx"
-        message="Use the KTX extension function `String.toUri` instead?"
-        errorLine1="        cr.query(Uri.parse(&quot;content://mms/part&quot;), null, &quot;mid = ?&quot;, arrayOf(id.toString()), &quot;seq ASC&quot;)?.use { c ->"
-        errorLine2="                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
-        <location
-            file="src/main/java/cloud/dopp/homes/sicherung/Handy.kt"
-            line="438"
-            column="18"/>
-    </issue>
-
-    <issue
-        id="UseKtx"
-        message="Use the KTX extension function `String.toUri` instead?"
-        errorLine1="                    runCatching { cr.openInputStream(Uri.parse(&quot;content://mms/part/$teilId&quot;)) }.getOrNull()"
-        errorLine2="                                                     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
-        <location
-            file="src/main/java/cloud/dopp/homes/sicherung/Handy.kt"
-            line="445"
-            column="54"/>
-    </issue>
-
-    <issue
-        id="UseKtx"
-        message="Use the KTX extension function `String.toUri` instead?"
         errorLine1="        open(Uri.parse(HomesPages.url(base, page)))"
         errorLine2="             ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
             file="src/main/java/cloud/dopp/homes/ui/HomeActivity.kt"
-            line="413"
+            line="359"
             column="14"/>
     </issue>
 
@@ -492,7 +415,7 @@
         errorLine2="        ~~~~~~~~~~~~">
         <location
             file="src/main/java/cloud/dopp/homes/ui/HomeActivity.kt"
-            line="626"
+            line="571"
             column="9"/>
     </issue>
 
@@ -503,19 +426,19 @@
         errorLine2="                                                                             ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
             file="src/main/java/cloud/dopp/homes/ui/HomeActivity.kt"
-            line="646"
+            line="591"
             column="78"/>
     </issue>
 
     <issue
         id="UseKtx"
         message="Use the KTX extension function `String.toUri` instead?"
-        errorLine1="            Intent(Intent.ACTION_VIEW, Uri.parse(url(base, page, from))).addCategory(Intent.CATEGORY_BROWSABLE)"
-        errorLine2="                                       ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        errorLine1="            val uri = Uri.parse(url(base, page, from))"
+        errorLine2="                      ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
             file="src/main/java/cloud/dopp/homes/widget/HomesPages.kt"
-            line="86"
-            column="40"/>
+            line="101"
+            column="23"/>
     </issue>
 
     <issue
@@ -730,7 +653,7 @@
     <issue
         id="UseKtx"
         message="Use the KTX extension function `SharedPreferences.edit` instead?"
-        errorLine1="        p.edit().putBoolean(SMS_AN, an).remove(MELDUNG + Quelle.SMS.wire).apply()"
+        errorLine1="        p.edit().putBoolean(ANRUFE_AN, an).remove(MELDUNG + Quelle.ANRUFE.wire).apply()"
         errorLine2="        ~~~~~~~~">
         <location
             file="src/main/java/cloud/dopp/homes/sicherung/SicherungStore.kt"
@@ -741,7 +664,7 @@
     <issue
         id="UseKtx"
         message="Use the KTX extension function `SharedPreferences.edit` instead?"
-        errorLine1="        p.edit().putLong(MARKE + art.wire, wert).commit()"
+        errorLine1="        p.edit().putLong(MARKE, wert).commit()"
         errorLine2="        ~~~~~~~~">
         <location
             file="src/main/java/cloud/dopp/homes/sicherung/SicherungStore.kt"
@@ -752,55 +675,22 @@
     <issue
         id="UseKtx"
         message="Use the KTX extension function `SharedPreferences.edit` instead?"
-        errorLine1="            p.edit().remove(AUSSTEHEND + name).commit()"
-        errorLine2="            ~~~~~~~~">
+        errorLine1="        val e = p.edit()"
+        errorLine2="                ~~~~~~~~">
         <location
             file="src/main/java/cloud/dopp/homes/sicherung/SicherungStore.kt"
             line="95"
-            column="13"/>
+            column="17"/>
     </issue>
 
     <issue
         id="UseKtx"
         message="Use the KTX extension function `SharedPreferences.edit` instead?"
-        errorLine1="            p.edit().putString(AUSSTEHEND + name, ausstehendZeile(marken)).commit()"
-        errorLine2="            ~~~~~~~~">
-        <location
-            file="src/main/java/cloud/dopp/homes/sicherung/SicherungStore.kt"
-            line="97"
-            column="13"/>
-    </issue>
-
-    <issue
-        id="UseKtx"
-        message="Use the KTX extension function `SharedPreferences.edit` instead?"
-        errorLine1="            p.edit().remove(ZAHLEN + name).commit()"
-        errorLine2="            ~~~~~~~~">
-        <location
-            file="src/main/java/cloud/dopp/homes/sicherung/SicherungStore.kt"
-            line="106"
-            column="13"/>
-    </issue>
-
-    <issue
-        id="UseKtx"
-        message="Use the KTX extension function `SharedPreferences.edit` instead?"
-        errorLine1="            p.edit().putString(ZAHLEN + name, ausstehendZeile(zahlen.mapValues { it.value.toLong() })).commit()"
-        errorLine2="            ~~~~~~~~">
-        <location
-            file="src/main/java/cloud/dopp/homes/sicherung/SicherungStore.kt"
-            line="108"
-            column="13"/>
-    </issue>
-
-    <issue
-        id="UseKtx"
-        message="Use the KTX extension function `SharedPreferences.edit` instead?"
-        errorLine1="        p.edit().putString(LETZTE, &quot;$zeit|&quot; + ausstehendZeile(zahlen.mapValues { it.value.toLong() })).apply()"
+        errorLine1="        p.edit().putString(LETZTE, &quot;$zeit|$ANRUFE$anrufe&quot;).apply()"
         errorLine2="        ~~~~~~~~">
         <location
             file="src/main/java/cloud/dopp/homes/sicherung/SicherungStore.kt"
-            line="113"
+            line="105"
             column="9"/>
     </issue>
 
@@ -811,7 +701,7 @@
         errorLine2="        ~~~~~~~~">
         <location
             file="src/main/java/cloud/dopp/homes/sicherung/SicherungStore.kt"
-            line="125"
+            line="115"
             column="9"/>
     </issue>
 
@@ -822,7 +712,7 @@
         errorLine2="        ~~~~~~~~">
         <location
             file="src/main/java/cloud/dopp/homes/sicherung/SicherungStore.kt"
-            line="133"
+            line="123"
             column="9"/>
     </issue>
 

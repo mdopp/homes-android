@@ -81,10 +81,6 @@ object Anzeige {
                 entfernt.takeIf { it > 0 }?.let { "${zahl(it)} entfernt" },
             )).joinToString(", ")
 
-    /** What the last transfer of SMS and calls carried: `1.234 SMS, 56 MMS, 789 Anrufe`; a kind with none is left out. */
-    fun nachrichten(zahlen: Map<Art, Int>): String = listOfNotNull(
-        zahlen[Art.SMS]?.takeIf { it > 0 }?.let { "${zahl(it)} SMS" },
-        zahlen[Art.MMS]?.takeIf { it > 0 }?.let { "${zahl(it)} MMS" },
-        zahlen[Art.ANRUFE]?.takeIf { it > 0 }?.let { "${zahl(it)} ${if (it == 1) "Anruf" else "Anrufe"}" },
-    ).joinToString(", ")
+    /** What the last transfer of calls carried: `789 Anrufe`; nothing for none. */
+    fun anrufe(n: Int): String = if (n > 0) "${zahl(n)} ${if (n == 1) "Anruf" else "Anrufe"}" else ""
 }

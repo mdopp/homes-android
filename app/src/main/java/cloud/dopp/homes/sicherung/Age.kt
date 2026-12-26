@@ -17,7 +17,7 @@ import java.security.SecureRandom
 /**
  * age v1 (https://age-encryption.org/v1) to one X25519 recipient, encrypt
  * only: everything Daten sichern sends — WhatsApp's and Signal's backups
- * (archiv#64), the SMS and the call log, a shared export — is encrypted on
+ * (archiv#64), the call log, a shared export — is encrypted on
  * the phone for the person's archive Briefkasten (laib ADR 0029) before a
  * byte leaves it. Streaming: the payload goes in 64 KiB chunks, never the
  * whole file in memory. [ab] gives the encrypted bytes from any offset for a

@@ -20,13 +20,13 @@ object Telefon {
     fun name(ctx: Context): String =
         runCatching { Settings.Global.getString(ctx.contentResolver, "device_name") }.getOrNull()?.takeIf { it.isNotBlank() } ?: Build.MODEL
 
-    /** The backup parts set up on this phone: a granted folder, or the SMS switch. */
+    /** The backup parts set up on this phone: a granted folder, or the calls' switch. */
     fun teile(ctx: Context): List<Teil> {
         val s = SicherungStore(ctx)
         return listOfNotNull(
             Teil(Quelle.WHATSAPP, "WhatsApp", s.uebertragen(Quelle.WHATSAPP)?.first).takeIf { s.ordner(Quelle.WHATSAPP) != null },
             Teil(Quelle.SIGNAL, "Signal", s.uebertragen(Quelle.SIGNAL)?.first).takeIf { s.ordner(Quelle.SIGNAL) != null },
-            Teil(Quelle.SMS, "SMS und Anrufe", s.uebertragen(Quelle.SMS)?.first).takeIf { s.smsAn() },
+            Teil(Quelle.ANRUFE, "Anrufe", s.uebertragen(Quelle.ANRUFE)?.first).takeIf { s.anrufeAn() },
         )
     }
 

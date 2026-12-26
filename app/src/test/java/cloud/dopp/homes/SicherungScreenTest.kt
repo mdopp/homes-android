@@ -162,7 +162,7 @@ class SicherungScreenTest {
     }
 
     /**
-     * Kontakte, SMS und Anrufe (laib ADR 0029): two cards, the switch in the
+     * Kontakte und Anrufe (laib ADR 0029): two cards, the switch in the
      * title row, off, and while off nothing else (owner 2026-11-08).
      */
     @Test
@@ -170,7 +170,7 @@ class SicherungScreenTest {
         val a = Robolectric.buildActivity(SicherungActivity::class.java).setup().get()
         mapOf(
             R.id.handy_kontakte_karte to (R.id.handy_kontakte to "Kontakte"),
-            R.id.handy_sms_karte to (R.id.handy_sms to "SMS und Anrufe"),
+            R.id.handy_anrufe_karte to (R.id.handy_anrufe to "Anrufe"),
         ).forEach { (karteId, t) ->
             val (schalterId, titel) = t
             val karte = a.findViewById<ViewGroup>(karteId)
@@ -188,23 +188,20 @@ class SicherungScreenTest {
     @Test
     fun theStatusLinesFollowTheOtherCards() {
         val app = shadowOf(ctx() as android.app.Application)
-        app.grantPermissions(android.Manifest.permission.READ_CONTACTS, android.Manifest.permission.WRITE_CONTACTS, android.Manifest.permission.READ_SMS, android.Manifest.permission.READ_CALL_LOG)
+        app.grantPermissions(android.Manifest.permission.READ_CONTACTS, android.Manifest.permission.WRITE_CONTACTS, android.Manifest.permission.READ_CALL_LOG)
         val store = cloud.dopp.homes.sicherung.SicherungStore(ctx())
         store.setzeKontakteAn(true)
-        store.setzeSmsAn(true)
+        store.setzeAnrufeAn(true)
         var a = Robolectric.buildActivity(SicherungActivity::class.java).setup().get()
-        listOf(R.id.handy_kontakte_stand, R.id.handy_sms_stand).forEach {
+        listOf(R.id.handy_kontakte_stand, R.id.handy_anrufe_stand).forEach {
             assertEquals("✓ Bereit – kommt beim nächsten Sichern", a.findViewById<TextView>(it).text.toString())
         }
         store.merkeKontakte(1_762_050_000_000, cloud.dopp.homes.data.SicherungClient.Kontakte(412, 3, 1, 0))
-        store.merkeLetzte(
-            1_762_050_000_000,
-            mapOf(cloud.dopp.homes.sicherung.Art.SMS to 1234, cloud.dopp.homes.sicherung.Art.MMS to 56, cloud.dopp.homes.sicherung.Art.ANRUFE to 789),
-        )
+        store.merkeLetzte(1_762_050_000_000, 789)
         a = Robolectric.buildActivity(SicherungActivity::class.java).setup().get()
         val zeit = cloud.dopp.homes.sicherung.Anzeige.zeit(1_762_050_000_000)
         assertEquals("✓ Zuletzt übertragen: $zeit – 412 Kontakte, 3 neu, 1 geändert", a.findViewById<TextView>(R.id.handy_kontakte_stand).text.toString())
-        assertEquals("✓ Zuletzt übertragen: $zeit – 1.234 SMS, 56 MMS, 789 Anrufe", a.findViewById<TextView>(R.id.handy_sms_stand).text.toString())
+        assertEquals("✓ Zuletzt übertragen: $zeit – 789 Anrufe", a.findViewById<TextView>(R.id.handy_anrufe_stand).text.toString())
         WorkManager.getInstance(ctx()).cancelAllWork()
     }
 

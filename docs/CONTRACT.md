@@ -273,7 +273,7 @@ foreground. It sends:
 **Every file goes up encrypted for the person's archive** (archiv#64, the
 owner: messages live in the person's sealed archive, Homes only relays bytes
 it cannot read). The app age-encrypts it (age v1, one X25519 recipient: `GET
-/napi/sicherung/schluessel`, as the SMS below) while it reads it, and names it
+/napi/sicherung/schluessel`, as the calls below) while it reads it, and names it
 `<pfad>.age` with the encrypted size (known beforehand: the header, the
 nonce, the plaintext and 16 bytes a 64 KiB chunk) — in `/fehlend` too, whose
 answer names the `.age` paths. No copy is made on the phone: `Age.ab` gives
@@ -357,7 +357,7 @@ to their `pfad` below it, the media first and the database last.
   folders and files and writes into them, never deletes, renames, moves or
   copies one (`ManifestTest`).
 
-### Kontakte, SMS und Anrufe
+### Kontakte und Anrufe
 
 (laib ADR 0029; Homes' side is homes#210.) Two switches on the same screen,
 off until the person turns one on, each asking for its own permission when
@@ -492,21 +492,26 @@ after the folders, only while the switch is on and the permission granted.
   the phone itself), unless a contact of that name is there already
   (then all said written, nothing made); the next „Kontakte übertragen“
   carries it to Homes.
-- **„SMS und Anrufe“** (READ_SMS, READ_CALL_LOG): the SMS and
-  MMS, and the calls, newer than a high-water mark per kind (the largest
-  date that reached the box; the first run takes everything), as XML in the
-  format of „SMS Backup & Restore“ by SyncTech (`<smses>` and `<calls>`, what
+- **„Anrufe“** (READ_CALL_LOG): the calls newer than a high-water mark (the
+  largest date that reached the box; the first run takes everything), as XML
+  in the format of „SMS Backup & Restore“ by SyncTech (`<calls>`, what
   `msgvault import-synctech-sms` reads), written as a stream into the app's
-  cache. Each file is age-encrypted on the phone (age v1, one X25519
+  cache. The file is age-encrypted on the phone (age v1, one X25519
   recipient: `GET /napi/sicherung/schluessel` → `{empfaenger: "age1…"}`, or
   404 with Homes' sentence, shown as it is), the plaintext deleted, and the
-  `.age` file uploaded through the resumable upload above as `quelle` `sms`,
-  `pfad` `sms-<UTC yyyyMMddTHHmmssZ>.xml.age` and `anrufe-<…>.xml.age`. A
-  mark moves only once its file is whole on the box; an unfinished file is
-  sent on by the next run before anything new is read.
+  `.age` file uploaded through the resumable upload above as `quelle` `sms`
+  (its name since the SMS went with it), `pfad` `anrufe-<UTC
+  yyyyMMddTHHmmssZ>.xml.age`. The mark moves only once its file is whole on
+  the box; an unfinished file is sent on by the next run before anything new
+  is read.
+- **No SMS** (owner 2026-12-26: „Dann ohne sms“): Google Play Protect blocks
+  the installation, from a browser, of any app that names READ_SMS,
+  RECEIVE_SMS, a notification listener or an accessibility service
+  (<https://developers.google.com/android/play-protect/warning-dev-guidance>).
+  `ManifestTest` keeps them out. What went up before stays in the archive.
 
-On Android 13+ an app installed outside a store cannot even ask for SMS and
-the call log ("restricted settings"): the screen then says to open App-Info →
+On Android 13+ an app installed outside a store cannot even ask for the
+call log ("restricted settings"): the screen then says to open App-Info →
 ⋮ → „Eingeschränkte Einstellungen zulassen“ and turn the switch on again.
 
 ### Ins Archiv: a Facebook or LinkedIn export

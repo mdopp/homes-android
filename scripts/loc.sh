@@ -38,7 +38,7 @@ budget widget    2527  # 2525 -> 2527 „Alle Geräte“ on its own screen (owne
                        #   „Dieses Widget gibt es nicht mehr“ and the retired share ids gone
                        # 3565 -> 2417 (owner 2026-11-28: „Ein leeres Widget kann weg.“): the tool widget: its provider, list service, rows, config and row-tap screens, its binding and catalog in WidgetStore, the pin's tool hand-off
                        # 2417 -> 2419 (owner 2026-11-28 (Kontaktdaten erfragen als letzte Verknüpfung, „Dokument scannen“ bleibt sichtbar) — the raise to be OK'd in the PR): AppShortcuts publishes it last
-budget sicherung 4542  # 3,031: Daten sichern — backups, contacts, SMS and calls, age;
+budget sicherung 4296  # 4542 -> 4296 (owner 2026-12-26: „Dann ohne sms“): the SMS and MMS gone, Play Protect blocks an app that may read them; 3,031: Daten sichern — backups, contacts, SMS and calls, age;
                        # 3183 -> 3199 (owner approved 2026-11-06): „Kontakte übertragen“
                        #   sends each contact's own picture as its PHOTO, ≤256 px, for Homes' „Ist das …?“ in Immich (homes#298);
                        # 3199 -> 3517 (owner approved 2026-11-07: Kontakt prüfen lassen) — the accepted
