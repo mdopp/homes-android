@@ -1,6 +1,7 @@
 package cloud.dopp.homes
 
 import cloud.dopp.homes.data.Device
+import cloud.dopp.homes.data.DeviceSearch
 import org.junit.Assert.assertEquals
 import org.junit.Test
 
@@ -25,5 +26,13 @@ class DeviceSearchTest {
         @Suppress("UNCHECKED_CAST")
         val offered = Reach.call("cloud.dopp.homes.data.DeviceSearch", "pickable", all + cam) as List<Device>
         assertEquals(all, offered)
+    }
+
+    /** Owner 2026-12-26, „das suchen überall gleich funktionieren“: a part of a word is enough, no matter the case, the dots or the order. */
+    @Test
+    fun aWordFindsTheSameWayEverywhere() {
+        listOf("LAMP" to 2, "kuche" to 1, "Küche lampe" to 1, "stehl wohn" to 1, "garage" to 0, "  " to 3).forEach { (q, wieViele) ->
+            assertEquals(q, wieViele, DeviceSearch.filter(all, q).size)
+        }
     }
 }

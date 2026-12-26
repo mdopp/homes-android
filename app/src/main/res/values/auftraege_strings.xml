@@ -132,11 +132,10 @@
     <string name="auftrag_teilen_schliessen">Fertig</string>
     <!-- Skills (laib ADR 0039 §6; the owner's sketch 2026-12-06): a tab beside the Aufträge, an edit or a trial is a card -->
     <string name="skills_titel">Skills</string>
-    <string name="skills_suchen">Skills durchsuchen</string>
+    <string name="skills_suchen">Skill suchen</string>
     <string name="skills_waehlen">Wähle links einen Skill.</string>
     <string name="skills_zurueck">Zurück zu den Skills</string>
     <string name="skills_leer">Die Box hat noch keine Skills.</string>
-    <string name="skills_nichts_gefunden">Nichts gefunden für „%1$s“.</string>
     <string name="skills_nochmal">Antippen, um es noch einmal zu versuchen.</string>
     <!-- the kept list stands, and asking Homes for the new one failed -->
     <string name="vorrat_alt">Das ist der Stand von vorhin. %1$s</string>

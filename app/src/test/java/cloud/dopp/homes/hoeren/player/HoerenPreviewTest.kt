@@ -266,7 +266,7 @@ class HoerenPreviewTest {
         Ablage.von(app).senderVonHomes(listOf(nord, alt))
         musik()
         assertEquals(listOf("# Lieder", "Nordwind", "# Bands und Alben", "Nordlicht", "Hafenjahre", "# Radio", "Radio Nord", "# Nicht dabei?", "? nord"), worte(alles(suche = "nord")))
-        assertEquals(listOf(app.getString(R.string.hoeren_nichts_gefunden), "# Nicht dabei?", "? xyz"), worte(alles(suche = "xyz")))
+        assertEquals(listOf(app.getString(R.string.suche_nichts, "xyz"), "# Nicht dabei?", "? xyz"), worte(alles(suche = "xyz")))
         seite("suche-alles", suche = "nord")
     }
 
@@ -388,7 +388,7 @@ class HoerenPreviewTest {
         assertFalse(knopf(v, 0).isClickable)
         knopf(v, 1).performClick()
         assertEquals(listOf("weg Radio Nord", "dazu Radio Nordsee"), getippt)
-        assertEquals(listOf(app.getString(R.string.hoeren_nichts_gefunden)), titel(l.senderSeite(emptyList())))
+        assertEquals(listOf(app.getString(R.string.suche_nichts, "xyz")), titel(l.senderSeite(emptyList(), "xyz")))
     }
 
     /** The owner's sketch 2026-12-25: heart, the songs beside, what comes next, the sleep timer. */

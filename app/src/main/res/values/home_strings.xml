@@ -124,4 +124,7 @@
     <string name="scannen_keine_kamera">Keine Kamera-App gefunden.</string>
     <string name="scannen_erlaubnis">Ohne Zugriff auf die Kamera lässt sich kein Dokument scannen.</string>
     <string name="leiste_zurueck">Rückgängig</string>
+
+    <!-- One sentence for every search (gestaltung ADR 0002, 2). -->
+    <string name="suche_nichts">Nichts gefunden für „%1$s“. Ein Stück vom Wort reicht.</string>
 </resources>

@@ -113,7 +113,7 @@ class SkillsAnsicht(private val a: AuftraegeActivity) {
             fehler != null -> a.getString(R.string.vorrat_alt, fehler) + "\n" + a.getString(R.string.skills_nochmal)
             alle == null -> a.getString(R.string.auftraege_laedt)
             alle.isEmpty() -> a.getString(R.string.skills_leer)
-            gruppen.isEmpty() -> a.getString(R.string.skills_nichts_gefunden, q)
+            gruppen.isEmpty() -> a.getString(R.string.suche_nichts, q)
             else -> null
         }
         status.visibility = if (status.text.isNullOrEmpty()) View.GONE else View.VISIBLE

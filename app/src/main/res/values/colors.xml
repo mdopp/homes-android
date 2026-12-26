@@ -17,11 +17,11 @@
     <color name="homes_brand_blue">#3B82F6</color>
 
     <!-- An area's colour, on its tile and its icon (owner 2026-12-25: „Farbe je Bereich“): six, so one can learn them;
-         what belongs together has the same. The light start screen's are in values-notnight-v29/bereiche.xml. -->
-    <color name="bereich_hoeren">#22D3EE</color>
-    <color name="bereich_sehen">#A78BFA</color>
-    <color name="bereich_papier">#FBBF24</color>
-    <color name="bereich_einkauf">#FB923C</color>
-    <color name="bereich_menschen">#F472B6</color>
-    <color name="bereich_haus">@color/terminal_green</color>
+         what belongs together has the same. From mdopp/gestaltung, light and dark. -->
+    <color name="bereich_hoeren">@color/gestaltung_area_listen</color>
+    <color name="bereich_sehen">@color/gestaltung_area_watch</color>
+    <color name="bereich_papier">@color/gestaltung_area_paper</color>
+    <color name="bereich_einkauf">@color/gestaltung_area_shop</color>
+    <color name="bereich_menschen">@color/gestaltung_area_people</color>
+    <color name="bereich_haus">@color/gestaltung_homes</color>
 </resources>

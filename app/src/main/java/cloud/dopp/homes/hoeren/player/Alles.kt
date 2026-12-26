@@ -79,7 +79,7 @@ class Alles(private val ctx: Context, private val ablage: Ablage, private val sa
 
     private fun seite(): JSONObject = HomesHttp.json(Vorrat.lies(ctx, SEITE)) ?: JSONObject()
 
-    private fun suchen(was: String): List<MZeile> = (seiten.suchen(was) + andere(liste.suchen(was))).ifEmpty { satz(R.string.hoeren_nichts_gefunden) } +
+    private fun suchen(was: String): List<MZeile> = (seiten.suchen(was) + andere(liste.suchen(was))).ifEmpty { listOf(MZeile.Satz(ctx.getString(R.string.suche_nichts, was))) } +
         if (seite().has(WunschJson.WUENSCHE)) listOf(MZeile.Kopf(ctx.getString(R.string.musik_nicht_dabei)), MZeile.Wunsch(was)) else emptyList()
 
     companion object {

@@ -7,6 +7,7 @@ import cloud.dopp.homes.data.Napi
 import cloud.dopp.homes.data.Napi.SkillArt
 import cloud.dopp.homes.data.Napi.SkillJson
 import cloud.dopp.homes.data.Napi.SkillMarkeJson
+import cloud.dopp.homes.data.Suche
 import org.json.JSONObject
 import java.util.Locale
 
@@ -44,11 +45,7 @@ object Skills {
     val ARTEN = listOf(SkillArt.PFLICHT, SkillArt.GRUNDSATZ, SkillArt.WISSEN)
 
     /** Does [s] match what he typed: every word of [suche] in its title, name or description, any case. */
-    fun passt(s: Skill, suche: String): Boolean {
-        val worte = suche.lowercase(Locale.GERMANY).split(' ').filter { it.isNotBlank() }
-        val heu = "${s.titel} ${s.name} ${s.beschreibung}".lowercase(Locale.GERMANY)
-        return worte.all { heu.contains(it) }
-    }
+    fun passt(s: Skill, suche: String): Boolean = Suche.passt(Suche.worte(suche), s.titel, s.name, s.beschreibung)
 
     /** The list as the tab draws it: the skills matching [suche], by [art][ARTEN] in Homes' order, empty groups left out. */
     fun gruppen(skills: List<Skill>, suche: String): List<Pair<String, List<Skill>>> {

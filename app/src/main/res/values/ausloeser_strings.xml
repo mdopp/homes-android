@@ -69,7 +69,6 @@
     <string name="ausloeser_auto_verbinden">Mit einer Automation verbinden</string>
     <string name="ausloeser_auto_suche">Automation suchen</string>
     <string name="ausloeser_auto_sucht">Sucht …</string>
-    <string name="ausloeser_auto_nichts">Keine Automation gefunden.</string>
     <string name="ausloeser_auto_aus">%1$s (aus)</string>
     <string name="ausloeser_auto_neu">Neue Automation</string>
     <string name="ausloeser_auto_satz">Was soll passieren, wenn jemand den Tag berührt?</string>

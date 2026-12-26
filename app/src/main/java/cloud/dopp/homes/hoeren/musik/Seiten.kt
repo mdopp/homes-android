@@ -4,6 +4,7 @@ import android.content.Context
 import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
 import cloud.dopp.homes.R
+import cloud.dopp.homes.data.Suche
 import cloud.dopp.homes.hoeren.player.Liste
 import cloud.dopp.homes.hoeren.player.Ordnung
 import cloud.dopp.homes.hoeren.player.Stueck
@@ -143,7 +144,7 @@ class Seiten(private val ctx: Context, private val s: Sammlung, private val spie
 
     fun suchen(was: String): List<MZeile> {
         val t = s.suchen(was)
-        val weitere = t.baender.map(::bandEintrag).map { it.copy(unten = ctx.getString(R.string.musik_art_band, it.unten)) } + t.alben.map(::eintrag).map { it.copy(unten = ctx.getString(R.string.musik_art_album, it.unten)) } + playlists().filter { Liste.flach(was) in Liste.flach(it.name) }.map(::eintrag)
+        val weitere = t.baender.map(::bandEintrag).map { it.copy(unten = ctx.getString(R.string.musik_art_band, it.unten)) } + t.alben.map(::eintrag).map { it.copy(unten = ctx.getString(R.string.musik_art_album, it.unten)) } + playlists().filter { Suche.passt(Suche.worte(was), it.name) }.map(::eintrag)
         return nurHier(buildList {
             if (t.lieder.isNotEmpty()) add(MZeile.Kopf(ctx.getString(R.string.musik_lieder)))
             addAll(mitBild(t.lieder))

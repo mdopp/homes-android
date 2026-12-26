@@ -309,7 +309,7 @@ class EinkaufTest {
         a.findViewById<EditText>(R.id.rezepte_feld).setText("waff")
         assertTrue("Kürbissuppe" !in worte(a.findViewById(R.id.blatt_inhalt)))
         a.findViewById<EditText>(R.id.rezepte_feld).setText("Sushi")
-        assertTrue("Kein Rezept zu „Sushi“" in worte(a.findViewById(R.id.blatt_inhalt)))
+        assertTrue("Nichts gefunden für „Sushi“. Ein Stück vom Wort reicht." in worte(a.findViewById(R.id.blatt_inhalt)))
         a.findViewById<View>(R.id.einkauf_reiter_liste).performClick()
         assertTrue(a.isFinishing)
     }

@@ -456,14 +456,13 @@
 
                 <EditText
                     android:id="@+id/ausloeser_auto_suche"
+                    style="@style/Widget.Homes.Suche"
+                    android:importantForAutofill="no"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="@dimen/space_xs"
                     android:hint="@string/ausloeser_auto_suche"
-                    android:importantForAutofill="no"
-                    android:inputType="text"
-                    android:visibility="gone"
-                    tools:targetApi="o" />
+                    android:visibility="gone" />
 
                 <LinearLayout
                     android:id="@+id/ausloeser_auto_treffer"

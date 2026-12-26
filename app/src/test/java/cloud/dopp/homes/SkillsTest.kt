@@ -223,7 +223,7 @@ class SkillsTest {
         assertTrue(t.toString(), t.containsAll(listOf("Pflichten (3)", "Grundsätze (1)", "+ Neuer Skill")))
         assertTrue(t.toString(), t.contains("Versionen · täglich 05:30"))
         a.findViewById<EditText>(R.id.skills_suche).setText("zzz")
-        assertEquals("Nichts gefunden für „zzz“.", a.findViewById<TextView>(R.id.skills_status).text.toString())
+        assertEquals("Nichts gefunden für „zzz“. Ein Stück vom Wort reicht.", a.findViewById<TextView>(R.id.skills_status).text.toString())
         a.findViewById<EditText>(R.id.skills_suche).setText("")
         zeile(a, "Versionen").performClick()
         assertTrue("folded: the detail is the screen", sichtbar(a, R.id.skill_detail))

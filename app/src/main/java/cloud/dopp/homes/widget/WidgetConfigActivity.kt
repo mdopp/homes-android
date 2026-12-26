@@ -1,8 +1,6 @@
 package cloud.dopp.homes.widget
 
 import android.content.Context
-import android.text.Editable
-import android.text.TextWatcher
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
@@ -11,6 +9,7 @@ import android.widget.EditText
 import android.widget.ImageView
 import android.widget.ListView
 import android.widget.TextView
+import androidx.core.widget.doAfterTextChanged
 import cloud.dopp.homes.R
 import cloud.dopp.homes.data.ApiClient
 import cloud.dopp.homes.data.Device
@@ -65,13 +64,7 @@ class WidgetConfigActivity : WidgetPickerActivity() {
 
         val search = findViewById<EditText>(R.id.config_search)
         search.visibility = View.VISIBLE
-        search.addTextChangedListener(object : TextWatcher {
-            override fun beforeTextChanged(s: CharSequence?, a: Int, b: Int, c: Int) {}
-            override fun onTextChanged(s: CharSequence?, a: Int, b: Int, c: Int) {}
-            override fun afterTextChanged(s: Editable?) {
-                applyFilter(list, status, s?.toString().orEmpty())
-            }
-        })
+        search.doAfterTextChanged { applyFilter(list, status, it?.toString().orEmpty()) }
 
         // The adapter emits header + row items; the click maps back to the Device.
         list.setOnItemClickListener { _, _, pos, _ ->
@@ -83,7 +76,7 @@ class WidgetConfigActivity : WidgetPickerActivity() {
     /** Live filter by device name AND room (case-insensitive), keeping grouping. */
     private fun applyFilter(list: ListView, status: TextView, query: String) {
         val matches = DeviceSearch.filter(allDevices, query)
-        status.setText(if (matches.isEmpty()) R.string.widget_config_no_match else pickPrompt())
+        status.text = if (matches.isEmpty()) getString(R.string.suche_nichts, query) else getString(pickPrompt())
         val rows = groupByRoom(matches)
         // Reconfigure: mark the device the widget currently shows and start on it
         // instead of at the top of the household (#96). A filter that hides it
