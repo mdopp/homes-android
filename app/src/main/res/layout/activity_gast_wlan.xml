@@ -1,133 +1,148 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- „Gast-WLAN festlegen“ (owner 2026-11-28): name, password, open or not; kept encrypted on this phone only. -->
-<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+<androidx.coordinatorlayout.widget.CoordinatorLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     android:id="@+id/gast_root"
     android:layout_width="match_parent"
-    android:layout_height="match_parent"
-    android:fillViewport="true"
-    android:scrollbars="none">
+    android:layout_height="match_parent">
 
-    <LinearLayout
+    <com.google.android.material.appbar.AppBarLayout
+        style="@style/Widget.Homes.Rutschkopf"
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:orientation="vertical"
-        android:paddingStart="@dimen/screen_gutter"
-        android:paddingTop="@dimen/space_lg"
-        android:paddingEnd="@dimen/screen_gutter"
-        android:paddingBottom="@dimen/space_xl">
+        android:layout_height="wrap_content">
 
-        <TextView
-            style="@style/Text.Homes.Headline"
+        <cloud.dopp.homes.ui.Kopf
+            android:id="@+id/kopf"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginBottom="@dimen/space_sm"
-            android:text="@string/gast_festlegen" />
+            android:src="@drawable/ic_modul_kontakte"
+            android:text="@string/gast_festlegen"
+            android:tint="@color/bereich_menschen"
+            app:layout_scrollFlags="scroll|exitUntilCollapsed|snap" />
+    </com.google.android.material.appbar.AppBarLayout>
 
-        <TextView
-            style="@style/Text.Homes.Body"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:text="@string/gast_hinweis" />
+    <androidx.core.widget.NestedScrollView
+        android:id="@+id/seite_inhalt"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:scrollbars="none"
+        app:layout_behavior="@string/appbar_scrolling_view_behavior">
 
-        <EditText
-            android:id="@+id/gast_ssid"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="@dimen/space_sm"
-            android:hint="@string/wlan_ssid"
-            android:importantForAutofill="no"
-            android:inputType="text"
-            android:maxLength="32"
-            tools:targetApi="o" />
-
-        <EditText
-            android:id="@+id/gast_passwort"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="@dimen/space_xs"
-            android:hint="@string/gast_kennwort"
-            android:importantForAutofill="no"
-            android:inputType="textPassword"
-            android:maxLength="64"
-            android:saveEnabled="false"
-            tools:targetApi="o" />
-
-        <CheckBox
-            android:id="@+id/gast_zeigen"
-            style="@style/Text.Homes.Body"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="@string/gast_zeigen" />
-
-        <RadioGroup
-            android:id="@+id/gast_schutz"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:checkedButton="@+id/gast_wpa2"
-            android:orientation="vertical">
-
-            <RadioButton
-                android:id="@+id/gast_wpa2"
-                style="@style/Text.Homes.Body"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:text="@string/gast_mit_passwort" />
-
-            <RadioButton
-                android:id="@+id/gast_offen"
-                style="@style/Text.Homes.Body"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:text="@string/gast_offen" />
-        </RadioGroup>
-
-        <Button
-            android:id="@+id/gast_sichern"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="@dimen/space_md"
-            android:text="@string/karte_sichern" />
-
-        <!-- Handed out from here (owner feedback 2026-11-28, „Teilen“ gone): NFC and QR, once saved. -->
         <LinearLayout
-            android:id="@+id/gast_weitergeben"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="@dimen/space_sm"
-            android:orientation="horizontal"
-            android:visibility="gone">
+            android:orientation="vertical"
+            android:paddingStart="@dimen/screen_gutter"
+            android:paddingTop="@dimen/space_xs"
+            android:paddingEnd="@dimen/screen_gutter"
+            android:paddingBottom="@dimen/space_xl">
 
-            <Button
-                android:id="@+id/gast_nfc"
-                style="@style/Widget.Homes.Button.Control"
+            <TextView
+                style="@style/Text.Homes.Body"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="@string/gast_hinweis" />
+
+            <EditText
+                android:id="@+id/gast_ssid"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/space_sm"
+                android:hint="@string/wlan_ssid"
+                android:importantForAutofill="no"
+                android:inputType="text"
+                android:maxLength="32"
+                tools:targetApi="o" />
+
+            <EditText
+                android:id="@+id/gast_passwort"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/space_xs"
+                android:hint="@string/gast_kennwort"
+                android:importantForAutofill="no"
+                android:inputType="textPassword"
+                android:maxLength="64"
+                android:saveEnabled="false"
+                tools:targetApi="o" />
+
+            <CheckBox
+                android:id="@+id/gast_zeigen"
+                style="@style/Text.Homes.Body"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="@string/austausch_nfc_nochmal" />
+                android:text="@string/gast_zeigen" />
+
+            <RadioGroup
+                android:id="@+id/gast_schutz"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:checkedButton="@+id/gast_wpa2"
+                android:orientation="vertical">
+
+                <RadioButton
+                    android:id="@+id/gast_wpa2"
+                    style="@style/Text.Homes.Body"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="@string/gast_mit_passwort" />
+
+                <RadioButton
+                    android:id="@+id/gast_offen"
+                    style="@style/Text.Homes.Body"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="@string/gast_offen" />
+            </RadioGroup>
 
             <Button
-                android:id="@+id/gast_qr"
-                style="@style/Widget.Homes.Button.Control"
-                android:layout_width="wrap_content"
+                android:id="@+id/gast_sichern"
+                android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginStart="8dp"
-                android:text="@string/austausch_qr_nochmal" />
+                android:layout_marginTop="@dimen/space_md"
+                android:text="@string/karte_sichern" />
+
+            <!-- Handed out from here (owner feedback 2026-11-28, „Teilen“ gone): NFC and QR, once saved. -->
+            <LinearLayout
+                android:id="@+id/gast_weitergeben"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/space_sm"
+                android:orientation="horizontal"
+                android:visibility="gone">
+
+                <Button
+                    android:id="@+id/gast_nfc"
+                    style="@style/Widget.Homes.Button.Control"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/austausch_nfc_nochmal" />
+
+                <Button
+                    android:id="@+id/gast_qr"
+                    style="@style/Widget.Homes.Button.Control"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="8dp"
+                    android:text="@string/austausch_qr_nochmal" />
+            </LinearLayout>
+
+            <Button
+                android:id="@+id/gast_entfernen"
+                style="@style/Widget.Homes.Button.Ghost"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/space_xs"
+                android:text="@string/gast_entfernen"
+                android:visibility="gone" />
+
+            <TextView
+                android:id="@+id/gast_stand"
+                style="@style/Text.Homes.Body"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/space_sm" />
         </LinearLayout>
-
-        <Button
-            android:id="@+id/gast_entfernen"
-            style="@style/Widget.Homes.Button.Ghost"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="@dimen/space_xs"
-            android:text="@string/gast_entfernen"
-            android:visibility="gone" />
-
-        <TextView
-            android:id="@+id/gast_stand"
-            style="@style/Text.Homes.Body"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="@dimen/space_sm" />
-    </LinearLayout>
-</ScrollView>
+    </androidx.core.widget.NestedScrollView>
+</androidx.coordinatorlayout.widget.CoordinatorLayout>

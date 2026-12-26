@@ -1,174 +1,184 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Mehr → Homes auf dem Handy (#206): the Homes account's two switches, each with
      its permission and its last state, „Jetzt abgleichen“, and which way is which. -->
-<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+<androidx.coordinatorlayout.widget.CoordinatorLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     android:id="@+id/konto_root"
     android:layout_width="match_parent"
-    android:layout_height="match_parent"
-    android:background="@color/gestaltung_bg"
-    android:fillViewport="true"
-    android:scrollbars="none">
+    android:layout_height="match_parent">
 
-    <LinearLayout
+    <com.google.android.material.appbar.AppBarLayout
+        style="@style/Widget.Homes.Rutschkopf"
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:orientation="vertical"
-        android:paddingStart="@dimen/screen_gutter"
-        android:paddingEnd="@dimen/screen_gutter"
-        android:paddingTop="@dimen/space_lg"
-        android:paddingBottom="@dimen/space_xl">
+        android:layout_height="wrap_content">
 
-        <TextView
-            style="@style/Text.Homes.Headline"
+        <cloud.dopp.homes.ui.Kopf
+            android:id="@+id/kopf"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginBottom="@dimen/space_sm"
-            android:text="@string/konto_title" />
+            android:src="@drawable/ic_zahnrad"
+            android:text="@string/konto_title"
+            android:tint="@color/bereich_haus"
+            app:layout_scrollFlags="scroll|exitUntilCollapsed|snap" />
+    </com.google.android.material.appbar.AppBarLayout>
 
-        <TextView
-            style="@style/Text.Homes.Body"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:text="@string/konto_intro" />
-
-        <TextView
-            style="@style/Text.Homes.Body"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="@dimen/space_xs"
-            android:textColor="@color/gestaltung_muted"
-            android:text="@string/konto_zurueck" />
+    <androidx.core.widget.NestedScrollView
+        android:id="@+id/seite_inhalt"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:scrollbars="none"
+        app:layout_behavior="@string/appbar_scrolling_view_behavior">
 
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="@dimen/space_md"
-            android:background="@drawable/card_homes"
             android:orientation="vertical"
-            android:padding="@dimen/card_padding">
+            android:paddingStart="@dimen/screen_gutter"
+            android:paddingEnd="@dimen/screen_gutter"
+            android:paddingTop="@dimen/space_xs"
+            android:paddingBottom="@dimen/space_xl">
+
+            <TextView
+                style="@style/Text.Homes.Body"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="@string/konto_intro" />
+
+            <TextView
+                style="@style/Text.Homes.Body"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/space_xs"
+                android:textColor="@color/gestaltung_muted"
+                android:text="@string/konto_zurueck" />
 
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginBottom="@dimen/space_xs"
-                android:gravity="center_vertical"
-                android:orientation="horizontal">
+                android:layout_marginTop="@dimen/space_md"
+                android:orientation="vertical">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginBottom="@dimen/space_xs"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal">
+
+                    <TextView
+                        style="@style/Text.Homes.Title"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:text="@string/konto_kontakte_titel" />
+
+                    <androidx.appcompat.widget.SwitchCompat
+                        android:id="@+id/konto_kontakte_an"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:contentDescription="@string/konto_kontakte_schalter" />
+                </LinearLayout>
 
                 <TextView
-                    style="@style/Text.Homes.Title"
-                    android:layout_width="0dp"
+                    style="@style/Text.Homes.Body"
+                    android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_weight="1"
-                    android:text="@string/konto_kontakte_titel" />
+                    android:text="@string/konto_kontakte_was" />
 
-                <androidx.appcompat.widget.SwitchCompat
-                    android:id="@+id/konto_kontakte_an"
-                    android:layout_width="wrap_content"
+                <!-- the last good run, or what went wrong; a tap on a missing permission opens App-Info -->
+                <TextView
+                    android:id="@+id/konto_kontakte_stand"
+                    style="@style/Text.Homes.Body"
+                    android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:contentDescription="@string/konto_kontakte_schalter" />
+                    android:layout_marginTop="@dimen/space_xs"
+                    android:background="?android:attr/selectableItemBackground"
+                    android:textColor="@color/gestaltung_muted"
+                    android:visibility="gone" />
+                <!-- What the box lacks here (homes ADR 0001 §10): the part's trace, below its disabled switch. -->
+                <LinearLayout
+                    android:id="@+id/konto_kontakte_spur"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/space_xs"
+                    android:orientation="vertical"
+                    android:visibility="gone" />
             </LinearLayout>
 
-            <TextView
-                style="@style/Text.Homes.Body"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:text="@string/konto_kontakte_was" />
-
-            <!-- the last good run, or what went wrong; a tap on a missing permission opens App-Info -->
-            <TextView
-                android:id="@+id/konto_kontakte_stand"
-                style="@style/Text.Homes.Body"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="@dimen/space_xs"
-                android:background="?android:attr/selectableItemBackground"
-                android:textColor="@color/gestaltung_muted"
-                android:visibility="gone" />
-            <!-- What the box lacks here (homes ADR 0001 §10): the part's trace, below its disabled switch. -->
-            <LinearLayout
-                android:id="@+id/konto_kontakte_spur"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="@dimen/space_xs"
-                android:orientation="vertical"
-                android:visibility="gone" />
-        </LinearLayout>
-
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="@dimen/space_md"
-            android:background="@drawable/card_homes"
-            android:orientation="vertical"
-            android:padding="@dimen/card_padding">
-
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginBottom="@dimen/space_xs"
-                android:gravity="center_vertical"
-                android:orientation="horizontal">
+                android:layout_marginTop="@dimen/space_md"
+                android:orientation="vertical">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginBottom="@dimen/space_xs"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal">
+
+                    <TextView
+                        style="@style/Text.Homes.Title"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:text="@string/konto_kalender_titel" />
+
+                    <androidx.appcompat.widget.SwitchCompat
+                        android:id="@+id/konto_kalender_an"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:contentDescription="@string/konto_kalender_schalter" />
+                </LinearLayout>
 
                 <TextView
-                    style="@style/Text.Homes.Title"
-                    android:layout_width="0dp"
+                    style="@style/Text.Homes.Body"
+                    android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_weight="1"
-                    android:text="@string/konto_kalender_titel" />
+                    android:text="@string/konto_kalender_was" />
 
-                <androidx.appcompat.widget.SwitchCompat
-                    android:id="@+id/konto_kalender_an"
-                    android:layout_width="wrap_content"
+                <!-- the last good run, or what went wrong; a tap on a missing permission opens App-Info -->
+                <TextView
+                    android:id="@+id/konto_kalender_stand"
+                    style="@style/Text.Homes.Body"
+                    android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:contentDescription="@string/konto_kalender_schalter" />
+                    android:layout_marginTop="@dimen/space_xs"
+                    android:background="?android:attr/selectableItemBackground"
+                    android:textColor="@color/gestaltung_muted"
+                    android:visibility="gone" />
+                <!-- What the box lacks here (homes ADR 0001 §10): the part's trace, below its disabled switch. -->
+                <LinearLayout
+                    android:id="@+id/konto_kalender_spur"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/space_xs"
+                    android:orientation="vertical"
+                    android:visibility="gone" />
             </LinearLayout>
 
-            <TextView
-                style="@style/Text.Homes.Body"
+            <Button
+                android:id="@+id/konto_jetzt"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:text="@string/konto_kalender_was" />
+                android:layout_marginTop="@dimen/space_lg"
+                android:text="@string/konto_jetzt" />
 
-            <!-- the last good run, or what went wrong; a tap on a missing permission opens App-Info -->
             <TextView
-                android:id="@+id/konto_kalender_stand"
+                android:id="@+id/konto_zustand"
                 style="@style/Text.Homes.Body"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="@dimen/space_xs"
-                android:background="?android:attr/selectableItemBackground"
+                android:layout_marginTop="@dimen/space_sm" />
+
+            <TextView
+                style="@style/Text.Homes.Body"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/space_lg"
                 android:textColor="@color/gestaltung_muted"
-                android:visibility="gone" />
-            <!-- What the box lacks here (homes ADR 0001 §10): the part's trace, below its disabled switch. -->
-            <LinearLayout
-                android:id="@+id/konto_kalender_spur"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="@dimen/space_xs"
-                android:orientation="vertical"
-                android:visibility="gone" />
+                android:text="@string/konto_andere_richtung" />
         </LinearLayout>
-
-        <Button
-            android:id="@+id/konto_jetzt"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="@dimen/space_lg"
-            android:text="@string/konto_jetzt" />
-
-        <TextView
-            android:id="@+id/konto_zustand"
-            style="@style/Text.Homes.Body"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="@dimen/space_sm" />
-
-        <TextView
-            style="@style/Text.Homes.Body"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="@dimen/space_lg"
-            android:textColor="@color/gestaltung_muted"
-            android:text="@string/konto_andere_richtung" />
-    </LinearLayout>
-</ScrollView>
+    </androidx.core.widget.NestedScrollView>
+</androidx.coordinatorlayout.widget.CoordinatorLayout>

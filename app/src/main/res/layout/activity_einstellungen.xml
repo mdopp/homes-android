@@ -1,127 +1,138 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Behind the start screen's gear (owner 2026-12-24, one level): what the phone backs up, what it shares, the house, quiet what the box lacks, and the pairing. -->
-<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+<androidx.coordinatorlayout.widget.CoordinatorLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     android:id="@+id/einstellungen_root"
     android:layout_width="match_parent"
-    android:layout_height="match_parent"
-    android:fillViewport="true"
-    android:scrollbars="none">
+    android:layout_height="match_parent">
 
-    <LinearLayout
+    <com.google.android.material.appbar.AppBarLayout
+        style="@style/Widget.Homes.Rutschkopf"
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:orientation="vertical"
-        android:paddingStart="@dimen/screen_gutter"
-        android:paddingEnd="@dimen/screen_gutter"
-        android:paddingTop="@dimen/space_lg"
-        android:paddingBottom="@dimen/space_xl">
+        android:layout_height="wrap_content">
 
-        <TextView
-            style="@style/Text.Homes.Headline"
+        <cloud.dopp.homes.ui.Kopf
+            android:id="@+id/kopf"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginBottom="@dimen/space_md"
-            android:text="@string/zahnrad_titel" />
+            android:src="@drawable/ic_zahnrad"
+            android:text="@string/zahnrad_titel"
+            android:tint="@color/bereich_haus"
+            app:layout_scrollFlags="scroll|exitUntilCollapsed|snap" />
+    </com.google.android.material.appbar.AppBarLayout>
 
-        <TextView
-            style="@style/Text.Homes.Title"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="@dimen/space_md"
-            android:layout_marginBottom="@dimen/space_xs"
-            android:text="@string/zahnrad_sichert" />
+    <androidx.core.widget.NestedScrollView
+        android:id="@+id/seite_inhalt"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:scrollbars="none"
+        app:layout_behavior="@string/appbar_scrolling_view_behavior">
 
         <LinearLayout
-            android:id="@+id/zahnrad_sichert"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:background="@drawable/card_homes"
-            android:orientation="vertical" />
-
-        <TextView
-            style="@style/Text.Homes.Title"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="@dimen/space_md"
-            android:layout_marginBottom="@dimen/space_xs"
-            android:text="@string/zahnrad_teilt" />
-
-        <LinearLayout
-            android:id="@+id/zahnrad_teilt"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:background="@drawable/card_homes"
-            android:orientation="vertical" />
-
-        <TextView
-            style="@style/Text.Homes.Title"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="@dimen/space_md"
-            android:layout_marginBottom="@dimen/space_xs"
-            android:text="@string/zahnrad_haus" />
-
-        <LinearLayout
-            android:id="@+id/zahnrad_haus"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:background="@drawable/card_homes"
-            android:orientation="vertical" />
-
-        <!-- What the box lacks (homes ADR 0001 §10): quiet, one trace per module,
-             each with „Hier anfordern“; gone while the box lacks nothing or
-             what it can do is unknown. -->
-        <LinearLayout
-            android:id="@+id/spuren_section"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:orientation="vertical"
-            android:visibility="gone">
+            android:paddingStart="@dimen/screen_gutter"
+            android:paddingEnd="@dimen/screen_gutter"
+            android:paddingTop="@dimen/space_xs"
+            android:paddingBottom="@dimen/space_xl">
 
             <TextView
-                style="@style/Text.Homes.Title"
+                style="@style/Text.Homes.Headline"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="@dimen/space_lg"
-                android:textColor="@color/gestaltung_muted"
-                android:text="@string/spuren_titel" />
+                android:layout_marginBottom="@dimen/space_xs"
+                android:text="@string/zahnrad_sichert" />
+
+            <LinearLayout
+                android:id="@+id/zahnrad_sichert"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical" />
 
             <TextView
+                style="@style/Text.Homes.Headline"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/space_lg"
+                android:layout_marginBottom="@dimen/space_xs"
+                android:text="@string/zahnrad_teilt" />
+
+            <LinearLayout
+                android:id="@+id/zahnrad_teilt"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical" />
+
+            <TextView
+                style="@style/Text.Homes.Headline"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/space_lg"
+                android:layout_marginBottom="@dimen/space_xs"
+                android:text="@string/zahnrad_haus" />
+
+            <LinearLayout
+                android:id="@+id/zahnrad_haus"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical" />
+
+            <!-- What the box lacks (homes ADR 0001 §10): quiet, one trace per module,
+                 each with „Hier anfordern“; gone while the box lacks nothing or
+                 what it can do is unknown. -->
+            <LinearLayout
+                android:id="@+id/spuren_section"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:visibility="gone">
+
+                <TextView
+                    style="@style/Text.Homes.Title"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/space_lg"
+                    android:textColor="@color/gestaltung_muted"
+                    android:text="@string/spuren_titel" />
+
+                <TextView
+                    style="@style/Text.Homes.Label"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginBottom="@dimen/space_xs"
+                    android:text="@string/spuren_hinweis" />
+
+                <LinearLayout
+                    android:id="@+id/spuren_group"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical" />
+            </LinearLayout>
+
+            <!-- Where the app is paired, beside the way to unpair, and the app's version. -->
+            <TextView
+                android:id="@+id/status"
+                style="@style/Text.Homes.Body"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/space_lg"
+                android:gravity="center_horizontal" />
+
+            <Button
+                android:id="@+id/logout_btn"
+                style="@style/Widget.Homes.Button.Ghost"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="@string/home_logout" />
+
+            <TextView
+                android:id="@+id/app_version"
                 style="@style/Text.Homes.Label"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginBottom="@dimen/space_xs"
-                android:text="@string/spuren_hinweis" />
-
-            <LinearLayout
-                android:id="@+id/spuren_group"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:background="@drawable/card_homes"
-                android:orientation="vertical" />
+                android:gravity="center_horizontal" />
         </LinearLayout>
-
-        <!-- Where the app is paired, beside the way to unpair, and the app's version. -->
-        <TextView
-            android:id="@+id/status"
-            style="@style/Text.Homes.Body"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="@dimen/space_lg"
-            android:gravity="center_horizontal" />
-
-        <Button
-            android:id="@+id/logout_btn"
-            style="@style/Widget.Homes.Button.Ghost"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:text="@string/home_logout" />
-
-        <TextView
-            android:id="@+id/app_version"
-            style="@style/Text.Homes.Label"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:gravity="center_horizontal" />
-    </LinearLayout>
-</ScrollView>
+    </androidx.core.widget.NestedScrollView>
+</androidx.coordinatorlayout.widget.CoordinatorLayout>

@@ -225,7 +225,7 @@ class AustauschTest {
     }
 
     private fun malen(a: AustauschActivity, name: String) {
-        val v = a.findViewById<ViewGroup>(R.id.austausch_root).getChildAt(0)
+        val v = a.findViewById<ViewGroup>(R.id.seite_inhalt).getChildAt(0)
         val b = a.resources.displayMetrics.widthPixels
         v.measure(View.MeasureSpec.makeMeasureSpec(b, View.MeasureSpec.EXACTLY), View.MeasureSpec.UNSPECIFIED)
         v.layout(0, 0, b, v.measuredHeight)

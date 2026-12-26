@@ -18,6 +18,7 @@ import androidx.annotation.VisibleForTesting
 import androidx.appcompat.app.AppCompatActivity
 import cloud.dopp.homes.R
 import cloud.dopp.homes.ui.GeraetWorte
+import cloud.dopp.homes.ui.Kopf
 import cloud.dopp.homes.ui.padForSystemBars
 
 /**
@@ -59,7 +60,7 @@ class WlanAnbietenActivity : AppCompatActivity() {
         }
         val ssid = WlanAngebot.ssid
         karte = intent.getBooleanExtra(KARTE, false)
-        if (karte) findViewById<TextView>(R.id.anbieten_titel).setText(R.string.weitergeben_titel)
+        if (karte) findViewById<Kopf>(R.id.kopf).text = getString(R.string.weitergeben_titel)
         findViewById<TextView>(R.id.anbieten_netz).text = ssid?.let { if (karte) "„$it“" else getString(R.string.inhalt_wlan_name, it) }.orEmpty()
         if (ssid == null) ende(getString(R.string.anbieten_nichts)) // the process was gone: the credential with it
     }

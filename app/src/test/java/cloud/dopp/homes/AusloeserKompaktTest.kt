@@ -146,7 +146,7 @@ class AusloeserKompaktTest {
         assertEquals("+ Neuen Tag beschreiben", a.neuZeile().text.toString())
         assertEquals("no empty line under the list", View.GONE, a.findViewById<View>(R.id.ausloeser_stand).visibility)
         // the tags' card is the screen's first card, before the charger's
-        val karten = a.findViewById<ViewGroup>(R.id.ausloeser_root).getChildAt(0) as ViewGroup
+        val karten = a.findViewById<ViewGroup>(R.id.seite_inhalt).getChildAt(0) as ViewGroup
         val liste = a.findViewById<View>(R.id.ausloeser_liste).parent as View
         val laden = generateSequence(a.findViewById<View>(R.id.ausloeser_laden)) { it.parent as? View }.first { it.parent === karten }
         assertTrue("the tags before the charger", karten.indexOfChild(liste) < karten.indexOfChild(laden))

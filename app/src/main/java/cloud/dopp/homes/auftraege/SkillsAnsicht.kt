@@ -135,7 +135,7 @@ class SkillsAnsicht(private val a: AuftraegeActivity) {
         return Ansicht.klein(a, s).apply {
             setTextColor(farbe(R.color.gestaltung_faint))
             val pad = a.resources.getDimensionPixelSize(R.dimen.space_xs)
-            setPadding(pad, pad * 2, pad, pad / 2)
+            setPadding(0, pad * 2, 0, pad / 2)
         }
     }
 
@@ -160,7 +160,7 @@ class SkillsAnsicht(private val a: AuftraegeActivity) {
     private fun neuZeile(): TextView = Ansicht.einzeilig(a, a.getString(if (aktion.laeuft == NEU) R.string.skills_laeuft else R.string.skills_neu), R.style.Text_Homes_Body).apply {
         setTextColor(farbe(R.color.gestaltung_accent))
         val pad = a.resources.getDimensionPixelSize(R.dimen.space_xs)
-        setPadding(pad, pad * 2, pad, pad * 2)
+        setPadding(0, pad * 2, 0, pad * 2)
         minHeight = a.resources.getDimensionPixelSize(R.dimen.auftrag_knopf)
         setBackgroundResource(Ansicht.ripple(a))
         isEnabled = aktion.laeuft == null
@@ -172,7 +172,7 @@ class SkillsAnsicht(private val a: AuftraegeActivity) {
     private fun fehlerZeile(satz: String): TextView = Ansicht.klein(a, satz).apply {
         setTextColor(farbe(R.color.gestaltung_bad))
         val pad = a.resources.getDimensionPixelSize(R.dimen.space_xs)
-        setPadding(pad, 0, pad, pad)
+        setPadding(0, 0, 0, pad)
     }
 
     /** The detail of the chosen skill; nothing when none is (or the list lost it). */

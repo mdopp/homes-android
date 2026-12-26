@@ -283,8 +283,8 @@ class AuftraegeActivity : ComponentActivity() {
     private fun tabZeigen(skillsTab: Boolean) {
         zeige(R.id.auftraege_liste_scroll, !skillsTab)
         zeige(R.id.skills_pane, skillsTab)
-        findViewById<TextView>(R.id.auftraege_tab_auftraege).setTextColor(getColor(if (skillsTab) R.color.gestaltung_faint else R.color.gestaltung_ink))
-        findViewById<TextView>(R.id.auftraege_tab_skills).setTextColor(getColor(if (skillsTab) R.color.gestaltung_ink else R.color.gestaltung_faint))
+        findViewById<View>(R.id.auftraege_tab_auftraege).isSelected = !skillsTab
+        findViewById<View>(R.id.auftraege_tab_skills).isSelected = skillsTab
         findViewById<TextView>(R.id.auftraege_karte_leer).setText(if (skillsTab) R.string.skills_waehlen else R.string.auftraege_waehlen)
     }
 

@@ -1,7 +1,6 @@
 package cloud.dopp.homes.ui
 
 import android.content.Context
-import android.content.res.ColorStateList
 import android.text.InputType
 import android.view.ContextThemeWrapper
 import android.view.View
@@ -69,7 +68,6 @@ class GeraetEinstellungen(
         val sw = SwitchCompat(ctx)
         sw.isChecked = e.wert == "on"
         sw.contentDescription = e.name
-        sw.thumbTintList = ColorStateList.valueOf(ctx.getColor(R.color.gestaltung_ink))
         sw.setOnCheckedChangeListener { _, _ -> stellen(e, null) }
         row.addView(sw)
         return row

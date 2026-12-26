@@ -162,7 +162,7 @@ class KannPreviewTest {
         shadowOf(Looper.getMainLooper()).idle()
     }
 
-    private fun content(a: Activity): View = (a.findViewById<ViewGroup>(R.id.home_root) ?: a.findViewById(R.id.einstellungen_root)).getChildAt(0)
+    private fun content(a: Activity): View = (a.findViewById<ViewGroup>(R.id.home_root) ?: a.findViewById(R.id.seite_inhalt)).getChildAt(0)
 
     private fun draw(a: Activity, name: String, view: View) {
         val root = content(a)

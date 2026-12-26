@@ -18,7 +18,6 @@ import android.widget.EditText
 import android.widget.LinearLayout
 import android.widget.RadioButton
 import android.widget.RadioGroup
-import android.widget.ScrollView
 import android.widget.TextView
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.annotation.VisibleForTesting
@@ -28,6 +27,7 @@ import androidx.core.content.IntentCompat
 import androidx.core.net.toUri
 import androidx.core.view.isEmpty
 import androidx.core.view.isVisible
+import androidx.core.widget.NestedScrollView
 import cloud.dopp.homes.R
 import cloud.dopp.homes.ausloeser.AusloeserClient.Ausgang
 import cloud.dopp.homes.data.ServerStore
@@ -358,7 +358,7 @@ class AusloeserActivity : AppCompatActivity() {
         if (an) wlan.auf(false) // one form at a time
         findViewById<View>(R.id.ausloeser_formular).isVisible = an
         findViewById<View>(R.id.ausloeser_neu_zeile).isVisible = !an
-        if (an) findViewById<ScrollView>(R.id.ausloeser_root).run { post { smoothScrollTo(0, this@AusloeserActivity.findViewById<View>(R.id.ausloeser_karte).top) } }
+        if (an) findViewById<NestedScrollView>(R.id.seite_inhalt).run { post { smoothScrollTo(0, this@AusloeserActivity.findViewById<View>(R.id.ausloeser_karte).top) } }
     }
 
     /** „+ Neuen Tag beschreiben“, or a blank tag held to the phone: the form open for a new tag, [titel] above it. */
