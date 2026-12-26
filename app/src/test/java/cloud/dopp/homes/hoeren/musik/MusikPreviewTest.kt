@@ -9,7 +9,6 @@ import android.graphics.Paint
 import android.graphics.Shader
 import android.os.Looper
 import android.view.View
-import android.widget.EditText
 import android.widget.TextView
 import androidx.recyclerview.widget.RecyclerView
 import androidx.test.core.app.ApplicationProvider
@@ -19,10 +18,11 @@ import cloud.dopp.homes.R
 import cloud.dopp.homes.RepoFiles
 import cloud.dopp.homes.hoeren.player.Ablage
 import cloud.dopp.homes.hoeren.player.Bilder
+import cloud.dopp.homes.hoeren.player.HoerenActivity
+import cloud.dopp.homes.hoeren.player.Reiter
 import org.json.JSONArray
 import org.json.JSONObject
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertFalse
 import cloud.dopp.homes.ui.KachelIcon
 import cloud.dopp.homes.ui.KachelActivity
 import cloud.dopp.homes.hoeren.player.Stueck
@@ -75,9 +75,8 @@ class MusikPreviewTest {
         Bilder.holen(app, listOf(url))
     }
 
-    private fun seite(o: MOrt, name: String, suche: String = ""): MusikActivity {
+    private fun seite(o: MOrt, name: String): MusikActivity {
         val a = Robolectric.buildActivity(MusikActivity::class.java, MusikActivity.intent(app, o)).setup().get()
-        if (suche.isNotEmpty()) a.findViewById<EditText>(R.id.musik_suche).setText(suche)
         repeat(20) {
             shadowOf(Looper.getMainLooper()).idle()
             Thread.sleep(10)
@@ -96,43 +95,50 @@ class MusikPreviewTest {
         return l.findViewHolderForAdapterPosition(i)!!.itemView
     }
 
+    private fun teil(name: String): HoerenActivity {
+        val a = Robolectric.buildActivity(HoerenActivity::class.java, HoerenActivity.intent(app, Reiter.MUSIK)).setup().get()
+        repeat(20) {
+            shadowOf(Looper.getMainLooper()).idle()
+            Thread.sleep(10)
+        }
+        malen(a.window.decorView, name)
+        return a
+    }
+
     @Test
     fun itOpensWithTheMixWhatWasHeardAndTheCollection() {
-        val a = seite(MOrt(Art.START), "start")
-        val z = zeilen(a)
+        val a = teil("start")
+        val l = a.findViewById<RecyclerView>(R.id.hoeren_liste)
+        val z = (l.adapter as Ansicht).currentList
         assertEquals(listOf("l1", "l2", "l3", "l4", "l5", "l6", "l7", "l8"), (z[0] as MZeile.Mix).ids)
         assertEquals(listOf("Hafenjahre", "Zu Fuß", "Montag"), (z[2] as MZeile.Kacheln).alben.map { it.titel })
         assertEquals(listOf("Zuletzt gehört" to Art.ZULETZT, "Playlists" to Art.PLAYLISTS, "Lieblinge" to Art.LIEBLINGE, "Eure Sammlung" to null), z.filterIsInstance<MZeile.Kopf>().map { it.text to it.ort?.art })
         fun auf() = shadowOf(a).nextStartedActivity.getIntExtra("art", -1)
-        zeile(a, 1).performClick()
+        fun zeile(i: Int): View {
+            l.scrollToPosition(i)
+            shadowOf(Looper.getMainLooper()).idle()
+            malen(a.window.decorView, "gerollt")
+            return l.findViewHolderForAdapterPosition(i)!!.itemView
+        }
+        zeile(1).performClick()
         assertEquals("the heading opens the list", Art.ZULETZT.ordinal, auf())
         val listen = z[4] as MZeile.Kacheln
         assertEquals("owner 2026-12-25: „Mein Mix wird nicht unter den Playlist dargestellt“", "Dein Mix", listen.alben.first().titel)
-        zeile(a, 4).findViewById<android.view.ViewGroup>(R.id.musik_kacheln).getChildAt(0).performClick()
+        zeile(4).findViewById<android.view.ViewGroup>(R.id.musik_kacheln).getChildAt(0).performClick()
         assertEquals(Art.PLAYLIST.ordinal, auf())
         val lieblinge = z[6] as MZeile.Kacheln
         assertEquals("a song plays, and the other favourites after it", lieblinge.alben.map { it.lied?.id }, lieblinge.ids.take(lieblinge.alben.size))
-        zeile(a, 8).performClick()
+        zeile(8).performClick()
         assertEquals(Art.SAMMLUNG.ordinal, auf())
     }
 
+    private fun seiten(ohneNetz: Boolean = false) = Seiten(app, Sammlung.von(app), null, ohneNetz = ohneNetz)
+
     @Test
-    fun aWordFindsAndWhatIsMissingCanBeWished() {
-        val z = zeilen(seite(MOrt(Art.START), "suche", "nord"))
+    fun aWordFinds() {
+        val z = seiten().suchen("nord")
         assertEquals("Nordwind", (z[1] as MZeile.Reihe).lied.titel)
         assertTrue(z.filterIsInstance<MZeile.Eintrag>().map { it.titel }.containsAll(listOf("Nordlicht", "Nordstern")))
-        assertEquals(MZeile.Wunsch("nord"), z.last())
-    }
-
-    /** Owner 2026-12-25: „von der Suche landet man ein Level zu hoch und verlässt Musik“. */
-    @Test
-    fun backEndsTheSearchBeforeItLeaves() {
-        val a = seite(MOrt(Art.START), "suche", "nord")
-        a.onBackPressedDispatcher.onBackPressed()
-        assertFalse(a.isFinishing)
-        assertTrue(a.findViewById<android.widget.EditText>(R.id.musik_suche).text.isEmpty())
-        a.onBackPressedDispatcher.onBackPressed()
-        assertTrue(a.isFinishing)
     }
 
     @Test
@@ -199,14 +205,14 @@ class MusikPreviewTest {
         val ohne = lied(1, "Demo", "Nordlicht", "", 0, 0, 100, 900).put("herz", true)
         Sammlung.von(app).vonHomes(JSONObject().put("lieder", JSONArray(listOf(ohne))).put("playlists", JSONArray().put(JSONObject().put("id", "p1").put("name", "Demos").put("lieder", JSONArray(listOf("l1"))))).toString().byteInputStream(), "y")
         Bilder.aufraeumen(app, Ablage.von(app))
-        listOf(MOrt(Art.START), MOrt(Art.LIEBLINGE), MOrt(Art.BAND, "Nordlicht"), MOrt(Art.PLAYLIST, "p1"), MOrt(Art.SAMMLUNG, Teilung.GENRES.name), MOrt(Art.GENRE, "Indie")).forEach { assertTrue("$it", zeilen(seite(it, "ohne-album")).isNotEmpty()) }
+        listOf(MOrt(Art.START), MOrt(Art.LIEBLINGE), MOrt(Art.BAND, "Nordlicht"), MOrt(Art.PLAYLIST, "p1"), MOrt(Art.SAMMLUNG, Teilung.GENRES.name), MOrt(Art.GENRE, "Indie")).forEach { assertTrue("$it", seiten().zeilen(it).isNotEmpty()) }
+        teil("ohne-album")
         seite(MOrt(Art.LIEBLINGE), "ohne-album").halten(Sammlung.von(app).lieder.single())
     }
 
     @Test
     fun withoutANet() {
-        shadowOf(app.getSystemService(android.net.ConnectivityManager::class.java)).setDefaultNetworkActive(false)
-        val z = zeilen(seite(MOrt(Art.START), "ohne-netz"))
+        val z = seiten(ohneNetz = true).zeilen(MOrt(Art.START))
         assertEquals("Kein Netz. Du siehst, was auf dem Handy ist.", (z[0] as MZeile.Satz).text)
         assertEquals(2, z.filterIsInstance<MZeile.Punkt>().size)
     }

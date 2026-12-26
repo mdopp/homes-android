@@ -18,6 +18,10 @@ import androidx.recyclerview.widget.RecyclerView
 import androidx.test.core.app.ApplicationProvider
 import cloud.dopp.homes.R
 import cloud.dopp.homes.RepoFiles
+import cloud.dopp.homes.data.Vorrat
+import cloud.dopp.homes.hoeren.musik.MZeile
+import cloud.dopp.homes.hoeren.musik.Sammlung
+import cloud.dopp.homes.hoeren.musik.Seiten
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -113,7 +117,9 @@ class HoerenPreviewTest {
 
     private fun zeilen(ort: Ort = Ort(), suche: String = "", ohneNetz: Boolean = false): List<Zeile> = Liste(ctx, Ablage.von(app), Speicher.von(app), ohneNetz).zeilen(ort, suche)
 
-    private fun liste(zeilen: List<Zeile>, kopf: String? = null, satz: String? = null, reiter: Int? = R.id.hoeren_reiter_weiter, suche: String = "", laeuft: Spielstand? = null, name: String): View {
+    private fun suchen(was: String) = Liste(ctx, Ablage.von(app), Speicher.von(app), false).suchen(was)
+
+    private fun liste(zeilen: List<Zeile>, kopf: String? = null, satz: String? = null, reiter: Int? = R.id.hoeren_reiter_alles, suche: String = "", laeuft: Spielstand? = null, name: String): View {
         val v = LayoutInflater.from(dunkel).inflate(R.layout.activity_hoeren, null)
         v.layoutDirection = View.LAYOUT_DIRECTION_LTR
         kopf?.let { v.findViewById<TextView>(R.id.hoeren_kopf).text = it }
@@ -179,45 +185,140 @@ class HoerenPreviewTest {
         }
     }
 
-    @Test
-    fun itOpensWithWhatOneProbablyWants() {
-        Ablage.von(app).wuenschen(eins.id, Wunsch.JETZT)
-        Laden.laeuft[eins.id] = 43
-        Ablage.von(app).wuenschen(zwei.id, Wunsch.WLAN)
-        val z = zeilen()
-        assertEquals("one new episode of each podcast at most", listOf("# Weiterhören", eins.titel, wal.titel, "# Neu für dich", zwei.titel), titel(z))
-        val reihen = z.filterIsInstance<Zeile.Reihe>()
-        assertEquals(listOf(Tat.STOPPEN, Tat.LADEN, Tat.STOPPEN), reihen.map { it.tat })
-        assertEquals(43, reihen[0].prozent)
-        assertTrue(reihen[0].unten, reihen[0].unten.endsWith("noch 45 Min."))
-        assertTrue(reihen[1].unten, reihen[1].unten.endsWith("noch 15 Std. 53 Min."))
-        assertTrue(reihen[2].unten, reihen[2].unten.startsWith("Wartet auf WLAN"))
-        val v = liste(z, laeuft = Spielstand(eins, 1840.0, 4510.0, spielt = true, box = Box("x", "Küche"), bild = Bilder.quellen(Ablage.von(app), eins)), name = "liste")
-        assertTrue(texte(v).containsAll(listOf("43", "Küche · noch 45 Min.")))
-        v.findViewById<RecyclerView>(R.id.hoeren_liste).findViewHolderForAdapterPosition(1)!!.itemView.run {
-            performClick()
-            findViewById<View>(R.id.hoeren_knopf).performClick()
+    private fun alles(ort: Ort = Ort(), suche: String = "") = Ablage.von(app).let { a ->
+        val s = Sammlung.von(app)
+        Alles(ctx, a, s, Liste(ctx, a, Speicher.von(app), false), Seiten(ctx, s, null)).zeilen(ort, suche)
+    }
+
+    private fun worte(z: List<MZeile>) = z.flatMap {
+        when (it) {
+            is MZeile.Kopf -> listOf("# " + it.text)
+            is MZeile.Kacheln -> it.alben.map { k -> k.titel }
+            is MZeile.Eintrag -> listOf(it.titel)
+            is MZeile.Reihe -> listOf(it.lied.titel)
+            is MZeile.Punkt -> listOf(it.name + " " + it.zahl)
+            is MZeile.Wunsch -> listOf("? " + it.was)
+            is MZeile.Mix -> listOf("mix")
+            is MZeile.Satz -> listOf(it.text)
+            is MZeile.Andere -> titel(listOf(it.zeile))
+            else -> emptyList()
         }
-        assertEquals(listOf("spielen ${eins.titel}", "STOPPEN ${eins.titel}"), getippt)
+    }
+
+    private fun musik() {
+        val jetzt = System.currentTimeMillis()
+        val lied = """{"id":"l1","titel":"Nordwind","von":"Nordlicht","band":"Nordlicht","album":"Hafenjahre","album_id":"a1","dauer":200,"zuletzt_ms":$jetzt}"""
+        Sammlung.von(app).vonHomes("""{"lieder":[$lied],"playlists":[{"id":"p0","name":"Homes: Dein Mix","lieder":["l1"]}],"mix":"p0"}""".byteInputStream(), "x")
+        Vorrat.merke(app, Alles.SEITE, """{"zeilen":[{"stand":"nicht","name":"a.rar"},{"stand":"fertig","name":"b.zip"}],"wuensche":{"arten":["Musik","Buch"],"zeilen":[{"titel":"Amore","text":"Musik · von ben"},{"titel":"Momo","text":"Buch"},{"titel":"Dune","text":"Film"}]}}""")
+    }
+
+    private fun seite(name: String, ort: Reiter = Reiter.ALLES, suche: String = ""): HoerenActivity {
+        val a = Robolectric.buildActivity(HoerenActivity::class.java, HoerenActivity.intent(app, ort)).setup().get()
+        a.findViewById<TextView>(R.id.hoeren_suche).text = suche
+        a.findViewById<View>(R.id.hoeren_stand).isVisible = false // no Homes here
+        a.findViewById<View>(R.id.hoeren_nochmal).isVisible = false
+        repeat(30) {
+            shadowOf(android.os.Looper.getMainLooper()).idle()
+            Thread.sleep(10)
+        }
+        malen(a.window.decorView, name)
+        return a
+    }
+
+    /** Owner 2026-12-25: „Könnte da nicht einiges direkt in die "Musik" integriert werden? … Gehört als eine Liste.“ */
+    @Test
+    @Config(qualifiers = "w411dp-h891dp-night-xxhdpi")
+    fun onePageForAllThatIsHeard() {
+        app.getSharedPreferences("homes_server", Context.MODE_PRIVATE).edit().putString("base_url", "https://homes.example").commit()
+        Ablage.von(app).senderVonHomes(listOf(nord, alt))
+        musik()
+        assertEquals(listOf("# Weiter", "Hafenjahre", eins.titel, wal.titel, "mix", "# Radio", "Radio Nord", "Welle Alt"), worte(alles()))
+        val a = seite("alles")
+        val l = a.findViewById<RecyclerView>(R.id.hoeren_liste)
+        fun auf() = shadowOf(a).nextStartedActivity
+        l.findViewHolderForAdapterPosition(1)!!.itemView.findViewById<ViewGroup>(R.id.musik_kacheln).getChildAt(1).performClick()
+        assertEquals("a tap plays on", SpielerActivity::class.java.name, auf().component?.className)
+        l.findViewHolderForAdapterPosition(0)!!.itemView.performClick()
+        assertTrue("„Weiter“ opens all that was heard", auf().getBooleanExtra("gehoert", false))
+        l.findViewHolderForAdapterPosition(3)!!.itemView.performClick()
+        assertTrue("„Radio“ is a part of this page", a.findViewById<View>(R.id.hoeren_reiter_radio).isSelected)
+        assertEquals(listOf("Musikdateien 1"), worte(alles(Ort(Reiter.MUSIK))).take(1))
+        assertEquals("Was wir uns wünschen 1", worte(alles(Ort(Reiter.MUSIK))).last())
+        assertEquals("Was wir uns wünschen 1", worte(alles(Ort(Reiter.BUECHER))).last())
+        seite("teil-musik", Reiter.MUSIK)
+        seite("teil-buecher", Reiter.BUECHER)
+        a.findViewById<View>(R.id.hoeren_plus).performClick()
+        malen(ShadowDialog.getLatestDialog().window!!.decorView, "plus")
+    }
+
+    @Test
+    @Config(qualifiers = "w411dp-h891dp-night-xxhdpi")
+    fun oneSearchForMusicAndTheRest() {
+        app.getSharedPreferences("homes_server", Context.MODE_PRIVATE).edit().putString("base_url", "https://homes.example").commit()
+        Ablage.von(app).senderVonHomes(listOf(nord, alt))
+        musik()
+        assertEquals(listOf("# Lieder", "Nordwind", "# Bands und Alben", "Nordlicht", "Hafenjahre", "# Radio", "Radio Nord", "# Nicht dabei?", "? nord"), worte(alles(suche = "nord")))
+        assertEquals(listOf(app.getString(R.string.hoeren_nichts_gefunden), "# Nicht dabei?", "? xyz"), worte(alles(suche = "xyz")))
+        seite("suche-alles", suche = "nord")
+    }
+
+    /** What was heard, music, episodes, books and stations, on one list by day; a begun one can be put away. */
+    @Test
+    @Config(qualifiers = "w411dp-h891dp-night-xxhdpi")
+    fun whatWasHeardByDay() {
+        val a = Ablage.von(app)
+        val tag = 86_400_000L
+        val jetzt = System.currentTimeMillis()
+        a.senderVonHomes(listOf(nord))
+        musik()
+        a.merken(eins.id, Stelle(1840.0, 4510.0, false, jetzt - tag))
+        a.merken(wal.id, Stelle(30_120.0, 87_300.0, true, jetzt - 3 * tag))
+        a.spielt(nord.id)
+        val z = alles(Ort(gehoert = true))
+        assertEquals(listOf("# Heute", "# Gestern", eins.titel, "# In den letzten 7 Tagen", wal.titel), worte(z).filterNot { it == "Radio Nord" || it == "Hafenjahre" })
+        assertTrue(worte(z).take(3).containsAll(listOf("Radio Nord", "Hafenjahre")))
+        assertEquals(listOf(eins.id), z.filterIsInstance<MZeile.Andere>().map { it.zeile as Zeile.Reihe }.filter { it.weglegen }.map { it.stueck.id })
+        assertFalse("a station is not begun", nord.id in a.begonnen().map { it.id })
+        val s = Robolectric.buildActivity(HoerenActivity::class.java, HoerenActivity.intent(app).putExtra("gehoert", true)).setup().get()
+        repeat(30) {
+            shadowOf(android.os.Looper.getMainLooper()).idle()
+            Thread.sleep(10)
+        }
+        assertFalse(s.findViewById<View>(R.id.hoeren_plus).isVisible)
+        malen(s.window.decorView, "gehoert")
+    }
+
+    /** The newest episodes stand over the podcasts; each says how it is with its sound. */
+    @Test
+    fun theNewestEpisodesFirst() {
+        Ablage.von(app).wuenschen(zwei.id, Wunsch.WLAN)
+        val z = zeilen(Ort(Reiter.PODCASTS))
+        assertEquals("one new episode of each podcast at most", listOf("# Neu für dich", zwei.titel, "# Podcasts"), titel(z).take(3))
+        val r = z[1] as Zeile.Reihe
+        assertEquals(Tat.STOPPEN, r.tat)
+        assertTrue(r.unten, r.unten.startsWith("Wartet auf WLAN"))
+        val v = liste(z, laeuft = Spielstand(eins, 1840.0, 4510.0, spielt = true, box = Box("x", "Küche"), bild = Bilder.quellen(Ablage.von(app), eins)), name = "liste")
+        assertTrue(texte(v).contains("Küche · noch 45 Min."))
     }
 
     /** Owner 2026-12-24: „Und statt einem grünen Haken eher ein Play / Stop Icon . Und bei Stop verschwindet es aus der Liste“. */
     @Test
     fun whatIsHerePlaysPausesAndStops() {
-        val z = zeilen().map { if (it is Zeile.Reihe) it.copy(tat = when (it.stueck.id) { eins.id -> Tat.SPIELT; wal.id -> Tat.DA; else -> it.tat }) else it }
-        assertEquals(Tat.SPIELT, (Liste(ctx, Ablage.von(app), Speicher.von(app), false, eins.id).zeilen(Ort())[1] as Zeile.Reihe).tat)
+        val l = Liste(ctx, Ablage.von(app), Speicher.von(app), false, eins.id)
+        assertEquals(Tat.SPIELT, l.gehoert(eins, true).tat)
+        val z = listOf(l.gehoert(eins, true), l.gehoert(wal, true).copy(tat = Tat.DA))
         val v = liste(z, laeuft = Spielstand(eins, 1840.0, 4510.0, spielt = true, bild = Bilder.quellen(Ablage.von(app), eins)), name = "weiter")
         fun knoepfe(i: Int) = v.findViewById<RecyclerView>(R.id.hoeren_liste).findViewHolderForAdapterPosition(i)!!.itemView.let { listOf(it.findViewById<View>(R.id.hoeren_knopf), it.findViewById(R.id.hoeren_stopp)) }
-        assertEquals("Pause: ${eins.titel}", knoepfe(1)[0].contentDescription)
-        assertEquals("Abspielen: ${wal.titel}", knoepfe(2)[0].contentDescription)
-        (knoepfe(1) + knoepfe(2)).forEach { it.performClick() }
+        assertEquals("Pause: ${eins.titel}", knoepfe(0)[0].contentDescription)
+        assertEquals("Abspielen: ${wal.titel}", knoepfe(1)[0].contentDescription)
+        (knoepfe(0) + knoepfe(1)).forEach { it.performClick() }
         assertEquals(listOf("SPIELT ${eins.titel}", "weg ${eins.titel}", "DA ${wal.titel}", "weg ${wal.titel}"), getippt)
-        assertTrue("stop only under Weiter", zeilen(Ort(feed = feed)).filterIsInstance<Zeile.Reihe>().none { it.weglegen })
+        assertTrue("stop only for what is begun", zeilen(Ort(feed = feed)).filterIsInstance<Zeile.Reihe>().none { it.weglegen })
     }
 
     @Test
     fun aStopCanBeTakenBack() {
-        val a = Robolectric.buildActivity(PlayerListeActivity::class.java).setup().get()
+        val a = Robolectric.buildActivity(HoerenActivity::class.java).setup().get()
         a.weglegen(eins)
         assertFalse(eins.id in Ablage.von(app).begonnen().map { it.id })
         val knopf = a.findViewById<TextView>(R.id.hoeren_nochmal)
@@ -234,7 +335,7 @@ class HoerenPreviewTest {
         assertEquals(listOf("Politik der Woche", "Wissen am Morgen"), z.filterIsInstance<Zeile.Gruppe>().map { it.titel })
         assertEquals(Zeile.Neu, z.last())
         val v = liste(z, reiter = R.id.hoeren_reiter_podcasts, name = "podcasts")
-        v.findViewById<RecyclerView>(R.id.hoeren_liste).run { listOf(0, 2).forEach { findViewHolderForAdapterPosition(it)!!.itemView.performClick() } }
+        v.findViewById<RecyclerView>(R.id.hoeren_liste).run { listOf(3, 5).forEach { findViewHolderForAdapterPosition(it)!!.itemView.performClick() } }
         assertEquals(listOf("oeffnen $feed", "neu"), getippt)
     }
 
@@ -257,7 +358,7 @@ class HoerenPreviewTest {
         knopf(v, 1).performClick()
         v.findViewById<RecyclerView>(R.id.hoeren_liste).findViewHolderForAdapterPosition(2)!!.itemView.performClick()
         assertEquals(listOf("DA Welle Alt", "oeffnen sender"), getippt)
-        assertEquals(listOf("# Radio", "Radio Nord"), titel(zeilen(suche = "nord")))
+        assertEquals(listOf("# Radio", "Radio Nord"), titel(suchen("nord")))
         a.senderVonHomes(emptyList())
         assertEquals(listOf(app.getString(R.string.radio_leer), "ändern"), titel(zeilen(Ort(Reiter.RADIO))))
     }
@@ -328,13 +429,13 @@ class HoerenPreviewTest {
             assertTrue(a.isFinishing)
             return generateSequence { shadowOf(a).nextStartedActivity }.map { it.component!!.className.substringAfterLast('.') }.toList().reversed()
         }
-        assertEquals(listOf("HomeActivity", "PlayerListeActivity"), zurueck(SpielerActivity::class.java, true))
-        assertEquals(listOf("HomeActivity"), zurueck(PlayerListeActivity::class.java, true))
-        val gesucht = Robolectric.buildActivity(PlayerListeActivity::class.java).create().start().get()
+        assertEquals(listOf("HomeActivity", "HoerenActivity"), zurueck(SpielerActivity::class.java, true))
+        assertEquals(listOf("HomeActivity"), zurueck(HoerenActivity::class.java, true))
+        val gesucht = Robolectric.buildActivity(HoerenActivity::class.java).create().start().get()
         val feld = gesucht.findViewById<android.widget.EditText>(R.id.hoeren_suche).apply { setText("wal") }
         gesucht.onBackPressedDispatcher.onBackPressed()
         assertTrue("the search ends first", feld.text.isEmpty() && !gesucht.isFinishing)
-        assertEquals("what lies below comes back", emptyList<String>(), zurueck(SpielerActivity::class.java, false) + zurueck(PlayerListeActivity::class.java, false))
+        assertEquals("what lies below comes back", emptyList<String>(), zurueck(SpielerActivity::class.java, false) + zurueck(HoerenActivity::class.java, false))
     }
 
     @Test
@@ -357,7 +458,7 @@ class HoerenPreviewTest {
     @Test
     @Config(qualifiers = "w411dp-h891dp-night-xxhdpi")
     fun aQuestionCanBeRead() {
-        val a = Robolectric.buildActivity(PlayerListeActivity::class.java).setup().get()
+        val a = Robolectric.buildActivity(HoerenActivity::class.java).setup().get()
         a.halten(eins)
         val d = ShadowDialog.getLatestDialog() as androidx.appcompat.app.AlertDialog
         listOf(android.content.DialogInterface.BUTTON_POSITIVE, android.content.DialogInterface.BUTTON_NEGATIVE).forEach {
@@ -371,14 +472,14 @@ class HoerenPreviewTest {
     @Test
     fun oneFieldFindsEverything() {
         regal()
-        assertEquals(listOf("# Folgen", drei.titel), titel(zeilen(suche = "BRÜCKE bahn")))
-        assertEquals("without the dots too", listOf("# Folgen", drei.titel), titel(zeilen(suche = "brucken")))
-        val z = zeilen(Ort(Reiter.PODCASTS), "die")
+        assertEquals(listOf("# Folgen", drei.titel), titel(suchen("BRÜCKE bahn")))
+        assertEquals("without the dots too", listOf("# Folgen", drei.titel), titel(suchen("brucken")))
+        val z = suchen("die")
         assertEquals(listOf("# Hörbücher", "Die geheime Insel", "Die Sternwarte, Band 1"), titel(z).take(3))
-        assertEquals(listOf("# Hörbücher", "Ida Falk: 3 Hörbücher"), titel(zeilen(suche = "falk")))
+        assertEquals(listOf("# Hörbücher", "Ida Falk: 3 Hörbücher"), titel(suchen("falk")))
         assertEquals("only on the page one is on", listOf("Die Sternwarte, Band 10"), titel(zeilen(Ort(autor = "Ida Falk"), "10")))
-        assertEquals(listOf(app.getString(R.string.hoeren_nichts_gefunden)), titel(zeilen(suche = "gibt es nicht")))
-        liste(zeilen(suche = "stern"), reiter = null, suche = "stern", name = "suche")
+        assertEquals(emptyList<String>(), titel(suchen("gibt es nicht")))
+        liste(suchen("stern"), reiter = null, suche = "stern", name = "suche")
     }
 
     @Test
@@ -392,7 +493,7 @@ class HoerenPreviewTest {
 
     @Test
     fun withoutANetWhatIsNotHereIsFaint() {
-        val z = zeilen(ohneNetz = true)
+        val z = zeilen(Ort(Reiter.BUECHER), ohneNetz = true)
         assertTrue(z.filterIsInstance<Zeile.Reihe>().all { it.blass })
         liste(z, satz = app.getString(R.string.hoeren_kein_netz), name = "ohne-netz")
     }

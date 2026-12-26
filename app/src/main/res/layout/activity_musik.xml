@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- „Musik“ and every page of it (hoeren/musik/MusikActivity.kt). -->
+<!-- Every page of the music (hoeren/musik/MusikActivity.kt). -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools"
     android:id="@+id/musik_root"
@@ -18,24 +18,6 @@
         android:layout_height="wrap_content"
         android:layout_marginBottom="@dimen/space_sm"
         android:text="@string/musik" />
-
-    <EditText
-        android:id="@+id/musik_suche"
-        android:layout_width="match_parent"
-        android:layout_height="48dp"
-        android:background="@drawable/field_homes"
-        android:drawableStart="@drawable/ic_suche"
-        android:drawablePadding="@dimen/space_xs"
-        android:drawableTint="@color/gestaltung_muted"
-        android:hint="@string/musik_suche"
-        android:imeOptions="actionSearch"
-        android:importantForAutofill="no"
-        android:inputType="text"
-        android:maxLines="1"
-        android:paddingStart="@dimen/space_sm"
-        android:paddingEnd="@dimen/space_sm"
-        android:textColor="@color/gestaltung_ink"
-        android:textColorHint="@color/gestaltung_muted" />
 
     <LinearLayout
         android:id="@+id/musik_reiter"

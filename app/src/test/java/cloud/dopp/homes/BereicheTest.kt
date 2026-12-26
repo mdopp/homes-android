@@ -93,7 +93,7 @@ class BereicheTest {
         val a = start()
         val k = kacheln(a)
         assertEquals(
-            listOf("Kalender", "Einkauf", "Notizen", "Kontakte", "Fotos", "Dokumente", "Dateien", "Hören & Sehen", "Energie", "Archiv", "Standort", "Werkstatt"),
+            listOf("Kalender", "Einkauf", "Notizen", "Kontakte", "Fotos", "Dokumente", "Dateien", "Hören", "Energie", "Archiv", "Standort", "Werkstatt"),
             k.map { it.name() },
         )
         assertEquals("Homes' line", "3 diese Woche", k[5].stand())
@@ -104,7 +104,7 @@ class BereicheTest {
             return geoeffnet(a)
         }
         assertEquals("cloud.dopp.homes.einkauf.EinkaufActivity", tippen("Einkauf")?.component?.className)
-        assertEquals("https://homes.example/hoeren-sehen", tippen("Hören & Sehen")?.dataString)
+        assertEquals("https://homes.example/hoeren-sehen", tippen("Hören")?.dataString)
         assertEquals("cloud.dopp.homes.laufwerk.ZuhauseActivity", tippen("Dateien")?.component?.className)
         assertEquals("cloud.dopp.homes.auftraege.AuftraegeActivity", tippen("Werkstatt")?.component?.className)
         assertTrue("the archive itself", tippen("Archiv")?.dataString.orEmpty().startsWith("https://"))
@@ -119,13 +119,13 @@ class BereicheTest {
         assertEquals("nothing known: no tiles, no head over nothing", View.GONE, a.findViewById<View>(R.id.ueberblick_section).visibility)
     }
 
-    /** The area `podcasts` is the app's own player (owner 2026-12-24), also when Homes names its page; the tile „Hören & Sehen“ is not touched. */
+    /** The area `podcasts` is the app's own player (owner 2026-12-24), also when Homes names its page; the tile „Hören“ is not touched. */
     @Test
     fun podcastsOpensTheAppsPlayer() {
         KannStore.neu(ctx(), kann(listOf(bereich("podcasts", "Podcasts"))), "\"k\"")
         val a = start()
         kacheln(a).single().performClick()
-        assertEquals("cloud.dopp.homes.hoeren.player.PlayerListeActivity", geoeffnet(a)?.component?.className)
+        assertEquals("cloud.dopp.homes.hoeren.player.HoerenActivity", geoeffnet(a)?.component?.className)
     }
 
     /** The phone knows better than Homes what it does itself: Dateien not switched on here, the location not recorded here. */

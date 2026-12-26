@@ -18,9 +18,11 @@ import cloud.dopp.homes.data.Pairing
 import cloud.dopp.homes.data.TokenStore
 import cloud.dopp.homes.data.Vorrat
 import cloud.dopp.homes.einrichtung.EinrichtungStore
-import cloud.dopp.homes.hoeren.GesehenActivity
-import cloud.dopp.homes.hoeren.HoerenActivity
-import cloud.dopp.homes.hoeren.player.PlayerListeActivity
+import cloud.dopp.homes.hoeren.MusikDateienActivity
+import cloud.dopp.homes.hoeren.PlatteActivity
+import cloud.dopp.homes.hoeren.SehenActivity
+import cloud.dopp.homes.hoeren.WuenscheActivity
+import cloud.dopp.homes.hoeren.player.HoerenActivity
 import cloud.dopp.homes.kann.KannStore
 import cloud.dopp.homes.ui.HomeActivity
 import okhttp3.mockwebserver.Dispatcher
@@ -57,7 +59,9 @@ class HoerenHomes : Dispatcher() {
         {"id":"w2","liste":"liste-filme-buecher","titel":"Arrival","text":"Film · von ben"}]}}"""
 
     @Volatile var gesehen = """{"karten":[{"titel":"Geschaut","zeilen":[{"titel":"Dune","text":"Film · 2021 · gestern"},{"titel":"Dark","text":"Serie · S2E3 · vor 3 Tagen"}]},
-        {"titel":"Gehört","zeilen":[{"titel":"Krabat","text":"Hörbuch · 40 % · heute"}]}]}"""
+        {"titel":"Gehört","zeilen":[{"titel":"Krabat","text":"Hörbuch · 40 % · heute"}]}],
+        "wuensche":{"arten":["Musik","Film","Serie","Buch"],"zeilen":[{"id":"w1","liste":"liste-musik","titel":"Wanda – Amore","text":"Musik · von anna"},
+        {"id":"w2","liste":"liste-filme-buecher","titel":"Arrival","text":"Film · von ben"}]}}"""
 
     /** Not 0: every answer is this code, with a sentence. */
     @Volatile var code = 0
@@ -85,6 +89,7 @@ class HoerenHomes : Dispatcher() {
                     else -> "Auf der Wunschliste: „Momo“.".also { zeilen.put(JSONObject().put("id", "w3").put("liste", "x").put("titel", o.getString("titel")).put("text", o.getString("art"))) }
                 }
                 musik = JSONObject(musik).put("wuensche", w).toString()
+                gesehen = JSONObject(gesehen).put("wuensche", w).toString()
                 MockResponse().setBody(JSONObject().putOpt("satz", satz).put("wuensche", w).toString())
             }
             else -> MockResponse().setResponseCode(404).setBody("{}")
@@ -92,7 +97,7 @@ class HoerenHomes : Dispatcher() {
     }
 }
 
-/** Hören & Sehen with its Musik and Gesehen & Gehört (owner 2026-12-24), against [HoerenHomes]; the previews into `build/widget-preview/hoeren-*.png`. */
+/** The tiles „Hören“ and „Sehen“, the wishes and the music files (owner 2026-12-25), against [HoerenHomes]; the previews into `build/widget-preview/hoeren-*.png`. */
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 @Config(sdk = [34], qualifiers = "w411dp-h891dp-xxhdpi")
@@ -146,46 +151,41 @@ class HoerenTest {
     private fun leiste(a: Activity) = a.findViewById<TextView>(R.id.leiste_text).text.toString()
 
     private val reihen = listOf(
-        bereich("hoeren", "Hören & Sehen", pfad = "/hoeren-sehen"), bereich("musik", "Musik", "hoeren"),
-        bereich("podcasts", "Podcasts, Bücher, Radio", "hoeren"), bereich("gesehen", "Gesehen & Gehört", "hoeren"),
+        bereich("hoeren", "Hören", pfad = "/hoeren-sehen"), bereich("gesehen", "Sehen", pfad = "/gesehen"), bereich("musik", "Musik", "hoeren"),
+        bereich("musik-fuer-dich", "Musik für dich", "hoeren"), bereich("podcasts", "Podcasts", "hoeren"),
     )
 
+    private fun teile(a: Activity) = listOf(R.id.hoeren_reiter_alles, R.id.hoeren_reiter_musik, R.id.hoeren_reiter_podcasts, R.id.hoeren_reiter_buecher, R.id.hoeren_reiter_radio)
+        .map { a.findViewById<TextView>(it) }.filter { it.isShown }.map { it.text.toString() }
+
+    /** Owner 2026-12-25: „Ich würde "sehen" herauslösen und separat aufführen.“ */
     @Test
-    fun theTileOpensItsRowsAndOnlyOneRowAtOnce() {
+    fun theTwoTilesOpenTheirPageAtOnce() {
         koppeln("https://homes.example") // the start screen asks more than HoerenHomes answers; the list is the kept one
-        KannStore.neu(ctx(), kann(reihen), "\"k\"")
-        fun tippen(): String? {
+        fun tippen(i: Int): String? {
             val a = Robolectric.buildActivity(HomeActivity::class.java).setup().get()
             shadowOf(Looper.getMainLooper()).idle()
-            kacheln(a).single().performClick()
+            kacheln(a)[i].performClick()
             return shadowOf(a).nextStartedActivity?.component?.className
         }
-        assertEquals(HoerenActivity::class.java.name, tippen())
-        val a = auf(HoerenActivity::class.java)
-        assertEquals("no row „Musik“: what it was stands here", listOf("Hören & Sehen", "Podcasts, Bücher, Radio", "Gesehen & Gehört", "Hinzufügen", "Podcast"), worte(a).filterNot { it.startsWith("Homes ist gerade nicht") }.take(5))
-        fun reihe(name: String) {
-            views(a.findViewById(R.id.blatt_root)).first { it.isClickable && views(it).any { t -> (t as? TextView)?.text?.toString() == name } }.performClick()
-        }
-        reihe("Podcast")
-        assertEquals("the question for the link", PlayerListeActivity::class.java.name, shadowOf(a).nextStartedActivity.component?.className)
-        reihe("Gesehen & Gehört")
-        assertEquals(GesehenActivity::class.java.name, shadowOf(a).nextStartedActivity.component?.className)
-        reihe("Podcasts, Bücher, Radio")
-        assertEquals("the app's own player", PlayerListeActivity::class.java.name, shadowOf(a).nextStartedActivity.component?.className)
-
-        KannStore.neu(ctx(), kann(reihen.take(2)), "\"k2\"")
-        assertEquals("a box with music only", HoerenActivity::class.java.name, tippen())
+        KannStore.neu(ctx(), kann(reihen), "\"k\"")
+        assertEquals(listOf(HoerenActivity::class.java.name, SehenActivity::class.java.name), listOf(tippen(0), tippen(1)))
+        assertEquals("no station yet", listOf("Alles", "Musik", "Podcasts", "Bücher"), teile(auf(HoerenActivity::class.java)))
+        KannStore.neu(ctx(), kann(reihen.take(4)), "\"k2\"")
+        assertEquals("a box with music only", HoerenActivity::class.java.name, tippen(0))
+        assertEquals(listOf("Alles", "Musik"), teile(auf(HoerenActivity::class.java)))
+        KannStore.neu(ctx(), kann(listOf(reihen[0], bereich("platte", "Platte erfassen", "hoeren"))), "\"k3\"")
+        assertEquals("its only row", PlatteActivity::class.java.name, tippen(0))
     }
 
     @Test
     fun musicStandsThereWithoutANetAsItWas() {
         KannStore.neu(ctx(), kann(reihen), "\"k\"")
-        val a = auf(HoerenActivity::class.java)
+        val a = auf(MusikDateienActivity::class.java)
         bis("drawn") { "kassette.rar" in worte(a) }
         malen(a, "seite")
-        assertTrue("records are Homes' own row, not here again", "Platte erfassen" !in worte(a))
         server.shutdown()
-        val b = auf(HoerenActivity::class.java)
+        val b = auf(MusikDateienActivity::class.java)
         assertTrue("at once, before any answer", "kassette.rar" in worte(b))
         bis("said") { "Homes ist gerade nicht erreichbar – so war es zuletzt" in worte(b) }
         assertTrue("kassette.rar" in worte(b))
@@ -194,7 +194,7 @@ class HoerenTest {
     @Test
     fun oneDeletesOnlyWhatHomesLetsAndCanTakeItBack() {
         KannStore.neu(ctx(), kann(reihen), "\"k\"")
-        val a = auf(HoerenActivity::class.java)
+        val a = auf(MusikDateienActivity::class.java)
         bis("drawn") { "kassette.rar" in worte(a) }
         assertEquals("both not taken can go again", 2, knoepfe(a, R.id.zeile_nochmal).size)
         val weg = knoepfe(a, R.id.zeile_loeschen)
@@ -212,7 +212,7 @@ class HoerenTest {
     @Test
     fun aRefusalIsSaidAndTheButtonIsBack() {
         KannStore.neu(ctx(), kann(reihen), "\"k\"")
-        val a = auf(HoerenActivity::class.java)
+        val a = auf(MusikDateienActivity::class.java)
         bis("drawn") { "kassette.rar" in worte(a) }
         homes.code = 403
         knoepfe(a, R.id.zeile_loeschen).single().performClick()
@@ -220,43 +220,21 @@ class HoerenTest {
         assertEquals("Löschen", (knoepfe(a, R.id.zeile_loeschen).single() as TextView).text.toString())
     }
 
-    /** A box without music has no such answer: the page stands all the same. */
-    @Test
-    fun withoutMusicThePageStands() {
-        homes.code = 404
-        KannStore.neu(ctx(), kann(reihen.filter { "musik" !in it }), "\"o\"")
-        val a = auf(HoerenActivity::class.java)
-        bis("asked") { homes.gefragt.isNotEmpty() && "Wird geladen …" !in worte(a) }
-        assertTrue(!a.isFinishing)
-        assertTrue("Hinzufügen" in worte(a))
-    }
+    private fun wuensche(titel: String = ""): WuenscheActivity =
+        Robolectric.buildActivity(WuenscheActivity::class.java, WuenscheActivity.intent(ctx(), "Musik", "Buch", titel = titel)).setup().visible().get().also { a -> bis("drawn") { "Wanda – Amore" in worte(a) } }
 
-    /** Owner, 2026-12-24: „jede Kachel kann zu einem Icon werden, indem man es lange drückt“: a row here too, by its short name. */
-    @Test
-    fun aRowHeldBecomesAnIcon() {
-        KannStore.neu(ctx(), kann(reihen), "\"w\"")
-        val manager = ctx().getSystemService(android.content.pm.ShortcutManager::class.java)
-        shadowOf(manager).setIsRequestPinShortcutSupported(true)
-        val a = auf(HoerenActivity::class.java)
-        views(a.findViewById(R.id.blatt_root)).first { it.isLongClickable && views(it).any { t -> (t as? TextView)?.text?.toString() == "Podcasts, Bücher, Radio" } }.performLongClick()
-        assertEquals("kachel:podcasts", manager.pinnedShortcuts.single().id)
-        assertEquals("Hören", manager.pinnedShortcuts.single().shortLabel)
-    }
+    private fun sehen() = auf(SehenActivity::class.java).also { a -> bis("drawn") { "Arrival" in worte(a) } }
 
-    private fun hoeren(): HoerenActivity {
-        KannStore.neu(ctx(), kann(reihen), "\"h\"")
-        return auf(HoerenActivity::class.java).also { a -> bis("drawn") { "Arrival" in worte(a) } }
-    }
-
-    /** Owner, 2026-12-24: wishes are not shopping; music, films and books stand on one list here. */
+    /** Owner, 2026-12-24: wishes are not shopping; and 2026-12-25: films and series are wished for on „Sehen“. */
     @Test
     fun aWishIsSentAndTheListShowsIt() {
-        val a = hoeren()
-        assertTrue("one list, not a second way to it", "Wanda – Amore" in worte(a) && "Wunschliste · 3" !in worte(a))
+        val a = wuensche()
+        malen(a, "wuensche")
+        assertTrue("films are on „Sehen“", "Arrival" !in worte(a) && "Film" !in worte(a))
         a.findViewById<View>(R.id.wunsch_los).performClick()
         assertEquals("Welchen Titel wünschst du dir?", leiste(a))
         a.findViewById<EditText>(R.id.wunsch_feld).setText("Momo")
-        a.findViewById<ViewGroup>(R.id.wunsch_arten).getChildAt(3).performClick()
+        a.findViewById<ViewGroup>(R.id.wunsch_arten).getChildAt(1).performClick()
         a.findViewById<View>(R.id.wunsch_los).performClick()
         bis("on the list") { "Momo" in worte(a) }
         assertEquals("", a.findViewById<EditText>(R.id.wunsch_feld).text.toString())
@@ -267,7 +245,9 @@ class HoerenTest {
 
     @Test
     fun aTapTicksAWishOffAndItCanComeBack() {
-        val a = hoeren()
+        val a = sehen()
+        malen(a, "sehen")
+        assertTrue("music is on „Hören“", "Wanda – Amore" !in worte(a) && "Musik" !in worte(a))
         views(a.findViewById(R.id.blatt_unten)).first { it.isClickable && views(it).any { t -> (t as? TextView)?.text?.toString() == "Arrival" } }.performClick()
         bis("gone") { "Arrival" !in worte(a) }
         assertEquals("„Arrival“ abgehakt", leiste(a))
@@ -277,21 +257,22 @@ class HoerenTest {
 
     @Test
     fun aRefusedWishStaysInTheField() {
-        val a = hoeren()
+        val a = wuensche("Mo")
+        assertEquals("what was searched for stands there", "Mo", a.findViewById<EditText>(R.id.wunsch_feld).text.toString())
         homes.code = 503
         a.findViewById<EditText>(R.id.wunsch_feld).setText("Momo")
         a.findViewById<View>(R.id.wunsch_los).performClick()
         bis("said") { leiste(a) == "Homes hat nicht geantwortet. Schau gleich noch einmal nach." }
         assertEquals("Momo", a.findViewById<EditText>(R.id.wunsch_feld).text.toString())
-        assertTrue("the list stays", "Arrival" in worte(a))
+        assertTrue("the list stays", "Wanda – Amore" in worte(a))
     }
 
     @Test
     fun aSilentServiceKeepsItsEntries() {
-        val a = auf(GesehenActivity::class.java)
+        val a = auf(SehenActivity::class.java)
         bis("drawn") { "Dune" in worte(a) }
         homes.gesehen = """{"karten":[{"titel":"Geschaut","zeilen":[],"satz":"Jellyfin antwortet gerade nicht.","stumm":true},{"titel":"Gehört","zeilen":[],"satz":"Noch kein Hörbuch angefangen."}]}"""
-        val b = auf(GesehenActivity::class.java)
+        val b = auf(SehenActivity::class.java)
         bis("said") { "Antwortet gerade nicht – so war es zuletzt" in worte(b) }
         assertTrue("Dune" in worte(b))
         assertTrue("an answer that is empty is empty", "Krabat" !in worte(b) && "Noch kein Hörbuch angefangen." in worte(b))
@@ -300,11 +281,11 @@ class HoerenTest {
     /** What one person watched is not shown to the next one who pairs this phone with the same Homes. */
     @Test
     fun anotherPersonsPhoneShowsNothingKept() {
-        val a = auf(GesehenActivity::class.java)
+        val a = auf(SehenActivity::class.java)
         bis("drawn") { "Dune" in worte(a) }
         assertEquals(Pairing.Outcome.PAIRED, Pairing.store(ctx(), server.url("/").toString().trimEnd('/'), "homes_device_ANDERSWER456"))
         server.shutdown()
-        val b = auf(GesehenActivity::class.java)
+        val b = auf(SehenActivity::class.java)
         bis("said") { worte(b).any { it.startsWith("Homes antwortet gerade nicht. Sobald") } }
         assertFalse("Dune" in worte(b))
     }

@@ -131,7 +131,7 @@
         <receiver
             android:name=".hoeren.player.HoerenWidget"
             android:exported="true"
-            android:label="@string/hoeren_widget">
+            android:label="@string/hoeren_titel">
             <intent-filter>
                 <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
             </intent-filter>
@@ -254,12 +254,13 @@
             android:taskAffinity=""
             android:theme="@android:style/Theme.Translucent.NoTitleBar" />
 
-        <!-- „Podcasts und Hörbücher“ (owner 2026-12-24): the list, what plays, and the service that plays it.
+        <!-- „Hören“ (owner 2026-12-25): the one page, what plays, and the service that plays it.
              The service is exported because Android's own controls (lock screen, headset) bind it;
              it answers only them and this app (HoerenDienst.onGetSession). -->
         <activity
-            android:name=".hoeren.player.PlayerListeActivity"
+            android:name=".hoeren.player.HoerenActivity"
             android:exported="false"
+            android:label="@string/hoeren_titel"
             android:theme="@style/Theme.Homes" />
         <activity
             android:name=".hoeren.musik.MusikActivity"
@@ -300,12 +301,18 @@
             android:theme="@style/Theme.Homes"
             android:windowSoftInputMode="stateHidden|adjustResize" />
 
-        <!-- „Hören & Sehen“ and its own screens (owner 2026-12-24). -->
+        <!-- „Sehen“, and what belongs to „Hören“ (owner 2026-12-25). -->
         <activity
-            android:name=".hoeren.HoerenActivity"
+            android:name=".hoeren.MusikDateienActivity"
             android:exported="false"
-            android:label="@string/hoeren_titel"
+            android:label="@string/musik_dateien"
             android:theme="@style/Theme.Homes" />
+        <activity
+            android:name=".hoeren.WuenscheActivity"
+            android:exported="false"
+            android:label="@string/wunsch_titel"
+            android:theme="@style/Theme.Homes"
+            android:windowSoftInputMode="stateHidden|adjustResize" />
         <activity
             android:name=".einkauf.RezepteActivity"
             android:exported="false"
@@ -313,7 +320,7 @@
             android:theme="@style/Theme.Homes"
             android:windowSoftInputMode="stateHidden|adjustResize" />
         <activity
-            android:name=".hoeren.GesehenActivity"
+            android:name=".hoeren.SehenActivity"
             android:exported="false"
             android:label="@string/gesehen_titel"
             android:theme="@style/Theme.Homes"

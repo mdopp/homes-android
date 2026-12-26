@@ -1,5 +1,6 @@
 package cloud.dopp.homes.hoeren
 
+import android.app.Activity
 import android.view.View
 import android.view.ViewGroup
 import android.widget.EditText
@@ -13,23 +14,26 @@ import cloud.dopp.homes.data.Napi.BlattJson
 import cloud.dopp.homes.data.Napi.WunschJson
 import cloud.dopp.homes.data.Napi.WunschWort
 import cloud.dopp.homes.data.json
+import cloud.dopp.homes.hoeren.player.objekte
 import cloud.dopp.homes.ui.zeile
 import cloud.dopp.homes.widget.HomesPages
 import org.json.JSONObject
 
 /**
- * „Was wir uns wünschen“ on Hören & Sehen (owner 2026-12-24: „Einkaufen und Musik und Rezepte passen für mich noch nicht
- * intuitiv zusammen“): music, films, series and books on one list, the household's. A tap ticks a wish off, with
- * „Rückgängig“; › on a piece of music is Homes' page of where to get it. [tun] sends to Homes ([Blatt.tun]).
+ * „Was wir uns wünschen“ (owner 2026-12-24: „Einkaufen und Musik und Rezepte passen für mich noch nicht intuitiv
+ * zusammen“): the household's list, of it the kinds this screen is for ([darf]): films and series on „Sehen“, the rest on
+ * a page of „Hören“. A tap ticks a wish off, with „Rückgängig“; › on a piece of music is Homes' page of where to get it.
+ * [tun] sends to Homes ([cloud.dopp.homes.ui.Blatt.tun]).
  */
 internal class Wuensche(
-    private val a: HoerenActivity,
+    private val a: Activity,
+    private val darf: (String) -> Boolean,
     private val tun: (JSONObject, Int, (JSONObject?) -> Unit) -> Unit,
     private val sagen: (String, (() -> Unit)?) -> Unit,
     private val oeffnen: (String) -> Unit,
 ) {
     private val fest: ViewGroup = a.findViewById(R.id.blatt_fest)
-    private val feld: EditText
+    val feld: EditText
     private var art: String? = null
 
     init {
@@ -40,13 +44,16 @@ internal class Wuensche(
         fest.findViewById<View>(R.id.wunsch_los).setOnClickListener { wuenschen() }
     }
 
-    fun zeichnen(arten: List<String>, zeilen: List<JSONObject>, stumm: Boolean, ziel: ViewGroup) {
+    /** From [o], an answer with [WunschJson.WUENSCHE]; without them nothing is here. */
+    fun zeichnen(o: JSONObject, ziel: ViewGroup) {
+        val w = o.optJSONObject(WunschJson.WUENSCHE) ?: JSONObject()
+        val arten = w.optJSONArray(WunschJson.ARTEN)?.let { l -> (0 until l.length()).map(l::getString) }.orEmpty().filter(darf)
         fest.isVisible = arten.isNotEmpty()
         if (arten.isEmpty()) return
         if (art !in arten) art = arten.first()
         auswahl(arten)
-        zeilen.forEach { zeile(ziel, it) }
-        if (stumm) a.zeile(ziel, null, a.getString(R.string.gesehen_stumm_zuletzt))
+        objekte(w, BlattJson.ZEILEN).filter { darf(art(it)) }.forEach { zeile(ziel, it) }
+        if (w.optBoolean(WunschJson.STUMM)) a.zeile(ziel, null, a.getString(R.string.gesehen_stumm_zuletzt))
     }
 
     private fun zeile(ziel: ViewGroup, w: JSONObject) {
@@ -96,6 +103,19 @@ internal class Wuensche(
         ruf(Napi.WUENSCHE.json(WunschWort.DAZU, titel, art, null, null), R.string.gesehen_wunsch_laeuft) { o -> // refused: the title stays in the field
             if (feld.text.toString().trim() == titel) feld.setText("")
             HomesHttp.text(o, BlattJson.SATZ)?.let { sagen(it, null) }
+        }
+    }
+
+    companion object {
+        /** What a wish is of: „Film“ of „Film · von ben“. */
+        fun art(w: JSONObject): String = w.optString(BlattJson.TEXT).substringBefore(" · ")
+
+        fun objekte(o: JSONObject, key: String): List<JSONObject> = o.optJSONArray(key).objekte()
+
+        /** A part of the wishes that did not answer: they stay as they were. */
+        fun ergaenzen(neu: JSONObject, alt: JSONObject) {
+            val w = neu.optJSONObject(WunschJson.WUENSCHE) ?: return
+            if (w.optBoolean(WunschJson.STUMM)) alt.optJSONObject(WunschJson.WUENSCHE)?.optJSONArray(BlattJson.ZEILEN)?.let { w.put(BlattJson.ZEILEN, it) }
         }
     }
 }

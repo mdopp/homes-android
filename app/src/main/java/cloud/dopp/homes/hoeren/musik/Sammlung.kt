@@ -162,11 +162,11 @@ class Sammlung internal constructor(private val ordner: File) {
     @Synchronized
     fun genres(): List<String> = da.genres
 
-    /** The albums heard last, the latest first; a play not yet counted by Homes counts here at once. */
+    /** The albums heard last and when, the latest first; a play not yet counted by Homes counts here at once. */
     @Synchronized
-    fun zuletzt(wieViele: Int): List<Album> {
+    fun zuletzt(wieViele: Int): List<Pair<Album, Long>> {
         val hier = gehoert.groupBy({ it.first }, { it.second }).mapValues { it.value.max() }
-        return alben().map { a -> a to a.lieder.maxOf { maxOf(it.am, hier[it.id] ?: 0) } }.filter { it.second > 0 }.sortedByDescending { it.second }.take(wieViele).map { it.first }
+        return alben().map { a -> a to a.lieder.maxOf { maxOf(it.am, hier[it.id] ?: 0) } }.filter { it.second > 0 }.sortedByDescending { it.second }.take(wieViele)
     }
 
     /** Every word must be in the title, the band or the album; what begins with the first comes first, then what is heard most. */

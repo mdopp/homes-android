@@ -17,6 +17,7 @@ import androidx.recyclerview.widget.RecyclerView
 import cloud.dopp.homes.R
 import cloud.dopp.homes.hoeren.player.Bilder
 import cloud.dopp.homes.hoeren.player.Liste
+import cloud.dopp.homes.hoeren.player.ListeAnsicht
 import java.text.NumberFormat
 
 /** What a tap on a line does; a list has only some of them. */
@@ -36,11 +37,12 @@ interface MTaten {
     fun alsIcon(o: MOrt, name: String) = Unit
 }
 
-/** Draws [MZeile]s. */
-class Ansicht(private val taten: MTaten) : ListAdapter<MZeile, RecyclerView.ViewHolder>(Vergleich) {
+/** Draws [MZeile]s; those of the podcasts, books and stations as [andere] does. */
+class Ansicht(private val taten: MTaten, private val andere: ListeAnsicht? = null) : ListAdapter<MZeile, RecyclerView.ViewHolder>(Vergleich) {
 
     @LayoutRes
-    override fun getItemViewType(position: Int): Int = when (getItem(position)) {
+    override fun getItemViewType(position: Int): Int = when (val z = getItem(position)) {
+        is MZeile.Andere -> andere!!.typ(z.zeile)
         is MZeile.Kopf -> R.layout.item_room_header
         is MZeile.Satz, is MZeile.Sortiert, is MZeile.Platz -> R.layout.item_hoeren_satz
         is MZeile.Mix -> R.layout.item_musik_mix
@@ -54,8 +56,16 @@ class Ansicht(private val taten: MTaten) : ListAdapter<MZeile, RecyclerView.View
         object : RecyclerView.ViewHolder(LayoutInflater.from(parent.context).inflate(viewType, parent, false)) {}
 
     override fun onBindViewHolder(holder: RecyclerView.ViewHolder, position: Int) {
-        val v = holder.itemView
         when (val z = getItem(position)) {
+            is MZeile.Andere -> andere!!.binden(holder.itemView, z.zeile)
+            is MZeile.Reihe -> reihe(holder, z)
+            is MZeile.Eintrag -> eintrag(holder.itemView, z)
+            else -> binden(holder.itemView, z)
+        }
+    }
+
+    private fun binden(v: View, z: MZeile) {
+        when (z) {
             is MZeile.Kopf -> kopf(v as TextView, z)
             is MZeile.Satz -> satz(v, z.text, null)
             is MZeile.Sortiert -> satz(v, v.context.getString(R.string.hoeren_sortiert, v.context.getString(z.nach.wort)), taten::sortieren)
@@ -66,8 +76,7 @@ class Ansicht(private val taten: MTaten) : ListAdapter<MZeile, RecyclerView.View
             is MZeile.Punkt -> punkt(v, z.bild, z.name, z.zahl) { z.ort?.let(taten::oeffnen) ?: taten.entdecken() }
             is MZeile.Wunsch -> punkt(v, R.drawable.ic_ctl_plus, v.context.getString(R.string.musik_wuenschen, z.was), null) { taten.wuenschen(z.was) }
             MZeile.NeuePlaylist -> punkt(v, R.drawable.ic_ctl_plus, v.context.getString(R.string.musik_playlist_neu), null, taten::neuePlaylist)
-            is MZeile.Reihe -> reihe(holder, z)
-            is MZeile.Eintrag -> eintrag(v, z)
+            else -> Unit
         }
     }
 
@@ -98,8 +107,8 @@ class Ansicht(private val taten: MTaten) : ListAdapter<MZeile, RecyclerView.View
     private fun kacheln(v: View, z: MZeile.Kacheln) {
         val reihe = v.findViewById<ViewGroup>(R.id.musik_kacheln)
         while (reihe.childCount < z.alben.size) LayoutInflater.from(v.context).inflate(R.layout.item_musik_kachel, reihe)
-        if (v.tag != z.alben.first().ort) v.scrollTo(0, 0)
-        v.tag = z.alben.first().ort
+        if (v.tag != z.alben.first().titel) v.scrollTo(0, 0)
+        v.tag = z.alben.first().titel
         reihe.children.forEachIndexed { i, k ->
             val e = z.alben.getOrNull(i)
             k.isVisible = e != null
@@ -109,22 +118,22 @@ class Ansicht(private val taten: MTaten) : ListAdapter<MZeile, RecyclerView.View
 
     /** A song is played and held as everywhere, the rest opens. */
     private fun kachel(v: View, z: MZeile.Eintrag, ids: List<String>) {
-        worte(v, z.titel, z.unten, z.bild)
-        v.setOnClickListener { if (z.lied == null) taten.oeffnen(z.ort) else taten.spielen(ids, ids.indexOf(z.lied.id)) }
+        worte(v, z.titel, z.unten, z.bild, if (z.stueck == null) R.drawable.ic_modul_musik else R.drawable.ic_modul_podcasts)
+        v.setOnClickListener { if (z.stueck != null) andere?.spielen(z.stueck) else if (z.lied != null) taten.spielen(ids, ids.indexOf(z.lied.id)) else taten.oeffnen(z.ort) }
         v.setOnLongClickListener {
-            if (z.lied != null) taten.halten(z.lied) else taten.alsIcon(z.ort, z.titel)
+            if (z.stueck != null) andere?.halten(z.stueck) else if (z.lied != null) taten.halten(z.lied) else taten.alsIcon(z.ort, z.titel)
             true
         }
     }
 
-    private fun worte(v: View, titel: String, unten: String, bild: String?) {
-        Bilder.zeigen(v.findViewById(R.id.musik_bild), listOfNotNull(bild), zeichen = R.drawable.ic_modul_musik)
+    private fun worte(v: View, titel: String, unten: String, bild: List<String>, @DrawableRes zeichen: Int = R.drawable.ic_modul_musik) {
+        Bilder.zeigen(v.findViewById(R.id.musik_bild), bild, zeichen)
         v.findViewById<TextView>(R.id.musik_titel).text = titel
         v.findViewById<TextView>(R.id.musik_unten).text = unten
     }
 
     private fun gross(v: View, z: MZeile.Gross) {
-        worte(v, z.titel, z.unten, z.bild)
+        worte(v, z.titel, z.unten, listOfNotNull(z.bild))
         v.findViewById<TextView>(R.id.musik_band).apply {
             isVisible = z.band != null
             text = z.band
@@ -153,7 +162,7 @@ class Ansicht(private val taten: MTaten) : ListAdapter<MZeile, RecyclerView.View
     private fun reihe(h: RecyclerView.ViewHolder, z: MZeile.Reihe) {
         val v = h.itemView
         val ctx = v.context
-        worte(v, z.lied.titel, listOf(z.lied.von, z.lied.album.takeIf { z.nr == null && !z.griff }).filterNot { it.isNullOrEmpty() }.joinToString(" · "), Lieder.bild(z.lied.albumId))
+        worte(v, z.lied.titel, listOf(z.lied.von, z.lied.album.takeIf { z.nr == null && !z.griff }).filterNot { it.isNullOrEmpty() }.joinToString(" · "), listOfNotNull(Lieder.bild(z.lied.albumId)))
         v.findViewById<View>(R.id.musik_bild).isVisible = z.nr == null
         v.setBackgroundResource(if (z.nr == null) R.drawable.card_homes else R.drawable.musik_linie)
         v.findViewById<TextView>(R.id.musik_nr).apply {
@@ -200,6 +209,7 @@ class Ansicht(private val taten: MTaten) : ListAdapter<MZeile, RecyclerView.View
         override fun areItemsTheSame(a: MZeile, b: MZeile) = when {
             a is MZeile.Reihe && b is MZeile.Reihe -> a.lied.id == b.lied.id
             a is MZeile.Eintrag && b is MZeile.Eintrag -> a.ort == b.ort
+            a is MZeile.Andere && b is MZeile.Andere -> ListeAnsicht.Vergleich.areItemsTheSame(a.zeile, b.zeile)
             else -> a::class == b::class
         }
 

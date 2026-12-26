@@ -82,7 +82,7 @@ each row naming the Homes file and lines it came from.
 | what the box can do | `GET /napi/kann`, `POST /napi/kann/anfordern`, Start's order `GET /napi/start`: see (h) |
 | Öffnen, Für dich | `GET /napi/einrichtung`, `POST /napi/einrichtung/apps`: see (i) |
 | Einkauf | `GET /napi/einkauf`, `POST /napi/einkauf`, `GET /napi/rezepte`: the lists, and the changes made on the phone: see (v) |
-| Hören & Sehen | `GET /napi/musik`, `POST /napi/musik/datei`, `GET /napi/gesehen`, `POST /napi/wuensche`: see (w) |
+| Hören, Sehen | `GET /napi/musik`, `POST /napi/musik/datei`, `GET /napi/gesehen`, `POST /napi/wuensche`: see (w) |
 | Share → Musik, Hochladen | `POST /napi/musik`, multipart, one `file` part a request, streamed from the app's copy: see (j) |
 | Share → Homes, photos | `POST /napi/upload`, multipart `filename` then `file`, one photo a request → `{ok, id}`: the camera app's photos (one or several, `image/*`) into the folder Paperless consumes (owner, 2026-11-02). JPEG, PNG, WebP and GIF of at most 25 MB go as they are; HEIC/HEIF or anything larger is made a JPEG on the phone (long edge ≤ 4096). At most 20 a share. Homes' refusals are codes; the app says them in German by status (404 no folder, 413, 415, 429 busy, 503, 507 full) |
 | Daten erfragen (Share, or „Kontakt fragen“'s picker) | `POST /napi/kontakte/fragen` `{name, telefon: [...], mail: [...], uid?}`: a contact's vCard, shared from the contacts app or picked, Homes answers the link that asks its person to check and complete: see (l) |
@@ -1775,24 +1775,32 @@ to check (`verbindung/BoxWeg.kt`, channel `box`, low importance).
   once, with a network, 15 s after the last change, then with growing pauses; also with the screen off. It says
   nothing. „Ohne Netz – wird nachgetragen“ stands on the screen while something waits.
 
-## (w) Hören & Sehen: Musik, Gesehen & Gehört
+## (w) Hören and Sehen: the two tiles, the wishes, the music files
 
 (The owner, 2026-12-24: „Musik braucht gerade sehr lange... Das bisschen was da ist sollte in die App.“, „Die
 Übersichtsseite gesehen & gehört auch in die App.“ Homes' side: mdopp/homes `docs/REFERENCE.md`.)
 
-- **The tile** `hoeren` opens the areas `/napi/kann` puts at `ort` `hoeren` as rows; with only one, that one at once; a
-  Homes that names none, its page. Which row has a screen of the app's own is one place, `HoerenActivity.bildschirm`;
-  any other opens Homes' page.
-- **There is no page „Musik“** (the owner, 2026-12-24: „Oder ziehen wir das ein Level höher?“): the row `musik` is not
-  drawn; its files stand on „Hören & Sehen“ itself; of `links` only `wunschliste`, and only from a Homes without `wuensche`. Under „Hinzufügen“ stands how a podcast, a book and music get in, and the widget.
+- **The tile `hoeren`** is one page (the owner, 2026-12-25: „Könnte da nicht einiges direkt in die "Musik" integriert
+  werden? Podcasts, Radiosender und Bücher. Gehört als eine Liste. Hinzufügen.“), `hoeren/player/HoerenActivity`, as
+  soon as `/napi/kann` puts one of `podcasts`, `musik` or `musik-fuer-dich` at `ort` `hoeren`; else its only row, else
+  Homes' page. Its lines are `Alles.kt`. The parts Alles, Musik, Podcasts, Bücher and Radio are those this box has; one
+  field searches them all, and what is not there can be wished for; plus adds a podcast, a station, a record, a book,
+  music files, a wish. „Weiter ›“ is what was heard, by day, music, pieces and stations on one list; a station's place
+  there is the phone's own.
+- **The tile `gesehen`** is „Sehen“ (the owner, 2026-12-25: „Ich würde "sehen" herauslösen und separat aufführen.“),
+  `SehenActivity`: what the person watched, and the films and series wished for. What a tile opens is one place,
+  `Ueberblick`; an icon on the home screen goes the same way.
+- **The music files** sent to the box (`MusikDateienActivity`) are under plus, and on the part Musik while one of them
+  is not sorted in.
 - **`GET /napi/musik`** → `{dazu: [sentence], zeilen: [{stand, name, text, lauf?, loeschen?}], links?: [{art, titel,
   text?, pfad}]}`; `stand` is `wartet`, `nicht` or `fertig`. `loeschen` where Homes lets this person; the app never
   works it out itself. **`POST /napi/musik/datei`** `{tun: nochmal | loeschen | zurueckholen, lauf?, name?, id?}` → the
   same with `satz`, and `zurueck`, the id for `zurueckholen`. Asked again every 10 s while a file is `wartet`.
-- **One wish list**, the household's, on „Hören & Sehen“: `GET /napi/musik` has `wuensche: {arten, zeilen: [{id, liste,
-  titel, text, pfad?}], stumm?}`, music, films, series and books together. **`POST /napi/wuensche`** `{tun: dazu, titel,
+- **One wish list**, the household's: `GET /napi/musik` and `GET /napi/gesehen` have `wuensche: {arten, zeilen: [{id, liste,
+  titel, text, pfad?}], stumm?}`, music, films, series and books together; the app shows
+  films and series on „Sehen“, music and books on „Hören“, by the first word of `text`. **`POST /napi/wuensche`** `{tun: dazu, titel,
   art}` or `{tun: haken | offen, liste, id}` → `{satz?, wuensche}`. `pfad`: Homes' page of where to get it.
-- **`GET /napi/gesehen`** → `{karten: [{titel, zeilen: [{titel, text?}], satz?, stumm?}]}`: the device's person's own. A
+- **`GET /napi/gesehen`** → `{karten: [{titel, zeilen: [{titel, text?}], satz?, stumm?}], wuensche?}`: the device's person's own. A
   card that is `stumm` keeps the entries the phone had.
 - **Platte erfassen and Discogs are one screen** (the owner, 2026-12-24: „Ja“ to both in the app; mdopp/homes#567): the
   rows `platte` and `discogs` both open it, and `discogs` is not drawn beside `platte`. **`GET /napi/discogs`** →
@@ -1803,16 +1811,15 @@ to check (`verbindung/BoxWeg.kt`, channel `box`, low importance).
 - **Kept**: the last answer of each in the app's cache (`data/Vorrat.kt`), drawn at once, the new one in its place;
   pairing and unpairing empty it, since the next person sees only their own. Nothing is queued: a button without an
   answer says so.
-- **404 or 405**: „Gesehen & Gehört“ opens Homes' page instead (a Homes from before); „Hören & Sehen“ stands without
-  music.
+- **404 or 405**: „Sehen“ opens Homes' page instead (a Homes from before); „Hören“ stands without music.
 
 ## (x1) Musik: the household's collection in the app
 
 (The owner, 2026-12-25, to the concept with twelve screens: „Android Auto ist erst einmal egal. Und Leg dann einfach
 los“.) `hoeren/musik/`, played by (x)'s service; Homes' side is homes `docs/REFERENCE.md`, `/napi/hoeren/musik…`.
 
-- **The way in** is `MusikActivity`, the row `musik-fuer-dich` under „Hören & Sehen“ (w), named „Musik“; „Neue Bands
-  entdecken“ opens Homes' page. Every page (`MOrt`) is the same screen.
+- **The way in** is the part „Musik“ of „Hören“ (w); „Neue Bands entdecken“ opens Homes' page. Every other page
+  (`MOrt`) is the same screen, `MusikActivity`; what a song does when tapped or held is `MusikSeite.kt`.
 - **The list** (`GET /napi/hoeren/musik`, asked with its `ETag`) stands on the phone (`Sammlung.kt`, `musik.json`), so
   searching and browsing need no net. A household has tens of thousands of songs: it is kept as it comes and read as a
   stream beside everything else (`Inhalt.kt`); Homes keeps it ready too and says 503 while it reads it the first time. `herz_alben` names albums and bands (`band_id`) with a heart.
@@ -1827,10 +1834,10 @@ los“.) `hoeren/musik/`, played by (x)'s service; Homes' side is homes `docs/RE
   (`?klein=1`). Without a net the pages show only what plays.
 - **On a speaker**: `GET` and `POST …/lautsprecher` with up to 200 songs, steered with `vor` and `zurueck` besides (x)'s
   words; the song there is found by its `titel` in the row. „Hier weiter“ goes on at the same place.
-- **The start** has rows to push along, eight each: heard last, playlists, favourites; a heading opens the whole list.
+- **The part „Musik“** has rows to push along, eight each: heard last, playlists, favourites; a heading opens the whole list.
   A playlist's picture is four of its covers in one (`Bilder.vier`), also as an icon on the home screen. A song may
   have no `album_id`: then it has no cover (`Lieder.bild` is null).
-- **„Hören & Sehen“ held** on the start offers „Weiterhören“, „Musik“, itself and the widget (`KachelIcon.hoeren`); a
+- **„Hören“ held** on the start offers „Weiterhören“, „Musik“, itself and the widget (`KachelIcon.hoeren`); a
   playlist, an album or a station held becomes an icon with its cover or logo, and opens there; a station plays.
 - **The widget** (`HoerenWidget.kt`) shows the song with the ones beside it where it is wide enough; its buttons go to
   `HoerenTaste`, which no other app can call. „Dein Mix“ and a playlist held down become icons on the home screen.
@@ -1843,14 +1850,13 @@ halten wollen und einzelne auswählen wollen, vielleicht sogar immer die aktuell
 aber vom Server laden und auch Lokal speichern“.) `hoeren/player/`; Homes' side is homes `docs/REFERENCE.md`, „The app's
 player“, and ADR 0001 §17.
 
-- **The way in** is `PlayerListeActivity`, by explicit intent: the row `podcasts` under „Hören & Sehen“ (w).
+- **The way in** is „Hören“ (w), its parts Podcasts, Bücher and Radio.
 - **The list** (`Liste.kt`; the owner, 2026-12-24: „Schnell auffindbar und sofort übersichtlich für das, was ich
-  wahrscheinlich gerade möchte“) has three parts: „Weiter“, what is begun and of every podcast its newest episode, one
-  each; the podcasts; the books, an author with several as one line, sorted by name, last heard or `dazu_ms`. One field
-  searches titles, authors and what it is about, on a podcast's or an author's page only that. The sign beside a piece
+  wahrscheinlich gerade möchte“) has the podcasts, of each its newest episode first; the books, an author with several as one line, sorted by name, last heard or `dazu_ms`. The field
+  searches titles, authors and what it is about; on a podcast's or an author's page only that. The sign beside a piece
   loads it, fills as a ring while it comes, and is a tick when it is here; holding the line down offers to delete it.
-- **What plays** (`LaeuftGerade.kt`), here or on a speaker, stands with a pause button on the start page, „Hören &
-  Sehen“ and the list; a tap opens the player.
+- **What plays** (`LaeuftGerade.kt`), here or on a speaker, stands with a pause button on the start page and
+  „Hören“; a tap opens the player.
 - **A podcast** the phone loads from its publisher, feed and sound (`Feed.kt`, `Speicher.kt`): the publisher sees the
   phone's address as with any podcast app, the name „Homes“ and nothing else of it, never the token. A feed is a
   stranger's XML: no document type, no entity, at most 30 MB and 300 episodes, of its HTML only the plain words.
@@ -1867,7 +1873,7 @@ player“, and ADR 0001 §17.
   /napi/hoeren/buecher/{id}`. Without any, or on a speaker that cannot jump,
   nothing of them is shown.
 - **The widget „Podcasts“** (`HoerenWidget.kt`): what one goes on with; one cell, an icon with its name, as
-  „Zuhause“; a tap opens the list. Pulled wider it shows the piece, and its button plays on. „Hören & Sehen“ offers it.
+  „Zuhause“; a tap opens the list. Pulled wider it shows the piece, and its button plays on. „Hören“ held offers it.
 - **A book** comes from Homes (`GET /napi/hoeren/buecher/{id}/datei/{datei}`) with the phone's token, at home and away.
   Its files are one piece: one bar and one position over the whole (`StueckQuelle`).
 - **Kept on the phone** (`filesDir/hoeren/ton`, one media3 cache): what the person began or tapped, at once and on any

@@ -113,7 +113,7 @@ class VorratTest {
         assertEquals("Kein Netz. Du siehst, was auf dem Handy ist.", (start[0] as MZeile.Satz).text)
         assertTrue(start.none { it is MZeile.Punkt && it.ort == null })
         assertEquals(setOf("Balt", "Bherz", "Bmix"), seiten.zeilen(MOrt(Art.SAMMLUNG, Teilung.BAENDER.name)).filterIsInstance<MZeile.Eintrag>().map { it.titel }.toSet())
-        assertTrue("no heading over nothing", seiten.zeilen(MOrt(Art.START), "Tnie").none { it is MZeile.Kopf })
+        assertTrue("no heading over nothing", seiten.suchen("Tnie").none { it is MZeile.Kopf })
         assertEquals("the song's place among what is here", listOf(0), seiten.zeilen(MOrt(Art.LIEBLINGE)).filterIsInstance<MZeile.Reihe>().map { it.index })
     }
 

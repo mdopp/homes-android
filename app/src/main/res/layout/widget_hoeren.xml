@@ -16,7 +16,7 @@
         android:layout_height="48dp"
         android:background="@drawable/widget_hoeren_bild"
         android:clipToOutline="true"
-        android:contentDescription="@string/hoeren_widget"
+        android:contentDescription="@string/hoeren_titel"
         android:scaleType="centerCrop"
         android:src="@drawable/widget_hoeren_zeichen"
         tools:targetApi="s" />
@@ -34,7 +34,7 @@
             android:layout_height="wrap_content"
             android:ellipsize="end"
             android:maxLines="1"
-            android:text="@string/hoeren_widget"
+            android:text="@string/hoeren_titel"
             android:textColor="@color/gestaltung_dunkel_ink"
             android:textSize="15sp"
             android:textStyle="bold" />

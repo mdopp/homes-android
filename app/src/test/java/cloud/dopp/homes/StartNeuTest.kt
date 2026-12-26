@@ -95,17 +95,17 @@ class StartNeuTest {
         KannStore.neu(ctx(), Bereiche.kann(Bereiche.START + Bereiche.bereich("podcasts", "Podcasts", "hoeren") + Bereiche.bereich("musik-fuer-dich", "Musik für dich", "hoeren")), "\"h\"")
         val a = Robolectric.buildActivity(HomeActivity::class.java).setup().get()
         fun waehlen(n: Int) {
-            with(Bereiche) { kacheln(a).first { it.name() == "Hören & Sehen" } }.performLongClick()
+            with(Bereiche) { kacheln(a).first { it.name() == "Hören" } }.performLongClick()
             val d = org.robolectric.shadows.ShadowAlertDialog.getLatestAlertDialog()
-            assertEquals(listOf("Weiterhören", "Musik", "Hören & Sehen", "Player mit Knöpfen"), shadowOf(d).items.map { it.toString() })
+            assertEquals(listOf("Weiterhören", "Musik", "Hören", "Player mit Knöpfen"), shadowOf(d).items.map { it.toString() })
             shadowOf(d).clickOnItem(n)
         }
         (0..3).forEach(::waehlen)
-        assertEquals(setOf("Weiterhören", "Musik", "Hören & Sehen"), manager.pinnedShortcuts.map { it.shortLabel.toString() }.toSet())
+        assertEquals(setOf("Weiterhören", "Musik", "Hören"), manager.pinnedShortcuts.map { it.shortLabel.toString() }.toSet())
         val i = manager.pinnedShortcuts.first { it.shortLabel == "Weiterhören" }.intent!!
         val auf = Robolectric.buildActivity(cloud.dopp.homes.ui.KachelActivity::class.java, i).create().get()
         // owner 2026-12-25: „Ein zurück per Geste verlässt dann sofort wieder die App.“
-        assertEquals(listOf("ui.HomeActivity", "hoeren.player.PlayerListeActivity", "hoeren.player.SpielerActivity"), generateSequence { shadowOf(auf).nextStartedActivity }.map { it.component!!.className.removePrefix("cloud.dopp.homes.") }.toList().reversed())
+        assertEquals(listOf("ui.HomeActivity", "hoeren.player.HoerenActivity", "hoeren.player.SpielerActivity"), generateSequence { shadowOf(auf).nextStartedActivity }.map { it.component!!.className.removePrefix("cloud.dopp.homes.") }.toList().reversed())
     }
 
     /** Owner, 2026-12-24: „Dateien brauchen wir dann nicht mehr ausblenden. Damit das pattern einheitlich bleibt.“ */

@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Hören & Sehen, Musik, Gesehen & Gehört (owner 2026-12-24); Homes' own sentences come with its answers. -->
+<!-- Hören, Sehen, the wishes and the music files (owner 2026-12-25); Homes' own sentences come with its answers. -->
 <resources>
-    <string name="hoeren_titel">Hören &amp; Sehen</string>
+    <string name="hoeren_titel">Hören</string>
 
     <string name="blatt_laedt">Wird geladen …</string>
     <string name="blatt_nichts">Homes antwortet gerade nicht. Sobald es antwortet, steht hier alles – danach auch ohne Netz.</string>
@@ -11,8 +11,16 @@
     <string name="blatt_ging_nicht">Homes hat nicht geantwortet. Schau gleich noch einmal nach.</string>
 
     <string name="hoeren_hinzufuegen">Hinzufügen</string>
+    <string name="hoeren_was_dazu">Was möchtest du hinzufügen?</string>
     <string name="hoeren_dazu_podcast">Podcast</string>
-    <string name="hoeren_dazu_podcast_wie">Tippe hier und füge den Link zum Podcast ein.</string>
+    <string name="hoeren_dazu_platte">Schallplatte</string>
+    <string name="hoeren_dazu_wunsch">Wunsch</string>
+    <string name="musik_dateien">Musikdateien</string>
+    <string name="gehoert_titel">Gehört</string>
+    <string name="gehoert_heute">Heute</string>
+    <string name="gehoert_gestern">Gestern</string>
+    <string name="gehoert_woche">In den letzten 7 Tagen</string>
+    <string name="gehoert_frueher">Früher</string>
     <string name="hoeren_dazu_buch">Hörbuch</string>
     <string name="hoeren_dazu_buch_wie">Lege es unter „Dateien“ in „Gemeinsam › audiobooks“, jedes Buch in einen eigenen Ordner.</string>
     <string name="musik_nochmal">Noch einmal einsortieren</string>
@@ -20,7 +28,7 @@
     <string name="musik_loeschen">Löschen</string>
     <string name="musik_loeschen_laeuft">Löscht …</string>
 
-    <string name="gesehen_titel">Gesehen &amp; Gehört</string>
+    <string name="gesehen_titel">Sehen</string>
     <string name="wunsch_titel">Was wir uns wünschen</string>
     <string name="wunsch_feld">Titel</string>
     <string name="wunsch_los">Wünschen</string>

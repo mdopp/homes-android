@@ -38,8 +38,10 @@ interface ListeTaten {
 /** Draws [Zeile]s. */
 class ListeAnsicht(private val taten: ListeTaten) : ListAdapter<Zeile, RecyclerView.ViewHolder>(Vergleich) {
 
+    override fun getItemViewType(position: Int): Int = typ(getItem(position))
+
     @LayoutRes
-    override fun getItemViewType(position: Int): Int = when (getItem(position)) {
+    fun typ(z: Zeile): Int = when (z) {
         is Zeile.Kopf -> R.layout.item_room_header
         is Zeile.Satz, is Zeile.Sortiert, Zeile.Neu, Zeile.Aendern -> R.layout.item_hoeren_satz
         is Zeile.Reihe, is Zeile.Gruppe, is Zeile.Sender -> R.layout.item_hoeren
@@ -49,9 +51,14 @@ class ListeAnsicht(private val taten: ListeTaten) : ListAdapter<Zeile, RecyclerV
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): RecyclerView.ViewHolder =
         object : RecyclerView.ViewHolder(LayoutInflater.from(parent.context).inflate(viewType, parent, false)) {}
 
-    override fun onBindViewHolder(holder: RecyclerView.ViewHolder, position: Int) {
-        val v = holder.itemView
-        when (val z = getItem(position)) {
+    override fun onBindViewHolder(holder: RecyclerView.ViewHolder, position: Int) = binden(holder.itemView, getItem(position))
+
+    fun spielen(s: Stueck) = taten.spielen(s)
+
+    fun halten(s: Stueck) = taten.halten(s)
+
+    fun binden(v: View, z: Zeile) {
+        when (z) {
             is Zeile.Kopf -> (v as TextView).text = z.text
             is Zeile.Satz -> satz(v, z.text, null)
             is Zeile.Sortiert -> satz(v, v.context.getString(R.string.hoeren_sortiert, v.context.getString(z.nach.wort)), taten::sortieren)
@@ -193,7 +200,7 @@ class ListeAnsicht(private val taten: ListeTaten) : ListAdapter<Zeile, RecyclerV
         v.findViewById<View>(R.id.hoeren_beenden).setOnClickListener { taten.beenden(z.podcast) }
     }
 
-    private object Vergleich : DiffUtil.ItemCallback<Zeile>() {
+    internal object Vergleich : DiffUtil.ItemCallback<Zeile>() {
         override fun areItemsTheSame(a: Zeile, b: Zeile): Boolean = when {
             a is Zeile.Reihe && b is Zeile.Reihe -> a.stueck.id == b.stueck.id
             a is Zeile.Sender && b is Zeile.Sender -> a.stueck.id == b.stueck.id
