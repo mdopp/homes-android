@@ -6,6 +6,7 @@ import android.util.Base64
 import androidx.core.net.toUri
 import cloud.dopp.homes.HomesConfig
 import cloud.dopp.homes.einkauf.EinkaufStore
+import cloud.dopp.homes.notizen.Entwurf
 import java.security.MessageDigest
 import java.security.SecureRandom
 
@@ -102,6 +103,7 @@ object Pairing {
         }
         EinkaufStore.neuGekoppelt(ctx)
         Vorrat.leeren(ctx)
+        Entwurf.leeren(ctx)
         return Outcome.PAIRED
     }
 }

@@ -43,15 +43,6 @@ object Jetzt {
     /** Wants attention: Homes says why (its card's `achtung`, homes-android#290). */
     private fun achtung(card: Card): Boolean = card.achtung != null
 
-    /** The favourites as the start screen orders them: what wants attention, then what is on, then the rest; each group in Homes' order. */
-    fun ordnen(cards: List<Card>): List<Card> = cards.sortedBy { c ->
-        when {
-            achtung(c) -> 0
-            c.isOn -> 1
-            else -> 2
-        }
-    }
-
     /** A device's hint: its name and its words. */
     fun geraet(card: Card): Hinweis? {
         if (!achtung(card)) return null

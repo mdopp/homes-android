@@ -17,10 +17,12 @@ import cloud.dopp.homes.R
 import cloud.dopp.homes.auftraege.AuftraegeActivity
 import cloud.dopp.homes.data.Napi.KannKey
 import cloud.dopp.homes.data.ServerStore
+import cloud.dopp.homes.dokumente.DokumenteActivity
 import cloud.dopp.homes.einkauf.EinkaufActivity
 import cloud.dopp.homes.einrichtung.Abschnitte
 import cloud.dopp.homes.einrichtung.Bilder
 import cloud.dopp.homes.einrichtung.EinrichtungStore
+import cloud.dopp.homes.energie.EnergieActivity
 import cloud.dopp.homes.hoeren.PlatteActivity
 import cloud.dopp.homes.hoeren.SehenActivity
 import cloud.dopp.homes.hoeren.player.HoerenActivity
@@ -30,6 +32,7 @@ import cloud.dopp.homes.kann.KannBereich
 import cloud.dopp.homes.kann.KannStore
 import cloud.dopp.homes.laufwerk.Laufwerk
 import cloud.dopp.homes.laufwerk.ZuhauseActivity
+import cloud.dopp.homes.notizen.NotizenActivity
 import cloud.dopp.homes.standort.StandortStore
 import cloud.dopp.homes.teilen.AustauschActivity
 import cloud.dopp.homes.verbindung.Verbindung
@@ -101,15 +104,7 @@ object Ueberblick {
     private fun eigenerBildschirm(a: Activity, kann: Kann, b: KannBereich): (() -> Unit)? {
         if (b.id == DATEIEN && Laufwerk.angeboten(kann)) return { ZuhauseActivity.oeffnen(a) } // the phone's own files app; else Homes' page
         if (b.id == HOEREN) return hoeren(a)
-        val schirm: Class<out Activity>? = when (b.id) {
-            KannKey.EINKAUF -> EinkaufActivity::class.java
-            KannKey.AUFTRAEGE -> AuftraegeActivity::class.java
-            KONTAKTE -> AustauschActivity::class.java
-            "gesehen" -> SehenActivity::class.java
-            KannKey.PLATTE, KannKey.DISCOGS -> PlatteActivity::class.java
-            else -> null
-        }
-        val i = if (b.id in HOEREN_TEILE) HoerenActivity.intent(a, if (b.id == KannKey.PODCASTS) Reiter.ALLES else Reiter.MUSIK) else schirm?.let { Intent(a, it) }
+        val i = if (b.id in HOEREN_TEILE) HoerenActivity.intent(a, if (b.id == KannKey.PODCASTS) Reiter.ALLES else Reiter.MUSIK) else SCHIRME[b.id]?.let { Intent(a, it) }
         return i?.let { { a.startActivity(it) } }
     }
 
@@ -193,6 +188,11 @@ object Ueberblick {
     // --- opened on this phone -----------------------------------------------------------
 
     private const val PREFS = "start_bereiche"
+    private val SCHIRME = mapOf(
+        KannKey.EINKAUF to EinkaufActivity::class.java, KannKey.AUFTRAEGE to AuftraegeActivity::class.java, KONTAKTE to AustauschActivity::class.java,
+        "gesehen" to SehenActivity::class.java, "notizen" to NotizenActivity::class.java, "dokumente" to DokumenteActivity::class.java,
+        KannKey.ENERGIE to EnergieActivity::class.java, KannKey.PLATTE to PlatteActivity::class.java, KannKey.DISCOGS to PlatteActivity::class.java,
+    )
     private val HOEREN_TEILE = setOf(KannKey.PODCASTS, KannKey.MUSIK, KannKey.MUSIK_FUER_DICH)
     private const val ANGEFANGEN = "angefangen"
     private const val MODUL = "modul:"

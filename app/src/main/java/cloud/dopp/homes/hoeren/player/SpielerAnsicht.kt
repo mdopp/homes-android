@@ -12,6 +12,7 @@ import android.widget.LinearLayout
 import android.widget.ScrollView
 import android.widget.SeekBar
 import android.widget.TextView
+import androidx.annotation.StringRes
 import androidx.core.content.ContextCompat
 import androidx.core.view.children
 import androidx.core.view.isInvisible
@@ -27,7 +28,8 @@ import kotlin.math.roundToInt
 
 /**
  * What the player's screen shows: [satz] is how it stands in words, [box] the speaker it plays on, [laut] that one's
- * volume (0 to 1; null: not to be set from here); [herz] a song's heart, [schlaf] when it will stop, [dazu] its wave and words; [springt] false: it cannot go to another place.
+ * volume (0 to 1; null: not to be set from here); [herz] a song's heart, [schlaf] when it will stop, [dazu] its wave and words; [springt] false: it cannot go to another place;
+ * [wohin] what the button for another place to play says (null: there is none).
  */
 data class Spielstand(
     val stueck: Stueck,
@@ -43,6 +45,7 @@ data class Spielstand(
     val herz: Boolean? = null,
     val schlaf: String? = null,
     val dazu: Dazu? = null,
+    @StringRes val wohin: Int? = if (box == null) R.string.hoeren_lautsprecher else R.string.hoeren_hier_weiter,
 )
 
 /** The player's screen, drawn from a [Spielstand]; its taps go to the caller. */
@@ -131,20 +134,21 @@ class SpielerAnsicht(private val root: View, private val taten: Taten) {
         }
         root.findViewById<Button>(R.id.spieler_tempo).apply {
             text = tempoWort(context, z.tempo)
-            isVisible = z.box == null && !radio && z.herz == null
+            isVisible = z.box == null && !radio && z.stueck.musik == null
         }
         root.findViewById<TextView>(R.id.spieler_satz).apply {
             text = z.satz
             isVisible = z.satz != null
         }
         root.findViewById<Button>(R.id.spieler_lautsprecher).apply {
-            setText(if (z.box == null) R.string.hoeren_lautsprecher else R.string.hoeren_hier_weiter)
+            isVisible = z.wohin != null
+            z.wohin?.let(::setText)
         }
     }
 
     /** A song has its neighbours beside pause, else 30 seconds; and its heart, what comes next, the sleep timer. */
     private fun musik(z: Spielstand) {
-        val musik = z.herz != null
+        val musik = z.stueck.musik != null
         listOf(
             Triple(R.id.spieler_zurueck, if (musik) Media3.drawable.media3_icon_previous else Media3.drawable.media3_icon_skip_back_30, if (musik) R.string.musik_zurueck else R.string.hoeren_zurueck),
             Triple(R.id.spieler_vor, if (musik) Media3.drawable.media3_icon_next else Media3.drawable.media3_icon_skip_forward_30, if (musik) R.string.musik_vor else R.string.hoeren_vor),
@@ -156,7 +160,7 @@ class SpielerAnsicht(private val root: View, private val taten: Taten) {
             }
         }
         root.findViewById<ImageView>(R.id.spieler_herz).apply {
-            isVisible = musik
+            isVisible = z.herz != null
             Ansicht.herz(this, z.herz == true)
         }
         listOf(R.id.spieler_reihe, R.id.spieler_schlaf).forEach { root.findViewById<View>(it).isVisible = musik && z.box == null }

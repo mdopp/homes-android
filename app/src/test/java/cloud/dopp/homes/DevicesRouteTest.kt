@@ -39,9 +39,9 @@ class DevicesRouteTest {
     @Test
     fun `paired, a tap opens the page in the browser`() {
         ServerStore.setBaseUrl(ctx, "https://homes.example")
-        val i = HomesPages.intent(ctx, HomesPages.ENERGIE)
+        val i = HomesPages.intent(ctx, "/meine-daten")
         assertEquals(Intent.ACTION_VIEW, i.action)
-        assertEquals("https://homes.example/energie", i.data.toString())
+        assertEquals("https://homes.example/meine-daten", i.data.toString())
     }
 
     @Test

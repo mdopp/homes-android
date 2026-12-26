@@ -159,15 +159,33 @@ class StartNeuTest {
         cloud.dopp.homes.laufwerk.Laufwerk.ausschalten(ctx())
     }
 
-    // --- „Jetzt“ and the order ---------------------------------------------------------------
+    // --- „Jetzt“ and the fixed order ---------------------------------------------------------------
+
+    /** Owner, 2026-12-26: „diese Reihenfolge sollte fix sein. Sonst klickt man schnell das falsche“. */
+    @Test
+    fun theDevicesKeepTheirOrderWhateverIsOn() {
+        ServerStore.setBaseUrl(ctx(), "https://homes.example")
+        TokenStore.save(ctx(), "homes_device_TESTTOKEN123")
+        fun reihe(flur: String, kueche: String, keller: String): List<Any?> {
+            fun karte(id: String, wie: String): String {
+                val achtung = if (wie == "unavailable") ",\"achtung\":\"nicht erreichbar\"" else ""
+                return """{"entity_id":"light.$id","name":"$id","domain":"light","state":"$wie"$achtung}"""
+            }
+            StartDevices.save(ctx(), """{"ok":true,"favorites":[${karte("flur", flur)},${karte("kueche", kueche)},${karte("keller", keller)}]}""")
+            val g = Robolectric.buildActivity(HomeActivity::class.java).setup().get().findViewById<android.view.ViewGroup>(R.id.devices_group)
+            fun alle(v: android.view.View): List<Any?> = listOf(v.tag) + ((v as? android.view.ViewGroup)?.let { x -> (0 until x.childCount).flatMap { alle(x.getChildAt(it)) } }.orEmpty())
+            return alle(g).filter { (it as? String)?.startsWith("light.") == true }.distinct()
+        }
+        val fest = listOf<Any?>("light.flur", "light.kueche", "light.keller")
+        assertEquals(fest, reihe("off", "on", "off"))
+        assertEquals(fest, reihe("off", "off", "unavailable"))
+    }
 
     @Test
-    fun whatWantsAttentionComesFirstThenWhatIsOn() {
-        val aus = karte("light.flur", "Flur", "off")
+    fun whatWantsAttentionIsAHint() {
         val an = karte("light.kueche", "Küche", "on")
         val drucker = karte("sensor.drucker", "Drucker", "idle", "bereit · Papier leer · Schwarz 40 %", achtung = "Papier leer")
         val weg = karte("light.keller", "Keller", "unavailable", achtung = "nicht erreichbar")
-        assertEquals(listOf(drucker, weg, an, aus), Jetzt.ordnen(listOf(aus, an, drucker, weg)))
         assertEquals("Drucker: Papier leer", Jetzt.geraet(drucker)?.text)
         assertEquals("Keller: nicht erreichbar", Jetzt.geraet(weg)?.text)
         assertNull("a printer printing wants nothing", Jetzt.geraet(karte("sensor.drucker", "Drucker", "printing", "druckt · Schwarz 42 %")))
@@ -213,7 +231,7 @@ class StartNeuTest {
     }
 
     @Test
-    fun aPrinterWithoutPaperIsAHintAndFirstAndXPutsItAway() {
+    fun aPrinterWithoutPaperIsAHintAndXPutsItAway() {
         StartDevices.save(ctx(), drucker)
         val a = start()
         assertEquals(View.VISIBLE, a.findViewById<View>(R.id.jetzt_section).visibility)
@@ -221,7 +239,7 @@ class StartNeuTest {
         assertEquals(1, group.childCount)
         val h = group.getChildAt(0)
         assertEquals("Drucker: Papier leer", h.findViewById<TextView>(R.id.hinweis_text).text.toString())
-        assertTrue("the printer is the first tile", Kacheln.of(a).first().contentDescription.startsWith("Drucker"))
+        assertTrue("the printer stays where it was pinned", Kacheln.of(a)[1].contentDescription.startsWith("Drucker"))
         h.performClick()
         assertEquals("its page", Uri.parse("https://homes.example/raeume/sensor.drucker").path, shadowOf(a).nextStartedActivity?.data?.path)
         h.findViewById<View>(R.id.hinweis_weg).performClick()

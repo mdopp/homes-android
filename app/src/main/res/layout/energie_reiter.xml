@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- How long a time the bars show. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:layout_marginTop="@dimen/space_lg"
+    android:orientation="horizontal">
+
+    <TextView
+        android:id="@+id/energie_tag"
+        style="@style/Text.Homes.Pille"
+        android:text="@string/energie_tag" />
+
+    <TextView
+        android:id="@+id/energie_woche"
+        style="@style/Text.Homes.Pille"
+        android:text="@string/energie_woche" />
+
+    <TextView
+        android:id="@+id/energie_monat"
+        style="@style/Text.Homes.Pille"
+        android:text="@string/energie_monat" />
+
+    <TextView
+        android:id="@+id/energie_jahr"
+        style="@style/Text.Homes.Pille"
+        android:text="@string/energie_jahr" />
+</LinearLayout>

@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Writing a note: its title while it is new, then the text, on the page itself. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical">
+
+    <TextView
+        android:id="@+id/notiz_anders"
+        style="@style/Text.Homes.Body"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/space_sm"
+        android:accessibilityLiveRegion="polite"
+        android:text="@string/notiz_anders"
+        android:textColor="@color/gestaltung_warn"
+        android:visibility="gone" />
+
+    <EditText
+        android:id="@+id/notiz_titel"
+        style="@style/Text.Homes.Seite"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/space_sm"
+        android:background="@null"
+        android:hint="@string/notiz_titel"
+        android:imeOptions="actionNext"
+        android:importantForAutofill="no"
+        android:inputType="textCapSentences"
+        android:maxLength="120"
+        android:minHeight="48dp"
+        android:paddingHorizontal="0dp"
+        android:textColorHint="@color/gestaltung_muted" />
+
+    <EditText
+        android:id="@+id/notiz_text"
+        style="@style/Text.Homes.Body"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:background="@null"
+        android:gravity="top"
+        android:hint="@string/notiz_text"
+        android:importantForAutofill="no"
+        android:inputType="textCapSentences|textMultiLine"
+        android:minHeight="240dp"
+        android:paddingHorizontal="0dp"
+        android:paddingTop="@dimen/space_xs"
+        android:textColor="@color/gestaltung_ink"
+        android:textColorHint="@color/gestaltung_muted"
+        android:textSize="@dimen/text_title" />
+</LinearLayout>

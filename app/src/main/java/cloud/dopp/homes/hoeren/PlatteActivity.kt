@@ -138,7 +138,7 @@ class PlatteActivity : Blatt(R.string.platte_titel, HomesPages.PLATTE, Napi.DISC
         }
     }
 
-    private fun bild() = File(File(cacheDir, "scan").apply { mkdirs() }, "platte.jpg")
+    private fun bild() = File(cacheDir, "scan/platte.jpg").apply { parentFile?.mkdirs() }
 
     private fun aufnehmen() {
         val ziel: Uri = FileProvider.getUriForFile(this, "$packageName.dateien", bild())

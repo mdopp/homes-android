@@ -99,7 +99,7 @@ class EnergieKachelTest {
     /**
      * The tile back (owner 2026-12-06: „Die Energie Kachel gerne zurück.“): Homes lists the area `energie` for the
      * app whenever its energie module is on, with the web tile's line in `/napi/einrichtung` `bereiche`; a tap opens
-     * Homes' Energie page, and the phone reads no energy of its own.
+     * the app's own Energie screen (owner 2026-12-26: „Alles auf dem Handy“), and the start page reads no energy of its own.
      */
     @Test
     fun homesListBringsTheTileWithTheWebsLine() {
@@ -114,7 +114,7 @@ class EnergieKachelTest {
         val k = kachel(a, "Energie")!!
         assertEquals("Dach 3,4 kW · Haus 1,2 kW", k.findViewById<TextView>(R.id.bereich_stand).text.toString())
         k.performClick()
-        assertEquals("$base/energie", shadowOf(a).nextStartedActivity?.dataString)
+        assertEquals(cloud.dopp.homes.energie.EnergieActivity::class.java.name, shadowOf(a).nextStartedActivity?.component?.className)
         Thread.sleep(300)
         assertTrue("Homes says the line: no reading of its own", anfragen.none { it == "/napi/portal/energy" })
     }

@@ -18,6 +18,11 @@
 
     <!-- An area's colour, on its tile and its icon (owner 2026-12-25: „Farbe je Bereich“): six, so one can learn them;
          what belongs together has the same. From mdopp/gestaltung, light and dark. -->
+    <!-- The energy picture's series, the same as Homes' page (homes internal/pages/energie_verlauf.go). -->
+    <color name="energie_solar">#E3B341</color>
+    <color name="energie_netz">#4F8FF7</color>
+    <color name="energie_einsp">#1FA592</color>
+    <color name="energie_akku">#A78BFA</color>
     <color name="bereich_hoeren">@color/gestaltung_area_listen</color>
     <color name="bereich_sehen">@color/gestaltung_area_watch</color>
     <color name="bereich_papier">@color/gestaltung_area_paper</color>

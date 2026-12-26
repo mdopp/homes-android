@@ -1,6 +1,7 @@
 package cloud.dopp.homes.einkauf
 
 import android.content.Intent
+import android.net.Uri
 import android.os.Bundle
 import android.view.View
 import android.view.ViewGroup
@@ -13,21 +14,24 @@ import cloud.dopp.homes.data.HomesHttp
 import cloud.dopp.homes.data.Napi
 import cloud.dopp.homes.data.Napi.RezeptJson
 import cloud.dopp.homes.data.Suche
+import cloud.dopp.homes.notizen.NotizActivity
 import cloud.dopp.homes.ui.Blatt
 import cloud.dopp.homes.ui.Kopf
 import cloud.dopp.homes.ui.karte
 import cloud.dopp.homes.widget.HomesPages
 import org.json.JSONObject
-import kotlin.concurrent.thread
 
 /**
  * Einkauf's second half (owner 2026-12-24, „Ja beides“): what we could cook. „Auf die Liste“ puts a recipe's ingredients on
- * the household's list, each a line of its own that names the recipe, at once and also without a net ([EinkaufStore]), with
- * „Rückgängig“; „Auf der Liste“ while one of them is still open there. A tap on the recipe opens it.
+ * the household's list ([Zutaten]); „Auf der Liste“ while one of them is still open there. A tap on the recipe opens it.
  */
 class RezepteActivity : Blatt(R.string.einkauf_titel, HomesPages.REZEPTE, Napi.REZEPTE) {
 
     private lateinit var feld: EditText
+
+    private val notiz = registerForActivityResult(NotizActivity.Oeffnen()) { korb ->
+        korb?.let { k -> leiste.sagen(getString(R.string.notiz_geloescht)) { tun(Napi.NOTIZ_TUN, NotizActivity.zurueck(k), null, R.string.notiz_holt) { } } }
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -52,47 +56,32 @@ class RezepteActivity : Blatt(R.string.einkauf_titel, HomesPages.REZEPTE, Napi.R
                 findViewById<View>(R.id.rezept_drauf).isVisible = false
             }
         }
-        val liste = EinkaufStore.einkauf(this)?.zettel?.firstOrNull()
-        val drauf = liste?.zeilen.orEmpty().filter { !it.erledigt }.flatMap { z -> z.herkunft.orEmpty().let { it.split(", ") + it } }.toSet()
-        zeigen.forEach { k.addView(rezept(k, it, liste, it.optString(RezeptJson.TITEL) in drauf)) }
+        zeigen.forEach { k.addView(rezept(k, it)) }
     }
 
-    private fun rezept(k: ViewGroup, r: JSONObject, liste: Zettel?, drauf: Boolean): View {
+    private fun rezept(k: ViewGroup, r: JSONObject): View {
         val v = layoutInflater.inflate(R.layout.item_rezept, k, false)
+        val titel = r.optString(RezeptJson.TITEL)
         val zutaten = worte(r, RezeptJson.ZUTATEN)
         val wie = resources.getQuantityString(R.plurals.rezepte_zutaten, zutaten.size, zutaten.size)
         val fuer = r.optInt(RezeptJson.PORTIONEN)
-        v.findViewById<TextView>(R.id.rezept_titel).text = r.optString(RezeptJson.TITEL)
+        v.findViewById<TextView>(R.id.rezept_titel).text = titel
         v.findViewById<TextView>(R.id.rezept_unter).text = if (zutaten.isEmpty()) getString(R.string.rezepte_ohne) else if (fuer > 0) getString(R.string.rezepte_fuer, wie, fuer) else wie
-        HomesPages.page(HomesHttp.text(r, RezeptJson.PFAD))?.let { p -> v.setOnClickListener { oeffnen(p) } }
+        HomesPages.notiz(Uri.decode(HomesHttp.text(r, RezeptJson.PFAD)))?.let { n -> v.setOnClickListener { notiz.launch(NotizActivity.Ziel(n)) } }
+        val z = Zutaten(this, titel, zutaten)
         v.findViewById<TextView>(R.id.rezept_drauf).apply {
-            isVisible = zutaten.isNotEmpty() && liste != null
-            isEnabled = !drauf
-            if (drauf) {
+            isVisible = z.geht
+            isEnabled = !z.drauf
+            if (z.drauf) {
                 setText(R.string.rezepte_steht)
                 setTextColor(getColor(R.color.gestaltung_muted))
             }
-            setOnClickListener { liste?.let { draufsetzen(it.id, r.optString(RezeptJson.TITEL), zutaten) } }
+            setOnClickListener { z.draufsetzen(leiste, ::nochmalZeichnen) }
         }
         return v
     }
 
-    private fun draufsetzen(liste: String, titel: String, zutaten: List<String>) {
-        val neu = zutaten.map { Aenderung(liste, Was.DAZU, Aenderung.kennung(), it.take(ZEILE_MAX), titel) }
-        aendern(neu)
-        leiste.sagen(getString(R.string.rezepte_gesetzt, titel)) { aendern(neu.map { Aenderung(liste, Was.WEG, it.zeile) }) }
-    }
-
-    private fun aendern(neu: List<Aenderung>) {
-        EinkaufStore.aendern(this, neu)
-        Nachtrag.anstossen(applicationContext)
-        nochmalZeichnen()
-        thread(name = "einkauf") { Nachtrag.abgleichen(applicationContext) }
-    }
-
     companion object {
-        private const val ZEILE_MAX = 200 // the longest line Homes takes
-
         fun oeffnen(von: EinkaufActivity) = von.startActivity(Intent(von, RezepteActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NO_ANIMATION))
     }
 }

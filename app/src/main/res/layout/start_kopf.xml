@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The start page's head, the family's (activity_home) and a guest's (ui/GastActivity.kt): the app's icon, the assistant's
+     name, a rule in the fixed accent, the claim. -->
+<merge xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <ImageView
+        android:id="@+id/assistent_icon"
+        android:layout_width="72dp"
+        android:layout_height="72dp"
+        android:layout_marginBottom="@dimen/space_sm"
+        android:contentDescription="@null"
+        android:src="@mipmap/ic_launcher" />
+
+    <TextView
+        android:id="@+id/assistent_name"
+        style="@style/Text.Homes.Hero"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="@string/assistent_name" />
+
+    <View
+        android:layout_width="52dp"
+        android:layout_height="3dp"
+        android:layout_marginTop="10dp"
+        android:background="@color/terminal_green" />
+
+    <TextView
+        android:id="@+id/home_claim"
+        style="@style/Text.Homes.Body"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/space_sm"
+        android:accessibilityLiveRegion="polite"
+        android:gravity="center_horizontal"
+        android:text="@string/home_claim" />
+</merge>

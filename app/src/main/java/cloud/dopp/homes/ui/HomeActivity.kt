@@ -43,6 +43,7 @@ import cloud.dopp.homes.kann.Teilen
 import cloud.dopp.homes.konto.HomesKonto
 import cloud.dopp.homes.laufwerk.Laufwerk
 import cloud.dopp.homes.laufwerk.LaufwerkActivity
+import cloud.dopp.homes.notizen.Entwurf
 import cloud.dopp.homes.realtime.Live
 import cloud.dopp.homes.sicherung.Erlaubnis
 import cloud.dopp.homes.sicherung.KorrekturJetzt
@@ -82,7 +83,7 @@ import kotlin.concurrent.thread
  * at its top end the mic while Homes offers Sprechen ([Sprechen], owner 2026-12-07),
  * the claim. „Jetzt“: at most two hints while something wants attention
  * ([Jetzt]), gone without one. „Deine Geräte“: the favourites as tiles
- * ([FavoritenAnsicht]), what wants attention first, then what is on, „Alle →“
+ * ([FavoritenAnsicht]), always in the order they were pinned, „Alle →“
  * in the head. „Für dich“ in one row. „Alles auf einen Blick“: every
  * area as a tile ([Ueberblick]); what the box lacks, quiet, below it.
  * Behind the gear ([EinstellungenActivity]): backups, the Homes account, what
@@ -171,7 +172,7 @@ class HomeActivity : AppCompatActivity() {
 
     /** A guest's phone starts at the guest's page. */
     private fun zuGast() {
-        if (!paired() && GastActivity.bei(this) != null) startActivity(GastActivity.intent(this))
+        if (!paired() && Gast.bei(this) != null) startActivity(GastActivity.intent(this))
     }
 
     override fun onNewIntent(intent: Intent) {
@@ -261,8 +262,8 @@ class HomeActivity : AppCompatActivity() {
         renderVersion(connected)
         mikro()
         findViewById<Button>(R.id.gast_btn).apply {
-            isVisible = GastActivity.bei(this@HomeActivity) != null
-            text = getString(R.string.gast_bei, GastActivity.bei(this@HomeActivity))
+            isVisible = Gast.bei(this@HomeActivity) != null
+            text = getString(R.string.gast_bei, Gast.bei(this@HomeActivity))
         }
         val zahnrad = findViewById<View>(R.id.zahnrad)
         zahnrad.isVisible = connected
@@ -320,7 +321,7 @@ class HomeActivity : AppCompatActivity() {
             shown == null && devicesFailed -> group.addView(note(getString(R.string.home_devices_unreadable)))
             shown == null -> group.addView(note(getString(R.string.home_devices_loading)))
             shown.isEmpty() -> group.addView(note(getString(R.string.home_devices_none)))
-            else -> ansicht.kacheln(group, Jetzt.ordnen(shown)) // what wants attention first, then what is on (owner 2026-11-27)
+            else -> ansicht.kacheln(group, shown) // always in the order they were pinned (owner 2026-12-26: „diese Reihenfolge sollte fix sein. Sonst klickt man schnell das falsche“)
         }
         // a robot vacuum turns „keine Antwort seit …“ when its time passes, also without a new read (owner 2026-12-17)
         group.removeCallbacks(stilleZeichnen)
@@ -482,9 +483,9 @@ class HomeActivity : AppCompatActivity() {
      * plain address. Nothing switches before the person confirms the host.
      */
     private fun handleScanned(text: String) {
-        GastActivity.link(text)?.let { l ->
+        Gast.link(text)?.let { l ->
             return confirm(getString(R.string.gast_frage, ServerStore.hostOf(l)), R.string.gast_frage_titel, R.string.gast_frage_ja) {
-                GastActivity.merken(this, l)
+                Gast.merken(this, l)
                 startActivity(GastActivity.intent(this))
             }
         }
@@ -636,6 +637,7 @@ class HomeActivity : AppCompatActivity() {
         StartReihe.clear(this)
         EinkaufStore.clear(this) // the lists, and what still waited
         Vorrat.leeren(this) // the screens' last answers
+        Entwurf.leeren(this)
         EinrichtungStore.clear(this) // and its modules and tasks
         Teilen.schalten(this, null) // every share target and widget provider as before
         Anbieter.schalten(this, null)

@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Notizen, Dokumente and Energie as the app's own screens (owner 2026-12-26). -->
+<resources>
+    <string name="suche_sucht">Sucht …</string>
+
+    <string name="notizen_titel">Notizen</string>
+    <string name="notizen_feld">Notiz suchen</string>
+    <string name="notizen_neu">Neue Notiz</string>
+    <string name="notiz">Notiz</string>
+    <string name="notiz_rezept">Rezept</string>
+    <string name="notiz_titel">Titel</string>
+    <string name="notiz_text">Schreib los …</string>
+    <string name="notiz_aendern">Ändern</string>
+    <string name="notiz_loeschen">Löschen</string>
+    <string name="notiz_loescht">Löscht …</string>
+    <string name="notiz_speichern">Speichern</string>
+    <string name="notiz_speichert">Speichert …</string>
+    <string name="notiz_als_neue">Als neue Notiz speichern</string>
+    <string name="notiz_anders">Jemand hat diese Notiz inzwischen geändert. Dein Text ist noch da und lässt sich als neue Notiz speichern.</string>
+    <string name="notiz_fassung">%1$s (zweite Fassung)</string>
+    <string name="notiz_quelle">Zur Webseite</string>
+    <string name="notiz_geloescht">Gelöscht</string>
+    <string name="notiz_holt">Holt sie zurück …</string>
+    <string name="notiz_drauf">Zutaten auf die Einkaufsliste</string>
+    <string name="notiz_steht">Steht auf der Einkaufsliste</string>
+
+    <string name="dokumente_titel">Dokumente</string>
+    <string name="dokumente_feld">Dokument suchen</string>
+    <string name="dokumente_dazu">Etwas ablegen</string>
+    <string name="dokumente_zuletzt">Zuletzt abgelegt</string>
+    <string name="dokumente_foto">Foto machen</string>
+    <string name="dokumente_datei">Datei vom Handy</string>
+    <string name="dokumente_stapel">Stapel scannen</string>
+    <string name="dokumente_mehrere">Stapel scannen: mehrere Dokumente</string>
+    <string name="dokumente_eins">Stapel scannen: ein Dokument</string>
+    <string name="dokumente_wer">Wer darf es sehen?</string>
+    <string name="dokumente_wer_was">„Nur ich“ sehen die anderen in der Familie nicht. Wer die Box verwaltet, sieht trotzdem jedes Dokument.</string>
+    <string name="dokumente_alle">Die Familie</string>
+    <string name="dokumente_ich">Nur ich</string>
+    <string name="dokumente_startet">Startet den Scanner …</string>
+
+    <string name="energie_titel">Energie</string>
+    <string name="energie_tag">Tag</string>
+    <string name="energie_woche">Woche</string>
+    <string name="energie_monat">Monat</string>
+    <string name="energie_jahr">Jahr</string>
+    <string name="energie_voll">%1$d %% voll</string>
+    <string name="energie_solar">Erzeugt</string>
+    <string name="energie_bezug">Aus dem Netz</string>
+    <string name="energie_einsp">Ins Netz</string>
+    <string name="energie_autarkie">%1$s ohne Strom aus dem Netz</string>
+    <string name="energie_bis">bis %1$s kWh</string>
+    <string name="energie_geschaetzt">Blass: geschätzt</string>
+    <string name="energie_vorjahr">Strich: Vorjahr</string>
+</resources>
