@@ -10,8 +10,8 @@ import cloud.dopp.homes.hoeren.player.Ordnung
 import cloud.dopp.homes.hoeren.player.Stueck
 import cloud.dopp.homes.hoeren.player.Zeile
 
-/** A page of the music; [START] is the part „Musik“ of „Hören“, which opens the last four itself. */
-enum class Art { START, ALBUM, BAND, GENRE, PLAYLIST, LIEBLINGE, SAMMLUNG, PLAYLISTS, HANDY, LIED, ZULETZT, GEHOERT, RADIO, WUENSCHE, DATEIEN }
+/** A page of the music; [START] is the part „Musik“ of „Hören“, which opens those from [ZULETZT] on itself. An icon holds the place in the row: new ones go last. */
+enum class Art { START, ALBUM, BAND, GENRE, PLAYLIST, LIEBLINGE, SAMMLUNG, PLAYLISTS, HANDY, LIED, ZULETZT, GEHOERT, RADIO, WUENSCHE, DATEIEN, PODCASTS, BUECHER, PODCAST }
 
 /** Where one is: the page and what it is of (an id, a name, for [Art.SAMMLUNG] a [Teilung]). */
 data class MOrt(val art: Art, val was: String = "")

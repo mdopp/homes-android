@@ -35,14 +35,21 @@ class Alles(private val ctx: Context, private val ablage: Ablage, private val sa
 
     private fun satz(wort: Int) = listOf(MZeile.Satz(ctx.getString(wort)))
 
-    /** What one goes on with, the mix, the stations: a tap plays. After the mix a few albums only, or they push the book out. */
+    /** What one goes on with, the mix, then each part's own: a tap plays, a podcast opens. After the mix a few albums only, or they push the book out. */
     private fun uebersicht(): List<MZeile> {
         val stuecke = ablage.begonnen().take(BEGONNEN).map { (ablage.stelle(it.id)?.am ?: 0) to kachel(it, Liste.dauer(ctx, ablage, it) ?: it.von) }
         val alben = sammlung.zuletzt(ALBEN).map { (a, am) -> am to seiten.eintrag(a) }
         val weiter = (stuecke + alben).sortedByDescending { it.first }.map { it.second }
         val sender = ablage.sender.orEmpty().map { kachel(it, it.sagtRadio) }
-        return (nebeneinander(R.string.hoeren_reiter_weiter, Art.GEHOERT, weiter) + listOfNotNull(seiten.mix()) + nebeneinander(R.string.radio, Art.RADIO, sender)).ifEmpty { satz(R.string.hoeren_nichts_begonnen) }
+        return (nebeneinander(R.string.hoeren_reiter_weiter, Art.GEHOERT, weiter) + listOfNotNull(seiten.mix()) + nebeneinander(R.string.hoeren_podcasts, Art.PODCASTS, podcasts()) +
+            nebeneinander(R.string.hoeren_reiter_buecher, Art.BUECHER, buecher()) + nebeneinander(R.string.radio, Art.RADIO, sender)).ifEmpty { satz(R.string.hoeren_nichts_begonnen) }
     }
+
+    /** The one with the newest episode first. */
+    private fun podcasts() = ablage.podcasts.sortedByDescending { it.folgen.firstOrNull()?.am ?: 0 }.map(liste::gruppe).map { MZeile.Eintrag(it.titel, it.unten, it.bild, MOrt(Art.PODCAST, it.ort.feed.orEmpty())) }
+
+    /** The newest not begun yet; a begun one stands in „Weiter“. */
+    private fun buecher() = ablage.buecher.filter { ablage.neu(it.id) }.sortedByDescending { it.am }.take(BUECHER).map { kachel(it, it.von) }
 
     private fun kachel(s: Stueck, unten: String) = MZeile.Eintrag(s.titel, unten, Bilder.quellen(ablage, s), MOrt(Art.LIED, s.id), stueck = s)
 
@@ -85,6 +92,7 @@ class Alles(private val ctx: Context, private val ablage: Ablage, private val sa
     companion object {
         private const val BEGONNEN = 6
         private const val ALBEN = 3
+        private const val BUECHER = 12
         private const val ZEIGEN = 100
         private const val TAG = 86_400_000L
 

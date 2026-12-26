@@ -234,7 +234,7 @@ class HoerenPreviewTest {
         app.getSharedPreferences("homes_server", Context.MODE_PRIVATE).edit().putString("base_url", "https://homes.example").commit()
         Ablage.von(app).senderVonHomes(listOf(nord, alt))
         musik()
-        assertEquals(listOf("# Weiter", "Hafenjahre", eins.titel, wal.titel, "mix", "# Radio", "Radio Nord", "Welle Alt"), worte(alles()))
+        assertEquals(listOf("# Weiter", "Hafenjahre", eins.titel, wal.titel, "mix", "# Podcasts", "Wissen am Morgen", "Politik der Woche", "# Bücher", insel.titel, "# Radio", "Radio Nord", "Welle Alt"), worte(alles()))
         val a = seite("alles")
         val l = a.findViewById<RecyclerView>(R.id.hoeren_liste)
         fun auf() = shadowOf(a).nextStartedActivity
@@ -242,14 +242,28 @@ class HoerenPreviewTest {
         assertEquals("a tap plays on", SpielerActivity::class.java.name, auf().component?.className)
         l.findViewHolderForAdapterPosition(0)!!.itemView.performClick()
         assertTrue("„Weiter“ opens all that was heard", auf().getBooleanExtra("gehoert", false))
-        for (i in 1..100) { // a list drawn anew meanwhile has other rows
-            shadowOf(android.os.Looper.getMainLooper()).idle()
-            if (a.findViewById<View>(R.id.hoeren_reiter_radio).isSelected) break
-            val radio = (l.adapter as cloud.dopp.homes.hoeren.musik.Ansicht).currentList.indexOfFirst { it is MZeile.Kopf && it.text == "Radio" }
-            l.findViewHolderForAdapterPosition(radio)?.itemView?.performClick()
-            Thread.sleep(10)
+        fun zeile(kopf: String) = (l.adapter as cloud.dopp.homes.hoeren.musik.Ansicht).currentList.indexOfFirst { it is MZeile.Kopf && it.text == kopf }
+        l.findViewHolderForAdapterPosition(zeile("Podcasts") + 1)!!.itemView.findViewById<ViewGroup>(R.id.musik_kacheln).getChildAt(1).performClick()
+        assertEquals("a podcast opens", feed, auf().getStringExtra("feed"))
+        fun teil(kopf: String, knopf: Int) {
+            for (i in 1..100) { // a list drawn anew meanwhile has other rows
+                shadowOf(android.os.Looper.getMainLooper()).idle()
+                if (a.findViewById<View>(knopf).isSelected) break
+                l.scrollToPosition(zeile(kopf))
+                shadowOf(android.os.Looper.getMainLooper()).idle()
+                l.findViewHolderForAdapterPosition(zeile(kopf))?.itemView?.performClick()
+                Thread.sleep(10)
+            }
+            assertTrue("„$kopf“ is a part of this page", a.findViewById<View>(knopf).isSelected)
+            a.findViewById<View>(R.id.hoeren_reiter_alles).performClick()
+            repeat(30) {
+                shadowOf(android.os.Looper.getMainLooper()).idle()
+                Thread.sleep(10)
+            }
         }
-        assertTrue("„Radio“ is a part of this page", a.findViewById<View>(R.id.hoeren_reiter_radio).isSelected)
+        teil("Podcasts", R.id.hoeren_reiter_podcasts)
+        teil("Bücher", R.id.hoeren_reiter_buecher)
+        teil("Radio", R.id.hoeren_reiter_radio)
         assertEquals(listOf("Musikdateien 1"), worte(alles(Ort(Reiter.MUSIK))).take(1))
         assertEquals("Was wir uns wünschen 1", worte(alles(Ort(Reiter.MUSIK))).last())
         assertEquals("Was wir uns wünschen 1", worte(alles(Ort(Reiter.BUECHER))).last())
