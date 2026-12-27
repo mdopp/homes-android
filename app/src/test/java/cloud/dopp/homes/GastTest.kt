@@ -62,7 +62,7 @@ import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 import org.robolectric.shadows.ShadowDialog
 import java.io.File
-import java.util.Collections
+import java.util.concurrent.CopyOnWriteArrayList
 import java.util.concurrent.TimeUnit
 import javax.crypto.spec.SecretKeySpec
 
@@ -74,7 +74,7 @@ import javax.crypto.spec.SecretKeySpec
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 @Config(sdk = [34], qualifiers = "w411dp-h891dp-night-xxhdpi")
 class GastTest {
-    private val gefragt: MutableList<String> = Collections.synchronizedList(mutableListOf())
+    private val gefragt: MutableList<String> = CopyOnWriteArrayList()
 
     @Volatile private var stand = "name"
 

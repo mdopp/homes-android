@@ -39,14 +39,14 @@ import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 import org.robolectric.shadows.ShadowDialog
 import java.io.File
-import java.util.Collections
+import java.util.concurrent.CopyOnWriteArrayList
 
 /** „Einladen“ against Homes' answer (homes `internal/pages/gaeste_app.go`); invented names only. */
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 @Config(sdk = [34], qualifiers = "w411dp-h891dp-night-xxhdpi")
 class EinladenTest {
-    private val gefragt: MutableList<String> = Collections.synchronizedList(mutableListOf())
+    private val gefragt: MutableList<String> = CopyOnWriteArrayList()
 
     @Volatile private var code = 200
 

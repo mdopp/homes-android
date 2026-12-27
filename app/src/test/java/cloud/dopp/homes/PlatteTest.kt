@@ -41,11 +41,11 @@ import org.robolectric.annotation.GraphicsMode
 import org.robolectric.shadows.ShadowAlertDialog
 import java.io.ByteArrayOutputStream
 import java.io.File
-import java.util.Collections
+import java.util.concurrent.CopyOnWriteArrayList
 
 /** Homes' answers for Platte erfassen, as homes `internal/napi/platte.go` gives them; demo records only. */
 class PlattenHomes : Dispatcher() {
-    val gefragt: MutableList<String> = Collections.synchronizedList(mutableListOf())
+    val gefragt: MutableList<String> = CopyOnWriteArrayList()
 
     @Volatile var verbunden = true
 

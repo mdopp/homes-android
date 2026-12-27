@@ -28,7 +28,7 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
 import org.robolectric.shadows.ShadowNetworkInfo
-import java.util.Collections
+import java.util.concurrent.CopyOnWriteArrayList
 import java.util.concurrent.Executors
 
 /** The music on the phone, against a fake Homes: what comes, in which order, how much, and what is seen without a net. */
@@ -37,7 +37,7 @@ import java.util.concurrent.Executors
 @Config(sdk = [34])
 class VorratTest {
     private val app: Application = ApplicationProvider.getApplicationContext()
-    private val gefragt = Collections.synchronizedList(ArrayList<String>())
+    private val gefragt = CopyOnWriteArrayList<String>()
     private val server = MockWebServer().also {
         it.dispatcher = object : Dispatcher() {
             override fun dispatch(request: RecordedRequest): MockResponse {
