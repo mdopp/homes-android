@@ -176,6 +176,18 @@ class MixTest {
     }
 
     @Test
+    fun chartsAndNewRecordsAreWishedWithATap() {
+        antwort = MIX
+        val a = auf(MixActivity::class.java, Intent(ctx(), MixActivity::class.java), "Charts in Deutschland")
+        assertTrue("5. Hit 5" in worte(wurzel(a)) && "6. Hit 6" !in worte(wurzel(a)))
+        tippen(wurzel(a), "Alle 50 zeigen")
+        assertTrue("50. Hit 50" in worte(wurzel(a)))
+        tippen(wurzel(a), "6. Hit 6")
+        bis("wished") { "Steht auf der Wunschliste." in worte(wurzel(a)) }
+        assertEquals("""{"tun":"wunsch","id":"c6"}""", posts().single())
+    }
+
+    @Test
     fun aSongIsWishedAndABandRefused() {
         antwort = BAND
         val a = auf(BandActivity::class.java, BandActivity.intent(ctx(), "b 1"), "Moosgarten")
@@ -229,7 +241,7 @@ class MixTest {
     private companion object {
         const val NEIN = "Das ging nicht, hier steht warum."
         const val WAHL = """{"gefragt":false,"an":false,"lieder":0,"bands":[{"name":"Glasperlen"},{"name":"Die Kieselsteine"},{"name":"Nordlicht Kapelle"},{"name":"Papierflieger und die langen Schatten"},{"name":"Blechdach"}],"vorschlaege":[]}"""
-        const val MIX = """{"gefragt":true,"an":true,"lieder":40,"wann":"neu am Montag, 28.12.","bands":[{"name":"Glasperlen","mag":true},{"name":"Die Kieselsteine","mag":true}],"vorschlaege":[{"id":"b2","name":"Blechdach","da":true,"text":"weil du Glasperlen magst"},{"id":"b 1","name":"Moosgarten","text":"weil du Glasperlen und Die Kieselsteine magst"}]}"""
+        val MIX = """{"gefragt":true,"an":true,"lieder":40,"wann":"neu am Montag, 28.12.","bands":[{"name":"Glasperlen","mag":true},{"name":"Die Kieselsteine","mag":true}],"vorschlaege":[{"id":"b2","name":"Blechdach","da":true,"text":"weil du Glasperlen magst"},{"id":"b 1","name":"Moosgarten","text":"weil du Glasperlen und Die Kieselsteine magst"}],"neuheiten":[{"id":"r1","name":"Frisch gepresst","text":"Glasperlen · Album · 18.12.","wunsch":true}],"charts":[${(1..50).joinToString(",") { """{"id":"c$it","name":"Hit $it","text":"Band $it","wunsch":true}""" }}]}"""
         const val BAND = """{"gefragt":true,"an":true,"lieder":40,"bands":[],"vorschlaege":[],"band":{"id":"b 1","name":"Moosgarten","text":"Passt zu Glasperlen und Die Kieselsteine","lieder":["Lied im Regen","Zweites Lied"],"wunsch":true}}"""
     }
 }

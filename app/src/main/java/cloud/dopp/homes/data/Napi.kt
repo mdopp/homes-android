@@ -1820,6 +1820,11 @@ object Napi {
         const val MAG = "mag"
         const val DA = "da"
         const val WUNSCH = "wunsch"
+        const val NEUHEITEN = "neuheiten"
+        const val CHARTS = "charts"
+        const val TEXT = BlattJson.TEXT
+        const val SATZ = BlattJson.SATZ
+        const val FEHLER = BlattJson.FEHLER
     }
 
     /** What `POST /napi/mix` does. */
@@ -1836,8 +1841,8 @@ object Napi {
         const val VERGESSEN = "vergessen"
     }
 
-    val MIX = Endpoint(Method.GET, "/napi/mix", query = listOf(MixJson.ID), reply = listOf(BlattJson, MixJson))
-    val MIX_TUN = Endpoint(Method.POST, "/napi/mix", body = listOf(FuerDichJson.TUN, MixJson.NAME, MixJson.ID, MixJson.LIEDER), reply = listOf(BlattJson, MixJson))
+    val MIX = Endpoint(Method.GET, "/napi/mix", query = listOf(MixJson.ID), reply = listOf(MixJson))
+    val MIX_TUN = Endpoint(Method.POST, "/napi/mix", body = listOf(FuerDichJson.TUN, MixJson.NAME, MixJson.ID, MixJson.LIEDER), reply = listOf(MixJson))
     val MIX_BILD = Endpoint(Method.GET, "/napi/mix/bild", query = listOf("i"))
 
     /** „Einladen“ (homes ADR 0007 §8): the invitations as [FuerDichJson]'s parts, what the form offers, a new [FuerDichJson.LINK] once. */

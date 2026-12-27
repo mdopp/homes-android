@@ -33,6 +33,7 @@ import org.json.JSONObject
  */
 class MixActivity : Blatt(R.string.musik_entdecken, HomesPages.MUSIK_FUER_DICH, Napi.MIX) {
     private var gefragt = false
+    private var alleCharts = false
     private val band = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { r -> r.data?.getStringExtra(BandActivity.SATZ)?.let { leiste.sagen(it) } }
 
     override fun zeichnen(o: JSONObject, inhalt: ViewGroup, unten: ViewGroup) {
@@ -53,6 +54,30 @@ class MixActivity : Blatt(R.string.musik_entdecken, HomesPages.MUSIK_FUER_DICH, 
             val k = karte(inhalt, getString(titel))
             bands.forEach { b -> bandReihe(k, b) { band.launch(BandActivity.intent(this, b.optString(MixJson.ID))) } }
         }
+        zumWuenschen(inhalt, R.string.mix_neuheiten, objekte(o, MixJson.NEUHEITEN))
+        val charts = objekte(o, MixJson.CHARTS)
+        val k = zumWuenschen(inhalt, R.string.mix_charts, if (alleCharts) charts else charts.take(ERSTE), zaehlen = true)
+        if (k != null && !alleCharts && charts.size > ERSTE) {
+            knopf(k, getString(R.string.mix_charts_alle, charts.size), null) {
+                alleCharts = true
+                nochmalZeichnen()
+            }
+        }
+    }
+
+    /** Records or songs, each to wish for with a tap; null: none came. */
+    private fun zumWuenschen(ziel: ViewGroup, titel: Int, was: List<JSONObject>, zaehlen: Boolean = false): ViewGroup? {
+        if (was.isEmpty()) return null
+        val k = karte(ziel, getString(titel))
+        was.forEachIndexed { i, w ->
+            val name = w.optString(MixJson.NAME)
+            val z = zeile(k, if (zaehlen) getString(R.string.mix_platz, i + 1, name) else name, HomesHttp.text(w, MixJson.TEXT))
+            if (w.optBoolean(MixJson.WUNSCH)) {
+                z.findViewById<TextView>(R.id.zeile_wort).setText(R.string.mix_wunsch)
+                z.setOnClickListener { tun(MixWort.WUNSCH, w.optString(MixJson.ID)) }
+            }
+        }
+        return k
     }
 
     private fun mischen(o: JSONObject) {
@@ -61,7 +86,11 @@ class MixActivity : Blatt(R.string.musik_entdecken, HomesPages.MUSIK_FUER_DICH, 
         ActionDialog.show(this, getString(R.string.musik_mix), getString(R.string.mix_was), ActionSheet(items.take(was.size)), { tun(was[it]) }, {}, paintScrim = false)
     }
 
-    private fun tun(was: String) = tun(Napi.MIX_TUN, JSONObject().put(FuerDichJson.TUN, was), null, if (was == MixWort.MISCHEN) R.string.musik_mischt else R.string.fuer_dich_moment) { o -> HomesHttp.text(o, BlattJson.SATZ)?.let { leiste.sagen(it) } }
+    private fun tun(was: String, id: String? = null) = tun(Napi.MIX_TUN, JSONObject().put(FuerDichJson.TUN, was).putOpt(MixJson.ID, id), null, if (was == MixWort.MISCHEN) R.string.musik_mischt else R.string.fuer_dich_moment) { o -> HomesHttp.text(o, BlattJson.SATZ)?.let { leiste.sagen(it) } }
+
+    private companion object {
+        const val ERSTE = 5
+    }
 }
 
 /** One band to find: its most-heard songs, to wish for, and whether there should be more like it. */
