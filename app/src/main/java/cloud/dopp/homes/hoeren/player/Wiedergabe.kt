@@ -110,7 +110,7 @@ class Wiedergabe(private val ctx: Context, private val neu: () -> Unit) {
     /** Asks the speaker how it stands, where nobody just did; whether it has answered lately. */
     fun nachsehen(): Boolean {
         val f = fern ?: return false
-        if (!schaut && SystemClock.elapsedRealtime() - gefragt > NACHFRAGEN) steuern(Befehl.STAND)
+        if (!schaut && haelt != Long.MAX_VALUE && SystemClock.elapsedRealtime() - gefragt > NACHFRAGEN) steuern(Befehl.STAND)
         return SystemClock.elapsedRealtime() - f.am < LANGE
     }
 
@@ -309,7 +309,6 @@ class Wiedergabe(private val ctx: Context, private val neu: () -> Unit) {
         }
         sammlung.mitSchlange(q)
         satz = ctx.getString(R.string.hoeren_box_startet, box.name)
-        befehl++
         fragen({ MusikClient.fuer(it)?.auf(box.id, q.lieder.drop(q.index).take(REIHE), q.ms / 1000.0) }) { dort ->
             satz = null
             fern = Fern(box, lied, dort, ctx.getString(R.string.hoeren_box_spielt, box.name), vonVorn = false, SystemClock.elapsedRealtime())
@@ -333,7 +332,6 @@ class Wiedergabe(private val ctx: Context, private val neu: () -> Unit) {
         if (s.musik != null) return aufReihe(jetzige(s), box)
         player?.stop() // its own notice goes, the speaker's comes
         satz = ctx.getString(R.string.hoeren_box_startet, box.name)
-        befehl++
         fragen({ HoerenClient.fuer(it)?.aufLautsprecher(box.id, s.adresse, wo) }) { ging ->
             val sprung = if (s.radio == null) ging else Napi.SPRUNG_JA // live: there is no place to go to
             satz = null
@@ -366,7 +364,6 @@ class Wiedergabe(private val ctx: Context, private val neu: () -> Unit) {
     private fun wegVon(s: Stueck, lieder: (Schlange) -> Unit, sonst: (Double?) -> Unit) {
         val f = dort(s) ?: return
         satz = ctx.getString(R.string.hoeren_box_holt, f.box.name)
-        befehl++
         if (s.musik != null) {
             return fragen({ MusikClient.fuer(it)?.steuern(f.box.id, Befehl.PAUSE) }) { d ->
                 val q = jetzige(s)
@@ -448,11 +445,13 @@ class Wiedergabe(private val ctx: Context, private val neu: () -> Unit) {
         Abgleich.senden(ctx.applicationContext, s.id)
     }
 
-    /** Asks Homes; a refusal is said under the player. */
+    /** Asks Homes for another source or place; a refusal is said under the player. No look at what played before counts from here to the answer: it would end what follows. */
     private fun <T> fragen(was: (Context) -> Antwort<T>?, dann: (T) -> Unit) {
         haelt = Long.MAX_VALUE
+        befehl++
         hinten({ was(ctx.applicationContext) ?: Antwort.Nein(0, ctx.getString(R.string.share_not_paired)) }) { a ->
             haelt = SystemClock.elapsedRealtime() + SAGEN
+            befehl++
             if (a is Antwort.Ok) dann(a.wert) else satz = Abgleich.warum(ctx, a)
         }
         ticken()

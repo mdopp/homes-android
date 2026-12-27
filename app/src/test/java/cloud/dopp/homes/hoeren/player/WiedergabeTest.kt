@@ -27,6 +27,8 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
 import java.util.concurrent.CopyOnWriteArrayList
+import java.util.concurrent.CountDownLatch
+import java.util.concurrent.TimeUnit
 
 /** The phone steers an episode on a speaker, against a fake Homes (owner 2026-12-24: „Cast: lässt mich nicht das Gerät Steuern“). */
 @RunWith(RobolectricTestRunner::class)
@@ -45,6 +47,9 @@ class WiedergabeTest {
 
     @Volatile private var nein = false
 
+    /** Holds back the start of songs, and what plays there before is over meanwhile. */
+    @Volatile private var langsam: CountDownLatch? = null
+
     @Volatile private var radio = """{"sender":[{"url":"http://n.example/a","name":"Radio Nord","strom":"https://n.example/a","text":"Pop · Bremen"},{"url":"http://alt.example/b","name":"Welle Alt"}]}"""
     private val server = MockWebServer().also {
         it.dispatcher = object : Dispatcher() {
@@ -61,10 +66,11 @@ class WiedergabeTest {
                 }
                 "/napi/hoeren/lautsprecher/steuern" -> {
                     gesagt += JSONObject(request.body.readUtf8())
-                    MockResponse().setBody(dort)
+                    MockResponse().setBody(if (langsam == null) dort else """{"da":false}""")
                 }
                 "/napi/hoeren/musik/lautsprecher", "/napi/hoeren/musik/lautsprecher/steuern" -> {
                     gesagt += JSONObject(request.body.readUtf8())
+                    if (request.path == "/napi/hoeren/musik/lautsprecher") langsam?.await(5, TimeUnit.SECONDS)
                     if (nein) MockResponse().setResponseCode(502).setBody("""{"fehler":"Der Lautsprecher antwortet nicht."}""") else MockResponse().setBody(dort)
                 }
                 else -> MockResponse().setResponseCode(404)
@@ -164,6 +170,29 @@ class WiedergabeTest {
         shadowOf(Looper.getMainLooper()).idleFor(java.time.Duration.ofSeconds(9))
         assertNull(w.meldet)
         assertEquals("the radio plays on", nord.id, w.laufendes())
+    }
+
+    /** Owner 2026-12-27: „Das Wechseln von einer Quelle zu anderen … macht aber auch Probleme“: a look at what played before must not end what plays now. */
+    @Test
+    fun aLookAtTheRadioDoesNotEndTheSongsThatFollow() {
+        Abgleich.radio(Ablage.von(app), client())
+        val nord = Ablage.von(app).sender!!.first()
+        w.auf(nord, kueche)
+        bis("the radio") { w.laufendes() == nord.id }
+        shadowOf(Looper.getMainLooper()).idleFor(java.time.Duration.ofSeconds(3))
+        bis("it was looked at, and answered") { w.stand(nord).laut == 0.3 }
+        langsam = CountDownLatch(1)
+        w.reihe(listOf("l1"))
+        shadowOf(Looper.getMainLooper()).idleFor(java.time.Duration.ofSeconds(4))
+        langsam!!.countDown()
+        bis("the songs") { w.laufendes() == Stueck.musikId("l1") }
+        val ende = System.nanoTime() + 700_000_000
+        while (System.nanoTime() < ende) {
+            Thread.sleep(10)
+            shadowOf(Looper.getMainLooper()).idle()
+            assertEquals("still the songs", Stueck.musikId("l1"), w.laufendes())
+        }
+        assertNull("nothing said to be over", w.meldet)
     }
 
     /** Songs in a row on a speaker: the bar follows the one that plays there, and here it goes on from there. */
