@@ -84,6 +84,9 @@ class DialogPreviewTest {
         ActionDialog.show(c, c.getString(R.string.share_kept), "Rezept gemerkt: Kürbissuppe, 2 Zutaten, 1 Schritt.",
             ActionSheet(listOf(ActionItem(R.string.share_open, ActionTone.PRIMARY, icon = R.drawable.ic_weiter_pfeil))), {}, {}, footer = c.getString(R.string.share_done))
         sameShape(shown("dialog-$art-teilen"), "Fertig")
+        ActionDialog.show(c, c.getString(R.string.export_gefunden), listOf(R.string.export_musik, R.string.export_standort, R.string.archiv_facebook, R.string.archiv_facebook_post)
+            .joinToString("\n") { "• ${c.getString(it)}" }, ActionSheet(listOf(ActionItem(R.string.export_alles, ActionTone.PRIMARY, icon = R.drawable.ic_ctl_up))), {}, {})
+        sameShape(shown("dialog-$art-export"), null)
     }
 
     @Test

@@ -439,36 +439,6 @@
             </intent-filter>
         </activity-alias>
 
-        <!-- Share → „In den Standortverlauf übernehmen“ (owner 2026-11-03): an old
-             location history file (Google Maps' Timeline.json, Takeout's
-             Records.json, GPX, GeoJSON, a Takeout ZIP as it is) into the person's
-             Reitti, through Homes. Exported for ACTION_SEND of those types only; a
-             file manager that says octet-stream is checked by its name (.json,
-             .geojson, .gpx, .zip).
-             Translucent with its own task, like ShareActivity. -->
-        <activity
-            android:name=".ui.StandortImportActivity"
-            android:exported="true"
-            android:label="@string/standort_import_label"
-            android:excludeFromRecents="true"
-            android:taskAffinity=""
-            android:theme="@android:style/Theme.Translucent.NoTitleBar">
-            <intent-filter>
-                <action android:name="android.intent.action.SEND" />
-                <category android:name="android.intent.category.DEFAULT" />
-                <data android:mimeType="application/json" />
-                <data android:mimeType="application/geo+json" />
-                <data android:mimeType="application/gpx+xml" />
-                <data android:mimeType="application/gpx" />
-                <data android:mimeType="application/xml" />
-                <data android:mimeType="text/xml" />
-                <data android:mimeType="application/octet-stream" />
-                <data android:mimeType="application/zip" />
-                <data android:mimeType="application/x-zip-compressed" />
-                <data android:mimeType="application/x-zip" />
-            </intent-filter>
-        </activity>
-
         <!-- Behind the gear (owner 2026-12-24, one level): what this phone backs up, shares and is
              paired with, and the house; each row opens its screen. -->
         <activity
@@ -748,15 +718,17 @@
             android:foregroundServiceType="dataSync"
             tools:node="merge" />
 
-        <!-- Share → „Zur Musik hinzufügen“ (owner, 2026-11-04): songs and album ZIPs to
-             Homes' music, by the Hochladen job. A file manager's octet-stream is checked
-             by its name (hochladen/Auftraege.kt, MusikDatei). Translucent with its own
-             task, like the other share targets; switched by the box's `teilen` (kann/Teilen.kt). -->
+        <!-- Share → „Homes“ (owner, 2026-12-25: one target for every export): songs and
+             albums, a location history (Google's Timeline.json or Records.json, GPX,
+             GeoJSON), a Facebook or LinkedIn export, a Google Takeout with several of
+             them; the app tells by the names inside (hochladen/Fund.kt) and hands each
+             part to the Hochladen job. Translucent with its own task, like the other share
+             targets; on while the box takes any of them (kann/Teilen.kt). -->
         <activity
-            android:name=".hochladen.MusikTeilenActivity"
+            android:name=".hochladen.ExportTeilenActivity"
             android:exported="true"
             android:excludeFromRecents="true"
-            android:label="@string/musik_label"
+            android:label="@string/export_label"
             android:taskAffinity=""
             android:theme="@android:style/Theme.Translucent.NoTitleBar">
             <intent-filter>
@@ -767,29 +739,12 @@
                 <data android:mimeType="application/zip" />
                 <data android:mimeType="application/x-zip-compressed" />
                 <data android:mimeType="application/x-zip" />
-                <data android:mimeType="application/octet-stream" />
-            </intent-filter>
-        </activity>
-
-        <!-- Share → „Ins Archiv“ (owner, 2026-11-11): a Facebook or LinkedIn export,
-             told by its structure (archiv/Export.kt), only its friends list or
-             Connections.csv encrypted on the phone to the person's archive and
-             uploaded (archiv/InsArchiv.kt). Switched by the box's `teilen` `archiv`. -->
-        <activity
-            android:name=".archiv.ArchivTeilenActivity"
-            android:exported="true"
-            android:excludeFromRecents="true"
-            android:label="@string/archiv_label"
-            android:taskAffinity=""
-            android:theme="@android:style/Theme.Translucent.NoTitleBar">
-            <intent-filter>
-                <action android:name="android.intent.action.SEND" />
-                <action android:name="android.intent.action.SEND_MULTIPLE" />
-                <category android:name="android.intent.category.DEFAULT" />
-                <data android:mimeType="application/zip" />
-                <data android:mimeType="application/x-zip-compressed" />
-                <data android:mimeType="application/x-zip" />
                 <data android:mimeType="application/json" />
+                <data android:mimeType="application/geo+json" />
+                <data android:mimeType="application/gpx+xml" />
+                <data android:mimeType="application/gpx" />
+                <data android:mimeType="application/xml" />
+                <data android:mimeType="text/xml" />
                 <data android:mimeType="text/csv" />
                 <data android:mimeType="text/comma-separated-values" />
                 <data android:mimeType="application/octet-stream" />

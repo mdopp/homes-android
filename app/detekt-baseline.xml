@@ -17,7 +17,6 @@
     <ID>CyclomaticComplexMethod:Rueckholung.kt$Rueckholung$private fun hole(e: Eintrag, ziel: Ziel, ersetzen: Boolean, fortschritt: (Long) -&gt; Unit): Holen</ID>
     <ID>CyclomaticComplexMethod:SicherungWorker.kt$SicherungWorker$override fun doWork(): Result</ID>
     <ID>CyclomaticComplexMethod:StandortActivity.kt$StandortActivity$private fun render()</ID>
-    <ID>CyclomaticComplexMethod:StandortImportActivity.kt$StandortImportActivity$override fun onCreate(savedInstanceState: Bundle?)</ID>
     <ID>CyclomaticComplexMethod:VcardLeser.kt$VcardLeser$private fun karte(zeilen: List&lt;String&gt;): Karte?</ID>
     <ID>CyclomaticComplexMethod:WidgetActionReceiver.kt$WidgetActionReceiver$override fun onReceive(context: Context, intent: Intent)</ID>
     <ID>CyclomaticComplexMethod:ZurueckholenActivity.kt$ZurueckholenActivity$private fun renderQuelle(q: Quelle)</ID>
@@ -97,7 +96,6 @@
     <ID>SwallowedException:SicherungWorker.kt$SicherungWorker$e: Exception</ID>
     <ID>SwallowedException:StandortActivity.kt$StandortActivity$e: Exception</ID>
     <ID>SwallowedException:StandortClient.kt$StandortClient$e: IOException</ID>
-    <ID>SwallowedException:StandortImportActivity.kt$StandortImportActivity$e: IOException</ID>
     <ID>SwallowedException:StandortImportClient.kt$StandortImportClient$e: SicherungClient.Abgelehnt</ID>
     <ID>SwallowedException:Uploader.kt$Uploader$e: IOException</ID>
     <ID>SwallowedException:WidgetActionReceiver.kt$WidgetActionReceiver$e: ApiClient.NotConfiguredException</ID>

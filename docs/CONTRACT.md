@@ -524,22 +524,21 @@ call log ("restricted settings"): the screen then says to open App-Info →
 
 ### Ins Archiv: a Facebook or LinkedIn export
 
-(The owner's call, 2026-11-11.) The share target „Ins Archiv“
-(`archiv/ArchivTeilenActivity`, switched by the box's `teilen` key
-`archiv`) takes `ACTION_SEND` and `SEND_MULTIPLE` of a ZIP, JSON or CSV
-(and `octet-stream`). The app copies each file into its cache and tells it
-by its structure (`archiv/Export.kt`): a ZIP by its entries' names —
-Facebook's `connections/friends/your_friends.json`,
-`friends_and_followers/friends.json` or `friends/friends.json`, LinkedIn's
-`Connections.csv` — a single file by its first bytes (`{` with
-`"friends_v2"`, or LinkedIn's header). Only that one file leaves the phone:
-it is age-encrypted, streamed, to the key of `GET /napi/sicherung/schluessel`
-and uploaded with `quelle` `sozial` as `facebook-<UTC>.json.age` or
-`linkedin-<UTC>.csv.age` (the resumable upload above; `archiv/InsArchiv.kt`).
-The person's archive reads it when it is opened (archiv `sozial.go`);
-neither the app nor Homes reads it. Facebook's HTML format and any other
-file are refused in the dialog with the next step. The file is small,
-so this runs while the share's dialog is open, not in a job.
+(The owner's calls, 2026-11-11 and 2026-12-25.) Shared to the one target for
+exports (section j), the app tells it by its structure (`archiv/Export.kt`):
+a ZIP by its entries' names — Facebook's friends list
+(`connections/friends/your_friends.json`, `friends_and_followers/friends.json`
+or `friends/friends.json`) and threads (`messages/…/message_N.json`),
+LinkedIn's `Connections.csv` and `messages.csv` — a single file by its first
+bytes. Only these entries and the one with the person's own name
+(`profile_information.json`, `Profile.csv`) leave the phone, no picture and
+nothing else: packed, age-encrypted to the key of `GET
+/napi/sicherung/schluessel` and uploaded with `quelle` `sozial` as
+`facebook-<UTC>.zip.age` (`.json.age`, `.csv.age` for a single file; the
+resumable upload above; `archiv/InsArchiv.kt`) by the Hochladen job. The
+person's archive reads it when it is opened (archiv `sozial.go`,
+`sozial_nachrichten.go`); neither the app nor Homes reads it. Facebook's HTML
+format is refused with the next step.
 
 ## (f) Standortverlauf
 
@@ -584,13 +583,8 @@ No Google Play services (the owner, 2026-11-02): the platform alone.
 ### Standortverlauf übernehmen
 
 The owner's call, 2026-11-03: an old location history goes into Reitti by
-sharing the file to the app — no browser, no Reitti login. The share
-target „In den Standortverlauf übernehmen“ (`ui/StandortImportActivity`)
-takes `ACTION_SEND` of `application/json`, `application/geo+json`,
-`application/gpx+xml`, `application/gpx`, `application/xml`, `text/xml`,
-`application/octet-stream`, `application/zip`,
-`application/x-zip-compressed` and `application/x-zip`; the name decides (`.json`, `.geojson`,
-`.gpx`, `.zip`), and a file without one is named by its type. Homes reads
+sharing the file to the app's one target for exports (section j) — no
+browser, no Reitti login; the job „Hochladen“ brings it. Homes reads
 Google Maps' Timeline.json (Android and iPhone), Takeout's Records.json,
 GPX and GeoJSON, and hands the points to the person's Reitti with their own
 token (mdopp/homes#234). A Google Takeout ZIP (owner, 2026-11-04,
@@ -736,7 +730,7 @@ weg“), Homes' Dokumente page copies it.
   `standort-import` history files, `musik`, `archiv` a social export; and „Daten erfragen“, a contact's vCard,
   which follows the `kontakte` module's `an` instead of a key): one component each — the share
   activity's aliases `.ui.TeilenMerken` and `.ui.TeilenDokument`,
-  `.ui.StandortImportActivity`, `.hochladen.MusikTeilenActivity`, `.archiv.ArchivTeilenActivity` and
+  `.hochladen.ExportTeilenActivity` (while any of `standort-import`, `musik`, `archiv` is there) and
   `.fragen.KontaktFragenActivity` — enabled while the key is there, disabled
   while it is missing (`PackageManager.setComponentEnabledSetting`,
   DONT_KILL_APP; `kann/Teilen.kt`), all enabled while unknown. The Direct
@@ -858,21 +852,18 @@ einrichten}}], ziele: {einkauf, zeitleiste, scannen}, bereiche?: {<key>:
 ## (j) Hochladen: music and Takeout ZIPs
 
 (The owner's call, 2026-11-04: a large upload keeps going with the screen
-off, with its own notification.) The share target „Zur Musik hinzufügen“
-(`hochladen/MusikTeilenActivity`) takes `ACTION_SEND` and `SEND_MULTIPLE`
-of `audio/*`, `application/zip`, `application/x-zip-compressed`,
-`application/x-zip` and `application/octet-stream`; the name decides
-(`.mp3`, `.flac`, `.m4a`, `.ogg`, `.opus`, `.wav`, `.zip`), a file without
-one is named by its type. It is switched by the box's `teilen` key `musik`.
+off, with its own notification.) One share target takes every export (owner,
+2026-12-25), „In Homes übernehmen“ (`hochladen/ExportTeilenActivity`):
+`ACTION_SEND` and `SEND_MULTIPLE` of songs, ZIPs, JSON, GPX, CSV and
+`octet-stream`. The app tells by the names in a ZIP's directory, by the
+file's name or its first bytes what it holds (`hochladen/Fund.kt`): music
+(`.mp3`, `.flac`, `.m4a`, `.ogg`, `.opus`, `.wav`), a location history, a
+Facebook or LinkedIn export. What the box does not take (`teilen`: `musik`,
+`standort-import`, `archiv`) is not offered.
 
-- A ZIP shared to the music is looked into first (owner, 2026-11-04): by
-  the names in its central directory, read from the app's copy — never
-  unpacked. With no song in it the dialog asks „Das sieht nicht nach Musik
-  aus – trotzdem hochladen?“; one whose names start with `Takeout/` is
-  offered to the Standortverlauf instead („Zum Standortverlauf?“).
-  Abbrechen drops the copy. What beets later keeps back the app does not
-  learn (no call for it; no polling): Homes' `/musik` lists it, „nicht
-  einsortiert: <Grund>“, with „Löschen“.
+- One kind goes at once. Several, as in a Google Takeout, are listed and
+  taken by one tap; closed, the copy is deleted and nothing goes. A file
+  with none of it is refused with what goes.
 - Each shared file is copied into the app's own storage first — streamed,
   never held in memory — because a share's files are readable only while
   it is open; then the job „Hochladen“ (`hochladen/Hochladen.kt`, a

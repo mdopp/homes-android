@@ -1,16 +1,9 @@
 package cloud.dopp.homes
 
-import android.content.ComponentName
-import android.content.Context
-import android.content.Intent
-import android.content.pm.PackageManager
-import android.net.Uri
-import androidx.test.core.app.ApplicationProvider
 import cloud.dopp.homes.data.Napi
 import cloud.dopp.homes.data.StandortImportClient
 import cloud.dopp.homes.standort.Import
 import cloud.dopp.homes.standort.Import.Ausgang
-import cloud.dopp.homes.ui.StandortImportActivity
 import okhttp3.OkHttpClient
 import okhttp3.mockwebserver.Dispatcher
 import okhttp3.mockwebserver.MockResponse
@@ -30,7 +23,6 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 import java.io.ByteArrayInputStream
 import java.io.ByteArrayOutputStream
-import java.io.File
 import java.util.concurrent.TimeUnit
 
 /**
@@ -258,48 +250,6 @@ class StandortImportTest {
         val a = import().uebernehmen("takeout.zip", 10, { ByteArrayInputStream(ByteArray(10)) })
         assertTrue("$a", a is Ausgang.Fehler && a.satz == FakeImport.ALT_ZIP)
         assertEquals(0, homes.daten.size())
-    }
-
-    // --- the share target ------------------------------------------------------
-
-    private val manifest by lazy { File(RepoFiles.main, "AndroidManifest.xml").readText() }
-
-    @Test
-    fun theShareSheetOffersItForHistoryFiles() {
-        val activity = manifest.substringAfter("""android:name=".ui.StandortImportActivity"""").substringBefore("</activity>")
-        assertTrue(activity, activity.contains("""android:exported="true""""))
-        assertTrue(activity, activity.contains("""android:label="@string/standort_import_label""""))
-        assertTrue(activity, activity.contains("""android:taskAffinity="""""))
-        assertTrue(activity, activity.contains("android.intent.action.SEND\""))
-        assertFalse("one file at a time", activity.contains("SEND_MULTIPLE"))
-        Import.TYPEN.forEach { assertTrue("$it", activity.contains("""android:mimeType="$it"""")) }
-        assertFalse("no image, no text", activity.contains("image/") || activity.contains("text/plain"))
-        val ctx: Context = ApplicationProvider.getApplicationContext()
-        assertEquals("In den Standortverlauf übernehmen", ctx.getString(R.string.standort_import_label))
-    }
-
-    /** Android itself sends a JSON or GPX share here, and a photo or a link not. */
-    @Test
-    fun androidResolvesTheShare() {
-        val ctx: Context = ApplicationProvider.getApplicationContext()
-        val ziel = ComponentName(ctx, StandortImportActivity::class.java)
-        fun ziele(typ: String) = ctx.packageManager.queryIntentActivities(
-            Intent(Intent.ACTION_SEND).setType(typ).putExtra(Intent.EXTRA_STREAM, Uri.parse("content://x/y")), PackageManager.MATCH_DEFAULT_ONLY,
-        ).map { ComponentName(it.activityInfo.packageName, it.activityInfo.name) }
-        listOf("application/json", "application/gpx+xml", "text/xml", "application/octet-stream").forEach {
-            assertTrue("$it: ${ziele(it)}", ziel in ziele(it))
-        }
-        listOf("image/jpeg", "text/plain").forEach { assertFalse("$it", ziel in ziele(it)) }
-    }
-
-    @Test
-    fun theDialogIsTheAppsOneDialog() {
-        val src = File(RepoFiles.root, "app/src/main/java/cloud/dopp/homes/ui/StandortImportActivity.kt").readText()
-        assertTrue(src.contains("ActionDialog.scrim(this)") && src.contains("ActionDialog.show("))
-        assertFalse(src.contains("AlertDialog.Builder"))
-        assertEquals("12.345", StandortImportActivity.zahl(12345))
-        assertEquals("1,5", StandortImportActivity.mb(1_572_864))
-        assertEquals(50, StandortImportActivity.prozent(5, 10))
     }
 
     companion object {
