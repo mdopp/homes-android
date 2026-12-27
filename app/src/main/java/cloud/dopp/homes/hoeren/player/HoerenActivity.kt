@@ -266,10 +266,10 @@ class HoerenActivity : MusikSeite(), ListeTaten {
     /** Plus: everything that can be put here, each where it is done. */
     private fun hinzufuegen() {
         val b = LiedBlatt(this, getString(R.string.hoeren_hinzufuegen), getString(R.string.hoeren_was_dazu))
-        if (hat(KannKey.PODCASTS)) b.mit(R.drawable.ic_modul_podcasts, getString(R.string.hoeren_dazu_podcast), ::neu)
+        if (hat(KannKey.PODCASTS)) b.mit(R.drawable.ic_modul_podcasts, getString(R.string.hoeren_dazu_podcast)) { neu() }
         if (ablage.sender != null) b.mit(R.drawable.ic_lautsprecher, getString(R.string.radio_dazu)) { oeffnen(Ort(sender = true)) }
         if (hat(KannKey.PLATTE, KannKey.DISCOGS)) b.mit(R.drawable.ic_modul_platte, getString(R.string.hoeren_dazu_platte)) { startActivity(Intent(this, PlatteActivity::class.java)) }
-        if (hat(KannKey.PODCASTS)) b.mit(R.drawable.ic_modul_netzlaufwerk, getString(R.string.hoeren_dazu_buch), ::buchDazu)
+        if (hat(KannKey.PODCASTS)) b.mit(R.drawable.ic_modul_netzlaufwerk, getString(R.string.hoeren_dazu_buch)) { buchDazu() }
         if (hat(KannKey.MUSIK)) {
             b.mit(R.drawable.ic_modul_musik, getString(R.string.musik_dateien)) { oeffnen(MOrt(Art.DATEIEN)) }
             b.mit(R.drawable.ic_wunsch, getString(R.string.hoeren_dazu_wunsch)) { wuenschen("") }

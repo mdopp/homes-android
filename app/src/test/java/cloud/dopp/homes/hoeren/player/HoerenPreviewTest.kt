@@ -625,7 +625,7 @@ class HoerenPreviewTest {
     @Test
     fun aSpeakerIsSteeredAsThePhone() {
         val v = spieler(Spielstand(eins.copy(kapitel = kapitel), 1840.0, 4510.0, spielt = true, satz = app.getString(R.string.hoeren_box_spielt, "Küche"), box = Box("media_player.x", "Küche"), bild = Bilder.quellen(Ablage.von(app), eins), laut = 0.35), "lautsprecher")
-        assertTrue(texte(v).containsAll(listOf("Läuft auf „Küche“.", "Hier weiterhören", "30:40", "Die Zahlen")))
+        assertTrue(texte(v).containsAll(listOf("Läuft auf „Küche“.", "Küche", "30:40", "Die Zahlen")))
         assertFalse("no speed there", v.findViewById<View>(R.id.spieler_tempo).isVisible)
         assertEquals(35, v.findViewById<android.widget.SeekBar>(R.id.spieler_laut).progress)
         listOf(R.id.spieler_pause, R.id.spieler_vor, R.id.spieler_kapitel_vor).forEach { v.findViewById<View>(it).performClick() }

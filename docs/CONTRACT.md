@@ -1972,9 +1972,14 @@ player“, and ADR 0001 §17.
   deletes, for everybody at home.
 - **On a speaker** (episodes, stations and, as `buch:<id>`, audiobooks): `GET` and `POST /napi/hoeren/lautsprecher`, at home or over the VPN (homes ADR 0009;
   from outside Homes' sentence is shown). `sprung` says whether it went to the position, read back by Homes: `ja`,
-  `nein` (the screen says it plays from the start), else „sagt er nicht“. „Hier weiterhören“ stops it and goes on here.
+  `nein` (the screen says it plays from the start), else „sagt er nicht“. „Lautsprecher“ always opens the list (`BoxenBlatt.kt`): „Dieses Handy“ stops it there and goes on here, another speaker takes it over from where it is.
   Meanwhile the player steers it (`Wiedergabe.kt`, `POST /napi/hoeren/lautsprecher/steuern` with `was` `stand`, `pause`,
   `weiter`, `springen` or `laut`): a tap shows at once, what Homes reads back stands, asked every 2 seconds while a
   screen shows it, and where it is counts as heard here. `da: false`: something else plays there by now, and it is let
   go. An episode tapped meanwhile plays on that speaker. No Google Cast, no Play services.
+  What plays there stands in Android's own controls as Homes (`Fernanzeige.kt`): title, speaker, pause, next, its volume;
+  it asks only while the screen is on.
+- **The party for guests** (owner 2026-12-27, homes#616): below the speakers, only where `/napi/kann` names `party` in
+  `mehr` (an admin's device). `GET /napi/hoeren/party` says `an`, `bis` (when it ends by itself, seconds; absent: never)
+  and `link`, drawn as a QR code; `POST` with `an` opens it, or closes it and throws every guest out. At home only.
 - **The pairing ends**: the record, the sound and the jobs go.

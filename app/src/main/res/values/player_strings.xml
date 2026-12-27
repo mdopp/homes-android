@@ -92,8 +92,26 @@
     <string name="hoeren_widget_leer">Tippe, um etwas auszusuchen</string>
 
     <string name="hoeren_lautsprecher">Lautsprecher</string>
-    <string name="hoeren_hier_weiter">Hier weiterhören</string>
-    <string name="hoeren_sucht_boxen">Sucht Lautsprecher …</string>
+    <string name="boxen_wo">Wo soll es spielen?</string>
+    <string name="boxen_sucht">Sucht eure Lautsprecher …</string>
+    <string name="boxen_handy">Dieses Handy</string>
+    <string name="boxen_hier">spielt hier</string>
+    <string name="party">Party</string>
+    <string name="party_kurz">Gäste scannen einen Code und legen Lieder dazu.</string>
+    <string name="party_wo">Party · %1$s</string>
+    <string name="party_fragt">Einen Moment …</string>
+    <string name="party_vorher">Gäste in eurem WLAN scannen einen Code und legen Lieder dazu. Überspringen können sie nichts. Um 6 Uhr morgens ist von selbst Schluss.</string>
+    <string name="party_ohne_box">Gerade spielt kein Lautsprecher. Such zuerst einen aus, dort landen dann die Lieder der Gäste.</string>
+    <string name="party_an">Wer den Code in eurem WLAN scannt, kann Lieder dazulegen. Spielt die Musik auf einem Bildschirm, steht er auch dort.</string>
+    <string name="party_code">Code für die Gäste</string>
+    <string name="party_heute">Endet von selbst heute um %1$s Uhr.</string>
+    <string name="party_morgen">Endet von selbst morgen um %1$s Uhr.</string>
+    <string name="party_immer">Die Party ist an der Box fest eingeschaltet.</string>
+    <string name="party_starten">Party starten</string>
+    <string name="party_startet">Startet …</string>
+    <string name="party_beenden">Party beenden</string>
+    <string name="party_endet">Beendet …</string>
+    <string name="party_nochmal">Noch einmal versuchen</string>
     <string name="hoeren_keine_box">Gerade ist kein Lautsprecher da, der das spielen kann.</string>
     <string name="hoeren_box_startet">Startet auf „%1$s“ …</string>
     <!-- Under the title in Android's own controls: who, and which speaker. -->

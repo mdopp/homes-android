@@ -6,6 +6,7 @@ import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.TextView
 import androidx.annotation.DrawableRes
+import androidx.annotation.LayoutRes
 import androidx.core.view.isVisible
 import cloud.dopp.homes.R
 import cloud.dopp.homes.hoeren.player.Bilder
@@ -40,13 +41,38 @@ class LiedBlatt(private val a: Activity, titel: String, unten: String, bild: Str
         dialog.behavior.skipCollapsed = true
     }
 
-    fun mit(@DrawableRes bild: Int, was: String, tun: () -> Unit) = apply {
-        val box = v.findViewById<LinearLayout>(R.id.musik_zeilen)
-        val z = a.layoutInflater.cloneInContext(dialog.context).inflate(R.layout.item_musik_punkt, box, false)
+    private val zeilen = v.findViewById<LinearLayout>(R.id.musik_zeilen)
+
+    fun sagen(unten: String) {
+        v.findViewById<TextView>(R.id.musik_unten).text = unten
+    }
+
+    fun leeren() = zeilen.removeAllViews()
+
+    /** Something of its own below the rows. */
+    fun mit(@LayoutRes was: Int, tun: () -> Unit) = apply {
+        val z = a.layoutInflater.cloneInContext(dialog.context).inflate(was, zeilen, false)
+        z.setOnClickListener {
+            dialog.dismiss()
+            tun()
+        }
+        zeilen.addView(z)
+    }
+
+    /** [ende] says at its end that it is this one. */
+    fun mit(@DrawableRes bild: Int, was: String, ende: String? = null, tun: () -> Unit) = apply {
+        val z = a.layoutInflater.cloneInContext(dialog.context).inflate(R.layout.item_musik_punkt, zeilen, false)
         Ansicht.punkt(z, bild, was, null) {
             dialog.dismiss()
             tun()
         }
-        box.addView(z)
+        ende?.let {
+            z.isSelected = true
+            z.findViewById<TextView>(R.id.musik_ende).apply {
+                text = it
+                setTextColor(context.getColor(R.color.gestaltung_accent))
+            }
+        }
+        zeilen.addView(z)
     }
 }

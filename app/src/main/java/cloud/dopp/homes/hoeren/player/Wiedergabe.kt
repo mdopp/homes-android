@@ -274,13 +274,9 @@ class Wiedergabe(private val ctx: Context, private val neu: () -> Unit) {
 
     // --- a speaker at home ---
 
-    fun boxen(s: Stueck, dann: (List<Box>) -> Unit) {
-        satz = ctx.getString(R.string.hoeren_sucht_boxen)
-        fragen({ if (s.musik != null) MusikClient.fuer(it)?.boxen() else HoerenClient.fuer(it)?.lautsprecher() }) { boxen ->
-            satz = if (boxen.isEmpty()) ctx.getString(R.string.hoeren_keine_box) else null
-            if (boxen.isNotEmpty()) dann(boxen)
-        }
-    }
+    /** The speakers that take [s]. */
+    fun boxen(s: Stueck, dann: (Antwort<List<Box>>) -> Unit) =
+        hinten({ ctx.applicationContext.let { if (s.musik != null) MusikClient.fuer(it)?.boxen() else HoerenClient.fuer(it)?.lautsprecher() } ?: Antwort.Nein(0, ctx.getString(R.string.share_not_paired)) }, dann)
 
     /** The songs of [q] on [box], the phone's player empty: the row is kept, and it goes on here from there. */
     private fun aufReihe(q: Schlange, box: Box) {
@@ -335,7 +331,17 @@ class Wiedergabe(private val ctx: Context, private val neu: () -> Unit) {
     }
 
     /** Back to the phone: from where the speaker is, or where the phone was when it does not say. */
-    fun hierWeiter(s: Stueck) {
+    fun hierWeiter(s: Stueck) = wegVon(s, { reihe(it.lieder, it.index, it.ms) }) { spielen(s, it) }
+
+    /** To [box], from here or from another speaker, which stops. */
+    fun dorthin(s: Stueck, box: Box) = when (dort(s)?.box?.id) {
+        null -> auf(s, box)
+        box.id -> Unit
+        else -> wegVon(s, { aufReihe(it, box) }) { auf(s, box, it ?: ablage.beginn(s.id)) }
+    }
+
+    /** Stops the speaker; then [lieder] with the row, or [sonst] with the place it was at, if it says one. */
+    private fun wegVon(s: Stueck, lieder: (Schlange) -> Unit, sonst: (Double?) -> Unit) {
         val f = dort(s) ?: return
         satz = ctx.getString(R.string.hoeren_box_holt, f.box.name)
         befehl++
@@ -343,12 +349,12 @@ class Wiedergabe(private val ctx: Context, private val neu: () -> Unit) {
             return fragen({ MusikClient.fuer(it)?.steuern(f.box.id, Befehl.PAUSE) }) { d ->
                 val q = jetzige(s)
                 vergessen()
-                reihe(q.lieder, q.index, ((d.sekunden ?: f.wo() ?: 0.0) * 1000).toLong())
+                lieder(q.copy(ms = ((d.sekunden ?: f.wo() ?: 0.0) * 1000).toLong()))
             }
         }
         fragen({ HoerenClient.fuer(it)?.holen(f.box.id, s.adresse) }) { wo ->
             vergessen()
-            spielen(s, wo.takeUnless { it.isNaN() })
+            sonst(wo.takeUnless { it.isNaN() })
         }
     }
 

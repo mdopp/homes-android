@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The party for guests, off or running (hoeren/player/PartyBlatt.kt). -->
+<androidx.core.widget.NestedScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:padding="@dimen/space_lg">
+
+        <TextView
+            android:id="@+id/party_titel"
+            style="@style/Text.Homes.Title"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="@string/party" />
+
+        <TextView
+            android:id="@+id/party_sagt"
+            style="@style/Text.Homes.Label"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/space_xs"
+            android:accessibilityLiveRegion="polite" />
+
+        <TextView
+            android:id="@+id/party_ohne"
+            style="@style/Text.Homes.Label"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/space_sm"
+            android:text="@string/party_ohne_box"
+            android:textColor="@color/gestaltung_ink"
+            android:visibility="gone" />
+
+        <ImageView
+            android:id="@+id/party_qr"
+            android:layout_width="224dp"
+            android:layout_height="224dp"
+            android:layout_gravity="center_horizontal"
+            android:layout_marginTop="@dimen/space_md"
+            android:background="@drawable/qr_grund"
+            android:contentDescription="@string/party_code"
+            android:padding="@dimen/space_sm"
+            android:visibility="gone" />
+
+        <TextView
+            android:id="@+id/party_bis"
+            style="@style/Text.Homes.Label"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/space_md"
+            android:gravity="center_horizontal"
+            android:visibility="gone" />
+
+        <Button
+            android:id="@+id/party_knopf"
+            style="@style/Widget.Homes.Button"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/space_md" />
+    </LinearLayout>
+</androidx.core.widget.NestedScrollView>
