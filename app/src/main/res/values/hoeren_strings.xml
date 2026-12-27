@@ -77,7 +77,7 @@
     <string name="mix_da">Habt ihr schon</string>
     <string name="mix_neuheiten">Gerade erschienen</string>
     <string name="mix_charts">Charts in Deutschland</string>
-    <string name="mix_charts_alle">Alle %1$d zeigen</string>
+    <string name="mix_charts_alle">Alle zeigen (%1$d)</string>
     <string name="mix_platz">%1$d. %2$s</string>
     <string name="mix_lieder">Am meisten gehört</string>
     <string name="mix_lieder_nicht">Ihre Lieder lassen sich gerade nicht nachschlagen. Versuch es in einer Minute noch einmal.</string>

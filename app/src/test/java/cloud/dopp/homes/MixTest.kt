@@ -180,7 +180,7 @@ class MixTest {
         antwort = MIX
         val a = auf(MixActivity::class.java, Intent(ctx(), MixActivity::class.java), "Charts in Deutschland")
         assertTrue("5. Hit 5" in worte(wurzel(a)) && "6. Hit 6" !in worte(wurzel(a)))
-        tippen(wurzel(a), "Alle 50 zeigen")
+        tippen(wurzel(a), "Alle zeigen (50)")
         assertTrue("50. Hit 50" in worte(wurzel(a)))
         tippen(wurzel(a), "6. Hit 6")
         bis("wished") { "Steht auf der Wunschliste." in worte(wurzel(a)) }
