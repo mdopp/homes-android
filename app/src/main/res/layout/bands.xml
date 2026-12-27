@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- „Was magst du?“ (hoeren/BandsActivity): what to do, the bands three in a row, and more of them. -->
+<merge xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <TextView
+        style="@style/Text.Homes.Body"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginBottom="@dimen/space_md"
+        android:text="@string/bands_wahl" />
+
+    <TextView
+        android:id="@+id/bands_nichts"
+        style="@style/Text.Homes.Body"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="@string/bands_nichts" />
+
+    <LinearLayout
+        android:id="@+id/bands_gitter"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical" />
+
+    <TextView
+        android:id="@+id/bands_mehr"
+        style="@style/Text.Homes.Body"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:background="?attr/selectableItemBackground"
+        android:gravity="center"
+        android:minHeight="48dp"
+        android:text="@string/bands_mehr"
+        android:textColor="@color/gestaltung_accent" />
+</merge>

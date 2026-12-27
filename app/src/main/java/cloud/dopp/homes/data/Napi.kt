@@ -1804,6 +1804,42 @@ object Napi {
     val WUNSCH = Endpoint(Method.GET, "/napi/wunsch", query = listOf(FuerDichJson.NAME), reply = listOf(BlattJson, FuerDichJson))
     val WUNSCH_TUN = Endpoint(Method.POST, "/napi/wunsch", body = listOf(FuerDichJson.TUN, FuerDichJson.NAME), reply = listOf(BlattJson, FuerDichJson))
 
+    /** „Musik für dich“: the person's mix, the bands to choose from, and those to find ([BAND]: the one asked for). */
+    object MixJson {
+        const val GEFRAGT = "gefragt"
+        const val AN = "an"
+        const val LIEDER = "lieder"
+        const val WANN = "wann"
+        const val BANDS = "bands"
+        const val VORSCHLAEGE = "vorschlaege"
+        const val VERLAUF = "verlauf"
+        const val BAND = "band"
+        const val ID = "id"
+        const val NAME = "name"
+        const val BILD = "bild"
+        const val MAG = "mag"
+        const val DA = "da"
+        const val WUNSCH = "wunsch"
+    }
+
+    /** What `POST /napi/mix` does. */
+    object MixWort {
+        const val BAND = "band"
+        const val MEHR = "mehr"
+        const val SUCHEN = "suchen"
+        const val MISCHEN = "mischen"
+        const val AUS = "aus"
+        const val JA = "ja"
+        const val NEIN = "nein"
+        const val WUNSCH = MixJson.WUNSCH
+        const val VERLAUF = MixJson.VERLAUF
+        const val VERGESSEN = "vergessen"
+    }
+
+    val MIX = Endpoint(Method.GET, "/napi/mix", query = listOf(MixJson.ID), reply = listOf(BlattJson, MixJson))
+    val MIX_TUN = Endpoint(Method.POST, "/napi/mix", body = listOf(FuerDichJson.TUN, MixJson.NAME, MixJson.ID, MixJson.LIEDER), reply = listOf(BlattJson, MixJson))
+    val MIX_BILD = Endpoint(Method.GET, "/napi/mix/bild", query = listOf("i"))
+
     /** „Einladen“ (homes ADR 0007 §8): the invitations as [FuerDichJson]'s parts, what the form offers, a new [FuerDichJson.LINK] once. */
     object GaesteJson {
         const val RAEUME = RaeumeJson.RAEUME

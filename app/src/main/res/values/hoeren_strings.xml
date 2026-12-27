@@ -66,4 +66,41 @@
     <string name="discogs_trennen">Trennen</string>
     <string name="discogs_trennt">Trennt …</string>
     <string name="discogs_trennen_frage">Homes soll dein Discogs-Konto nicht mehr nutzen? Deine Sammlung bei Discogs bleibt, wie sie ist.</string>
+
+    <!-- „Neue Bands entdecken“ (hoeren/MixActivity) and „Was magst du?“ (hoeren/BandsActivity) -->
+    <string name="mix_was">40 Lieder aus eurer Sammlung, jeden Montag neu: von deinen Bands, von ähnlichen und was du oft hörst.</string>
+    <string name="mix_anlegen">Mix anlegen</string>
+    <string name="mix_neu_mischen">Neu mischen</string>
+    <string name="mix_aus">Nicht mehr erneuern</string>
+    <string name="mix_bands">Bands, die du magst</string>
+    <string name="mix_neu">Neu für dich</string>
+    <string name="mix_da">Habt ihr schon</string>
+    <string name="mix_lieder">Am meisten gehört</string>
+    <string name="mix_lieder_nicht">Ihre Lieder lassen sich gerade nicht nachschlagen. Versuch es in einer Minute noch einmal.</string>
+    <string name="mix_wunsch">Wünschen</string>
+    <string name="mix_ja">Mehr davon</string>
+    <string name="mix_nein">Nicht meins</string>
+    <string name="bands_titel">Was magst du?</string>
+    <string name="bands_feld">Band suchen</string>
+    <string name="bands_dazu">Diese Band dazu</string>
+    <string name="bands_schreiben">Schreib erst den Namen der Band ins Feld.</string>
+    <string name="bands_wahl">Tippe ein paar Bands an. Nach jeder kommen passendere dazu. Für ähnliche fragt die Box bei MusicBrainz und ListenBrainz nach der Band, nie mit deinem Namen.</string>
+    <string name="bands_nichts">Nicht dabei. Das Plus im Feld sucht die Band und nimmt sie dazu.</string>
+    <string name="bands_mehr">Andere Bands zeigen</string>
+    <string name="bands_fertig">Fertig · %1$s</string>
+    <plurals name="bands_zahl">
+        <item quantity="one">%d Band</item>
+        <item quantity="other">%d Bands</item>
+    </plurals>
+    <string name="bands_ohne">Ohne Auswahl weiter</string>
+    <string name="verlauf_holen">Aus YouTube Music übernehmen</string>
+    <string name="verlauf_was">Wähl die Zip-Datei von Google. Sie wird nur auf dem Handy gelesen. Homes bekommt daraus Band, Lied, wie oft und wann zuletzt, andere Videos nicht.</string>
+    <string name="verlauf_da">Aus YouTube Music zählt mit</string>
+    <string name="verlauf_weg">Verlauf löschen</string>
+    <string name="verlauf_weg_frage">Deine Bands bleiben, wie sie sind.</string>
+    <string name="verlauf_liest">Liest die Datei. Bei einem großen Export dauert das ein paar Minuten …</string>
+    <string name="verlauf_uebernimmt">Übernimmt …</string>
+    <string name="verlauf_leer">Darin war kein Lied aus YouTube Music. Nimm den Export, in dem dein Wiedergabeverlauf steckt.</string>
+    <string name="verlauf_webseite">Darin steht dein Verlauf als Webseite (HTML). Stell bei Google unter „Mehrere Formate“ den Verlauf auf JSON um und lade ihn noch einmal herunter.</string>
+    <string name="verlauf_kaputt">Die Datei ließ sich nicht lesen. Lade sie noch einmal herunter und versuch es dann wieder.</string>
 </resources>

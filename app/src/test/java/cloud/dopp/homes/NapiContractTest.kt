@@ -280,6 +280,9 @@ class NapiContractTest {
             Route("POST", "/napi/listen", "internal/pages/einkauf_app.go: ListenApp; {fehler} with 400, 409, 410", body = setOf("tun", "name", "wert"), required = setOf("tun"), sends = setOf("karten", "titel", "zu", "wartet", "zeilen", "text", "mehr", "knoepfe", "wort", "haupt", "laeuft", "frage", "link", "tun", "id", "name", "wert", "stumm", "satz", "fehler")),
             Route("GET", "/napi/wunsch", "internal/pages/einkauf_app.go: WunschApp; {fehler} with 410 gone", query = mapOf("name" to null), sends = setOf("karten", "titel", "zu", "wartet", "zeilen", "text", "mehr", "knoepfe", "wort", "haupt", "laeuft", "frage", "link", "tun", "id", "name", "wert", "stumm", "satz", "fehler")),
             Route("POST", "/napi/wunsch", "internal/pages/einkauf_app.go: WunschApp; {fehler} with 400, 409, 410, 502", body = setOf("tun", "name"), required = setOf("tun"), sends = setOf("karten", "titel", "zu", "wartet", "zeilen", "text", "mehr", "knoepfe", "wort", "haupt", "laeuft", "frage", "link", "tun", "id", "name", "wert", "stumm", "satz", "fehler")),
+            Route("GET", "/napi/mix", "internal/pages/musik_mix_app.go: MixApp; {fehler} with 410 gone, 503", query = mapOf("id" to null), sends = setOf("gefragt", "an", "lieder", "wann", "bands", "vorschlaege", "verlauf", "band", "id", "name", "bild", "mag", "da", "wunsch", "text", "satz", "fehler")),
+            Route("POST", "/napi/mix", "internal/pages/musik_mix_app.go: MixApp; {fehler} with 400, 409, 410, 503", body = setOf("tun", "name", "id", "lieder"), required = setOf("tun"), sends = setOf("gefragt", "an", "lieder", "wann", "bands", "vorschlaege", "verlauf", "band", "id", "name", "bild", "mag", "da", "wunsch", "text", "satz", "fehler")),
+            Route("GET", "/napi/mix/bild", "internal/pages/musik_mix_app.go: MixBildApp; a band's picture, 404 none", query = mapOf("i" to null)),
             // Notizen, Dokumente, Energie as the app's own screens (owner 2026-12-26; mdopp/homes#595)
             Route("GET", "/napi/notizen", "internal/pages/notizen_app.go: noListe; one by name; 410 gone", query = mapOf("q" to null, "art" to null, "name" to null), sends = setOf("notizen", "name", "titel", "text", "art", "suche", "hinweis", "satz", "korb", "html", "stand", "quelle", "fest", "rezept", "portionen", "zutaten", "fehler")),
             Route(
@@ -1161,7 +1164,7 @@ class NapiContractTest {
         HOMES.forEach { r ->
             assertTrue(r.toString(), r.method in setOf("GET", "POST", "HEAD", "PATCH", "PUT", "DELETE"))
             assertTrue(r.toString(), r.path.startsWith("/napi/"))
-            assertTrue(r.toString(), r.at.startsWith("internal/napi/") || r.path in setOf("/napi/koppeln", "/napi/fuer-dich", "/napi/gaeste", "/napi/listen", "/napi/wunsch", "/napi/notizen", "/napi/kontakte", "/napi/kontakte/tun", "/napi/dokumente", "/napi/energie"))
+            assertTrue(r.toString(), r.at.startsWith("internal/napi/") || r.path in setOf("/napi/koppeln", "/napi/fuer-dich", "/napi/gaeste", "/napi/listen", "/napi/wunsch", "/napi/mix", "/napi/mix/bild", "/napi/notizen", "/napi/kontakte", "/napi/kontakte/tun", "/napi/dokumente", "/napi/energie"))
         }
         assertEquals(HOMES.size, HOMES.map { "${it.method} ${it.path}" }.toSet().size)
         assertTrue(same("/napi/portal/camera/{x}/snapshot", "/napi/portal/camera/{entity_id}/snapshot"))

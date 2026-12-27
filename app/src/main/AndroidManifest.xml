@@ -320,6 +320,21 @@
             android:label="@string/wunsch_einer"
             android:theme="@style/Theme.Homes" />
         <activity
+            android:name=".hoeren.MixActivity"
+            android:exported="false"
+            android:label="@string/musik_entdecken"
+            android:theme="@style/Theme.Homes" />
+        <activity
+            android:name=".hoeren.BandActivity"
+            android:exported="false"
+            android:label="@string/musik_entdecken"
+            android:theme="@style/Theme.Homes" />
+        <activity
+            android:name=".hoeren.BandsActivity"
+            android:exported="false"
+            android:label="@string/bands_titel"
+            android:theme="@style/Theme.Homes" />
+        <activity
             android:name=".einkauf.ListenActivity"
             android:exported="false"
             android:label="@string/einkauf_verwalten"
