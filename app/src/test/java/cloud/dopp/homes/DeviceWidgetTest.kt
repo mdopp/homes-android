@@ -2,7 +2,6 @@ package cloud.dopp.homes
 
 import android.appwidget.AppWidgetManager
 import android.content.Context
-import android.content.Intent
 import android.view.View
 import android.widget.FrameLayout
 import android.widget.TextView

@@ -70,12 +70,13 @@ class Bedienung(private val a: Activity, private val openHomes: (page: String) -
             // one room: „vacuum.clean_area#<area>“ is clean_area with that area (owner 2026-12-15)
             val (call, area) = service.split('#', limit = 2).let { it[0] to it.getOrNull(1) }
             a.sendBroadcast(WidgetActionReceiver.call(a, card.entityId, card.name, call, area?.let { mapOf("cleaning_area_id" to listOf(it)) }))
-        }, openHomes, steuern = { b ->
+        }, openHomes)
+        blatt.steuern = { b ->
             a.sendBroadcast(
                 if (b == null) WidgetActionReceiver.tap(a, card.entityId, card.name, card.supportedFeatures)
                 else WidgetActionReceiver.call(a, card.entityId, card.name, b.service, b.data),
             )
-        })
+        }
         blatt.dialog.setOnDismissListener { if (geraetBlatt === blatt) geraetBlatt = null }
         geraetBlatt = blatt
         blatt.show()

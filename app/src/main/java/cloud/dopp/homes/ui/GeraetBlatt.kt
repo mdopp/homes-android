@@ -60,10 +60,11 @@ class GeraetBlatt(
     private val rufenMit: (entityId: String, service: String, data: org.json.JSONObject) -> Boolean = { id, service, data ->
         Unterwegs.gerufen(activity, card.entityId) { ApiClient(activity.applicationContext).call(id, service, data = data) }
     },
-    /** One control of any other device, the same way: a lamp's level, a blind's Hoch; null: a lock's own question. */
-    private val steuern: (DeviceControls.Button?) -> Unit = {},
 ) {
     val entityId: String = card.entityId
+
+    /** One control of any other device, the same way: a lamp's level, a blind's Hoch; null: a lock's own question. */
+    var steuern: (DeviceControls.Button?) -> Unit = {}
 
     /** The one question before a care part is reset (the app's one dialog); [ja] on its yes. */
     var fragen: (titel: String, frage: String, ja: () -> Unit) -> Unit = { titel, frage, ja ->
@@ -207,7 +208,7 @@ class GeraetBlatt(
         val stufe = k.slider ?: return
         val r = regler?.also { it.refresh(stufe) }
         if (r == null) {
-            val v = LayoutInflater.from(ctx).inflate(R.layout.sheet_regler, null, false)
+            val v = LayoutInflater.from(ctx).inflate(R.layout.sheet_regler, inhalt, false)
             regler = Regler(v, c.name, stufe, { service, data -> steuern(DeviceControls.Button("", service, data)) })
             reglerAnsicht = v
         }

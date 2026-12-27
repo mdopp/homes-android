@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- A level: how it stands, the slider, the quick steps, a colour lamp's chips (ui/Regler.kt); in its own sheet and in a device's. -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
-    android:id="@+id/sheet_regler"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:clipChildren="false"
