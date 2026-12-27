@@ -33,6 +33,8 @@ abstract class KartenBlatt(@StringRes titel: Int, seite: String, lesen: Napi.End
         HomesHttp.text(o, BlattJson.SATZ)?.let { leiste.sagen(it) }
     }
 
+    override fun wartet(o: JSONObject): Boolean = objekte(o, FuerDichJson.KARTEN).any { it.optBoolean(FuerDichJson.WARTET) }
+
     protected fun karten(o: JSONObject, inhalt: ViewGroup) {
         worte(o, FuerDichJson.STUMM).forEach { zeile(inhalt, null, it) }
         objekte(o, FuerDichJson.KARTEN).forEach { k ->
@@ -90,11 +92,11 @@ abstract class KartenBlatt(@StringRes titel: Int, seite: String, lesen: Napi.End
 
     @DrawableRes
     private fun bild(tun: String): Int = when (tun) {
-        "weiter", "zurueck", "neuer" -> R.drawable.ic_refresh
+        "weiter", "zurueck", "neuer", "zurueckholen", "suchen" -> R.drawable.ic_refresh
         "beenden" -> R.drawable.ic_stopp
         "spaeter" -> R.drawable.ic_mond
-        "nicht", "hinaus" -> R.drawable.ic_nicht
-        "erledigt", "herein" -> R.drawable.ic_check
+        "nicht", "hinaus", "loeschen" -> R.drawable.ic_nicht
+        "erledigt", "herein", "haken", "datei", "platte" -> R.drawable.ic_check
         else -> R.drawable.ic_weiter_pfeil
     }
 }

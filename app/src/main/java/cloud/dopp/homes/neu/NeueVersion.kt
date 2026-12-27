@@ -52,7 +52,10 @@ internal class NeueVersion(
         if (vorn?.get() === this) vorn = null
     }
 
-    private fun neue(): String? = Version.neuer(KannStore.kann(a)?.appVersion, hier)
+    private fun neue(): String? {
+        val kann = KannStore.kann(a)
+        return Version.neuer(kann?.appTest, hier, test = true).takeIf { test(a) } ?: Version.neuer(kann?.appVersion, hier)
+    }
 
     fun zeigen() {
         val v = neue()
@@ -135,7 +138,7 @@ internal class NeueVersion(
         ActionDialog.show(a, a.getString(R.string.neu_titel), a.getString(satz), ActionSheet(wahl.toList()), los, {}, paintScrim = false)
     }
 
-    private fun p() = a.getSharedPreferences("homes_neu", Context.MODE_PRIVATE)
+    private fun p() = p(a)
 
     internal sealed interface Lauf {
         data class Laedt(val prozent: Int) : Lauf
@@ -145,6 +148,18 @@ internal class NeueVersion(
 
     companion object {
         private const val KEY_WARTET = "wartet_ms"
+        private const val KEY_TEST = "testversionen"
+
+        private fun p(ctx: Context) = ctx.getSharedPreferences("homes_neu", Context.MODE_PRIVATE)
+
+        /** Does this phone follow the test versions too (owner 2026-12-27: „zusätzlich zu prod auch dev“)? */
+        fun test(ctx: Context): Boolean = p(ctx).getBoolean(KEY_TEST, false)
+
+        fun setzeTest(ctx: Context, an: Boolean) {
+            p(ctx).edit { putBoolean(KEY_TEST, an) }
+            if (lauf is Lauf.Geladen || lauf is Lauf.Fehler) lauf = null // it was of the other kind
+        }
+
         private const val WARTEZEIT = 10 * 60_000L
         private val HAUPT = Handler(Looper.getMainLooper())
 

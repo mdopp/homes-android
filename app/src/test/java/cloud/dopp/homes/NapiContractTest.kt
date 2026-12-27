@@ -259,22 +259,27 @@ class NapiContractTest {
             ),
             Route(
                 "GET", "/napi/fuer-dich", "internal/pages/fuer_dich_app.go: fdAntwort",
-                sends = setOf("karten", "titel", "zu", "zeilen", "text", "mehr", "knoepfe", "wort", "haupt", "laeuft", "frage", "link", "tun", "id", "name", "stumm", "satz", "fehler"),
+                sends = setOf("karten", "titel", "zu", "wartet", "zeilen", "text", "mehr", "knoepfe", "wort", "haupt", "laeuft", "frage", "link", "tun", "id", "name", "stumm", "satz", "fehler"),
             ),
             Route(
                 "POST", "/napi/fuer-dich", "internal/pages/fuer_dich_app.go: a fdKnopf back; {fehler} with 400, 403, 409, 502",
                 body = setOf("tun", "id", "name"), required = setOf("tun"),
-                sends = setOf("karten", "titel", "zu", "zeilen", "text", "mehr", "knoepfe", "wort", "haupt", "laeuft", "frage", "link", "tun", "id", "name", "stumm", "satz", "fehler"),
+                sends = setOf("karten", "titel", "zu", "zeilen", "text", "mehr", "knoepfe", "wort", "haupt", "laeuft", "frage", "link", "tun", "id", "name", "stumm", "satz", "wartet", "fehler"),
             ),
             Route(
                 "GET", "/napi/gaeste", "internal/pages/gaeste_app.go: gaAntwort; 403 for who is no admin",
-                sends = setOf("karten", "titel", "zu", "zeilen", "text", "mehr", "knoepfe", "wort", "haupt", "laeuft", "frage", "link", "tun", "id", "name", "stumm", "satz", "raeume", "wert", "alles", "dinge", "musik", "feld", "fragen", "einladungen", "darf", "dabei", "vorbei", "fehler"),
+                sends = setOf("karten", "titel", "zu", "wartet", "zeilen", "text", "mehr", "knoepfe", "wort", "haupt", "laeuft", "frage", "link", "tun", "id", "name", "stumm", "satz", "raeume", "wert", "alles", "dinge", "musik", "feld", "fragen", "einladungen", "darf", "dabei", "vorbei", "fehler"),
             ),
             Route(
                 "POST", "/napi/gaeste", "internal/pages/gaeste_app.go: gaFrage; {fehler} with 400, 403, 409",
                 body = setOf("tun", "name", "raum", "geraet", "musik", "liste", "bis"), required = setOf("tun"),
-                sends = setOf("karten", "titel", "zu", "zeilen", "text", "mehr", "knoepfe", "wort", "haupt", "laeuft", "frage", "link", "tun", "id", "name", "stumm", "satz", "raeume", "wert", "alles", "dinge", "musik", "feld", "fragen", "einladungen", "darf", "dabei", "vorbei", "fehler"),
+                sends = setOf("karten", "titel", "zu", "wartet", "zeilen", "text", "mehr", "knoepfe", "wort", "haupt", "laeuft", "frage", "link", "tun", "id", "name", "stumm", "satz", "raeume", "wert", "alles", "dinge", "musik", "feld", "fragen", "einladungen", "darf", "dabei", "vorbei", "fehler"),
             ),
+            // the lists as such and one music wish (owner 2026-12-27; mdopp/homes#624)
+            Route("GET", "/napi/listen", "internal/pages/einkauf_app.go: ListenApp; {fehler} with 503", sends = setOf("karten", "titel", "zu", "wartet", "zeilen", "text", "mehr", "knoepfe", "wort", "haupt", "laeuft", "frage", "link", "tun", "id", "name", "wert", "stumm", "satz", "fehler")),
+            Route("POST", "/napi/listen", "internal/pages/einkauf_app.go: ListenApp; {fehler} with 400, 409, 410", body = setOf("tun", "name", "wert"), required = setOf("tun"), sends = setOf("karten", "titel", "zu", "wartet", "zeilen", "text", "mehr", "knoepfe", "wort", "haupt", "laeuft", "frage", "link", "tun", "id", "name", "wert", "stumm", "satz", "fehler")),
+            Route("GET", "/napi/wunsch", "internal/pages/einkauf_app.go: WunschApp; {fehler} with 410 gone", query = mapOf("name" to null), sends = setOf("karten", "titel", "zu", "wartet", "zeilen", "text", "mehr", "knoepfe", "wort", "haupt", "laeuft", "frage", "link", "tun", "id", "name", "wert", "stumm", "satz", "fehler")),
+            Route("POST", "/napi/wunsch", "internal/pages/einkauf_app.go: WunschApp; {fehler} with 400, 409, 410, 502", body = setOf("tun", "name"), required = setOf("tun"), sends = setOf("karten", "titel", "zu", "wartet", "zeilen", "text", "mehr", "knoepfe", "wort", "haupt", "laeuft", "frage", "link", "tun", "id", "name", "wert", "stumm", "satz", "fehler")),
             // Notizen, Dokumente, Energie as the app's own screens (owner 2026-12-26; mdopp/homes#595)
             Route("GET", "/napi/notizen", "internal/pages/notizen_app.go: noListe; one by name; 410 gone", query = mapOf("q" to null, "art" to null, "name" to null), sends = setOf("notizen", "name", "titel", "text", "art", "suche", "hinweis", "satz", "korb", "html", "stand", "quelle", "fest", "rezept", "portionen", "zutaten", "fehler")),
             Route(
@@ -641,8 +646,8 @@ class NapiContractTest {
                 // dokumente_adresse, the device's person's own (owner 2026-11-10): mdopp/homes#338, kann.go:36-38 and modul.go's Kann
                 // bereiche, the areas in Homes' one order (homes ADR 0001 §13): mdopp/homes#451
                 // apps_url, Laib's list of the box's pages (owner 2026-12-09): mdopp/homes#478, kann.go's c.AppsURL and modul.go's Kann
-                // app_version, the app's newest fixed release (owner 2026-12-27): mdopp/homes#611, internal/appversion
-                sends = setOf("version", "module", "app", "dokumente_adresse", "bereiche", "apps_url", "app_version") + KANN_MODUL + KANN_BEREICH + setOf("ok", "reason"),
+                // app_version, the app's newest fixed release (owner 2026-12-27): mdopp/homes#611, internal/appversion; app_version_test, the newest of any kind, beside it
+                sends = setOf("version", "module", "app", "dokumente_adresse", "bereiche", "apps_url", "app_version", "app_version_test") + KANN_MODUL + KANN_BEREICH + setOf("ok", "reason"),
                 headers = setOf("If-None-Match", "ETag"),
             ),
             // Start's order (owner 2026-12-06: one Start for the web and the app): the homes PR feat/start-wie-app;
@@ -750,7 +755,7 @@ class NapiContractTest {
          * and every path Homes does not serve land on Start (main.go:77), so a
          * wrong page would never fail loudly — only this list catches it.
          */
-        val PAGES = setOf("/start", "/raeume", "/energie", "/kalender", "/notizen", "/dokumente", "/box", "/box/geraete", "/pair-device", "/standort", "/daten-sichern", "/meine-daten", "/fuer-dich", "/einkauf", "/musik", "/gesehen", "/musik-fuer-dich", "/platte", "/rezepte", "/kontakte", "/box/gaeste", "/box/personen")
+        val PAGES = setOf("/start", "/raeume", "/energie", "/kalender", "/notizen", "/dokumente", "/box", "/box/geraete", "/pair-device", "/standort", "/daten-sichern", "/meine-daten", "/fuer-dich", "/einkauf", "/musik", "/gesehen", "/musik-fuer-dich", "/platte", "/rezepte", "/einkauf/rezepte", "/kontakte", "/box/gaeste", "/box/personen")
 
         /** What the widgets and the pairing need: each must be declared. */
         val NEEDED = setOf(
@@ -1156,7 +1161,7 @@ class NapiContractTest {
         HOMES.forEach { r ->
             assertTrue(r.toString(), r.method in setOf("GET", "POST", "HEAD", "PATCH", "PUT", "DELETE"))
             assertTrue(r.toString(), r.path.startsWith("/napi/"))
-            assertTrue(r.toString(), r.at.startsWith("internal/napi/") || r.path in setOf("/napi/koppeln", "/napi/fuer-dich", "/napi/gaeste", "/napi/notizen", "/napi/kontakte", "/napi/kontakte/tun", "/napi/dokumente", "/napi/energie"))
+            assertTrue(r.toString(), r.at.startsWith("internal/napi/") || r.path in setOf("/napi/koppeln", "/napi/fuer-dich", "/napi/gaeste", "/napi/listen", "/napi/wunsch", "/napi/notizen", "/napi/kontakte", "/napi/kontakte/tun", "/napi/dokumente", "/napi/energie"))
         }
         assertEquals(HOMES.size, HOMES.map { "${it.method} ${it.path}" }.toSet().size)
         assertTrue(same("/napi/portal/camera/{x}/snapshot", "/napi/portal/camera/{entity_id}/snapshot"))

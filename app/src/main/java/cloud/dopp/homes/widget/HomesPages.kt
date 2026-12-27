@@ -1,13 +1,18 @@
 package cloud.dopp.homes.widget
 
+import android.app.Activity
 import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
 import cloud.dopp.homes.auftraege.AuftraegeActivity
+import cloud.dopp.homes.data.Napi.WunschWort
 import cloud.dopp.homes.data.ServerStore
 import cloud.dopp.homes.dokumente.DokumenteActivity
+import cloud.dopp.homes.einkauf.EinkaufActivity
+import cloud.dopp.homes.einkauf.RezepteActivity
 import cloud.dopp.homes.energie.EnergieActivity
+import cloud.dopp.homes.hoeren.WuenscheActivity
 import cloud.dopp.homes.notizen.NotizActivity
 import cloud.dopp.homes.notizen.NotizenActivity
 import cloud.dopp.homes.ui.FuerDichActivity
@@ -91,24 +96,30 @@ object HomesPages {
             p.none { it == '\\' || it.isWhitespace() || it.isISOControl() }
     }
 
+    /** Which list [EINKAUF] shows. */
+    const val LISTE = "liste"
+
     /** An item's tap: its own page when Homes named one, else [START]. */
     fun item(raw: String?): String = page(raw) ?: START
 
+    /** The app's screens for Homes' pages; the second ones only for the page as a whole, not one narrowed there. */
+    private val SCHIRME: Map<String, Class<out Activity>> = mapOf(
+        FUER_DICH to FuerDichActivity::class.java,
+        RAEUME to RaeumeActivity::class.java,
+        EINKAUF to EinkaufActivity::class.java,
+        REZEPTE to RezepteActivity::class.java,
+        "/einkauf/rezepte" to RezepteActivity::class.java,
+    )
+    private val GANZE: Map<String, Class<out Activity>> =
+        mapOf(NOTIZEN to NotizenActivity::class.java, DOKUMENTE to DokumenteActivity::class.java, ENERGIE to EnergieActivity::class.java)
+
     /** The app's own screen for [uri], Homes' page of the same: „Für dich“, an Auftrag; null: only the page there is. */
     fun eigener(ctx: Context, uri: Uri): Intent? {
-        val schirm = when {
-            uri.host != ServerStore.host(ctx) || uri.fragment != null -> null
-            uri.path == FUER_DICH -> FuerDichActivity::class.java
-            uri.path == RAEUME -> RaeumeActivity::class.java
-            uri.queryParameterNames.any { it != "von" } -> null // a page narrowed there
-            uri.path == NOTIZEN -> NotizenActivity::class.java
-            uri.path == DOKUMENTE -> DokumenteActivity::class.java
-            uri.path == ENERGIE -> EnergieActivity::class.java
-            notiz(uri.path) != null -> return NotizActivity.intent(ctx, notiz(uri.path))
-            AuftraegeActivity.idAus(uri) != null -> AuftraegeActivity::class.java
-            else -> null
-        }
-        return schirm?.let { Intent(ctx, it).setData(uri) }
+        if (uri.host != ServerStore.host(ctx) || uri.fragment != null) return null
+        if (uri.path == EINKAUF && uri.getQueryParameter(LISTE) == WunschWort.MUSIKLISTE) return WuenscheActivity.intent(ctx, WunschWort.MUSIK)
+        val schirm = SCHIRME[uri.path] ?: if (uri.queryParameterNames.any { it != "von" }) return null else GANZE[uri.path]
+        notiz(uri.path)?.takeIf { schirm == null }?.let { return NotizActivity.intent(ctx, it) }
+        return (schirm ?: AuftraegeActivity::class.java.takeIf { AuftraegeActivity.idAus(uri) != null })?.let { Intent(ctx, it).setData(uri) }
     }
 
     /** The intent that shows [page] of the paired Homes, or the app when there is none. */
