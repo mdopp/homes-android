@@ -142,10 +142,11 @@ class AustauschTest {
         runCatching { server.shutdown() }
     }
 
-    private fun warte(bis: () -> Boolean) {
+    /** Until [bis], the clock going on by [takt] ms a look: a question lost or still on its way is asked again in 3 s, as on a phone. */
+    private fun warte(takt: Long = 0, bis: () -> Boolean) {
         val ende = System.currentTimeMillis() + 10_000
         while (!bis() && System.currentTimeMillis() < ende) {
-            shadowOf(Looper.getMainLooper()).idle()
+            shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(takt))
             Thread.sleep(20)
         }
         shadowOf(Looper.getMainLooper()).idle()
@@ -366,11 +367,11 @@ class AustauschTest {
     fun theStatusFollowsThePageEvery3Seconds() {
         homes.stand = { MockResponse().setBody("""{"ok":true,"geoeffnet":true,"eingetragen":false,"gueltig_bis":"2099-01-01T00:00:00Z"}""") }
         val a = geteilt()
-        warte { a.stand().contains("Seite geöffnet") }
+        warte(100) { a.stand().contains("Seite geöffnet") }
         assertEquals("Link geteilt · Seite geöffnet", a.stand())
         homes.stand = { MockResponse().setBody("""{"ok":true,"geoeffnet":true,"eingetragen":true,"gueltig_bis":"2099-01-01T00:00:00Z"}""") }
         shadowOf(Looper.getMainLooper()).idleFor(Duration.ofSeconds(3))
-        warte { a.stand().contains("hat eingetragen") }
+        warte(100) { a.stand().contains("hat eingetragen") }
         assertEquals("Link geteilt · Seite geöffnet · hat eingetragen", a.stand())
     }
 
@@ -378,7 +379,7 @@ class AustauschTest {
     fun overOnceHomesSaysSo() {
         homes.stand = { MockResponse().setResponseCode(410).setBody("""{"ok":false,"error":"Dieses Teilen ist schon vorbei. Starte ein neues."}""") }
         val a = geteilt()
-        warte { a.stand().contains("vorbei") }
+        warte(100) { a.stand().contains("vorbei") }
         assertEquals("Dieses Teilen ist schon vorbei. Starte ein neues.", a.stand())
         assertNull(Austausch.jetzt)
         assertFalse(a.findViewById<Button>(R.id.austausch_freigeben).isEnabled)

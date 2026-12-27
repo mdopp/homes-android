@@ -4,11 +4,12 @@ import android.content.ComponentName
 import android.content.Context
 import android.content.pm.PackageManager
 import cloud.dopp.homes.data.Napi.KannKey
+import cloud.dopp.homes.hochladen.Ziel
 
 /**
  * The share sheet's targets follow the box (homes ADR 0001 §3): one
  * component per target — the two aliases of the share activity and the
- * history import — enabled while `teilen` names its key, disabled while the
+ * exports — enabled while `teilen` names its key, disabled while the
  * box lacks it. Android's share sheet cannot show a disabled target, so its
  * trace is its module's line in Mehr (§10). With what the box can do
  * unknown, every target is enabled, as before. Switching keeps the app
@@ -16,13 +17,14 @@ import cloud.dopp.homes.data.Napi.KannKey
  */
 object Teilen {
 
+    /** The one target for every file that is an export, on while the box takes any of them. */
+    private const val EXPORT = "export"
+
     /** Each target's component, by its key in `teilen`. */
     private val ZIELE = linkedMapOf(
         KannKey.MERKEN to "cloud.dopp.homes.ui.TeilenMerken",
         KannKey.DOKUMENT to "cloud.dopp.homes.ui.TeilenDokument",
-        KannKey.STANDORT_IMPORT to "cloud.dopp.homes.ui.StandortImportActivity",
-        KannKey.MUSIK to "cloud.dopp.homes.hochladen.MusikTeilenActivity",
-        KannKey.ARCHIV to "cloud.dopp.homes.archiv.ArchivTeilenActivity",
+        EXPORT to "cloud.dopp.homes.hochladen.ExportTeilenActivity",
         KannKey.KONTAKT_FRAGEN to "cloud.dopp.homes.fragen.KontaktFragenActivity",
         KannKey.AUFTRAEGE to "cloud.dopp.homes.auftraege.AuftragTeilenActivity",
     )
@@ -56,8 +58,19 @@ object Teilen {
     private fun angeboten(kann: Kann?, key: String): Boolean = when {
         key == KannKey.AUFTRAEGE -> kann?.nennt(Liste.MEHR, key) == true
         kann != null && key == KannKey.KONTAKT_FRAGEN -> kann.module.any { it.name == "kontakte" && it.an }
+        key == EXPORT -> Ziel.values().any { nimmt(kann, it) }
         else -> kann.hat(Liste.TEILEN, key)
     }
+
+    /** Does the box take an export's part for [ziel]? Unknown: yes, Homes says no itself. */
+    fun nimmt(kann: Kann?, ziel: Ziel): Boolean = kann.hat(
+        Liste.TEILEN,
+        when (ziel) {
+            Ziel.MUSIK -> KannKey.MUSIK
+            Ziel.STANDORT -> KannKey.STANDORT_IMPORT
+            Ziel.ARCHIV -> KannKey.ARCHIV
+        },
+    )
 
     /** Is the target of [key] enabled now? */
     fun an(ctx: Context, key: String): Boolean {

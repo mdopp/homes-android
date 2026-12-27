@@ -12,6 +12,7 @@ import androidx.work.testing.TestWorkerBuilder
 import cloud.dopp.homes.data.TokenStore
 import cloud.dopp.homes.hochladen.Auftraege
 import cloud.dopp.homes.hochladen.Auftrag
+import cloud.dopp.homes.hochladen.Fund
 import cloud.dopp.homes.hochladen.Hochladen
 import cloud.dopp.homes.hochladen.HochladenWorker
 import cloud.dopp.homes.hochladen.MusikClient
@@ -91,50 +92,72 @@ class HochladenTest {
         }
     }
 
-    @Test fun aZipIsJudgedByTheNamesInItsDirectory() {
-        assertEquals(MusikDatei.Zip.MUSIK, MusikDatei.zip(zip("a.zip", "Album/cover.jpg", "Album/01 Lied.FLAC")))
-        assertEquals(MusikDatei.Zip.TAKEOUT, MusikDatei.zip(zip("t.zip", "Takeout/Standortverlauf/Records.json", "Takeout/archive_browser.html")))
-        assertEquals(MusikDatei.Zip.FREMD, MusikDatei.zip(zip("f.zip", "Urlaub/IMG_0001.jpg", "notizen.txt")))
-        assertEquals("not a ZIP at all", MusikDatei.Zip.FREMD, MusikDatei.zip(lied(100)))
+    private fun was(f: File, name: String? = f.name, mime: String? = "application/octet-stream") = Fund.alle(f, name, mime).map { it.was }
+
+    @Test fun whatAFileHoldsIsToldByTheNamesInside() {
+        assertEquals(listOf(Fund.Was.MUSIK), was(zip("a.zip", "Album/cover.jpg", "Album/01 Lied.FLAC")))
+        assertEquals(listOf(Fund.Was.STANDORT), was(zip("t.zip", "Takeout/Standortverlauf/Records.json", "Takeout/archive_browser.html")))
+        assertEquals(listOf(Fund.Was.MUSIK, Fund.Was.STANDORT), was(zip("b.zip", "Takeout/YouTube Music/lied.mp3", "Takeout/Location History/Timeline.json")))
+        assertEquals(listOf(Fund.Was.FACEBOOK_POST), was(zip("fb-2.zip", "messages/archived_threads/x_1/message_2.json")))
+        assertEquals(listOf(Fund.Was.LINKEDIN, Fund.Was.LINKEDIN_POST), was(zip("li.zip", "Connections.csv", "messages.csv")))
+        assertEquals(emptyList<Fund.Was>(), was(zip("f.zip", "Urlaub/IMG_0001.jpg", "notizen.txt")))
+        assertEquals(listOf(Fund.Was.MUSIK), was(lied(100), "Lied.mp3"))
+        assertEquals(listOf(Fund.Was.STANDORT), was(lied(100), "runde.gpx"))
+        assertEquals("a ZIP that is none", emptyList<Fund.Was>(), was(lied(100), "kaputt.zip"))
+        assertEquals(emptyList<Fund.Was>(), was(lied(100), "foto.jpg"))
     }
 
-    private fun teilen(datei: File): BottomSheetDialog {
+    private fun teilen(vararg dateien: File): BottomSheetDialog {
         koppeln("https://homes.example")
-        val i = android.content.Intent(android.content.Intent.ACTION_SEND).setType("application/zip")
-            .putExtra(android.content.Intent.EXTRA_STREAM, android.net.Uri.fromFile(datei))
-        Robolectric.buildActivity(cloud.dopp.homes.hochladen.MusikTeilenActivity::class.java, i).create()
-        repeat(40) {
+        val i = android.content.Intent(android.content.Intent.ACTION_SEND_MULTIPLE).setType("application/zip")
+            .putParcelableArrayListExtra(android.content.Intent.EXTRA_STREAM, ArrayList(dateien.map { android.net.Uri.fromFile(it) }))
+        Robolectric.buildActivity(cloud.dopp.homes.hochladen.ExportTeilenActivity::class.java, i).create()
+        repeat(60) {
             org.robolectric.shadows.ShadowLooper.idleMainLooper()
             val d = org.robolectric.shadows.ShadowDialog.getLatestDialog() as BottomSheetDialog?
-            if (d != null && d.findViewById<TextView>(R.id.ad_message)?.text?.contains("?") == true) return d
+            if (d != null && !wort(d).startsWith("Sieht nach")) return d
             Thread.sleep(50)
         }
-        throw AssertionError("no question")
+        throw AssertionError("no answer")
     }
+
+    private fun wort(d: BottomSheetDialog) = d.findViewById<TextView>(R.id.ad_message)?.text.toString()
 
     private fun ja(d: BottomSheetDialog) = d.findViewById<android.view.ViewGroup>(R.id.ad_items)!!.getChildAt(0).performClick()
 
-    @Test fun aZipWithoutMusicIsAskedAboutFirst() {
-        val d = teilen(zip("urlaub.zip", "Urlaub/IMG_0001.jpg"))
-        assertEquals("Das sieht nicht nach Musik aus – trotzdem hochladen?", d.findViewById<TextView>(R.id.ad_message)!!.text.toString())
-        assertTrue("nothing queued before the answer", Auftraege.alle(ctx()).isEmpty())
-        ja(d)
-        assertEquals(listOf(Ziel.MUSIK to "urlaub.zip"), Auftraege.alle(ctx()).map { it.ziel to it.name })
+    @Test fun oneKindGoesAtOnceAndAnUnknownFileIsSaid() {
+        val d = teilen(zip("album.zip", "Album/01.mp3"), zip("urlaub.zip", "Urlaub/IMG_0001.jpg"))
+        assertTrue(wort(d), wort(d).startsWith("Wird übernommen: Musik.") && wort(d).endsWith("1 Datei kennt Homes nicht."))
+        assertEquals(listOf(Ziel.MUSIK to "album.zip"), Auftraege.alle(ctx()).map { it.ziel to it.name })
     }
 
-    @Test fun aTakeoutSharedToTheMusicIsOfferedToTheStandortverlauf() {
-        val d = teilen(zip("takeout-20261104.zip", "Takeout/Standortverlauf/Records.json"))
-        assertEquals("Das sieht nach einer Google-Sicherung aus, nicht nach Musik. Zum Standortverlauf?", d.findViewById<TextView>(R.id.ad_message)!!.text.toString())
+    @Test fun aTakeoutWithSeveralIsListedAndTakenByOneTap() {
+        val d = teilen(zip("takeout.zip", "Takeout/Musik/01.mp3", "Takeout/Standortverlauf/Records.json"))
+        assertEquals("• Musik\n• Standortverlauf", wort(d))
+        assertTrue("nothing queued before the tap", Auftraege.alle(ctx()).isEmpty())
         ja(d)
-        assertEquals(listOf(Ziel.STANDORT to "takeout-20261104.zip"), Auftraege.alle(ctx()).map { it.ziel to it.name })
+        val alle = Auftraege.alle(ctx())
+        assertEquals(listOf(Ziel.MUSIK, Ziel.STANDORT), alle.map { it.ziel })
+        assertEquals("one copy, two orders", 1 to 2, alle.map { it.datei }.distinct().size to alle.map { it.id }.distinct().size)
     }
 
-    @Test fun cancelledTheCopyGoesAndNothingIsQueued() {
-        val d = teilen(zip("urlaub.zip", "Urlaub/IMG_0001.jpg"))
-        d.cancel()
+    @Test fun cancelledOrUnknownTheCopyGoesAndNothingIsQueued() {
+        teilen(zip("takeout.zip", "Takeout/Musik/01.mp3", "Takeout/Standortverlauf/Records.json")).cancel()
         org.robolectric.shadows.ShadowLooper.idleMainLooper()
+        val d = teilen(zip("urlaub.zip", "Urlaub/IMG_0001.jpg"))
+        assertTrue(wort(d), wort(d).startsWith("Damit kann Homes nichts anfangen."))
+        assertTrue(wort(teilen(zip("fb.zip", "messages/inbox/x_1/message_1.html"))).contains("Format HTML"))
         assertTrue(Auftraege.alle(ctx()).isEmpty())
         assertTrue("no copy left", File(ctx().filesDir, "hochladen").listFiles().orEmpty().isEmpty())
+    }
+
+    /** Android offers the one target for exports, and not for a photo or a link. */
+    @Test fun androidResolvesTheShare() {
+        fun ziele(typ: String) = ctx().packageManager.queryIntentActivities(
+            android.content.Intent(android.content.Intent.ACTION_SEND).setType(typ), android.content.pm.PackageManager.MATCH_DEFAULT_ONLY,
+        ).map { it.activityInfo.name }.filter { it.endsWith("ExportTeilenActivity") }
+        listOf("application/zip", "application/json", "application/gpx+xml", "text/csv", "audio/mpeg", "application/octet-stream").forEach { assertEquals(it, 1, ziele(it).size) }
+        listOf("image/jpeg", "text/plain").forEach { assertEquals(it, 0, ziele(it).size) }
     }
 
     // --- the queue ---------------------------------------------------------------

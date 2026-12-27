@@ -1,17 +1,21 @@
 package cloud.dopp.homes.hochladen
 
 import android.content.Context
+import androidx.annotation.StringRes
 import androidx.core.content.edit
+import cloud.dopp.homes.R
 import org.json.JSONArray
 import org.json.JSONObject
-import java.io.File
 import java.util.Locale
-import java.util.zip.ZipFile
 
-/** What a file goes to: Homes' music (`POST /napi/musik`) or the Standortverlauf (`/napi/standort/import`). */
-enum class Ziel { MUSIK, STANDORT }
+/** What a file goes to: Homes' music (`POST /napi/musik`), the Standortverlauf (`/napi/standort/import`), the person's archive. */
+enum class Ziel(@StringRes val titel: Int) {
+    MUSIK(R.string.musik_titel),
+    STANDORT(R.string.standort_import_title),
+    ARCHIV(R.string.archiv_titel),
+}
 
-/** One file waiting in the Hochladen job: the app's own copy at [datei], under the phone's [name] for it. */
+/** One file waiting in the Hochladen job: the app's own copy at [datei] (several may share one), under the phone's [name] for it. */
 data class Auftrag(val id: String, val ziel: Ziel, val datei: String, val name: String, val groesse: Long)
 
 /**
@@ -68,17 +72,8 @@ object MusikDatei {
         return m.startsWith("audio/") || m in ZIP
     }
 
-    /** What a ZIP holds, by the names in its central directory (owner, 2026-11-04): music, a Google Takeout, or neither. */
-    enum class Zip { MUSIK, TAKEOUT, FREMD }
-
-    fun zip(datei: File): Zip {
-        val namen = runCatching { ZipFile(datei).use { z -> z.entries().toList().map { it.name.lowercase(Locale.ROOT) } } }.getOrDefault(emptyList())
-        return when {
-            namen.any { n -> TOENE.any { n.endsWith(it) } } -> Zip.MUSIK
-            namen.any { it.startsWith("takeout/") } -> Zip.TAKEOUT
-            else -> Zip.FREMD
-        }
-    }
+    /** Is a ZIP's entry [name] (in small letters) a song? */
+    fun istTon(name: String): Boolean = TOENE.any { name.endsWith(it) }
 
     /** The name Homes gets: the file's own, else one its [mime] says, as Homes tells the kind by the name. */
     fun name(name: String?, mime: String?, n: Int): String {

@@ -22,7 +22,9 @@ import androidx.work.WorkManager
 import androidx.work.Worker
 import androidx.work.WorkerParameters
 import cloud.dopp.homes.R
+import cloud.dopp.homes.archiv.InsArchiv
 import cloud.dopp.homes.data.ServerStore
+import cloud.dopp.homes.data.SicherungClient
 import cloud.dopp.homes.data.TokenStore
 import cloud.dopp.homes.standort.Import
 import cloud.dopp.homes.ui.HomeActivity
@@ -37,7 +39,7 @@ import java.util.concurrent.TimeUnit
 /**
  * „Hochladen“, the app's second background job (owner, 2026-11-04: a large
  * upload keeps going with the screen off, with its own notification): the
- * files shared to the music and the Takeout ZIPs for the Standortverlauf go
+ * files shared to the music, the Standortverlauf and the archive go
  * up one after the other from the app's own copy ([Auftraege]).
  *
  * While it uploads it runs in the foreground, Android's `dataSync` type,
@@ -71,7 +73,7 @@ object Hochladen {
 
     /** Queue the copy [datei] as [name] for [ziel] and start the job. */
     fun anstellen(ctx: Context, datei: File, name: String, ziel: Ziel) {
-        Auftraege.hinzu(ctx, Auftrag(datei.name, ziel, datei.path, name, datei.length()))
+        Auftraege.hinzu(ctx, Auftrag("${datei.name}-$ziel", ziel, datei.path, name, datei.length()))
         anstossen(ctx)
     }
 
@@ -200,19 +202,22 @@ class HochladenWorker(ctx: Context, params: WorkerParameters) : Worker(ctx, para
                 continue
             }
             zeige(a.name, -1, alle.size - 1, erst = true)
-            val ende = when (a.ziel) {
-                Ziel.MUSIK -> musik(base, token, a, datei, alle.size - 1)
-                Ziel.STANDORT -> standort(base, token, a, datei, alle.size - 1)
-            } ?: break
+            val ende = bringen(base, token, a, datei, alle.size - 1) ?: break
             Auftraege.weg(ctx, a.id)
-            datei.delete()
+            if (Auftraege.alle(ctx).none { it.datei == a.datei }) datei.delete() // the last of a Takeout's parts
             val inDerMusik = a.ziel == Ziel.MUSIK && ende.first == ctx.getString(R.string.musik_fertig)
-            val woher = ctx.getString(if (a.ziel == Ziel.MUSIK) R.string.musik_titel else R.string.standort_import_title)
-            Stand.fertig(ctx, inDerMusik, "$woher: ${ende.second}")
+            Stand.fertig(ctx, inDerMusik, "${ctx.getString(a.ziel.titel)}: ${ende.second}")
             Hochladen.sagen(ctx, ende.first, ende.second, a.id)
         }
         Hochladen.pause(ctx, Hochladen.spaeter(ctx, grund()))
         return Result.retry()
+    }
+
+    /** [a] to where it belongs: title and line of how it ended; null when it goes on later. */
+    private fun bringen(base: String, token: String, a: Auftrag, datei: File, rest: Int): Pair<String, String>? = when (a.ziel) {
+        Ziel.MUSIK -> musik(base, token, a, datei, rest)
+        Ziel.STANDORT -> standort(base, token, a, datei, rest)
+        Ziel.ARCHIV -> archiv(base, token, a, datei, rest)
     }
 
     /** Why the run ends early: Android refused the front, or its stop reason (known from Android 12). */
@@ -282,6 +287,21 @@ class HochladenWorker(ctx: Context, params: WorkerParameters) : Worker(ctx, para
             Import.Ausgang.NichtGekoppelt -> nicht to ctx.getString(R.string.share_not_paired)
             Import.Ausgang.Still -> ctx.getString(R.string.standort_import_title) to ctx.getString(R.string.standort_import_still)
             Import.Ausgang.Unerreichbar, Import.Ausgang.Angehalten -> null
+        }
+    }
+
+    /** Title and line of how an export for the archive ended; null when it goes again later. */
+    private fun archiv(base: String, token: String, a: Auftrag, datei: File, rest: Int): Pair<String, String>? {
+        val ctx = applicationContext
+        val r = InsArchiv(SicherungClient(base, token), File(ctx.cacheDir, "archiv"),
+            fortschritt = { da, ganz -> zeige(a.name, prozent(da, ganz), rest) }, halt = { isStopped }).senden(datei)
+        val nicht = ctx.getString(R.string.standort_import_nicht)
+        return when (r) {
+            is InsArchiv.Ausgang.Fertig -> ctx.getString(R.string.archiv_titel) to ctx.getString(R.string.archiv_fertig)
+            is InsArchiv.Ausgang.Nein -> nicht to (r.satz ?: ctx.getString(R.string.archiv_nein))
+            InsArchiv.Ausgang.NichtGekoppelt -> nicht to ctx.getString(R.string.share_not_paired)
+            InsArchiv.Ausgang.FacebookHtml, InsArchiv.Ausgang.Fremd -> nicht to ctx.getString(R.string.export_fremd)
+            InsArchiv.Ausgang.Unerreichbar -> null
         }
     }
 
