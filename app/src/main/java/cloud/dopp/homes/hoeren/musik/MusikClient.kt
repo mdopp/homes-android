@@ -94,7 +94,7 @@ class MusikClient(private val base: String, private val token: String, private v
     fun seite(): Antwort<JSONObject> = rufe(Napi.MUSIK_SEITE.request(base, token)) { it }
 
     fun boxen(): Antwort<List<Box>> = rufe(Napi.MUSIK_BOXEN.request(base, token)) { o ->
-        o.optJSONArray(LautsprecherJson.LAUTSPRECHER)?.objekte()?.map { Box(it.optString(LautsprecherJson.ENTITY_ID), it.optString(LautsprecherJson.NAME)) }
+        o.optJSONArray(LautsprecherJson.LAUTSPRECHER)?.objekte()?.map { Box(it.optString(LautsprecherJson.ENTITY_ID), it.optString(LautsprecherJson.NAME), it.optBoolean(LautsprecherJson.GOOGLE, true)) }
     }
 
     fun auf(box: String, lieder: List<String>, sekunden: Double): Antwort<Dort> =
