@@ -299,7 +299,8 @@ class HomeScreenTest {
         val a = open()
         assertEquals(View.GONE, a.findViewById<View>(R.id.widgets_card).visibility)
         val root = a.findViewById<View>(R.id.home_version).parent as ViewGroup
-        assertEquals("the version is the last line", R.id.home_version, root.getChildAt(root.childCount - 1).id)
+        val zuletzt = (0 until root.childCount).map(root::getChildAt).last { it.visibility != View.GONE } // below it only a newer one (neu/)
+        assertEquals("the version is the last line", R.id.home_version, zuletzt.id)
     }
 
     /** The exemption missing: the card is there for „Zulassen“. */

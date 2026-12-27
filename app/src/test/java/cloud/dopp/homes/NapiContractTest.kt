@@ -634,7 +634,8 @@ class NapiContractTest {
                 // dokumente_adresse, the device's person's own (owner 2026-11-10): mdopp/homes#338, kann.go:36-38 and modul.go's Kann
                 // bereiche, the areas in Homes' one order (homes ADR 0001 §13): mdopp/homes#451
                 // apps_url, Laib's list of the box's pages (owner 2026-12-09): mdopp/homes#478, kann.go's c.AppsURL and modul.go's Kann
-                sends = setOf("version", "module", "app", "dokumente_adresse", "bereiche", "apps_url") + KANN_MODUL + KANN_BEREICH + setOf("ok", "reason"),
+                // app_version, the app's newest fixed release (owner 2026-12-27): mdopp/homes#611, internal/appversion
+                sends = setOf("version", "module", "app", "dokumente_adresse", "bereiche", "apps_url", "app_version") + KANN_MODUL + KANN_BEREICH + setOf("ok", "reason"),
                 headers = setOf("If-None-Match", "ETag"),
             ),
             // Start's order (owner 2026-12-06: one Start for the web and the app): the homes PR feat/start-wie-app;
@@ -795,6 +796,7 @@ class NapiContractTest {
         const val REQUEST_FILE = "app/src/main/java/cloud/dopp/homes/data/NapiRequest.kt"
         const val BILDER_FILE = "app/src/main/java/cloud/dopp/homes/seite/Bilder.kt"
         const val GAST_FILE = "app/src/main/java/cloud/dopp/homes/ui/Gast.kt"
+        const val HOLEN_FILE = "app/src/main/java/cloud/dopp/homes/neu/Herunterladen.kt"
 
         /** The files that read Homes' replies: their keys come from Napi, never spelled here. */
         val PARSERS = listOf(
@@ -1049,7 +1051,8 @@ class NapiContractTest {
         // the phone browser's cookies, never the device token (bilderTragenKeinenSchluessel below)
         // Zu Gast (homes ADR 0007 §9): ui/Gast.kt asks the page behind a guest's link with its cookie; once in, the app's own
         // calls go below that link through NapiRequest like everybody's
-        val elsewhere = RepoFiles.mainKotlin().filter { RepoFiles.relative(it) !in setOf(REQUEST_FILE, BILDER_FILE, GAST_FILE) }.flatMap { f ->
+        // The new version (owner 2026-12-27): neu/Herunterladen.kt asks GitHub's releases, without any key (HerunterladenTest)
+        val elsewhere = RepoFiles.mainKotlin().filter { RepoFiles.relative(it) !in setOf(REQUEST_FILE, BILDER_FILE, GAST_FILE, HOLEN_FILE) }.flatMap { f ->
             val rel = RepoFiles.relative(f)
             // HomesHttp copies the one OkHttpClient with newBuilder(), a client and no request
             val banned = listOf(".header(", ".addHeader(", ".method(") +
