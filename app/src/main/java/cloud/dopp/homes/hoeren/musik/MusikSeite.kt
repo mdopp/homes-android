@@ -1,21 +1,20 @@
 package cloud.dopp.homes.hoeren.musik
 
+import android.content.Intent
 import android.widget.EditText
 import androidx.annotation.OptIn
 import androidx.annotation.StringRes
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
-import androidx.core.net.toUri
 import androidx.media3.common.util.UnstableApi
 import cloud.dopp.homes.R
 import cloud.dopp.homes.auftraege.AuftraegeClient.Antwort
 import cloud.dopp.homes.data.Napi.PlaylistWort
 import cloud.dopp.homes.data.ServerStore
-import cloud.dopp.homes.einrichtung.Abschnitte
+import cloud.dopp.homes.hoeren.MixActivity
 import cloud.dopp.homes.hoeren.player.Abgleich
 import cloud.dopp.homes.hoeren.player.LaeuftGerade
 import cloud.dopp.homes.ui.KachelIcon
-import cloud.dopp.homes.widget.HomesPages
 import java.util.concurrent.ExecutorService
 import java.util.concurrent.Executors
 
@@ -52,9 +51,7 @@ abstract class MusikSeite : AppCompatActivity(), MTaten {
 
     override fun oeffnen(o: MOrt) = startActivity(MusikActivity.intent(this, o))
 
-    override fun entdecken() {
-        ServerStore.baseUrl(this)?.let { Abschnitte.oeffnen(this, HomesPages.url(it, HomesPages.MUSIK_FUER_DICH).toUri()) }
-    }
+    override fun entdecken() = startActivity(Intent(this, MixActivity::class.java))
 
     override fun spielen(ids: List<String>, index: Int, gemischt: Boolean) = leiste.mit {
         val alle = if (gemischt) ids.shuffled() else ids

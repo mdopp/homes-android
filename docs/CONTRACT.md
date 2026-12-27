@@ -1775,6 +1775,12 @@ to check (`verbindung/BoxWeg.kt`, channel `box`, low importance).
 - **`POST /napi/einkauf`** `{aenderungen: [{id, liste, was, zeile, text?, herkunft?}]}` → the same and `{getan?: [id],
   abgelehnt?: [{id, fehler}]}`; `was` is `dazu`, `haken`, `offen`, `weg`. 503 `{fehler, getan?, abgelehnt?}`: what is
   not named comes again. 404: a Homes without it; the app opens its page `/einkauf` instead.
+- **`GET /napi/mix`** (owner 2026-12-27, instead of Homes' page „Musik für dich“; `hoeren/MixActivity`, `BandsActivity`) →
+  `{gefragt, an, lieder, wann?, bands: [{name, mag?, bild?}], vorschlaege: [{id, name, text, bild?, da?}], verlauf?, satz?}`;
+  `gefragt` false: „Was magst du?“ comes first. `?id=` adds `band` `{…, lieder: [name], wunsch?}`; `GET /napi/mix/bild?i=<bild>` its
+  picture. `POST /napi/mix` `{tun: band | mehr | suchen | mischen | aus | ja | nein | wunsch | verlauf | vergessen, name?, id?,
+  lieder?}` → the same. `neuheiten` and `charts` `[{id, name, text, wunsch?}]`: `{tun: wunsch, id}` wishes one. `lieder` `[{Titel, Kanal, Mal, Zuletzt}]` is read on the phone out of Google's export (`hoeren/Verlauf`);
+  the file never leaves it.
 - **`GET /napi/listen`**, **`GET /napi/wunsch?name=<id>`** (owner 2026-12-27, instead of Homes' pages): cards as „Für dich“
   has them; `wartet` on a card asks again in a moment. `POST /napi/listen` `{tun: neu, name, wert: mich | haushalt}` or a
   button's `{tun, name}`, `POST /napi/wunsch` `{tun, name}` → the same. 410 `{fehler}`: gone, said on the screen; 404: a
