@@ -43,6 +43,8 @@ class WiedergabeTest {
 
     @Volatile private var sprung = "ja"
 
+    @Volatile private var nein = false
+
     @Volatile private var radio = """{"sender":[{"url":"http://n.example/a","name":"Radio Nord","strom":"https://n.example/a","text":"Pop · Bremen"},{"url":"http://alt.example/b","name":"Welle Alt"}]}"""
     private val server = MockWebServer().also {
         it.dispatcher = object : Dispatcher() {
@@ -63,7 +65,7 @@ class WiedergabeTest {
                 }
                 "/napi/hoeren/musik/lautsprecher", "/napi/hoeren/musik/lautsprecher/steuern" -> {
                     gesagt += JSONObject(request.body.readUtf8())
-                    MockResponse().setBody(dort)
+                    if (nein) MockResponse().setResponseCode(502).setBody("""{"fehler":"Der Lautsprecher antwortet nicht."}""") else MockResponse().setBody(dort)
                 }
                 else -> MockResponse().setResponseCode(404)
             }
@@ -142,6 +144,26 @@ class WiedergabeTest {
         assertEquals("nothing about where it began", "Läuft auf „Küche“.", w.stand(nord).satz)
         assertFalse(w.stand(nord).springt)
         assertNull(a.gewuenscht(nord.id))
+    }
+
+    /** Owner 2026-12-27: „Wenn ich abspielen möchte während noch Radio läuft passiert nichts“: it says that it starts, and why it did not. */
+    @Test
+    fun aRefusalWhileARadioPlaysIsSaidAndStays() {
+        Abgleich.radio(Ablage.von(app), client())
+        val nord = Ablage.von(app).sender!!.first()
+        w.auf(nord, kueche)
+        bis("the radio") { w.laufendes() == nord.id }
+        nein = true
+        w.reihe(listOf("l1"))
+        assertEquals(app.getString(R.string.hoeren_box_startet, "Küche"), w.meldet)
+        bis("why not") { w.meldet == "Der Lautsprecher antwortet nicht." }
+        val gefragt = gesagt.size
+        shadowOf(Looper.getMainLooper()).idleFor(java.time.Duration.ofSeconds(4))
+        bis("looked at the radio meanwhile") { gesagt.size > gefragt }
+        assertEquals("the look does not wipe it", "Der Lautsprecher antwortet nicht.", w.meldet)
+        shadowOf(Looper.getMainLooper()).idleFor(java.time.Duration.ofSeconds(9))
+        assertNull(w.meldet)
+        assertEquals("the radio plays on", nord.id, w.laufendes())
     }
 
     /** Songs in a row on a speaker: the bar follows the one that plays there, and here it goes on from there. */

@@ -57,6 +57,12 @@ class Wiedergabe(private val ctx: Context, private val neu: () -> Unit) {
     /** What is said while it is not yet playing, or why it does not. */
     private var satz: String? = null
 
+    /** Until when a look at the speaker leaves [satz] alone: while something starts there, and a while after a refusal. */
+    private var haelt = 0L
+
+    /** What a list's bar says in place of the speaker's name: it starts there, or why it did not. */
+    val meldet: String? get() = satz?.takeIf { SystemClock.elapsedRealtime() < haelt }
+
     init {
         // the app was closed meanwhile, the speaker played on: how it stands is read next
         if (fern == null) fern = ablage.auf?.let { (id, box) -> Fern(box, id, Dort(da = true, spielt = true, springt = false, sekunden = null, laut = null), ctx.getString(R.string.hoeren_box_spielt, box.name), vonVorn = true, am = 0) }
@@ -385,7 +391,7 @@ class Wiedergabe(private val ctx: Context, private val neu: () -> Unit) {
         }) { a ->
             schaut = false
             if (meiner != befehl) return@hinten
-            satz = if (a is Antwort.Ok) null else Abgleich.warum(ctx, a)
+            if (was != Befehl.STAND || meldet == null) satz = if (a is Antwort.Ok) null else Abgleich.warum(ctx, a)
             if (a !is Antwort.Ok) return@hinten
             if (a.wert.da) {
                 fern = fern?.copy(stueck = dortLied(f.stueck, a.wert.titel.orEmpty()), dort = a.wert, am = SystemClock.elapsedRealtime())
@@ -421,7 +427,9 @@ class Wiedergabe(private val ctx: Context, private val neu: () -> Unit) {
 
     /** Asks Homes; a refusal is said under the player. */
     private fun <T> fragen(was: (Context) -> Antwort<T>?, dann: (T) -> Unit) {
+        haelt = Long.MAX_VALUE
         hinten({ was(ctx.applicationContext) ?: Antwort.Nein(0, ctx.getString(R.string.share_not_paired)) }) { a ->
+            haelt = SystemClock.elapsedRealtime() + SAGEN
             if (a is Antwort.Ok) dann(a.wert) else satz = Abgleich.warum(ctx, a)
         }
         ticken()
@@ -442,6 +450,7 @@ class Wiedergabe(private val ctx: Context, private val neu: () -> Unit) {
         private const val TAKT = 500L
         private const val NACHFRAGEN = 2000L
         private const val LANGE = 10_000L
+        private const val SAGEN = 8_000L
         private const val MERKEN = 20_000L
         private const val SPRUNG = 30.0
         private const val REST = 30.0

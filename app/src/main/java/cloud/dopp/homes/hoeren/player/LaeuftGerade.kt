@@ -67,6 +67,12 @@ class LaeuftGerade(private val activity: ComponentActivity, private val anders: 
         }
         if (s == null) return
         zeigen(root, wiedergabe.stand(s))
+        wiedergabe.meldet.let { m ->
+            root.findViewById<TextView>(R.id.laeuft_unten).run {
+                maxLines = if (m == null) 1 else 3
+                text = m ?: text
+            }
+        }
         root.setOnClickListener { activity.startActivity(SpielerActivity.intent(activity, s.id)) }
         root.findViewById<View>(R.id.laeuft_pause).setOnClickListener { wiedergabe.pause(s) }
         root.findViewById<View>(R.id.laeuft_vor).setOnClickListener { wiedergabe.lied(vor = true) }
