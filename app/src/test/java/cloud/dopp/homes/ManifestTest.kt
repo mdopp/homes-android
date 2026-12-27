@@ -133,6 +133,7 @@ class ManifestTest {
         "WRITE_CONTACTS", "READ_CALENDAR", "WRITE_CALENDAR", "READ_SYNC_SETTINGS", "WRITE_SYNC_SETTINGS",
         "READ_SYNC_STATS", // whether a sync runs, for the line under „Jetzt abgleichen“
         "NFC", // Auslöser (homes ADR 0004): a touched tag reported, a new tag written; a normal permission
+        "REQUEST_INSTALL_PACKAGES", // the app's own new version on a tap (neu/, owner 2026-12-27); Android asks each time
         "RECORD_AUDIO", // Aufträge (laib ADR 0038 §4): the dictation, asked for on its first tap, an admin's phone only
     )
 
@@ -656,7 +657,7 @@ class ManifestTest {
         assertTrue(provider, provider.contains("""android:authorities="${'$'}{applicationId}.dateien""""))
         val pfade = File(RepoFiles.main, "res/xml/datei_pfade.xml").readText()
         val geteilt = Regex("""<([a-z-]+-path)\b[^>]*path="([^"]*)"""").findAll(pfade).map { it.groupValues[1] + ":" + it.groupValues[2] }.toList()
-        assertEquals("only cache/scan/ and cache/anhang/ are shared", listOf("cache-path:scan/", "cache-path:anhang/"), geteilt)
+        assertEquals("only cache/scan/, cache/anhang/ and the new version for Android's installer are shared", listOf("cache-path:scan/", "cache-path:anhang/", "cache-path:neu/"), geteilt)
         assertFalse("the camera", manifest.contains("android.hardware.camera"))
         val providers = Regex("""<receiver\s+android:name="\.widget\.(\w+WidgetProvider)"""").findAll(manifest).map { it.groupValues[1] }.toSet()
         assertEquals(

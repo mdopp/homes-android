@@ -71,6 +71,8 @@ class Kann(
     val bereiche: List<KannBereich>? = null,
     /** Laib's list of the box's pages and apps (`apps_url`, owner 2026-12-09), what the area „apps“ opens; null: none said. */
     val appsUrl: String? = null,
+    /** The app's newest fixed release as the box heard it (`app_version`, owner 2026-12-27); null: not said. */
+    val appVersion: String? = null,
 ) {
 
     /** Does the box offer [key] in [liste]? A list Homes did not send: yes. */
@@ -102,6 +104,7 @@ class Kann(
                 angebot(o.optJSONObject(KannJson.APP)),
                 o.optJSONArray(KannJson.BEREICHE)?.let { a -> (0 until a.length()).mapNotNull { bereich(a.optJSONObject(it)) } },
                 HomesHttp.text(o, KannAppsJson.APPS_URL)?.takeIf { it.startsWith("https://") },
+                HomesHttp.text(o, KannAppsJson.APP_VERSION),
             )
         }
 

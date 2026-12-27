@@ -435,7 +435,9 @@ docs/          CONTRACT (the seam with Homes), DESIGN (the look), img/ (README p
   latest. A `v*` tag builds a signed APK and AAB as that release, when the
   signing secrets are set. Every signed build takes `versionCode` from the
   workflow's run number, so each installs over the one before.
-- Phones follow the releases with Obtainium (README). Dev builds and
+- The app says itself when there is a newer fixed release and installs it on
+  a tap (`neu/`; the box asks GitHub, `/napi/kann`'s `app_version`);
+  Obtainium follows the dev builds (README). Dev builds and
   releases carry the same key; a debug build has a different key and must
   be uninstalled first, then the app is paired again.
 - README screenshots come from the Robolectric preview tests

@@ -36,6 +36,7 @@ import cloud.dopp.homes.kann.KannStore
 import cloud.dopp.homes.kann.Liste
 import cloud.dopp.homes.laufwerk.Laufwerk
 import cloud.dopp.homes.laufwerk.LaufwerkActivity
+import cloud.dopp.homes.neu.NeueVersion
 import cloud.dopp.homes.realtime.Live
 import cloud.dopp.homes.sicherung.Erlaubnis
 import cloud.dopp.homes.sicherung.KorrekturJetzt
@@ -131,8 +132,10 @@ class HomeActivity : AppCompatActivity() {
             if (!drin()) return
             ordnen()
             renderWidgetTypes()
+            neueVersion.zeigen()
         }
     }
+    private val neueVersion by lazy { NeueVersion(this, findViewById(R.id.home_neu), version()) }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -189,6 +192,7 @@ class HomeActivity : AppCompatActivity() {
         if (drin()) refreshDevices()
         KannLeser.lesen(this) // what the box can do, at most once a minute
         claim()
+        neueVersion.vorne()
         cloud.dopp.homes.hochladen.Hochladen.anstossen(applicationContext) // files wait: Android 15 gives the job new hours now
         Nachtrag.anstossen(applicationContext) // changes to the list that wait
         if (paired()) Nachtrag.vorholen(applicationContext) // the list, there later without a net
@@ -211,6 +215,7 @@ class HomeActivity : AppCompatActivity() {
     }
 
     override fun onPause() {
+        neueVersion.weg()
         KorrekturJetzt.danach = null
         runCatching { unregisterReceiver(tapDone) }
         runCatching { unregisterReceiver(kannNeu) }
@@ -230,9 +235,11 @@ class HomeActivity : AppCompatActivity() {
         thread { val gut = BoxApiClient(app).gut(); runOnUiThread { if (!isFinishing) findViewById<TextView>(R.id.home_claim).setText(if (gut) R.string.home_claim_gut else R.string.home_claim) } }
     }
 
+    private fun version(): String? = runCatching { packageManager.getPackageInfo(packageName, 0).versionName }.getOrNull()
+
     /** „Version 4.1.21 · gekoppelt mit www.dopp.cloud“, or „… · nicht gekoppelt“: the start screen's last line. */
     private fun renderVersion(connected: Boolean) {
-        val version = runCatching { packageManager.getPackageInfo(packageName, 0).versionName }.getOrNull() ?: "?"
+        val version = version() ?: "?"
         val gast = connected && !paired()
         val zeile = findViewById<TextView>(R.id.home_version)
         zeile.text = when {

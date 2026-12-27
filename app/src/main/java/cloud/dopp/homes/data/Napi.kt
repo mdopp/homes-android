@@ -774,9 +774,10 @@ object Napi {
         const val BEREICHE = "bereiche" // the person's areas in Homes' one order, [BereichJson] each (homes ADR 0001 §13); an older Homes: none
     }
 
-    /** `/napi/kann`'s alone, not `/napi/einrichtung`'s: Laib's list of the box's pages, what the area „apps“ opens (mdopp/homes#478); none: no list. */
+    /** `/napi/kann`'s alone, not `/napi/einrichtung`'s: the app's newest release, and Laib's list of the box's pages, what the area „apps“ opens (mdopp/homes#478); none: no list. */
     object KannAppsJson {
         const val APPS_URL = "apps_url"
+        const val APP_VERSION = "app_version" // the app's newest fixed release (mdopp/homes#611); none: not known
     }
 
     /** One area of `/napi/kann`'s `bereiche` (owner 2026-12-06): its stable [ID], [NAME], picture, module, web place, page, tile, own screen. */
