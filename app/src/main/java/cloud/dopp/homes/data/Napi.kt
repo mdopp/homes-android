@@ -2105,6 +2105,9 @@ object Napi {
         const val ENTITY_ID = "entity_id"
         const val NAME = "name"
         const val RAUM = "raum"
+
+        /** Google shows on every phone itself what plays there. */
+        const val GOOGLE = "google"
         const val FEHLER = StandJson.FEHLER
     }
 

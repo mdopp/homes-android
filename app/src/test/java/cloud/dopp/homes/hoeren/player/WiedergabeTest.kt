@@ -267,7 +267,7 @@ class WiedergabeTest {
     /** On a speaker, Android's own controls show Homes: what plays and where, its orders, the speaker's volume; put away, it plays on. */
     @Test
     fun theSpeakerStandsInAndroidsControls() {
-        w.auf(folge, kueche, 600.0)
+        w.auf(folge, kueche.copy(google = false), 600.0)
         bis("on the speaker") { w.laufendes() == id && w.stand(folge).spielt }
         val dienst = org.robolectric.Robolectric.buildService(HoerenDienst::class.java).create()
         val oeffnen = android.app.PendingIntent.getActivity(app, 0, SpielerActivity.intent(app, id), android.app.PendingIntent.FLAG_IMMUTABLE)
@@ -295,6 +295,10 @@ class WiedergabeTest {
         assertTrue(dienst.get().sessions.any { it.id == Fernanzeige.ID })
         dort = """{"da":false}"""
         bis("gone when it ended there") { shadowOf(Looper.getMainLooper()).idleFor(java.time.Duration.ofSeconds(1)); dienst.get().sessions.none { it.id == Fernanzeige.ID } }
+        w.auf(folge, kueche, 600.0)
+        bis("on a Cast device") { w.laufendes() == id && w.stand(folge).spielt }
+        an.an()
+        assertTrue("Google shows that one itself", dienst.get().sessions.none { it.id == Fernanzeige.ID })
         an.ende()
         dienst.destroy()
     }

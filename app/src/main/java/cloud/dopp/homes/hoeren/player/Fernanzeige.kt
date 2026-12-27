@@ -24,7 +24,8 @@ import kotlin.math.roundToInt
 
 /**
  * What plays on a speaker at home stands in Android's own controls as Homes too, with its orders and the speaker's
- * volume (owner 2026-12-27: „auf meinem Handy wird jetzt auf Musik Assistent verwiesen“). A session of its own beside
+ * volume, where Google does not show it itself: not on a Cast device (owner 2026-12-27: „die direkte Anzeige sonst von
+ * Google war doch OK“), but on a voice satellite. A session of its own beside
  * the phone's player; put away, the speaker plays on. Nobody looks while the screen is off, so nobody asks then.
  */
 @OptIn(UnstableApi::class)
@@ -47,6 +48,7 @@ class Fernanzeige(private val dienst: MediaSessionService, private val oeffnen: 
         val s = wiedergabe.laufendes()?.let { Lieder.finden(dienst, it) }
         if (s == null || still > GEDULD) return weg()
         val z = wiedergabe.stand(s)
+        if (z.box?.google == true) return weg()
         val sp = (session?.player as? Fernspieler) ?: Fernspieler(z).also { neu ->
             session = MediaSession.Builder(dienst, neu).setId(ID).setSessionActivity(oeffnen).build().also(dienst::addSession)
         }

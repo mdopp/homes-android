@@ -1977,7 +1977,8 @@ player“, and ADR 0001 §17.
   `weiter`, `springen` or `laut`): a tap shows at once, what Homes reads back stands, asked every 2 seconds while a
   screen shows it, and where it is counts as heard here. `da: false`: something else plays there by now, and it is let
   go. An episode tapped meanwhile plays on that speaker. No Google Cast, no Play services.
-  What plays there stands in Android's own controls as Homes (`Fernanzeige.kt`): title, speaker, pause, next, its volume;
+  Where `google` is false (not a Cast device, which Google shows on the phone itself; absent: true), what plays there
+  stands in Android's own controls as Homes (`Fernanzeige.kt`): title, speaker, pause, next, its volume;
   it asks only while the screen is on.
 - **The party for guests** (owner 2026-12-27, homes#616): below the speakers, only where `/napi/kann` names `party` in
   `mehr` (an admin's device). `GET /napi/hoeren/party` says `an`, `bis` (when it ends by itself, seconds; absent: never)

@@ -28,7 +28,7 @@ import org.json.JSONObject
 import java.util.Locale
 
 /** One speaker at home. */
-data class Box(val id: String, val name: String)
+data class Box(val id: String, val name: String, val google: Boolean = true)
 
 /** The party for guests: open or not, when it ends by itself (seconds since 1970, 0: never), what their camera opens. */
 data class Party(val an: Boolean, val bis: Long, val link: String?)
@@ -79,7 +79,7 @@ class HoerenClient(private val base: String, private val token: String, private 
         o.optJSONArray(LautsprecherJson.LAUTSPRECHER)?.objekte()?.map { b ->
             val name = b.optString(LautsprecherJson.NAME)
             val raum = b.optString(LautsprecherJson.RAUM)
-            Box(b.optString(LautsprecherJson.ENTITY_ID), if (raum.isEmpty() || name.contains(raum)) name else "$name ($raum)")
+            Box(b.optString(LautsprecherJson.ENTITY_ID), if (raum.isEmpty() || name.contains(raum)) name else "$name ($raum)", b.optBoolean(LautsprecherJson.GOOGLE, true))
         }
     }
 
