@@ -41,7 +41,7 @@ class Kopf(ctx: Context, attrs: AttributeSet?) : ViewGroup(ctx, attrs) {
     }
     private val zeichen = ImageView(ctx).apply { setPadding(dp(ZEICHEN / 5), dp(ZEICHEN / 5), dp(ZEICHEN / 5), dp(ZEICHEN / 5)) }
     private val homes = wort(R.style.Text_Homes_Hero).apply { setText(R.string.assistent_name) }
-    private val strich = View(ctx).apply { setBackgroundColor(ctx.getColor(R.color.terminal_green)) }
+    private val strich = View(ctx).apply { setBackgroundColor(ctx.getColor(R.color.gestaltung_homes)) }
     private val titel = wort(R.style.Text_Homes_Seite).apply { ViewCompat.setAccessibilityHeading(this, true) }
     private val eigene = listOf(logo, homes, strich, zeichen, titel)
     private val feld get() = (0 until childCount).map(::getChildAt).firstOrNull { it !in eigene && it.isVisible }
