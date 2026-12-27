@@ -28,14 +28,32 @@ stream only while the screen is on. The one thing beyond the widgets is
 Daten sichern (#194, laib ADR 0029; renamed 2026-11-03): it picks up the phone's WhatsApp
 and Signal backups and uploads them through Homes, age-encrypted on the phone for the
 person's archive (archiv#64: Homes relays only bytes it cannot read), and, each behind its own switch
-and permission, mirrors the contacts and sends the SMS and call log
-age-encrypted. And Hochladen (the owner's call, 2026-11-04): songs and
+and permission, mirrors the contacts and sends the call log age-encrypted
+(no SMS: Play Protect blocks an app from outside the Play Store that reads them). And Hochladen (the owner's call, 2026-11-04): songs and
 albums shared „Zur Musik hinzufügen“ and Google Takeout ZIPs for the
 Standortverlauf go up in a job of their own, also with the screen off.
 And Einkauf (the owner's order, 2026-12-24): the shopping list, there without a net.
+Since then („Alles auf dem Handy. Alles Android.“, 2026-12-26) the family's
+pages move into the app one after the other: Hören, Sehen, Kontakte, Notizen,
+Dokumente, Energie, Für dich, the guest's start page.
 The seam with Homes is `docs/CONTRACT.md`.
 
 These rules apply to every session, human or agent.
+
+## The look and the first day
+
+**Before you draw a page.** Two records of mdopp/gestaltung hold for every
+page, ask for them before you draw one: ADR 0002, the page patterns, and
+ADR 0003, every page works for somebody who sees it for the first time
+(owner, 2026-12-27: „Core der Entwicklung“, and a visual change „nicht
+kompliziert sondern wirklich gleichzeitig ansprechender und
+selbsterklärender“). In short: one way in, one step at a time in „Für
+dich“; a permission where it is first needed; an empty part says the first
+step and has its button; no gesture is the only way; nobody sees a door
+that is locked for them; explaining takes away before it adds. A new or
+changed page brings a test and a picture of its first day (new account,
+nothing in it, no permission), a visual change before and after, and no
+more elements than before.
 
 ## Homes is the contract
 
