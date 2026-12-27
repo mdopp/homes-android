@@ -177,13 +177,7 @@ class WidgetConfigActivity : WidgetPickerActivity() {
         if (boundEntityId != null && boundEntityId != d.entityId) {
             WidgetCache.clear(this, appWidgetId)
         }
-        // Keyed by appWidgetId, so re-binding overwrites — never a second entry.
-        WidgetStore.bind(this, appWidgetId, d.entityId, d.name, d.domain, d.deviceClass)
-        DeviceWidgetProvider.requestRefresh(applicationContext, appWidgetId)
-        // Refresh the watch set now that one more entity is bound (#48), and let
-        // the live stream look again: this may be the first widget.
-        cloud.dopp.homes.realtime.WatchSet.postCurrentAsync(applicationContext)
-        cloud.dopp.homes.realtime.Live.ensure(applicationContext)
+        DeviceWidgetProvider.binden(applicationContext, appWidgetId, d.entityId, d.name, d.domain, d.deviceClass)
         setResult(RESULT_OK, resultIntent())
         finish()
     }

@@ -9,7 +9,7 @@
     <string name="home_claim_gut">Deinem Zuhause geht es gut.</string>
 
     <!-- Pairing (#176): Homes' address, then /pair-device, confirm, done. -->
-    <string name="home_connect_hint">Gib die Adresse von Homes ein. Danach meldest du dich an und bestätigst die Kopplung.\n\nZu Gast? Scanne den QR-Code deiner Gastgeber.</string>
+    <string name="home_connect_hint">Scanne den Code, den dir deine Familie oder deine Gastgeber zeigen. Damit ist dieses Handy angemeldet.</string>
     <!-- Who visits (ui/GastActivity) -->
     <string name="gast">Zu Gast</string>
     <string name="gast_frage_titel">Zu Gast?</string>
@@ -25,8 +25,8 @@
     <string name="home_connect">Koppeln</string>
     <string name="home_enter_url">Bitte die Adresse eingeben.</string>
     <string name="home_reconnect">Bei %1$s anmelden, um die Kopplung abzuschließen.</string>
-    <string name="qr_scan">QR-Code scannen</string>
-    <string name="qr_prompt">QR-Code von Box → Telefone scannen</string>
+    <string name="qr_scan">Code scannen</string>
+    <string name="qr_prompt">Halte das Handy auf den Code</string>
     <string name="qr_invalid">Kein gültiger Kopplungs-Code.</string>
     <string name="pairing_success">Gekoppelt ✓</string>
     <string name="pairing_failed">Homes bei dir zu Hause ist für diese App noch zu alt. Es aktualisiert sich nachts selbst; kopple morgen noch einmal.</string>
@@ -58,8 +58,8 @@
     <!-- The start screen's devices (owner, 2026-11-02). -->
     <string name="home_devices_title">Deine Geräte</string>
     <string name="home_devices_hint_gast">Tippen schaltet.</string>
-    <string name="home_devices_hint">Tippen schaltet, lange drücken öffnet das Gerät in Homes.</string>
-    <string name="home_devices_none">Hier steht noch kein Gerät. Halte eins unter „Alle“ länger gedrückt, dann kannst du es herholen.</string>
+    <string name="home_devices_hint">Tippen schaltet, gedrückt halten zeigt mehr.</string>
+    <string name="home_devices_none">Hier steht noch kein Gerät. Tippe unter „Alle“ auf den Stern, dann steht es hier.</string>
     <string name="home_devices_unreadable">Deine Favoriten lassen sich gerade nicht laden.</string>
     <string name="home_devices_loading">Lädt …</string>
     <string name="home_devices_all">Alle Geräte</string>
@@ -80,11 +80,8 @@
     <string name="live_connecting">Verbinde …</string>
     <string name="live_on">Verbunden</string>
     <string name="live_paused">Pausiert, Bildschirm aus</string>
-    <string name="live_battery_off">Tippen und „Zulassen“ wählen</string>
+    <string name="live_battery_off">Damit sie von selbst aktuell bleiben: tippen und „Zulassen“ wählen</string>
     <string name="live_battery_title">Widgets aktuell halten</string>
-    <string name="live_battery_why">Damit die Widgets von selbst aktuell bleiben, tippe auf „Erlauben“ und dann im nächsten Fenster auf „Zulassen“.</string>
-    <string name="live_battery_yes">Erlauben</string>
-    <string name="live_battery_no">Später</string>
     <!-- The start screen (owner 2026-11-27: „nothing hidden; every area speaks only as loud as it matters now“). -->
     <string name="jetzt_titel">Jetzt</string>
     <string name="jetzt_weg">Ausblenden</string>
@@ -151,9 +148,23 @@
     </plurals>
     <string name="raeume_alle_aus">Alle aus</string>
     <string name="raeume_schaltet">schaltet …</string>
-    <string name="raeume_stern">Auf der Startseite zeigen</string>
-    <string name="raeume_stern_weg">Von der Startseite nehmen</string>
-    <string name="raeume_stern_ist">Steht jetzt auf deiner Startseite.</string>
-    <string name="raeume_stern_ist_weg">Steht nicht mehr auf deiner Startseite.</string>
+    <string name="favorit">Zu den Favoriten</string>
+    <string name="favorit_weg">Aus den Favoriten nehmen</string>
+    <string name="favorit_nicht">Das ging gerade nicht. Versuch es gleich noch einmal.</string>
+    <string name="geraet_widget">Als Widget auf den Startbildschirm</string>
+    <string name="raeume_stern_ist">Favorit: steht jetzt auf deiner Startseite.</string>
+    <string name="raeume_stern_ist_weg">Kein Favorit mehr: steht nicht mehr auf deiner Startseite.</string>
     <string name="raeume_alles">Alles zu diesem Gerät</string>
+
+    <!-- The first day (gestaltung ADR 0003, owner 2026-12-27) -->
+    <string name="home_ohne_code">Ohne Code? Adresse eintippen</string>
+    <string name="aussuchen_titel">Such dir deine Lichter aus</string>
+    <string name="aussuchen_text">Dann stehen sie hier oben und du schaltest sie mit einem Tippen.</string>
+    <string name="aussuchen_ja">Aussuchen</string>
+    <string name="aussuchen_spaeter">Später</string>
+    <string name="aussuchen_hinweis">Tippe auf den Stern, dann steht das Gerät auf deiner Startseite.</string>
+    <string name="aussuchen_fertig">Fertig</string>
+    <string name="pairing_neu_titel">Hallo %1$s</string>
+    <string name="pairing_neu">Du gehörst jetzt dazu. Ist das dein Handy? Dann melden wir es bei %1$s an.</string>
+    <string name="pairing_neu_ja">Ja, los geht’s</string>
 </resources>

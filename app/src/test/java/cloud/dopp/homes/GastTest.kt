@@ -273,7 +273,7 @@ class GastTest {
             views(a.window.decorView).first { it.tag == "light.kueche" }.performLongClick()
             shadowOf(Looper.getMainLooper()).idle()
             assertEquals("a device's page is the hosts'", !gast, a.getString(R.string.raeume_alles) in gesagt())
-            tippen(blatt().filterIsInstance<TextView>().first { it.text.toString() == a.getString(R.string.raeume_stern_weg) })
+            tippen(blatt().filterIsInstance<TextView>().first { it.text.toString() == a.getString(R.string.favorit_weg) })
             bis("taken off") { gefragt.any { it.startsWith("POST /napi/geraete ") && it.endsWith("""{"tun":"stern","entity_id":"light.kueche","an":false}""") } }
         }
     }

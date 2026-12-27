@@ -5,6 +5,8 @@ import android.content.Intent
 import android.content.SharedPreferences
 import android.net.Uri
 import android.os.Looper
+import android.widget.TextView
+import android.view.View
 import androidx.test.core.app.ApplicationProvider
 import cloud.dopp.homes.data.Assistent
 import cloud.dopp.homes.data.PairLinks
@@ -205,40 +207,24 @@ class PairingTest {
         assertEquals(string("pairing_success"), ShadowToast.getTextOfLatestToast())
     }
 
-    /**
-     * Once paired, the app asks — once, and saying why — to be exempt from
-     * battery optimization: only then may Android's restart of the live
-     * service after a killed process go foreground (Android 12+).
-     */
+    /** Paired, nothing is asked yet; the row on the start screen says why and asks (gestaltung ADR 0003 §3). */
     @Test
-    fun afterPairingItAsksOnceForTheExemptionAndSaysWhy() {
-        val why = "Damit die Widgets von selbst aktuell bleiben"
+    fun afterPairingNoQuestionTheRowAsksAndSaysWhy() {
         val c = home()
         connect(c.get(), "homes.example")
         c.newIntent(Intent(Intent.ACTION_VIEW, link))
         confirm()
-        settle { TokenStore.get(ctx()) != null && dialog()?.let { message(it).contains(why) } == true }
-        val d = dialog()
-        assertNotNull(d)
-        assertTrue("no explanation: ${message(d!!)}", message(d!!).contains(why))
+        settle { TokenStore.get(ctx()) != null }
+        settle { false }
+        assertTrue("asked at the pairing", dialog()?.isShowing != true)
         val activity = c.get()
         while (shadowOf(activity).nextStartedActivity != null) { /* the Custom Tab of the pairing */ }
-        yes(d!!)
-        shadowOf(Looper.getMainLooper()).idle()
+        assertTrue(activity.findViewById<TextView>(R.id.live_battery).text.contains("von selbst aktuell"))
+        activity.findViewById<View>(R.id.live_row).performClick()
         val started = generateSequence { shadowOf(activity).nextStartedActivity }.toList()
         val asked = started.firstOrNull { it.action == android.provider.Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS }
         assertNotNull("not asked: ${started.map { it.action }}", asked)
         assertEquals(Uri.parse("package:" + ctx().packageName), asked?.data)
-
-        // pairing again does not ask again
-        TokenStore.clear(ctx())
-        val again = home()
-        connect(again.get(), "homes.example")
-        again.newIntent(Intent(Intent.ACTION_VIEW, link))
-        confirm()
-        settle { TokenStore.get(ctx()) != null }
-        settle { false }
-        assertTrue("asked twice", dialog()?.let { message(it).contains(why) } != true || !dialog()!!.isShowing)
     }
 
     /** Any page or app can fire the pair link; without a pairing the app started, it pairs nothing. */

@@ -11,6 +11,7 @@
         android:id="@+id/lichter_text"
         style="@style/Text.Homes.Body"
         android:layout_width="0dp"
+        android:layout_marginEnd="@dimen/space_sm"
         android:layout_height="wrap_content"
         android:layout_weight="1" />
 

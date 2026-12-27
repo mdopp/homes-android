@@ -25,8 +25,8 @@ contacts and calendar are on the phone.
 ## What you get
 
 - **Your devices first:** the ones you pinned with ☆ in Homes, on the
-  app's start screen. A tap switches, a long press opens the device in
-  Homes, and a lamp's brightness or a shutter's position opens a sheet
+  app's start screen. A tap switches, holding a device offers the rest
+  (favourite, its widget, everything about it in Homes), and a lamp's brightness or a shutter's position opens a sheet
   with a slider.
 - **Widgets:** one device per widget (its state as a picture, a tap
   switches it). The energy is a tile on the start screen (2026-11-28): it

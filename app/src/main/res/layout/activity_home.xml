@@ -80,7 +80,7 @@
             android:layout_height="wrap_content"
             android:layout_marginBottom="@dimen/space_md" />
 
-        <!-- Unpaired: Homes' address, then /pair-device. -->
+        <!-- Unpaired: scan the code of whoever invites; without one Homes' address, then /pair-device. -->
         <LinearLayout
             android:id="@+id/connect_section"
             android:layout_width="match_parent"
@@ -96,30 +96,44 @@
                 android:layout_height="wrap_content"
                 android:layout_marginBottom="@dimen/space_sm"
                 android:text="@string/home_connect_hint" />
-
-            <EditText
-                android:id="@+id/server_url"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:hint="@string/home_url_hint"
-                android:importantForAutofill="no"
-                android:inputType="textUri"
-                android:singleLine="true" />
-
-            <Button
-                android:id="@+id/connect_btn"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="@dimen/space_sm"
-                android:text="@string/home_connect" />
-
             <Button
                 android:id="@+id/qr_scan_btn"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="@string/qr_scan" />
+            <!-- Without a code: a tap opens the address. -->
+            <Button
+                android:id="@+id/ohne_code"
                 style="@style/Widget.Homes.Button.Ghost"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="@dimen/space_xs"
-                android:text="@string/qr_scan" />
+                android:text="@string/home_ohne_code" />
+
+            <LinearLayout
+                android:id="@+id/adresse_section"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/space_md"
+                android:orientation="vertical"
+                android:visibility="gone">
+
+                <EditText
+                    android:id="@+id/server_url"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:hint="@string/home_url_hint"
+                    android:importantForAutofill="no"
+                    android:inputType="textUri"
+                    android:singleLine="true" />
+
+                <Button
+                    android:id="@+id/connect_btn"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/space_sm"
+                    android:text="@string/home_connect" />
+            </LinearLayout>
 
             <Button
                 android:id="@+id/gast_btn"

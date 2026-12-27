@@ -59,6 +59,15 @@ class PinBindingTest {
         assertEquals("light.flur", WidgetStore.entityId(ctx, id))
     }
 
+    /** Asked for from a device held in the app: the widget has it, nothing left to pick. */
+    @Test fun aDeviceHeldInTheAppIsBoundAtOnce() {
+        WidgetPinReceiver().onReceive(ctx, answer(withId = true).putExtra(WidgetPin.EXTRA_GERAET, arrayOf("light.flur", "Flur", "light", null)))
+
+        assertEquals("light.flur", WidgetStore.entityId(ctx, id))
+        assertEquals("Flur", WidgetStore.name(ctx, id))
+        assertEquals(null, WidgetStore.deviceClass(ctx, id))
+    }
+
     @Test fun anAnswerWithoutAnIdDrawsNothing() {
         WidgetPinReceiver().onReceive(ctx, answer(withId = false))
 

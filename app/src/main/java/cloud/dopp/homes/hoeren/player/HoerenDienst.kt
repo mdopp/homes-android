@@ -99,7 +99,7 @@ class HoerenDienst : MediaSessionService() {
         return listOfNotNull(
             CommandButton.Builder(CommandButton.ICON_PREVIOUS).setPlayerCommand(Player.COMMAND_SEEK_TO_PREVIOUS).setDisplayName(getString(R.string.musik_zurueck)).setSlots(CommandButton.SLOT_BACK).build(),
             CommandButton.Builder(CommandButton.ICON_NEXT).setPlayerCommand(Player.COMMAND_SEEK_TO_NEXT).setDisplayName(getString(R.string.musik_vor)).setSlots(CommandButton.SLOT_FORWARD).build(),
-            CommandButton.Builder(if (herz) CommandButton.ICON_HEART_FILLED else CommandButton.ICON_HEART_UNFILLED).setSessionCommand(HERZ).setDisplayName(getString(if (herz) R.string.musik_herz_weg else R.string.musik_herz)).setSlots(CommandButton.SLOT_OVERFLOW).build().takeUnless { ServerStore.zuGast(this) },
+            CommandButton.Builder(if (herz) CommandButton.ICON_STAR_FILLED else CommandButton.ICON_STAR_UNFILLED).setSessionCommand(HERZ).setDisplayName(getString(if (herz) R.string.favorit_weg else R.string.favorit)).setSlots(CommandButton.SLOT_OVERFLOW).build().takeUnless { ServerStore.zuGast(this) },
             CommandButton.Builder(CommandButton.ICON_SHUFFLE_OFF).setSessionCommand(MISCHEN).setDisplayName(getString(R.string.musik_mischen)).setSlots(CommandButton.SLOT_OVERFLOW).build(),
         )
     }

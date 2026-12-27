@@ -1,17 +1,23 @@
 package cloud.dopp.homes.ui
 
 import android.app.Activity
+import cloud.dopp.homes.R
 import cloud.dopp.homes.data.Card
 import cloud.dopp.homes.data.ServerStore
 import cloud.dopp.homes.verbindung.Verbindung
+import cloud.dopp.homes.widget.ActionDialog
+import cloud.dopp.homes.widget.ActionItem
+import cloud.dopp.homes.widget.ActionSheet
+import cloud.dopp.homes.widget.ActionTone
 import cloud.dopp.homes.widget.DeviceLook
 import cloud.dopp.homes.widget.HomesPages
 import cloud.dopp.homes.widget.WidgetActionReceiver
+import cloud.dopp.homes.widget.WidgetPin
 
 /**
  * What a device's tile does when it is touched, the same on the start screen and on „Alle Geräte“ ([RaeumeActivity]):
  * a light, a switch or a cover switches, a lock opens its chooser, a vacuum its sheet, a level its slider, anything
- * else its page. The tap answers at once; the fresh state comes with [cloud.dopp.homes.widget.DeviceTaps.ACTION_DONE].
+ * else its page. Held, it offers the same everywhere: favourite, widget, everything about it. The tap answers at once; the fresh state comes with [cloud.dopp.homes.widget.DeviceTaps.ACTION_DONE].
  */
 class Bedienung(private val a: Activity, private val openHomes: (page: String) -> Unit) {
 
@@ -19,7 +25,7 @@ class Bedienung(private val a: Activity, private val openHomes: (page: String) -
     private var levelSheet: LevelSheet? = null
     private var geraetBlatt: GeraetBlatt? = null
 
-    fun ansicht(lange: (Card) -> Unit = ::seite) = FavoritenAnsicht(
+    fun ansicht(lange: (Card) -> Unit) = FavoritenAnsicht(
         a,
         stale = { Verbindung.stand(a) != null },
         tap = ::tippen,
@@ -30,6 +36,17 @@ class Bedienung(private val a: Activity, private val openHomes: (page: String) -
             a.sendBroadcast(WidgetActionReceiver.call(a, card.entityId, card.name, b.service, b.data))
         },
     )
+
+    /** [card] held (owner 2026-12-27): a favourite or not, its widget (as a tile held becomes an icon), everything about it. */
+    fun halten(card: Card, favorit: Boolean, umstellen: () -> Unit) {
+        val gast = ServerStore.zuGast(a) // the pages are the household's, and a widget would outlast the visit
+        val wahl = listOfNotNull(
+            ActionItem(if (favorit) R.string.favorit_weg else R.string.favorit, ActionTone.PRIMARY, icon = if (favorit) R.drawable.ic_stern else R.drawable.ic_stern_voll) to umstellen,
+            (ActionItem(R.string.geraet_widget, ActionTone.NORMAL, icon = R.drawable.ic_ctl_plus) to { WidgetPin.geraet(a, card); Unit }).takeIf { !gast && WidgetPin.geht(a) },
+            (ActionItem(R.string.raeume_alles, ActionTone.NORMAL, icon = R.drawable.ic_weiter_pfeil) to { seite(card) }).takeUnless { gast },
+        )
+        ActionDialog.show(a, DeviceLook.shortName(card.name), StartDevices.stateText(card), ActionSheet(wahl.map { it.first }), { wahl[it].second() }, {}, paintScrim = false)
+    }
 
     /** Everything about [card]: a vacuum's sheet (owner 2026-12-15), else its page. */
     fun seite(card: Card) = when {

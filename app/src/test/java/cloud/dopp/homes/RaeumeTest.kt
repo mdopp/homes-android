@@ -128,18 +128,41 @@ class RaeumeTest {
         assertTrue("Kaffeemaschine" in worte(root(a)))
     }
 
+    private fun stern(a: Activity, id: String) = views(root(a)).first { it.tag == id }.findViewById<View>(R.id.row_stern)
+
+    /** The star is the one way to a favourite, on the first day (gestaltung ADR 0003 §4) as ever; quick taps wait their turn, and nothing is switched. */
     @Test
-    fun aLongPressPutsItOnTheStartScreenOrTakesItOff() {
-        val a = seite()
-        fun lange(id: String) = views(root(a)).first { it.tag == id }.performLongClick()
-        lange("switch.kaffee")
-        malen(blatt(), "blatt")
-        tippen(blatt(), "Auf der Startseite zeigen")
-        bis("said") { "Steht jetzt auf deiner Startseite." in worte(root(a)) }
-        lange("light.kueche")
-        tippen(blatt(), "Von der Startseite nehmen")
-        bis("both sent") { gesendet().size == 2 }
+    fun theStarPutsItOnTheStartScreenOrTakesItOff() {
+        val a = Robolectric.buildActivity(RaeumeActivity::class.java, RaeumeActivity.aussuchen(ctx())).setup().visible().get()
+        bis("drawn") { a.findViewById<ViewGroup>(R.id.blatt_inhalt).childCount > 0 }
+        malen(root(a), "aussuchen")
+        assertTrue("Tippe auf den Stern, dann steht das Gerät auf deiner Startseite." in worte(root(a)))
+        assertEquals("Zu den Favoriten", stern(a, "switch.kaffee").contentDescription)
+        stern(a, "switch.kaffee").performClick()
+        assertEquals("said at once", "Aus den Favoriten nehmen", stern(a, "switch.kaffee").contentDescription)
+        stern(a, "light.kueche").performClick()
+        bis("sent") { gesendet().size == 2 }
         assertEquals(listOf("""{"tun":"stern","entity_id":"switch.kaffee","an":true}""", """{"tun":"stern","entity_id":"light.kueche","an":false}"""), gesendet())
+        assertEquals("nothing switched", null, shadowOf(ctx() as android.app.Application).broadcastIntents.firstOrNull { it.component?.className?.contains("WidgetAction") == true })
+        tippen(root(a), "Fertig")
+        assertTrue(a.isFinishing)
+    }
+
+    /** Held: the favourite, the widget that already knows its device, everything about it. */
+    @Test
+    fun heldItOffersFavouriteAndWidget() {
+        shadowOf(android.appwidget.AppWidgetManager.getInstance(ctx())).setRequestPinAppWidgetSupported(true)
+        val a = seite()
+        views(root(a)).first { it.tag == "switch.kaffee" }.performLongClick()
+        shadowOf(Looper.getMainLooper()).idle()
+        blatt().findViewById<View>(com.google.android.material.R.id.design_bottom_sheet).let { v ->
+            v.measure(View.MeasureSpec.makeMeasureSpec(root(a).width, View.MeasureSpec.EXACTLY), View.MeasureSpec.UNSPECIFIED)
+            v.layout(0, 0, v.measuredWidth, v.measuredHeight)
+            malen(v, "blatt")
+        }
+        assertTrue(worte(blatt()).containsAll(listOf("Zu den Favoriten", "Als Widget auf den Startbildschirm", "Alles zu diesem Gerät")))
+        tippen(blatt(), "Zu den Favoriten")
+        bis("said") { "Favorit: steht jetzt auf deiner Startseite." in worte(root(a)) }
     }
 
     @Test

@@ -176,6 +176,15 @@ class DeviceWidgetProvider : FedWidgetProvider(ACTION_REFRESH, 900_000) {
             ctx.sendBroadcast(refreshIntent(ctx, DeviceWidgetProvider::class.java, ACTION_REFRESH, appWidgetId))
         }
 
+        /** Widget [id] shows this device from now on. Keyed by the widget, so binding again overwrites. */
+        fun binden(ctx: Context, id: Int, entityId: String, name: String, domain: String, deviceClass: String?) {
+            WidgetStore.bind(ctx, id, entityId, name, domain, deviceClass)
+            requestRefresh(ctx, id)
+            // one more entity to watch (#48), and the live stream looks again: this may be the first widget
+            cloud.dopp.homes.realtime.WatchSet.postCurrentAsync(ctx)
+            cloud.dopp.homes.realtime.Live.ensure(ctx)
+        }
+
         private fun ids(ctx: Context): IntArray =
             AppWidgetManager.getInstance(ctx).getAppWidgetIds(ComponentName(ctx, DeviceWidgetProvider::class.java))
 
