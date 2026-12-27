@@ -17,17 +17,20 @@ import androidx.media3.session.SessionCommand
 import androidx.media3.session.SessionToken
 import cloud.dopp.homes.R
 import cloud.dopp.homes.auftraege.AuftraegeClient.Antwort
+import cloud.dopp.homes.data.HomesHttp
 import cloud.dopp.homes.data.Napi
 import cloud.dopp.homes.data.ServerStore
+import cloud.dopp.homes.data.Vorrat
 import cloud.dopp.homes.hoeren.musik.Lieder
 import cloud.dopp.homes.hoeren.musik.MusikClient
 import cloud.dopp.homes.hoeren.musik.Sammlung
 import cloud.dopp.homes.hoeren.musik.Schlange
 import com.google.common.util.concurrent.ListenableFuture
+import kotlin.math.max
 import java.util.concurrent.CancellationException
 import java.util.concurrent.ExecutionException
+import java.util.concurrent.ExecutorService
 import java.util.concurrent.Executors
-import kotlin.math.max
 
 /** What one may ask of a speaker: only a look, or an order (the last two for songs in a row); jumping takes seconds, the volume 0 to 1. */
 enum class Befehl { STAND, PAUSE, WEITER, SPRINGEN, LAUT, VOR, ZURUECK, SCHLAF, SCHLAFBIS }
@@ -49,6 +52,9 @@ class Wiedergabe(private val ctx: Context, private val neu: () -> Unit) {
     private val ablage = Ablage.von(ctx)
     private val sammlung = Sammlung.von(ctx)
     private val hinten = Executors.newSingleThreadExecutor()
+
+    /** What must not wait behind an order a speaker takes its time for: the list of speakers, and a newer wish. */
+    private val nebenher = Executors.newCachedThreadPool()
     private val uhr = Handler(Looper.getMainLooper())
     private var verbindung: ListenableFuture<MediaController>? = null
     private var player: MediaController? = null
@@ -98,7 +104,10 @@ class Wiedergabe(private val ctx: Context, private val neu: () -> Unit) {
         player = null
     }
 
-    fun ende() = hinten.shutdown()
+    fun ende() {
+        hinten.shutdown()
+        nebenher.shutdown()
+    }
 
     fun ticken() {
         uhr.removeCallbacksAndMessages(null)
@@ -297,8 +306,17 @@ class Wiedergabe(private val ctx: Context, private val neu: () -> Unit) {
     // --- a speaker at home ---
 
     /** The speakers that take [s]. */
-    fun boxen(s: Stueck, dann: (Antwort<List<Box>>) -> Unit) =
-        hinten({ ctx.applicationContext.let { if (s.musik != null) MusikClient.fuer(it)?.boxen() else HoerenClient.fuer(it)?.lautsprecher() } ?: Antwort.Nein(0, ctx.getString(R.string.share_not_paired)) }, dann)
+    fun boxen(s: Stueck, dann: (Antwort<List<Box>>) -> Unit) = hinten({
+        val app = ctx.applicationContext
+        val a = (if (s.musik != null) MusikClient.fuer(app)?.boxen() else HoerenClient.fuer(app)?.lautsprecher()) ?: Antwort.Nein(0, ctx.getString(R.string.share_not_paired))
+        if (a is Antwort.Ok && a.wert.isNotEmpty()) Vorrat.merke(app, vorrat(s), Box.alsJson(a.wert).toString())
+        a
+    }, nebenher, dann)
+
+    /** The speakers as last seen: they stand there at once (field report 2026-12-27: „Ab und zu sehe ich meine Lautsprecher nicht“). */
+    fun bekannte(s: Stueck): List<Box> = HomesHttp.json(Vorrat.lies(ctx, vorrat(s)))?.let(Box::alle).orEmpty()
+
+    private fun vorrat(s: Stueck) = if (s.musik != null) "boxen_musik" else "boxen"
 
     /** The songs of [q] on [box], the phone's player empty: the row is kept, and it goes on here from there. */
     private fun aufReihe(q: Schlange, box: Box) {
@@ -455,12 +473,14 @@ class Wiedergabe(private val ctx: Context, private val neu: () -> Unit) {
         Abgleich.senden(ctx.applicationContext, s.id)
     }
 
-    /** Asks Homes for another source or place; a refusal is said under the player. No look at what played before counts from here to the answer: it would end what follows. */
+    /** Asks Homes for another source or place; a refusal is said under the player. No look at what played before counts from here to the answer: it would end what follows. The newest wish counts: it does not wait for the one before, whose answer is dropped. */
     private fun <T> fragen(was: (Context) -> Antwort<T>?, dann: (T) -> Unit) {
         haelt = Long.MAX_VALUE
         still = 0L
         befehl++
-        hinten({ was(ctx.applicationContext) ?: Antwort.Nein(0, ctx.getString(R.string.share_not_paired)) }) { a ->
+        val meiner = ++wunsch
+        hinten({ was(ctx.applicationContext) ?: Antwort.Nein(0, ctx.getString(R.string.share_not_paired)) }, nebenher) { a ->
+            if (meiner != wunsch) return@hinten
             haelt = SystemClock.elapsedRealtime() + SAGEN
             befehl++
             if (a is Antwort.Ok) dann(a.wert) else satz = Abgleich.warum(ctx, a)
@@ -468,9 +488,9 @@ class Wiedergabe(private val ctx: Context, private val neu: () -> Unit) {
         ticken()
     }
 
-    private fun <T> hinten(was: () -> T, dann: (T) -> Unit) {
-        if (hinten.isShutdown) return
-        hinten.execute {
+    private fun <T> hinten(was: () -> T, wer: ExecutorService = hinten, dann: (T) -> Unit) {
+        if (wer.isShutdown) return
+        wer.execute {
             val t = was()
             MAIN.post {
                 dann(t)
@@ -510,5 +530,8 @@ class Wiedergabe(private val ctx: Context, private val neu: () -> Unit) {
         }
 
         @Volatile private var befehl = 0
+
+        /** Counts the wishes for another source or place, on the main thread. */
+        private var wunsch = 0
     }
 }

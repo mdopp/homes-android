@@ -254,6 +254,19 @@ this says „… nicht geschaltet“ and offers nothing; a Homes from before nev
 sends it. Tags, the charger and Sprechen show the sentence where they show any
 refusal; Sprechen offers the browser too, see (q).
 
+**With the owner's finger** (homes ADR 0009 §8, owner 2026-12-27; `unterwegs/`): `GET /napi/unterwegs` →
+`{daheim, geraete: [{id, name, seit, dieses?}]}`, the person's phones that may (`seit` in unix seconds); `POST {kurz, jedes}`,
+the public halves (PKIX, base64) of two P-256 keys of Android's keystore, at home only, else 403 `{fehler}`; `POST {aus: id}`
+locks one, from anywhere. Such a phone's 409 carries `X-Homes-Aufgabe`, and `X-Homes-Jedes: 1` where the act wants the finger
+for itself. The app signs `homes-unterwegs-1`, the Aufgabe, the method, the path with its query and the body's SHA-256 (hex), a
+line each, with SHA256withECDSA: with `kurz` (opened by a finger or the screen lock, for five minutes) or `jedes` (each time),
+and sends the same request once more with `X-Homes-Aufgabe` and `X-Homes-Unterschrift` (base64). Only for what a person taps
+(`Finger.FRAGT`), never for a tag or the charger. A widget has no screen to ask on: `WidgetActionActivity` opens and asks the
+same again. Without keys, or after a no, the dialog above.
+
+**Links into the app** (owner 2026-12-27; `widget/LinkActivity.kt`): `https://<Homes>/<page>` for exactly the pages in the
+manifest, and `cloud.dopp.homes://seite/<page>`, Homes' „In der App öffnen“, open the app's screen (`HomesPages.eigener`).
+
 ## (e) Daten sichern
 
 (#194, laib ADR 0029; Homes' side is homes#207.) Under Mehr → Nachrichten

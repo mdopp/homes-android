@@ -5,6 +5,9 @@ import android.content.Context
 import android.content.Intent
 import android.os.Bundle
 import cloud.dopp.homes.data.ApiClient
+import cloud.dopp.homes.data.HomesHttp
+import cloud.dopp.homes.unterwegs.Finger
+import org.json.JSONObject
 import kotlin.concurrent.thread
 
 /**
@@ -38,7 +41,7 @@ class WidgetActionActivity : Activity() {
         }
         // Homes refused the switch because the phone is not at home: say it, offer the browser.
         intent.getStringExtra(EXTRA_UNTERWEGS)?.let {
-            Unterwegs.fragen(this, entityId, it) { finish() }
+            nochmal(entityId, it)
             return
         }
         // Lock chooser (#92) carries no service — the pick names it.
@@ -63,6 +66,14 @@ class WidgetActionActivity : Activity() {
             return
         }
         showConfirm(entityId, service)
+    }
+
+    /** Refused from outside with nobody there to ask: the same call here, where the finger can be asked for; else [satz] and the browser. */
+    private fun nochmal(entityId: String, satz: String) {
+        val dienst = intent.getStringExtra(WidgetActionReceiver.EXTRA_SERVICE)
+        if (dienst == null || !Finger.tresor.da()) return Unterwegs.fragen(this, entityId, satz) { finish() }
+        ActionDialog.scrim(this)
+        runService(entityId, dienst, intent.getStringExtra(WidgetActionReceiver.EXTRA_DATA)?.let(HomesHttp::json), confirmed = false)
     }
 
     /** The question for one service call: the device, how it is now, and the one button that names the service's own direction (#85). */
@@ -97,14 +108,14 @@ class WidgetActionActivity : Activity() {
     }
 
     /**
-     * Run one service for [entityId], then finish. Always `confirmed = true`:
-     * every caller here got an explicit yes from the user first.
+     * Run one service for [entityId], then finish. `confirmed` where the user
+     * gave an explicit yes first; a tap done again ([nochmal]) never is.
      */
-    private fun runService(entityId: String, service: String) {
+    private fun runService(entityId: String, service: String, data: JSONObject? = null, confirmed: Boolean = true) {
         val name = label(entityId)
         thread {
             // The call's own answer decides (#111): a refused "Abschließen" must not end in silence.
-            val r = runCatching { ApiClient(applicationContext).call(entityId, service, confirmed = true) }
+            val r = runCatching { ApiClient(applicationContext).call(entityId, service, confirmed, data, Finger.Wer(name)) }
             val unterwegs = r.exceptionOrNull() as? ApiClient.UnterwegsException
             if (unterwegs == null && r.getOrNull() != true) WidgetActionReceiver.reportFailure(applicationContext, name)
             DeviceTaps.done(applicationContext, entityId)
@@ -137,9 +148,11 @@ class WidgetActionActivity : Activity() {
         const val EXTRA_UNTERWEGS = "unterwegs"
 
         /** The question of [Unterwegs] for a tap that has no screen of its own. */
-        fun unterwegs(ctx: Context, entityId: String, satz: String): Intent = Intent(ctx, WidgetActionActivity::class.java)
+        fun unterwegs(ctx: Context, entityId: String, e: ApiClient.UnterwegsException): Intent = Intent(ctx, WidgetActionActivity::class.java)
             .putExtra(WidgetActionReceiver.EXTRA_ENTITY, entityId)
-            .putExtra(EXTRA_UNTERWEGS, satz)
+            .putExtra(EXTRA_UNTERWEGS, e.satz)
+            .putExtra(WidgetActionReceiver.EXTRA_SERVICE, e.dienst)
+            .putExtra(WidgetActionReceiver.EXTRA_DATA, e.daten)
             .addFlags(ActionDialog.TASK_FLAGS)
     }
 }

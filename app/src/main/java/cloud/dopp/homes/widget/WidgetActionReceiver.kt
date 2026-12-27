@@ -9,6 +9,7 @@ import android.widget.Toast
 import cloud.dopp.homes.R
 import cloud.dopp.homes.data.ApiClient
 import cloud.dopp.homes.ui.HomeActivity
+import cloud.dopp.homes.unterwegs.Finger
 import cloud.dopp.homes.verbindung.Verbindung
 import cloud.dopp.homes.verbindung.Zustand
 import org.json.JSONObject
@@ -40,16 +41,7 @@ class WidgetActionReceiver : BroadcastReceiver() {
         // made there is the confirmation. Handled before the worker thread — no
         // fetch, no service call, so nothing can fire on this path.
         if (op == OP_LOCK_CHOOSE) {
-            if (domain == "lock") {
-                context.startActivity(
-                    Intent(context, WidgetActionActivity::class.java)
-                        .putExtra(EXTRA_ENTITY, entityId)
-                        .putExtra(WidgetActionActivity.EXTRA_NAME, name)
-                        .putExtra(WidgetActionActivity.EXTRA_FEATURES, intent.getIntExtra(WidgetActionActivity.EXTRA_FEATURES, -1))
-                        .putExtra(WidgetActionActivity.EXTRA_LOCK_CHOOSE, true)
-                        .addFlags(ActionDialog.TASK_FLAGS),
-                )
-            }
+            if (domain == "lock") waehlen(context, entityId, name, intent)
             return
         }
         // A start-screen control (owner, 2026-11-03): one named service on this
@@ -62,15 +54,16 @@ class WidgetActionReceiver : BroadcastReceiver() {
         thread {
             try {
                 val api = ApiClient(app)
+                val wer = Finger.Wer(name, still = true) // a widget has no screen to ask on: [WidgetActionActivity] is it
                 // `api.call` RETURNS false on a non-2xx (#111): every branch carries its outcome.
                 val outcome = when {
                     // with data (a brightness, a position, a setpoint) only on what Homes lets
                     // go freely: a refusal there is a failure, not a question
                     op == OP_CALL && data != null ->
-                        runCatching { tapOutcome(api.call(entityId, service!!, data = data)) }
+                        runCatching { tapOutcome(api.call(entityId, service!!, data = data, wer = wer)) }
                             .getOrElse { if (it is ApiClient.SensitiveException) Tap.FAILED else throw it }
                     op == OP_CALL -> callOrConfirm(api, app, entityId, name, service!!)
-                    domain == "light" || domain == "switch" -> tapOutcome(api.call(entityId, "$domain.toggle"))
+                    domain == "light" || domain == "switch" -> tapOutcome(api.call(entityId, "$domain.toggle", wer = wer))
                     domain == "cover" -> {
                         val card = api.getCard(entityId)
                         callOrConfirm(api, app, entityId, name, if (card?.isOn == true) "cover.close_cover" else "cover.open_cover")
@@ -85,7 +78,7 @@ class WidgetActionReceiver : BroadcastReceiver() {
             } catch (e: ApiClient.NotPairedException) {
                 openHome(app)
             } catch (e: ApiClient.UnterwegsException) {
-                app.startActivity(WidgetActionActivity.unterwegs(app, entityId, e.satz))
+                app.startActivity(WidgetActionActivity.unterwegs(app, entityId, e).putExtra(WidgetActionActivity.EXTRA_NAME, name))
                 DeviceTaps.done(app, entityId)
             } catch (e: ApiClient.SensitiveException) {
                 // A directly-called domain turned out to be gated after all: the
@@ -100,6 +93,16 @@ class WidgetActionReceiver : BroadcastReceiver() {
         }
     }
 
+    /** A lock's chooser on a screen of its own (#92). */
+    private fun waehlen(ctx: Context, entityId: String, name: String, tap: Intent) = ctx.startActivity(
+        Intent(ctx, WidgetActionActivity::class.java)
+            .putExtra(EXTRA_ENTITY, entityId)
+            .putExtra(WidgetActionActivity.EXTRA_NAME, name)
+            .putExtra(WidgetActionActivity.EXTRA_FEATURES, tap.getIntExtra(WidgetActionActivity.EXTRA_FEATURES, -1))
+            .putExtra(WidgetActionActivity.EXTRA_LOCK_CHOOSE, true)
+            .addFlags(ActionDialog.TASK_FLAGS),
+    )
+
     /**
      * What one tap achieved. [CONFIRMING] is not a failure — the confirm dialog is
      * on screen and the user has yet to answer — and only [FAILED] earns a
@@ -113,7 +116,7 @@ class WidgetActionReceiver : BroadcastReceiver() {
     /** Run the service; on the 403 sensitive gate, launch the confirm dialog. */
     private fun callOrConfirm(api: ApiClient, app: Context, entityId: String, name: String, service: String): Tap {
         return try {
-            tapOutcome(api.call(entityId, service))
+            tapOutcome(api.call(entityId, service, wer = Finger.Wer(name, still = true)))
         } catch (e: ApiClient.SensitiveException) {
             app.startActivity(
                 Intent(app, WidgetActionActivity::class.java)

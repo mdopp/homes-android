@@ -7,7 +7,6 @@ import cloud.dopp.homes.data.HomesHttp
 import cloud.dopp.homes.data.Napi
 import cloud.dopp.homes.data.Napi.GehoertJson
 import cloud.dopp.homes.data.Napi.GenommenJson
-import cloud.dopp.homes.data.Napi.LautsprecherJson
 import cloud.dopp.homes.data.Napi.MusikDortJson
 import cloud.dopp.homes.data.Napi.PlaylistJson
 import cloud.dopp.homes.data.Napi.SammlungJson
@@ -93,9 +92,7 @@ class MusikClient(private val base: String, private val token: String, private v
     /** The wishes, and the music files that were sent to the box. */
     fun seite(): Antwort<JSONObject> = rufe(Napi.MUSIK_SEITE.request(base, token)) { it }
 
-    fun boxen(): Antwort<List<Box>> = rufe(Napi.MUSIK_BOXEN.request(base, token)) { o ->
-        o.optJSONArray(LautsprecherJson.LAUTSPRECHER)?.objekte()?.map { Box(it.optString(LautsprecherJson.ENTITY_ID), it.optString(LautsprecherJson.NAME), it.optBoolean(LautsprecherJson.GOOGLE, true)) }
-    }
+    fun boxen(): Antwort<List<Box>> = rufe(Napi.MUSIK_BOXEN.request(base, token), Box::alle)
 
     fun auf(box: String, lieder: List<String>, sekunden: Double): Antwort<Dort> =
         Napi.MUSIK_AUF.let { e -> rufe(e.request(base, token, body = e.json(box, JSONArray(lieder), sekunden).asBody()), ::dort) }

@@ -5,6 +5,7 @@ import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
+import android.os.Build
 import android.os.Bundle
 import android.view.View
 import android.view.ViewGroup
@@ -31,6 +32,8 @@ import cloud.dopp.homes.teilen.Austausch
 import cloud.dopp.homes.teilen.Behalten
 import cloud.dopp.homes.teilen.BehalteneActivity
 import cloud.dopp.homes.teilen.GastWlanActivity
+import cloud.dopp.homes.unterwegs.Finger
+import cloud.dopp.homes.unterwegs.UnterwegsActivity
 import cloud.dopp.homes.verbindung.BoxWeg
 import cloud.dopp.homes.verbindung.BoxWegActivity
 import cloud.dopp.homes.widget.HomesPages
@@ -132,6 +135,7 @@ class EinstellungenActivity : AppCompatActivity() {
             Reihe(R.drawable.ic_check, getString(R.string.zahnrad_zeit), null) {
                 ServerStore.baseUrl(this)?.let { Abschnitte.oeffnen(this, HomesPages.url(it, HomesPages.FUER_DICH).toUri()) }
             },
+            zu(R.drawable.ic_finger, R.string.finger_seite, anAus(Finger.tresor.da()), UnterwegsActivity::class.java).takeIf { Build.VERSION.SDK_INT >= Build.VERSION_CODES.P },
             zu(R.drawable.ic_stat_homes, R.string.box_weg_schalter, anAus(BoxWeg.an(this)), BoxWegActivity::class.java).takeIf { BoxWeg.moeglich(this) }, // an admin's
         )
 

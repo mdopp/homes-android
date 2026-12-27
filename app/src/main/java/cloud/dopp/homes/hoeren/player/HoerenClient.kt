@@ -24,11 +24,25 @@ import cloud.dopp.homes.data.json
 import cloud.dopp.homes.data.request
 import okhttp3.OkHttpClient
 import okhttp3.Request
+import org.json.JSONArray
 import org.json.JSONObject
 import java.util.Locale
 
 /** One speaker at home. */
-data class Box(val id: String, val name: String, val google: Boolean = true)
+data class Box(val id: String, val name: String, val google: Boolean = true) {
+    companion object {
+        /** The speakers of an answer, the one reading for songs, episodes, books and the radio: by the name the household gave (owner 2026-12-27). */
+        fun alle(o: JSONObject): List<Box>? = o.optJSONArray(LautsprecherJson.LAUTSPRECHER)?.objekte()?.map {
+            Box(it.optString(LautsprecherJson.ENTITY_ID), it.optString(LautsprecherJson.NAME), it.optBoolean(LautsprecherJson.GOOGLE, true))
+        }
+
+        /** [alle] the other way, to keep them for the next time. */
+        fun alsJson(boxen: List<Box>): JSONObject = JSONObject().put(
+            LautsprecherJson.LAUTSPRECHER,
+            JSONArray(boxen.map { JSONObject().put(LautsprecherJson.ENTITY_ID, it.id).put(LautsprecherJson.NAME, it.name).put(LautsprecherJson.GOOGLE, it.google) }),
+        )
+    }
+}
 
 /** The party for guests: open or not, when it ends by itself (seconds since 1970, 0: never), what their camera opens. */
 data class Party(val an: Boolean, val bis: Long, val link: String?)
@@ -75,13 +89,7 @@ class HoerenClient(private val base: String, private val token: String, private 
         if (teile.isEmpty()) null else b.copy(teile = teile, kapitel = o.optJSONArray(HoerbuchDateienJson.KAPITEL).objekte().map(Kapitel::aus))
     }
 
-    fun lautsprecher(): Antwort<List<Box>> = rufe(Napi.HOEREN_LAUTSPRECHER.request(base, token)) { o ->
-        o.optJSONArray(LautsprecherJson.LAUTSPRECHER)?.objekte()?.map { b ->
-            val name = b.optString(LautsprecherJson.NAME)
-            val raum = b.optString(LautsprecherJson.RAUM)
-            Box(b.optString(LautsprecherJson.ENTITY_ID), if (raum.isEmpty() || name.contains(raum)) name else "$name ($raum)", b.optBoolean(LautsprecherJson.GOOGLE, true))
-        }
-    }
+    fun lautsprecher(): Antwort<List<Box>> = rufe(Napi.HOEREN_LAUTSPRECHER.request(base, token), Box::alle)
 
     /** [url] on [box] from [sekunden] on: whether it went there ([Napi.SPRUNG_JA], [Napi.SPRUNG_NEIN] or that it does not say). */
     fun aufLautsprecher(box: String, url: String, sekunden: Double): Antwort<String> {

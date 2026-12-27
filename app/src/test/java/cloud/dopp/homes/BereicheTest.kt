@@ -153,7 +153,7 @@ class BereicheTest {
         assertEquals(EinstellungenActivity::class.java.name, geoeffnet(start)?.component?.className)
         val a = Robolectric.buildActivity(EinstellungenActivity::class.java).setup().get()
         val z = zeilen(a)
-        assertEquals("Meine Daten is behind Daten sichern", listOf("Apps", "Box", "Wenn du mal Zeit hast"), z.map { it.titel() })
+        assertEquals("Meine Daten is behind Daten sichern", listOf("Apps", "Box", "Wenn du mal Zeit hast", "Unterwegs schalten"), z.map { it.titel() })
         val sichert = a.findViewById<ViewGroup>(R.id.zahnrad_sichert).let { g -> (0 until g.childCount).map { g.getChildAt(it) } }
         assertEquals("aus", sichert.single { it.titel() == "Standort aufzeichnen" }.findViewById<TextView>(R.id.einr_unter).text.toString())
         fun tippen(titel: String): Intent? {

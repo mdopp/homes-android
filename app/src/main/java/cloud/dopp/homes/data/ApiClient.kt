@@ -10,6 +10,7 @@ import cloud.dopp.homes.data.Napi.KoppelnJson
 import cloud.dopp.homes.data.Napi.MerkenJson
 import cloud.dopp.homes.data.Napi.StateJson
 import cloud.dopp.homes.verbindung.Verbindung
+import cloud.dopp.homes.unterwegs.Finger
 import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
 import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.MultipartBody
@@ -42,7 +43,11 @@ class ApiClient(private val ctx: Context) {
     class SensitiveException : Exception("sensitive action needs confirmation")
 
     /** Homes switches nothing for a phone that is not at home (homes ADR 0009); [satz] is its sentence. */
-    class UnterwegsException(val satz: String) : Exception(satz)
+    class UnterwegsException(val satz: String) : Exception(satz) {
+        /** What was asked, to ask it again where the finger can be asked for. */
+        var dienst: String? = null
+        var daten: String? = null
+    }
 
     /**
      * What Share → Homes came to (homes#120): [Kept] — Homes has the note, [said]
@@ -105,19 +110,24 @@ class ApiClient(private val ctx: Context) {
      * Run a scoped HA service on one entity. `service` is dotted
      * (`light.toggle`, `cover.open_cover`). Throws [SensitiveException] on
      * Homes' 403 confirm gate, [UnterwegsException] when the phone is not at
-     * home; returns true on success.
+     * home and its owner's finger did not help ([wer]: what its window says); returns true on success.
      */
     fun call(
         entityId: String,
         service: String,
         confirmed: Boolean = false,
         data: JSONObject? = null,
+        wer: Finger.Wer? = null,
     ): Boolean {
         val body = Napi.HA_CALL.json(entityId, service, data, if (confirmed) true else null).asBody()
-        http.newCall(authed(Napi.HA_CALL, body = body)).execute().use { resp ->
+        http.newCall(authed(Napi.HA_CALL, body = body).fuer(wer)).execute().use { resp ->
             if (resp.code == 403 && ServerStore.zuGast(ctx)) throw UnterwegsException(HomesHttp.satz(resp.body?.string(), Napi.BlattJson.FEHLER).orEmpty())
             if (resp.code == 403) throw SensitiveException()
-            if (resp.code == HttpURLConnection.HTTP_CONFLICT) unterwegs(resp.body?.string())?.let { throw it }
+            if (resp.code == HttpURLConnection.HTTP_CONFLICT) unterwegs(resp.body?.string())?.let {
+                it.dienst = service
+                it.daten = data?.toString()
+                throw it
+            }
             return resp.isSuccessful
         }
     }

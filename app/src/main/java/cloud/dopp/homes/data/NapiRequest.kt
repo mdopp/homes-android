@@ -1,11 +1,13 @@
 package cloud.dopp.homes.data
 
+import cloud.dopp.homes.unterwegs.Finger
 import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.Request
 import okhttp3.RequestBody
 import okhttp3.Response
 import okhttp3.RequestBody.Companion.toRequestBody
 import org.json.JSONObject
+import java.net.HttpURLConnection
 
 /**
  * The one place an [Napi.Endpoint] becomes an HTTP request: the endpoint's
@@ -39,6 +41,17 @@ fun Napi.Endpoint.request(
 
 /** [this] with the phone's languages as `Accept-Language` ([Sprache] puts it on every call). */
 fun Request.inSprache(acceptLanguage: String): Request = newBuilder().header("Accept-Language", acceptLanguage).build()
+
+/** [this] again with the [aufgabe] Homes gave and the phone's [unterschrift] under both (homes ADR 0009 §8). */
+fun Request.unterschrieben(aufgabe: String, unterschrift: String): Request =
+    newBuilder().header(Napi.KOPF_AUFGABE, aufgabe).header(Napi.KOPF_UNTERSCHRIFT, unterschrift).build()
+
+/** [this], and what the finger's window says when Homes wants it; never sent. */
+fun Request.fuer(wer: Finger.Wer?): Request = newBuilder().tag(Finger.Wer::class.java, wer).build()
+
+/** The Aufgabe of a switch refused from outside, and whether it wants the finger for this very act; null: none. */
+fun Response.aufgabe(): Pair<String, Boolean>? =
+    header(Napi.KOPF_AUFGABE)?.takeIf { code == HttpURLConnection.HTTP_CONFLICT }?.let { it to (header(Napi.KOPF_JEDES) != null) }
 
 /** A reply header the endpoint declares ([Napi.Endpoint.replyHeaders]), or null when Homes sent none. */
 fun Response.replyHeader(endpoint: Napi.Endpoint, name: String): String? {

@@ -16,7 +16,7 @@ import java.util.concurrent.TimeUnit
  * carries the phone's language ([Sprache]).
  */
 object HomesHttp {
-    private val shared: OkHttpClient by lazy { OkHttpClient.Builder().addInterceptor(Sprache).addInterceptor(rauswurf).build() }
+    private val shared: OkHttpClient by lazy { OkHttpClient.Builder().addInterceptor(Sprache).addInterceptor(rauswurf).addInterceptor(unterwegs).build() }
 
     /** A guest's access was refused (its value): they were shown out, or the invitation is over. */
     @Volatile
@@ -25,6 +25,18 @@ object HomesHttp {
     private val rauswurf = Interceptor { c ->
         val r = c.request()
         c.proceed(r).also { a -> if (a.code == HttpURLConnection.HTTP_UNAUTHORIZED && r.url.pathSegments.first() == "gast") r.headers[Napi.AUTH_HEADER]?.let(raus) }
+    }
+
+    /** The phone's answer to an Aufgabe (homes ADR 0009 §8, [cloud.dopp.homes.unterwegs.Finger]): the same request, signed; null: it stays refused. */
+    @Volatile
+    var finger: (Request, String, Boolean) -> Request? = { _, _, _ -> null }
+
+    private val unterwegs = Interceptor { c ->
+        val a = c.proceed(c.request())
+        val (aufgabe, jedes) = a.aufgabe() ?: return@Interceptor a
+        val r = finger(c.request(), aufgabe, jedes) ?: return@Interceptor a
+        a.close()
+        c.proceed(r)
     }
 
     /** OkHttp's own default for a timeout not named. */
