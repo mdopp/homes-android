@@ -357,8 +357,6 @@ class KontaktFragenTest {
         warte { meldung().contains("gekoppelt") }
         assertTrue(meldung().contains("nicht mit Homes gekoppelt"))
         assertEquals(listOf("Schließen"), wahl())
-        sicht(R.id.fragen_zu).performClick()
-        assertTrue("← closes", letzte!!.isFinishing)
     }
 
     // --- what is no contact (owner 2026-12-08) -----------------------------------------

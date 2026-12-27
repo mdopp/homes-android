@@ -124,8 +124,8 @@ internal class WlanFormular(
         schreiber().warum(a)?.let { return zeigeStand(it) }
         nachricht = name to n
         wartet = true
-        knopf.text = a.getString(R.string.ausloeser_abbrechen)
-        zeigeStand(a.getString(R.string.wlan_halte, name))
+        knopf.text = a.getString(R.string.wort_abbrechen)
+        zeigeStand(a.getString(R.string.tag_halte, name))
         lesen(name, n)
         main.removeCallbacks(zuSpaet)
         main.postDelayed(zuSpaet, WARTEN_MS)

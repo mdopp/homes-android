@@ -252,7 +252,7 @@ class StandortActivity : AppCompatActivity() {
     /** Sends what waits; [sagen]: the person tapped, the line under the button says how it went. */
     private fun senden(sagen: Boolean) {
         val app = applicationContext
-        if (sagen) zustand(getString(R.string.standort_sendet))
+        if (sagen) zustand(getString(R.string.wort_sendet))
         thread {
             val lauf = runCatching { Aufzeichnung.senden(app, gedraengt = true) }.getOrNull()
             runOnUiThread {

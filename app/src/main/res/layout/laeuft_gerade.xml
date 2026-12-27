@@ -70,7 +70,7 @@
             android:layout_width="48dp"
             android:layout_height="48dp"
             android:background="?attr/selectableItemBackgroundBorderless"
-            android:contentDescription="@string/hoeren_abspielen"
+            android:contentDescription="@string/wort_abspielen"
             android:padding="12dp"
             android:scaleType="fitCenter"
             android:src="@drawable/ic_ctl_play"

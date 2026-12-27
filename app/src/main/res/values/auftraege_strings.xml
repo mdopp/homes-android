@@ -5,8 +5,6 @@
     <string name="auftraege_titel">Werkstatt</string>
     <string name="auftraege_neu">+ Neuer Auftrag</string>
     <string name="auftraege_leer">Noch keine Aufträge. Schreib unten, was die Box tun soll.</string>
-    <string name="auftraege_laedt">Lädt …</string>
-    <string name="auftraege_zurueck">Zurück zur Werkstatt</string>
     <string name="auftraege_waehlen">Wähle links einen Auftrag.</string>
     <string name="auftraege_erledigt">Erledigt (%1$d)</string>
     <string name="auftraege_besprechen_laeuft">Öffnet das Gespräch über Vorschlag #%1$d …</string>
@@ -23,7 +21,6 @@
     <string name="auftraege_stand_laeuft">Läuft</string>
     <string name="auftraege_stand_rueckfrage">Fragt dich</string>
     <string name="auftraege_stand_pruefung">In Prüfung</string>
-    <string name="auftraege_stand_fertig">Fertig</string>
     <string name="auftraege_stand_blockiert">Kommt nicht weiter</string>
     <string name="auftraege_stand_ruht">Zum Nachlesen</string>
     <string name="auftraege_stand_archiviert">Archiviert</string>
@@ -54,7 +51,6 @@
     <string name="auftraege_still">%1$s meldet sich seit %2$d min nicht – du kannst ihn anhalten.</string>
     <string name="auftraege_antwortet">%1$s antwortet …</string>
     <string name="auftraege_los">Los</string>
-    <string name="auftraege_los_laeuft">Startet …</string>
     <string name="auftraege_los_gesagt">Losgeschickt.</string>
     <string name="auftraege_sofort">Sofort losschicken</string>
     <string name="auftraege_sofort_gesagt">Sofort losgeschickt, ohne Besprechung.</string>
@@ -65,15 +61,12 @@
         <item quantity="one">%1$d weggeräumt</item>
         <item quantity="other">%1$d weggeräumt</item>
     </plurals>
-    <string name="auftraege_rueckgaengig">Rückgängig</string>
     <string name="auftraege_raeumt_weg">Räumt weg …</string>
     <string name="auftraege_wegraeumen_nein">Nicht weggeräumt: %1$s</string>
-    <string name="auftraege_anhalten">Anhalten</string>
     <string name="auftraege_anhalten_laeuft">Hält an …</string>
     <string name="auftraege_anhalten_gesagt">Angehalten. Der Auftrag ist wieder in der Besprechung.</string>
     <string name="auftraege_wird_gesendet">wird gesendet …</string>
     <string name="auftraege_nicht_gesendet">Nicht gesendet: %1$s</string>
-    <string name="auftraege_nochmal">Nochmal senden</string>
     <string name="auftraege_neue_nachricht">↓ Neu</string>
     <string name="auftraege_brief">Brief</string>
     <string name="auftraege_brief_zeile">Brief ▸ %1$s</string>
@@ -82,17 +75,11 @@
     <string name="auftraege_brief_fertig_wenn">Fertig, wenn …</string>
     <string name="auftraege_brief_grenzen">Grenzen</string>
     <string name="auftraege_brief_offen">noch offen</string>
-    <string name="auftraege_brief_aendern">Ändern</string>
     <string name="auftraege_brief_auf">Brief, antippen zum Aufklappen</string>
     <string name="auftraege_brief_zu">Brief, antippen zum Zuklappen</string>
-    <string name="auftraege_brief_speichern">Speichern</string>
-    <string name="auftraege_brief_speichert">Speichert …</string>
     <string name="auftraege_brief_was_fehlt">Schreib hinein, was die Werkstatt tun soll.</string>
     <string name="auftraege_feld">Nachricht</string>
     <string name="auftraege_feld_neu">Was soll die Box tun?</string>
-    <string name="auftraege_senden">Senden</string>
-    <string name="auftraege_sendet">Sendet …</string>
-    <string name="auftraege_anhang">Anhängen</string>
     <string name="auftraege_anhang_laeuft">Hängt an …</string>
     <string name="auftraege_anhang_foto">Foto oder Bild</string>
     <string name="auftraege_anhang_datei">Datei</string>
@@ -103,38 +90,26 @@
     <string name="auftraege_anhang_laedt">Bild lädt …</string>
     <string name="auftraege_anhang_datei_zeile">%1$s · %2$s</string>
     <!-- A file that is no picture (field report 2026-12-07): a tap fetches it and opens or shares it (auftraege/Oeffnen.kt) -->
-    <string name="auftraege_datei_oeffnen">Antippen zum Öffnen</string>
-    <string name="auftraege_datei_laedt">Lädt …</string>
     <string name="auftraege_datei_offen">Geöffnet</string>
     <string name="auftraege_datei_in_downloads">In „Downloads“ gespeichert</string>
     <string name="auftraege_datei_keine_app_kurz">Keine App zum Öffnen – antippen und teilen</string>
     <string name="auftraege_datei_weg">Den Anhang gibt es nicht mehr. Öffne den Auftrag neu.</string>
     <string name="auftraege_datei_nicht_abgelegt">Das Telefon konnte die Datei nicht speichern. Mach etwas Platz frei und tippe noch einmal.</string>
-    <string name="auftraege_datei_keine_app">Keine App auf diesem Telefon kann „%1$s“ öffnen. Mit „Teilen“ schickst du die Datei an eine App deiner Wahl.</string>
+    <string name="auftraege_datei_keine_app">Keine App auf diesem Telefon kann diese Datei öffnen. Mit „Teilen“ schickst du sie an eine App deiner Wahl.</string>
     <string name="auftraege_datei_liegt_in_downloads">Sie liegt auch in „Downloads“.</string>
-    <string name="auftraege_datei_teilen">Teilen</string>
-    <string name="auftraege_datei_schliessen">Schließen</string>
     <string name="auftraege_mikro">Diktieren</string>
     <string name="auftraege_mikro_hoert">Hört zu … %1$d:%2$02d</string>
     <string name="auftraege_mikro_stopp">Aufnahme beenden</string>
-    <string name="auftraege_mikro_erkennt">Erkennt …</string>
     <string name="auftraege_mikro_erlaubnis">Zum Diktieren braucht Homes das Mikrofon. Erlaube es, oder nimm die Diktierfunktion der Tastatur.</string>
-    <string name="auftraege_mikro_kaputt">Das Mikrofon ließ sich nicht öffnen.</string>
     <string name="auftraege_mikro_nichts">Nichts aufgenommen. Halte das Telefon näher und versuch es noch einmal.</string>
-    <string name="auftraege_neu_laeuft">Legt an …</string>
-    <string name="auftraege_abbrechen">Abbrechen</string>
     <string name="auftrag_skizze_flaeche">Zeichenfläche</string>
-    <string name="auftrag_skizze_zurueck">Rückgängig</string>
-    <string name="auftrag_skizze_senden">Anhängen</string>
     <string name="auftrag_teilen_label">An die Werkstatt</string>
     <string name="auftrag_teilen_nichts">Hier kam nichts an, was ein Auftrag aufnehmen kann.</string>
     <string name="auftrag_teilen_oeffnen">Auftrag öffnen</string>
-    <string name="auftrag_teilen_schliessen">Fertig</string>
     <!-- Skills (laib ADR 0039 §6; the owner's sketch 2026-12-06): a tab beside the Aufträge, an edit or a trial is a card -->
     <string name="skills_titel">Skills</string>
     <string name="skills_suchen">Skill suchen</string>
     <string name="skills_waehlen">Wähle links einen Skill.</string>
-    <string name="skills_zurueck">Zurück zu den Skills</string>
     <string name="skills_leer">Die Box hat noch keine Skills.</string>
     <string name="skills_nochmal">Antippen, um es noch einmal zu versuchen.</string>
     <!-- the kept list stands, and asking Homes for the new one failed -->
@@ -148,7 +123,6 @@
     <string name="skills_werkzeuge">Erlaubte Werkzeuge</string>
     <string name="skills_werkzeuge_keine">die des Arbeiters, keine eigene Grenze</string>
     <string name="skills_anweisung">Anweisung</string>
-    <string name="skills_bearbeiten">Bearbeiten</string>
     <string name="skills_ausprobieren">Ausprobieren</string>
     <string name="skills_laeuft">läuft …</string>
     <string name="skills_probe">Probe</string>

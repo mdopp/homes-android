@@ -41,7 +41,8 @@ internal class TagAutomationen(
     private val karte = a.findViewById<View>(R.id.ausloeser_automationen)
     private val liste = a.findViewById<LinearLayout>(R.id.ausloeser_auto_liste)
     private val verbinden = a.findViewById<Button>(R.id.ausloeser_auto_verbinden)
-    private val suche = a.findViewById<EditText>(R.id.ausloeser_auto_suche)
+    private val suchzeile = a.findViewById<View>(R.id.such_zeile)
+    private val suche = a.findViewById<EditText>(R.id.such_feld)
     private val treffer = a.findViewById<LinearLayout>(R.id.ausloeser_auto_treffer)
     private val neu = a.findViewById<Button>(R.id.ausloeser_auto_neu)
     private val satz = a.findViewById<EditText>(R.id.ausloeser_auto_satz)
@@ -60,9 +61,10 @@ internal class TagAutomationen(
 
     init {
         verbinden.setOnClickListener {
-            zeigeSuche(!suche.isVisible)
-            if (suche.isVisible) suchen()
+            zeigeSuche(!suchzeile.isVisible)
+            if (suchzeile.isVisible) suchen()
         }
+        suche.setHint(R.string.ausloeser_auto_suche)
         suche.doAfterTextChanged {
             main.removeCallbacks(suchen)
             main.postDelayed(suchen, TIPPEN_MS)
@@ -125,7 +127,7 @@ internal class TagAutomationen(
     }
 
     private fun zeigeSuche(an: Boolean) {
-        suche.isVisible = an
+        suchzeile.isVisible = an
         treffer.isVisible = an
         if (!an) treffer.removeAllViews()
     }
@@ -152,11 +154,11 @@ internal class TagAutomationen(
 
     private fun suchen() {
         val t = tag ?: return
-        if (!suche.isVisible) return // the field cleared by a new tag: nothing to look for
+        if (!suchzeile.isVisible) return // the field cleared by a new tag: nothing to look for
         val k = kopplung() ?: return stand(Ausloeser.NICHT_GEKOPPELT)
         val q = suche.text.toString()
         treffer.removeAllViews()
-        treffer.addView(zeile(a.getString(R.string.ausloeser_auto_sucht)))
+        treffer.addView(zeile(a.getString(R.string.wort_sucht)))
         thread(name = "automationen") {
             val antwort = AusloeserClient(k.first, k.second).automationen(q)
             a.runOnUiThread { if (!a.isFinishing && tag?.tag == t.tag && suche.text.toString() == q) zeigeTreffer(t, antwort) }
@@ -221,7 +223,7 @@ internal class TagAutomationen(
 
     private fun schreiben(art: AusloeserClient.Art, t: AusloeserClient.Tag, automation: String?, text: String?) {
         val k = kopplung() ?: return stand(Ausloeser.NICHT_GEKOPPELT)
-        laeuft(true, a.getString(R.string.ausloeser_auto_schreibt))
+        laeuft(true, a.getString(R.string.wort_speichert))
         thread(name = "tag-aendern") {
             val antwort = AusloeserClient(k.first, k.second, AusloeserClient.LANGSAM).aendern(art, t.tag, automation, text, bestaetigt = true)
             a.runOnUiThread {

@@ -46,7 +46,7 @@ class MusikDateienActivity : Blatt(R.string.musik_dateien, HomesPages.MUSIK, Nap
         }
         if (stand != MusikWort.NICHT) return
         knopf(v, R.id.zeile_nochmal, R.string.musik_nochmal_laeuft, d, MusikWort.NOCHMAL)
-        if (d.optBoolean(MusikSeiteJson.LOESCHEN)) knopf(v, R.id.zeile_loeschen, R.string.musik_loeschen_laeuft, d, MusikWort.LOESCHEN)
+        if (d.optBoolean(MusikSeiteJson.LOESCHEN)) knopf(v, R.id.zeile_loeschen, R.string.wort_loescht, d, MusikWort.LOESCHEN)
     }
 
     private fun knopf(v: View, id: Int, @StringRes warte: Int, d: JSONObject, was: String) {
@@ -64,7 +64,7 @@ class MusikDateienActivity : Blatt(R.string.musik_dateien, HomesPages.MUSIK, Nap
         tun(Napi.MUSIK_DATEI, body, knopf, warte) { a ->
             val satz = HomesHttp.text(a, BlattJson.SATZ) ?: return@tun
             val id = HomesHttp.text(a, MusikDateiJson.ZURUECK) ?: return@tun leiste.sagen(satz)
-            leiste.sagen(satz) { datei(Napi.MUSIK_DATEI.json(MusikWort.ZURUECKHOLEN, null, null, id), null, R.string.blatt_moment) }
+            leiste.sagen(satz) { datei(Napi.MUSIK_DATEI.json(MusikWort.ZURUECKHOLEN, null, null, id), null, R.string.wort_moment) }
         }
     }
 }

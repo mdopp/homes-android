@@ -6,8 +6,6 @@
     <string name="teilen_neu_zeile">Ein neuer Auftrag nur hierfür</string>
     <string name="teilen_ziele_laden">Lädt deine Aufträge …</string>
     <string name="teilen_notiz">Notiz dazu (wenn du willst)</string>
-    <string name="teilen_senden">Senden</string>
-    <string name="teilen_nochmal">Nochmal senden</string>
     <plurals name="teilen_dateien">
         <item quantity="one">eine Datei</item>
         <item quantity="other">%1$d Dateien</item>

@@ -5,7 +5,6 @@
     <string name="kontakte_feld">Name, Nummer …</string>
     <string name="kontakte_neu">Jemanden dazunehmen</string>
     <string name="kontakte_meine">Meine Karte</string>
-    <string name="kontakte_teilen">Teilen</string>
     <string name="kontakte_keiner">Niemand passt zu „%1$s“. Mit dem Plus nimmst du jemanden dazu.</string>
     <string name="kontakte_kein_gast">Gerade ist niemand eingeladen. Mit dem Plus lädst du jemanden ein.</string>
     <string name="kontakte_wer">Wer kommt dazu?</string>
@@ -27,12 +26,10 @@
     <string name="kontakte_alle">Wieder alle zeigen</string>
     <string name="kontakt_fehlt">Fehlt noch: %1$s</string>
     <!-- what a button of an asking page asks for (ui/FrageBlatt.kt) -->
-    <string name="frage_suchen">Suchen</string>
     <string name="frage_frei">Suchen oder selbst schreiben</string>
     <string name="kontakt_leer">Mehr als der Name ist nicht bekannt.</string>
     <string name="kontakt_pruefen">Daten prüfen lassen</string>
     <string name="kontakt_pruefen_was">Schickt einen Link, über den die Person ihre Daten selbst ergänzt</string>
-    <string name="kontakt_bearbeiten">Bearbeiten</string>
     <string name="kontakt_ohne_recht">Ohne Zugriff auf Kontakte geht das nicht. Erlaube ihn in den Android-Einstellungen unter Apps, Homes.</string>
     <string name="kontakt_nicht_hier">Dieser Kontakt ist nicht auf diesem Handy. Ändere ihn auf dem Handy, von dem er kommt.</string>
     <string name="kontakt_noch_nicht_hier">Dieser Kontakt ist noch nicht auf diesem Handy. Tippe dort auf „Jetzt abgleichen“, dann kannst du ihn bearbeiten.</string>

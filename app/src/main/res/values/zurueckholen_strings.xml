@@ -23,19 +23,14 @@
     <string name="zurueck_whatsapp_schritt4">4. Jetzt WhatsApp öffnen, mit derselben Nummer anmelden und „Wiederherstellen“ wählen.</string>
 
     <string name="zurueck_ordner_waehlen">Ordner wählen</string>
-    <string name="zurueck_ordner_freigeben">Ordner freigeben</string>
     <string name="zurueck_ordner_neu">Anderen Ordner wählen</string>
     <string name="zurueck_ordner_nein">Noch kein Ordner gewählt.</string>
     <string name="zurueck_ordner_ja">Ordner: %1$s</string>
     <string name="zurueck_ordner_weg">Der Ordner %1$s ist nicht mehr freigegeben: wähle ihn neu.</string>
     <string name="zurueck_ordner_verweigert">Android hat die Freigabe nicht behalten. Wähle den Ordner noch einmal.</string>
     <string name="zurueck_ordner_falsch">Das ist nicht der WhatsApp-Ordner. Wähle „Android/media/com.whatsapp/WhatsApp“ oder „Android/media“.</string>
-    <string name="zurueck_kein_picker">Auf diesem Handy gibt es keine Ordnerauswahl.</string>
     <string name="zurueck_erst_ordner">Wähle zuerst den Ordner.</string>
 
-    <string name="zurueck_holen">Zurückholen</string>
-    <string name="zurueck_weiter">Weiter</string>
-    <string name="zurueck_anhalten">Anhalten</string>
     <string name="zurueck_prueft">Schaut nach, was im Ordner schon liegt …</string>
     <string name="zurueck_laeuft">Holt die Sicherung …</string>
     <plurals name="zurueck_laeuft_gesamt">

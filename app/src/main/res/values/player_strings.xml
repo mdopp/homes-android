@@ -7,8 +7,6 @@
         <item quantity="one">%1$d neue Folge.</item>
         <item quantity="other">%1$d neue Folgen.</item>
     </plurals>
-    <string name="hoeren_noch_einmal">Noch einmal versuchen</string>
-    <string name="hoeren_neue">Neu für dich</string>
     <string name="hoeren_podcasts">Podcasts</string>
     <string name="hoeren_buecher">Hörbücher</string>
     <string name="hoeren_folgen">Folgen</string>
@@ -23,7 +21,6 @@
     <string name="hoeren_zuletzt">zuletzt am %1$s</string>
     <string name="hoeren_reiter_alles">Alles</string>
     <string name="hoeren_reiter_buecher">Bücher</string>
-    <string name="hoeren_reiter_weiter">Weiter</string>
     <string name="hoeren_suche_gast">Was möchtest du hören?</string>
     <string name="hoeren_suche">Lied, Podcast oder Buch suchen</string>
     <string name="hoeren_nichts_begonnen">Noch nichts angefangen. Such dir unter „Podcasts“ oder „Bücher“ etwas aus.</string>
@@ -31,7 +28,6 @@
     <string name="hoeren_einzelne">Einzelne Hörbücher</string>
     <string name="hoeren_sortiert">Sortiert: %1$s</string>
     <string name="hoeren_nach_name">Nach Name</string>
-    <string name="hoeren_nach_gehoert">Zuletzt gehört</string>
     <string name="hoeren_nach_dazu">Neu dazugekommen</string>
     <string name="hoeren_keine_folgen">Hier ist noch keine Folge angekommen.</string>
 
@@ -43,9 +39,7 @@
     <string name="hoeren_weggelegt">„%1$s“ steht nicht mehr unter „Weiter“.</string>
     <string name="hoeren_nochmal">Nochmal</string>
     <string name="hoeren_knopf_fuer">%1$s: %2$s</string>
-    <string name="hoeren_weg_frage">„%1$s“ vom Handy löschen? Du kannst es jederzeit wieder laden.</string>
-    <string name="hoeren_weg">Löschen</string>
-    <string name="hoeren_nein">Abbrechen</string>
+    <string name="hoeren_weg_frage">Vom Handy löschen? Du kannst es jederzeit wieder laden.</string>
 
     <string name="hoeren_min" tools:ignore="PluralsCandidate">%1$d Min.</string>
     <string name="hoeren_std" tools:ignore="PluralsCandidate">%1$d Std. %2$d Min.</string>
@@ -61,7 +55,7 @@
     <string name="hoeren_beenden">Abo beenden</string>
     <string name="hoeren_icon">Icon anlegen</string>
     <string name="hoeren_sucht_neueste">Sucht die neueste Folge …</string>
-    <string name="hoeren_ende_frage">„%1$s“ nicht mehr abonnieren? Seine geladenen Folgen verschwinden vom Handy.</string>
+    <string name="hoeren_ende_frage">Nicht mehr abonnieren? Die geladenen Folgen verschwinden vom Handy.</string>
     <string name="hoeren_endet">Beendet das Abo …</string>
 
     <string name="hoeren_kein_netz">Kein Netz. Was geladen ist, kannst du hören.</string>
@@ -74,15 +68,12 @@
     <string name="hoeren_kanal">Podcasts, Bücher, Radio</string>
     <string name="hoeren_zurueck">30 Sekunden zurück</string>
     <string name="hoeren_vor">30 Sekunden vor</string>
-    <string name="hoeren_pause">Pause</string>
-    <string name="hoeren_abspielen">Abspielen</string>
     <string name="hoeren_tempo">Tempo %1$s</string>
     <string name="hoeren_stelle">%1$s von %2$s</string>
     <string name="hoeren_tempo_wort">Tempo</string>
     <string name="hoeren_kapitel">Kapitel</string>
     <string name="hoeren_kapitel_zurueck">Ein Kapitel zurück</string>
     <string name="hoeren_kapitel_vor">Ein Kapitel vor</string>
-    <string name="hoeren_puffert">Lädt …</string>
     <string name="hoeren_holt_buch">Holt das Hörbuch …</string>
     <string name="hoeren_zu_ende">Zu Ende gehört.</string>
     <string name="hoeren_nicht_hier">Keine Verbindung, und hier ist es noch nicht geladen. Sobald du Netz hast, tippe auf Abspielen.</string>
@@ -94,12 +85,10 @@
     <string name="hoeren_lautsprecher">Lautsprecher</string>
     <string name="boxen_wo">Wo soll es spielen?</string>
     <string name="boxen_sucht">Sucht eure Lautsprecher …</string>
-    <string name="boxen_handy">Dieses Handy</string>
     <string name="boxen_hier">spielt hier</string>
     <string name="party">Party</string>
     <string name="party_kurz">Gäste scannen einen Code und legen Lieder dazu.</string>
     <string name="party_wo">Party · %1$s</string>
-    <string name="party_fragt">Einen Moment …</string>
     <string name="party_vorher">Gäste in eurem WLAN scannen einen Code und legen Lieder dazu. Überspringen können sie nichts. Um 6 Uhr morgens ist von selbst Schluss.</string>
     <string name="party_ohne_box">Gerade spielt kein Lautsprecher. Such zuerst einen aus, dort landen dann die Lieder der Gäste.</string>
     <string name="party_an">Wer den Code in eurem WLAN scannt, kann Lieder dazulegen. Spielt die Musik auf einem Bildschirm, steht er auch dort.</string>
@@ -108,10 +97,8 @@
     <string name="party_morgen">Endet von selbst morgen um %1$s Uhr.</string>
     <string name="party_immer">Die Party ist an der Box fest eingeschaltet.</string>
     <string name="party_starten">Party starten</string>
-    <string name="party_startet">Startet …</string>
     <string name="party_beenden">Party beenden</string>
     <string name="party_endet">Beendet …</string>
-    <string name="party_nochmal">Noch einmal versuchen</string>
     <string name="hoeren_keine_box">Gerade ist kein Lautsprecher da, der das spielen kann.</string>
     <string name="hoeren_box_startet">Startet auf „%1$s“ …</string>
     <!-- Under the title in Android's own controls: who, and which speaker. -->
@@ -124,37 +111,32 @@
     <string name="hoeren_laut">Lautstärke</string>
 
     <string name="radio">Radio</string>
-    <string name="radio_sender">Radiosender</string>
     <string name="radio_leer">Noch keine Sender. Füge unten euren ersten hinzu.</string>
     <string name="radio_aendern">Sender hinzufügen oder löschen</string>
     <string name="radio_nur_box">Nur auf Lautsprechern</string>
     <string name="radio_nur_box_satz">Diesen Sender kann das Handy nicht spielen. Tippe auf „Lautsprecher“.</string>
     <string name="radio_still">Der Sender ist gerade nicht zu erreichen. Radio braucht Netz. Tippe auf Abspielen, um es noch einmal zu versuchen.</string>
     <string name="radio_stopp">Stoppen</string>
-    <string name="radio_webseite">Zur Webseite</string>
     <string name="radio_name">Name des Senders</string>
     <string name="radio_wie">Gib oben den Namen ein, zum Beispiel „WDR 2“. Die Liste gilt für alle zu Hause, auch für das Sprachgerät.</string>
     <string name="radio_eure">Eure Sender</string>
     <string name="radio_sucht">Sucht Sender …</string>
     <string name="radio_schon">Steht schon in eurer Liste</string>
     <string name="radio_dazu_laeuft">Fügt „%1$s“ hinzu …</string>
-    <string name="radio_weg_frage">„%1$s“ löschen? Der Sender ist dann für alle zu Hause weg.</string>
+    <string name="radio_weg_frage">Löschen? Der Sender ist dann für alle zu Hause weg.</string>
     <string name="radio_weg_laeuft">Löscht „%1$s“ …</string>
     <string name="radio_weg">„%1$s“ ist gelöscht.</string>
-    <string name="radio_dazu">Radiosender</string>
 
     <!-- Musik (hoeren/musik) -->
     <string name="musik_zurueck">Lied davor</string>
     <string name="musik_vor">Nächstes Lied</string>
     <string name="musik_mischen">Mischen</string>
-    <string name="musik">Musik</string>
     <string name="musik_mix">Dein Mix</string>
     <string name="musik_mix_spielen">Dein Mix abspielen</string>
     <plurals name="musik_mix_lieder">
         <item quantity="one">%d Lied, jeden Montag neu</item>
         <item quantity="other">%d Lieder, jeden Montag neu</item>
     </plurals>
-    <string name="musik_zuletzt">Zuletzt gehört</string>
     <string name="musik_sammlung">Eure Sammlung</string>
     <string name="musik_lieblinge">Favoriten</string>
     <string name="musik_lieblinge_leer">Tippe bei einem Lied oder Album auf den Stern, dann steht es hier.</string>
@@ -172,7 +154,6 @@
     <string name="musik_entdecken">Neue Bands entdecken</string>
     <string name="musik_nicht_dabei">Nicht dabei?</string>
     <string name="musik_wuenschen">„%s“ wünschen</string>
-    <string name="musik_abspielen">Abspielen</string>
     <string name="musik_griff">%s verschieben</string>
     <plurals name="musik_lieder_zahl">
         <item quantity="one">%d Lied</item>
@@ -199,9 +180,8 @@
     <string name="musik_playlist_da">Steht in der Playlist.</string>
     <string name="musik_playlist_angelegt">Die Playlist ist angelegt.</string>
     <string name="musik_playlist_name">Name</string>
-    <string name="musik_playlist_weg_frage">Playlist „%s“ löschen? Die Lieder bleiben in der Sammlung.</string>
+    <string name="musik_playlist_weg_frage">Playlist löschen? Die Lieder bleiben in der Sammlung.</string>
     <string name="musik_umbenennen">Umbenennen</string>
-    <string name="musik_name_fertig">Fertig</string>
     <string name="musik_raus">„%s“ ist aus der Playlist genommen.</string>
     <string name="musik_art_band">Band · %s</string>
     <string name="musik_art_album">Album · %s</string>

@@ -101,7 +101,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="@dimen/space_xs"
-                    android:text="@string/zurueck_holen" />
+                    android:text="@string/wort_zurueckholen" />
 
                 <TextView
                     android:id="@+id/signal_meldung"
@@ -166,7 +166,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="@dimen/space_xs"
-                    android:text="@string/zurueck_ordner_freigeben" />
+                    android:text="@string/ordner_freigeben" />
 
                 <TextView
                     style="@style/Text.Homes.Body"
@@ -180,7 +180,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="@dimen/space_xs"
-                    android:text="@string/zurueck_holen" />
+                    android:text="@string/wort_zurueckholen" />
 
                 <TextView
                     android:id="@+id/whatsapp_meldung"
@@ -232,7 +232,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="@dimen/space_xs"
-                android:text="@string/zurueck_anhalten"
+                android:text="@string/wort_anhalten"
                 android:visibility="gone" />
         </LinearLayout>
     </androidx.core.widget.NestedScrollView>

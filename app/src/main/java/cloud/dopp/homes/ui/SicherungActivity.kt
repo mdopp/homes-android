@@ -170,7 +170,7 @@ class SicherungActivity : AppCompatActivity() {
         try {
             if (q == Quelle.WHATSAPP) waehleWhatsapp.launch(SafOrdner.WHATSAPP_START) else waehleSignal.launch(store.ordner(q))
         } catch (e: Exception) {
-            zustand(getString(R.string.sicherung_kein_picker))
+            zustand(getString(R.string.ordner_kein_picker))
         }
     }
 

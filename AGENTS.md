@@ -325,6 +325,16 @@ before the gate, so the old findings pass while nothing new joins them.
   file — Kotlin, XML, manifest, e2e, workflows — names. Nothing names it:
   delete it; only its own file does: make it private. Baseline:
   `scripts/deadcode-baseline.txt`.
+- **Everything once** (`python3 scripts/einmal.py`; owner 2026-12-27: „Wir
+  sollten alles auf Duplikate prüfen und immer die selben Controls nutzen. Es
+  gilt immer: single source of truth“). Before you build a control, a list or a
+  word, look for the one that is there and use it: a question is a sheet from
+  below (`widget/Frage.kt`), a search field `res/layout/such_feld.xml`, a word
+  several places share stands in `res/values/worte_strings.xml`. The check
+  fails on an AlertDialog, a second search field, a text under two names and
+  60 equal tokens of Kotlin in two places. Two screens that show the same
+  thing (the speakers, a list) use the same code; the check cannot see that a
+  copy was written differently, you can. Baseline: `scripts/einmal-baseline.txt`.
 - **Line caps** (`sh scripts/loc.sh`): each package's production lines
   under its cap, set at its size on 2026-11-03 plus 5 %; tests are counted,
   not capped. Raising a cap is the owner's call, in the same PR, with its
@@ -435,7 +445,7 @@ app/src/test/  JVM tests with Robolectric, including the preview renders
 e2e/           emulator runs (.github/workflows/live-e2e.yml)
 art/icon.svg   the one icon master; scripts/icons renders every PNG
 config/        detekt.yml
-scripts/       loc.sh, deadcode.py, detekt-ratchet.sh, farben.py, readme_langs.py, icons/
+scripts/       loc.sh, deadcode.py, einmal.py, detekt-ratchet.sh, farben.py, readme_langs.py, icons/
 docs/          CONTRACT (the seam with Homes), DESIGN (the look), img/ (README pictures)
 ```
 
@@ -444,7 +454,8 @@ docs/          CONTRACT (the seam with Homes), DESIGN (the look), img/ (README p
 - Plain Gradle: `./gradlew :app:assembleDebug`, `./gradlew
   :app:testDebugUnitTest`, `./gradlew :app:lintDebug`, `sh
   scripts/detekt-ratchet.sh`, `sh scripts/loc.sh`, `python3
-  scripts/deadcode.py`, `python3 scripts/farben.py`.
+  scripts/deadcode.py`, `python3 scripts/einmal.py`, `python3
+  scripts/farben.py`.
 - CI (`.github/workflows/android-build.yml`) builds and tests every pull
   request and runs the code gates. There is no local Android SDK in the
   Werkstatt: CI is the proof for build, tests and gates.

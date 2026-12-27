@@ -23,7 +23,7 @@ enum class Reiter {
 }
 
 /** How the books are sorted. */
-enum class Ordnung(val wort: Int) { NAME(R.string.hoeren_nach_name), GEHOERT(R.string.hoeren_nach_gehoert), DAZU(R.string.hoeren_nach_dazu) }
+enum class Ordnung(val wort: Int) { NAME(R.string.hoeren_nach_name), GEHOERT(R.string.wort_zuletzt_gehoert), DAZU(R.string.hoeren_nach_dazu) }
 
 /** Where one is: a part, or the page of one podcast or of one author, the one to add and delete stations ([sender]), or all that was heard ([gehoert]). */
 data class Ort(val reiter: Reiter = Reiter.ALLES, val feed: String? = null, val autor: String? = null, val sender: Boolean = false, val gehoert: Boolean = false) {
@@ -81,7 +81,7 @@ class Liste(private val ctx: Context, private val ablage: Ablage, private val sp
     }
 
     /** Of every podcast its newest episode, unless begun or heard. */
-    private fun neue() = abschnitt(R.string.hoeren_neue, ablage.podcasts.mapNotNull { it.folgen.firstOrNull() }.filter { ablage.neu(it.id) }.sortedByDescending { it.am }.map { reihe(it).copy(weglegen = true) })
+    private fun neue() = abschnitt(R.string.wort_neu_fuer_dich, ablage.podcasts.mapNotNull { it.folgen.firstOrNull() }.filter { ablage.neu(it.id) }.sortedByDescending { it.am }.map { reihe(it).copy(weglegen = true) })
 
     /** A piece that was heard; [offen]: begun, and to be put out of „Weiter“. */
     fun gehoert(s: Stueck, offen: Boolean) = reihe(s).copy(weglegen = offen)

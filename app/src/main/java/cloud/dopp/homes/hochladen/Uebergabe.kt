@@ -76,7 +76,7 @@ object Uebergabe {
     fun sagen(a: Activity, title: String, message: String) {
         ActionDialog.show(
             activity = a, title = title, message = message, sheet = ActionSheet(emptyList()),
-            onPick = { a.finish() }, onCancel = { a.finish() }, footer = a.getString(R.string.share_done),
+            onPick = { a.finish() }, onCancel = { a.finish() }, footer = a.getString(R.string.wort_fertig),
         )
     }
 }

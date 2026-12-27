@@ -43,7 +43,7 @@ class NotizenActivity : SuchBlatt(R.string.notizen_titel, HomesPages.NOTIZEN, Na
         val da = objekte(o, NotizJson.NOTIZEN).filter { Suche.passt(worte, it.optString(BlattJson.TITEL), it.optString(BlattJson.TEXT)) }
         if (!sucht) HomesHttp.text(o, NotizJson.HINWEIS)?.let { zeile(k, null, it) }
         da.forEach { n -> reihe(k, n.optString(BlattJson.TITEL), n.optString(BlattJson.TEXT)) { notiz.launch(NotizActivity.Ziel(n.optString(NotizJson.NAME))) } }
-        if (sucht) zeile(k, null, getString(R.string.suche_sucht))
+        if (sucht) zeile(k, null, getString(R.string.wort_sucht))
         if (gesucht.isEmpty()) dazu(o, inhalt)
     }
 
@@ -59,7 +59,7 @@ class NotizenActivity : SuchBlatt(R.string.notizen_titel, HomesPages.NOTIZEN, Na
 
     private fun verschwunden(k: ViewGroup, w: JSONObject) {
         val wort = zeile(k, w.optString(BlattJson.TITEL), w.optString(BlattJson.TEXT)).also { z -> z.setOnClickListener { zurueck(w.optString(FuerDichJson.ID)) } }
-        wort.findViewById<TextView>(R.id.zeile_wort).setText(R.string.notiz_zurueck)
+        wort.findViewById<TextView>(R.id.zeile_wort).setText(R.string.wort_zurueckholen)
     }
 
     private fun geloescht(korb: String) = leiste.sagen(getString(R.string.notiz_geloescht)) { zurueck(korb) }

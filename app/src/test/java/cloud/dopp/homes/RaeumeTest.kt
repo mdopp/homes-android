@@ -118,7 +118,7 @@ class RaeumeTest {
     @Test
     fun aWordFindsADeviceOrARoom() {
         val a = seite()
-        val feld = a.findViewById<EditText>(R.id.raeume_feld)
+        val feld = a.findViewById<EditText>(R.id.such_feld)
         feld.setText("kuch")
         assertTrue("its room", "Tischlampe" in worte(root(a)))
         assertFalse("Kaffeemaschine" in worte(root(a)))

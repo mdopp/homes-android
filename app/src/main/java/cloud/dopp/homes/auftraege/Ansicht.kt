@@ -282,7 +282,7 @@ object Ansicht {
         Brett.LAEUFT to R.string.auftraege_stand_laeuft,
         Brett.RUECKFRAGE to R.string.auftraege_stand_rueckfrage,
         Brett.PRUEFUNG to R.string.auftraege_stand_pruefung,
-        Brett.FERTIG to R.string.auftraege_stand_fertig,
+        Brett.FERTIG to R.string.wort_fertig,
         Brett.BLOCKIERT to R.string.auftraege_stand_blockiert,
         Brett.ARCHIVIERT to R.string.auftraege_stand_archiviert,
     )

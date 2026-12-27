@@ -77,7 +77,7 @@ internal class Wuensche(
     }
 
     private fun haken(w: JSONObject, was: String, fertig: () -> Unit) =
-        ruf(Napi.WUENSCHE.json(was, null, null, w.optString(WunschJson.LISTE), w.optString(WunschJson.ID)), R.string.blatt_moment) { fertig() }
+        ruf(Napi.WUENSCHE.json(was, null, null, w.optString(WunschJson.LISTE), w.optString(WunschJson.ID)), R.string.wort_moment) { fertig() }
 
     private fun ruf(body: JSONObject, @StringRes warte: Int, fertig: (JSONObject) -> Unit) = tun(body, warte) { o -> o?.let(fertig) }
 
@@ -102,7 +102,7 @@ internal class Wuensche(
             feld.requestFocus()
             return sagen(a.getString(R.string.gesehen_welcher), null)
         }
-        ruf(Napi.WUENSCHE.json(WunschWort.DAZU, titel, art, null, null), R.string.gesehen_wunsch_laeuft) { o -> // refused: the title stays in the field
+        ruf(Napi.WUENSCHE.json(WunschWort.DAZU, titel, art, null, null), R.string.wort_sucht) { o -> // refused: the title stays in the field
             if (feld.text.toString().trim() == titel) feld.setText("")
             HomesHttp.text(o, BlattJson.SATZ)?.let { sagen(it, null) }
         }

@@ -209,7 +209,7 @@
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="@dimen/space_xs"
-                        android:text="@string/ausloeser_abbrechen" />
+                        android:text="@string/wort_abbrechen" />
 
                     <TextView
                         android:id="@+id/wlan_stand"
@@ -305,7 +305,7 @@
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
                             android:layout_marginTop="@dimen/space_xs"
-                            android:text="@string/ausloeser_abbrechen" />
+                            android:text="@string/wort_abbrechen" />
                     </LinearLayout>
                 </LinearLayout>
 
@@ -412,7 +412,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="@dimen/space_xs"
-                    android:text="@string/inhalt_zu" />
+                    android:text="@string/wort_schliessen" />
 
                 <TextView
                     android:id="@+id/inhalt_stand"
@@ -454,14 +454,11 @@
                     android:layout_marginTop="@dimen/space_sm"
                     android:text="@string/ausloeser_auto_verbinden" />
 
-                <EditText
-                    android:id="@+id/ausloeser_auto_suche"
-                    style="@style/Widget.Homes.Suche"
-                    android:importantForAutofill="no"
+                <include
+                    layout="@layout/such_feld"
                     android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
+                    android:layout_height="52dp"
                     android:layout_marginTop="@dimen/space_xs"
-                    android:hint="@string/ausloeser_auto_suche"
                     android:visibility="gone" />
 
                 <LinearLayout
@@ -495,7 +492,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="@dimen/space_xs"
-                    android:text="@string/ausloeser_auto_weiter"
+                    android:text="@string/wort_weiter"
                     android:visibility="gone" />
 
                 <TextView
@@ -620,7 +617,7 @@
                         android:layout_width="48dp"
                         android:layout_height="48dp"
                         android:background="@drawable/mikro_grund"
-                        android:contentDescription="@string/auto_neu_senden"
+                        android:contentDescription="@string/wort_senden"
                         android:src="@drawable/ic_senden" />
                 </LinearLayout>
 

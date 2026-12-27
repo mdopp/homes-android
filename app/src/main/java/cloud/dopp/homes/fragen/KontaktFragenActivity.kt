@@ -62,7 +62,6 @@ class KontaktFragenActivity : AppCompatActivity() {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_kontakt_fragen)
         padForSystemBars(findViewById(R.id.fragen_root))
-        findViewById<View>(R.id.fragen_zu).setOnClickListener { finish() }
         val base = ServerStore.baseUrl(this)
         val token = TokenStore.get(this)
         if (base.isNullOrBlank() || token.isNullOrBlank()) {
@@ -141,7 +140,7 @@ class KontaktFragenActivity : AppCompatActivity() {
                         getString(R.string.fragen_zugriff),
                         listOf(
                             getString(R.string.fragen_erlauben) to { erlauben.launch(Manifest.permission.READ_CONTACTS) },
-                            getString(R.string.fragen_schliessen) to { finish() },
+                            getString(R.string.wort_schliessen) to { finish() },
                         ),
                     )
                     fehler != null -> sagen(getString(R.string.fragen_kontakt_unlesbar), ::waehlen)
@@ -257,7 +256,7 @@ class KontaktFragenActivity : AppCompatActivity() {
 
     /** [text] on the screen; „Noch einmal“ when [nochmal] can help, and „Schließen“ ends it. */
     private fun sagen(text: String, nochmal: (() -> Unit)? = null) = zeige(
-        text, listOfNotNull(nochmal?.let { getString(R.string.fragen_nochmal) to it }, getString(R.string.fragen_schliessen) to { finish() }),
+        text, listOfNotNull(nochmal?.let { getString(R.string.fragen_nochmal) to it }, getString(R.string.wort_schliessen) to { finish() }),
     )
 
     companion object {

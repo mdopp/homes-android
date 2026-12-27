@@ -33,7 +33,7 @@ class Sprechen(private val a: ComponentActivity, private val client: () -> Sprec
     enum class Stand(val farbe: Int, val wort: Int, val an: Boolean) {
         BEREIT(R.color.gestaltung_muted, R.string.sprechen_mikro, true),
         HOERT(R.color.gestaltung_accent, R.string.sprechen_mikro_stopp, true),
-        ERKENNT(R.color.gestaltung_muted, R.string.sprechen_erkennt, false),
+        ERKENNT(R.color.gestaltung_muted, R.string.wort_erkennt, false),
     }
 
     /** Said before the first words, so the assistant knows what they are for („Neue Automation: …“). */
@@ -102,7 +102,7 @@ class Sprechen(private val a: ComponentActivity, private val client: () -> Sprec
     }
 
     private fun start() {
-        if (!diktat.start(a)) return fertig(a.getString(R.string.sprechen_mikro_kaputt))
+        if (!diktat.start(a)) return fertig(a.getString(R.string.mikro_kaputt))
         stand = Stand.HOERT
         satz = null
         uhr.post(tick)
@@ -114,7 +114,7 @@ class Sprechen(private val a: ComponentActivity, private val client: () -> Sprec
         val c = client() ?: return fertig(a.getString(R.string.auftraege_nicht_gekoppelt))
         stand = Stand.ERKENNT
         satz = null
-        zeigen(a.getString(R.string.sprechen_erkennt))
+        zeigen(a.getString(R.string.wort_erkennt))
         thread(name = "sprechen-hoeren") {
             val r = c.hoeren(wav)
             a.runOnUiThread {

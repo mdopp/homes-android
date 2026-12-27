@@ -1,9 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<!-- The search in the recipes' head. -->
-<EditText xmlns:android="http://schemas.android.com/apk/res/android"
-    android:id="@+id/rezepte_feld"
-    style="@style/Widget.Homes.Suche"
-    android:importantForAutofill="no"
-    android:layout_width="match_parent"
-    android:layout_height="wrap_content"
-    android:hint="@string/rezepte_feld" />

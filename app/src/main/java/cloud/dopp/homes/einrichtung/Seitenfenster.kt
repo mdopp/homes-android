@@ -1,7 +1,6 @@
 package cloud.dopp.homes.einrichtung
 
 import android.app.Activity
-import android.app.AlertDialog
 import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
@@ -17,6 +16,9 @@ import androidx.browser.customtabs.CustomTabsSession
 import androidx.browser.trusted.TrustedWebActivityIntentBuilder
 import cloud.dopp.homes.R
 import cloud.dopp.homes.data.ServerStore
+import cloud.dopp.homes.widget.ActionItem
+import cloud.dopp.homes.widget.ActionTone
+import cloud.dopp.homes.widget.Frage
 
 /**
  * Homes' pages as a part of the app (owner 2026-12-24: „Seite ohne Browser leiste … und einen Hinweis wenn mal kein Netz da
@@ -53,12 +55,7 @@ internal object Seitenfenster {
     fun oeffnen(ctx: Context, uri: Uri) {
         // a screen that stays can ask; a link passing through (a tag, a shortcut) goes to the browser as before
         if (ctx !is AppCompatActivity || !ohneNetz(ctx)) return starten(ctx, uri)
-        AlertDialog.Builder(ctx)
-            .setTitle(R.string.seite_kein_netz)
-            .setMessage(R.string.seite_kein_netz_text)
-            .setPositiveButton(R.string.seite_noch_einmal) { _, _ -> oeffnen(ctx, uri) }
-            .setNegativeButton(R.string.seite_zu, null)
-            .show()
+        Frage.ja(ctx, ctx.getString(R.string.wort_kein_netz), ctx.getString(R.string.seite_kein_netz_text), ActionItem(R.string.wort_noch_einmal, ActionTone.PRIMARY, icon = R.drawable.ic_refresh)) { oeffnen(ctx, uri) }
     }
 
     /** No network at all. A box that is silent is the start screen's line (verbindung/Verbindung.kt): one missed answer is no reason to keep a page shut. */

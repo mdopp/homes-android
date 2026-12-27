@@ -8,5 +8,5 @@
     android:layout_marginTop="@dimen/space_xs"
     android:layout_marginEnd="@dimen/screen_gutter"
     android:layout_marginBottom="@dimen/space_xs"
-    android:text="@string/notiz_speichern"
+    android:text="@string/wort_speichern"
     android:visibility="gone" />

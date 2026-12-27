@@ -50,8 +50,9 @@ class RaeumeActivity : Blatt(R.string.home_devices_all, HomesPages.RAEUME, Napi.
         val kopf = findViewById<Kopf>(R.id.blatt_titel)
         kopf.bereich(R.drawable.ic_modul_geraete, R.color.bereich_haus)
         kopf.gross = Kopf.vonAussen(this, savedInstanceState)
-        layoutInflater.inflate(R.layout.raeume_suche, kopf)
-        suche = findViewById(R.id.raeume_feld)
+        layoutInflater.inflate(R.layout.such_feld, kopf)
+        suche = findViewById(R.id.such_feld)
+        suche.setHint(R.string.raeume_feld)
         suche.doAfterTextChanged { nochmalZeichnen() }
     }
 
@@ -68,7 +69,7 @@ class RaeumeActivity : Blatt(R.string.home_devices_all, HomesPages.RAEUME, Napi.
     override fun zeichnen(o: JSONObject, inhalt: ViewGroup, unten: ViewGroup) {
         val worte = Suche.worte(suche.text.toString())
         val lichter = o.optInt(RaeumeJson.LICHTER)
-        if (waehlt) oben(inhalt, getString(R.string.aussuchen_hinweis), R.string.aussuchen_fertig) { finish() }
+        if (waehlt) oben(inhalt, getString(R.string.aussuchen_hinweis), R.string.wort_fertig) { finish() }
         else if (lichter > 0 && worte.isEmpty()) lichterAn(inhalt, lichter)
         val sterne = mutableSetOf<String>()
         val ansicht = bedienung.ansicht { c -> da(c, sterne).let { ist -> bedienung.halten(c, ist) { waehlen(c, !ist) } } }
@@ -101,7 +102,7 @@ class RaeumeActivity : Blatt(R.string.home_devices_all, HomesPages.RAEUME, Napi.
 
     private fun lichterAn(inhalt: ViewGroup, n: Int) {
         oben(inhalt, resources.getQuantityString(R.plurals.raeume_lichter, n, n), R.string.raeume_alle_aus) { aus ->
-            tun(Napi.GERAETE_TUN, JSONObject().put(RaeumeTunJson.TUN, RaeumeTunJson.LICHT_AUS), aus, R.string.raeume_schaltet) { }
+            tun(Napi.GERAETE_TUN, JSONObject().put(RaeumeTunJson.TUN, RaeumeTunJson.LICHT_AUS), aus, R.string.wort_schaltet) { }
         }
     }
 
@@ -139,7 +140,7 @@ class RaeumeActivity : Blatt(R.string.home_devices_all, HomesPages.RAEUME, Napi.
     /** Puts [card] on the start screen, or takes it off when it [ist] there. */
     private fun stern(card: Card, ist: Boolean, danach: (Boolean) -> Unit = {}) {
         val body = JSONObject().put(RaeumeTunJson.TUN, RaeumeTunJson.STERN).put(RaeumeTunJson.ENTITY_ID, card.entityId).put(RaeumeTunJson.AN, !ist)
-        tun(Napi.GERAETE_TUN, body, null, R.string.fuer_dich_moment) { ok ->
+        tun(Napi.GERAETE_TUN, body, null, R.string.wort_moment) { ok ->
             if (ok != null) leiste.sagen(getString(if (ist) R.string.raeume_stern_ist_weg else R.string.raeume_stern_ist))
             danach(ok != null)
         }

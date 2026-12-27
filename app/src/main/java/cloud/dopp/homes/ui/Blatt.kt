@@ -160,7 +160,7 @@ abstract class Blatt(@StringRes private val titel: Int, private val seite: Strin
     protected fun tun(e: Napi.Endpoint, body: JSONObject, knopf: TextView?, @StringRes warte: Int, fertig: (JSONObject?) -> Unit) = tun(e, body.asBody(), knopf, warte, fertig)
 
     protected fun tun(e: Napi.Endpoint?, body: RequestBody, knopf: TextView?, @StringRes warte: Int, fertig: (JSONObject?) -> Unit) {
-        if (laeuft) return leiste.sagen(getString(R.string.blatt_moment))
+        if (laeuft) return leiste.sagen(getString(R.string.wort_moment))
         laeuft = true
         knopf?.setText(warte) ?: leiste.sagen(getString(warte))
         rufe(e, body) { a ->

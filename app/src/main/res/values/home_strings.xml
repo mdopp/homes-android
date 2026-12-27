@@ -22,7 +22,6 @@
     <string name="gast_los">Los geht’s</string>
     <string name="gast_stumm">Das geht nur im WLAN deiner Gastgeber. Verbinde dich damit, dann geht es hier von selbst weiter.</string>
     <string name="home_url_hint">www.example.org</string>
-    <string name="home_connect">Koppeln</string>
     <string name="home_enter_url">Bitte die Adresse eingeben.</string>
     <string name="home_reconnect">Bei %1$s anmelden, um die Kopplung abzuschließen.</string>
     <string name="qr_scan">Code scannen</string>
@@ -36,7 +35,6 @@
     <string name="pairing_confirm_link">Mit %1$s koppeln? Die App speichert dann deinen Zugang zu Homes.</string>
     <string name="pairing_confirm_setup">Mit %1$s koppeln? Die App wechselt dann zu Homes unter dieser Adresse und speichert den Zugang.</string>
     <string name="pairing_confirm_server">Mit %1$s verbinden und dort koppeln?</string>
-    <string name="pairing_confirm_yes">Koppeln</string>
     <string name="pairing_refused">Homes hat diese Kopplung nicht angenommen. Tippe noch einmal auf „Koppeln“.</string>
     <string name="pairing_unreachable">Homes ist gerade nicht erreichbar. Tippe in ein paar Minuten noch einmal auf „Koppeln“.</string>
     <string name="pairing_not_saved">Der Zugang ließ sich auf diesem Telefon nicht speichern. Die App ist nicht gekoppelt; bitte neu koppeln.</string>
@@ -61,18 +59,15 @@
     <string name="home_devices_hint">Tippen schaltet, gedrückt halten zeigt mehr.</string>
     <string name="home_devices_none">Hier steht noch kein Gerät. Tippe unter „Alle“ auf den Stern, dann steht es hier.</string>
     <string name="home_devices_unreadable">Deine Favoriten lassen sich gerade nicht laden.</string>
-    <string name="home_devices_loading">Lädt …</string>
     <string name="home_devices_all">Alle Geräte</string>
     <string name="home_devices_all_link">Alle →</string>
     <!-- A favorite's level, the button that opens its sheet, for a screen reader: „Küchenlicht Helligkeit 60 %, einstellen“. -->
     <string name="home_device_level">%1$s %2$s %3$s, einstellen</string>
     <!-- The level sheet's close button (owner, 2026-11-03). -->
-    <string name="home_level_done">Fertig</string>
     <!-- A colour lamp's chips in its sheet (owner 2026-12-09): their row's title, and what a screen reader says of the one the lamp shows now. -->
     <string name="home_level_farbe">Farbe</string>
     <string name="home_level_farbe_jetzt">gewählt</string>
     <string name="home_level_farbe_laeuft">…</string>
-    <string name="home_device_switching">schaltet …</string>
 
     <!-- The live widgets (LiveService); no switch (owner, 2026-11-08: live is the one way). -->
     <string name="live_channel">Dein Zuhause jetzt</string>
@@ -84,8 +79,6 @@
     <string name="live_battery_title">Widgets aktuell halten</string>
     <!-- The start screen (owner 2026-11-27: „nothing hidden; every area speaks only as loud as it matters now“). -->
     <string name="jetzt_titel">Jetzt</string>
-    <string name="jetzt_weg">Ausblenden</string>
-    <string name="jetzt_x">×</string>
     <!-- a tile's line while Homes says none (an older Homes, its backend silent): never an empty tile (owner 2026-12-07) -->
     <string name="hinweis_auftraege">Was die Box für dich baut</string>
     <string name="hinweis_archiv">Gut verwahrt</string>
@@ -102,17 +95,11 @@
     <string name="zahnrad_titel">Einstellungen</string>
     <string name="zahnrad_zeit">Wenn du mal Zeit hast</string>
     <string name="zahnrad_sichert">Sichern und verbinden</string>
-    <string name="zahnrad_teilt">Teilen</string>
     <string name="zahnrad_haus">Zu Hause</string>
     <string name="zahnrad_app">Diese App</string>
     <string name="telefon_gekoppelt">%1$s ist gekoppelt mit %2$s</string>
     <!-- a page of Homes, and no net -->
-    <string name="seite_kein_netz">Kein Netz</string>
     <string name="seite_kein_netz_text">Diese Seite kommt von eurer Box. Sobald dein Handy wieder WLAN oder mobile Daten hat, öffnet sie sich.</string>
-    <string name="seite_noch_einmal">Noch einmal versuchen</string>
-    <string name="seite_zu">Schließen</string>
-    <string name="standort_aufzeichnen">Standort aufzeichnen</string>
-    <string name="hinweis_seite">Antippen zum Öffnen</string>
     <string name="bereich_neu">neu</string>
     <!-- once on a tile Homes marks new (`neu`), until it is opened -->
     <string name="bereich_neu_was">neu: %1$s</string>
@@ -120,14 +107,11 @@
     <!-- Für dich: Homes' one count of what waits for his decision (the badge's), gone while nothing does -->
     <string name="fuer_dich">Für dich</string>
     <string name="fuer_dich_zu">%1$s · %2$d</string>
-    <string name="fuer_dich_moment">Einen Moment …</string>
     <!-- what this phone does with the box, behind the gear -->
     <string name="telefon_nie_kurz">noch nie</string>
     <string name="telefon_synchron">%1$s synchron</string>
     <string name="telefon_kalender">Kalender</string>
     <string name="telefon_kontakte">Kontakte</string>
-    <string name="telefon_an">an</string>
-    <string name="telefon_aus">aus</string>
     <string name="telefon_an_zuletzt">an · zuletzt gesendet %1$s</string>
     <string name="kurz_garage">Garagentor</string>
     <string name="kurz_garage_lang">Garagentor öffnen oder schließen</string>
@@ -136,19 +120,16 @@
     <string name="kurz_scannen">Dokument scannen</string>
     <string name="scannen_keine_kamera">Keine Kamera-App gefunden.</string>
     <string name="scannen_erlaubnis">Ohne Zugriff auf die Kamera lässt sich kein Dokument scannen.</string>
-    <string name="leiste_zurueck">Rückgängig</string>
 
     <!-- One sentence for every search (gestaltung ADR 0002, 2). -->
     <string name="suche_nichts">Nichts gefunden für „%1$s“. Ein Stück vom Wort reicht.</string>
     <!-- „Alle Geräte“ (ui/RaeumeActivity.kt) -->
-    <string name="raeume_feld">Gerät oder Raum suchen</string>
     <string name="raeume_leer">Hier steht noch kein Gerät.</string>
     <plurals name="raeume_lichter">
         <item quantity="one">%1$d Licht an</item>
         <item quantity="other">%1$d Lichter an</item>
     </plurals>
     <string name="raeume_alle_aus">Alle aus</string>
-    <string name="raeume_schaltet">schaltet …</string>
     <string name="favorit">Zu den Favoriten</string>
     <string name="favorit_weg">Aus den Favoriten nehmen</string>
     <string name="favorit_nicht">Das ging gerade nicht. Versuch es gleich noch einmal.</string>
@@ -162,9 +143,7 @@
     <string name="aussuchen_titel">Such dir deine Lichter aus</string>
     <string name="aussuchen_text">Dann stehen sie hier oben und du schaltest sie mit einem Tippen.</string>
     <string name="aussuchen_ja">Aussuchen</string>
-    <string name="aussuchen_spaeter">Später</string>
     <string name="aussuchen_hinweis">Tippe auf den Stern, dann steht das Gerät auf deiner Startseite.</string>
-    <string name="aussuchen_fertig">Fertig</string>
     <string name="pairing_neu_titel">Hallo %1$s</string>
     <string name="pairing_neu">Du gehörst jetzt dazu. Ist das dein Handy? Dann melden wir es bei %1$s an.</string>
     <string name="pairing_neu_ja">Ja, los geht’s</string>

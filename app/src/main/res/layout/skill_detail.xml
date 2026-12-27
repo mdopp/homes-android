@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- A skill's detail (the owner's sketch 2026-12-06; inline unfolding was rejected): where a card opens — beside the list
-     when unfolded, the whole screen with the back arrow when folded. The title, Homes' line „Pflicht · samstags 10:00 ·
+     when unfolded, the whole screen when folded. The title, Homes' line „Pflicht · samstags 10:00 ·
      Hand: ops“, then what it is (auftraege/SkillsAnsicht.kt fills skill_inhalt), and fixed at the bottom „Bearbeiten“ and
      „Ausprobieren“, each a card on the Auftragsbrett. -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
@@ -14,15 +14,6 @@
         android:gravity="center_vertical"
         android:minHeight="@dimen/auftrag_knopf"
         android:orientation="horizontal">
-
-        <ImageButton
-            android:id="@+id/skill_zurueck"
-            android:layout_width="@dimen/auftrag_knopf"
-            android:layout_height="@dimen/auftrag_knopf"
-            android:layout_marginStart="-12dp"
-            android:background="?android:attr/selectableItemBackgroundBorderless"
-            android:contentDescription="@string/skills_zurueck"
-            android:src="@drawable/ic_zurueck" />
 
         <TextView
             android:id="@+id/skill_titel"
@@ -80,7 +71,7 @@
             android:layout_height="wrap_content"
             android:layout_marginEnd="@dimen/space_sm"
             android:layout_weight="1"
-            android:text="@string/skills_bearbeiten"
+            android:text="@string/wort_bearbeiten"
             android:textColor="@color/gestaltung_ink" />
 
         <Button

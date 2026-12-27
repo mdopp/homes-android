@@ -58,7 +58,7 @@ class MessungActivity : ComponentActivity() {
                 los(m, i != 2)
             },
             onCancel = { finish() },
-            footer = getString(R.string.ankunft_spaeter),
+            footer = getString(R.string.wort_spaeter),
         )
     }
 
@@ -89,7 +89,7 @@ class MessungActivity : ComponentActivity() {
         }
         ActionDialog.show(
             activity = this, title = getString(titel), message = m.beschreibung + "\n\n" + MessungFrage.zeile(this, s),
-            sheet = ActionSheet(emptyList()), onPick = {}, onCancel = { finish() }, footer = getString(R.string.share_done),
+            sheet = ActionSheet(emptyList()), onPick = {}, onCancel = { finish() }, footer = getString(R.string.wort_fertig),
         )
     }
 

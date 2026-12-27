@@ -17,7 +17,6 @@
     <string name="behalten_titel">Behaltene Tags</string>
     <string name="behalten_keine">Noch keiner. Öffne „Automationen“, halte einen Tag ans Handy und tippe „Im Telefon behalten“.</string>
     <string name="behalten_hinweis">Antippen zum Entfernen.</string>
-    <string name="behalten_weg_titel">„%1$s“ entfernen?</string>
     <string name="behalten_weg_hinweis">Er ist dann nur noch auf dem Tag selbst.</string>
     <plurals name="behalten_anzahl">
         <item quantity="one">%d Tag</item>
@@ -32,7 +31,6 @@
     <string name="karte_nachspielen">Diese Karte kann ein Telefon nicht nachspielen.</string>
 
     <string name="karte_waehlen">Welcher Kontakt bist du?</string>
-    <string name="karte_sichern">Sichern</string>
     <string name="karte_andere">Anderen Kontakt wählen</string>
     <string name="karte_entfernen">Diesen entfernen</string>
     <string name="karte_ohne_recht">Ohne Zugriff auf die Kontakte kann Homes die Felder nicht lesen.</string>
@@ -64,11 +62,9 @@
     <string name="austausch_eintragen">Er trägt seine Daten für mich ein</string>
     <string name="austausch_freigeben">Freigeben</string>
     <string name="austausch_gibt_frei">Gibt frei …</string>
-    <string name="austausch_beenden">Beenden</string>
     <string name="austausch_beendet">Beendet. Die Seite sagt es dem anderen Telefon.</string>
     <string name="austausch_vorbei">Dieses Teilen ist vorbei.</string>
     <string name="austausch_nfc_nochmal">Handy dranhalten</string>
-    <string name="austausch_qr_nochmal">QR-Code zeigen</string>
     <string name="austausch_scannen">Mit der Kamera scannen lassen</string>
     <string name="austausch_scannen_nfc">Scannen lassen\noder die Handys aneinander halten</string>
     <string name="austausch_qr_bild">QR-Code für das andere Handy</string>
@@ -97,8 +93,6 @@
     <string name="ankunft_gehoert">Gehört zu %1$s?</string>
     <string name="ankunft_zusammen">Zusammenführen</string>
     <string name="ankunft_neu">Neu anlegen</string>
-    <string name="ankunft_spaeter">Später</string>
-    <string name="ankunft_speichert">Speichert …</string>
     <string name="ankunft_fertig">%1$s ist in deinen Kontakten.</string>
     <string name="ankunft_fertig_kurz">Gespeichert</string>
     <string name="ankunft_liegt">Liegt in deinen Aufgaben.</string>
@@ -118,7 +112,6 @@
     <string name="kurz_erfragen">Kontaktdaten erfragen</string>
 
     <!-- „Einladen“ (EinladenActivity, an admin's) -->
-    <string name="einladen">Einladen</string>
     <string name="einladen_konto">Gehört jemand fest zu euch? Konto anlegen</string>
     <string name="gaeste">Gäste</string>
     <string name="gaeste_einladen">Gast einladen</string>
@@ -139,9 +132,7 @@
     <string name="einladen_drei">Noch drei Tage</string>
     <string name="einladen_woche">Noch eine Woche</string>
     <string name="einladen_immer">Bis ich es beende</string>
-    <string name="einladen_los">Einladen</string>
     <string name="einladen_laeuft">Lädt ein …</string>
-    <string name="einladen_qr">QR-Code zeigen</string>
     <string name="einladen_qr_was">In eurem WLAN mit der Kamera scannen. Frühere Codes gelten nicht mehr. Wer dabei ist, bleibt dabei.</string>
     <string name="einladen_schicken">Link schicken</string>
     <string name="einladen_nfc">Handy an Handy</string>

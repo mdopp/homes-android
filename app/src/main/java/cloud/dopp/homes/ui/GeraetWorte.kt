@@ -20,7 +20,7 @@ object GeraetWorte {
 
     val TASTEN = listOf(
         Taste("vacuum.start", R.string.sauger_saugen, R.string.sauger_startet),
-        Taste("vacuum.pause", R.string.sauger_pause, R.string.sauger_haelt_an),
+        Taste("vacuum.pause", R.string.wort_pause, R.string.sauger_haelt_an),
         Taste("vacuum.return_to_base", R.string.sauger_zur_station, R.string.sauger_kommt_heim),
         Taste("vacuum.locate", R.string.sauger_finden, R.string.sauger_piept),
     )
@@ -74,8 +74,8 @@ object GeraetWorte {
 
     /** An automation's line under its name: „ausgeschaltet · zuletzt heute 07:30“, „noch nie gelaufen“, „nicht erreichbar“. */
     fun detail(ctx: Context, a: Automation, now: Long): String {
-        if (a.weg) return ctx.getString(R.string.auto_weg)
+        if (a.weg) return ctx.getString(R.string.wort_nicht_erreichbar)
         val lief = a.zuletztMs?.let { ctx.getString(R.string.auto_zuletzt, wann(it, now)) } ?: ctx.getString(R.string.auto_nie)
-        return if (a.an) lief else ctx.getString(R.string.auto_aus) + " · " + lief
+        return if (a.an) lief else ctx.getString(R.string.wort_ausgeschaltet) + " · " + lief
     }
 }

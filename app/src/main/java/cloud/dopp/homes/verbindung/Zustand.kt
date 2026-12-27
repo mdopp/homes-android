@@ -24,7 +24,7 @@ enum class Zustand(val text: Int, val alt: Boolean = false) {
 
     /** The phone has a network, Homes does not answer: refused, timed out, or the proxy's 502/504. */
     BOX_WEG(R.string.verbindung_box_weg, alt = true),
-    KEIN_NETZ(R.string.verbindung_kein_netz, alt = true),
+    KEIN_NETZ(R.string.wort_kein_netz, alt = true),
 
     /** Homes refuses the device token (401): the device was removed there; pair again. */
     NICHT_GEKOPPELT(R.string.verbindung_nicht_gekoppelt, alt = true),

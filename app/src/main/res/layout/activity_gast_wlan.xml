@@ -101,7 +101,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="@dimen/space_md"
-                android:text="@string/karte_sichern" />
+                android:text="@string/wort_sichern" />
 
             <!-- Handed out from here (owner feedback 2026-11-28, „Teilen“ gone): NFC and QR, once saved. -->
             <LinearLayout
@@ -125,7 +125,7 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginStart="8dp"
-                    android:text="@string/austausch_qr_nochmal" />
+                    android:text="@string/wort_qr_zeigen" />
             </LinearLayout>
 
             <Button

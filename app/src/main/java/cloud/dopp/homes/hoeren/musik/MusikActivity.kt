@@ -9,8 +9,6 @@ import android.view.View
 import android.widget.LinearLayout
 import android.widget.TextView
 import androidx.annotation.OptIn
-import androidx.annotation.StringRes
-import androidx.appcompat.app.AlertDialog
 import androidx.core.view.isVisible
 import androidx.media3.common.util.UnstableApi
 import androidx.recyclerview.widget.ItemTouchHelper
@@ -31,6 +29,9 @@ import cloud.dopp.homes.hoeren.player.Stueck
 import cloud.dopp.homes.ui.HomeActivity
 import cloud.dopp.homes.ui.Kopf
 import cloud.dopp.homes.ui.padForSystemBars
+import cloud.dopp.homes.widget.ActionItem
+import cloud.dopp.homes.widget.ActionTone
+import cloud.dopp.homes.widget.Frage
 
 /**
  * „Musik“ (owner 2026-12-25): the household's collection, each page of it ([MOrt]) one screen of this activity over the
@@ -146,30 +147,17 @@ class MusikActivity : MusikSeite() {
         }
     }
 
-    override fun platz() = waehlen(R.string.musik_platz_frage, Vorrat.GRENZEN.map { getString(R.string.musik_gb, it) }, Vorrat.GRENZEN.indexOf(sammlung.grenze)) {
+    override fun platz() = Frage.wahl(this, R.string.musik_platz_frage, Vorrat.GRENZEN.map { getString(R.string.musik_gb, it) }, Vorrat.GRENZEN.indexOf(sammlung.grenze)) {
         sammlung.mitGrenze(Vorrat.GRENZEN[it])
         vorrat(false)
     }
 
-    private fun sortieren() = waehlen(R.string.musik_sortieren, Ordnung.entries.map { getString(it.wort) }, sammlung.ordnung.ordinal) { sammlung.mitOrdnung(Ordnung.entries[it]) }
+    private fun sortieren() = Frage.wahl(this, R.string.musik_sortieren, Ordnung.entries.map { getString(it.wort) }, sammlung.ordnung.ordinal) { sammlung.mitOrdnung(Ordnung.entries[it]) }
 
-    private fun waehlen(@StringRes titel: Int, worte: List<String>, jetzt: Int, dann: (Int) -> Unit) {
-        AlertDialog.Builder(this).setTitle(titel).setSingleChoiceItems(worte.toTypedArray(), jetzt) { d, i ->
-            dann(i)
-            d.dismiss()
-        }.show()
-    }
-
-    override fun aendern(p: Playlist) {
-        AlertDialog.Builder(this).setTitle(p.name).setItems(arrayOf(getString(R.string.musik_umbenennen), getString(R.string.hoeren_weg))) { _, i ->
-            if (i == 0) {
-                benennen(R.string.musik_umbenennen, p.name) { neu -> umbenennen(p, neu) }
-            } else {
-                AlertDialog.Builder(this).setMessage(getString(R.string.musik_playlist_weg_frage, p.name))
-                    .setPositiveButton(R.string.hoeren_weg) { _, _ -> weg(p) }.setNegativeButton(R.string.hoeren_nein, null).show()
-            }
-        }.show()
-    }
+    override fun aendern(p: Playlist) = LiedBlatt(this, p.name, "")
+        .mit(R.drawable.ic_stift, getString(R.string.musik_umbenennen)) { benennen(R.string.musik_umbenennen, p.name) { neu -> umbenennen(p, neu) } }
+        .mit(R.drawable.ic_nicht, getString(R.string.wort_loeschen)) { Frage.ja(this, p.name, getString(R.string.musik_playlist_weg_frage), ActionItem(R.string.wort_loeschen, ActionTone.PRIMARY, icon = R.drawable.ic_nicht)) { weg(p) } }
+        .dialog.show()
 
     /** With a new name Homes' playlist has a new id: the page follows it. */
     private fun umbenennen(p: Playlist, neu: String) = fragen({ c -> c.playlist(PlaylistWort.NENNEN, p.id, neu).also { if (it is Antwort.Ok) c.holen(sammlung) } }) { a ->
@@ -209,7 +197,7 @@ class MusikActivity : MusikSeite() {
 
         /** Homes did not answer last. */
         @Volatile private var ohneNetz = false
-        private val KOPF = mapOf(Art.SAMMLUNG to R.string.musik_baender_alben, Art.ZULETZT to R.string.musik_zuletzt, Art.PLAYLISTS to R.string.musik_playlists, Art.HANDY to R.string.musik_auf_dem_handy)
+        private val KOPF = mapOf(Art.SAMMLUNG to R.string.musik_baender_alben, Art.ZULETZT to R.string.wort_zuletzt_gehoert, Art.PLAYLISTS to R.string.musik_playlists, Art.HANDY to R.string.musik_auf_dem_handy)
         private val REITER = mapOf(R.id.musik_reiter_baender to Teilung.BAENDER, R.id.musik_reiter_alben to Teilung.ALBEN, R.id.musik_reiter_genres to Teilung.GENRES)
 
         fun intent(ctx: Context, o: MOrt) = Intent(ctx, MusikActivity::class.java).putExtra(ART, o.art.ordinal).putExtra(WAS, o.was)

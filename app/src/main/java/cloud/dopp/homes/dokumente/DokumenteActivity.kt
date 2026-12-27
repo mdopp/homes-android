@@ -82,7 +82,7 @@ class DokumenteActivity : SuchBlatt(R.string.dokumente_titel, HomesPages.DOKUMEN
             val link = HomesHttp.text(d, FuerDichJson.LINK)
             reihe(k, d.optString(BlattJson.TITEL), d.optString(BlattJson.TEXT), link?.let { l -> { Abschnitte.oeffnen(this, l.toUri()) } })
         }
-        if (sucht) zeile(k, null, getString(R.string.suche_sucht))
+        if (sucht) zeile(k, null, getString(R.string.wort_sucht))
         if (alles) darunter(o, inhalt)
     }
 
@@ -129,7 +129,7 @@ class DokumenteActivity : SuchBlatt(R.string.dokumente_titel, HomesPages.DOKUMEN
         knoepfe.forEachIndexed { i, b ->
             val v = layoutInflater.inflate(if (i == 0) R.layout.dokumente_knopf else R.layout.dokumente_knopf_leise, k, false) as Button
             v.text = b.optString(FuerDichJson.WORT)
-            v.setOnClickListener { auftrag(JSONObject().put(FuerDichJson.TUN, b.optString(FuerDichJson.TUN)), v, R.string.fuer_dich_moment) }
+            v.setOnClickListener { auftrag(JSONObject().put(FuerDichJson.TUN, b.optString(FuerDichJson.TUN)), v, R.string.wort_moment) }
             k.addView(v)
         }
     }

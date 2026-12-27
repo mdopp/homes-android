@@ -132,9 +132,9 @@ class StartNeuTest {
         val a = Robolectric.buildActivity(HomeActivity::class.java).setup().get()
         fun waehlen(n: Int) {
             with(Bereiche) { kacheln(a).first { it.name() == "Hören" } }.performLongClick()
-            val d = org.robolectric.shadows.ShadowAlertDialog.getLatestAlertDialog()
-            assertEquals(listOf("Weiterhören", "Musik", "Hören", "Player mit Knöpfen"), shadowOf(d).items.map { it.toString() })
-            shadowOf(d).clickOnItem(n)
+            val d = org.robolectric.shadows.ShadowDialog.getLatestDialog().findViewById<android.view.ViewGroup>(R.id.musik_zeilen)
+            assertEquals(listOf("Weiterhören", "Musik", "Hören", "Player mit Knöpfen"), (0 until d.childCount).map { d.getChildAt(it).findViewById<android.widget.TextView>(R.id.musik_titel).text.toString() })
+            d.getChildAt(n).performClick()
         }
         (0..3).forEach(::waehlen)
         assertEquals(setOf("Weiterhören", "Musik", "Hören"), manager.pinnedShortcuts.map { it.shortLabel.toString() }.toSet())

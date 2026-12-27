@@ -7,10 +7,8 @@
     <string name="finger_nur_daheim">Einschalten geht nur im WLAN zu Hause.</string>
     <string name="finger_ohne_sperre">Dafür braucht dein Handy eine Bildschirmsperre. Richte sie in den Android-Einstellungen ein.</string>
     <string name="finger_handys">Freigeschaltete Handys</string>
-    <string name="finger_dieses">Dieses Handy</string>
     <string name="finger_seit">seit %1$s</string>
     <string name="finger_sperren">Sperren</string>
-    <string name="finger_moment">Einen Moment …</string>
     <string name="finger_kein_schluessel">Das Handy konnte den Fingerabdruck nicht einrichten.</string>
     <string name="finger_titel">Zu Hause schalten</string>
     <string name="finger_frage">Du bist unterwegs. Bestätige kurz, dass du es bist.</string>

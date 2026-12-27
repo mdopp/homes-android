@@ -131,7 +131,7 @@ abstract class KartenBlatt(@StringRes titel: Int, seite: String, lesen: Napi.End
         blatt = FrageBlatt(this, wovon ?: k.optString(FuerDichJson.WORT), k) { senden(k, it) }.also { it.dialog.show() }
     }
 
-    private fun senden(k: JSONObject, mit: JSONObject) = tun(senden, auftrag(k, mit), null, R.string.fuer_dich_moment) { o ->
+    private fun senden(k: JSONObject, mit: JSONObject) = tun(senden, auftrag(k, mit), null, R.string.wort_moment) { o ->
         o ?: return@tun
         blatt?.dialog?.dismiss()
         getan(k, o)

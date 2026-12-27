@@ -9,7 +9,6 @@
          lacks something, never an error. The trace's words by its key
          (`spur_id`); an unknown key shows Homes' own words. -->
     <string name="spur_fehlt">auf dieser Box nicht eingerichtet</string>
-    <string name="spur_aus">ausgeschaltet</string>
     <string name="spur_angefordert">angefordert</string>
     <string name="spur_wartet">wartet auf Freigabe</string>
     <string name="spur_abgelehnt">abgelehnt</string>
@@ -37,7 +36,6 @@
          (live_paused) only while the screen is off. -->
     <string name="verbindung_pause_aus">Pausiert, kein Live-Widget</string>
     <string name="verbindung_box_weg">Box nicht erreichbar – versucht es wieder …</string>
-    <string name="verbindung_kein_netz">Kein Netz</string>
     <string name="verbindung_nicht_gekoppelt">Homes kennt dieses Handy nicht mehr. Tippen, um neu zu koppeln.</string>
     <!-- Under values that are not current: since when they are („Stand 08:14“), or, never read, that they are not. -->
     <string name="verbindung_stand">Stand %1$s</string>

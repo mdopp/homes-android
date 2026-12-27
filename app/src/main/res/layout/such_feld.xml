@@ -1,7 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- The one field in a page's head: typing finds, the plus makes a new one (ui/SuchBlatt.kt). -->
+<!-- The app's one search field, in a page's head: typing finds, the plus, where there is something to make, a new one. -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/such_zeile"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:background="@drawable/hoeren_feld"
@@ -15,7 +16,7 @@
         android:layout_height="match_parent"
         android:layout_weight="1"
         android:background="@null"
-        android:hint="@string/platte_suchen"
+        android:hint="@string/wort_suchen"
         android:importantForAutofill="no"
         android:maxLength="200" />
 
@@ -26,5 +27,6 @@
         android:background="?android:attr/selectableItemBackgroundBorderless"
         android:contentDescription="@string/notizen_neu"
         android:src="@drawable/ic_ctl_plus"
+        android:visibility="gone"
         app:tint="@color/gestaltung_accent" />
 </LinearLayout>

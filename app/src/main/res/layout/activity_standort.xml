@@ -68,7 +68,7 @@
                         android:id="@+id/standort_an"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:contentDescription="@string/standort_schalter" />
+                        android:contentDescription="@string/standort_aufzeichnen" />
                 </LinearLayout>
 
                 <TextView

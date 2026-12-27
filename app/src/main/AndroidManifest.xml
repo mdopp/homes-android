@@ -323,7 +323,7 @@
         <activity
             android:name=".hoeren.WunschActivity"
             android:exported="false"
-            android:label="@string/wunsch_einer"
+            android:label="@string/wort_wunsch"
             android:theme="@style/Theme.Homes" />
         <activity
             android:name=".hoeren.MixActivity"
@@ -395,7 +395,7 @@
         <activity
             android:name=".teilen.EinladenActivity"
             android:exported="false"
-            android:label="@string/einladen"
+            android:label="@string/wort_einladen"
             android:theme="@style/Theme.Homes"
             android:windowSoftInputMode="stateHidden|adjustResize" />
         <activity
@@ -603,7 +603,7 @@
             android:name=".ausloeser.WlanAnbietenActivity"
             android:exported="false"
             android:excludeFromRecents="true"
-            android:label="@string/anbieten_titel"
+            android:label="@string/wort_wlan_anbieten"
             android:theme="@style/Theme.Homes" />
 
         <!-- Its tag (owner approved 2026-11-27: a bound HCE service, not a foreground service): only

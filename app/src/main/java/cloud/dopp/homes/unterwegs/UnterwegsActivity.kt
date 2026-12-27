@@ -57,7 +57,7 @@ class UnterwegsActivity : Blatt(R.string.finger_seite, "unterwegs", Napi.UNTERWE
         handys.forEach { h ->
             val selbst = h === dieses
             val seit = getString(R.string.finger_seit, Ausloeser.wann(h.optLong(UnterwegsJson.SEIT) * MS))
-            val z = zeile(k, h.optString(UnterwegsJson.NAME), if (selbst) getString(R.string.finger_dieses) + " · " + seit else seit)
+            val z = zeile(k, h.optString(UnterwegsJson.NAME), if (selbst) getString(R.string.dieses_handy) + " · " + seit else seit)
             z.findViewById<TextView>(R.id.zeile_wort).apply {
                 setText(R.string.finger_sperren)
                 minHeight = resources.getDimensionPixelSize(R.dimen.space_xl) * 3 / 2
@@ -68,7 +68,7 @@ class UnterwegsActivity : Blatt(R.string.finger_seite, "unterwegs", Napi.UNTERWE
 
     /** The keys are made off the main thread, their public halves go to Homes; it did not take them: they are gone again. */
     private fun einschalten(knopf: TextView) {
-        knopf.setText(R.string.finger_moment)
+        knopf.setText(R.string.wort_moment)
         thread(name = "finger") {
             val neu = runCatching { Finger.tresor.neu() }.getOrNull()
             runOnUiThread {
@@ -78,13 +78,13 @@ class UnterwegsActivity : Blatt(R.string.finger_seite, "unterwegs", Napi.UNTERWE
                     leiste.sagen(getString(R.string.finger_kein_schluessel))
                     return@runOnUiThread nochmalZeichnen()
                 }
-                tun(Napi.UNTERWEGS_TUN, Napi.UNTERWEGS_TUN.json(b64(neu.first), b64(neu.second), null), knopf, R.string.finger_moment) { if (it == null) Finger.tresor.weg() }
+                tun(Napi.UNTERWEGS_TUN, Napi.UNTERWEGS_TUN.json(b64(neu.first), b64(neu.second), null), knopf, R.string.wort_moment) { if (it == null) Finger.tresor.weg() }
             }
         }
     }
 
     private fun sperren(id: String, selbst: Boolean, knopf: TextView) =
-        tun(Napi.UNTERWEGS_TUN, Napi.UNTERWEGS_TUN.json(null, null, id), knopf, R.string.finger_moment) { if (it != null && selbst) Finger.tresor.weg() }
+        tun(Napi.UNTERWEGS_TUN, Napi.UNTERWEGS_TUN.json(null, null, id), knopf, R.string.wort_moment) { if (it != null && selbst) Finger.tresor.weg() }
 
     private fun b64(b: ByteArray) = Base64.encodeToString(b, Base64.NO_WRAP)
 

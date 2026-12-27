@@ -57,7 +57,7 @@
                 android:layout_height="wrap_content"
                 android:layout_marginTop="@dimen/space_lg"
                 android:layout_marginBottom="@dimen/space_xs"
-                android:text="@string/zahnrad_teilt" />
+                android:text="@string/wort_teilen" />
 
             <LinearLayout
                 android:id="@+id/zahnrad_teilt"

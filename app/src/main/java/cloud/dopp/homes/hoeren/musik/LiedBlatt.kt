@@ -25,7 +25,7 @@ class LiedBlatt(private val a: Activity, titel: String, unten: String, bild: Str
             Bilder.zeigen(this, listOfNotNull(bild), R.drawable.ic_modul_musik)
         }
         v.findViewById<TextView>(R.id.musik_titel).text = titel
-        v.findViewById<TextView>(R.id.musik_unten).text = unten
+        sagen(unten)
         var an = herz == true
         v.findViewById<ImageView>(R.id.musik_herz).apply {
             isVisible = herz != null
@@ -44,7 +44,10 @@ class LiedBlatt(private val a: Activity, titel: String, unten: String, bild: Str
     private val zeilen = v.findViewById<LinearLayout>(R.id.musik_zeilen)
 
     fun sagen(unten: String) {
-        v.findViewById<TextView>(R.id.musik_unten).text = unten
+        v.findViewById<TextView>(R.id.musik_unten).apply {
+            text = unten
+            isVisible = unten.isNotEmpty()
+        }
     }
 
     fun leeren() = zeilen.removeAllViews()

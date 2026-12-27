@@ -14,10 +14,8 @@
     <string name="sicherung_bereit">✓ Bereit – kommt beim nächsten Sichern</string>
     <string name="sicherung_offen">⚠ Noch nicht eingerichtet</string>
     <string name="sicherung_warnung">⚠ %1$s</string>
-    <string name="sicherung_ordner_waehlen">Ordner freigeben</string>
     <string name="sicherung_ordner_falsch">Das ist nicht der WhatsApp-Ordner: darin fehlen „Databases“ und „Media“. Wähle „Android/media/com.whatsapp/WhatsApp“.</string>
     <string name="sicherung_ordner_verweigert">Android hat die Freigabe nicht dauerhaft erteilt. Bitte den Ordner noch einmal wählen.</string>
-    <string name="sicherung_kein_picker">Auf diesem Handy gibt es keine Ordnerauswahl.</string>
     <string name="sicherung_box_unerreichbar">Auf der Box: Homes ist gerade nicht erreichbar.</string>
 
     <string name="sicherung_jetzt">Jetzt sichern</string>

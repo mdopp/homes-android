@@ -105,7 +105,7 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginEnd="@dimen/space_xs"
-            android:text="@string/auftraege_abbrechen" />
+            android:text="@string/wort_abbrechen" />
 
         <Button
             android:id="@+id/teilen_senden"
@@ -113,6 +113,6 @@
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_weight="1"
-            android:text="@string/teilen_senden" />
+            android:text="@string/wort_senden" />
     </LinearLayout>
 </LinearLayout>

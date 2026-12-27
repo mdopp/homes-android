@@ -218,7 +218,7 @@ class SpielerAnsicht(private val root: View, private val taten: Taten) {
 
         fun pause(v: ImageButton, spielt: Boolean, radio: Boolean = false) {
             v.setImageResource(if (spielt && radio) R.drawable.ic_ctl_stop else if (spielt) R.drawable.ic_ctl_pause else R.drawable.ic_ctl_play)
-            v.contentDescription = v.context.getString(if (spielt && radio) R.string.radio_stopp else if (spielt) R.string.hoeren_pause else R.string.hoeren_abspielen)
+            v.contentDescription = v.context.getString(if (spielt && radio) R.string.radio_stopp else if (spielt) R.string.wort_pause else R.string.wort_abspielen)
         }
 
         /** „Tempo 1,2“ */

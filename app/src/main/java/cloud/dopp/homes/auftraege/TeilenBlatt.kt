@@ -155,13 +155,13 @@ class TeilenBlatt(private val a: Activity) {
         senden.setText(
             when {
                 zustand == Zustand.FERTIG -> R.string.auftrag_teilen_oeffnen
-                laeuft && sendet -> R.string.auftraege_sendet
-                sendet -> R.string.teilen_nochmal
-                else -> R.string.teilen_senden
+                laeuft && sendet -> R.string.wort_sendet
+                sendet -> R.string.wort_nochmal_senden
+                else -> R.string.wort_senden
             },
         )
         senden.isEnabled = zustand == Zustand.FERTIG || !laeuft && bereit
-        abbrechen.setText(if (zustand == Zustand.FERTIG) R.string.auftrag_teilen_schliessen else R.string.auftraege_abbrechen)
+        abbrechen.setText(if (zustand == Zustand.FERTIG) R.string.wort_fertig else R.string.wort_abbrechen)
     }
 
     companion object {

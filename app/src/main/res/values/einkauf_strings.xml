@@ -41,7 +41,6 @@
     <string name="liste_los">Liste anlegen</string>
     <string name="liste_wie">Wie soll die Liste heißen?</string>
     <string name="einkauf_ist_offen">offen</string>
-    <string name="einkauf_x">×</string>
     <string name="einkauf_weg">%1$s löschen</string>
     <string name="einkauf_geloescht">„%1$s“ gelöscht</string>
     <plurals name="einkauf_geloescht_mehr">

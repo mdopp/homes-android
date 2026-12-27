@@ -77,8 +77,7 @@ class SprechenClient(
             AuftraegeClient.antwortAus(code, body) { o -> o?.let(::zugAus) }
         }
 
-    private fun <T> rufe(r: Request, aus: (JSONObject?) -> T?): Antwort<T> =
-        HomesHttp.rufe(http, r, Antwort.Zeit, Antwort.Offline) { code, body -> AuftraegeClient.antwortAus(code, body, aus) }
+    private fun <T> rufe(r: Request, aus: (JSONObject?) -> T?): Antwort<T> = AuftraegeClient.rufe(http, r, aus)
 
     companion object {
         /** The assistant may take two and a half minutes for its first word (Homes' boteWait), the whole turn five. */

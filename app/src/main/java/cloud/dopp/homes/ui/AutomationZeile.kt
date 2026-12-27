@@ -20,7 +20,7 @@ internal object AutomationZeile {
         val row = LinearLayout(ctx).apply { orientation = LinearLayout.HORIZONTAL }
         val worte = LinearLayout(ctx).apply { orientation = LinearLayout.VERTICAL }
         worte.addView(TextView(ctx, null, 0, R.style.Text_Homes_Body).apply { text = a.name; setTextColor(ctx.getColor(R.color.gestaltung_ink)) })
-        val detail = if (schaltet) ctx.getString(R.string.auto_schaltet) else GeraetWorte.detail(ctx, a, System.currentTimeMillis())
+        val detail = if (schaltet) ctx.getString(R.string.wort_schaltet) else GeraetWorte.detail(ctx, a, System.currentTimeMillis())
         worte.addView(TextView(ctx, null, 0, R.style.Text_Homes_Label).apply { text = detail })
         row.addView(worte, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
         if (!a.weg) {

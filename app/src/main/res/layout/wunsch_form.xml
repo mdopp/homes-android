@@ -35,7 +35,7 @@
             android:layout_height="wrap_content"
             android:layout_weight="1"
             android:background="@null"
-            android:hint="@string/wunsch_feld"
+            android:hint="@string/wort_titel"
             android:imeOptions="actionDone"
             android:importantForAutofill="no"
             android:inputType="textCapSentences"
@@ -53,7 +53,7 @@
             android:layout_width="52dp"
             android:layout_height="52dp"
             android:background="?android:attr/selectableItemBackgroundBorderless"
-            android:contentDescription="@string/wunsch_los"
+            android:contentDescription="@string/wort_wuenschen"
             android:src="@drawable/ic_ctl_plus"
             app:tint="@color/gestaltung_accent" />
     </LinearLayout>

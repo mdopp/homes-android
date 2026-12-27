@@ -6,7 +6,6 @@ import android.os.Bundle
 import android.widget.EditText
 import androidx.activity.ComponentActivity
 import androidx.activity.addCallback
-import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import androidx.appcompat.app.AppCompatDelegate
 import androidx.core.net.toUri
@@ -20,6 +19,7 @@ import cloud.dopp.homes.hoeren.musik.ReiheBlatt
 import cloud.dopp.homes.hoeren.musik.Sammlung
 import cloud.dopp.homes.ui.HomeActivity
 import cloud.dopp.homes.ui.padForSystemBars
+import cloud.dopp.homes.widget.Frage
 import java.io.IOException
 import java.util.concurrent.Executors
 
@@ -179,13 +179,7 @@ class SpielerActivity : AppCompatActivity(), SpielerAnsicht.Taten {
         b.dialog.show()
     }
 
-    override fun tempo() {
-        val worte = SpielerAnsicht.TEMPI.map { SpielerAnsicht.tempoWort(this, it) }.toTypedArray()
-        AlertDialog.Builder(this).setSingleChoiceItems(worte, SpielerAnsicht.TEMPI.indexOf(ablage.tempo)) { d, i ->
-            wiedergabe.tempo(SpielerAnsicht.TEMPI[i])
-            d.dismiss()
-        }.show()
-    }
+    override fun tempo() = Frage.wahl(this, R.string.hoeren_tempo_wort, SpielerAnsicht.TEMPI.map { SpielerAnsicht.tempoWort(this, it) }, SpielerAnsicht.TEMPI.indexOf(ablage.tempo)) { wiedergabe.tempo(SpielerAnsicht.TEMPI[it]) }
 
     override fun lautsprecher() = mit { BoxenBlatt(this, wiedergabe, it, hinten) }
 

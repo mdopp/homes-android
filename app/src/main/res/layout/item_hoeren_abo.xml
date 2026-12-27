@@ -46,7 +46,7 @@
                 android:background="?attr/selectableItemBackground"
                 android:gravity="center_vertical"
                 android:minHeight="48dp"
-                android:text="@string/radio_webseite"
+                android:text="@string/wort_webseite"
                 android:textColor="@color/gestaltung_accent" />
         </LinearLayout>
     </LinearLayout>

@@ -238,7 +238,7 @@ class AuftraegeClient(
         private val OCTETS = "application/octet-stream".toMediaType()
 
         /** [r] read by [aus] on a 2xx; Homes' sentence (`fehler`) on anything else. */
-        private fun <T> rufe(http: OkHttpClient, r: Request, aus: (JSONObject?) -> T?): Antwort<T> =
+        fun <T> rufe(http: OkHttpClient, r: Request, aus: (JSONObject?) -> T?): Antwort<T> =
             HomesHttp.rufe(http, r, Antwort.Zeit, Antwort.Offline) { code, body -> antwortAus(code, body, aus) }
 
         fun <T> antwortAus(code: Int, body: String?, aus: (JSONObject?) -> T?): Antwort<T> {

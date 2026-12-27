@@ -10,7 +10,7 @@ import cloud.dopp.homes.widget.HomesPages
 import org.json.JSONObject
 
 /** One music wish: how far it is, its steps, and where it is to be had (owner 2026-12-27, instead of Homes' page). */
-class WunschActivity : KartenBlatt(R.string.wunsch_einer, HomesPages.EINKAUF, Napi.WUNSCH, Napi.WUNSCH_TUN) {
+class WunschActivity : KartenBlatt(R.string.wort_wunsch, HomesPages.EINKAUF, Napi.WUNSCH, Napi.WUNSCH_TUN) {
 
     override fun pfad(e: Napi.Endpoint): String = e.target(intent.getStringExtra(NAME))
 

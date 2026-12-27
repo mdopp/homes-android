@@ -53,7 +53,7 @@ class BehalteneActivity : AppCompatActivity() {
     private fun frage(i: Int, name: String) {
         ActionDialog.show(
             activity = this,
-            title = getString(R.string.behalten_weg_titel, name),
+            title = getString(R.string.frage_entfernen, name),
             message = null,
             sheet = ActionSheet(listOf(ActionItem(R.string.ausloeser_entfernen, ActionTone.DANGEROUS, icon = R.drawable.ic_nicht)), R.string.behalten_weg_hinweis),
             onPick = {

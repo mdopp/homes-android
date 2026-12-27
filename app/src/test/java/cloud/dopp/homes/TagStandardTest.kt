@@ -314,7 +314,7 @@ class TagStandardTest {
         val a = bildschirm()
         a.zeile().performClick()
         a.findViewById<Button>(R.id.ausloeser_auto_verbinden).performClick()
-        assertEquals(View.VISIBLE, a.findViewById<EditText>(R.id.ausloeser_auto_suche).visibility)
+        assertEquals(View.VISIBLE, a.findViewById<View>(R.id.such_zeile).visibility)
         val treffer = a.findViewById<LinearLayout>(R.id.ausloeser_auto_treffer)
         warte { treffer.childCount == 1 && treffer.getChildAt(0) is Button }
         assertEquals("the linked one is left out, an off one says so", "Licht aus (aus)", (treffer.getChildAt(0) as Button).text.toString())

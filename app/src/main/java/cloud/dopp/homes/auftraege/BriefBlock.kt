@@ -99,7 +99,7 @@ private class BriefAendern(private val a: AuftraegeActivity, private val id: Str
     internal val fertigWenn: EditText = feld(b.fertigWenn)
     internal val grenzen: EditText = feld(b.grenzen)
     internal val status: TextView = Ansicht.klein(a, "").apply { visibility = View.GONE }
-    internal val speichern: Button = Button(a).apply { setText(R.string.auftraege_brief_speichern) }
+    internal val speichern: Button = Button(a).apply { setText(R.string.wort_speichern) }
 
     init {
         val rand = a.resources.getDimensionPixelSize(R.dimen.space_md)
@@ -116,7 +116,7 @@ private class BriefAendern(private val a: AuftraegeActivity, private val id: Str
             addView(
                 LinearLayout(a).apply {
                     orientation = LinearLayout.HORIZONTAL
-                    addView(knopf(R.string.auftraege_abbrechen) { dialog.dismiss() })
+                    addView(knopf(R.string.wort_abbrechen) { dialog.dismiss() })
                     addView(speichern.apply { layoutParams = gleich(); setOnClickListener { senden() } })
                 },
             )
@@ -152,7 +152,7 @@ private class BriefAendern(private val a: AuftraegeActivity, private val id: Str
         if (neu.was.isEmpty()) return sage(a.getString(R.string.auftraege_brief_was_fehlt))
         val c = a.client ?: return sage(a.getString(R.string.auftraege_nicht_gekoppelt))
         speichern.isEnabled = false
-        speichern.setText(R.string.auftraege_brief_speichert)
+        speichern.setText(R.string.wort_speichert)
         status.visibility = View.GONE
         thread(name = "auftrag-brief") {
             val r = c.brief(id, neu)
@@ -166,7 +166,7 @@ private class BriefAendern(private val a: AuftraegeActivity, private val id: Str
     /** How the save ended: the sheet gone and the card fetched again, or Homes' sentence in the sheet. */
     internal fun fertig(r: Antwort<Unit>) {
         speichern.isEnabled = true
-        speichern.setText(R.string.auftraege_brief_speichern)
+        speichern.setText(R.string.wort_speichern)
         if (r is Antwort.Ok) {
             dialog.dismiss()
             a.laden()

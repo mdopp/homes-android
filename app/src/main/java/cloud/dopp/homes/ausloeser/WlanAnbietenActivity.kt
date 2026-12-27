@@ -93,7 +93,7 @@ class WlanAnbietenActivity : AppCompatActivity() {
         WlanAngebot.vergessen()
         main.removeCallbacks(tick)
         stand.text = satz
-        knopf.text = getString(R.string.inhalt_zu)
+        knopf.text = getString(R.string.wort_schliessen)
     }
 
     companion object {

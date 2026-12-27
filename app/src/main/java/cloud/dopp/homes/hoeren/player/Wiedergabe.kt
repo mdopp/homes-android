@@ -290,7 +290,7 @@ class Wiedergabe(private val ctx: Context, private val neu: () -> Unit) {
     private fun sagt(p: Player?, radio: Boolean): String? = when {
         p == null -> null
         p.playerError != null -> warum(p.playerError?.errorCode, radio)
-        p.playbackState == Player.STATE_BUFFERING -> ctx.getString(R.string.hoeren_puffert)
+        p.playbackState == Player.STATE_BUFFERING -> ctx.getString(R.string.wort_laedt)
         p.playbackState == Player.STATE_ENDED -> ctx.getString(if (radio) R.string.radio_still else R.string.hoeren_zu_ende)
         else -> null
     }

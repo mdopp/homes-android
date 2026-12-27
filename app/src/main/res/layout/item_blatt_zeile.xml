@@ -93,7 +93,7 @@
             android:minHeight="48dp"
             android:paddingStart="@dimen/space_md"
             android:paddingEnd="@dimen/space_md"
-            android:text="@string/musik_loeschen"
+            android:text="@string/wort_loeschen"
             android:visibility="gone" />
     </LinearLayout>
 </LinearLayout>

@@ -210,7 +210,7 @@ class KontaktActivity : Blatt(R.string.kontakt, HomesPages.KONTAKTE, Napi.KONTAK
 
     private fun senden(was: String, name: String, knopf: TextView?, dazu: JSONObject.() -> Unit) {
         val body = JSONObject().put(LeuteTun.TUN, was).put(LeuteTun.NAME, name).apply(dazu)
-        tun(Napi.KONTAKTE_TUN, body, knopf, R.string.fuer_dich_moment) { o -> o?.let { HomesHttp.text(it, Napi.BlattJson.SATZ) }?.let { leiste.sagen(it) } }
+        tun(Napi.KONTAKTE_TUN, body, knopf, R.string.wort_moment) { o -> o?.let { HomesHttp.text(it, Napi.BlattJson.SATZ) }?.let { leiste.sagen(it) } }
     }
 
     private fun tippen(v: View, i: Intent?) {

@@ -38,7 +38,7 @@ class ListenActivity : KartenBlatt(R.string.einkauf_verwalten, HomesPages.EINKAU
         }
         val wer = if (findViewById<RadioGroup>(R.id.liste_wer).checkedRadioButtonId == R.id.liste_mich) ListenTun.MICH else ListenTun.HAUSHALT
         val body = JSONObject().put(FuerDichJson.TUN, ListenTun.NEU).put(FuerDichJson.NAME, name).put(ListenTun.WERT, wer)
-        tun(Napi.LISTEN_TUN, body, null, R.string.fuer_dich_moment) { o -> // refused: the name stays in the field
+        tun(Napi.LISTEN_TUN, body, null, R.string.wort_moment) { o -> // refused: the name stays in the field
             if (o != null) {
                 if (feld.text.toString().trim() == name) feld.setText("")
                 getan(JSONObject(), o)

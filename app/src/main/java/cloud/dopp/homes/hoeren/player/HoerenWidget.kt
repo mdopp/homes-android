@@ -70,7 +70,7 @@ class HoerenWidget : AppWidgetProvider() {
         private fun RemoteViews.knoepfe(ctx: Context, s: Stueck, breit: Boolean) {
             val laut = HoerenDienst.spielt || Ablage.von(ctx).auf?.first == s.id
             setImageViewResource(R.id.wh_spielen, if (laut) R.drawable.ic_ctl_pause else R.drawable.ic_ctl_play)
-            setContentDescription(R.id.wh_spielen, ctx.getString(if (laut) R.string.hoeren_pause else R.string.hoeren_abspielen))
+            setContentDescription(R.id.wh_spielen, ctx.getString(if (laut) R.string.wort_pause else R.string.wort_abspielen))
             listOf(R.id.wh_zurueck, R.id.wh_vor).forEach { setViewVisibility(it, if (breit && s.musik != null) View.VISIBLE else View.GONE) }
             TASTEN.forEach { (id, was) -> setOnClickPendingIntent(id, HoerenTaste.auf(ctx, s, was)) }
         }

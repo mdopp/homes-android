@@ -50,7 +50,7 @@ class MixActivity : Blatt(R.string.musik_entdecken, HomesPages.MUSIK_FUER_DICH, 
         }
         knopf(mix, getString(R.string.mix_bands), objekte(o, MixJson.BANDS).filter { it.optBoolean(MixJson.MAG) }.joinToString { it.optString(MixJson.NAME) }) { startActivity(Intent(this, BandsActivity::class.java)) }
         val (da, neu) = objekte(o, MixJson.VORSCHLAEGE).partition { it.optBoolean(MixJson.DA) }
-        listOf(R.string.mix_neu to neu, R.string.mix_da to da).filter { it.second.isNotEmpty() }.forEach { (titel, bands) ->
+        listOf(R.string.wort_neu_fuer_dich to neu, R.string.mix_da to da).filter { it.second.isNotEmpty() }.forEach { (titel, bands) ->
             val k = karte(inhalt, getString(titel))
             bands.forEach { b -> bandReihe(k, b) { band.launch(BandActivity.intent(this, b.optString(MixJson.ID))) } }
         }
@@ -73,7 +73,7 @@ class MixActivity : Blatt(R.string.musik_entdecken, HomesPages.MUSIK_FUER_DICH, 
             val name = w.optString(MixJson.NAME)
             val z = zeile(k, if (zaehlen) getString(R.string.mix_platz, i + 1, name) else name, HomesHttp.text(w, MixJson.TEXT))
             if (w.optBoolean(MixJson.WUNSCH)) {
-                z.findViewById<TextView>(R.id.zeile_wort).setText(R.string.mix_wunsch)
+                z.findViewById<TextView>(R.id.zeile_wort).setText(R.string.wort_wuenschen)
                 z.setOnClickListener { tun(MixWort.WUNSCH, w.optString(MixJson.ID)) }
             }
         }
@@ -86,7 +86,7 @@ class MixActivity : Blatt(R.string.musik_entdecken, HomesPages.MUSIK_FUER_DICH, 
         ActionDialog.show(this, getString(R.string.musik_mix), getString(R.string.mix_was), ActionSheet(items.take(was.size)), { tun(was[it]) }, {}, paintScrim = false)
     }
 
-    private fun tun(was: String, id: String? = null) = tun(Napi.MIX_TUN, JSONObject().put(FuerDichJson.TUN, was).putOpt(MixJson.ID, id), null, if (was == MixWort.MISCHEN) R.string.musik_mischt else R.string.fuer_dich_moment) { o -> HomesHttp.text(o, BlattJson.SATZ)?.let { leiste.sagen(it) } }
+    private fun tun(was: String, id: String? = null) = tun(Napi.MIX_TUN, JSONObject().put(FuerDichJson.TUN, was).putOpt(MixJson.ID, id), null, if (was == MixWort.MISCHEN) R.string.musik_mischt else R.string.wort_moment) { o -> HomesHttp.text(o, BlattJson.SATZ)?.let { leiste.sagen(it) } }
 
     private companion object {
         const val ERSTE = 5
@@ -111,7 +111,7 @@ class BandActivity : Blatt(R.string.musik_entdecken, HomesPages.MUSIK_FUER_DICH,
         lieder.forEach { l ->
             val z = zeile(k, l, null)
             if (b.optBoolean(MixJson.WUNSCH)) {
-                z.findViewById<TextView>(R.id.zeile_wort).setText(R.string.mix_wunsch)
+                z.findViewById<TextView>(R.id.zeile_wort).setText(R.string.wort_wuenschen)
                 z.setOnClickListener { senden(MixWort.WUNSCH, l) { leiste.sagen(it) } }
             }
         }
@@ -122,7 +122,7 @@ class BandActivity : Blatt(R.string.musik_entdecken, HomesPages.MUSIK_FUER_DICH,
 
     private fun senden(was: String, lied: String?, dann: (String) -> Unit) {
         val body = JSONObject().put(FuerDichJson.TUN, was).put(MixJson.ID, intent.getStringExtra(MixJson.ID)).putOpt(MixJson.NAME, lied)
-        tun(Napi.MIX_TUN, body, null, R.string.fuer_dich_moment) { o -> HomesHttp.text(o, BlattJson.SATZ)?.let(dann) }
+        tun(Napi.MIX_TUN, body, null, R.string.wort_moment) { o -> HomesHttp.text(o, BlattJson.SATZ)?.let(dann) }
     }
 
     private fun fertig(satz: String) {

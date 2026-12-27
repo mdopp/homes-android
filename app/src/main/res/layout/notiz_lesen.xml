@@ -47,7 +47,7 @@
             android:layout_height="wrap_content"
             android:layout_marginEnd="@dimen/space_sm"
             android:layout_weight="1"
-            android:text="@string/notiz_aendern" />
+            android:text="@string/wort_aendern" />
 
         <Button
             android:id="@+id/notiz_loeschen"
@@ -55,6 +55,6 @@
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_weight="1"
-            android:text="@string/notiz_loeschen" />
+            android:text="@string/wort_loeschen" />
     </LinearLayout>
 </merge>

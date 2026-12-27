@@ -1,7 +1,6 @@
 package cloud.dopp.homes.hoeren
 
 import android.Manifest
-import android.app.AlertDialog
 import android.content.pm.PackageManager
 import android.graphics.Bitmap
 import android.graphics.Matrix
@@ -32,16 +31,19 @@ import cloud.dopp.homes.laufwerk.Vorschau
 import cloud.dopp.homes.ui.Blatt
 import cloud.dopp.homes.ui.karte
 import cloud.dopp.homes.ui.zeile
+import cloud.dopp.homes.widget.ActionItem
+import cloud.dopp.homes.widget.ActionTone
+import cloud.dopp.homes.widget.Frage
 import cloud.dopp.homes.widget.HomesPages
 import com.journeyapps.barcodescanner.ScanContract
 import com.journeyapps.barcodescanner.ScanOptions
-import java.io.ByteArrayOutputStream
-import java.io.File
 import kotlin.concurrent.thread
 import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.MultipartBody
 import okhttp3.RequestBody.Companion.toRequestBody
 import org.json.JSONObject
+import java.io.ByteArrayOutputStream
+import java.io.File
 
 /**
  * „Platte erfassen“ and one's own Discogs on one screen (owner 2026-12-24: „Ja“ to both in the app itself): the camera
@@ -99,8 +101,9 @@ class PlatteActivity : Blatt(R.string.platte_titel, HomesPages.PLATTE, Napi.DISC
         findViewById<TextView>(R.id.platte_konto).apply {
             text = getString(R.string.discogs_verbunden, o.optString(DiscogsJson.NAME))
             setOnClickListener {
-                AlertDialog.Builder(this@PlatteActivity).setMessage(R.string.discogs_trennen_frage).setNegativeButton(android.R.string.cancel, null)
-                    .setPositiveButton(R.string.discogs_trennen) { _, _ -> discogs(DiscogsWort.TRENNEN, this, R.string.discogs_trennt) }.show()
+                Frage.ja(this@PlatteActivity, getString(R.string.discogs_trennen), getString(R.string.discogs_trennen_frage), ActionItem(R.string.discogs_trennen, ActionTone.PRIMARY, icon = R.drawable.ic_nicht)) {
+                    discogs(DiscogsWort.TRENNEN, this, R.string.discogs_trennt)
+                }
             }
         }
     }
@@ -126,7 +129,7 @@ class PlatteActivity : Blatt(R.string.platte_titel, HomesPages.PLATTE, Napi.DISC
     private fun suchen(nummer: String, knopf: Int) {
         val ziffern = nummer.filterNot { it == ' ' || it == '-' }
         val barcode = ziffern.length >= BARCODE && ziffern.all(Char::isDigit)
-        suchen(knopf, R.string.platte_sucht) { addFormDataPart(Napi.PLATTE.body[if (barcode) 0 else 1], if (barcode) ziffern else nummer) }
+        suchen(knopf, R.string.wort_sucht) { addFormDataPart(Napi.PLATTE.body[if (barcode) 0 else 1], if (barcode) ziffern else nummer) }
     }
 
     private fun suchen(knopf: Int, @StringRes warte: Int, was: MultipartBody.Builder.() -> Unit) {

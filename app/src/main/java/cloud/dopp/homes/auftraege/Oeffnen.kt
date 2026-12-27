@@ -1,6 +1,5 @@
 package cloud.dopp.homes.auftraege
 
-import android.app.AlertDialog
 import android.content.ActivityNotFoundException
 import android.content.ContentValues
 import android.content.Context
@@ -11,8 +10,11 @@ import android.widget.TextView
 import androidx.core.content.FileProvider
 import cloud.dopp.homes.R
 import cloud.dopp.homes.auftraege.AuftraegeClient.Antwort
-import java.io.File
+import cloud.dopp.homes.widget.ActionItem
+import cloud.dopp.homes.widget.ActionTone
+import cloud.dopp.homes.widget.Frage
 import kotlin.concurrent.thread
+import java.io.File
 
 /**
  * A card's file that is no picture (the owner's field report 2026-12-07: „man kann nichts herunterladen“): a tap
@@ -91,8 +93,8 @@ object Oeffnen {
     fun zeile(ctx: Context, an: Anhang, s: Stand): String {
         val datei = Ansicht.datei(ctx, an)
         val wie = when (s) {
-            Stand.Ruht -> ctx.getString(R.string.auftraege_datei_oeffnen)
-            Stand.Laeuft -> ctx.getString(R.string.auftraege_datei_laedt)
+            Stand.Ruht -> ctx.getString(R.string.wort_antippen)
+            Stand.Laeuft -> ctx.getString(R.string.wort_laedt)
             is Stand.Offen -> ctx.getString(if (s.gespeichert) R.string.auftraege_datei_in_downloads else R.string.auftraege_datei_offen)
             is Stand.KeineApp -> ctx.getString(if (s.gespeichert) R.string.auftraege_datei_in_downloads else R.string.auftraege_datei_keine_app_kurz)
             is Stand.Fehler -> warum(ctx, s)
@@ -131,14 +133,11 @@ object Oeffnen {
         }
     }
 
-    /** „Keine App kann … öffnen“: Teilen hands it to an app of his choice, Schließen leaves it. */
+    /** „Keine App kann … öffnen“: Teilen hands it to an app of his choice. */
     private fun teilenAnbieten(a: AuftraegeActivity, an: Anhang, s: Stand.KeineApp, ziel: Telefon) {
-        val satz = a.getString(R.string.auftraege_datei_keine_app, an.name) +
+        val satz = a.getString(R.string.auftraege_datei_keine_app) +
             if (s.gespeichert) " " + a.getString(R.string.auftraege_datei_liegt_in_downloads) else ""
-        AlertDialog.Builder(a).setMessage(satz)
-            .setPositiveButton(R.string.auftraege_datei_teilen) { _, _ -> ziel.teilen(s.datei, s.mime) }
-            .setNegativeButton(R.string.auftraege_datei_schliessen, null)
-            .show()
+        Frage.ja(a, an.name, satz, ActionItem(R.string.wort_teilen, ActionTone.PRIMARY, icon = R.drawable.ic_senden)) { ziel.teilen(s.datei, s.mime) }
     }
 
     /** The phone: the app's cache, its file provider, Android's viewers, Downloads and the share sheet. */
@@ -177,7 +176,7 @@ object Oeffnen {
 
         fun teilen(f: File, mime: String) {
             val senden = Intent(Intent.ACTION_SEND).setType(mime).putExtra(Intent.EXTRA_STREAM, uri(f)).addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
-            ctx.startActivity(Intent.createChooser(senden, ctx.getString(R.string.auftraege_datei_teilen)))
+            ctx.startActivity(Intent.createChooser(senden, ctx.getString(R.string.wort_teilen)))
         }
     }
 

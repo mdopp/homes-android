@@ -66,7 +66,7 @@
         android:layout_height="48dp"
         android:layout_marginStart="8dp"
         android:background="@drawable/widget_hoeren_knopf"
-        android:contentDescription="@string/hoeren_abspielen"
+        android:contentDescription="@string/wort_abspielen"
         android:padding="12dp"
         android:src="@drawable/ic_ctl_play"
         android:tint="@color/gestaltung_dunkel_accent_ink"

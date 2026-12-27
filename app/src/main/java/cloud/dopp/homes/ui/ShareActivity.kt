@@ -122,7 +122,7 @@ class ShareActivity : Activity() {
                 finish()
             },
             onCancel = { finish() },
-            footer = getString(R.string.share_done),
+            footer = getString(R.string.wort_fertig),
         )
     }
 

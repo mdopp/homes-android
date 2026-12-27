@@ -69,7 +69,7 @@ class DialogPreviewTest {
     private fun alle(art: String) {
         val c = activity
         ActionDialog.show(c, c.getString(R.string.pairing_confirm_title), c.getString(R.string.pairing_confirm_link, "homes.example"),
-            ActionSheet(listOf(ActionItem(R.string.pairing_confirm_yes, ActionTone.PRIMARY))), {}, {}, paintScrim = false)
+            ActionSheet(listOf(ActionItem(R.string.wort_koppeln, ActionTone.PRIMARY))), {}, {}, paintScrim = false)
         sameShape(shown("dialog-$art-koppeln"), null)
         ActionDialog.show(c, c.getString(R.string.pairing_neu_titel, "Mia"), c.getString(R.string.pairing_neu, "homes.example"),
             ActionSheet(listOf(ActionItem(R.string.pairing_neu_ja, ActionTone.PRIMARY))), {}, {}, paintScrim = false)
@@ -78,11 +78,11 @@ class DialogPreviewTest {
         sameShape(shown("dialog-$art-garage"), null)
         geraet("Haustür", "lock.haustuer", null, "locked", "abgeschlossen", ActionSheets.lock(1, "locked"))
         sameShape(shown("dialog-$art-schloss"), null)
-        ActionDialog.show(c, c.getString(R.string.behalten_weg_titel, "Bürotür"), null,
+        ActionDialog.show(c, c.getString(R.string.frage_entfernen, "Bürotür"), null,
             ActionSheet(listOf(ActionItem(R.string.ausloeser_entfernen, ActionTone.DANGEROUS, icon = R.drawable.ic_nicht)), R.string.behalten_weg_hinweis), {}, {})
         sameShape(shown("dialog-$art-entfernen"), null)
         ActionDialog.show(c, c.getString(R.string.share_kept), "Rezept gemerkt: Kürbissuppe, 2 Zutaten, 1 Schritt.",
-            ActionSheet(listOf(ActionItem(R.string.share_open, ActionTone.PRIMARY, icon = R.drawable.ic_weiter_pfeil))), {}, {}, footer = c.getString(R.string.share_done))
+            ActionSheet(listOf(ActionItem(R.string.share_open, ActionTone.PRIMARY, icon = R.drawable.ic_weiter_pfeil))), {}, {}, footer = c.getString(R.string.wort_fertig))
         sameShape(shown("dialog-$art-teilen"), "Fertig")
     }
 

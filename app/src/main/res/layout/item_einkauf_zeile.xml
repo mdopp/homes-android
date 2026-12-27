@@ -45,7 +45,7 @@
         android:layout_height="48dp"
         android:background="?android:attr/selectableItemBackgroundBorderless"
         android:gravity="center"
-        android:text="@string/einkauf_x"
+        android:text="@string/wort_x"
         android:textColor="@color/gestaltung_muted"
         android:textSize="20sp" />
 </LinearLayout>

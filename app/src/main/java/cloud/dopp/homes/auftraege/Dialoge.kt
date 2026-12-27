@@ -21,8 +21,8 @@ object SkizzeDialog {
         val d = Dialog(a, android.R.style.Theme_Black_NoTitleBar_Fullscreen)
         val flaeche = SkizzeView(a)
         val leiste = LinearLayout(a).apply { orientation = LinearLayout.HORIZONTAL }
-        val zurueck = knopf(a, R.string.auftrag_skizze_zurueck) { flaeche.zurueck() }
-        val senden = knopf(a, R.string.auftrag_skizze_senden) {
+        val zurueck = knopf(a, R.string.wort_rueckgaengig) { flaeche.zurueck() }
+        val senden = knopf(a, R.string.wort_anhaengen) {
             d.dismiss()
             fertig(flaeche.bild())
         }
@@ -32,7 +32,7 @@ object SkizzeDialog {
         }
         flaeche.geaendert = ::stand
         stand()
-        leiste.addView(knopf(a, R.string.auftraege_abbrechen) { d.dismiss() })
+        leiste.addView(knopf(a, R.string.wort_abbrechen) { d.dismiss() })
         leiste.addView(zurueck)
         leiste.addView(senden)
         d.setContentView(

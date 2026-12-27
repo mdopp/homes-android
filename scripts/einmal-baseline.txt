@@ -1,0 +1,16 @@
+code cloud/dopp/homes/hochladen/Auftraege.kt cloud/dopp/homes/standort/Import.kt
+code cloud/dopp/homes/konto/KalenderAbgleich.kt cloud/dopp/homes/konto/KontakteAbgleich.kt
+wort appName assistent_name konto_label share_title
+wort archiv_label archiv_titel
+wort auftraege_anhang_datei_zeile hoeren_auf_box
+wort ausloeser_auto_neu auto_neu_titel
+wort ausloeser_auto_titel ausloeser_title
+wort austausch_feld_wlan gast_titel
+wort einst_titel zahnrad_titel
+wort fuer_dich zeile_zahl_kanal
+wort handy_anrufe_titel sicherung_anrufe
+wort handy_kontakte_titel kontakte_titel telefon_kontakte
+wort kontakt_abgleich konto_title
+wort standort_import_title standort_title
+wort tag_label teilen_art_homes
+wort zurueck_oeffnen zurueck_title
