@@ -1855,8 +1855,9 @@ to check (`verbindung/BoxWeg.kt`, channel `box`, low importance).
   `color_temp_kelvin`, `rgb_color` or a `position`; `POST …/napi/geraete` `{tun: stern, entity_id, an}` changes favourites of
   their own, which begin as the inviter's (homes ADR 0007 §14, owner 2026-12-27); a device's page stays the household's.
 - **`GET /napi/notizen`** (owner 2026-12-26: „Alles auf dem Handy“) `?q=` → `{notizen: [{name, titel, text?, art?}], suche?,
-  hinweis?}`; `?name=` → one, `{name, titel, art?, text, html, stand, quelle?, fest?, rezept?: {portionen?, zutaten}}`, a recipe
-  too. **`POST /napi/notizen`** `{tun, name, titel, text, stand, id}` writes, deletes or brings back; `stand` goes back as it
+  hinweis?, tags?, weg?: [{id, titel, text}]}`, `tags` the subjects in use (`?q=#kochen` finds by one), `weg` deleted in the
+  last 30 days; `?name=` → one, `{name, titel, art?, text, html, stand, tags?, quelle?, fest?, rezept?: {portionen?, zutaten}}`, a recipe
+  too. **`POST /napi/notizen`** `{tun, name, titel, text, stand, tags?, id}` writes, deletes or brings back; `stand` goes back as it
   came, so a change made elsewhere is not overwritten. `fest`: why it cannot be changed here.
 - **`GET /napi/kontakte`** (owner 2026-12-26, the people in the middle; mdopp/homes#603) → `{teile: [{titel, kontakte: [{uid, name,
   text?, seite?, zeilen: [{art?, wert, text}]}], hinweis?, fragen?, gaeste?}]}`: the house's, one's own, for an admin the guests,

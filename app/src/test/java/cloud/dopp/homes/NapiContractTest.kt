@@ -284,10 +284,10 @@ class NapiContractTest {
             Route("POST", "/napi/mix", "internal/pages/musik_mix_app.go: MixApp; {fehler} with 400, 409, 410, 503", body = setOf("tun", "name", "id", "lieder"), required = setOf("tun"), sends = setOf("gefragt", "an", "lieder", "wann", "bands", "vorschlaege", "verlauf", "band", "id", "name", "bild", "mag", "da", "wunsch", "neuheiten", "charts", "text", "satz", "fehler")),
             Route("GET", "/napi/mix/bild", "internal/pages/musik_mix_app.go: MixBildApp; a band's picture, 404 none", query = mapOf("i" to null)),
             // Notizen, Dokumente, Energie as the app's own screens (owner 2026-12-26; mdopp/homes#595)
-            Route("GET", "/napi/notizen", "internal/pages/notizen_app.go: noListe; one by name; 410 gone", query = mapOf("q" to null, "art" to null, "name" to null), sends = setOf("notizen", "name", "titel", "text", "art", "suche", "hinweis", "satz", "korb", "html", "stand", "quelle", "fest", "rezept", "portionen", "zutaten", "fehler")),
+            Route("GET", "/napi/notizen", "internal/pages/notizen_app.go: noListe; one by name; 410 gone", query = mapOf("q" to null, "art" to null, "name" to null), sends = setOf("notizen", "name", "titel", "text", "art", "suche", "hinweis", "satz", "korb", "tags", "weg", "id", "html", "stand", "quelle", "fest", "rezept", "portionen", "zutaten", "fehler")),
             Route(
                 "POST", "/napi/notizen", "internal/pages/notizen_app.go: noFrage; {fehler} with 400, 409, 410",
-                body = setOf("tun", "name", "titel", "text", "stand", "id"), required = setOf("tun"), sends = setOf("notizen", "name", "titel", "text", "art", "suche", "hinweis", "satz", "korb", "html", "stand", "quelle", "fest", "rezept", "portionen", "zutaten", "fehler"),
+                body = setOf("tun", "name", "titel", "text", "stand", "tags", "id"), required = setOf("tun"), sends = setOf("notizen", "name", "titel", "text", "art", "suche", "hinweis", "satz", "korb", "tags", "weg", "id", "html", "stand", "quelle", "fest", "rezept", "portionen", "zutaten", "fehler"),
             ),
             Route("GET", "/napi/kontakte", "internal/pages/kontakte_app.go: koAntwort; {fehler} with 503", sends = setOf("teile", "titel", "kontakte", "hinweis", "fragen", "gaeste", "uid", "name", "text", "seite", "zeilen", "art", "wert", "gruppen", "knoepfe", "wort", "haupt", "laeuft", "frage", "link", "tun", "antwort", "hinweise", "nr", "vorher", "bild", "an", "satz", "fehler")),
             Route(

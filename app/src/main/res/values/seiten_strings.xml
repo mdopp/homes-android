@@ -9,6 +9,9 @@
     <string name="notiz">Notiz</string>
     <string name="notiz_rezept">Rezept</string>
     <string name="notiz_titel">Titel</string>
+    <string name="notiz_themen">Themen</string>
+    <string name="notiz_themen_hint">Themen, mit Komma: kochen, reisen</string>
+    <string name="notiz_zurueck">Zurückholen</string>
     <string name="notiz_text">Schreib los …</string>
     <string name="notiz_aendern">Ändern</string>
     <string name="notiz_loeschen">Löschen</string>

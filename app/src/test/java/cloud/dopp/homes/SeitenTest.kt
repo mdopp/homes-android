@@ -80,7 +80,8 @@ class SeitenTest {
     private fun notizen(q: String?) = if (q == null) {
         """{"notizen":[{"name":"n/garten.md","titel":"Gartenplan","text":"Beete im Frühjahr, Kompost umsetzen","art":"notiz"},
             {"name":"n/pfannkuchen.md","titel":"Pfannkuchen","text":"Rezept · 4 Zutaten","art":"rezept"},
-            {"name":"n/pack.md","titel":"Packliste Hütte","text":"Schlafsack, Stirnlampe, Karten","art":"notiz"}]}"""
+            {"name":"n/pack.md","titel":"Packliste Hütte","text":"Schlafsack, Stirnlampe, Karten","art":"notiz"}],
+            "tags":["haushalt","reisen"],"weg":[{"id":"k9","titel":"Alte Liste","text":"bis 12.1."}]}"""
     } else {
         """{"suche":"$q","notizen":[{"name":"n/garten.md","titel":"Gartenplan","text":"… der Kompost kommt nach hinten …","art":"notiz"}]}"""
     }
@@ -92,7 +93,7 @@ class SeitenTest {
         """{"name":"$name","titel":"Pfannkuchen","art":"rezept","text":"## Zutaten\n- 250 g Mehl","stand":"$stand","quelle":"https://rezepte.example.org/pfannkuchen","rezept":{"portionen":4,"zutaten":["250 g Mehl","3 Eier"]},
             "html":"<h2>Zutaten</h2><ul><li>250 g Mehl</li><li>3 Eier</li><li>500 ml Milch</li><li>1 Prise Salz</li></ul><h2>So geht es</h2><ol><li>Alles glatt rühren und eine halbe Stunde stehen lassen.</li><li>In der heißen Pfanne dünn ausbacken.</li></ol>"}"""
     } else {
-        """{"name":"$name","titel":"Gartenplan","art":"notiz","text":"$garten","html":"<p>$garten</p>","stand":"$stand"}"""
+        """{"name":"$name","titel":"Gartenplan","art":"notiz","text":"$garten","html":"<p>$garten</p>","stand":"$stand","tags":["haushalt","garten"]}"""
     }
 
     private fun getan(b: JSONObject): String = when (b.getString("tun")) {
@@ -281,6 +282,30 @@ class SeitenTest {
         val b = JSONObject(posts().single().removePrefix("POST /napi/notizen "))
         assertEquals("neu Meins", b.getString("tun") + " " + b.getString("text"))
         assertNull(b.opt("stand"))
+    }
+
+    @Test
+    fun aSubjectFindsItsNotesAndTheDeletedComeBackLater() {
+        val a = auf(NotizenActivity::class.java, "Themen")
+        tippen(root(a), "#reisen")
+        warten()
+        bis("asked") { gefragt.any { it == "GET /napi/notizen?q=%23reisen" } }
+        a.findViewById<EditText>(R.id.such_feld).setText("")
+        tippen(root(a), "Zurückholen")
+        bis("back") { posts().any { "zurueckholen" in it && "k9" in it } }
+    }
+
+    @Test
+    fun subjectsAreWrittenWithTheNote() {
+        val a = notizSeite("n/garten.md", "Gartenplan")
+        assertTrue("#haushalt #garten" in worte(root(a)))
+        a.findViewById<View>(R.id.notiz_lesen).performClick()
+        val feld = a.findViewById<EditText>(R.id.notiz_themen)
+        assertEquals("haushalt, garten", feld.text.toString())
+        feld.setText("garten")
+        a.onBackPressedDispatcher.onBackPressed()
+        bis("saved") { posts().size == 1 && !feld.isShown }
+        assertEquals("garten", JSONObject(posts().single().removePrefix("POST /napi/notizen ")).getString("tags"))
     }
 
     @Test

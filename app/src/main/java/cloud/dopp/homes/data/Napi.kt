@@ -1899,6 +1899,8 @@ object Napi {
         const val FEST = "fest"
         const val REZEPT = ART_REZEPT
         const val KORB = "korb"
+        const val TAGS = "tags"
+        const val WEG = "weg"
     }
 
     /** What is done with one: its [NEU], [SPEICHERN], [LOESCHEN] or [HOLEN] as `tun`. */
@@ -1912,7 +1914,7 @@ object Napi {
     val NOTIZEN_LISTE = Endpoint(Method.GET, "/napi/notizen", query = listOf("q"), reply = listOf(SeiteJson, NotizJson))
     val NOTIZ = Endpoint(Method.GET, NOTIZEN_LISTE.path, query = listOf(NotizJson.NAME), reply = listOf(SeiteJson, NotizJson))
     val NOTIZ_TUN = Endpoint(
-        Method.POST, NOTIZEN_LISTE.path, body = listOf(FuerDichJson.TUN, NotizJson.NAME, BlattJson.TITEL, BlattJson.TEXT, NotizJson.STAND, FuerDichJson.ID),
+        Method.POST, NOTIZEN_LISTE.path, body = listOf(FuerDichJson.TUN, NotizJson.NAME, BlattJson.TITEL, BlattJson.TEXT, NotizJson.STAND, NotizJson.TAGS, FuerDichJson.ID),
         reply = listOf(SeiteJson, NotizJson),
     )
 
