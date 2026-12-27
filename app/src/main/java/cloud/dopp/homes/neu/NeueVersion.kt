@@ -27,7 +27,7 @@ import kotlin.concurrent.thread
 /**
  * „Version 4.1.47 ist da · Aktualisieren“ below the start page's version (owner 2026-12-27: „die App darf sich nicht selbst
  * aktualisieren?“). The box knows the newest release (`/napi/kann`); a tap fetches it, shows how far it is, and Android asks
- * once before it installs. Nothing loads or installs by itself, and nothing is announced.
+ * once before it installs. Nothing loads or installs by itself; [Meldung] says it once.
  */
 internal class NeueVersion(
     private val a: Activity,
@@ -52,10 +52,7 @@ internal class NeueVersion(
         if (vorn?.get() === this) vorn = null
     }
 
-    private fun neue(): String? {
-        val kann = KannStore.kann(a)
-        return Version.neuer(kann?.appTest, hier, test = true).takeIf { test(a) } ?: Version.neuer(kann?.appVersion, hier)
-    }
+    private fun neue(): String? = neue(a, hier)
 
     fun zeigen() {
         val v = neue()
@@ -151,6 +148,12 @@ internal class NeueVersion(
         private const val KEY_TEST = "testversionen"
 
         private fun p(ctx: Context) = ctx.getSharedPreferences("homes_neu", Context.MODE_PRIVATE)
+
+        /** The newest one for this phone, newer than [hier]; null: none. */
+        fun neue(ctx: Context, hier: String?): String? {
+            val kann = KannStore.kann(ctx)
+            return Version.neuer(kann?.appTest, hier, test = true).takeIf { test(ctx) } ?: Version.neuer(kann?.appVersion, hier)
+        }
 
         /** Does this phone follow the test versions too (owner 2026-12-27: „zusätzlich zu prod auch dev“)? */
         fun test(ctx: Context): Boolean = p(ctx).getBoolean(KEY_TEST, false)

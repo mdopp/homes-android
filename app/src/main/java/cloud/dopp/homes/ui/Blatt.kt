@@ -177,13 +177,16 @@ abstract class Blatt(@StringRes private val titel: Int, private val seite: Strin
                 o.keys().forEach { neu.put(it, o.get(it)) }
                 merken(neu)
             } else {
-                leiste.sagen(HomesHttp.text(a.o, BlattJson.FEHLER) ?: getString(R.string.blatt_ging_nicht))
+                abgelehnt(HomesHttp.text(a.o, BlattJson.FEHLER) ?: getString(R.string.blatt_ging_nicht))
             }
             neuZeichnen()
             fertig(o)
             if (vorn) holen()
         }
     }
+
+    /** Homes said no, or nothing: [satz], where it was tried. */
+    protected open fun abgelehnt(satz: String) = leiste.sagen(satz)
 
     // --- what the screen shows --------------------------------------------------------
 

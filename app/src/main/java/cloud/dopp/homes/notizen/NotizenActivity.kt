@@ -50,7 +50,9 @@ class NotizenActivity : SuchBlatt(R.string.notizen_titel, HomesPages.NOTIZEN, Na
     /** Below the newest: the subjects, a tap looks for one; and what was deleted, a tap brings it back. */
     private fun dazu(o: JSONObject, inhalt: ViewGroup) {
         val themen = worte(o, NotizJson.TAGS)
-        if (themen.isNotEmpty()) karte(inhalt, getString(R.string.notiz_themen)).let { k -> themen.forEach { t -> reihe(k, "#$t", null) { feld.setText("#$t") } } }
+        if (themen.isNotEmpty()) karte(inhalt, getString(R.string.notiz_themen)).let { k ->
+            themen.map { getString(R.string.notiz_thema, it) }.forEach { w -> reihe(k, w, null) { feld.setText(w) } }
+        }
         val weg = objekte(o, NotizJson.WEG)
         if (weg.isNotEmpty()) karte(inhalt, getString(R.string.notiz_geloescht)).let { k -> weg.forEach { w -> verschwunden(k, w) } }
     }

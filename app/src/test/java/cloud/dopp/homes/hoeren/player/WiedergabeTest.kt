@@ -287,10 +287,22 @@ class WiedergabeTest {
     fun whenSomethingElsePlaysThereItIsOver() {
         auf()
         dort = """{"da":false,"spielt":false,"springt":false}"""
+        val gefragt = gesagt.size
         w.pause(folge)
-        bis("over") { w.laufendes() == null }
+        bis("asked") { gesagt.size > gefragt }
+        assertEquals("a moment's silence ends nothing", id, w.laufendes())
+        dort = """{"da":true,"spielt":true,"springt":false,"sekunden":700}"""
+        bis("it plays on") { sekunde(); w.stand(folge).wo in 690.0..720.0 }
+        dort = """{"da":false,"spielt":false,"springt":false}"""
+        repeat(8) { sekunde(); assertEquals(id, w.laufendes()) }
+        bis("over") { sekunde(); w.laufendes() == null }
         assertNull(Ablage.von(app).auf)
         assertEquals("Auf „Küche“ läuft es nicht mehr.", w.stand(folge).satz)
+    }
+
+    private fun sekunde() {
+        shadowOf(Looper.getMainLooper()).idleFor(java.time.Duration.ofSeconds(1))
+        w.nachsehen()
     }
 
     @Test

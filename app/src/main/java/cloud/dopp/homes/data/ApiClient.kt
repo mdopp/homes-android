@@ -319,6 +319,8 @@ class ApiClient(private val ctx: Context) {
             return Geraet(
                 parseCardJson(card), parseAutomationen(root), HomesHttp.text(root, GeraetJson.AUTOMATIONEN_FEHLT), root.optJSONObject(GeraetJson.SAUGER)?.let(::parseSaugerblatt),
                 parseEinstellungen(root.optJSONArray(GeraetJson.EINSTELLUNGEN)),
+                root.optJSONArray(GeraetJson.ANGABEN).let { a -> (0 until (a?.length() ?: 0)).mapNotNull { a?.optJSONObject(it) } }
+                    .map { it.optString(GeraetJson.TITEL) to it.optString(GeraetJson.TEXT) },
             )
         }
 

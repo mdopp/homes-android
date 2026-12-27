@@ -1,5 +1,7 @@
 package cloud.dopp.homes.dokumente
 
+import android.content.ClipData
+import android.content.ClipboardManager
 import android.content.Intent
 import android.net.Uri
 import android.os.Bundle
@@ -21,6 +23,7 @@ import cloud.dopp.homes.data.Suche
 import cloud.dopp.homes.einrichtung.Abschnitte
 import cloud.dopp.homes.einrichtung.VerknuepfungActivity
 import cloud.dopp.homes.ui.Kopf
+import cloud.dopp.homes.ui.SeiteActivity
 import cloud.dopp.homes.ui.ShareActivity
 import cloud.dopp.homes.ui.SuchBlatt
 import cloud.dopp.homes.ui.karte
@@ -69,7 +72,10 @@ class DokumenteActivity : SuchBlatt(R.string.dokumente_titel, HomesPages.DOKUMEN
     override fun zeigen(o: JSONObject, worte: List<String>, sucht: Boolean, inhalt: ViewGroup) {
         val alles = gesucht.isEmpty() && nach == null
         scan = o.optJSONObject(DokumenteJson.SCAN) ?: scan
-        if (alles) scan?.let { scanner(it, inhalt) }
+        if (alles) {
+            scan?.let { scanner(it, inhalt) }
+            objekte(o, DokumenteJson.WEGE).forEach { w -> weg(w, inhalt) }
+        }
         val k = karte(inhalt, if (alles) getString(R.string.dokumente_zuletzt) else null)
         if (!sucht) HomesHttp.text(o, NotizJson.HINWEIS)?.let { zeile(k, null, it) }
         objekte(o, DokumenteJson.DOKUMENTE).filter { Suche.passt(worte, it.optString(BlattJson.TITEL), it.optString(BlattJson.TEXT)) }.forEach { d ->
@@ -77,7 +83,28 @@ class DokumenteActivity : SuchBlatt(R.string.dokumente_titel, HomesPages.DOKUMEN
             reihe(k, d.optString(BlattJson.TITEL), d.optString(BlattJson.TEXT), link?.let { l -> { Abschnitte.oeffnen(this, l.toUri()) } })
         }
         if (sucht) zeile(k, null, getString(R.string.suche_sucht))
-        if (alles) objekte(o, DokumenteJson.TEILE).forEach { t -> teil(t, inhalt) }
+        if (alles) darunter(o, inhalt)
+    }
+
+    /** The parts to look in, and where a document is sent by mail. */
+    private fun darunter(o: JSONObject, inhalt: ViewGroup) {
+        objekte(o, DokumenteJson.TEILE).forEach { t -> teil(t, inhalt) }
+        val mail = objekte(o, DokumenteJson.MAIL)
+        if (mail.isNotEmpty()) karte(inhalt, getString(R.string.dokumente_mail)).let { m -> mail.forEach { adresse(m, it) } }
+    }
+
+    /** The scans nobody could be given, an admin's to say. */
+    private fun weg(w: JSONObject, inhalt: ViewGroup) = objekte(w, FuerDichJson.KNOEPFE).firstOrNull()?.let { hin ->
+        reihe(karte(inhalt, null), w.optString(BlattJson.TITEL), w.optString(BlattJson.TEXT)) { startActivity(SeiteActivity.intent(this, hin.optString(DokumenteJson.SEITE))) }
+    }
+
+    /** Where a document is sent by mail; a tap copies it. */
+    private fun adresse(k: ViewGroup, m: JSONObject) {
+        val wert = m.optString(DokumenteJson.ADRESSE)
+        reihe(k, wert, m.optString(BlattJson.TEXT)) {
+            getSystemService(ClipboardManager::class.java).setPrimaryClip(ClipData.newPlainText(wert, wert))
+            leiste.sagen(getString(R.string.dokumente_mail_kopiert))
+        }
     }
 
     private fun teil(t: JSONObject, inhalt: ViewGroup) {

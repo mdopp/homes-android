@@ -68,6 +68,49 @@ class StartPreviewTest {
     @Config(qualifiers = "+notnight")
     fun drawTheNewVersionInLight() = drawTheNewVersion()
 
+    /** Owner 2026-12-27: „Icon, Homes, mic und Zahnrad in eine Zeile nach oben“, once one reads on; what the mic says is seen. */
+    @Test
+    fun theHeadFoldsIntoOneRow() {
+        ServerStore.setBaseUrl(ctx(), "https://haus.example")
+        TokenStore.backend = ctx().getSharedPreferences("test_tokens", Context.MODE_PRIVATE)
+        TokenStore.save(ctx(), "homes_device_TESTTOKEN123")
+        StartDevices.save(ctx(), FAVORITES)
+        val a = Robolectric.buildActivity(HomeActivity::class.java).setup().visible().get()
+        a.findViewById<View>(R.id.sprechen_mikro).visibility = View.VISIBLE
+        a.findViewById<View>(R.id.zahnrad).visibility = View.VISIBLE
+        val bar = a.findViewById<com.google.android.material.appbar.AppBarLayout>(R.id.home_oben)
+        fun ruhe() = repeat(6) { ShadowLooper.idleMainLooper() }
+        fun ganz(name: String) = a.findViewById<View>(R.id.home_rand).let { v ->
+            val bmp = Bitmap.createBitmap(v.width, v.height, Bitmap.Config.ARGB_8888)
+            v.draw(Canvas(bmp).apply { drawColor(a.getColor(R.color.gestaltung_bg)) })
+            File(RepoFiles.root, "app/build/widget-preview").apply { mkdirs() }.resolve("startkopf-$name.png").outputStream().use { bmp.compress(Bitmap.CompressFormat.PNG, 100, it) }
+        }
+        ruhe()
+        val knoepfe = a.findViewById<View>(R.id.home_knoepfe)
+        val wo = knoepfe.top
+        ganz("gross")
+        bar.setExpanded(false, false)
+        ruhe()
+        ganz("klein")
+        val name = a.findViewById<View>(R.id.assistent_name)
+        val logo = a.findViewById<View>(R.id.assistent_icon)
+        val dp = a.resources.displayMetrics.density
+        assertTrue("it folds", bar.totalScrollRange > 100 * dp && bar.top == -bar.totalScrollRange)
+        assertTrue("sign, name, buttons side by side", logo.right <= name.left && name.left + name.width * name.scaleX < knoepfe.left)
+        listOf(logo.top + logo.height / 2, knoepfe.top + knoepfe.height / 2).forEach { m ->
+            assertTrue("one row", kotlin.math.abs(m - bar.totalScrollRange - 28 * dp) <= 2)
+        }
+        assertTrue("the buttons never moved", wo == knoepfe.top - bar.totalScrollRange)
+        assertTrue(a.findViewById<View>(R.id.home_claim).alpha == 0f)
+        a.findViewById<android.widget.TextView>(R.id.sprechen_zeile).run {
+            text = "Hört zu …"
+            visibility = View.VISIBLE
+        }
+        ShadowLooper.idleMainLooper(2, java.util.concurrent.TimeUnit.SECONDS)
+        ruhe()
+        assertTrue("the mic's words are seen", bar.top == 0)
+    }
+
     private fun draw(exempt: Boolean, suffix: String) {
         org.robolectric.Shadows.shadowOf(ctx().getSystemService(android.os.PowerManager::class.java))
             .setIgnoringBatteryOptimizations(ctx().packageName, exempt)

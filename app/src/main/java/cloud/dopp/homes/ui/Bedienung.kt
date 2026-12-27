@@ -10,14 +10,13 @@ import cloud.dopp.homes.widget.ActionItem
 import cloud.dopp.homes.widget.ActionSheet
 import cloud.dopp.homes.widget.ActionTone
 import cloud.dopp.homes.widget.DeviceLook
-import cloud.dopp.homes.widget.HomesPages
 import cloud.dopp.homes.widget.WidgetActionReceiver
 import cloud.dopp.homes.widget.WidgetPin
 
 /**
  * What a device's tile does when it is touched, the same on the start screen and on „Alle Geräte“ ([RaeumeActivity]):
- * a light, a switch or a cover switches, a lock opens its chooser, a vacuum its sheet, a level its slider, anything
- * else its page. Held, it offers the same everywhere: favourite, widget, everything about it. The tap answers at once; the fresh state comes with [cloud.dopp.homes.widget.DeviceTaps.ACTION_DONE].
+ * a light, a switch or a cover switches, a lock opens its chooser, a level its slider, anything
+ * else its sheet. Held, it offers the same everywhere: favourite, widget, everything about it. The tap answers at once; the fresh state comes with [cloud.dopp.homes.widget.DeviceTaps.ACTION_DONE].
  */
 class Bedienung(private val a: Activity, private val openHomes: (page: String) -> Unit) {
 
@@ -48,11 +47,9 @@ class Bedienung(private val a: Activity, private val openHomes: (page: String) -
         ActionDialog.show(a, DeviceLook.shortName(card.name), StartDevices.stateText(card), ActionSheet(wahl.map { it.first }), { wahl[it].second() }, {}, paintScrim = false)
     }
 
-    /** Everything about [card]: a vacuum's sheet (owner 2026-12-15), else its page. */
-    fun seite(card: Card) = when {
-        ServerStore.zuGast(a) -> Unit // a guest has the tile, no more
-        card.domain == "vacuum" -> sauger(card)
-        else -> openHomes(HomesPages.item(card.page))
+    /** Everything about [card], in its sheet. */
+    fun seite(card: Card) {
+        if (!ServerStore.zuGast(a)) blatt(card) // a guest has the tile, no more
     }
 
     /** [cards] were read anew. */
@@ -67,13 +64,18 @@ class Bedienung(private val a: Activity, private val openHomes: (page: String) -
         a.sendBroadcast(WidgetActionReceiver.tap(a, card.entityId, card.name, card.supportedFeatures))
     }
 
-    private fun sauger(card: Card) {
+    private fun blatt(card: Card) {
         geraetBlatt?.dialog?.dismiss()
         val blatt = GeraetBlatt(a, card, { service ->
             // one room: „vacuum.clean_area#<area>“ is clean_area with that area (owner 2026-12-15)
             val (call, area) = service.split('#', limit = 2).let { it[0] to it.getOrNull(1) }
             a.sendBroadcast(WidgetActionReceiver.call(a, card.entityId, card.name, call, area?.let { mapOf("cleaning_area_id" to listOf(it)) }))
-        }, openHomes)
+        }, openHomes, steuern = { b ->
+            a.sendBroadcast(
+                if (b == null) WidgetActionReceiver.tap(a, card.entityId, card.name, card.supportedFeatures)
+                else WidgetActionReceiver.call(a, card.entityId, card.name, b.service, b.data),
+            )
+        })
         blatt.dialog.setOnDismissListener { if (geraetBlatt === blatt) geraetBlatt = null }
         geraetBlatt = blatt
         blatt.show()

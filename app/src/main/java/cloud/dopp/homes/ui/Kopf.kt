@@ -4,26 +4,22 @@ import android.app.Activity
 import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
-import android.graphics.Rect
 import android.graphics.drawable.GradientDrawable
 import android.os.Bundle
 import android.os.SystemClock
 import android.util.AttributeSet
 import android.view.View
-import android.view.ViewGroup
 import android.widget.ImageView
 import android.widget.TextView
 import androidx.annotation.ColorRes
 import androidx.annotation.DrawableRes
 import androidx.appcompat.view.ContextThemeWrapper
-import androidx.coordinatorlayout.widget.CoordinatorLayout
 import androidx.core.content.res.use
 import androidx.core.graphics.ColorUtils
 import androidx.core.view.ViewCompat
 import androidx.core.view.isVisible
 import cloud.dopp.homes.R
 import com.google.android.material.appbar.AppBarLayout
-import kotlin.math.abs
 import kotlin.math.roundToInt
 
 /**
@@ -33,7 +29,7 @@ import kotlin.math.roundToInt
  * layout gives it) beside it. It rests only large or small. First in an [AppBarLayout], with the scroll flags
  * `scroll|exitUntilCollapsed|snap`.
  */
-class Kopf(ctx: Context, attrs: AttributeSet?) : ViewGroup(ctx, attrs) {
+class Kopf(ctx: Context, attrs: AttributeSet?) : Rutschkopf(ctx, attrs) {
     private val logo = ImageView(ctx).also(::marke)
     private val zeichen = ImageView(ctx).apply { setPadding(dp(ZEICHEN / 5), dp(ZEICHEN / 5), dp(ZEICHEN / 5), dp(ZEICHEN / 5)) }
     private val homes = wort(R.style.Text_Homes_Hero).apply { setText(R.string.assistent_name) }
@@ -41,8 +37,6 @@ class Kopf(ctx: Context, attrs: AttributeSet?) : ViewGroup(ctx, attrs) {
     private val titel = wort(R.style.Text_Homes_Seite).apply { ViewCompat.setAccessibilityHeading(this, true) }
     private val eigene = listOf(logo, homes, strich, zeichen, titel)
     private val feld get() = (0 until childCount).map(::getChildAt).firstOrNull { it !in eigene && it.isVisible }
-    private var oben = 0
-    private val gerollt = AppBarLayout.OnOffsetChangedListener { _, o -> if (oben != -o) { oben = -o; ordnen() } }
 
     var text: CharSequence
         get() = titel.text
@@ -55,7 +49,6 @@ class Kopf(ctx: Context, attrs: AttributeSet?) : ViewGroup(ctx, attrs) {
     init {
         eigene.forEach(::addView)
         listOf(logo, homes, strich, zeichen).forEach { it.importantForAccessibility = IMPORTANT_FOR_ACCESSIBILITY_NO }
-        minimumHeight = dp(KLEIN)
         ctx.obtainStyledAttributes(attrs, R.styleable.Kopf).use {
             text = it.getText(R.styleable.Kopf_android_text) ?: ""
             bereich(it.getResourceId(R.styleable.Kopf_android_src, R.drawable.ic_modul_hoeren), it.getResourceId(R.styleable.Kopf_android_tint, R.color.bereich_hoeren))
@@ -76,11 +69,6 @@ class Kopf(ctx: Context, attrs: AttributeSet?) : ViewGroup(ctx, attrs) {
         includeFontPadding = false
     }
 
-    private fun dp(n: Int) = (n * resources.displayMetrics.density).roundToInt()
-
-    /** From the line below the letters up to a capital's top. */
-    private fun gross(t: TextView) = Rect().also { t.paint.getTextBounds("H", 0, 1, it) }.height()
-
     /** Where the title's letters stand when large: as far below the green line as Homes' are above it. */
     private fun grundlinie() = dp(OBEN + LOGO + space(1)) + homes.baseline + 2 * dp(MITTE) + dp(STRICH) + gross(titel)
 
@@ -96,12 +84,7 @@ class Kopf(ctx: Context, attrs: AttributeSet?) : ViewGroup(ctx, attrs) {
         setMeasuredDimension(b, if (this.gross) gross else minimumHeight)
     }
 
-    override fun onLayout(neu: Boolean, l: Int, t: Int, r: Int, b: Int) = ordnen()
-
-    /** Everything to where it stands now; the head itself is pushed up by [oben], what is in it is not. */
-    private fun ordnen() {
-        val weg = height - minimumHeight
-        val p = if (weg <= 0) 1f else (oben.toFloat() / weg).coerceIn(0f, 1f)
+    override fun ordnen(p: Float) {
         fun von(a: Int, b: Int, q: Float = p) = a + (b - a) * q
         val klein = dp(KLEIN)
 
@@ -134,51 +117,6 @@ class Kopf(ctx: Context, attrs: AttributeSet?) : ViewGroup(ctx, attrs) {
         setze(f, fx, von(grundlinie() + dp(UNTER), (klein - dp(FELD_KLEIN)) / 2).roundToInt(), width - fx, fh)
     }
 
-    private fun setze(v: View, x: Int, y: Int, b: Int, h: Int) {
-        if (v.measuredWidth != b || v.measuredHeight != h) v.measure(MeasureSpec.makeMeasureSpec(b, MeasureSpec.EXACTLY), MeasureSpec.makeMeasureSpec(h, MeasureSpec.EXACTLY))
-        v.layout(x, y + oben, x + b, y + oben + h)
-    }
-
-    override fun onAttachedToWindow() {
-        super.onAttachedToWindow()
-        val bar = parent as? AppBarLayout ?: return
-        bar.addOnOffsetChangedListener(gerollt)
-        (bar.layoutParams as? CoordinatorLayout.LayoutParams)?.behavior = Einrasten()
-    }
-
-    override fun onDetachedFromWindow() {
-        (parent as? AppBarLayout)?.removeOnOffsetChangedListener(gerollt)
-        super.onDetachedFromWindow()
-    }
-
-    /** Someone types: the room is for what is found. */
-    override fun requestChildFocus(kind: View?, darin: View?) {
-        super.requestChildFocus(kind, darin)
-        (parent as? AppBarLayout)?.setExpanded(false)
-    }
-
-    /** A short swipe decides: it runs on to where it was going, and never rests in between. */
-    private class Einrasten : AppBarLayout.Behavior() {
-        private var ruhe = 0
-        private var art = ViewCompat.TYPE_TOUCH
-
-        override fun onStartNestedScroll(eltern: CoordinatorLayout, bar: AppBarLayout, kind: View, ziel: View, achsen: Int, art: Int): Boolean {
-            this.art = art
-            if (-topAndBottomOffset in setOf(0, bar.totalScrollRange)) ruhe = -topAndBottomOffset
-            return super.onStartNestedScroll(eltern, bar, kind, ziel, achsen, art)
-        }
-
-        override fun onStopNestedScroll(eltern: CoordinatorLayout, bar: AppBarLayout, ziel: View, art: Int) {
-            super.onStopNestedScroll(eltern, bar, ziel, art)
-            if (this.art != ViewCompat.TYPE_TOUCH && art == ViewCompat.TYPE_TOUCH) return // the finger is off, the page still runs
-            val jetzt = -topAndBottomOffset
-            val ganz = bar.totalScrollRange
-            if (jetzt !in 1 until ganz) return
-            val weiter = abs(jetzt - ruhe) > KURZ * bar.resources.displayMetrics.density
-            bar.setExpanded(if (weiter) jetzt < ruhe else ruhe == 0)
-        }
-    }
-
     companion object {
         /** Homes' sign on [v]: the green house on a ground one sees through. */
         fun marke(v: ImageView) {
@@ -193,10 +131,8 @@ class Kopf(ctx: Context, attrs: AttributeSet?) : ViewGroup(ctx, attrs) {
             setColor(farbe)
         }
 
-        private const val KLEIN = 56
         private const val OBEN = 16
         private const val LOGO = 68
-        private const val ZEICHEN = 36
         private const val MITTE = 22
         private const val STRICH = 3
         private const val STRICH_BREIT = 44
@@ -209,11 +145,8 @@ class Kopf(ctx: Context, attrs: AttributeSet?) : ViewGroup(ctx, attrs) {
         private const val GRUND = 46
         private const val SCHATTEN = 90
         private const val SCHATTEN_HELL = 190
-        private const val KURZ = 24
         private const val SCHRUMPF = 0.74f
         private const val FRISCH = 3000L
-
-        private fun weich(x: Float) = x.coerceIn(0f, 1f).let { it * it * (3 - 2 * it) }
 
         private var geklickt = -FRISCH
 

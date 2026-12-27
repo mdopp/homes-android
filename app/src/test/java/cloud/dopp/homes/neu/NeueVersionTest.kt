@@ -94,6 +94,23 @@ class NeueVersionTest {
         assertEquals("an older Homes knows only the release", "Version 4.1.47 ist da · Aktualisieren", zeile.text.toString())
     }
 
+    /** Owner 2026-12-27: „die Box macht es und schickt eine Push Nachricht“: each version once, gone when it is in. */
+    @Test
+    fun eachNewVersionIsAnnouncedOnce() {
+        val nm = shadowOf(ctx.getSystemService(android.app.NotificationManager::class.java))
+        Meldung.sagen(ctx, "4.1.46")
+        assertEquals("Homes 4.1.47 ist da", nm.getNotification(Meldung.ID).extras.getString("android.title"))
+        nm.getNotification(Meldung.ID).let { assertEquals(cloud.dopp.homes.ui.HomeActivity::class.java.name, shadowOf(it.contentIntent).savedIntent.component?.className) }
+        ctx.getSystemService(android.app.NotificationManager::class.java).cancelAll()
+        Meldung.sagen(ctx, "4.1.46")
+        assertEquals("once", 0, nm.size())
+        sagt("4.1.48")
+        Meldung.sagen(ctx, "4.1.46")
+        assertEquals(1, nm.size())
+        Meldung.sagen(ctx, "4.1.48")
+        assertEquals("installed: gone", 0, nm.size())
+    }
+
     @Test
     fun withoutAndroidsPermissionItExplainsAndOpensExactlyThatPage() {
         ctx.packageManager.let { shadowOf(it).setCanRequestPackageInstalls(false) }

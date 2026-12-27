@@ -35,6 +35,9 @@ class RaeumeActivity : Blatt(R.string.home_devices_all, HomesPages.RAEUME, Napi.
     /** What the person starred just now, and which of it Homes has still to hear, one after the other. */
     private val gewollt = mutableMapOf<String, Boolean>()
     private val offen = ArrayDeque<Card>()
+
+    /** The device a widget's tap wants to see; shown once. */
+    private var gefragt: String? = null
     private val waehlt get() = intent.getBooleanExtra(EXTRA_AUSSUCHEN, false)
 
     private val geschaltet = object : BroadcastReceiver() {
@@ -43,6 +46,7 @@ class RaeumeActivity : Blatt(R.string.home_devices_all, HomesPages.RAEUME, Napi.
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        if (savedInstanceState == null) gefragt = intent.getStringExtra(EXTRA_GERAET)
         val kopf = findViewById<Kopf>(R.id.blatt_titel)
         kopf.bereich(R.drawable.ic_modul_geraete, R.color.bereich_haus)
         kopf.gross = Kopf.vonAussen(this, savedInstanceState)
@@ -79,6 +83,7 @@ class RaeumeActivity : Blatt(R.string.home_devices_all, HomesPages.RAEUME, Napi.
         }
         if (alle.isEmpty()) zeile(inhalt, null, if (worte.isEmpty()) getString(R.string.raeume_leer) else getString(R.string.suche_nichts, suche.text.trim()))
         bedienung.neu(alle)
+        alle.firstOrNull { it.entityId == gefragt }?.let { gefragt = null; bedienung.seite(it) }
     }
 
     private fun raum(ansicht: FavoritenAnsicht, karte: ViewGroup, karten: List<Card>, sterne: Set<String>) {
@@ -142,6 +147,12 @@ class RaeumeActivity : Blatt(R.string.home_devices_all, HomesPages.RAEUME, Napi.
 
     companion object {
         private const val EXTRA_AUSSUCHEN = "cloud.dopp.homes.AUSSUCHEN"
+
+        private const val EXTRA_GERAET = "cloud.dopp.homes.GERAET"
+
+        /** The page with [entityId]'s sheet open, from its widget. */
+        fun geraet(ctx: Context, entityId: String) = Intent(ctx, RaeumeActivity::class.java).putExtra(EXTRA_GERAET, entityId)
+            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP)
 
         /** The page with the line that says how a device gets onto the start screen. */
         fun aussuchen(ctx: Context) = Intent(ctx, RaeumeActivity::class.java).putExtra(EXTRA_AUSSUCHEN, true)

@@ -1,11 +1,11 @@
 package cloud.dopp.homes.widget
 
 import android.app.Activity
-import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
 import cloud.dopp.homes.auftraege.AuftraegeActivity
+import cloud.dopp.homes.data.Napi.FrageSeite
 import cloud.dopp.homes.data.Napi.WunschWort
 import cloud.dopp.homes.data.ServerStore
 import cloud.dopp.homes.dokumente.DokumenteActivity
@@ -18,6 +18,7 @@ import cloud.dopp.homes.notizen.NotizenActivity
 import cloud.dopp.homes.ui.FuerDichActivity
 import cloud.dopp.homes.ui.HomeActivity
 import cloud.dopp.homes.ui.RaeumeActivity
+import cloud.dopp.homes.ui.SeiteActivity
 
 /**
  * Where a widget's body tap goes: one of Homes' own pages, in the person's
@@ -75,15 +76,8 @@ object HomesPages {
     /** Meine Daten: every source with its last arrival (homes#342, Homes' internal/pages/meine_daten.go). */
     const val MEINE_DATEN = "/meine-daten"
 
-    /** [page] of [base]; from a widget it carries `von=widget.<kind>` exactly once (#180), so Homes counts the tap. */
-    fun url(base: String, page: String, from: WidgetKind? = null): String {
-        val full = base.trimEnd('/') + page
-        if (from == null) return full
-        val fragment = full.substringAfter('#', "").let { if (it.isEmpty()) "" else "#$it" }
-        val noFragment = full.substringBefore('#')
-        val query = noFragment.substringAfter('?', "").split('&').filter { it.isNotEmpty() && !it.startsWith("von=") }
-        return noFragment.substringBefore('?') + "?" + (query + "von=${from.von}").joinToString("&") + fragment
-    }
+    /** [page] of [base]. */
+    fun url(base: String, page: String): String = base.trimEnd('/') + page
 
     /**
      * [raw] when it is a page on Homes: a path from its root, as Homes names an
@@ -113,43 +107,36 @@ object HomesPages {
     private val GANZE: Map<String, Class<out Activity>> =
         mapOf(NOTIZEN to NotizenActivity::class.java, DOKUMENTE to DokumenteActivity::class.java, ENERGIE to EnergieActivity::class.java)
 
+    /** Homes' pages that ask something, by what they are called there. */
+    private val FRAGEN: Map<String, String> = mapOf(
+        "$KONTAKTE/gruppen" to FrageSeite.GRUPPEN,
+        "$KONTAKTE/privat/aufraeumen" to FrageSeite.AUFRAEUMEN,
+        "$KONTAKTE/wer-ist-wer" to FrageSeite.WER,
+        "$KONTAKTE/dieselbe" to FrageSeite.GESICHTER,
+        "$KONTAKTE/telefonbuch" to FrageSeite.TELEFONBUCH,
+        "$DOKUMENTE/zuordnen" to FrageSeite.SCANS,
+        "/familie" to FrageSeite.FAMILIE,
+    )
+
     /** The app's own screen for [uri], Homes' page of the same: „Für dich“, an Auftrag; null: only the page there is. */
     fun eigener(ctx: Context, uri: Uri): Intent? {
         if (uri.host != ServerStore.host(ctx) || uri.fragment != null) return null
         if (uri.path == EINKAUF && uri.getQueryParameter(LISTE) == WunschWort.MUSIKLISTE) return WuenscheActivity.intent(ctx, WunschWort.MUSIK)
+        FRAGEN[uri.path]?.let { return SeiteActivity.intent(ctx, it) }
         val schirm = SCHIRME[uri.path] ?: if (uri.queryParameterNames.any { it != "von" }) return null else GANZE[uri.path]
         notiz(uri.path)?.takeIf { schirm == null }?.let { return NotizActivity.intent(ctx, it) }
         return (schirm ?: AuftraegeActivity::class.java.takeIf { AuftraegeActivity.idAus(uri) != null })?.let { Intent(ctx, it).setData(uri) }
     }
 
     /** The intent that shows [page] of the paired Homes, or the app when there is none. */
-    fun intent(ctx: Context, page: String, from: WidgetKind? = null): Intent {
+    fun intent(ctx: Context, page: String): Intent {
         val base = ServerStore.baseUrl(ctx)
         val i = if (base.isNullOrBlank()) {
             Intent(ctx.applicationContext, HomeActivity::class.java).setAction(Intent.ACTION_MAIN)
         } else {
-            val uri = Uri.parse(url(base, page, from))
+            val uri = Uri.parse(url(base, page))
             eigener(ctx, uri) ?: Intent(Intent.ACTION_VIEW, uri).addCategory(Intent.CATEGORY_BROWSABLE)
         }
         return i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
     }
-
-    /** A widget tap that opens [page]. Resolved when the widget draws, so a new pairing shows on the next draw. */
-    fun tap(ctx: Context, reqCode: Int, page: String, from: WidgetKind): PendingIntent =
-        PendingIntent.getActivity(
-            ctx, reqCode, intent(ctx, page, from),
-            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
-        )
-}
-
-/**
- * The widgets that open a Homes page, by the name Homes counts them under
- * (`von=widget.<kind>`, #180). The old app did the same with `?src=widget.*`
- * before; the app itself counts nothing.
- */
-enum class WidgetKind(val kind: String) {
-    DEVICE("device"),
-    ;
-
-    val von: String get() = "widget.$kind"
 }

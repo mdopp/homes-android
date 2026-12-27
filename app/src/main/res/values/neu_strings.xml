@@ -5,6 +5,9 @@
     <string name="neu_test">Testversionen</string>
     <string name="neu_test_an">An · du bekommst jede neue Version, auch unfertige</string>
     <string name="neu_test_aus">Aus · du bekommst nur fertige Versionen</string>
+    <string name="neu_kanal">Neue Version der App</string>
+    <string name="neu_meldung">Homes %1$s ist da</string>
+    <string name="neu_meldung_was">Tippe hier und dann auf „Aktualisieren“.</string>
     <string name="neu_da">Version %1$s ist da · Aktualisieren</string>
     <string name="neu_laedt">Version %1$s lädt … %2$d %%</string>
     <string name="neu_geladen">Version %1$s ist geladen · Installieren</string>

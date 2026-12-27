@@ -165,14 +165,14 @@ class DeviceWidgetTest {
     }
 
     @Test
-    fun aSensorOpensItsPage() {
+    fun aSensorOpensItsSheet() {
         ServerStore.setBaseUrl(ctx, "https://homes.example")
         val id = placed("sensor.bad", "Bad")
         tile(id, Card("sensor.bad", "Bad", "sensor", null, "21.5", "°C", page = "/raeume/sensor.bad", text = "21,5 °C", wort = "21,5 °C"))
             .findViewById<View>(R.id.d_root).performClick()
         val opened = app.nextStartedActivity
-        assertEquals(Intent.ACTION_VIEW, opened?.action)
-        assertEquals("https://homes.example/raeume/sensor.bad?von=widget.device", opened?.dataString)
+        assertEquals(cloud.dopp.homes.ui.RaeumeActivity::class.java.name, opened?.component?.className)
+        assertEquals("sensor.bad", opened?.getStringExtra("cloud.dopp.homes.GERAET"))
     }
 
     @Test

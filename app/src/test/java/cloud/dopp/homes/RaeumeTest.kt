@@ -51,6 +51,7 @@ class RaeumeTest {
             override fun dispatch(request: RecordedRequest): MockResponse {
                 gefragt += "${request.method} ${request.path} ${request.body.readUtf8()}".trim()
                 if (code != 200) return MockResponse().setResponseCode(code).setBody("""{"fehler":"$NEIN"}""")
+                if (request.path!!.startsWith("/napi/geraet?")) return MockResponse().setBody(BAMBI)
                 return MockResponse().setBody(if (request.method == "POST") """{"ok":true}""" else antwort)
             }
         }
@@ -128,6 +129,23 @@ class RaeumeTest {
         assertTrue("Kaffeemaschine" in worte(root(a)))
     }
 
+    /** All that the browser's page of a lamp could (owner 2026-12-27: „Kommen diese Seiten auch in die App?“), opened from its widget. */
+    @Test
+    fun aLampsSheetSwitchesDimsAndColours() {
+        val a = Robolectric.buildActivity(RaeumeActivity::class.java, RaeumeActivity.geraet(ctx(), "light.tisch")).setup().visible().get()
+        bis("its sheet") { ShadowDialog.getLatestDialog()?.isShowing == true && "Einschalten" in worte(blatt()) }
+        assertTrue(worte(blatt()).toString(), worte(blatt()).containsAll(listOf("Bambi", "Seit: heute 21:21", "Helligkeit", "25 %", "100 %", "Warmweiß", "Pink")))
+        malen(blatt(), "geraet-lampe")
+        val app = shadowOf(a.application)
+        app.clearBroadcastIntents()
+        fun dienste() = app.broadcastIntents.mapNotNull { it.getStringExtra(cloud.dopp.homes.widget.WidgetActionReceiver.EXTRA_SERVICE) }
+        tippen(blatt(), "50 %")
+        tippen(blatt(), "Rot")
+        tippen(blatt(), "Einschalten")
+        assertEquals(listOf("light.turn_on", "light.turn_on", "light.turn_on"), dienste())
+        assertTrue("it answers at once", "schaltet …" in worte(blatt()))
+    }
+
     private fun stern(a: Activity, id: String) = views(root(a)).first { it.tag == id }.findViewById<View>(R.id.row_stern)
 
     /** The star is the one way to a favourite, on the first day (gestaltung ADR 0003 §4) as ever; quick taps wait their turn, and nothing is switched. */
@@ -186,6 +204,7 @@ class RaeumeTest {
 
     private companion object {
         const val NEIN = "Schalten geht nur von zu Hause."
+        const val BAMBI = """{"card":{"entity_id":"light.tisch","name":"Bambi","domain":"light","state":"off","supported_color_modes":["color_temp","xy"],"page":"/raeume/light.tisch","text":"aus","wort":"aus"},"angaben":[{"titel":"Seit","text":"heute 21:21"}],"einstellungen":[],"automationen":[]}"""
         const val VOLL = """{"ok":true,"lichter":2,"raeume":[{"room":"Bad","cards":[{"entity_id":"light.bad","name":"Badlicht","domain":"light","state":"off","page":"/raeume/light.bad","stern":false,"text":"aus","wort":"aus"},{"entity_id":"climate.bad","name":"Heizung Bad","domain":"climate","state":"heat","page":"/raeume/climate.bad","stern":false,"text":"21,5 °C · Ziel 22 °C","wort":"heizt","temperature":22,"current_temperature":21.5}]},
             {"room":"Küche","cards":[{"entity_id":"light.kueche","name":"Küchenlicht","domain":"light","state":"on","page":"/raeume/light.kueche","stern":true,"text":"an · 60 %","wort":"an","brightness":153,"supported_color_modes":["brightness"]},{"entity_id":"light.tisch","name":"Tischlampe","domain":"light","state":"on","page":"/raeume/light.tisch","stern":false,"text":"an","wort":"an"},{"entity_id":"cover.kueche","name":"Rollladen Küche","domain":"cover","state":"open","page":"/raeume/cover.kueche","stern":false,"text":"offen · 60 %","wort":"offen","current_position":60,"supported_features":15,"device_class":"shutter"}]},
             {"room":"Flur","cards":[{"entity_id":"switch.kaffee","name":"Kaffeemaschine","domain":"switch","state":"off","page":"/raeume/switch.kaffee","stern":false,"text":"aus","wort":"aus"},{"entity_id":"lock.tuer","name":"Kellertür","domain":"lock","state":"locked","page":"/raeume/lock.tuer","stern":false,"text":"abgeschlossen","wort":"abgeschlossen"}]}]}"""

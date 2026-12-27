@@ -74,4 +74,8 @@
     <string name="einst_jetzt">jetzt</string>
     <string name="einst_fehler">„%1$s“ ließ sich nicht einstellen. Home Assistant hat es nicht angenommen; versuch es gleich noch einmal.</string>
     <string name="einst_ungueltig">„%1$s“: bitte eine Zahl von %2$s bis %3$s.</string>
+    <!-- A device's sheet: on, off, a lock's question. -->
+    <string name="geraet_an">Einschalten</string>
+    <string name="geraet_aus">Ausschalten</string>
+    <string name="geraet_schloss">Auf- oder abschließen</string>
 </resources>
