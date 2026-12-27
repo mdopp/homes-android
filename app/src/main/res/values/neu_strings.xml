@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- A newer version of the app (neu/NeueVersion.kt, owner 2026-12-27). -->
+<resources>
+    <string name="neu_titel">Homes aktualisieren</string>
+    <string name="neu_da">Version %1$s ist da · Aktualisieren</string>
+    <string name="neu_laedt">Version %1$s lädt … %2$d %%</string>
+    <string name="neu_geladen">Version %1$s ist geladen · Installieren</string>
+    <string name="neu_fehler">%1$s Tippe hier, dann geht es weiter.</string>
+    <string name="neu_erlauben">Android will einmal wissen, ob Homes Apps installieren darf. Schalte es auf der nächsten Seite ein und geh zurück, dann lädt die neue Version.</string>
+    <string name="neu_weiter">Weiter</string>
+    <string name="neu_musik">Was du gerade auf diesem Gerät hörst, hört dabei auf.</string>
+    <string name="neu_los">Aktualisieren</string>
+    <string name="neu_noch_einmal">Noch einmal versuchen</string>
+    <string name="neu_browser">Im Browser laden</string>
+    <string name="neu_kam_nicht">Die neue Version ist nicht angekommen. Vielleicht fehlt gerade das Internet.</string>
+    <string name="neu_kein_platz">Auf diesem Gerät ist zu wenig Platz für die neue Version.</string>
+    <string name="neu_falsch">Die geladene Datei passt nicht zu deiner App. Sie ist gelöscht, deine App bleibt, wie sie ist.</string>
+    <string name="neu_geht_nicht">Android hat die neue Version nicht geöffnet.</string>
+    <string name="neu_darf_nicht">Homes darf noch keine Apps installieren. Auf Samsung-Geräten hält das die „Automatische Sperre“ auf (Einstellungen, Sicherheit).</string>
+</resources>

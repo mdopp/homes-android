@@ -396,5 +396,19 @@
             android:layout_marginTop="@dimen/space_lg"
             android:gravity="center" />
 
+        <!-- „Version 4.1.47 ist da · Aktualisieren“ (neu/NeueVersion.kt), only while there is one. -->
+        <TextView
+            android:id="@+id/home_neu"
+            style="@style/Text.Homes.Label"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:background="?android:attr/selectableItemBackground"
+            android:accessibilityLiveRegion="polite"
+            android:gravity="center"
+            android:minHeight="48dp"
+            android:textColor="@color/gestaltung_accent"
+            android:textStyle="bold"
+            android:visibility="gone" />
+
     </LinearLayout>
 </ScrollView>

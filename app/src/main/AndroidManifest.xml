@@ -55,6 +55,7 @@
     <!-- Aufträge (laib ADR 0038 §4): the dictation's microphone, asked for on the first tap of
          „Diktieren“, an admin's phone only. Recorded into memory, sent to the box's Whisper
          through Homes, never kept. -->
+    <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
     <uses-permission android:name="android.permission.RECORD_AUDIO" />
     <uses-feature android:name="android.hardware.nfc" android:required="false" />
     <!-- „WLAN anbieten“: the phone answers as a tag; without host card emulation the screen says it cannot. -->

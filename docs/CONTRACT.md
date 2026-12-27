@@ -1838,6 +1838,9 @@ to check (`verbindung/BoxWeg.kt`, channel `box`, low importance).
   (homes ADR 0007 §12; 409 with a sentence: full). With `musik: podcasts` in the invitation `kann` has the area `podcasts` and
   `GET …/napi/hoeren/podcasts` the inviter's, `stellen` empty (§13): the same screens, a podcast's website too, without books, subscribing, the switch, icons and
   downloads. An episode plays from the net; how far a guest heard stays on the phone, is told to nobody, and goes with the access. No hearts, plays or „nicht mehr“ are a guest's.
+  Their device cards say a lamp's level and colour and a blind's height, and `ha/call` takes one of `brightness_pct`,
+  `color_temp_kelvin`, `rgb_color` or a `position`; `POST …/napi/geraete` `{tun: stern, entity_id, an}` changes favourites of
+  their own, which begin as the inviter's (homes ADR 0007 §14, owner 2026-12-27); a device's page stays the household's.
 - **`GET /napi/notizen`** (owner 2026-12-26: „Alles auf dem Handy“) `?q=` → `{notizen: [{name, titel, text?, art?}], suche?,
   hinweis?}`; `?name=` → one, `{name, titel, art?, text, html, stand, quelle?, fest?, rezept?: {portionen?, zutaten}}`, a recipe
   too. **`POST /napi/notizen`** `{tun, name, titel, text, stand, id}` writes, deletes or brings back; `stand` goes back as it

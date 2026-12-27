@@ -1,6 +1,7 @@
 package cloud.dopp.homes
 
 import android.content.Context
+import android.content.res.Configuration
 import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.view.View
@@ -11,6 +12,8 @@ import cloud.dopp.homes.data.ServerStore
 import cloud.dopp.homes.data.TokenStore
 import cloud.dopp.homes.ui.HomeActivity
 import cloud.dopp.homes.ui.StartDevices
+import cloud.dopp.homes.kann.KannStore
+import cloud.dopp.homes.neu.NeueVersion
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -49,6 +52,22 @@ class StartPreviewTest {
     @Config(qualifiers = "+night")
     fun drawTheStartScreenWithoutTheExemption() = draw(exempt = false, suffix = "-ohne-akku")
 
+    /** A newer version is there (owner 2026-12-27): the row below the version, dark and light, as it loads, and when it failed. */
+    @Test
+    fun drawTheNewVersion() {
+        KannStore.neu(ctx(), """{"ok":true,"version":1,"module":[],"app_version":"4.1.47"}""", null)
+        org.robolectric.Shadows.shadowOf(ctx().packageManager).getInternalMutablePackageInfo(ctx().packageName).versionName = "4.1.46"
+        listOf("da" to null, "laedt" to NeueVersion.Lauf.Laedt(42), "fehler" to NeueVersion.Lauf.Fehler(R.string.neu_kam_nicht), "sperre" to NeueVersion.Lauf.Fehler(R.string.neu_darf_nicht)).forEach { (name, l) ->
+            NeueVersion.lauf = l
+            draw(exempt = true, suffix = "-neu-$name")
+        }
+        NeueVersion.lauf = null
+    }
+
+    @Test
+    @Config(qualifiers = "+notnight")
+    fun drawTheNewVersionInLight() = drawTheNewVersion()
+
     private fun draw(exempt: Boolean, suffix: String) {
         org.robolectric.Shadows.shadowOf(ctx().getSystemService(android.os.PowerManager::class.java))
             .setIgnoringBatteryOptimizations(ctx().packageName, exempt)
@@ -67,10 +86,11 @@ class StartPreviewTest {
         val bmp = Bitmap.createBitmap(content.measuredWidth, content.measuredHeight, Bitmap.Config.ARGB_8888)
         bmp.eraseColor(a.getColor(R.color.gestaltung_bg))
         content.draw(Canvas(bmp))
+        val hell = if (a.resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK == Configuration.UI_MODE_NIGHT_NO) "-hell" else ""
         val tag = System.getenv("START_PREVIEW_TAG") ?: "nachher"
         listOfNotNull(File(RepoFiles.root, "app/build/widget-preview"), System.getenv("WIDGET_PREVIEW_DIR")?.let(::File)).forEach { dir ->
             dir.mkdirs()
-            File(dir, "start-$tag$suffix.png").outputStream().use { bmp.compress(Bitmap.CompressFormat.PNG, 100, it) }
+            File(dir, "start-$tag$suffix$hell.png").outputStream().use { bmp.compress(Bitmap.CompressFormat.PNG, 100, it) }
         }
     }
 

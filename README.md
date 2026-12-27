@@ -84,15 +84,21 @@ Laib runs all of them on the box. The exact seam is
 
 ## Get it
 
-You need a Laib box that runs Homes. The app is not on Google Play yet;
-[Obtainium](https://github.com/ImranR98/Obtainium) installs and updates it
-straight from GitHub:
+You need a Laib box that runs Homes. The app is not on Google Play yet:
 
-1. In Obtainium, add `https://github.com/mdopp/homes-android`.
-2. Turn on *Include prereleases* if you want every new build, not only
-   releases.
-3. Install, open the app, enter your Homes address and confirm the
-   pairing on the page that opens.
+1. On the phone, download and install the
+   [latest release](https://github.com/mdopp/homes-android/releases/latest/download/app-release.apk).
+2. Open the app, enter your Homes address and confirm the pairing on the
+   page that opens.
+
+When there is a newer release, the start page says so at its bottom; one
+tap downloads it and Android asks before it installs. On a Samsung device,
+*Auto Blocker* (Settings, Security) stops every app from outside the stores,
+this one's updates too.
+
+If you want every new build, not only releases,
+[Obtainium](https://github.com/ImranR98/Obtainium) follows
+`https://github.com/mdopp/homes-android` with *Include prereleases*.
 
 ## Contributing / Mitmachen
 

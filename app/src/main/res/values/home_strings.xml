@@ -59,7 +59,7 @@
     <string name="home_devices_title">Deine Geräte</string>
     <string name="home_devices_hint_gast">Tippen schaltet.</string>
     <string name="home_devices_hint">Tippen schaltet, lange drücken öffnet das Gerät in Homes.</string>
-    <string name="home_devices_none">Noch keine Favoriten. Markiere in Homes ein Gerät mit ☆, dann steht es hier.</string>
+    <string name="home_devices_none">Hier steht noch kein Gerät. Halte eins unter „Alle“ länger gedrückt, dann kannst du es herholen.</string>
     <string name="home_devices_unreadable">Deine Favoriten lassen sich gerade nicht laden.</string>
     <string name="home_devices_loading">Lädt …</string>
     <string name="home_devices_all">Alle Geräte</string>
