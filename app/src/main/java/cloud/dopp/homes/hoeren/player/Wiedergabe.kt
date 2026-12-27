@@ -52,7 +52,6 @@ class Wiedergabe(private val ctx: Context, private val neu: () -> Unit) {
     private val uhr = Handler(Looper.getMainLooper())
     private var verbindung: ListenableFuture<MediaController>? = null
     private var player: MediaController? = null
-    private var gefragt = 0L
     private var schaut = false
 
     /** What is said while it is not yet playing, or why it does not. */
@@ -76,6 +75,7 @@ class Wiedergabe(private val ctx: Context, private val neu: () -> Unit) {
                 return@addListener // the screen was left
             }
             dann()
+            if (fern != null) befehl(HoerenDienst.FERN)
             ticken()
         }, ContextCompat.getMainExecutor(ctx))
     }
@@ -96,9 +96,16 @@ class Wiedergabe(private val ctx: Context, private val neu: () -> Unit) {
 
     fun ticken() {
         uhr.removeCallbacksAndMessages(null)
-        if (fern != null && !schaut && SystemClock.elapsedRealtime() - gefragt > NACHFRAGEN) steuern(Befehl.STAND)
+        nachsehen()
         neu()
         uhr.postDelayed({ ticken() }, TAKT)
+    }
+
+    /** Asks the speaker how it stands, where nobody just did; whether it has answered lately. */
+    fun nachsehen(): Boolean {
+        val f = fern ?: return false
+        if (!schaut && SystemClock.elapsedRealtime() - gefragt > NACHFRAGEN) steuern(Befehl.STAND)
+        return SystemClock.elapsedRealtime() - f.am < LANGE
     }
 
     /** What is loud or paused, on a speaker or here. */
@@ -290,6 +297,7 @@ class Wiedergabe(private val ctx: Context, private val neu: () -> Unit) {
             fern = Fern(box, lied, dort, ctx.getString(R.string.hoeren_box_spielt, box.name), vonVorn = false, SystemClock.elapsedRealtime())
             ablage.aufBox(lied to box)
             ablage.spielt(lied)
+            befehl(HoerenDienst.FERN)
         }
     }
 
@@ -305,7 +313,7 @@ class Wiedergabe(private val ctx: Context, private val neu: () -> Unit) {
 
     fun auf(s: Stueck, box: Box, wo: Double = stand(s).wo) {
         if (s.musik != null) return aufReihe(jetzige(s), box)
-        player?.pause()
+        player?.stop() // its own notice goes, the speaker's comes
         satz = ctx.getString(R.string.hoeren_box_startet, box.name)
         befehl++
         fragen({ HoerenClient.fuer(it)?.aufLautsprecher(box.id, s.adresse, wo) }) { ging ->
@@ -315,6 +323,7 @@ class Wiedergabe(private val ctx: Context, private val neu: () -> Unit) {
             fern = Fern(box, s.id, Dort(da = true, spielt = true, springt = false, sekunden = ab, laut = null), sprungSatz(sprung, box, wo), sprung != Napi.SPRUNG_JA, SystemClock.elapsedRealtime())
             ablage.aufBox(s.id to box)
             ablage.spielt(s.id)
+            befehl(HoerenDienst.FERN)
         }
     }
 
@@ -426,6 +435,7 @@ class Wiedergabe(private val ctx: Context, private val neu: () -> Unit) {
     companion object {
         private const val TAKT = 500L
         private const val NACHFRAGEN = 2000L
+        private const val LANGE = 10_000L
         private const val MERKEN = 20_000L
         private const val SPRUNG = 30.0
         private const val REST = 30.0
@@ -436,8 +446,9 @@ class Wiedergabe(private val ctx: Context, private val neu: () -> Unit) {
 
         private val MAIN = Handler(Looper.getMainLooper())
 
-        /** One speaker at a time; both screens see the same. */
+        /** One speaker at a time; every screen and the notice see the same, and one of them asks. */
         private var fern: Fern? = null
+        private var gefragt = 0L
 
         /** The pairing ends. */
         fun abmelden() {

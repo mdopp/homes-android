@@ -96,6 +96,8 @@
     <string name="hoeren_sucht_boxen">Sucht Lautsprecher …</string>
     <string name="hoeren_keine_box">Gerade ist kein Lautsprecher da, der das spielen kann.</string>
     <string name="hoeren_box_startet">Startet auf „%1$s“ …</string>
+    <!-- Under the title in Android's own controls: who, and which speaker. -->
+    <string name="hoeren_auf_box">%1$s · %2$s</string>
     <string name="hoeren_box_spielt">Läuft auf „%1$s“.</string>
     <string name="hoeren_box_von_vorn">„%1$s“ spielt von vorn: Er kann nicht zu %2$s springen.</string>
     <string name="hoeren_box_unklar">Läuft auf „%1$s“. Ob an deiner Stelle, sagt er nicht.</string>
