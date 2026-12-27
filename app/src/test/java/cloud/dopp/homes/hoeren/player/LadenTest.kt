@@ -29,6 +29,7 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
 import org.robolectric.shadows.ShadowNetworkInfo
+import java.util.concurrent.CopyOnWriteArrayList
 import java.util.concurrent.Executors
 
 /** The download against a fake Homes and a fake publisher: a book's files, a broken line, what waits for Wi-Fi, what Homes is told. */
@@ -40,7 +41,7 @@ class LadenTest {
 
     /** The next answer breaks off in the middle. */
     @Volatile private var bricht = false
-    private val anfragen = java.util.Collections.synchronizedList(ArrayList<RecordedRequest>())
+    private val anfragen = CopyOnWriteArrayList<RecordedRequest>()
     private val server = MockWebServer().also {
         it.dispatcher = object : Dispatcher() {
             override fun dispatch(request: RecordedRequest): MockResponse {

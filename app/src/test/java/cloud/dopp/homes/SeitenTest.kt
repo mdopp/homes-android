@@ -44,14 +44,14 @@ import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 import org.robolectric.shadows.ShadowDialog
 import java.io.File
-import java.util.Collections
+import java.util.concurrent.CopyOnWriteArrayList
 
 /** Notizen, Dokumente and Energie against Homes' answers (homes `internal/pages/…_app.go`); invented contents only. */
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 @Config(sdk = [34], qualifiers = "w411dp-h891dp-night-xxhdpi")
 class SeitenTest {
-    private val gefragt: MutableList<String> = Collections.synchronizedList(mutableListOf())
+    private val gefragt: MutableList<String> = CopyOnWriteArrayList()
 
     /** The answer to the next write, else the fitting one. */
     @Volatile private var nein: MockResponse? = null

@@ -56,7 +56,7 @@ import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 import org.robolectric.shadows.ShadowDialog
 import java.io.File
-import java.util.Collections
+import java.util.concurrent.CopyOnWriteArrayList
 import javax.crypto.KeyGenerator
 
 /** Kontakte, the people in the middle (owner 2026-12-26), against Homes' answer (homes `internal/pages/kontakte_app.go`); invented people only. */
@@ -64,7 +64,7 @@ import javax.crypto.KeyGenerator
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 @Config(sdk = [34], qualifiers = "w411dp-h891dp-night-xxhdpi")
 class KontakteTest {
-    private val gefragt: MutableList<String> = Collections.synchronizedList(mutableListOf())
+    private val gefragt: MutableList<String> = CopyOnWriteArrayList()
     private val schluessel = KeyGenerator.getInstance("AES").apply { init(256) }.generateKey()
     private val vorher = Tresor.schluessel
 

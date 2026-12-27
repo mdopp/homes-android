@@ -38,6 +38,7 @@ import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
 import org.robolectric.shadows.ShadowDialog
 import org.robolectric.shadows.ShadowLooper
+import java.util.concurrent.CopyOnWriteArrayList
 import java.util.concurrent.CountDownLatch
 import java.util.concurrent.TimeUnit
 
@@ -286,7 +287,7 @@ class SaugerTest {
         ok: Boolean = true,
         sent: MutableList<String> = mutableListOf(),
         switched: MutableList<String> = mutableListOf(),
-        gefahren: MutableList<String> = java.util.Collections.synchronizedList(mutableListOf()),
+        gefahren: MutableList<String> = CopyOnWriteArrayList(),
         gefragt: MutableList<String> = mutableListOf(),
         wirft: Exception? = null,
         karte: (String, String) -> ApiClient.Karte = { _, _ -> ApiClient.Karte.Fehlt },
@@ -389,7 +390,7 @@ class SaugerTest {
         val g = ApiClient.parseGeraet(blatt)!!
         assertEquals(listOf("heap", null), g.sauger!!.pflege.map { it.typ })
         assertEquals("Neuen Filter eingesetzt? Robert zählt dann wieder ab 100 %.", g.sauger!!.pflege[0].frage)
-        val gefahren = java.util.Collections.synchronizedList(mutableListOf<String>())
+        val gefahren = CopyOnWriteArrayList<String>()
         val gefragt = mutableListOf<String>()
         val d = sheet(g, gefahren = gefahren, gefragt = gefragt)
         val knoepfe = all(d.window!!.decorView, Button::class.java).filter { it.text == "Gewechselt" }
@@ -470,7 +471,7 @@ class SaugerTest {
     /** The joystick on the sheet: a finger down on ▲ drives forward at once; up, it stops. */
     @Test
     fun theSheetsJoystickDrives() {
-        val gefahren = java.util.Collections.synchronizedList(mutableListOf<String>())
+        val gefahren = CopyOnWriteArrayList<String>()
         val d = sheet(ApiClient.parseGeraet(blatt), gefahren = gefahren)
         val vor = all(d.window!!.decorView, Button::class.java).single { it.contentDescription == "Vorwärts" }
         val t0 = android.os.SystemClock.uptimeMillis()
@@ -500,7 +501,7 @@ class SaugerTest {
     @Test
     fun heldItRepeatsLetGoItStopsTwice() {
         val gesagt = mutableListOf<String>()
-        val gerufen = java.util.Collections.synchronizedList(mutableListOf<String>())
+        val gerufen = CopyOnWriteArrayList<String>()
         val f = fahrer(true, gesagt, gerufen)
         f.druecken("forward")
         ShadowLooper.idleMainLooper(GeraetFahren.WIEDER_MS * 2, TimeUnit.MILLISECONDS)
@@ -523,7 +524,7 @@ class SaugerTest {
     @Test
     fun aRefusalEndsTheRepeats() {
         val gesagt = mutableListOf<String>()
-        val gerufen = java.util.Collections.synchronizedList(mutableListOf<String>())
+        val gerufen = CopyOnWriteArrayList<String>()
         val f = fahrer(false, gesagt, gerufen)
         f.druecken("forward")
         warte(gerufen, 1)
@@ -560,7 +561,7 @@ class SaugerTest {
     /** A chip sets it with its value, „stellt …“ meanwhile; the switch calls its service; done, the new one is marked. */
     @Test
     fun aChipAndASwitchSetIt() {
-        val gefahren = java.util.Collections.synchronizedList(mutableListOf<String>())
+        val gefahren = CopyOnWriteArrayList<String>()
         val switched = mutableListOf<String>()
         val d = sheet(ApiClient.parseGeraet(blatt), gefahren = gefahren, switched = switched)
         all(d.window!!.decorView, Button::class.java).single { it.text == "Stark" }.performClick()
@@ -576,7 +577,7 @@ class SaugerTest {
     /** A number outside its range is said and nothing is sent; Homes refusing is said and nothing moves. */
     @Test
     fun aWrongNumberOrARefusalIsSaid() {
-        val gefahren = java.util.Collections.synchronizedList(mutableListOf<String>())
+        val gefahren = CopyOnWriteArrayList<String>()
         val d = sheet(ApiClient.parseGeraet(blatt), gefahren = gefahren)
         all(d.window!!.decorView, android.widget.EditText::class.java).single { it.contentDescription == "Reinigungsdurchgänge" }.setText("9")
         all(d.window!!.decorView, Button::class.java).single { it.text == "Setzen" }.performClick()
@@ -616,7 +617,7 @@ class SaugerTest {
     /** The SVG inline, full width, loaded once with its stand; no „Karte ansehen“ then; a tap opens it full-screen. */
     @Test
     fun theMapIsDrawnInTheSheet() {
-        val geholt = java.util.Collections.synchronizedList(mutableListOf<String>())
+        val geholt = CopyOnWriteArrayList<String>()
         val d = sheet(mitStand("s1"), karte = { id, v -> geholt += "$id $v"; ApiClient.Karte.Bild(svg.toByteArray(), "image/svg+xml") })
         settle()
         assertEquals(listOf("vacuum.robert s1"), geholt)
@@ -677,7 +678,7 @@ class SaugerTest {
     /** Cleaning: every 5 s the sheet asks Homes, and loads the map again only when its path changed. */
     @Test
     fun whileHeCleansTheMapFollows() {
-        val geholt = java.util.Collections.synchronizedList(mutableListOf<String>())
+        val geholt = CopyOnWriteArrayList<String>()
         val gelesen = java.util.concurrent.atomic.AtomicInteger()
         val d = fahrend("cleaning", "s1", "s1", "s2", geholt = geholt, gelesen = gelesen)
         assertEquals(listOf("vacuum.robert s1"), geholt)
@@ -701,7 +702,7 @@ class SaugerTest {
     /** In the station nothing changes: the sheet does not keep asking. */
     @Test
     fun inTheStationTheSheetDoesNotPoll() {
-        val geholt = java.util.Collections.synchronizedList(mutableListOf<String>())
+        val geholt = CopyOnWriteArrayList<String>()
         val gelesen = java.util.concurrent.atomic.AtomicInteger()
         fahrend("docked", "s1", "s2", geholt = geholt, gelesen = gelesen)
         ShadowLooper.idleMainLooper(GeraetBlatt.KARTE_ALLE_MS * 3, TimeUnit.MILLISECONDS)

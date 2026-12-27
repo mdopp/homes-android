@@ -34,11 +34,11 @@ import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 import java.io.File
-import java.util.Collections
+import java.util.concurrent.CopyOnWriteArrayList
 
 /** Homes' answers for „Automationen“, as homes `internal/napi/ausloeser_automationen.go` gives them; demo names only. */
 private class AutomationenHomes : Dispatcher() {
-    val gefragt: MutableList<String> = Collections.synchronizedList(mutableListOf())
+    val gefragt: MutableList<String> = CopyOnWriteArrayList()
 
     @Volatile var schaltet = true
 

@@ -26,7 +26,7 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
-import java.util.Collections
+import java.util.concurrent.CopyOnWriteArrayList
 
 /** The phone steers an episode on a speaker, against a fake Homes (owner 2026-12-24: „Cast: lässt mich nicht das Gerät Steuern“). */
 @RunWith(RobolectricTestRunner::class)
@@ -37,7 +37,7 @@ class WiedergabeTest {
     private val id = Stueck.folgeId(feed, "1")
     private val folge = Stueck(id, "Eins", "Lage", 3600.0, 1, listOf(Teil(id, "https://cdn.example/1.mp3", 3600.0, 0)), feed)
     private val kueche = Box("media_player.kueche", "Küche")
-    private val gesagt: MutableList<JSONObject> = Collections.synchronizedList(ArrayList())
+    private val gesagt: MutableList<JSONObject> = CopyOnWriteArrayList()
 
     @Volatile private var dort = """{"da":true,"spielt":true,"springt":true,"sekunden":600,"laut":0.3}"""
 
