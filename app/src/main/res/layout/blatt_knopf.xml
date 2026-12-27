@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- One of the buttons side by side: a quiet one, or the filled one. -->
+<Button xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="0dp"
+    android:layout_height="match_parent"
+    android:layout_marginTop="@dimen/space_sm"
+    android:layout_weight="1"
+    android:background="@drawable/btn_homes_ruhig"
+    android:paddingLeft="@dimen/space_xs"
+    android:paddingRight="@dimen/space_xs"
+    android:textColor="@color/gestaltung_ink" />

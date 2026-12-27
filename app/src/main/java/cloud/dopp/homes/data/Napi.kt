@@ -1789,6 +1789,11 @@ object Napi {
     object GaesteJson {
         const val RAEUME = RaeumeJson.RAEUME
         const val DINGE = "dinge"
+        const val EINLADUNGEN = "einladungen"
+        const val FRAGEN = "fragen"
+        const val DARF = "darf"
+        const val DABEI = "dabei"
+        const val VORBEI = "vorbei"
         const val WERT = "wert"
         const val FELD = "feld"
     }
@@ -1796,6 +1801,8 @@ object Napi {
     /** What a new one says ([NEU] as `tun`): the ticked, each under its field, and the last day. */
     object GastNeu {
         const val NEU = "neu"
+        const val NEUER = "neuer"
+        const val BEENDEN = "beenden"
         const val RAUM = "raum"
         const val GERAET = "geraet"
         const val MUSIK = "musik"
@@ -1860,12 +1867,32 @@ object Napi {
         const val UID = FragenJson.UID
         const val NAME = NotizJson.NAME
         const val TEXT = BlattJson.TEXT
-        const val SEITE = LageJson.SEITE
         const val ZEILEN = BlattJson.ZEILEN
         const val ART = NotizJson.ART
         const val WERT = GaesteJson.WERT
+        const val GRUPPEN = "gruppen"
+        const val KNOEPFE = FuerDichJson.KNOEPFE
+        const val ANTWORT = "antwort"
+        const val HINWEISE = "hinweise"
+        const val NR = "nr"
+        const val VORHER = "vorher"
+        const val BILD = "bild"
+        const val AN = "an"
+    }
+
+    /** What a button on somebody's page does: a group ([GRUPPE_DAZU], [GRUPPE_WEG]), or an answer's own `tun` with what is ticked. */
+    object LeuteTun {
+        const val TUN = FuerDichJson.TUN
+        const val NAME = NotizJson.NAME
+        const val WERT = GaesteJson.WERT
+        const val NIMM = "nimm"
+        const val GRUPPE_DAZU = "gruppe-dazu"
+        const val GRUPPE_WEG = "gruppe-weg"
     }
     val KONTAKTE_LISTE = Endpoint(Method.GET, "/napi/kontakte", reply = listOf(LeuteJson))
+    val KONTAKTE_TUN = Endpoint(
+        Method.POST, "/napi/kontakte/tun", body = listOf(LeuteTun.TUN, LeuteTun.NAME, LeuteTun.WERT, LeuteTun.NIMM), reply = listOf(LeuteJson, BlattJson),
+    )
 
     /** The documents, what narrows them, the scanner (owner 2026-12-26, homes `internal/pages/dokumente_app.go`). */
     object DokumenteJson {

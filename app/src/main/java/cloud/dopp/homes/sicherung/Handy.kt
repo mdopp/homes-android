@@ -82,12 +82,7 @@ class HandyKontakte(private val ctx: Context) : Adressbuch {
      */
     fun karte(uid: String): String? {
         if (!Erlaubnis.hat(ctx, Erlaubnis.KONTAKTE)) return null
-        val kid = if (uid.all { it.isDigit() }) {
-            uid.toLongOrNull()
-        } else {
-            ContactsContract.Contacts.lookupContact(ctx.contentResolver, Uri.withAppendedPath(ContactsContract.Contacts.CONTENT_LOOKUP_URI, Uri.encode(uid)))
-                ?.let { ContentUris.parseId(it) }
-        } ?: return null
+        val kid = nummer(ctx, uid) ?: return null
         val uids = FesteUid(ctx)
         val w = StringWriter()
         if (karten(w, kid, uids) == 0) return null
@@ -235,6 +230,18 @@ class HandyKontakte(private val ctx: Context) : Adressbuch {
     }
 
     companion object {
+        /** The phone's contact of the card [uid]: by its lookup key or id, else by the raw contact the key was sent for (a rename makes a new key). */
+        fun nummer(ctx: Context, uid: String): Long? {
+            if (uid.isNotEmpty() && uid.all { it.isDigit() }) return uid.toLongOrNull()
+            val da = ContactsContract.Contacts.lookupContact(ctx.contentResolver, Uri.withAppendedPath(ContactsContract.Contacts.CONTENT_LOOKUP_URI, Uri.encode(uid)))
+            return da?.let { ContentUris.parseId(it) } ?: FesteUid(ctx).roh(uid)?.let { roher(ctx, "${ContactsContract.RawContacts._ID} = ?", it.toString()) }
+        }
+
+        /** The contact the raw contact [wo] ([werte]) is part of; one being deleted is none. */
+        fun roher(ctx: Context, wo: String, vararg werte: String): Long? = ctx.contentResolver.query(
+            ContactsContract.RawContacts.CONTENT_URI, arrayOf(ContactsContract.RawContacts.CONTACT_ID), "$wo AND ${ContactsContract.RawContacts.DELETED} = 0", werte, null,
+        )?.use { c -> if (c.moveToFirst() && !c.isNull(0)) c.getLong(0) else null }
+
         /** [k] with what the data row [c] adds. */
         fun dazu(k: Kontakt, c: Cursor): Kontakt {
             fun t(spalte: String) = text(c, spalte)

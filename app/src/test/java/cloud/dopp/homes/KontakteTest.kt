@@ -1,14 +1,22 @@
 package cloud.dopp.homes
 
+import android.Manifest
 import android.app.Activity
+import android.app.Application
+import android.content.ContentProvider
+import android.content.ContentValues
 import android.content.Context
 import android.content.Intent
+import android.database.Cursor
+import android.database.MatrixCursor
 import android.graphics.Bitmap
 import android.graphics.Canvas
+import android.net.Uri
 import android.os.Looper
 import android.provider.ContactsContract
 import android.view.View
 import android.view.ViewGroup
+import android.widget.CheckBox
 import android.widget.EditText
 import android.widget.TextView
 import androidx.activity.ComponentActivity
@@ -20,6 +28,7 @@ import cloud.dopp.homes.fragen.KontaktFragenActivity
 import cloud.dopp.homes.kann.KannStore
 import cloud.dopp.homes.kontakte.KontaktActivity
 import cloud.dopp.homes.kontakte.KontakteActivity
+import cloud.dopp.homes.konto.HomesKonto
 import cloud.dopp.homes.teilen.Austausch
 import cloud.dopp.homes.teilen.AustauschActivity
 import cloud.dopp.homes.teilen.Behalten
@@ -27,6 +36,7 @@ import cloud.dopp.homes.teilen.EinladenActivity
 import cloud.dopp.homes.teilen.Tresor
 import cloud.dopp.homes.teilen.Visitenkarte
 import cloud.dopp.homes.ui.EinstellungenActivity
+import cloud.dopp.homes.ui.HomesKontoActivity
 import okhttp3.mockwebserver.Dispatcher
 import okhttp3.mockwebserver.MockResponse
 import okhttp3.mockwebserver.MockWebServer
@@ -60,11 +70,17 @@ class KontakteTest {
 
     @Volatile private var antwort: MockResponse = MockResponse().setBody(ADMIN)
 
+    @Volatile private var tun: MockResponse = MockResponse().setBody(JSONObject(ADMIN).put("satz", "Übernommen.").toString())
+
     private val server = MockWebServer().apply {
         dispatcher = object : Dispatcher() {
             override fun dispatch(request: RecordedRequest): MockResponse {
                 gefragt += "${request.method} ${request.path} ${request.body.readUtf8()}".trim()
-                return if (request.path == "/napi/kontakte") antwort else MockResponse().setResponseCode(404)
+                return when (request.path) {
+                    "/napi/kontakte" -> antwort
+                    "/napi/kontakte/tun" -> tun
+                    else -> MockResponse().setResponseCode(404)
+                }
             }
         }
     }
@@ -197,8 +213,115 @@ class KontakteTest {
         val f = shadowOf(b).nextStartedActivity
         assertEquals(KontaktFragenActivity::class.java.name, f.component?.className)
         assertEquals("Berta Brunnen b1", f.getStringExtra("name") + " " + f.getStringExtra("uid"))
+        assertTrue("nicknames stand under the name", "Bertl, Brunni" in worte(root(b)) && "Spitzname" !in worte(root(b)))
+        tippen(root(b), "Fotos")
+        assertTrue(shadowOf(b).nextStartedActivity.toUri(0).contains("/kontakte/b1/fotos"))
+    }
+
+    @Test
+    fun whoHasNothingHasNoButtons() {
+        val b = mensch(kontakte(), "Dora Dach")
+        assertTrue(worte(root(b)).toString(), worte(root(b)).none { it in setOf("Fotos", "Dokumente", "Nachrichten", "Übernehmen") })
+    }
+
+    @Test
+    fun aGroupIsTicked() {
+        val b = mensch(kontakte(), "Berta Brunnen")
+        assertEquals(listOf(true, false), listOf("Handwerk", "Schule").map { chip(b, it).isChecked })
+        chip(b, "Schule").performClick()
+        bis("done") { "Übernommen." in worte(root(b)) }
+        chip(b, "Handwerk").performClick()
+        bis("both sent") { posts().size == 2 }
+        assertEquals(listOf("""{"tun":"gruppe-dazu","name":"b1","wert":"Schule"}""", """{"tun":"gruppe-weg","name":"b1","wert":"Handwerk"}"""), posts())
+    }
+
+    @Test
+    fun aRefusedGroupLosesItsTick() {
+        val b = mensch(kontakte(), "Berta Brunnen")
+        tun = MockResponse().setResponseCode(409).setBody("""{"fehler":"Der Kontakt hat sich geändert."}""")
+        chip(b, "Schule").performClick()
+        bis("refused") { "Der Kontakt hat sich geändert." in worte(root(b)) }
+        assertFalse(chip(b, "Schule").isChecked)
+    }
+
+    private fun chip(a: Activity, wort: String) = views(root(a)).filterIsInstance<CheckBox>().single { it.text == wort }
+
+    /** Only what is ticked goes back; the note and the lost number wait for a tick. */
+    @Test
+    fun anAnswerIsTakenOverAsTicked() {
+        val b = mensch(kontakte(), "Berta Brunnen")
+        assertTrue(worte(root(b)).toString(), worte(root(b)).containsAll(listOf("Berta hat geantwortet", "E-Mail\nneu@example.org (bisher berta@example.org)", "Telefon\n030 99 fällt weg")))
+        views(root(b)).filterIsInstance<CheckBox>().single { it.text.startsWith("Telefon") }.performClick()
+        tippen(root(b), "Übernehmen")
+        bis("sent") { posts().isNotEmpty() }
+        assertEquals("""{"tun":"auswahl","name":"a7","nimm":[0,1]}""", posts().single())
+        bis("said") { "Übernommen." in worte(root(b)) }
+    }
+
+    @Test
+    fun droppingAnAnswerAsksFirst() {
+        val b = mensch(kontakte(), "Berta Brunnen")
+        tippen(root(b), "Verwerfen")
+        assertTrue("Die Antwort verwerfen?" in worte(blatt()) && posts().isEmpty())
+        tippen(blatt(), "Verwerfen")
+        bis("sent") { posts().isNotEmpty() }
+        assertEquals("verwerfen", JSONObject(posts().single()).getString("tun"))
+    }
+
+    /** The household's contact by the account's source id, one's own by its key; saved, one's own goes to Homes as one card. */
+    @Test
+    fun bearbeitenOpensThePhonesOwnForm() {
+        shadowOf(ctx() as Application).grantPermissions(Manifest.permission.READ_CONTACTS)
+        Robolectric.setupContentProvider(Buch::class.java, ContactsContract.AUTHORITY)
+        val a = kontakte()
+        val b = mensch(a, "Berta Brunnen")
         tippen(root(b), "Bearbeiten")
-        assertTrue("the web has that", shadowOf(b).nextStartedActivity.toUri(0).contains("/kontakte/b1"))
+        val i = shadowOf(b).nextStartedActivityForResult.intent
+        assertEquals(Intent.ACTION_EDIT, i.action)
+        assertEquals("content://com.android.contacts/contacts/lookup/schluessel/7", i.dataString)
+        assertTrue(i.getBooleanExtra("finishActivityOnSaveCompleted", false))
+        ctx().getSharedPreferences("kontakt_uids", Context.MODE_PRIVATE).edit().putLong("c1", 90L).commit()
+        tippen(root(a), "Meine")
+        val c = mensch(a, "Clara Feld")
+        tippen(root(c), "Bearbeiten")
+        assertEquals("renamed since: by the raw contact it was sent for", "content://com.android.contacts/contacts/lookup/schluessel/9", shadowOf(c).nextStartedActivityForResult.intent.dataString)
+    }
+
+    @Test
+    fun whoIsNotOnThisPhoneIsSaidWithTheNextStep() {
+        shadowOf(ctx() as Application).grantPermissions(Manifest.permission.READ_CONTACTS)
+        Robolectric.setupContentProvider(Buch::class.java, ContactsContract.AUTHORITY)
+        val a = kontakte()
+        val d = mensch(a, "Dora Dach")
+        tippen(root(d), "Bearbeiten")
+        assertTrue(worte(blatt()).toString(), worte(blatt()).any { "Haushalts-Kontakte sind auf diesem Handy ausgeschaltet" in it })
+        tippen(blatt().findViewById(R.id.ad_items), "Homes auf dem Handy")
+        assertEquals(HomesKontoActivity::class.java.name, shadowOf(d).nextStartedActivity.component?.className)
+        tippen(root(a), "Meine")
+        val c = mensch(a, "Clara Feld")
+        tippen(root(c), "Bearbeiten")
+        assertTrue("Dieser Kontakt ist nicht auf diesem Handy. Ändere ihn auf dem Handy, von dem er kommt." in worte(root(c)))
+    }
+
+    private fun posts() = gefragt.filter { it.startsWith("POST /napi/kontakte/tun") }.map { it.substringAfter("tun ") }
+
+    /** An address book: the raw contact 70 is the household's b1, 90 one's own c1 under a new key. */
+    class Buch : ContentProvider() {
+        override fun onCreate() = true
+        override fun getType(uri: Uri): String? = null
+        override fun insert(uri: Uri, values: ContentValues?): Uri? = null
+        override fun delete(uri: Uri, selection: String?, selectionArgs: Array<out String>?) = 0
+        override fun update(uri: Uri, values: ContentValues?, selection: String?, selectionArgs: Array<out String>?) = 0
+        override fun query(uri: Uri, projection: Array<out String>?, selection: String?, args: Array<out String>?, sort: String?): Cursor {
+            val c = MatrixCursor(projection ?: arrayOf(ContactsContract.Contacts._ID))
+            val id = when {
+                uri.path == "/raw_contacts" -> mapOf(HomesKonto.quelle("b1") to 7L, "90" to 9L)[args?.last()]
+                "lookup" in uri.pathSegments -> null
+                else -> uri.lastPathSegment?.toLongOrNull()
+            } ?: return c
+            c.addRow(c.columnNames.map { if (it == ContactsContract.Contacts.LOOKUP_KEY) "schluessel" else id }.toTypedArray())
+            return c
+        }
     }
 
     /** The question goes out for the contact Homes has, by its UID; the phone's own contacts are not read. */
@@ -289,8 +412,12 @@ class KontakteTest {
     }
 
     private companion object {
-        const val HAUS = """{"titel":"Haushalt","fragen":true,"kontakte":[
-            {"uid":"b1","name":"Berta Brunnen","text":"Klempnerin","seite":"/kontakte/b1","zeilen":[{"art":"telefon","wert":"030 12 34","text":"Arbeit"},{"art":"mail","wert":"berta@example.org","text":"Mail"},{"art":"adresse","wert":"Am Brunnen 1","text":"Adresse"},{"wert":"3. Mai","text":"Geburtstag"}]},
+        const val HAUS = """{"titel":"Haushalt","fragen":true,"gruppen":["Handwerk","Schule"],"kontakte":[
+            {"uid":"b1","name":"Berta Brunnen","text":"Klempnerin","seite":"/kontakte/b1","gruppen":["Handwerk"],
+              "knoepfe":[{"wort":"Fotos","link":"https://homes.example/kontakte/b1/fotos","tun":"fotos"},{"wort":"Nachrichten","link":"https://homes.example/kontakte/b1/nachrichten","tun":"nachrichten"}],
+              "antwort":{"text":"Berta hat geantwortet","zeilen":[{"nr":0,"text":"E-Mail","vorher":"berta@example.org","wert":"neu@example.org","an":true},{"nr":1,"text":"Telefon","vorher":"030 99"}],
+                "knoepfe":[{"wort":"Übernehmen","haupt":true,"tun":"auswahl","name":"a7"},{"wort":"Verwerfen","tun":"verwerfen","name":"a7","frage":"Die Antwort verwerfen?"}]},
+              "zeilen":[{"art":"spitzname","wert":"Bertl","text":"Spitzname"},{"art":"spitzname","wert":"Brunni","text":"Spitzname"},{"art":"telefon","wert":"030 12 34","text":"Arbeit"},{"art":"mail","wert":"berta@example.org","text":"Mail"},{"art":"adresse","wert":"Am Brunnen 1","text":"Adresse"},{"wert":"3. Mai","text":"Geburtstag"}]},
             {"uid":"d1","name":"Dora Dach","seite":"/kontakte/d1","zeilen":[]}]}"""
         const val ADMIN = """{"teile":[$HAUS,{"titel":"Meine","kontakte":[
             {"uid":"c1","name":"Clara Feld","text":"Clärchen","seite":"/kontakte/privat/c1","zeilen":[{"art":"telefon","wert":"0170 5678","text":"Mobil"}]}]},

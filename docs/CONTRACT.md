@@ -1821,7 +1821,10 @@ to check (`verbindung/BoxWeg.kt`, channel `box`, low importance).
   `{karten: [as above, one per invitation], raeume: [{name, wert?, dinge: [{id, name}]}], musik?: [{feld, wert, text}], stumm?}`:
   „Einladen“. **`POST /napi/gaeste`** `{tun: neu, name, raum: [], geraet: [], musik: [], liste: [], bis}` (`bis` a day, empty:
   until ended) or a button's `{tun, name}` → the same with `satz`, and `link` when one was made: shown and handed on, never
-  stored. A new account is not made by the app: `/box/personen`, behind the login.
+  stored. A new account is not made by the app: `/box/personen`, behind the login. Since mdopp/homes#608 the screen is „Gäste“ (owner
+  2026-12-27) and reads `fragen: [row]` (who waits, with Ja and Nein), `einladungen: [{id, name, text, darf, dabei?: [row]}]` (`text`: its
+  one state) and `vorbei?: [row]`, not `karten`. `{tun: neuer | beenden, name: id}` makes a new code or ends it; „QR-Code zeigen“ makes
+  one at once, and shows the same again while the screen is open: it may be on its way to somebody.
 - **Zu Gast** (owner 2026-12-26, homes ADR 0007 §9 and §11, `ui/Gast.kt`): an unpaired phone scans the QR code of a guest's link,
   `https://<homes>/gast/<token>`, and asks that address with `Accept: application/json`: `{stand: name | wartet | drin | zu,
   titel, text, fehler}`, always 200; `POST` `name` as a form. The link and Homes' cookie are kept encrypted. With `drin` the link
@@ -1845,7 +1848,15 @@ to check (`verbindung/BoxWeg.kt`, channel `box`, low importance).
 - **`GET /napi/kontakte`** (owner 2026-12-26, the people in the middle; mdopp/homes#603) → `{teile: [{titel, kontakte: [{uid, name,
   text?, seite?, zeilen: [{art?, wert, text}]}], hinweis?, fragen?, gaeste?}]}`: the house's, one's own, for an admin the guests,
   each with all that is known, so finding and opening somebody (`kontakte/`) asks nothing more and works without a net. `art`
-  is `telefon | mail | adresse`; `fragen`: „Daten prüfen lassen“ sends `uid` with (l)'s call. `seite` is where changing stays.
+  is `telefon | mail | adresse | spitzname`; `fragen`: „Daten prüfen lassen“ sends `uid` with (l)'s call.
+  Since mdopp/homes#608: a part's `gruppen` are the ones to tick, for who may, a contact's the ones they are in; a contact's `knoepfe`
+  `[{wort, link}]` lead to their photos, documents and messages, only where there is something; `antwort` `{text, hinweise?, zeilen?:
+  [{nr, text, vorher?, wert?, bild?, hinweis?, an?}], knoepfe}` came back on a link and waits. **`POST /napi/kontakte/tun`** `{tun:
+  gruppe-dazu | gruppe-weg, name: uid, wert}`, or an answer's button `{tun, name, nimm: [nr]}` with what is ticked → the same with `satz`.
+- **„Bearbeiten“** (owner 2026-12-27: „Das bearbeiten führt noch auf eine Webseite“) opens the phone's own form (`ACTION_EDIT`): the
+  household's contact is found by the Homes account's source id, one's own by the UID the phone sent for it. Back from the form the
+  account syncs, or that one card goes by `POST /napi/kontakte/karte`. What the household's sync takes back is `konto`'s: name,
+  picture, numbers, mail, address, company, birthday, note, website. Not on this phone: said, with the way to the account's screen.
 - **`GET /napi/dokumente`** `?q=` and a part's `feld=wert` → `{dokumente: [{titel, text?, link?}], suche?, hinweis?, teile?: [{titel,
   wahl: [{wort, feld, wert}]}], ablegen?, scan?: {titel, text?, laeuft?, tun?: [{wort, tun}], eins?}, satz?, tut?, seit?}`. A document
   opens in Paperless. **`POST /napi/dokumente`** `{tun}` is a button of the scanner; `tut` and `seit` are asked with until it is done.

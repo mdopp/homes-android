@@ -63,10 +63,13 @@ abstract class KartenBlatt(@StringRes titel: Int, seite: String, lesen: Napi.End
     /** Everything one can answer to [z] of the part [teil], the fitting one filled. */
     private fun antworten(z: JSONObject, knoepfe: List<JSONObject>, teil: String?) {
         val worte = listOfNotNull(HomesHttp.text(z, BlattJson.TEXT), HomesHttp.text(z, FuerDichJson.MEHR)).joinToString("\n\n")
-        fragen(HomesHttp.text(z, BlattJson.TITEL) ?: teil.orEmpty(), worte, knoepfe) { k ->
-            val frage = HomesHttp.text(k, FuerDichJson.FRAGE)
-            if (frage == null) druecken(k) else fragen(k.optString(FuerDichJson.WORT), frage, listOf(k), ::druecken)
-        }
+        fragen(HomesHttp.text(z, BlattJson.TITEL) ?: teil.orEmpty(), worte, knoepfe, ::antworten)
+    }
+
+    /** The answer [k]; what cannot be undone asks first. */
+    protected fun antworten(k: JSONObject) {
+        val frage = HomesHttp.text(k, FuerDichJson.FRAGE)
+        if (frage == null) druecken(k) else fragen(k.optString(FuerDichJson.WORT), frage, listOf(k), ::druecken)
     }
 
     private fun fragen(titel: String, text: String, knoepfe: List<JSONObject>, gewaehlt: (JSONObject) -> Unit) {
