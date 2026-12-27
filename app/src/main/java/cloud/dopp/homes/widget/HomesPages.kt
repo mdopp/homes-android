@@ -12,7 +12,10 @@ import cloud.dopp.homes.dokumente.DokumenteActivity
 import cloud.dopp.homes.einkauf.EinkaufActivity
 import cloud.dopp.homes.einkauf.RezepteActivity
 import cloud.dopp.homes.energie.EnergieActivity
+import cloud.dopp.homes.hoeren.BandsActivity
 import cloud.dopp.homes.hoeren.WuenscheActivity
+import cloud.dopp.homes.hoeren.player.HoerenActivity
+import cloud.dopp.homes.kontakte.KontakteActivity
 import cloud.dopp.homes.notizen.NotizActivity
 import cloud.dopp.homes.notizen.NotizenActivity
 import cloud.dopp.homes.ui.FuerDichActivity
@@ -96,16 +99,21 @@ object HomesPages {
     /** An item's tap: its own page when Homes named one, else [START]. */
     fun item(raw: String?): String = page(raw) ?: START
 
-    /** The app's screens for Homes' pages; the second ones only for the page as a whole, not one narrowed there. */
+    /** The app's screens for Homes' pages; an address of one opens it, in the app and out of a message ([LinkActivity]). */
     private val SCHIRME: Map<String, Class<out Activity>> = mapOf(
         FUER_DICH to FuerDichActivity::class.java,
         RAEUME to RaeumeActivity::class.java,
         EINKAUF to EinkaufActivity::class.java,
         REZEPTE to RezepteActivity::class.java,
         "/einkauf/rezepte" to RezepteActivity::class.java,
+        NOTIZEN to NotizenActivity::class.java,
+        DOKUMENTE to DokumenteActivity::class.java,
+        ENERGIE to EnergieActivity::class.java,
+        KONTAKTE to KontakteActivity::class.java,
+        "$KONTAKTE/privat" to KontakteActivity::class.java,
+        MUSIK_FUER_DICH to BandsActivity::class.java,
+        "/hoeren-sehen" to HoerenActivity::class.java,
     )
-    private val GANZE: Map<String, Class<out Activity>> =
-        mapOf(NOTIZEN to NotizenActivity::class.java, DOKUMENTE to DokumenteActivity::class.java, ENERGIE to EnergieActivity::class.java)
 
     /** Homes' pages that ask something, by what they are called there. */
     private val FRAGEN: Map<String, String> = mapOf(
@@ -123,7 +131,7 @@ object HomesPages {
         if (uri.host != ServerStore.host(ctx) || uri.fragment != null) return null
         if (uri.path == EINKAUF && uri.getQueryParameter(LISTE) == WunschWort.MUSIKLISTE) return WuenscheActivity.intent(ctx, WunschWort.MUSIK)
         FRAGEN[uri.path]?.let { return SeiteActivity.intent(ctx, it) }
-        val schirm = SCHIRME[uri.path] ?: if (uri.queryParameterNames.any { it != "von" }) return null else GANZE[uri.path]
+        val schirm = SCHIRME[uri.path]
         notiz(uri.path)?.takeIf { schirm == null }?.let { return NotizActivity.intent(ctx, it) }
         return (schirm ?: AuftraegeActivity::class.java.takeIf { AuftraegeActivity.idAus(uri) != null })?.let { Intent(ctx, it).setData(uri) }
     }

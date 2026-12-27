@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Schalten von unterwegs mit dem Fingerabdruck (homes ADR 0009 §8, owner 2026-12-27). -->
+<resources>
+    <string name="finger_seite">Unterwegs schalten</string>
+    <string name="finger_schalter">Mit Fingerabdruck</string>
+    <string name="finger_was">Bist du nicht zu Hause, fragt das Handy kurz nach deinem Finger. Danach gehen Lichter und Rollläden fünf Minuten lang ohne. Bei Türen und der Garage fragt es jedes Mal. Zu Hause ändert sich nichts.</string>
+    <string name="finger_nur_daheim">Einschalten geht nur im WLAN zu Hause.</string>
+    <string name="finger_ohne_sperre">Dafür braucht dein Handy eine Bildschirmsperre. Richte sie in den Android-Einstellungen ein.</string>
+    <string name="finger_handys">Freigeschaltete Handys</string>
+    <string name="finger_dieses">Dieses Handy</string>
+    <string name="finger_seit">seit %1$s</string>
+    <string name="finger_sperren">Sperren</string>
+    <string name="finger_moment">Einen Moment …</string>
+    <string name="finger_kein_schluessel">Das Handy konnte den Fingerabdruck nicht einrichten.</string>
+    <string name="finger_titel">Zu Hause schalten</string>
+    <string name="finger_frage">Du bist unterwegs. Bestätige kurz, dass du es bist.</string>
+    <string name="finger_nein">Nicht schalten</string>
+    <string name="finger_hinweis">Ohne Browser geht es mit deinem Fingerabdruck. Den schaltest du einmal zu Hause ein: Zahnrad, „Unterwegs schalten“.</string>
+</resources>

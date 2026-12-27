@@ -19,6 +19,7 @@ import cloud.dopp.homes.laufwerk.Laufwerk
 import cloud.dopp.homes.notizen.Entwurf
 import cloud.dopp.homes.realtime.Live
 import cloud.dopp.homes.verbindung.BoxWeg
+import cloud.dopp.homes.unterwegs.Finger
 import cloud.dopp.homes.widget.AppShortcuts
 import cloud.dopp.homes.zeile.LageLeser
 
@@ -29,6 +30,7 @@ object Abmelden {
         StartDevices.clear(app)
         TokenStore.clear(app)
         ServerStore.clear(app)
+        Finger.tresor.weg() // Homes forgets the public halves with the phone
         Assistent.clear(app)
         Pairing.cancel(app)
         Laufwerk.vergessen(app) // its account on the network drive; Homes ends it on the box

@@ -17,6 +17,7 @@ import cloud.dopp.homes.data.Einstellung
 import cloud.dopp.homes.data.Geraet
 import cloud.dopp.homes.data.Pflegeteil
 import cloud.dopp.homes.data.Saugerblatt
+import cloud.dopp.homes.unterwegs.Finger
 import cloud.dopp.homes.widget.ActionDialog
 import cloud.dopp.homes.widget.ActionItem
 import cloud.dopp.homes.widget.ActionSheet
@@ -54,11 +55,11 @@ class GeraetBlatt(
     private val lesen: (String) -> Geraet? = { ApiClient(activity.applicationContext).geraet(it) },
     /** One automation's switch through `/napi/ha/call`: did Homes do it? Off the main thread. */
     private val rufen: (entityId: String, service: String) -> Boolean = { id, service ->
-        Unterwegs.gerufen(activity, card.entityId) { ApiClient(activity.applicationContext).call(id, service) }
+        Unterwegs.gerufen(activity, card.entityId) { ApiClient(activity.applicationContext).call(id, service, wer = Finger.Wer(card.name)) }
     },
     /** A call with data (the joystick's move) through `/napi/ha/call`; off the main thread. */
     private val rufenMit: (entityId: String, service: String, data: org.json.JSONObject) -> Boolean = { id, service, data ->
-        Unterwegs.gerufen(activity, card.entityId) { ApiClient(activity.applicationContext).call(id, service, data = data) }
+        Unterwegs.gerufen(activity, card.entityId) { ApiClient(activity.applicationContext).call(id, service, data = data, wer = Finger.Wer(card.name)) }
     },
 ) {
     val entityId: String = card.entityId

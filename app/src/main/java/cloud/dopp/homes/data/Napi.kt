@@ -16,6 +16,11 @@ object Napi {
 
     /** Homes reads the device token from this header, after this scheme (`bearerOf`). */
     const val AUTH_HEADER = "Authorization"
+
+    /** A refused act from outside carries [KOPF_AUFGABE]; the phone signs it with the request ([KOPF_UNTERSCHRIFT]) and asks again. [KOPF_JEDES]: this act wants the finger each time (homes ADR 0009 §8). */
+    const val KOPF_AUFGABE = "X-Homes-Aufgabe"
+    const val KOPF_JEDES = "X-Homes-Jedes"
+    const val KOPF_UNTERSCHRIFT = "X-Homes-Unterschrift"
     const val AUTH_SCHEME = "Bearer"
 
     /** The header value that carries [token] (`homes_device_…`). */
@@ -1659,6 +1664,21 @@ object Napi {
     /** Makes the account, or gives it a new password; at home or over the VPN only. */
     val LAUFWERK = Endpoint(Method.POST, "/napi/netzlaufwerk", reply = listOf(LaufwerkJson))
 
+    /** The person's phones that may switch from outside with a finger (homes ADR 0009 §8), and whether this one is at home, where it is switched on. */
+    object UnterwegsJson {
+        const val DAHEIM = "daheim"
+        const val GERAETE = "geraete"
+        const val ID = "id"
+        const val NAME = "name"
+        const val SEIT = "seit"
+        const val DIESES = "dieses"
+        const val FEHLER = StandJson.FEHLER
+    }
+    val UNTERWEGS = Endpoint(Method.GET, "/napi/unterwegs", reply = listOf(UnterwegsJson))
+
+    /** This phone's two public keys, at home only; or [UnterwegsJson.ID] of one that is locked, from anywhere. */
+    val UNTERWEGS_TUN = Endpoint(Method.POST, "/napi/unterwegs", body = listOf("kurz", "jedes", "aus"), reply = listOf(UnterwegsJson))
+
     /** The shopping list and the other lists the person may see (owner 2026-12-24; docs/CONTRACT.md (v)). */
     object EinkaufJson {
         const val LISTEN = "listen"
@@ -2213,7 +2233,6 @@ object Napi {
         const val LAUTSPRECHER = "lautsprecher"
         const val ENTITY_ID = "entity_id"
         const val NAME = "name"
-        const val RAUM = "raum"
 
         /** Google shows on every phone itself what plays there. */
         const val GOOGLE = "google"

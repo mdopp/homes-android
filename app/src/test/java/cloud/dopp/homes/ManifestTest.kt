@@ -132,6 +132,7 @@ class ManifestTest {
         // Das Homes-Konto (owner 2026-11-03, #206): into its own account only, each part behind its own switch
         "WRITE_CONTACTS", "READ_CALENDAR", "WRITE_CALENDAR", "READ_SYNC_SETTINGS", "WRITE_SYNC_SETTINGS",
         "READ_SYNC_STATS", // whether a sync runs, for the line under „Jetzt abgleichen“
+        "USE_BIOMETRIC", // Android's own window asks for the finger to switch from outside (homes ADR 0009 §8); a normal permission
         "NFC", // Auslöser (homes ADR 0004): a touched tag reported, a new tag written; a normal permission
         "REQUEST_INSTALL_PACKAGES", // the app's own new version on a tap (neu/, owner 2026-12-27); Android asks each time
         "RECORD_AUDIO", // Aufträge (laib ADR 0038 §4): the dictation, asked for on its first tap, an admin's phone only
@@ -368,7 +369,7 @@ class ManifestTest {
             assertTrue("$it: $tag", tag.contains(it))
         }
         assertEquals("NDEF_DISCOVERED nowhere else", 2, Regex("android.nfc.action.NDEF_DISCOVERED").findAll(manifest).count())
-        assertEquals("autoVerify nowhere else but the Aufträge' link", 2, Regex("android:autoVerify").findAll(manifest).count())
+        assertEquals("autoVerify nowhere else but the Aufträge' link and the pages that are screens here (FingerTest)", 3, Regex("android:autoVerify").findAll(manifest).count())
         // a blank tag touched anywhere (owner 2026-11-27): one TECH_DISCOVERED, on LeerTagActivity, for the
         // tags that can be formatted or are Ndef; never TAG_DISCOVERED (every tag at all)
         assertEquals("TECH_DISCOVERED once", 2, Regex("android.nfc.action.TECH_DISCOVERED").findAll(manifest).count())

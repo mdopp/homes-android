@@ -22,19 +22,19 @@ import cloud.dopp.homes.data.Vorrat
 import cloud.dopp.homes.data.asBody
 import cloud.dopp.homes.data.request
 import cloud.dopp.homes.einrichtung.Abschnitte
-import cloud.dopp.homes.einrichtung.Seitenfenster
 import cloud.dopp.homes.widget.HomesPages
 import okhttp3.OkHttpClient
 import okhttp3.Request
 import okhttp3.RequestBody
 import org.json.JSONArray
 import org.json.JSONObject
+import java.net.HttpURLConnection.HTTP_NOT_FOUND
 import kotlin.concurrent.thread
 
 /**
  * One of Homes' pages as a screen of the app (owner 2026-12-24: „Musik braucht gerade sehr lange… Das bisschen was da ist
  * sollte in die App.“): the last answer there at once ([Vorrat]), the new one drawn in place behind it. A quiet line says
- * when Homes does not answer. A Homes that has no such answer yet: its [seite] opens instead.
+ * when Homes does not answer. [seite]: what it is called at Homes, and kept under here.
  */
 abstract class Blatt(@StringRes private val titel: Int, private val seite: String, private val lesen: Napi.Endpoint?, frist: Long = 50) : AppCompatActivity() {
 
@@ -140,11 +140,7 @@ abstract class Blatt(@StringRes private val titel: Int, private val seite: Strin
     }
 
     private fun angekommen(a: Antwort) {
-        if (a.code in ALT && lesen != null) {
-            if (!vorn || ohne != null) return
-            ServerStore.baseUrl(this)?.let { Seitenfenster.oeffnen(this, HomesPages.url(it, seite).toUri()) } // the page, not this screen again
-            return finish()
-        }
+        if (a.code == HTTP_NOT_FOUND && lesen != null && ohne != null) return // what the phone has itself stays
         antwort = a
         if (a.gut) a.o?.let(::merken)
         neuZeichnen()
@@ -227,9 +223,6 @@ abstract class Blatt(@StringRes private val titel: Int, private val seite: Strin
     protected companion object {
         private const val ENTKOPPELT = 401
         private const val NOCHMAL_MS = 10_000L
-
-        /** A Homes from before the app's own screens: no such path, or only the upload under it. */
-        private val ALT = setOf(404, 405)
 
         /** The objects of [o]'s list [key]. */
         fun objekte(o: JSONObject, key: String): List<JSONObject> = liste(o, key).let { a -> (0 until a.length()).mapNotNull { a.optJSONObject(it) } }

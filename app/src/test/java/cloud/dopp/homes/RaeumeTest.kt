@@ -184,7 +184,7 @@ class RaeumeTest {
     }
 
     @Test
-    fun aHomesWithoutTheAnswerOpensItsPageAndARefusalIsSaid() {
+    fun aRefusalIsSaidAndADevicesPageStaysHomes() {
         val a = seite()
         code = 409
         tippen(root(a), "Alle aus")

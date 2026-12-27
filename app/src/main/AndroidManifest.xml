@@ -52,6 +52,8 @@
          Auslöser screen writes Homes' address onto a new tag. A normal permission; a phone
          without NFC installs the app all the same. -->
     <uses-permission android:name="android.permission.NFC" />
+    <!-- Switching from outside with the owner's finger (homes ADR 0009 §8): Android's own window asks. A normal permission. -->
+    <uses-permission android:name="android.permission.USE_BIOMETRIC" />
     <!-- Aufträge (laib ADR 0038 §4): the dictation's microphone, asked for on the first tap of
          „Diktieren“, an admin's phone only. Recorded into memory, sent to the box's Whisper
          through Homes, never kept. -->
@@ -185,6 +187,10 @@
         <!-- The launcher shortcuts that are no device (owner, 2026-11-04): Einkaufsliste and
              Zeitleiste in a Custom Tab, Dokument scannen with the camera app into Homes'
              document inbox. No screen of its own; not exported, only the app's shortcuts start it. -->
+        <activity
+            android:name=".unterwegs.UnterwegsActivity"
+            android:exported="false"
+            android:label="@string/finger_seite" />
         <activity
             android:name=".einrichtung.VerknuepfungActivity"
             android:exported="false"
@@ -658,6 +664,52 @@
                 <data
                     android:scheme="cloud.dopp.homes"
                     android:host="automationen" />
+            </intent-filter>
+        </activity>
+
+        <!-- Homes' pages that are the app's screens, opened from a message (owner 2026-12-27): exactly these paths, so a device's own page,
+             one document, the calendar stay the browser's. It only opens a screen, whoever sent the link (widget/LinkActivity.kt). -->
+        <activity
+            android:name=".widget.LinkActivity"
+            android:exported="true"
+            android:excludeFromRecents="true"
+            android:noHistory="true"
+            android:taskAffinity=""
+            android:theme="@android:style/Theme.Translucent.NoTitleBar">
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data
+                    android:scheme="cloud.dopp.homes"
+                    android:host="seite" />
+            </intent-filter>
+            <intent-filter android:autoVerify="true">
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="https" />
+                <data android:host="${homesHost}" />
+                <data android:path="/einkauf" />
+                <data android:path="/einkauf/rezepte" />
+                <data android:path="/rezepte" />
+                <data android:path="/notizen" />
+                <data android:path="/dokumente" />
+                <data android:path="/dokumente/zuordnen" />
+                <data android:path="/energie" />
+                <data android:path="/raeume" />
+                <data android:path="/fuer-dich" />
+                <data android:path="/familie" />
+                <data android:path="/musik-fuer-dich" />
+                <data android:path="/hoeren-sehen" />
+                <data android:path="/kontakte" />
+                <data android:path="/kontakte/privat" />
+                <data android:path="/kontakte/privat/aufraeumen" />
+                <data android:path="/kontakte/gruppen" />
+                <data android:path="/kontakte/dieselbe" />
+                <data android:path="/kontakte/wer-ist-wer" />
+                <data android:path="/kontakte/telefonbuch" />
+                <data android:pathPrefix="/notizen/n/" />
             </intent-filter>
         </activity>
 
