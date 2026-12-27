@@ -1741,6 +1741,7 @@ object Napi {
 
     object WunschWort {
         const val MUSIK = "Musik"
+        const val MUSIKLISTE = "liste-musik"
         const val BUCH = "Buch"
         const val DAZU = "dazu"
         const val HAKEN = "haken"
@@ -1782,10 +1783,26 @@ object Napi {
         const val TUN = "tun"
         const val ID = "id"
         const val NAME = "name"
+        const val WARTET = TeilenEingangStand.WARTET
     }
 
     val FUER_DICH = Endpoint(Method.GET, "/napi/fuer-dich", reply = listOf(BlattJson, FuerDichJson))
     val FUER_DICH_TUN = Endpoint(Method.POST, "/napi/fuer-dich", body = listOf(FuerDichJson.TUN, FuerDichJson.ID, FuerDichJson.NAME), reply = listOf(BlattJson, FuerDichJson))
+
+    /** The lists of Einkauf as such: made ([ListenTun]), deleted, brought back (owner 2026-12-27, instead of Homes' page). */
+    object ListenTun {
+        const val NEU = "neu"
+        const val WERT = "wert"
+        const val MICH = "mich"
+        const val HAUSHALT = "haushalt"
+    }
+
+    val LISTEN = Endpoint(Method.GET, "/napi/listen", reply = listOf(BlattJson, FuerDichJson))
+    val LISTEN_TUN = Endpoint(Method.POST, "/napi/listen", body = listOf(FuerDichJson.TUN, FuerDichJson.NAME, ListenTun.WERT), reply = listOf(BlattJson, FuerDichJson))
+
+    /** One music wish by its id: how far it is, its steps, where it is to be had. */
+    val WUNSCH = Endpoint(Method.GET, "/napi/wunsch", query = listOf(FuerDichJson.NAME), reply = listOf(BlattJson, FuerDichJson))
+    val WUNSCH_TUN = Endpoint(Method.POST, "/napi/wunsch", body = listOf(FuerDichJson.TUN, FuerDichJson.NAME), reply = listOf(BlattJson, FuerDichJson))
 
     /** „Einladen“ (homes ADR 0007 §8): the invitations as [FuerDichJson]'s parts, what the form offers, a new [FuerDichJson.LINK] once. */
     object GaesteJson {

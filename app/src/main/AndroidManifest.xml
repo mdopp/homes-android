@@ -315,6 +315,17 @@
             android:theme="@style/Theme.Homes"
             android:windowSoftInputMode="stateHidden|adjustResize" />
         <activity
+            android:name=".hoeren.WunschActivity"
+            android:exported="false"
+            android:label="@string/wunsch_einer"
+            android:theme="@style/Theme.Homes" />
+        <activity
+            android:name=".einkauf.ListenActivity"
+            android:exported="false"
+            android:label="@string/einkauf_verwalten"
+            android:theme="@style/Theme.Homes"
+            android:windowSoftInputMode="stateHidden|adjustResize" />
+        <activity
             android:name=".einkauf.RezepteActivity"
             android:exported="false"
             android:label="@string/einkauf_titel"

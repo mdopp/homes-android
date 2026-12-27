@@ -34,6 +34,12 @@
     <string name="einkauf_abgehakt">Abgehakt</string>
     <string name="einkauf_aufraeumen">Abgehakte entfernen</string>
     <string name="einkauf_verwalten">Listen verwalten</string>
+    <string name="liste_neu">Neue Liste</string>
+    <string name="liste_bsp">z. B. Baumarkt</string>
+    <string name="liste_haushalt">Für den Haushalt</string>
+    <string name="liste_mich">Nur für mich</string>
+    <string name="liste_los">Liste anlegen</string>
+    <string name="liste_wie">Wie soll die Liste heißen?</string>
     <string name="einkauf_ist_offen">offen</string>
     <string name="einkauf_x">×</string>
     <string name="einkauf_weg">%1$s löschen</string>

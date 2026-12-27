@@ -1,5 +1,6 @@
 package cloud.dopp.homes.einkauf
 
+import android.content.Intent
 import android.graphics.Paint
 import android.graphics.Rect
 import android.os.Bundle
@@ -12,14 +13,11 @@ import android.widget.EditText
 import android.widget.TextView
 import androidx.activity.OnBackPressedCallback
 import androidx.appcompat.app.AppCompatActivity
-import androidx.core.net.toUri
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowCompat
 import androidx.core.view.isVisible
 import cloud.dopp.homes.R
 import cloud.dopp.homes.data.Napi.KannKey
-import cloud.dopp.homes.data.ServerStore
-import cloud.dopp.homes.einrichtung.Abschnitte
 import cloud.dopp.homes.einrichtung.Bilder
 import cloud.dopp.homes.ui.Kopf
 import cloud.dopp.homes.ui.Leiste
@@ -60,13 +58,13 @@ class EinkaufActivity : AppCompatActivity() {
         WindowCompat.setDecorFitsSystemWindows(window, false)
         setContentView(R.layout.activity_einkauf)
         Leiste.einruecken(findViewById(R.id.einkauf_root))
-        wahl = savedInstanceState?.getString(WAHL)
+        wahl = if (savedInstanceState != null) savedInstanceState.getString(WAHL) else intent.data?.getQueryParameter(HomesPages.LISTE)
         leiste = Leiste(this)
         findViewById<Kopf>(R.id.einkauf_kopf).gross = Kopf.vonAussen(this, savedInstanceState)
         feld = findViewById(R.id.einkauf_feld)
         feld.setOnEditorActionListener { _, _, _ -> dazu(); true } // the keyboard stays for the next one
         findViewById<View>(R.id.einkauf_dazu).setOnClickListener { dazu() }
-        findViewById<View>(R.id.einkauf_verwalten).setOnClickListener { seite(HomesPages.EINKAUF) }
+        findViewById<View>(R.id.einkauf_verwalten).setOnClickListener { startActivity(Intent(this, ListenActivity::class.java)) }
         findViewById<View>(R.id.einkauf_nein).setOnClickListener { EinkaufStore.neinGelesen(this); zeichnen() }
         findViewById<View>(R.id.einkauf_reiter_liste).isSelected = true
         findViewById<View>(R.id.einkauf_reiter_rezepte).setOnClickListener { RezepteActivity.oeffnen(this) }
@@ -90,10 +88,6 @@ class EinkaufActivity : AppCompatActivity() {
         vorn = false
         haupt.removeCallbacks(nochmal)
         super.onPause()
-    }
-
-    private fun seite(pfad: String) {
-        ServerStore.baseUrl(this)?.let { Abschnitte.oeffnen(this, HomesPages.url(it, pfad).toUri()) }
     }
 
     // --- with Homes -----------------------------------------------------------------

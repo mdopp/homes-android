@@ -1775,6 +1775,10 @@ to check (`verbindung/BoxWeg.kt`, channel `box`, low importance).
 - **`POST /napi/einkauf`** `{aenderungen: [{id, liste, was, zeile, text?, herkunft?}]}` → the same and `{getan?: [id],
   abgelehnt?: [{id, fehler}]}`; `was` is `dazu`, `haken`, `offen`, `weg`. 503 `{fehler, getan?, abgelehnt?}`: what is
   not named comes again. 404: a Homes without it; the app opens its page `/einkauf` instead.
+- **`GET /napi/listen`**, **`GET /napi/wunsch?name=<id>`** (owner 2026-12-27, instead of Homes' pages): cards as „Für dich“
+  has them; `wartet` on a card asks again in a moment. `POST /napi/listen` `{tun: neu, name, wert: mich | haushalt}` or a
+  button's `{tun, name}`, `POST /napi/wunsch` `{tun, name}` → the same. 410 `{fehler}`: gone, said on the screen; 404: a
+  Homes without it, the app opens its page. Homes' links to `/einkauf`, `/rezepte` and the music list open the app.
 - **None lost.** A change is written to the app's preferences before the screen shows it and leaves only when an answer
   names it in `getan` or `abgelehnt`, in the same write as the lists of that answer (`einkauf/EinkaufStore.kt`). A
   refused one is said on the screen until it is tapped away. Unpairing drops what waits; pairing anew with the same

@@ -66,7 +66,9 @@ internal class Wuensche(
             isVisible = pfad != null
             setText(R.string.wunsch_weiter)
             contentDescription = a.getString(R.string.wunsch_wo, titel)
-            setOnClickListener { pfad?.let(oeffnen) }
+            setOnClickListener {
+                if (w.optString(WunschJson.LISTE) == WunschWort.MUSIKLISTE) a.startActivity(WunschActivity.intent(a, w.optString(WunschJson.ID))) else pfad?.let(oeffnen)
+            }
         }
         v.setOnClickListener {
             haken(w, WunschWort.HAKEN) { sagen(a.getString(R.string.wunsch_abgehakt, titel)) { haken(w, WunschWort.OFFEN) {} } }
