@@ -2130,6 +2130,9 @@ object Napi {
         const val SPRINGT = "springt"
         const val SEKUNDEN = StelleJson.SEKUNDEN
         const val LAUT = "laut"
+
+        /** Seconds until its sleep timer stops it; -1: at the end of the song or chapter. */
+        const val SCHLAF = "schlaf"
         const val FEHLER = StandJson.FEHLER
     }
 
@@ -2260,6 +2263,7 @@ object Napi {
         const val SPRINGT = DortJson.SPRINGT
         const val SEKUNDEN = DortJson.SEKUNDEN
         const val LAUT = DortJson.LAUT
+        const val SCHLAF = DortJson.SCHLAF
         const val TITEL = LiedJson.TITEL
         const val VON = LiedJson.VON
     }

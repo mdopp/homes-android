@@ -30,10 +30,10 @@ import java.util.concurrent.Executors
 import kotlin.math.max
 
 /** What one may ask of a speaker: only a look, or an order (the last two for songs in a row); jumping takes seconds, the volume 0 to 1. */
-enum class Befehl { STAND, PAUSE, WEITER, SPRINGEN, LAUT, VOR, ZURUECK }
+enum class Befehl { STAND, PAUSE, WEITER, SPRINGEN, LAUT, VOR, ZURUECK, SCHLAF, SCHLAFBIS }
 
-/** How it stands on a speaker, as Homes read it: [da] false when something else plays there, or nothing; [titel] of songs in a row the one that plays. */
-data class Dort(val da: Boolean, val spielt: Boolean, val springt: Boolean, val sekunden: Double?, val laut: Double?, val titel: String? = null)
+/** How it stands on a speaker, as Homes read it: [da] false when something else plays there, or nothing; [titel] of songs in a row the one that plays; [schlaf] seconds until its sleep timer stops it. */
+data class Dort(val da: Boolean, val spielt: Boolean, val springt: Boolean, val sekunden: Double?, val laut: Double?, val titel: String? = null, val schlaf: Int? = null)
 
 /** The episode [stueck] on [box], as last read at [am]; [vonVorn]: it did not go to where the person was. */
 private data class Fern(val box: Box, val stueck: String, val dort: Dort, val satz: String, val vonVorn: Boolean, val am: Long) {
@@ -185,8 +185,24 @@ class Wiedergabe(private val ctx: Context, private val neu: () -> Unit) {
     /** What is laid on, for „Als Nächstes“: the player's own row. */
     val reihe: MediaController? get() = player?.takeIf { Stueck.istMusik(it.currentMediaItem?.mediaId) }
 
-    fun befehl(was: SessionCommand, minuten: Int? = null) {
-        player?.sendCustomCommand(was, Bundle().apply { minuten?.let { putInt(HoerenDienst.MINUTEN, it) } })
+    /** The songs that play on a speaker and come after there, to look at. */
+    val dortReihe: Schlange? get() = sammlung.schlange?.takeIf { Stueck.istMusik(fern?.stueck) }
+
+    fun befehl(was: SessionCommand, args: Bundle = Bundle.EMPTY) {
+        player?.sendCustomCommand(was, args)
+    }
+
+    /** Stops [s] where it plays: in [minuten] ([Schlafuhr.AUS]: not), or after this song or chapter, which ends at [stelle]. A speaker's time is kept by Homes, the phone may sleep. */
+    fun schlafen(s: Stueck, minuten: Int, stelle: Double? = null) {
+        when {
+            dort(s) == null -> befehl(HoerenDienst.SCHLAF, Bundle().apply {
+                putInt(HoerenDienst.MINUTEN, minuten)
+                stelle?.takeIf { s.musik == null }?.let { putDouble(HoerenDienst.STELLE, it) } // a song's end the player knows itself
+            })
+            minuten == Schlafuhr.NACH_DIESEM -> steuern(Befehl.SCHLAFBIS, stelle ?: return)
+            else -> steuern(Befehl.SCHLAF, minuten.toDouble())
+        }
+        ticken()
     }
 
     private fun dateienHolen(s: Stueck) {
@@ -259,7 +275,7 @@ class Wiedergabe(private val ctx: Context, private val neu: () -> Unit) {
     private fun mitLied(s: Stueck, p: Player?): Stueck =
         p?.currentMediaItem?.mediaMetadata?.artist?.toString()?.takeIf { it != s.von }?.let { s.copy(von = it, text = s.sagtRadio) } ?: s
 
-    private fun drueben(s: Stueck, f: Fern, bild: List<String>) = Spielstand(s, f.wo() ?: ablage.beginn(s.id), s.dauer, f.dort.spielt, satz = satz ?: f.satz, box = f.box, bild = bild, springt = s.radio == null && f.dort.springt && f.dort.sekunden != null, laut = f.dort.laut, herz = herz(s))
+    private fun drueben(s: Stueck, f: Fern, bild: List<String>) = Spielstand(s, f.wo() ?: ablage.beginn(s.id), s.dauer, f.dort.spielt, satz = satz ?: f.satz, box = f.box, bild = bild, springt = s.radio == null && f.dort.springt && f.dort.sekunden != null, laut = f.dort.laut, herz = herz(s), schlaf = f.dort.schlaf?.let { Schlafuhr.wort(ctx, it) })
 
     /** What the player itself has to say: it loads, or why it does not play. */
     private fun sagt(p: Player?, radio: Boolean): String? = when {
@@ -414,6 +430,8 @@ class Wiedergabe(private val ctx: Context, private val neu: () -> Unit) {
             Befehl.WEITER -> jetzt.copy(spielt = true)
             Befehl.SPRINGEN -> jetzt.copy(sekunden = wert)
             Befehl.LAUT -> jetzt.copy(laut = wert)
+            Befehl.SCHLAF -> jetzt.copy(schlaf = (wert * 60).toInt().takeIf { it > 0 })
+            Befehl.SCHLAFBIS -> jetzt.copy(schlaf = Schlafuhr.NACH_DIESEM)
             else -> jetzt
         }
     }

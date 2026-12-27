@@ -109,6 +109,7 @@ class MusikClient(private val base: String, private val token: String, private v
         return Dort(
             o.optBoolean(MusikDortJson.DA), o.optBoolean(MusikDortJson.SPIELT), o.optBoolean(MusikDortJson.SPRINGT),
             zahl(MusikDortJson.SEKUNDEN), zahl(MusikDortJson.LAUT), o.optString(MusikDortJson.TITEL),
+            zahl(MusikDortJson.SCHLAF)?.toInt(),
         )
     }
 

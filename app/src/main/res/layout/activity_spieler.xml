@@ -323,8 +323,7 @@
                 android:drawableTop="@drawable/ic_mond"
                 android:drawablePadding="4dp"
                 android:drawableTint="@color/gestaltung_ink"
-                android:text="@string/schlafuhr"
-                android:visibility="gone" />
+                android:text="@string/schlafuhr" />
 
             <Button
                 android:id="@+id/spieler_web"

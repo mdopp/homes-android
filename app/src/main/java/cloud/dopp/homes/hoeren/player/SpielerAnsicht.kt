@@ -140,7 +140,7 @@ class SpielerAnsicht(private val root: View, private val taten: Taten) {
         }
     }
 
-    /** A song has its neighbours beside pause, else 30 seconds; and its heart, what comes next, the sleep timer. */
+    /** A song has its neighbours beside pause, else 30 seconds; and its heart, and what comes next. */
     private fun musik(z: Spielstand) {
         val musik = z.stueck.musik != null
         listOf(
@@ -157,7 +157,7 @@ class SpielerAnsicht(private val root: View, private val taten: Taten) {
             isVisible = z.herz != null
             Stern.zeigen(this, z.herz == true)
         }
-        listOf(R.id.spieler_reihe, R.id.spieler_schlaf).forEach { root.findViewById<View>(it).isVisible = musik && z.box == null }
+        root.findViewById<View>(R.id.spieler_reihe).isVisible = musik
         root.findViewById<Button>(R.id.spieler_schlaf).text = z.schlaf ?: root.context.getString(R.string.schlafuhr)
     }
 

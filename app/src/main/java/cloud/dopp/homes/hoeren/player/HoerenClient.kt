@@ -100,7 +100,7 @@ class HoerenClient(private val base: String, private val token: String, private 
         val e = Napi.HOEREN_STEUERN
         return rufe(e.request(base, token, body = e.json(box, url, was.name.lowercase(Locale.ROOT), wert).asBody())) { o ->
             val zahl = { k: String -> o.optDouble(k).takeUnless { it.isNaN() } }
-            if (!o.has(DortJson.DA)) null else Dort(o.optBoolean(DortJson.DA), o.optBoolean(DortJson.SPIELT), o.optBoolean(DortJson.SPRINGT), zahl(DortJson.SEKUNDEN), zahl(DortJson.LAUT))
+            if (!o.has(DortJson.DA)) null else Dort(o.optBoolean(DortJson.DA), o.optBoolean(DortJson.SPIELT), o.optBoolean(DortJson.SPRINGT), zahl(DortJson.SEKUNDEN), zahl(DortJson.LAUT), schlaf = zahl(DortJson.SCHLAF)?.toInt())
         }
     }
 

@@ -205,5 +205,12 @@ class ReiheTest {
         bis { Schlafuhr.bis == Schlafuhr.AUS.toLong() }
         stellen(15)
         bis { Schlafuhr.bis > 0 }
+        c.sendCustomCommand(HoerenDienst.SCHLAF, Bundle().apply { putInt(HoerenDienst.MINUTEN, Schlafuhr.NACH_DIESEM); putDouble(HoerenDienst.STELLE, 50.0) })
+        bis { Schlafuhr.bis == Schlafuhr.NACH_DIESEM.toLong() }
+        c.seekTo(0, 90_000)
+        bis {
+            shadowOf(Looper.getMainLooper()).idleFor(java.time.Duration.ofSeconds(1))
+            Schlafuhr.bis == Schlafuhr.AUS.toLong()
+        }
     }
 }

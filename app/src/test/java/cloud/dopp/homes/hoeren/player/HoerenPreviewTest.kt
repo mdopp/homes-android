@@ -437,7 +437,7 @@ class HoerenPreviewTest {
         val unten = android.graphics.Rect(0, 0, von.width, von.height).also { (rolle as ViewGroup).offsetDescendantRectToMyCoords(von, it) }.bottom
         assertTrue("the band is in sight: $unten of ${rolle.height}", unten <= rolle.height)
         val dort = spieler(Spielstand(lied, 97.0, 245.0, spielt = true, box = Box("x", "Küche"), laut = 0.4, herz = false, satz = "Läuft auf „Küche“."), "lied-box")
-        assertFalse("the phone's own two", dort.findViewById<View>(R.id.spieler_reihe).isVisible)
+        assertTrue("there as here", listOf(R.id.spieler_reihe, R.id.spieler_schlaf).all { dort.findViewById<View>(it).isVisible })
         assertTrue(dort.findViewById<View>(R.id.spieler_vor).isVisible)
     }
 

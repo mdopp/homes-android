@@ -167,12 +167,15 @@ class SpielerActivity : AppCompatActivity(), SpielerAnsicht.Taten {
         reihe = ReiheBlatt(this, wiedergabe) { reihe = null }
     }
 
-    /** It gets quieter and stops: in some minutes, or after this song. */
-    override fun schlaf() {
-        val b = LiedBlatt(this, getString(R.string.schlafuhr), getString(R.string.schlaf_wie))
-        val zeiten = SCHLAF.map { it to getString(R.string.hoeren_min, it) } + (STUNDE to getString(R.string.schlaf_stunde)) + (Schlafuhr.NACH_DIESEM to getString(R.string.schlaf_nach_lied))
-        val alle = if (Schlafuhr.wort(this) == null) zeiten else zeiten + (Schlafuhr.AUS to getString(R.string.schlaf_aus))
-        alle.forEach { (minuten, wort) -> b.mit(if (minuten == Schlafuhr.AUS) R.drawable.ic_nicht else R.drawable.ic_mond, wort) { wiedergabe.befehl(HoerenDienst.SCHLAF, minuten) } }
+    /** It stops, here or on a speaker: in some minutes, or after this song or chapter; an episode and a station have nothing after them. */
+    override fun schlaf() = mit { s ->
+        val z = wiedergabe.stand(s)
+        val b = LiedBlatt(this, getString(R.string.schlafuhr), z.box?.let { getString(R.string.schlaf_box, it.name) } ?: getString(R.string.schlaf_wie))
+        val ende = if (s.musik != null) z.dauer else Kapitel.ende(s.kapitel.orEmpty(), z.wo, z.dauer).takeIf { z.springt }
+        val nach = ende?.takeIf { it > 0 }?.let { Schlafuhr.NACH_DIESEM to getString(if (s.musik != null) R.string.schlaf_nach_lied else R.string.schlaf_nach_kapitel) }
+        val zeiten = SCHLAF.map { it to getString(R.string.hoeren_min, it) } + (STUNDE to getString(R.string.schlaf_stunde)) + listOfNotNull(nach)
+        val alle = if (z.schlaf == null) zeiten else zeiten + (Schlafuhr.AUS to getString(R.string.schlaf_aus))
+        alle.forEach { (minuten, wort) -> b.mit(if (minuten == Schlafuhr.AUS) R.drawable.ic_nicht else R.drawable.ic_mond, wort) { wiedergabe.schlafen(s, minuten, ende) } }
         b.dialog.show()
     }
 

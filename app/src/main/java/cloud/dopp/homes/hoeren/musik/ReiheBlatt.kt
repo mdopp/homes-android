@@ -3,6 +3,7 @@ package cloud.dopp.homes.hoeren.musik
 import android.app.Activity
 import android.widget.Button
 import android.widget.FrameLayout
+import androidx.core.view.isVisible
 import androidx.media3.common.Player
 import androidx.recyclerview.widget.ItemTouchHelper
 import androidx.recyclerview.widget.LinearLayoutManager
@@ -43,11 +44,18 @@ class ReiheBlatt(a: Activity, private val wiedergabe: Wiedergabe, zu: () -> Unit
 
     /** Asked again with every look at the player. */
     fun zeigen() {
-        val p = wiedergabe.reihe ?: return dialog.dismiss()
+        val p = wiedergabe.reihe ?: return dort(wiedergabe.dortReihe ?: return dialog.dismiss())
         val ids = Folge(Wiedergabe.ids(p))
         val jetzt = p.currentMediaItemIndex
         ansicht.submitList(ids.withIndex().drop(jetzt).mapNotNull { (i, id) -> sammlung.lied(id)?.let { MZeile.Reihe(it, ids, i, i == jetzt, griff = i != jetzt) } })
         v.findViewById<Button>(R.id.reihe_wiederholen).isSelected = p.repeatMode == Player.REPEAT_MODE_ALL
+    }
+
+    /** On a speaker the row is there: it is looked at. */
+    private fun dort(q: Schlange) {
+        val ids = Folge(q.lieder)
+        ansicht.submitList(q.lieder.withIndex().drop(q.index).mapNotNull { (i, id) -> sammlung.lied(id)?.let { MZeile.Reihe(it, ids, i, i == q.index, griff = false) } })
+        listOf(R.id.reihe_mischen, R.id.reihe_wiederholen).forEach { v.findViewById<Button>(it).isVisible = false }
     }
 
     override fun spielen(ids: List<String>, index: Int, gemischt: Boolean) {

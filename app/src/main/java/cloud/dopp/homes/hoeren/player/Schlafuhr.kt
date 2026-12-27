@@ -21,12 +21,16 @@ class Schlafuhr(private val player: () -> ExoPlayer) {
             player().volume = neu
         }
 
-    /** [minuten] from now; [NACH_DIESEM]: at the end of this piece; [AUS]: not at all. */
-    fun stellen(minuten: Int) {
+    /** [minuten] from now; [NACH_DIESEM]: at the end of this piece, or of the chapter that ends at [stelle] seconds; [AUS]: not at all. */
+    fun stellen(minuten: Int, stelle: Double? = null) {
         aus()
-        if (minuten == NACH_DIESEM) player().pauseAtEndOfMediaItems = true
-        if (minuten > 0) uhr.postDelayed({ leiser(SCHRITTE) }, minuten * MINUTE - SCHRITTE * SCHRITT)
         bis = if (minuten > 0) SystemClock.elapsedRealtime() + minuten * MINUTE else minuten.toLong()
+        when {
+            minuten > 0 -> uhr.postDelayed({ leiser(SCHRITTE) }, minuten * MINUTE - SCHRITTE * SCHRITT)
+            minuten == AUS -> Unit
+            stelle == null -> player().pauseAtEndOfMediaItems = true
+            else -> beiStelle(player().currentMediaItem?.mediaId, (stelle * 1000).toLong())
+        }
     }
 
     fun aus() {
@@ -34,6 +38,15 @@ class Schlafuhr(private val player: () -> ExoPlayer) {
         player().volume = laut
         player().pauseAtEndOfMediaItems = false
         bis = AUS.toLong()
+    }
+
+    /** Somebody who jumps past [ms], or to another piece, does not want it any more. */
+    private fun beiStelle(id: String?, ms: Long) {
+        val p = player()
+        if (p.currentMediaItem?.mediaId != id || p.currentPosition > ms + SPRUNG) return aus()
+        if (p.currentPosition < ms) return uhr.postDelayed({ beiStelle(id, ms) }, SCHRITT).let {}
+        p.pause()
+        aus()
     }
 
     private fun leiser(noch: Int) {
@@ -51,6 +64,7 @@ class Schlafuhr(private val player: () -> ExoPlayer) {
         private const val MINUTE = 60_000L
         private const val SCHRITTE = 20
         private const val SCHRITT = 500L
+        private const val SPRUNG = 3000L
 
         /** When it stops, by the phone's running clock; [AUS] or [NACH_DIESEM] else. */
         @Volatile var bis: Long = AUS.toLong()
@@ -59,8 +73,11 @@ class Schlafuhr(private val player: () -> ExoPlayer) {
         /** What its button says; null: it is not set. */
         fun wort(ctx: Context): String? = when (bis) {
             AUS.toLong() -> null
-            NACH_DIESEM.toLong() -> ctx.getString(R.string.schlaf_nach)
-            else -> ctx.getString(R.string.hoeren_min, ((bis - SystemClock.elapsedRealtime()) / MINUTE + 1).toInt())
+            NACH_DIESEM.toLong() -> wort(ctx, NACH_DIESEM)
+            else -> wort(ctx, ((bis - SystemClock.elapsedRealtime()) / 1000).toInt())
         }
+
+        /** The same of a speaker, which says the seconds left. */
+        fun wort(ctx: Context, sekunden: Int): String = if (sekunden == NACH_DIESEM) ctx.getString(R.string.schlaf_nach) else ctx.getString(R.string.hoeren_min, sekunden / 60 + 1)
     }
 }

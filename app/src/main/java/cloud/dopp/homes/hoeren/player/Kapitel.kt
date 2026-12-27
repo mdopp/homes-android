@@ -41,6 +41,9 @@ data class Kapitel(val start: Double, val titel: String) {
             return if (i > 0 && wo - ks[i].start < ANFANG) ks[i - 1].start else ks.getOrNull(i)?.start ?: 0.0
         }
 
+        /** Where the chapter that [wo] is in ends, the last one with the piece ([dauer]); null without chapters. */
+        fun ende(ks: List<Kapitel>, wo: Double, dauer: Double): Double? = if (ks.isEmpty()) null else ks.getOrNull(jetzt(ks, wo) + 1)?.start ?: dauer
+
         /**
          * An episode's chapters: those in its sound file, else the list its feed names, else the
          * time marks in its words. Empty when it has none. Blocking.
