@@ -8,7 +8,6 @@ import android.view.ViewGroup
 import android.widget.Button
 import android.widget.EditText
 import android.widget.TextView
-import androidx.appcompat.app.AppCompatDelegate
 import androidx.core.view.isVisible
 import cloud.dopp.homes.R
 import cloud.dopp.homes.data.HomesHttp
@@ -27,7 +26,6 @@ import org.json.JSONObject
  * page opens ([Gast.rein]) and this screen is gone. It comes back to say why somebody is no longer in.
  */
 class GastActivity : Blatt(R.string.gast, "gast", null) {
-    init { delegate.localNightMode = AppCompatDelegate.MODE_NIGHT_YES } // as the start page
 
     override val stumm = R.string.gast_stumm
 
