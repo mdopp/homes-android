@@ -19,7 +19,8 @@ import cloud.dopp.homes.hoeren.musik.Lieder
 
 /**
  * The bar at the foot of a screen that includes `laeuft_gerade` (owner 2026-12-24: „ein overlay das man direkt sieht was
- * gerade gespielt wird“): what plays here or on a speaker, with pause; a tap opens the player. Gone when nothing plays.
+ * gerade gespielt wird“): what plays here or on a speaker, with pause; a tap opens the player. Gone when nothing plays;
+ * what is paused can be put away, as in the list (owner 2026-12-27: „ich habe keine Chance das wieder weg zu bekommen“).
  * [anders]: another piece plays, or none ([spielt]).
  */
 class LaeuftGerade(private val activity: ComponentActivity, private val anders: () -> Unit = {}) : DefaultLifecycleObserver {
@@ -69,6 +70,7 @@ class LaeuftGerade(private val activity: ComponentActivity, private val anders: 
         root.setOnClickListener { activity.startActivity(SpielerActivity.intent(activity, s.id)) }
         root.findViewById<View>(R.id.laeuft_pause).setOnClickListener { wiedergabe.pause(s) }
         root.findViewById<View>(R.id.laeuft_vor).setOnClickListener { wiedergabe.lied(vor = true) }
+        root.findViewById<View>(R.id.laeuft_stopp).setOnClickListener { wiedergabe.aufhoeren(s) }
     }
 
     companion object {
@@ -83,7 +85,8 @@ class LaeuftGerade(private val activity: ComponentActivity, private val anders: 
             val ctx = v.context
             val musik = z.stueck.musik != null
             Bilder.zeigen(v.findViewById(R.id.laeuft_bild), z.bild, if (musik) R.drawable.ic_modul_musik else R.drawable.ic_modul_podcasts) { v.backgroundTintList = ColorStateList.valueOf(Bilder.grund(ctx, it)) }
-            v.findViewById<View>(R.id.laeuft_vor).isVisible = musik
+            v.findViewById<View>(R.id.laeuft_vor).isVisible = musik && z.spielt
+            v.findViewById<View>(R.id.laeuft_stopp).isVisible = !z.spielt
             v.findViewById<TextView>(R.id.laeuft_titel).text = z.stueck.titel
             val rest = if (z.dauer > 0 && !musik) ctx.getString(R.string.hoeren_noch, Liste.lang(ctx, z.dauer - z.wo)) else null
             v.findViewById<TextView>(R.id.laeuft_unten).text = listOfNotNull(z.box?.name ?: z.stueck.von.ifEmpty { null }, rest).joinToString(" · ")
