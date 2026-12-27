@@ -55,6 +55,7 @@ class WiedergabeTest {
         it.dispatcher = object : Dispatcher() {
             override fun dispatch(request: RecordedRequest): MockResponse = when (request.path) {
                 "/napi/hoeren/lautsprecher" -> MockResponse().setBody("""{"sprung":"$sprung"}""")
+                "/napi/hoeren/musik/lautsprecher".takeIf { request.method == "GET" } -> MockResponse().setBody("""{"lautsprecher":[{"entity_id":"media_player.kueche","name":"Küche","google":true}]}""")
                 "/napi/hoeren/radio" -> {
                     if (request.method == "POST") gesagt += JSONObject(request.body.readUtf8())
                     if (radio.isEmpty()) MockResponse().setResponseCode(404) else MockResponse().setBody(if (request.method == "GET") radio else """{"satz":"„Radio Nord“ ist in eurer Liste."}""")
@@ -193,6 +194,31 @@ class WiedergabeTest {
             assertEquals("still the songs", Stueck.musikId("l1"), w.laufendes())
         }
         assertNull("nothing said to be over", w.meldet)
+    }
+
+    /** While a speaker takes its time, the list of speakers comes, stands there at once the next time, and a newer wish does not wait (field report 2026-12-27). */
+    @Test
+    fun aSlowSpeakerHoldsNothingUp() {
+        val l1 = Stueck(Stueck.musikId("l1"), "Lied", "Band", 100.0, 0, emptyList())
+        assertTrue("nothing known yet", w.bekannte(l1).isEmpty())
+        langsam = CountDownLatch(1)
+        w.auf(l1, kueche)
+        var boxen: List<Box>? = null
+        w.boxen(l1) { boxen = (it as? cloud.dopp.homes.auftraege.AuftraegeClient.Antwort.Ok)?.wert }
+        bis("the list, though the speaker has not answered") { boxen != null }
+        assertEquals(listOf(kueche), boxen)
+        assertEquals("known the next time", boxen, w.bekannte(l1))
+        val bad = Box("media_player.bad", "Bad")
+        w.auf(folge, bad)
+        bis("the newer wish") { w.laufendes() == folge.id }
+        langsam!!.countDown()
+        val ende = System.nanoTime() + 500_000_000
+        while (System.nanoTime() < ende) {
+            Thread.sleep(10)
+            shadowOf(Looper.getMainLooper()).idle()
+        }
+        assertEquals("the older answer changes nothing", folge.id, w.laufendes())
+        assertEquals(bad, w.stand(folge).box)
     }
 
     /** Songs in a row on a speaker: the bar follows the one that plays there, and here it goes on from there. */

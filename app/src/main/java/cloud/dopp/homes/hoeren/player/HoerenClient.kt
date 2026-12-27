@@ -24,6 +24,7 @@ import cloud.dopp.homes.data.json
 import cloud.dopp.homes.data.request
 import okhttp3.OkHttpClient
 import okhttp3.Request
+import org.json.JSONArray
 import org.json.JSONObject
 import java.util.Locale
 
@@ -34,6 +35,12 @@ data class Box(val id: String, val name: String, val google: Boolean = true) {
         fun alle(o: JSONObject): List<Box>? = o.optJSONArray(LautsprecherJson.LAUTSPRECHER)?.objekte()?.map {
             Box(it.optString(LautsprecherJson.ENTITY_ID), it.optString(LautsprecherJson.NAME), it.optBoolean(LautsprecherJson.GOOGLE, true))
         }
+
+        /** [alle] the other way, to keep them for the next time. */
+        fun alsJson(boxen: List<Box>): JSONObject = JSONObject().put(
+            LautsprecherJson.LAUTSPRECHER,
+            JSONArray(boxen.map { JSONObject().put(LautsprecherJson.ENTITY_ID, it.id).put(LautsprecherJson.NAME, it.name).put(LautsprecherJson.GOOGLE, it.google) }),
+        )
     }
 }
 

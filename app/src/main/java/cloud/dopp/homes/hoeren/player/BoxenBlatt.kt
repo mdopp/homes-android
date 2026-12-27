@@ -15,11 +15,13 @@ class BoxenBlatt(private val a: Activity, private val wiedergabe: Wiedergabe, pr
     private val dort = wiedergabe.stand(s).box
 
     init {
-        zeigen(listOfNotNull(dort)) // the way back to the phone does not wait for the list
+        val bekannt = wiedergabe.bekannte(s)
+        zeigen(bekannt.ifEmpty { listOfNotNull(dort) }) // what is known, and the way back to the phone, do not wait for the list
+        if (bekannt.isNotEmpty()) blatt.sagen(s.titel)
         blatt.dialog.show()
         wiedergabe.boxen(s) { r ->
             if (!blatt.dialog.isShowing) return@boxen
-            if (r is Antwort.Ok) zeigen(r.wert)
+            if (r is Antwort.Ok && r.wert != bekannt) zeigen(r.wert) // no row moves under a finger
             blatt.sagen(
                 when {
                     r !is Antwort.Ok -> Abgleich.warum(a, r)
