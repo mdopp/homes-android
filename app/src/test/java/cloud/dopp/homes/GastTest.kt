@@ -40,6 +40,7 @@ import cloud.dopp.homes.ui.Abmelden
 import cloud.dopp.homes.ui.Gast
 import cloud.dopp.homes.ui.GastActivity
 import cloud.dopp.homes.ui.HomeActivity
+import cloud.dopp.homes.ui.RaeumeActivity
 import cloud.dopp.homes.ui.StartDevices
 import okhttp3.mockwebserver.Dispatcher
 import okhttp3.mockwebserver.MockResponse
@@ -118,8 +119,8 @@ class GastTest {
 
     /** What Homes says to the household and, with less in it, to a guest. */
     private fun napi(weg: String, gast: Boolean, body: String): String? {
-        val lampe = """{"entity_id":"light.kueche","name":"Küchenlicht","domain":"light","state":"${if (licht) "on" else "off"}","text":"${if (licht) "an" else "aus"}","wort":"${if (licht) "an" else "aus"}"}"""
-        val rollo = """{"entity_id":"cover.kueche","name":"Küchenrollo","domain":"cover","device_class":"shutter","state":"open","text":"offen","wort":"offen","supported_features":11}"""
+        val lampe = """{"entity_id":"light.kueche","name":"Küchenlicht","domain":"light","state":"${if (licht) "on" else "off"}","text":"${if (licht) "an" else "aus"}","wort":"${if (licht) "an" else "aus"}"${if (licht) ""","brightness":77,"color_mode":"rgb","rgb_color":[255,0,0]""" else ""},"supported_color_modes":["color_temp","rgb"],"stern":true}"""
+        val rollo = """{"entity_id":"cover.kueche","name":"Küchenrollo","domain":"cover","device_class":"shutter","state":"open","text":"offen","wort":"offen","supported_features":15,"current_position":60,"stern":true}"""
         val box = """{"entity_id":"media_player.kueche","name":"Küchenbox","domain":"media_player","state":"idle","text":"bereit","wort":"bereit","supported_features":4609}"""
         val tuer = """{"entity_id":"lock.haus","name":"Haustür","domain":"lock","state":"locked","text":"zu","wort":"zu"}"""
         val karten = listOfNotNull(lampe, tuer.takeUnless { gast }, rollo, box)
@@ -134,6 +135,7 @@ class GastTest {
             "jetzt" -> """{"gut":true,"zeilen":[]}"""
             "portal/favorites" -> """{"ok":true,"favorites":[${karten.joinToString(",")}]}"""
             "ha/call" -> """{"ok":true}""".also { licht = "turn_on" in body || "toggle" in body && !licht }
+            "geraete" -> if (body.isNotEmpty()) """{"ok":true}""" else """{"ok":true,"lichter":${if (licht && !gast) 1 else 0},"raeume":[{"room":"Küche","cards":[${(listOf(lampe, rollo, box) + listOfNotNull(tuer.takeUnless { gast })).joinToString(",")}]}]}"""
             "hoeren/radio" -> """{"sender":[{"url":"https://radio.example.org/a","name":"Hafenradio","text":"Lieder und Wetter"},{"url":"https://radio.example.org/n","name":"Radio Nord"}]}"""
             "hoeren/musik" -> """{"lieder":[${lieder.joinToString(",")}],"herz_alben":[],"playlists":[{"id":"p1","name":"Küchenparty","lieder":["l0","l1","l2"],"eigen":${!gast}}$eigene]}"""
             "hoeren/musik/playlist" -> """{"id":"gast-1"}""".also { eigene = """,{"id":"gast-1","name":"${JSONObject(body).getString("name")}","lieder":["l1"],"eigen":true}""" }
@@ -245,6 +247,35 @@ class GastTest {
         assertTrue("all with the guest's access: $fremd", fremd.isEmpty())
         val erlaubt = listOf("assistent", "start", "kann", "box/home", "jetzt", "portal/favorites", "ha/call", "hoeren/radio", "hoeren/musik").map { "/napi/$it" }
         assertEquals("nothing else is asked", emptyList<String>(), gefragt.map { it.split(' ')[1] }.distinct() - erlaubt.toSet())
+    }
+
+    /** „Alle Geräte“: levels and colours on the tile and in its sheet, and favourites of the guest's own (owner 2026-12-27). */
+    @Test
+    fun allDevicesDimColourAndPinAsTheHouseholds() {
+        licht = true
+        for (gast in listOf(false, true)) {
+            leer()
+            Gast.merken(ctx(), server.url("/gast/$TOKEN").toString())
+            drin(gast)
+            val wer = if (gast) "gast" else "haus"
+            val a = Robolectric.buildActivity(RaeumeActivity::class.java).setup().visible().get()
+            bis("the devices") { "Küchenlicht" in worte(a) }
+            malen(a, "gleich-geraete-$wer")
+            assertTrue("${worte(a)}", worte(a).containsAll(listOf("30 %", "60 %")))
+            fun blatt() = views(ShadowDialog.getLatestDialog().window!!.decorView)
+            fun tippen(v: View) = generateSequence(v) { it.parent as? View }.first { it.hasOnClickListeners() }.performClick().also { shadowOf(Looper.getMainLooper()).idle() }
+            fun gesagt() = blatt().filterIsInstance<TextView>().map { it.text.toString() }
+            tippen(views(a.window.decorView).filterIsInstance<TextView>().first { it.text.toString() == "30 %" })
+            assertTrue("${gesagt()}", gesagt().containsAll(listOf("25 %", "100 %", "Rot")))
+            gefragt.clear()
+            tippen(blatt().filterIsInstance<TextView>().first { it.text.toString() == "50 %" })
+            bis("dimmed") { gefragt.any { "/ha/call" in it && "\"brightness_pct\":50" in it } }
+            views(a.window.decorView).first { it.tag == "light.kueche" }.performLongClick()
+            shadowOf(Looper.getMainLooper()).idle()
+            assertEquals("a device's page is the hosts'", !gast, a.getString(R.string.raeume_alles) in gesagt())
+            tippen(blatt().filterIsInstance<TextView>().first { it.text.toString() == a.getString(R.string.raeume_stern_weg) })
+            bis("taken off") { gefragt.any { it.startsWith("POST /napi/geraete ") && it.endsWith("""{"tun":"stern","entity_id":"light.kueche","an":false}""") } }
+        }
     }
 
     @Test

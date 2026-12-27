@@ -88,10 +88,9 @@ class RaeumeActivity : Blatt(R.string.home_devices_all, HomesPages.RAEUME, Napi.
     }
 
     private fun fragen(card: Card, stern: Boolean) {
-        if (ServerStore.zuGast(this)) return // the stars and the pages are the household's
-        val items = listOf(
+        val items = listOfNotNull(
             ActionItem(if (stern) R.string.raeume_stern_weg else R.string.raeume_stern, ActionTone.PRIMARY, icon = if (stern) R.drawable.ic_nicht else R.drawable.ic_check),
-            ActionItem(R.string.raeume_alles, ActionTone.NORMAL, icon = R.drawable.ic_weiter_pfeil),
+            ActionItem(R.string.raeume_alles, ActionTone.NORMAL, icon = R.drawable.ic_weiter_pfeil).takeUnless { ServerStore.zuGast(this) }, // the pages are the household's
         )
         ActionDialog.show(this, DeviceLook.shortName(card.name), StartDevices.stateText(card), ActionSheet(items), { i ->
             if (i == 1) return@show bedienung.seite(card)
