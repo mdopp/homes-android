@@ -269,11 +269,11 @@ class SaugerTest {
         }
     }
 
-    /** A long press opens its sheet, not the browser: its name, and „lädt …“ until Homes answers. */
+    /** A tap opens its sheet, not the browser: its name, and „lädt …“ until Homes answers. */
     @Test
-    fun aLongPressOpensItsSheet() {
+    fun aTapOpensItsSheet() {
         val a = open(robert("docked", "lädt · 46 %", *docked))
-        Kacheln.of(a).single().performLongClick()
+        Kacheln.of(a).single().performClick()
         ShadowLooper.idleMainLooper()
         val d = ShadowDialog.getLatestDialog() as BottomSheetDialog
         assertTrue(d.isShowing)

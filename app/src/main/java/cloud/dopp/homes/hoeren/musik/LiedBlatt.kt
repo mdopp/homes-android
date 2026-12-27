@@ -9,6 +9,7 @@ import androidx.annotation.DrawableRes
 import androidx.core.view.isVisible
 import cloud.dopp.homes.R
 import cloud.dopp.homes.hoeren.player.Bilder
+import cloud.dopp.homes.ui.Stern
 import com.google.android.material.bottomsheet.BottomSheetBehavior
 import com.google.android.material.bottomsheet.BottomSheetDialog
 
@@ -27,11 +28,11 @@ class LiedBlatt(private val a: Activity, titel: String, unten: String, bild: Str
         var an = herz == true
         v.findViewById<ImageView>(R.id.musik_herz).apply {
             isVisible = herz != null
-            Ansicht.herz(this, an)
+            Stern.zeigen(this, an)
             setOnClickListener {
                 umHerz()
                 an = !an
-                Ansicht.herz(this, an)
+                Stern.zeigen(this, an)
             }
         }
         dialog.setContentView(v)

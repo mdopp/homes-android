@@ -206,15 +206,21 @@ class HomeScreenTest {
         a.findViewById<View>(R.id.devices_all).performClick()
         assertEquals(cloud.dopp.homes.ui.RaeumeActivity::class.java.name, shadowOf(a).nextStartedActivity?.component?.className)
         deviceRows(a)[0].performLongClick()
+        val blatt = org.robolectric.shadows.ShadowDialog.getLatestDialog()
+        fun texte(v: View): List<TextView> = if (v is ViewGroup) (0 until v.childCount).flatMap { texte(v.getChildAt(it)) } else listOfNotNull(v as? TextView)
+        var alles: View = texte(blatt.window!!.decorView).last { it.text.toString() == ctx().getString(R.string.raeume_alles) }
+        while (!alles.hasOnClickListeners()) alles = alles.parent as View
+        alles.performClick()
         assertEquals("https://127.0.0.1:1/raeume/light.kueche", shadowOf(a).nextStartedActivity?.dataString)
     }
 
-    /** No favorites yet: one sentence how to get some, and „Alle →“ all the same. */
+    /** No favorites yet, and picking put off (ErsterTagTest): one sentence how to get some, and „Alle →“ all the same. */
     @Test
     fun noFavoritesSaysHow() {
         paired()
         StartDevices.save(ctx(), """{"ok":true,"favorites":[]}""")
         val a = open()
+        a.findViewById<View>(R.id.aussuchen_spaeter).performClick()
         assertEquals(listOf(ctx().getString(R.string.home_devices_none)), Kacheln.notes(a))
         assertEquals(View.VISIBLE, a.findViewById<View>(R.id.devices_all).visibility)
     }
@@ -264,7 +270,7 @@ class HomeScreenTest {
         assertEquals("the row alone", listOf(R.id.live_row), (0 until card.childCount).map { card.getChildAt(it).id })
         assertEquals("a live switch", 0, ctx().resources.getIdentifier("live_switch", "id", ctx().packageName))
         assertEquals("Widgets aktuell halten", a.findViewById<TextView>(R.id.live_title).text.toString())
-        assertEquals("Tippen und „Zulassen“ wählen", a.findViewById<TextView>(R.id.live_battery).text.toString())
+        assertEquals("Damit sie von selbst aktuell bleiben: tippen und „Zulassen“ wählen", a.findViewById<TextView>(R.id.live_battery).text.toString())
         assertEquals("no paragraph of its own", -1, order.indexOf(a.findViewById(R.id.live_battery)))
         assertNull("the pairing is on „Dieses Telefon“", a.findViewById<View>(R.id.logout_btn))
         assertEquals("right under the tiles", order.indexOf(a.findViewById(R.id.ueberblick_section)) + 1, order.indexOf(card))

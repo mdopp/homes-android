@@ -50,7 +50,7 @@ kompliziert sondern wirklich gleichzeitig ansprechender und
 selbsterklärender“). In short: one way in, one step at a time in „Für
 dich“; a permission where it is first needed; an empty part says the first
 step and has its button; no gesture is the only way; nobody sees a door
-that is locked for them; explaining takes away before it adds. A new or
+that is locked for them; an explanation that helps stays. A new or
 changed page brings a test and a picture of its first day (new account,
 nothing in it, no permission), a visual change before and after, and no
 more elements than before.

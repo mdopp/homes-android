@@ -31,4 +31,7 @@ object HomesConfig {
      */
     const val SETUP_HOST = "setup"
     const val SETUP_SERVER_PARAM = "server"
+
+    /** Whom an invitation's code is for (homes ADR 0011 §6): the greeting, nothing more. */
+    const val SETUP_NAME_PARAM = "name"
 }

@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- „Deine Geräte“ while none is picked: the first step and its button (gestaltung ADR 0003 §4). -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:background="@drawable/card_homes"
+    android:orientation="vertical"
+    android:padding="@dimen/card_padding">
+
+    <TextView
+        style="@style/Text.Homes.Title"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="@string/aussuchen_titel" />
+
+    <TextView
+        style="@style/Text.Homes.Body"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginBottom="@dimen/space_sm"
+        android:text="@string/aussuchen_text" />
+
+    <Button
+        android:id="@+id/aussuchen"
+        style="@style/Widget.Homes.Button"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="@string/aussuchen_ja" />
+
+    <Button
+        android:id="@+id/aussuchen_spaeter"
+        style="@style/Widget.Homes.Button.Ghost"
+        android:layout_marginTop="@dimen/space_xs"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="@string/aussuchen_spaeter" />
+</LinearLayout>

@@ -140,13 +140,16 @@ class HomeActivity : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_home)
+        Kopf.marke(findViewById(R.id.assistent_icon))
         findViewById<Button>(R.id.connect_btn).setOnClickListener { onConnect() }
+        findViewById<View>(R.id.ohne_code).setOnClickListener { adresse(true) }
         findViewById<Button>(R.id.qr_scan_btn).setOnClickListener { startScan() }
         findViewById<Button>(R.id.gast_btn).setOnClickListener { startActivity(GastActivity.intent(this)) }
         if (savedInstanceState == null && intent.data == null) zuGast()
         findViewById<View>(R.id.zahnrad).setOnClickListener { startActivity(Intent(this, EinstellungenActivity::class.java)) }
-        // The live row (owner 2026-11-03; no switch since 2026-11-08): there while the exemption is missing, a tap asks for it.
-        val onLiveRow = View.OnClickListener { requestExemption() }
+        // The live row (owner 2026-11-03; no switch since 2026-11-08): there while the exemption is missing, a tap asks for it,
+        // and for the live widgets' notification: asked where it is needed, not at the pairing (gestaltung ADR 0003 §3).
+        val onLiveRow = View.OnClickListener { requestExemption(); askToNotify() }
         findViewById<View>(R.id.live_row).setOnClickListener(onLiveRow)
         findViewById<TextView>(R.id.live_battery).setOnClickListener(onLiveRow)
         cloud.dopp.homes.verbindung.Verbindung.zeigen(this, findViewById(R.id.verbindung)) { unpair() }
@@ -235,6 +238,12 @@ class HomeActivity : AppCompatActivity() {
         thread { val gut = BoxApiClient(app).gut(); runOnUiThread { if (!isFinishing) findViewById<TextView>(R.id.home_claim).setText(if (gut) R.string.home_claim_gut else R.string.home_claim) } }
     }
 
+    /** Without a code: Homes' address, typed; a tap opens it. */
+    private fun adresse(offen: Boolean) {
+        findViewById<View>(R.id.adresse_section).isVisible = offen
+        findViewById<View>(R.id.ohne_code).isVisible = !offen
+    }
+
     private fun version(): String? = runCatching { packageManager.getPackageInfo(packageName, 0).versionName }.getOrNull()
 
     /** „Version 4.1.21 · gekoppelt mit www.dopp.cloud“, or „… · nicht gekoppelt“: the start screen's last line. */
@@ -248,7 +257,7 @@ class HomeActivity : AppCompatActivity() {
             else -> getString(R.string.home_version_ungekoppelt, version)
         }
         // a guest has no gear: the way out is here
-        zeile.setOnClickListener(if (gast) View.OnClickListener { confirm(getString(R.string.gast_ende), R.string.gast, R.string.gast_ende_ja) { unpair() } } else null)
+        zeile.setOnClickListener(if (gast) View.OnClickListener { confirm(getString(R.string.gast_ende), getString(R.string.gast), R.string.gast_ende_ja) { unpair() } } else null)
         zeile.isClickable = gast
         findViewById<TextView>(R.id.devices_hint).setText(if (gast) R.string.home_devices_hint_gast else R.string.home_devices_hint)
     }
@@ -257,6 +266,7 @@ class HomeActivity : AppCompatActivity() {
         val connected = drin()
         findViewById<View>(R.id.connect_section).visibility = if (connected) View.GONE else View.VISIBLE
         findViewById<View>(R.id.connected_section).visibility = if (connected) View.VISIBLE else View.GONE
+        adresse(ServerStore.isConfigured(this) || findViewById<View>(R.id.adresse_section).isVisible) // half paired: the address is known
         val url = findViewById<EditText>(R.id.server_url)
         if (url.text.isNullOrBlank()) ServerStore.baseUrl(this)?.let { url.setText(it) }
         findViewById<TextView>(R.id.connect_hint).text =
@@ -323,11 +333,11 @@ class HomeActivity : AppCompatActivity() {
         val group = findViewById<ViewGroup>(R.id.devices_group)
         group.removeAllViews()
         findViewById<View>(R.id.devices_all).setOnClickListener { startActivity(Intent(this, RaeumeActivity::class.java)) }
-        val ansicht = bedienung.ansicht()
+        val ansicht = bedienung.ansicht { c -> bedienung.halten(c, true) { keinFavorit(c) } }
         when {
             shown == null && devicesFailed -> group.addView(note(getString(R.string.home_devices_unreadable)))
             shown == null -> group.addView(note(getString(R.string.home_devices_loading)))
-            shown.isEmpty() -> group.addView(note(getString(R.string.home_devices_none)))
+            shown.isEmpty() -> group.addView(if (asked().getBoolean(KEY_SPAETER, false)) note(getString(R.string.home_devices_none)) else aussuchen(group))
             else -> ansicht.kacheln(group, shown) // always in the order they were pinned (owner 2026-12-26: „diese Reihenfolge sollte fix sein. Sonst klickt man schnell das falsche“)
         }
         // a robot vacuum turns „keine Antwort seit …“ when its time passes, also without a new read (owner 2026-12-17)
@@ -336,6 +346,30 @@ class HomeActivity : AppCompatActivity() {
         renderJetzt()
         bedienung.neu(shown.orEmpty())
     }
+
+    /** The first step, with its button (gestaltung ADR 0003 §4): pick the devices that shall stand here; „Später“ leaves the hint. */
+    private fun aussuchen(group: ViewGroup): View = layoutInflater.inflate(R.layout.start_aussuchen, group, false).apply {
+        findViewById<View>(R.id.aussuchen).setOnClickListener { startActivity(RaeumeActivity.aussuchen(this@HomeActivity)) }
+        findViewById<View>(R.id.aussuchen_spaeter).setOnClickListener {
+            asked().edit().putBoolean(KEY_SPAETER, true).apply()
+            renderDevices()
+        }
+    }
+
+    /** Gone from the start screen at once; back, with a word, when Homes did not take it. */
+    private fun keinFavorit(card: Card) {
+        devices = devices?.minus(card)
+        renderDevices()
+        thread {
+            val gut = ApiClient(applicationContext).favorit(card.entityId, false)
+            runOnUiThread {
+                if (!gut) toast(getString(R.string.favorit_nicht))
+                refreshDevices()
+            }
+        }
+    }
+
+    private fun asked() = getSharedPreferences(PREFS_ASKED, MODE_PRIVATE)
 
     private val stilleZeichnen = Runnable { renderDevices() }
 
@@ -492,7 +526,7 @@ class HomeActivity : AppCompatActivity() {
      */
     private fun handleScanned(text: String) {
         Gast.link(text)?.let { l ->
-            return confirm(getString(R.string.gast_frage, ServerStore.hostOf(l)), R.string.gast_frage_titel, R.string.gast_frage_ja) {
+            return confirm(getString(R.string.gast_frage, ServerStore.hostOf(l)), getString(R.string.gast_frage_titel), R.string.gast_frage_ja) {
                 Gast.merken(this, l)
                 startActivity(GastActivity.intent(this))
             }
@@ -514,7 +548,10 @@ class HomeActivity : AppCompatActivity() {
         }
         val host = ServerStore.hostOf(server)
         val code = setup?.code
-        if (code != null) {
+        val name = setup?.name
+        if (code != null && name != null) { // somebody new, invited (gestaltung ADR 0003): greeted, and in with one tap
+            confirm(getString(R.string.pairing_neu, host), getString(R.string.pairing_neu_titel, name), R.string.pairing_neu_ja) { pair(server, code, "") }
+        } else if (code != null) {
             confirm(getString(R.string.pairing_confirm_setup, host)) { pair(server, code, "") }
         } else {
             confirm(getString(R.string.pairing_confirm_server, host)) { openPairing(server) }
@@ -548,10 +585,10 @@ class HomeActivity : AppCompatActivity() {
     }
 
     /** Ask before pairing; [message] names the host. The app's one dialog ([ActionDialog]). */
-    private fun confirm(message: String, titel: Int = R.string.pairing_confirm_title, ja: Int = R.string.pairing_confirm_yes, onNo: () -> Unit = {}, onYes: () -> Unit) {
+    private fun confirm(message: String, titel: String = getString(R.string.pairing_confirm_title), ja: Int = R.string.pairing_confirm_yes, onNo: () -> Unit = {}, onYes: () -> Unit) {
         ActionDialog.show(
             activity = this,
-            title = getString(titel),
+            title = titel,
             message = message,
             sheet = ActionSheet(listOf(ActionItem(ja, ActionTone.PRIMARY))),
             onPick = { onYes() },
@@ -576,38 +613,10 @@ class HomeActivity : AppCompatActivity() {
                         },
                     ),
                 )
-                if (ergebnis.outcome == Pairing.Outcome.PAIRED) askExemptionOnce()
                 Live.ensure(app)
                 if (!isFinishing) render()
             }
         }
-    }
-
-    /**
-     * Once paired, ask once — saying why — to be exempt from battery
-     * optimization: only then may Android's restart of the live service after
-     * its process died go foreground on Android 12+. Then the notification.
-     */
-    private fun askExemptionOnce() {
-        val prefs = getSharedPreferences(PREFS_ASKED, MODE_PRIVATE)
-        if (Live.exempt(this) || prefs.getBoolean(KEY_EXEMPTION, false)) {
-            askToNotify()
-            return
-        }
-        prefs.edit().putBoolean(KEY_EXEMPTION, true).apply()
-        ActionDialog.show(
-            activity = this,
-            title = getString(R.string.live_battery_title),
-            message = getString(R.string.live_battery_why),
-            sheet = ActionSheet(listOf(ActionItem(R.string.live_battery_yes, ActionTone.PRIMARY))),
-            onPick = {
-                requestExemption()
-                askToNotify()
-            },
-            onCancel = { askToNotify() },
-            footer = getString(R.string.live_battery_no),
-            paintScrim = false,
-        )
     }
 
     /** The system's own question for the exemption, else its settings list. */
@@ -621,7 +630,7 @@ class HomeActivity : AppCompatActivity() {
         }
     }
 
-    /** Once paired, ask for the live widgets' notification on Android 13+; without it they still run. */
+    /** Ask for the live widgets' notification on Android 13+; without it they still run. */
     private fun askToNotify() {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
             runCatching { notifyLauncher.launch(android.Manifest.permission.POST_NOTIFICATIONS) }
@@ -645,7 +654,7 @@ class HomeActivity : AppCompatActivity() {
 
     companion object {
         private const val PREFS_ASKED = "homes_asked"
-        private const val KEY_EXEMPTION = "battery_exemption"
+        private const val KEY_SPAETER = "aussuchen_spaeter"
 
         /** From „Dieses Telefon“'s „Kopplung aufheben“: unpair, here. */
         const val EXTRA_ENTKOPPELN = "cloud.dopp.homes.ENTKOPPELN"

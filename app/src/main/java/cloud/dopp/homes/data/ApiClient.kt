@@ -122,6 +122,12 @@ class ApiClient(private val ctx: Context) {
         }
     }
 
+    /** [entityId] a favourite, or [an] false: no more; whether Homes took it. Blocking; never throws. */
+    fun favorit(entityId: String, an: Boolean): Boolean = runCatching {
+        val body = JSONObject().put(Napi.RaeumeTunJson.TUN, Napi.RaeumeTunJson.STERN).put(Napi.RaeumeTunJson.ENTITY_ID, entityId).put(Napi.RaeumeTunJson.AN, an)
+        http.newCall(authed(Napi.GERAETE_TUN, body = body.asBody())).execute().use { it.isSuccessful }
+    }.getOrDefault(false)
+
     /**
      * Register this device's watch set via `POST /napi/portal/watch` ([watchBody]):
      * Homes then streams `card_state` for exactly these entities over

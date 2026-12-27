@@ -93,8 +93,15 @@ class LiveHooksTest {
         listOf("WidgetConfigActivity.kt").forEach { f ->
             val src = File(RepoFiles.main, "java/cloud/dopp/homes/widget/$f").readText()
             val done = src.substringBefore("setResult(RESULT_OK, resultIntent())").substringAfterLast("fun ")
-            assertTrue("$f does not start the live service where it binds", done.contains("Live.ensure("))
+            assertTrue("$f does not bind through the provider", done.contains("DeviceWidgetProvider.binden("))
         }
+    }
+
+    /** Binding is one place, for the picker and for a device held in the app. */
+    @Test
+    fun bindingADeviceStartsIt() {
+        cloud.dopp.homes.widget.DeviceWidgetProvider.binden(ctx(), 7, "light.flur", "Flur", "light", null)
+        assertTrue("binding did not start it", started())
     }
 
     /** The row asking for the exemption (so a restart after a killed process goes live by itself): its tap asks; granted, it is gone. */
@@ -107,7 +114,7 @@ class LiveHooksTest {
         assertTrue("no live_battery in the app", id != 0)
         assertEquals(string("live_battery_off"), a.findViewById<TextView>(id).text.toString())
         a.findViewById<TextView>(id).performClick()
-        val asked = shadowOf(a).nextStartedActivity
+        val asked = generateSequence { shadowOf(a).nextStartedActivity }.firstOrNull { it.action == Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS } // the notifications are asked for with it
         assertEquals(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS, asked?.action)
         assertEquals(Uri.parse("package:" + ctx().packageName), asked?.data)
 

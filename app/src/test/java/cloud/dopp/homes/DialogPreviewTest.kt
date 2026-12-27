@@ -71,9 +71,9 @@ class DialogPreviewTest {
         ActionDialog.show(c, c.getString(R.string.pairing_confirm_title), c.getString(R.string.pairing_confirm_link, "homes.example"),
             ActionSheet(listOf(ActionItem(R.string.pairing_confirm_yes, ActionTone.PRIMARY))), {}, {}, paintScrim = false)
         sameShape(shown("dialog-$art-koppeln"), null)
-        ActionDialog.show(c, c.getString(R.string.live_battery_title), c.getString(R.string.live_battery_why),
-            ActionSheet(listOf(ActionItem(R.string.live_battery_yes, ActionTone.PRIMARY))), {}, {}, footer = c.getString(R.string.live_battery_no), paintScrim = false)
-        sameShape(shown("dialog-$art-akku"), "Später")
+        ActionDialog.show(c, c.getString(R.string.pairing_neu_titel, "Mia"), c.getString(R.string.pairing_neu, "homes.example"),
+            ActionSheet(listOf(ActionItem(R.string.pairing_neu_ja, ActionTone.PRIMARY))), {}, {}, paintScrim = false)
+        sameShape(shown("dialog-$art-neu"), null)
         geraet("Garagentor", "cover.garage", "garage", "closed", "zu", ActionSheets.confirm(ConfirmVerb.of("cover.open_cover")))
         sameShape(shown("dialog-$art-garage"), null)
         geraet("Haustür", "lock.haustuer", null, "locked", "abgeschlossen", ActionSheets.lock(1, "locked"))

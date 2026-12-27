@@ -123,7 +123,7 @@ class MusikPreviewTest {
         val z = (l.adapter as Ansicht).currentList
         assertEquals(listOf("l1", "l2", "l3", "l4", "l5", "l6", "l7", "l8"), (z[0] as MZeile.Mix).ids)
         assertEquals(listOf("Hafenjahre", "Zu Fuß", "Montag"), (z[2] as MZeile.Kacheln).alben.map { it.titel })
-        assertEquals(listOf("Zuletzt gehört" to Art.ZULETZT, "Playlists" to Art.PLAYLISTS, "Lieblinge" to Art.LIEBLINGE, "Eure Sammlung" to null), z.filterIsInstance<MZeile.Kopf>().map { it.text to it.ort?.art })
+        assertEquals(listOf("Zuletzt gehört" to Art.ZULETZT, "Playlists" to Art.PLAYLISTS, "Favoriten" to Art.LIEBLINGE, "Eure Sammlung" to null), z.filterIsInstance<MZeile.Kopf>().map { it.text to it.ort?.art })
         fun auf() = shadowOf(a).nextStartedActivity.getIntExtra("art", -1)
         fun zeile(i: Int): View {
             l.scrollToPosition(i)

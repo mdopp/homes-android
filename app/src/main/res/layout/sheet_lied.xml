@@ -48,7 +48,7 @@
 
         <ImageView
             android:id="@+id/musik_herz"
-            android:contentDescription="@string/musik_herz"
+            android:contentDescription="@string/favorit"
             android:layout_width="48dp"
             android:layout_height="48dp"
             android:background="?attr/selectableItemBackgroundBorderless"

@@ -133,7 +133,7 @@ class Seiten(private val ctx: Context, private val s: Sammlung, private val spie
             nebeneinander(R.string.musik_playlists, Art.PLAYLISTS, listen.take(NEBENEINANDER).map { eintrag(it).copy(unten = zahl(R.plurals.musik_lieder_zahl, it.lieder.size)) })
             nebeneinander(R.string.musik_lieblinge, Art.LIEBLINGE, lieblinge.take(NEBENEINANDER).map { MZeile.Eintrag(it.titel, it.band, listOfNotNull(Lieder.bild(it.albumId)), MOrt(Art.LIED, it.id), it) }, lieblinge.map { it.id })
             add(MZeile.Kopf(ctx.getString(R.string.musik_sammlung)))
-            if (lieblinge.isEmpty() && !gast) add(MZeile.Punkt(R.drawable.ic_herz, ctx.getString(R.string.musik_lieblinge), null, MOrt(Art.LIEBLINGE)))
+            if (lieblinge.isEmpty() && !gast) add(MZeile.Punkt(R.drawable.ic_stern, ctx.getString(R.string.musik_lieblinge), null, MOrt(Art.LIEBLINGE)))
             add(MZeile.Punkt(R.drawable.ic_band, ctx.getString(R.string.musik_baender_alben), s.baender().size, MOrt(Art.SAMMLUNG, Teilung.BAENDER.name)))
             if (listen.isEmpty()) add(MZeile.Punkt(R.drawable.ic_playlist, ctx.getString(R.string.musik_playlists), null, MOrt(Art.PLAYLISTS)))
             if (gast) return@buildList

@@ -11,8 +11,10 @@ import cloud.dopp.homes.HomesConfig
  */
 object PairLinks {
 
-    /** What a `setup` QR names: the server, and a one-time code when one rode along. */
-    data class Setup(val server: String, val code: String?)
+    /** What a `setup` QR names: the server, a one-time code when one rode along, and whom an invitation is for. */
+    data class Setup(val server: String, val code: String?, val name: String? = null)
+
+    private const val NAME_MAX = 40
 
     /** True iff [token] starts with the prefix and carries something after it. */
     fun isDeviceToken(token: String?): Boolean {
@@ -45,7 +47,11 @@ object PairLinks {
         return runCatching {
             val server = uri.getQueryParameter(HomesConfig.SETUP_SERVER_PARAM)
             if (server.isNullOrBlank()) return@runCatching null
-            Setup(server, uri.getQueryParameter(HomesConfig.PAIR_CODE_PARAM)?.ifBlank { null })
+            Setup(
+                server,
+                uri.getQueryParameter(HomesConfig.PAIR_CODE_PARAM)?.ifBlank { null },
+                uri.getQueryParameter(HomesConfig.SETUP_NAME_PARAM)?.trim()?.take(NAME_MAX)?.ifBlank { null },
+            )
         }.getOrNull()
     }
 

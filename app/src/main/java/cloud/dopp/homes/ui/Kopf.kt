@@ -34,11 +34,7 @@ import kotlin.math.roundToInt
  * `scroll|exitUntilCollapsed|snap`.
  */
 class Kopf(ctx: Context, attrs: AttributeSet?) : ViewGroup(ctx, attrs) {
-    private val logo = ImageView(ctx).apply {
-        val b = BitmapFactory.decodeResource(resources, R.mipmap.ic_launcher_foreground) // a launcher's edge around it is a sixth
-        setImageBitmap(Bitmap.createBitmap(b, b.width / 6, b.height / 6, b.width * 2 / 3, b.height * 2 / 3))
-        background = grund(ColorUtils.setAlphaComponent(ctx.getColor(R.color.terminal_ground), if (ColorUtils.calculateLuminance(ctx.getColor(R.color.gestaltung_bg)) > 0.5) SCHATTEN_HELL else SCHATTEN)) // by day the green needs more behind it
-    }
+    private val logo = ImageView(ctx).also(::marke)
     private val zeichen = ImageView(ctx).apply { setPadding(dp(ZEICHEN / 5), dp(ZEICHEN / 5), dp(ZEICHEN / 5), dp(ZEICHEN / 5)) }
     private val homes = wort(R.style.Text_Homes_Hero).apply { setText(R.string.assistent_name) }
     private val strich = View(ctx).apply { setBackgroundColor(ctx.getColor(R.color.gestaltung_homes)) }
@@ -71,12 +67,7 @@ class Kopf(ctx: Context, attrs: AttributeSet?) : ViewGroup(ctx, attrs) {
         val f = context.getColor(farbe)
         zeichen.setImageResource(bild)
         zeichen.setColorFilter(f)
-        zeichen.background = grund(ColorUtils.setAlphaComponent(f, GRUND))
-    }
-
-    private fun grund(farbe: Int) = GradientDrawable().apply {
-        cornerRadius = resources.getDimension(R.dimen.radius_sm)
-        setColor(farbe)
+        zeichen.background = grund(this, ColorUtils.setAlphaComponent(f, GRUND))
     }
 
     private fun wort(stil: Int) = TextView(ContextThemeWrapper(context, stil), null, 0, stil).apply {
@@ -189,6 +180,19 @@ class Kopf(ctx: Context, attrs: AttributeSet?) : ViewGroup(ctx, attrs) {
     }
 
     companion object {
+        /** Homes' sign on [v]: the green house on a ground one sees through. */
+        fun marke(v: ImageView) {
+            val b = BitmapFactory.decodeResource(v.resources, R.mipmap.ic_launcher_foreground) // a launcher's edge around it is a sixth
+            v.setImageBitmap(Bitmap.createBitmap(b, b.width / 6, b.height / 6, b.width * 2 / 3, b.height * 2 / 3))
+            val hell = ColorUtils.calculateLuminance(v.context.getColor(R.color.gestaltung_bg)) > 0.5
+            v.background = grund(v, ColorUtils.setAlphaComponent(v.context.getColor(R.color.terminal_ground), if (hell) SCHATTEN_HELL else SCHATTEN)) // by day the green needs more behind it
+        }
+
+        private fun grund(v: View, farbe: Int) = GradientDrawable().apply {
+            cornerRadius = v.resources.getDimension(R.dimen.radius_sm)
+            setColor(farbe)
+        }
+
         private const val KLEIN = 56
         private const val OBEN = 16
         private const val LOGO = 68

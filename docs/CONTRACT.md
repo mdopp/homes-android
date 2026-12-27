@@ -12,6 +12,7 @@ to them. Any change here is a **cross-repo change** with `mdopp/homes`.
 | device-token prefix | `homes_device_` | `app.TokenPrefix` |
 | pair deep link | `cloud.dopp.homes://pair#code=…` | `app.Scheme`, `pages/pair.go` |
 | setup QR content | `cloud.dopp.homes://setup?server=…&code=…` | `pages/geraete.go` |
+| setup QR content of an invitation | the same with `&name=…`: the greeting; pairs somebody new without a password (homes ADR 0011 §6) | `pages/einladen_code.go` |
 
 The scheme is named after the domain on purpose: a bare `homes://` could be
 registered by any other app on the phone. Any app can register this one too:
@@ -189,7 +190,7 @@ switch (a lamp, a switch, a cover, a lock act on the tap instead). The app has
 no web shell of its own (Homes' pages open in the browser's window, without its bar where it
 can check the address, `einrichtung/Seitenfenster.kt`); its start
 screen opens Homes' pages in a Custom Tab: „Alle Geräte“ `/raeume`, a
-favorite's own page on a long press (or on a tap, for a device a tap cannot
+favorite's own page from its sheet when held (or on a tap, for a device a tap cannot
 switch).
 
 An item opens its own page, base + `page`: a favorite on the start screen, a
@@ -217,7 +218,9 @@ or a gate opens or closes (asking first: Homes' 403), a lock opens its
 chooser (#92: „Tür öffnen“ only when the card's `supported_features` names a
 latch); both questions are a sheet from below (`widget/ActionDialog`) that
 reads `/napi/portal/state` for how the device is now and which action fits; a cover with a position opens its level sheet; anything else opens
-its page. A long press opens the device's page. When the call is done the
+its page. Held, a device offers the same on the start screen and on „Alle Geräte“ (`ui/Bedienung.halten`,
+gestaltung ADR 0002 §14): favourite or not (`POST /napi/geraete {"tun":"stern"}`), its widget, already bound to it, and
+its page. The star at the end of a tile on „Alle Geräte“ is the favourite too (§13). When the call is done the
 list is read again. With no favorites the screen says in one sentence how to
 get some.
 
@@ -1655,7 +1658,7 @@ Homes' side: mdopp/homes#498 (owner 2026-12-15), `internal/napi/geraet.go`.
   `gemeldet_ms`, faint, no button; the sheet says „Robert meldet sich nicht
   mehr: was hier steht, ist sein letzter Stand, nicht jetzt. …“ and has no
   button, joystick, room, setting or Gewechselt; his care bars and last run stay.
-- A tap or a long press on a vacuum's tile opens its sheet (`ui/GeraetBlatt.kt`),
+- A tap on a vacuum's tile, or „Alles zu diesem Gerät“ when held, opens its sheet (`ui/GeraetBlatt.kt`),
   filled by `GET /napi/geraet?entity_id=`. The reply is `{ok, card,
   automationen: [{entity_id, name, an, zuletzt_ms?, weg?}],
   automationen_fehlt?, sauger?: {…, erreichbar, pflege: [{name, prozent,
@@ -1711,7 +1714,7 @@ Homes' side: mdopp/homes#498 (owner 2026-12-15), `internal/napi/geraet.go`.
   - the automations, each with a switch (`automation.turn_on`/`turn_off`
     through `/napi/ha/call`). A refusal puts the switch back and the sheet
     says why.
-- Any other device's long press still opens its page on Homes, which lists
+- Any other device's „Alles zu diesem Gerät“ opens its page on Homes, which lists
   its automations too.
 
 ## (t) Zuhause in Dateien: the box's network drive in Android's file picker

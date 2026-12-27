@@ -20,6 +20,7 @@ import cloud.dopp.homes.R
 import cloud.dopp.homes.hoeren.player.Bilder
 import cloud.dopp.homes.hoeren.player.Liste
 import cloud.dopp.homes.hoeren.player.ListeAnsicht
+import cloud.dopp.homes.ui.Stern
 import java.text.NumberFormat
 
 /** What a tap on a line does; a list has only some of them. */
@@ -145,7 +146,7 @@ class Ansicht(private val taten: MTaten, private val andere: ListeAnsicht? = nul
             text = z.band
             setOnClickListener { z.band?.let { taten.oeffnen(MOrt(Art.BAND, it)) } }
         }
-        herz(v.findViewById(R.id.musik_herz), z.herz)
+        Stern.zeigen(v.findViewById(R.id.musik_herz), z.herz)
         v.findViewById<View>(R.id.musik_herz).apply {
             isVisible = z.herzId != null
             setOnClickListener { z.herzId?.let(taten::herz) }
@@ -231,11 +232,6 @@ class Ansicht(private val taten: MTaten, private val andere: ListeAnsicht? = nul
             v.findViewById<TextView>(R.id.musik_titel).text = name
             v.findViewById<TextView>(R.id.musik_ende).text = zahl?.let(ZAHL::format).orEmpty()
             v.setOnClickListener { tap() }
-        }
-
-        fun herz(v: ImageView, an: Boolean) {
-            v.setImageResource(if (an) R.drawable.ic_herz_voll else R.drawable.ic_herz)
-            v.contentDescription = v.context.getString(if (an) R.string.musik_herz_weg else R.string.musik_herz)
         }
     }
 }

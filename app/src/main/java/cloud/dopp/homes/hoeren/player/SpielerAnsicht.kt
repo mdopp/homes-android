@@ -18,8 +18,8 @@ import androidx.core.view.isInvisible
 import androidx.core.view.isVisible
 import androidx.media3.session.R as Media3
 import cloud.dopp.homes.R
-import cloud.dopp.homes.hoeren.musik.Ansicht
 import cloud.dopp.homes.hoeren.musik.Dazu
+import cloud.dopp.homes.ui.Stern
 import java.text.DecimalFormat
 import java.text.DecimalFormatSymbols
 import java.util.Locale
@@ -152,7 +152,7 @@ class SpielerAnsicht(private val root: View, private val taten: Taten) {
         }
         root.findViewById<ImageView>(R.id.spieler_herz).apply {
             isVisible = z.herz != null
-            Ansicht.herz(this, z.herz == true)
+            Stern.zeigen(this, z.herz == true)
         }
         listOf(R.id.spieler_reihe, R.id.spieler_schlaf).forEach { root.findViewById<View>(it).isVisible = musik && z.box == null }
         root.findViewById<Button>(R.id.spieler_schlaf).text = z.schlaf ?: root.context.getString(R.string.schlafuhr)
