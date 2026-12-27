@@ -225,21 +225,26 @@ class KontakteTest {
     }
 
     @Test
-    fun aGroupIsTickedAndARefusalTakesTheTickBack() {
+    fun aGroupIsTicked() {
         val b = mensch(kontakte(), "Berta Brunnen")
-        val chip = { wort: String -> views(root(b)).filterIsInstance<CheckBox>().single { it.text == wort } }
-        assertEquals(listOf(true, false), listOf("Handwerk", "Schule").map { chip(it).isChecked })
-        chip("Schule").performClick()
+        assertEquals(listOf(true, false), listOf("Handwerk", "Schule").map { chip(b, it).isChecked })
+        chip(b, "Schule").performClick()
         bis("done") { "Übernommen." in worte(root(b)) }
-        chip("Handwerk").performClick()
+        chip(b, "Handwerk").performClick()
         bis("both sent") { posts().size == 2 }
         assertEquals(listOf("""{"tun":"gruppe-dazu","name":"b1","wert":"Schule"}""", """{"tun":"gruppe-weg","name":"b1","wert":"Handwerk"}"""), posts())
-        tun = MockResponse().setResponseCode(409).setBody("""{"fehler":"Der Kontakt hat sich geändert."}""")
-        bis("answered") { chip("Schule").isEnabled && !chip("Schule").isChecked }
-        chip("Schule").performClick()
-        bis("refused") { "Der Kontakt hat sich geändert." in worte(root(b)) }
-        assertFalse(chip("Schule").isChecked)
     }
+
+    @Test
+    fun aRefusedGroupLosesItsTick() {
+        val b = mensch(kontakte(), "Berta Brunnen")
+        tun = MockResponse().setResponseCode(409).setBody("""{"fehler":"Der Kontakt hat sich geändert."}""")
+        chip(b, "Schule").performClick()
+        bis("refused") { "Der Kontakt hat sich geändert." in worte(root(b)) }
+        assertFalse(chip(b, "Schule").isChecked)
+    }
+
+    private fun chip(a: Activity, wort: String) = views(root(a)).filterIsInstance<CheckBox>().single { it.text == wort }
 
     /** Only what is ticked goes back; the note and the lost number wait for a tick. */
     @Test
