@@ -206,6 +206,10 @@ class MusikPreviewTest {
             repeat(5) { shadowOf(Looper.getMainLooper()).idle() }
             malen(a.window.decorView, name)
             assertEquals(name == "leiste-start", v.clipToOutline)
+            assertEquals(View.GONE, v.findViewById<View>(R.id.laeuft_stopp).visibility)
+            cloud.dopp.homes.hoeren.player.LaeuftGerade.zeigen(v, cloud.dopp.homes.hoeren.player.Spielstand(lied, 90.0, 245.0, spielt = false, bild = listOfNotNull(lied.bild)))
+            malen(a.window.decorView, "$name-pause")
+            assertEquals("paused, it can be put away", listOf(View.VISIBLE, View.GONE), listOf(R.id.laeuft_stopp, R.id.laeuft_vor).map { v.findViewById<View>(it).visibility })
         }
     }
 
