@@ -391,7 +391,7 @@ class Wiedergabe(private val ctx: Context, private val neu: () -> Unit) {
         }) { a ->
             schaut = false
             if (meiner != befehl) return@hinten
-            if (was != Befehl.STAND || meldet == null) satz = if (a is Antwort.Ok) null else Abgleich.warum(ctx, a)
+            nachBlick(was, a)
             if (a !is Antwort.Ok) return@hinten
             if (a.wert.da) {
                 fern = fern?.copy(stueck = dortLied(f.stueck, a.wert.titel.orEmpty()), dort = a.wert, am = SystemClock.elapsedRealtime())
@@ -400,6 +400,11 @@ class Wiedergabe(private val ctx: Context, private val neu: () -> Unit) {
                 satz = ctx.getString(R.string.hoeren_box_vorbei, f.box.name)
             }
         }
+    }
+
+    /** A mere look leaves alone what is being said. */
+    private fun nachBlick(was: Befehl, a: Antwort<*>) {
+        if (was != Befehl.STAND || meldet == null) satz = if (a is Antwort.Ok) null else Abgleich.warum(ctx, a)
     }
 
     private fun gleich(f: Fern, was: Befehl, wert: Double): Dort {
