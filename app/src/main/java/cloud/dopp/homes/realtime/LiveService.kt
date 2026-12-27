@@ -329,6 +329,7 @@ class LiveService : Service() {
                     // the Werkstatt asks this phone to measure: its person is asked first (homes ADR 0006)
                     is RealtimeProtocol.MessungEvent -> MessungFrage.holen(this@LiveService)
                     RealtimeProtocol.JetztEvent -> LageLeser.holen(this@LiveService) // a line of what matters may have changed
+                    RealtimeProtocol.VersionEvent -> KannLeser.lesen(this@LiveService, immer = true) // it says the newer app
                     is RealtimeProtocol.CardStateEvent -> {
                         runCatching { DeviceWidgetProvider.wakeEntity(this@LiveService, ev.entityId, ev.card) }
                     }

@@ -2,55 +2,42 @@
 <!-- The app's one screen (#176): pair with Homes, then add widgets. targetSdk 35
      draws edge-to-edge, so HomeActivity adds the system-bar insets onto the
      root's padding; the root carries an id for that. -->
-<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
-    android:id="@+id/home_root"
+<androidx.coordinatorlayout.widget.CoordinatorLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/home_rand"
     android:layout_width="match_parent"
-    android:layout_height="match_parent"
-    android:fillViewport="true"
-    android:scrollbars="none">
+    android:layout_height="match_parent">
 
-    <LinearLayout
+    <com.google.android.material.appbar.AppBarLayout
+        android:id="@+id/home_oben"
+        style="@style/Widget.Homes.Rutschkopf"
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:orientation="vertical"
-        android:paddingStart="@dimen/screen_gutter"
-        android:paddingEnd="@dimen/screen_gutter"
-        android:paddingTop="@dimen/space_lg"
-        android:paddingBottom="@dimen/space_xl">
+        android:layout_height="wrap_content">
 
         <!-- The app's icon, the assistant's name (/napi/assistent), a rule in the fixed accent; at its top end the mic
              (owner 2026-12-07, like Google search's: a tap listens, sprechen/Sprechen.kt), there only while Homes
-             offers Sprechen, and under the claim the line where its steps say themselves. -->
-        <FrameLayout
+             offers Sprechen, and the gear (owner 2026-12-23), orange while a backup is overdue; under the claim the line
+             where the mic's steps say themselves. Reading on it is one line (ui/StartKopf.kt). -->
+        <cloud.dopp.homes.ui.StartKopf
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginBottom="@dimen/space_lg">
+            app:layout_scrollFlags="scroll|exitUntilCollapsed|snap">
 
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="@dimen/space_xl"
-                android:gravity="center_horizontal"
-                android:orientation="vertical">
+            <include layout="@layout/start_kopf" />
 
-                <include layout="@layout/start_kopf" />
-
-                <TextView
-                    android:id="@+id/sprechen_zeile"
-                    style="@style/Text.Homes.Label"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="@dimen/space_sm"
-                    android:accessibilityLiveRegion="polite"
-                    android:gravity="center_horizontal"
-                    android:visibility="gone" />
-            </LinearLayout>
-
-            <!-- The two round buttons of the head: the mic, and the gear (owner 2026-12-23), orange while a backup is overdue. -->
-            <LinearLayout
+            <TextView
+                android:id="@+id/sprechen_zeile"
+                style="@style/Text.Homes.Label"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_gravity="top|end"
+                android:accessibilityLiveRegion="polite"
+                android:gravity="center_horizontal"
+                android:visibility="gone" />
+
+            <LinearLayout
+                android:id="@+id/home_knoepfe"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
                 android:orientation="horizontal">
 
                 <ImageButton
@@ -71,7 +58,25 @@
                     android:src="@drawable/ic_zahnrad"
                     android:visibility="gone" />
             </LinearLayout>
-        </FrameLayout>
+        </cloud.dopp.homes.ui.StartKopf>
+    </com.google.android.material.appbar.AppBarLayout>
+
+    <androidx.core.widget.NestedScrollView
+        android:id="@+id/home_root"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:fillViewport="true"
+        android:scrollbars="none"
+        app:layout_behavior="@string/appbar_scrolling_view_behavior">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:paddingStart="@dimen/screen_gutter"
+        android:paddingEnd="@dimen/screen_gutter"
+        android:paddingTop="@dimen/space_xs"
+        android:paddingBottom="@dimen/space_xl">
 
         <!-- What is being heard, here or on a speaker (owner 2026-12-24); gone when nothing is. -->
         <include
@@ -425,4 +430,5 @@
             android:visibility="gone" />
 
     </LinearLayout>
-</ScrollView>
+    </androidx.core.widget.NestedScrollView>
+</androidx.coordinatorlayout.widget.CoordinatorLayout>

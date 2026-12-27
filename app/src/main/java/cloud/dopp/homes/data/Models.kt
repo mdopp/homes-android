@@ -90,6 +90,8 @@ data class Geraet(
     val sauger: Saugerblatt?,
     /** What Home Assistant lets a person set on its device, as Homes' page shows it. */
     val einstellungen: List<Einstellung> = emptyList(),
+    /** Its room, since when, a printer's inks: the word and what it says. */
+    val angaben: List<Pair<String, String>> = emptyList(),
 )
 
 /**

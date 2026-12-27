@@ -139,13 +139,16 @@ class DeviceWidgetProvider : FedWidgetProvider(ACTION_REFRESH, 900_000) {
         /**
          * The tile's tap: switch it as the start screen does (a lock opens its
          * chooser, with the latch only when its card names one), or, for a
-         * device a tap cannot switch, its page on Homes (`von=widget.device`).
+         * device a tap cannot switch, its sheet over „Alle Geräte“.
          */
         fun tapFor(ctx: Context, appWidgetId: Int, card: Card?): PendingIntent {
             val entityId = WidgetStore.entityId(ctx, appWidgetId).orEmpty()
             val domain = DeviceShortcuts.domainOf(entityId)
             if (domain !in StartDevices.ACTING) {
-                return HomesPages.tap(ctx, appWidgetId, HomesPages.item(card?.page), WidgetKind.DEVICE)
+                return PendingIntent.getActivity(
+                    ctx, 300_000 + appWidgetId, cloud.dopp.homes.ui.RaeumeActivity.geraet(ctx, entityId),
+                    PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
+                )
             }
             val name = WidgetStore.name(ctx, appWidgetId).ifBlank { entityId }
             return PendingIntent.getBroadcast(

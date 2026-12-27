@@ -195,14 +195,16 @@ class HomeScreenTest {
         assertEquals(1, tap.getIntExtra(WidgetActionActivity.EXTRA_FEATURES, -1))
     }
 
-    /** A sensor cannot be switched: its tap opens its page on Homes; „Alle →“ opens the app's own screen; a long press the device. */
+    /** A sensor cannot be switched: its tap opens its sheet; „Alle →“ opens the app's own screen; a long press the device. */
     @Test
     fun theRestOpensHomes() {
         paired()
         StartDevices.save(ctx(), favorites)
         val a = open()
         deviceRows(a)[2].performClick()
-        assertEquals("https://127.0.0.1:1/raeume/sensor.bad", shadowOf(a).nextStartedActivity?.dataString)
+        assertTrue("its sheet", org.robolectric.shadows.ShadowDialog.getLatestDialog().isShowing)
+        assertEquals("not a page in the browser", null, shadowOf(a).nextStartedActivity)
+        org.robolectric.shadows.ShadowDialog.getLatestDialog().dismiss()
         a.findViewById<View>(R.id.devices_all).performClick()
         assertEquals(cloud.dopp.homes.ui.RaeumeActivity::class.java.name, shadowOf(a).nextStartedActivity?.component?.className)
         deviceRows(a)[0].performLongClick()
@@ -211,7 +213,8 @@ class HomeScreenTest {
         var alles: View = texte(blatt.window!!.decorView).last { it.text.toString() == ctx().getString(R.string.raeume_alles) }
         while (!alles.hasOnClickListeners()) alles = alles.parent as View
         alles.performClick()
-        assertEquals("https://127.0.0.1:1/raeume/light.kueche", shadowOf(a).nextStartedActivity?.dataString)
+        assertTrue("its sheet", org.robolectric.shadows.ShadowDialog.getLatestDialog().let { it !== blatt && it.isShowing })
+        assertEquals("not a page in the browser", null, shadowOf(a).nextStartedActivity)
     }
 
     /** No favorites yet, and picking put off (ErsterTagTest): one sentence how to get some, and „Alle →“ all the same. */

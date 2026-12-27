@@ -399,6 +399,12 @@
             android:theme="@style/Theme.Homes"
             android:windowSoftInputMode="stateHidden|adjustResize" />
         <activity
+            android:name=".ui.SeiteActivity"
+            android:exported="false"
+            android:label="@string/kontakte_titel"
+            android:theme="@style/Theme.Homes"
+            android:windowSoftInputMode="stateHidden|adjustResize" />
+        <activity
             android:name=".ui.FuerDichActivity"
             android:exported="false"
             android:label="@string/fuer_dich"

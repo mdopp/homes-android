@@ -25,6 +25,7 @@ import cloud.dopp.homes.teilen.KarteWahl
 import cloud.dopp.homes.teilen.LinkSchicken
 import cloud.dopp.homes.teilen.Visitenkarte
 import cloud.dopp.homes.ui.Kopf
+import cloud.dopp.homes.ui.SeiteActivity
 import cloud.dopp.homes.ui.SuchBlatt
 import cloud.dopp.homes.ui.karte
 import cloud.dopp.homes.ui.zeile
@@ -41,6 +42,9 @@ import org.json.JSONObject
  */
 class KontakteActivity : SuchBlatt(R.string.kontakte_titel, HomesPages.KONTAKTE, Napi.KONTAKTE_LISTE, R.string.kontakte_feld, R.string.kontakte_neu) {
     private var teil = 0
+
+    /** Only who lacks something. */
+    private var unvollstaendig = false
 
     /** The rows drawn so far, by what they show: hundreds are not made anew for every letter typed. */
     private val gemacht = HashMap<String, View>()
@@ -86,6 +90,7 @@ class KontakteActivity : SuchBlatt(R.string.kontakte_titel, HomesPages.KONTAKTE,
             v.isSelected = i == teil
             v.setOnClickListener {
                 teil = i
+                unvollstaendig = false
                 nochmalZeichnen()
             }
             leiste.addView(v)
@@ -94,9 +99,31 @@ class KontakteActivity : SuchBlatt(R.string.kontakte_titel, HomesPages.KONTAKTE,
         val t = teile[teil]
         val da = objekte(t, LeuteJson.KONTAKTE)
         val gaeste = t.optBoolean(LeuteJson.GAESTE)
+        val offen = da.filter { it.has(LeuteJson.FEHLT) }
+        wege(inhalt, t, offen.size)
         val k = karte(inhalt, null)
-        da.forEach { person(k, t, it) }
+        (if (unvollstaendig) offen else da).forEach { person(k, t, it) }
         (HomesHttp.text(t, LeuteJson.HINWEIS) ?: getString(R.string.kontakte_kein_gast).takeIf { gaeste && da.isEmpty() })?.let { zeile(k, null, it) }
+    }
+
+    /** What else is done with one's own: names, groups, faces, Familie; and who lacks a number or an address. */
+    private fun wege(inhalt: ViewGroup, t: JSONObject, offen: Int) {
+        val wege = objekte(t, LeuteJson.WEGE)
+        if (offen == 0) unvollstaendig = false
+        if (wege.isEmpty() && offen == 0) return
+        val k = karte(inhalt, null)
+        for (w in wege) {
+            val hin = objekte(w, LeuteJson.KNOEPFE).firstOrNull() ?: continue
+            reihe(k, w.optString(LeuteJson.TITEL), w.optString(LeuteJson.TEXT)) {
+                startActivity(SeiteActivity.intent(this, hin.optString(LeuteJson.SEITE), titel = w.optString(LeuteJson.TITEL)))
+            }
+        }
+        if (offen == 0) return
+        val wort = if (unvollstaendig) getString(R.string.kontakte_alle) else resources.getQuantityString(R.plurals.kontakte_unvollstaendig, offen, offen)
+        reihe(k, wort, getString(R.string.kontakte_unvollstaendig_was)) {
+            unvollstaendig = !unvollstaendig
+            nochmalZeichnen()
+        }
     }
 
     private fun gefunden(teile: List<JSONObject>, worte: List<String>, inhalt: ViewGroup) {

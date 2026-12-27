@@ -33,6 +33,20 @@
         android:textColorHint="@color/gestaltung_muted" />
 
     <EditText
+        android:id="@+id/notiz_themen"
+        style="@style/Text.Homes.Body"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:background="@null"
+        android:hint="@string/notiz_themen_hint"
+        android:importantForAutofill="no"
+        android:inputType="text"
+        android:maxLength="400"
+        android:minHeight="48dp"
+        android:paddingHorizontal="0dp"
+        android:textColorHint="@color/gestaltung_muted" />
+
+    <EditText
         android:id="@+id/notiz_text"
         style="@style/Text.Homes.Body"
         android:layout_width="match_parent"

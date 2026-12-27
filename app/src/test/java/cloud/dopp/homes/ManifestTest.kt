@@ -452,14 +452,15 @@ class ManifestTest {
     }
 
     /**
-     * Six notifications: the live service's — what matters now, its words and
+     * Seven notifications: the live service's — what matters now, its words and
      * buttons in zeile/Zeile.kt (owner 2026-12-07) —, the badge's beside it,
      * only while something waits for him (owner 2026-12-07: „auch badges am
      * Icon“), the Hochladen job's (owner, 2026-11-04), „Teilen per Berührung“'s
      * question when a phone reads this one (owner approved 2026-11-28), and the
      * Werkstatt's measurement — its question and what came of it (owner
      * 2026-12-03, homes ADR 0006) —, and that the box is down (owner
-     * 2026-12-22), which asks nothing and wakes nothing itself; each in its
+     * 2026-12-22), which asks nothing and wakes nothing itself —, and that a
+     * newer version of the app is there, once each (owner 2026-12-27: „schickt eine Push Nachricht“); each in its
      * one file, and only the live service's and the Hochladen job's go
      * foreground.
      */
@@ -467,7 +468,7 @@ class ManifestTest {
     fun noOtherNotificationNoWebShellNoVoiceInTheSources() {
         val hits = noneSay(
             "NotificationCompat", "NotificationManager", "NotificationChannel",
-            except = setOf(serviceFile, zeileFile, hochladenFile, teilenFile, messungFile, boxWegFile),
+            except = setOf(serviceFile, zeileFile, hochladenFile, teilenFile, messungFile, boxWegFile, "app/src/main/java/cloud/dopp/homes/neu/Meldung.kt"),
         ) + noneSay("startForeground", except = setOf(serviceFile)) + noneSay("RecognizerIntent", "SpeechRecognizer") + noneSay(
             // Homes' pages without the browser's bar (owner 2026-12-24), from the one place that opens them
             "TrustedWebActivity", "androidx.browser.trusted", except = setOf("app/src/main/java/cloud/dopp/homes/einrichtung/Seitenfenster.kt"),

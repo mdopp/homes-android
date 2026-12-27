@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Its label and hint are the question's (ui/FrageBlatt.kt). -->
+<EditText xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    tools:ignore="LabelFor"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:layout_marginBottom="@dimen/space_xs"
+    android:background="@drawable/hoeren_feld"
+    android:importantForAutofill="no"
+    android:inputType="textCapSentences"
+    android:maxLength="200"
+    android:maxLines="1"
+    android:minHeight="52dp"
+    android:paddingStart="@dimen/space_md"
+    android:paddingEnd="@dimen/space_md"
+    android:textColor="@color/gestaltung_ink"
+    android:textColorHint="@color/gestaltung_muted"
+    android:textSize="@dimen/text_title" />

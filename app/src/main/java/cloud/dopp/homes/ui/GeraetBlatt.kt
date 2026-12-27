@@ -2,6 +2,7 @@ package cloud.dopp.homes.ui
 
 import android.app.Activity
 import android.view.ContextThemeWrapper
+import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.widget.Button
@@ -27,8 +28,8 @@ import com.google.android.material.progressindicator.LinearProgressIndicator
 import kotlin.concurrent.thread
 
 /**
- * A robot vacuum's sheet (owner 2026-12-15: the app's tile and device sheet as on the web), opened by a long
- * press on its tile; Homes' `/napi/geraet` fills it, the same parts as its page `/raeume/<vacuum>`:
+ * A device's sheet (owner 2026-12-27: „Alles auf dem Handy“; first the robot vacuum's, 2026-12-15): its state, room, since
+ * when, what can be set and the automations that use it, as Homes' `/napi/geraet` says them. A vacuum's has more:
  * its words, Saugen, Pause, Zur Station and Finden, this run, the mop, the care bars („bald tauschen“
  * under 15 %), the last run, its map ([SaugerKarte], owner 2026-12-16: under its buttons, as on the page's „Jetzt“),
  * and the automations that use it, each with its switch. While it cleans or drives home the sheet asks Homes every 5 s
@@ -62,6 +63,9 @@ class GeraetBlatt(
 ) {
     val entityId: String = card.entityId
 
+    /** One control of any other device, the same way: a lamp's level, a blind's Hoch; null: a lock's own question. */
+    var steuern: (DeviceControls.Button?) -> Unit = {}
+
     /** The one question before a care part is reset (the app's one dialog); [ja] on its yes. */
     var fragen: (titel: String, frage: String, ja: () -> Unit) -> Unit = { titel, frage, ja ->
         ActionDialog.show(activity, titel, frage, ActionSheet(listOf(ActionItem(R.string.sauger_gewechselt_ja, ActionTone.PRIMARY))), { ja() }, {}, paintScrim = false)
@@ -73,6 +77,9 @@ class GeraetBlatt(
     private val ctx = dialog.context
     private val inhalt = LinearLayout(ctx).apply { orientation = LinearLayout.VERTICAL }
     private val gap = ctx.resources.getDimensionPixelSize(R.dimen.space_xs)
+
+    private var regler: Regler? = null
+    private var reglerAnsicht: View? = null
 
     /** The settings whose call runs, and the last refusal's sentence. */
     private val stellt = mutableSetOf<String>()
@@ -123,6 +130,8 @@ class GeraetBlatt(
     init {
         val pad = ctx.resources.getDimensionPixelSize(R.dimen.space_lg)
         inhalt.setPadding(pad, pad, pad, pad)
+        inhalt.clipChildren = false // the slider's round end stands over the edge
+        inhalt.clipToPadding = false
         dialog.setContentView(ScrollView(ctx).apply { addView(inhalt) })
         dialog.setCanceledOnTouchOutside(true)
         dialog.behavior.state = BottomSheetBehavior.STATE_EXPANDED
@@ -166,13 +175,57 @@ class GeraetBlatt(
             g == null && gelesen -> text(ctx.getString(R.string.geraet_laedt), R.style.Text_Homes_Body)
             g == null -> nichtGelesen()
             else -> {
-                text(if (GeraetWorte.stumm(g.card)) GeraetWorte.stummText(ctx, g.card) else StartDevices.stateText(g.card), R.style.Text_Homes_Headline)
-                g.sauger?.let { sauger(g.card, it) }
+                if (DeviceControls.of(g.card).slider == null) { // its level says it large
+                    text(if (GeraetWorte.stumm(g.card)) GeraetWorte.stummText(ctx, g.card) else StartDevices.stateText(g.card), R.style.Text_Homes_Headline)
+                }
+                if (g.sauger == null) bedienen(g.card) else sauger(g.card, g.sauger)
+                g.angaben.forEach { (titel, was) ->
+                    text("$titel: $was", R.style.Text_Homes_Label)
+                }
                 einstellungen.zeigen(if (GeraetWorte.stumm(g.card)) emptyList() else g.einstellungen, stellt, einstFehler) // none a silent robot would ignore
                 automationen(g)
             }
         }
         knopf(ctx.getString(R.string.geraet_fertig)) { dialog.dismiss() }
+    }
+
+    /** What the device can do now, as its tile and its page: on or off, its buttons, its level and colours, a lock's question. */
+    private fun bedienen(c: Card) {
+        when {
+            c.domain == "lock" -> knopf(ctx.getString(R.string.geraet_schloss)) { steuern(null) }
+            c.domain in SCHALTBAR && (c.state == "on" || c.state == "off") ->
+                schalter(c, if (c.state == "on") "turn_off" else "turn_on")
+        }
+        val k = DeviceControls.of(c)
+        val knoepfe = DeviceControls.coverButtons(c).ifEmpty { k.buttons }
+        if (knoepfe.isNotEmpty()) {
+            val row = LinearLayout(ctx).apply { orientation = LinearLayout.HORIZONTAL }
+            knoepfe.forEachIndexed { i, b ->
+                row.addView(step(b.label) { steuern(b) }, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f).apply { if (i > 0) marginStart = gap })
+            }
+            add(row)
+        }
+        val stufe = k.slider ?: return
+        val r = regler?.also { it.refresh(stufe) }
+        if (r == null) {
+            val v = LayoutInflater.from(ctx).inflate(R.layout.sheet_regler, inhalt, false)
+            regler = Regler(v, c.name, stufe, { service, data -> steuern(DeviceControls.Button("", service, data)) })
+            reglerAnsicht = v
+        }
+        reglerAnsicht?.let(::add)
+    }
+
+    /** „Einschalten“ or „Ausschalten“: „schaltet …“ until Homes' fresh state redraws it. */
+    private fun schalter(c: Card, wie: String) {
+        val dienst = "${c.domain}.$wie"
+        val b = step(ctx.getString(if (laeuft == dienst) R.string.home_device_switching else if (wie == "turn_on") R.string.geraet_an else R.string.geraet_aus)) {
+            laeuft = dienst
+            zeichnen()
+            steuern(DeviceControls.Button("", dienst))
+            inhalt.postDelayed({ if (laeuft == dienst) refresh() }, LAEUFT_HOECHSTENS_MS)
+        }
+        b.isEnabled = laeuft == null
+        add(b)
     }
 
     private fun nichtGelesen() {
@@ -432,12 +485,12 @@ class GeraetBlatt(
 
     private fun text(s: String, style: Int): TextView = TextView(ctx, null, 0, style).apply { text = s }.also { add(it) }
 
-    private fun knopf(label: String, tun: () -> Unit) {
-        val b = Button(ContextThemeWrapper(ctx, R.style.Widget_Homes_Button_Step), null, 0)
-        b.text = label
-        b.setOnClickListener { tun() }
-        add(b)
+    private fun step(label: String, tun: () -> Unit) = Button(ContextThemeWrapper(ctx, R.style.Widget_Homes_Button_Step), null, 0).apply {
+        text = label
+        setOnClickListener { tun() }
     }
+
+    private fun knopf(label: String, tun: () -> Unit) = add(step(label, tun))
 
     private fun add(v: View) {
         inhalt.addView(v, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { topMargin = gap })
@@ -446,6 +499,7 @@ class GeraetBlatt(
     companion object {
         private const val LAEUFT_HOECHSTENS_MS = 60_000L
         private const val VOLL = 100
+        private val SCHALTBAR = setOf("light", "switch")
 
         /** How often an open sheet asks for a new picture of the map while it cleans or drives home (the page's 5 s). */
         internal const val KARTE_ALLE_MS = 5_000L

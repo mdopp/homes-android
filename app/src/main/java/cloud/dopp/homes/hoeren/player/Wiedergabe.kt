@@ -379,6 +379,7 @@ class Wiedergabe(private val ctx: Context, private val neu: () -> Unit) {
 
     private fun vergessen() {
         fern = null
+        still = 0L
         ablage.aufBox(null)
     }
 
@@ -407,12 +408,21 @@ class Wiedergabe(private val ctx: Context, private val neu: () -> Unit) {
             nachBlick(was, a)
             if (a !is Antwort.Ok) return@hinten
             if (a.wert.da) {
+                still = 0L
                 fern = fern?.copy(stueck = dortLied(f.stueck, a.wert.titel.orEmpty()), dort = a.wert, am = SystemClock.elapsedRealtime())
-            } else {
+            } else if (!geduld(s, f)) {
                 vergessen()
                 satz = ctx.getString(R.string.hoeren_box_vorbei, f.box.name)
             }
         }
+    }
+
+    /** A speaker says „nothing“ for a moment while it loads or goes on to the next song (field report 2026-12-27): only when it keeps saying so is it over. An episode's end is one. */
+    private fun geduld(s: Stueck, f: Fern): Boolean {
+        val jetzt = SystemClock.elapsedRealtime()
+        if (still == 0L) still = jetzt
+        val amEnde = s.musik == null && s.dauer > 0 && (f.wo() ?: 0.0) > s.dauer - REST
+        return !amEnde && jetzt - still < GEDULD
     }
 
     /** A mere look leaves alone what is being said. */
@@ -448,6 +458,7 @@ class Wiedergabe(private val ctx: Context, private val neu: () -> Unit) {
     /** Asks Homes for another source or place; a refusal is said under the player. No look at what played before counts from here to the answer: it would end what follows. */
     private fun <T> fragen(was: (Context) -> Antwort<T>?, dann: (T) -> Unit) {
         haelt = Long.MAX_VALUE
+        still = 0L
         befehl++
         hinten({ was(ctx.applicationContext) ?: Antwort.Nein(0, ctx.getString(R.string.share_not_paired)) }) { a ->
             haelt = SystemClock.elapsedRealtime() + SAGEN
@@ -472,6 +483,7 @@ class Wiedergabe(private val ctx: Context, private val neu: () -> Unit) {
         private const val TAKT = 500L
         private const val NACHFRAGEN = 2000L
         private const val LANGE = 10_000L
+        private const val GEDULD = 15_000L
         private const val SAGEN = 8_000L
         private const val MERKEN = 20_000L
         private const val SPRUNG = 30.0
@@ -487,9 +499,14 @@ class Wiedergabe(private val ctx: Context, private val neu: () -> Unit) {
         private var fern: Fern? = null
         private var gefragt = 0L
 
+        /** Since when the speaker says that nothing of ours plays; 0: it plays. */
+        private var still = 0L
+
         /** The pairing ends. */
         fun abmelden() {
             fern = null
+            gefragt = 0L
+            still = 0L
         }
 
         @Volatile private var befehl = 0

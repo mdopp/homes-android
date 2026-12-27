@@ -46,11 +46,13 @@ class NotizActivity : Blatt(R.string.notiz, HomesPages.NOTIZEN, Napi.NOTIZ) {
     /** What the text being written builds on, „“ for a new one; null: one reads. */
     private var stand: String? = null
     private var vorher = ""
+    private var vorherThemen = ""
     private var anders = false
     private var gescheitert = false
 
     private val titel by lazy { findViewById<EditText>(R.id.notiz_titel) }
     private val text by lazy { findViewById<EditText>(R.id.notiz_text) }
+    private val themen by lazy { findViewById<EditText>(R.id.notiz_themen) }
     private val speichern by lazy { findViewById<Button>(R.id.notiz_speichern) }
     private val zurueck by lazy { onBackPressedDispatcher.addCallback(this, false) { verlassen() } }
 
@@ -77,8 +79,8 @@ class NotizActivity : Blatt(R.string.notiz, HomesPages.NOTIZEN, Napi.NOTIZ) {
         speichern.setOnClickListener { sichern() }
         val e = Entwurf.lies(this, name)
         when {
-            e != null -> schreiben(e.stand, e.titel, e.text)
-            name == null -> schreiben("", intent.getStringExtra(TITEL).orEmpty(), "")
+            e != null -> schreiben(e.stand, e.titel, e.text, e.themen)
+            name == null -> schreiben("", intent.getStringExtra(TITEL).orEmpty(), "", "")
         }
     }
 
@@ -88,7 +90,7 @@ class NotizActivity : Blatt(R.string.notiz, HomesPages.NOTIZEN, Napi.NOTIZ) {
     }
 
     override fun onPause() {
-        if (stand != null) Entwurf.merke(this, name, Entwurf(titel.text.toString(), text.text.toString(), stand.orEmpty()).takeIf { geschrieben() })
+        if (stand != null) Entwurf.merke(this, name, Entwurf(titel.text.toString(), text.text.toString(), themen.text.toString(), stand.orEmpty()).takeIf { geschrieben() })
         super.onPause()
     }
 
@@ -139,6 +141,11 @@ class NotizActivity : Blatt(R.string.notiz, HomesPages.NOTIZEN, Napi.NOTIZ) {
                 setOnClickListener { folgen(q) }
             }.let { z -> inhalt.removeView(z); inhalt.addView(z, inhalt.indexOfChild(inhalt.findViewById(R.id.notiz_lesen)) + 1) }
         }
+        val zu = worte(o, NotizJson.TAGS)
+        inhalt.findViewById<TextView>(R.id.notiz_themen_lesen).apply {
+            isVisible = zu.isNotEmpty()
+            text = zu.joinToString(" ") { "#$it" }
+        }
         inhalt.findViewById<View>(R.id.notiz_aendern).apply {
             isVisible = fest == null
             setOnClickListener { aendern(o) }
@@ -179,23 +186,27 @@ class NotizActivity : Blatt(R.string.notiz, HomesPages.NOTIZEN, Napi.NOTIZ) {
     // --- writing ------------------------------------------------------------------------
 
     private fun aendern(o: JSONObject) {
-        schreiben(o.optString(NotizJson.STAND), o.optString(BlattJson.TITEL), o.optString(BlattJson.TEXT))
+        schreiben(o.optString(NotizJson.STAND), o.optString(BlattJson.TITEL), o.optString(BlattJson.TEXT), worte(o, NotizJson.TAGS).joinToString(", "))
         nochmalZeichnen()
         text.requestFocus()
         text.setSelection(text.length())
         WindowCompat.getInsetsController(window, text).show(WindowInsetsCompat.Type.ime())
     }
 
-    private fun schreiben(auf: String, name: String, was: String) {
+    private fun schreiben(auf: String, name: String, was: String, zu: String) {
         stand = auf
         gescheitert = false
         titel.setText(name)
         text.setText(was)
-        vorher = if (Entwurf.lies(this, this.name) == null) was else NIE
+        themen.setText(zu)
+        val neu = Entwurf.lies(this, this.name) == null
+        vorher = if (neu) was else NIE
+        vorherThemen = if (neu) zu else NIE
         if (this.name == null) (if (name.isEmpty()) titel else text).requestFocus()
     }
 
-    private fun geschrieben() = if (name == null) text.text.isNotBlank() || titel.text.isNotBlank() else text.text.toString() != vorher
+    private fun geschrieben() =
+        if (name == null) text.text.isNotBlank() || titel.text.isNotBlank() else text.text.toString() != vorher || themen.text.toString() != vorherThemen
 
     /** Back: what was written is saved first; what cannot be saved just now is kept, and the next back leaves. */
     private fun verlassen() {
@@ -214,27 +225,30 @@ class NotizActivity : Blatt(R.string.notiz, HomesPages.NOTIZEN, Napi.NOTIZ) {
     }
 
     /** Saved up to [was]; what came after it is still being written. */
-    private fun weiter(a: JSONObject, was: String) {
+    private fun weiter(a: JSONObject, was: String, zu: String) {
         stand = a.optString(NotizJson.STAND)
         vorher = was
+        vorherThemen = zu
         nochmalZeichnen()
     }
 
     private fun sichern() {
         if (!geschrieben()) return verlassen()
         val was = text.text.toString()
+        val zu = themen.text.toString()
         val heisst = titel.text.toString().trim().ifEmpty { was.lineSequence().first { it.isNotBlank() }.trim().take(TITEL_MAX) }
         val body = if (name == null || anders) {
             JSONObject().put(FuerDichJson.TUN, NotizTun.NEU).put(BlattJson.TITEL, if (name == null) heisst else getString(R.string.notiz_fassung, heisst)).put(BlattJson.TEXT, was)
         } else {
             JSONObject().put(FuerDichJson.TUN, NotizTun.SPEICHERN).put(NotizJson.NAME, name).put(BlattJson.TEXT, was).put(NotizJson.STAND, stand)
         }
+        if (zu != vorherThemen || anders && zu.isNotEmpty()) body.put(NotizJson.TAGS, zu)
         tun(Napi.NOTIZ_TUN, body, speichern, R.string.notiz_speichert) { a ->
             gescheitert = a == null
             if (a == null) return@tun
             Entwurf.merke(this, name, null)
             name = a.optString(NotizJson.NAME)
-            if (text.text.toString() == was) gelesen() else weiter(a, was) // written on meanwhile
+            if (text.text.toString() == was && themen.text.toString() == zu) gelesen() else weiter(a, was, zu) // written on meanwhile
             HomesHttp.text(a, BlattJson.SATZ)?.let { leiste.sagen(it) }
         }
     }

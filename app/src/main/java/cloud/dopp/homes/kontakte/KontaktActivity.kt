@@ -28,6 +28,7 @@ import cloud.dopp.homes.fragen.KontaktWahl
 import cloud.dopp.homes.ui.Blatt
 import cloud.dopp.homes.ui.HomesKontoActivity
 import cloud.dopp.homes.ui.Kopf
+import cloud.dopp.homes.ui.SeiteActivity
 import cloud.dopp.homes.ui.karte
 import cloud.dopp.homes.ui.zeile
 import cloud.dopp.homes.widget.ActionDialog
@@ -79,19 +80,28 @@ class KontaktActivity : Blatt(R.string.kontakt, HomesPages.KONTAKTE, Napi.KONTAK
         val (spitz, zeilen) = objekte(k, LeuteJson.ZEILEN).partition { it.optString(LeuteJson.ART) == SPITZNAME }
         kopf(inhalt, name, spitz.joinToString { it.optString(LeuteJson.WERT) }, uid, teil === teile.first())
         k.optJSONObject(LeuteJson.ANTWORT)?.let { antwort(it, inhalt) }
-        val was = karte(inhalt, null)
-        zeilen.forEach { z ->
-            val wert = z.optString(LeuteJson.WERT)
-            tippen(zeile(was, wert, z.optString(LeuteJson.TEXT)), ziel(z.optString(LeuteJson.ART), wert))
+        angaben(k, zeilen, inhalt)
+        knoepfe(inhalt, objekte(k, LeuteJson.KNOEPFE)) { b, _ ->
+            HomesHttp.text(b, FuerDichJson.LINK)?.let { Abschnitte.oeffnen(this, it.toUri()) }
+                ?: startActivity(SeiteActivity.intent(this, b.optString(LeuteJson.SEITE), b.optString(FuerDichJson.NAME), name))
         }
-        if (zeilen.isEmpty()) zeile(was, null, getString(R.string.kontakt_leer))
-        knoepfe(inhalt, objekte(k, LeuteJson.KNOEPFE)) { b, _ -> HomesHttp.text(b, FuerDichJson.LINK)?.let { Abschnitte.oeffnen(this, it.toUri()) } }
         gruppen(inhalt, uid, worte(teil, LeuteJson.GRUPPEN), worte(k, LeuteJson.GRUPPEN))
         if (teil.optBoolean(LeuteJson.FRAGEN) && uid.isNotEmpty()) {
             layoutInflater.inflate(R.layout.kontakt_pruefen, unten).findViewById<View>(R.id.kontakt_pruefen).setOnClickListener {
                 if (!KontaktWahl.fragen(this, name, uid)) leiste.sagen(getString(R.string.link_aus))
             }
         }
+    }
+
+    /** Numbers, addresses, dates, and what is missing. */
+    private fun angaben(k: JSONObject, zeilen: List<JSONObject>, inhalt: ViewGroup) {
+        val was = karte(inhalt, null)
+        zeilen.forEach { z ->
+            val wert = z.optString(LeuteJson.WERT)
+            tippen(zeile(was, wert, z.optString(LeuteJson.TEXT)), ziel(z.optString(LeuteJson.ART), wert))
+        }
+        if (zeilen.isEmpty()) zeile(was, null, getString(R.string.kontakt_leer))
+        HomesHttp.text(k, LeuteJson.FEHLT)?.let { zeile(was, null, getString(R.string.kontakt_fehlt, it)) }
     }
 
     /** Who it is, and „Bearbeiten“ where the phone may have them. */

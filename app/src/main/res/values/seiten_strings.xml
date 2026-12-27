@@ -9,6 +9,10 @@
     <string name="notiz">Notiz</string>
     <string name="notiz_rezept">Rezept</string>
     <string name="notiz_titel">Titel</string>
+    <string name="notiz_thema" translatable="false">#%1$s</string>
+    <string name="notiz_themen">Themen</string>
+    <string name="notiz_themen_hint">Themen, mit Komma: kochen, reisen</string>
+    <string name="notiz_zurueck">Zurückholen</string>
     <string name="notiz_text">Schreib los …</string>
     <string name="notiz_aendern">Ändern</string>
     <string name="notiz_loeschen">Löschen</string>
@@ -27,6 +31,8 @@
     <string name="dokumente_titel">Dokumente</string>
     <string name="dokumente_feld">Dokument suchen</string>
     <string name="dokumente_dazu">Etwas ablegen</string>
+    <string name="dokumente_mail">Per Mail schicken</string>
+    <string name="dokumente_mail_kopiert">Adresse kopiert</string>
     <string name="dokumente_zuletzt">Zuletzt abgelegt</string>
     <string name="dokumente_foto">Foto machen</string>
     <string name="dokumente_datei">Datei vom Handy</string>

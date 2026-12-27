@@ -41,7 +41,7 @@ class ListenActivity : KartenBlatt(R.string.einkauf_verwalten, HomesPages.EINKAU
         tun(Napi.LISTEN_TUN, body, null, R.string.fuer_dich_moment) { o -> // refused: the name stays in the field
             if (o != null) {
                 if (feld.text.toString().trim() == name) feld.setText("")
-                getan(o)
+                getan(JSONObject(), o)
             }
         }
     }

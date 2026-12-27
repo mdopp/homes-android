@@ -198,11 +198,9 @@ device widget. Only a path on Homes is taken (it starts with a single `/`, has
 no `..`, no backslash, no whitespace); an absolute URL or anything else is
 never opened. Without a page a favorite opens `/start`.
 
-Every page a widget opens carries `von=widget.<kind>` exactly once (`?von=…`,
-or `&von=…` after a query the page already has; a `von` of the page's own is
-replaced), so Homes counts server-side which widget a tap came from (#180).
-The kinds (`WidgetKind` in `widget/HomesPages.kt`): `device` (`energy` and `tool` went with their widgets, 2026-11-28). The app counts nothing and makes no call for it; a
-launcher shortcut and the app's own links carry no `von`.
+A widget opens no page (owner 2026-12-27: „Kommen diese Seiten auch in die App?“): a tap switches, or opens the
+device's sheet over „Alle Geräte“ (`ui/RaeumeActivity.kt`), which sets what the page did: on and off, level, colours, a
+blind's buttons, a player's, a heating's; `angaben` (`{titel, text}`) of `GET /napi/geraet` are its facts.
 
 ## (d2) The start screen's devices
 
@@ -1830,6 +1828,15 @@ to check (`verbindung/BoxWeg.kt`, channel `box`, low importance).
   laeuft?, frage?, link? | tun, id?, name?}]}]}], stumm?: [satz]}`: „Für dich“ as the app's own screen; words, order and
   buttons are Homes'. A `link` is opened (an Auftrag on its own screen); else **`POST /napi/fuer-dich`** `{tun, id, name}`,
   after its `frage`, → the same with `satz`. `zu`: folded until tapped.
+- **`GET /napi/seite?art=&name=`** (owner 2026-12-27; `ui/SeiteActivity.kt`) → cards as „Für dich“ has them, with the page's
+  `titel`: `aufraeumen`, `gruppen` (`name` a group), `wer-ist-wer`, `gesichter`, `telefonbuch`, `scans` (admins), `familie`
+  (`name` somebody of it). A row may carry `bilder` (base64); a button is a `seite` with its `name` (opened), or `mit` (lists
+  of strings) and `felder` (`{name, wort?, wert?, hinweis?, wahl?: [{wert, wort, an?}], viele?, frei?}`: a form). **`POST
+  /napi/seite`** `{art, name, mit}`, `mit` the button's with each field's values under its name → the same with `satz`;
+  `rueck`: the button that undoes it; `zurueck`: the page is gone then. 409 `{fehler}` is said in the form, which stays; 410: gone.
+- **The stream's `version` frame** (owner 2026-12-27: „die Box macht es und schickt eine Push Nachricht“): `{}`, the box saw a
+  newer release; the app asks `GET /napi/kann` and says it once as a notification (`neu/Meldung.kt`), also when it hears of it
+  as the stream opens. Nothing loads by itself.
 - **`GET /napi/gaeste`** (owner 2026-12-26, homes ADR 0007 §8; an admin's device, `gaeste` in `/napi/kann`'s `mehr`; else 403) →
   `{karten: [as above, one per invitation], raeume: [{name, wert?, dinge: [{id, name}]}], musik?: [{feld, wert, text}], stumm?}`:
   „Einladen“. **`POST /napi/gaeste`** `{tun: neu, name, raum: [], geraet: [], musik: [], liste: [], bis}` (`bis` a day, empty:
@@ -1855,8 +1862,9 @@ to check (`verbindung/BoxWeg.kt`, channel `box`, low importance).
   `color_temp_kelvin`, `rgb_color` or a `position`; `POST …/napi/geraete` `{tun: stern, entity_id, an}` changes favourites of
   their own, which begin as the inviter's (homes ADR 0007 §14, owner 2026-12-27); a device's page stays the household's.
 - **`GET /napi/notizen`** (owner 2026-12-26: „Alles auf dem Handy“) `?q=` → `{notizen: [{name, titel, text?, art?}], suche?,
-  hinweis?}`; `?name=` → one, `{name, titel, art?, text, html, stand, quelle?, fest?, rezept?: {portionen?, zutaten}}`, a recipe
-  too. **`POST /napi/notizen`** `{tun, name, titel, text, stand, id}` writes, deletes or brings back; `stand` goes back as it
+  hinweis?, tags?, weg?: [{id, titel, text}]}`, `tags` the subjects in use (`?q=#kochen` finds by one), `weg` deleted in the
+  last 30 days; `?name=` → one, `{name, titel, art?, text, html, stand, tags?, quelle?, fest?, rezept?: {portionen?, zutaten}}`, a recipe
+  too. **`POST /napi/notizen`** `{tun, name, titel, text, stand, tags?, id}` writes, deletes or brings back; `stand` goes back as it
   came, so a change made elsewhere is not overwritten. `fest`: why it cannot be changed here.
 - **`GET /napi/kontakte`** (owner 2026-12-26, the people in the middle; mdopp/homes#603) → `{teile: [{titel, kontakte: [{uid, name,
   text?, seite?, zeilen: [{art?, wert, text}]}], hinweis?, fragen?, gaeste?}]}`: the house's, one's own, for an admin the guests,

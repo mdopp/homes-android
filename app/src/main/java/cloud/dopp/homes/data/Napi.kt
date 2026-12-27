@@ -252,6 +252,10 @@ object Napi {
 
         /** A device's settings (owner 2026-12-16): each set by [DIENST] through /napi/ha/call with its one value. */
         const val EINSTELLUNGEN = "einstellungen"
+
+        /** Its room, since when, a printer's inks: [TITEL] and [TEXT]. */
+        const val ANGABEN = "angaben"
+        const val TITEL = "titel"
         const val ART = "art"
         const val WERT = "wert"
         const val DIENST = "dienst"
@@ -353,6 +357,9 @@ object Napi {
      * watch that says `jetzt: true`; it carries no data, the app asks [JETZT] (`zeile/LageLeser.kt`).
      */
     const val JETZT_FRAME = AuftragJson.JETZT // the same word
+
+    /** The stream's seventh frame (owner 2026-12-27): the box saw a newer release of the app, `{}`; the app asks [KANN] (`neu/Meldung.kt`). */
+    const val VERSION_FRAME = KorrekturenJson.VERSION
 
     /** A `messung` frame's payload. */
     object MessungFrameJson {
@@ -801,7 +808,7 @@ object Napi {
      */
     object ModulJson {
         const val NAME = "name"
-        const val TITEL = "titel"
+        const val TITEL = GeraetJson.TITEL
         const val AN = "an"
         const val GRUND = "grund"
         const val BIETET = "bietet"
@@ -1060,7 +1067,7 @@ object Napi {
     val EVENTS = Endpoint(
         Method.GET, "/napi/portal/events",
         reply = listOf(EventJson, CardJson, GemeinsamFrameJson, KorrekturFrameJson, KarteFrameJson, MessungFrameJson), accept = "text/event-stream",
-        events = listOf(CARD_STATE, GEMEINSAM_FRAME, KORREKTUR_FRAME, KARTE_FRAME, MESSUNG_FRAME, JETZT_FRAME),
+        events = listOf(CARD_STATE, GEMEINSAM_FRAME, KORREKTUR_FRAME, KARTE_FRAME, MESSUNG_FRAME, JETZT_FRAME, VERSION_FRAME),
     )
 
     /**
@@ -1789,6 +1796,40 @@ object Napi {
     val FUER_DICH = Endpoint(Method.GET, "/napi/fuer-dich", reply = listOf(BlattJson, FuerDichJson))
     val FUER_DICH_TUN = Endpoint(Method.POST, "/napi/fuer-dich", body = listOf(FuerDichJson.TUN, FuerDichJson.ID, FuerDichJson.NAME), reply = listOf(BlattJson, FuerDichJson))
 
+    /** What a button of an asking page asks for and sends ([MIT] with the [FELDER] filled in), or which page it opens. */
+    object FrageJson {
+        const val ART = "art"
+        const val NAME = FuerDichJson.NAME
+        const val SEITE = SprechenJson.SEITE
+        const val MIT = "mit"
+        const val FELDER = "felder"
+        const val WORT = FuerDichJson.WORT
+        const val WERT = "wert"
+        const val WAHL = "wahl"
+        const val AN = "an"
+        const val VIELE = "viele"
+        const val FREI = "frei"
+        const val HINWEIS = SprechenJson.HINWEIS
+        const val LAEUFT = Brett.LAEUFT
+        const val RUECK = "rueck"
+        const val ZURUECK = "zurueck"
+        const val BILDER = "bilder"
+    }
+
+    /** Those pages, by [FrageJson.ART]; a group or somebody of Familie by its name too. */
+    object FrageSeite {
+        const val AUFRAEUMEN = "aufraeumen"
+        const val GRUPPEN = "gruppen"
+        const val WER = "wer-ist-wer"
+        const val GESICHTER = "gesichter"
+        const val TELEFONBUCH = "telefonbuch"
+        const val SCANS = "scans"
+        const val FAMILIE = "familie"
+    }
+
+    val SEITE = Endpoint(Method.GET, "/napi/seite", query = listOf(FrageJson.ART, FrageJson.NAME), reply = listOf(BlattJson, FuerDichJson, FrageJson))
+    val SEITE_TUN = Endpoint(Method.POST, "/napi/seite", body = listOf(FrageJson.ART, FrageJson.NAME, FrageJson.MIT), reply = listOf(BlattJson, FuerDichJson, FrageJson))
+
     /** The lists of Einkauf as such: made ([ListenTun]), deleted, brought back (owner 2026-12-27, instead of Homes' page). */
     object ListenTun {
         const val NEU = "neu"
@@ -1899,6 +1940,8 @@ object Napi {
         const val FEST = "fest"
         const val REZEPT = ART_REZEPT
         const val KORB = "korb"
+        const val TAGS = "tags"
+        const val WEG = "weg"
     }
 
     /** What is done with one: its [NEU], [SPEICHERN], [LOESCHEN] or [HOLEN] as `tun`. */
@@ -1912,7 +1955,7 @@ object Napi {
     val NOTIZEN_LISTE = Endpoint(Method.GET, "/napi/notizen", query = listOf("q"), reply = listOf(SeiteJson, NotizJson))
     val NOTIZ = Endpoint(Method.GET, NOTIZEN_LISTE.path, query = listOf(NotizJson.NAME), reply = listOf(SeiteJson, NotizJson))
     val NOTIZ_TUN = Endpoint(
-        Method.POST, NOTIZEN_LISTE.path, body = listOf(FuerDichJson.TUN, NotizJson.NAME, BlattJson.TITEL, BlattJson.TEXT, NotizJson.STAND, FuerDichJson.ID),
+        Method.POST, NOTIZEN_LISTE.path, body = listOf(FuerDichJson.TUN, NotizJson.NAME, BlattJson.TITEL, BlattJson.TEXT, NotizJson.STAND, NotizJson.TAGS, FuerDichJson.ID),
         reply = listOf(SeiteJson, NotizJson),
     )
 
@@ -1938,6 +1981,9 @@ object Napi {
         const val VORHER = "vorher"
         const val BILD = "bild"
         const val AN = "an"
+        const val WEGE = "wege"
+        const val FEHLT = "fehlt"
+        const val SEITE = FrageJson.SEITE
     }
 
     /** What a button on somebody's page does: a group ([GRUPPE_DAZU], [GRUPPE_WEG]), or an answer's own `tun` with what is ticked. */
@@ -1972,6 +2018,10 @@ object Napi {
         const val EINS = "eins"
         const val TUT = "tut"
         const val SEIT = "seit"
+        const val WEGE = LeuteJson.WEGE
+        const val SEITE = FrageJson.SEITE
+        const val MAIL = "mail"
+        const val ADRESSE = "adresse"
     }
 
     /** What the scanner is told: [START] as `tun`, for [MICH] alone, the stack as [DokumenteJson.EINS]. */

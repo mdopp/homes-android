@@ -19,6 +19,16 @@
     <string name="kontakt_anrufen">%1$s anrufen</string>
     <string name="kontakt_keine_app">Auf diesem Telefon ist dafür keine App.</string>
     <string name="kontakt_weg">Diesen Kontakt gibt es nicht mehr.</string>
+    <plurals name="kontakte_unvollstaendig">
+        <item quantity="one">Ein Kontakt ist unvollständig</item>
+        <item quantity="other">%1$d Kontakte sind unvollständig</item>
+    </plurals>
+    <string name="kontakte_unvollstaendig_was">Hier fehlt noch eine Nummer, eine Adresse oder der Geburtstag</string>
+    <string name="kontakte_alle">Wieder alle zeigen</string>
+    <string name="kontakt_fehlt">Fehlt noch: %1$s</string>
+    <!-- what a button of an asking page asks for (ui/FrageBlatt.kt) -->
+    <string name="frage_suchen">Suchen</string>
+    <string name="frage_frei">Suchen oder selbst schreiben</string>
     <string name="kontakt_leer">Mehr als der Name ist nicht bekannt.</string>
     <string name="kontakt_pruefen">Daten prüfen lassen</string>
     <string name="kontakt_pruefen_was">Schickt einen Link, über den die Person ihre Daten selbst ergänzt</string>

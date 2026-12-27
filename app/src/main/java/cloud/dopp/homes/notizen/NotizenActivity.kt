@@ -2,10 +2,12 @@ package cloud.dopp.homes.notizen
 
 import android.os.Bundle
 import android.view.ViewGroup
+import android.widget.TextView
 import cloud.dopp.homes.R
 import cloud.dopp.homes.data.HomesHttp
 import cloud.dopp.homes.data.Napi
 import cloud.dopp.homes.data.Napi.BlattJson
+import cloud.dopp.homes.data.Napi.FuerDichJson
 import cloud.dopp.homes.data.Napi.NotizJson
 import cloud.dopp.homes.data.Suche
 import cloud.dopp.homes.ui.Kopf
@@ -42,9 +44,27 @@ class NotizenActivity : SuchBlatt(R.string.notizen_titel, HomesPages.NOTIZEN, Na
         if (!sucht) HomesHttp.text(o, NotizJson.HINWEIS)?.let { zeile(k, null, it) }
         da.forEach { n -> reihe(k, n.optString(BlattJson.TITEL), n.optString(BlattJson.TEXT)) { notiz.launch(NotizActivity.Ziel(n.optString(NotizJson.NAME))) } }
         if (sucht) zeile(k, null, getString(R.string.suche_sucht))
+        if (gesucht.isEmpty()) dazu(o, inhalt)
     }
 
-    private fun geloescht(korb: String) = leiste.sagen(getString(R.string.notiz_geloescht)) {
-        tun(Napi.NOTIZ_TUN, NotizActivity.zurueck(korb), null, R.string.notiz_holt) { a -> HomesHttp.text(a, BlattJson.SATZ)?.let { leiste.sagen(it) } }
+    /** Below the newest: the subjects, a tap looks for one; and what was deleted, a tap brings it back. */
+    private fun dazu(o: JSONObject, inhalt: ViewGroup) {
+        val themen = worte(o, NotizJson.TAGS)
+        if (themen.isNotEmpty()) karte(inhalt, getString(R.string.notiz_themen)).let { k ->
+            themen.map { getString(R.string.notiz_thema, it) }.forEach { w -> reihe(k, w, null) { feld.setText(w) } }
+        }
+        val weg = objekte(o, NotizJson.WEG)
+        if (weg.isNotEmpty()) karte(inhalt, getString(R.string.notiz_geloescht)).let { k -> weg.forEach { w -> verschwunden(k, w) } }
+    }
+
+    private fun verschwunden(k: ViewGroup, w: JSONObject) {
+        val wort = zeile(k, w.optString(BlattJson.TITEL), w.optString(BlattJson.TEXT)).also { z -> z.setOnClickListener { zurueck(w.optString(FuerDichJson.ID)) } }
+        wort.findViewById<TextView>(R.id.zeile_wort).setText(R.string.notiz_zurueck)
+    }
+
+    private fun geloescht(korb: String) = leiste.sagen(getString(R.string.notiz_geloescht)) { zurueck(korb) }
+
+    private fun zurueck(korb: String) = tun(Napi.NOTIZ_TUN, NotizActivity.zurueck(korb), null, R.string.notiz_holt) { a ->
+        HomesHttp.text(a, BlattJson.SATZ)?.let { leiste.sagen(it) }
     }
 }
