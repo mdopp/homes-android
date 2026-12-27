@@ -38,6 +38,7 @@
     <string name="hoeren_laden">Laden</string>
     <string name="hoeren_wartet_wlan">Wartet auf WLAN</string>
     <string name="hoeren_stoppen">Nicht mehr laden</string>
+    <string name="hoeren_aufhoeren">Aufhören</string>
     <string name="hoeren_weglegen">Aus „Weiter“ nehmen</string>
     <string name="hoeren_weggelegt">„%1$s“ steht nicht mehr unter „Weiter“.</string>
     <string name="hoeren_nochmal">Nochmal</string>
