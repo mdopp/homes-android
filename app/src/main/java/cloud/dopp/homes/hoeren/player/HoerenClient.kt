@@ -13,6 +13,7 @@ import cloud.dopp.homes.data.Napi.HoerbuecherJson
 import cloud.dopp.homes.data.Napi.HoerenPodcastsJson
 import cloud.dopp.homes.data.Napi.HoerenSatzJson
 import cloud.dopp.homes.data.Napi.LautsprecherJson
+import cloud.dopp.homes.data.Napi.PartyJson
 import cloud.dopp.homes.data.Napi.SenderJson
 import cloud.dopp.homes.data.Napi.SprungJson
 import cloud.dopp.homes.data.Napi.StelleJson
@@ -28,6 +29,9 @@ import java.util.Locale
 
 /** One speaker at home. */
 data class Box(val id: String, val name: String)
+
+/** The party for guests: open or not, when it ends by itself (seconds since 1970, 0: never), what their camera opens. */
+data class Party(val an: Boolean, val bis: Long, val link: String?)
 
 /** What Homes knows of the person's listening: their podcasts (without episodes) or books, and where they stopped. */
 class Wissen(val podcasts: List<Podcast>, val buecher: List<Stueck>, val stellen: Map<String, Stelle>)
@@ -99,6 +103,13 @@ class HoerenClient(private val base: String, private val token: String, private 
             if (!o.has(DortJson.DA)) null else Dort(o.optBoolean(DortJson.DA), o.optBoolean(DortJson.SPIELT), o.optBoolean(DortJson.SPRINGT), zahl(DortJson.SEKUNDEN), zahl(DortJson.LAUT))
         }
     }
+
+    fun party(): Antwort<Party> = rufe(Napi.HOEREN_PARTY.request(base, token), ::partyAus)
+
+    /** Opens it, or closes it, which throws every guest out. */
+    fun party(an: Boolean): Antwort<Party> = Napi.HOEREN_PARTY_TUN.let { rufe(it.request(base, token, body = it.json(an).asBody()), ::partyAus) }
+
+    private fun partyAus(o: JSONObject) = if (o.has(PartyJson.AN)) Party(o.optBoolean(PartyJson.AN), o.optLong(PartyJson.BIS), HomesHttp.text(o, PartyJson.LINK)) else null
 
     /** The house's radio stations. */
     fun radio(): Antwort<List<Stueck>> = rufe(Napi.HOEREN_RADIO.request(base, token)) { o -> o.optJSONArray(SenderJson.SENDER)?.objekte()?.map(::senderAus) }

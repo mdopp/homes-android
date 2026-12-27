@@ -184,14 +184,7 @@ class SpielerActivity : AppCompatActivity(), SpielerAnsicht.Taten {
         }.show()
     }
 
-    override fun lautsprecher() = mit { s ->
-        if (wiedergabe.stand(s).box != null) return@mit wiedergabe.hierWeiter(s)
-        wiedergabe.boxen(s) { boxen ->
-            if (isFinishing) return@boxen
-            AlertDialog.Builder(this).setTitle(R.string.hoeren_lautsprecher)
-                .setItems(boxen.map { it.name }.toTypedArray()) { _, i -> wiedergabe.auf(s, boxen[i]) }.show()
-        }
-    }
+    override fun lautsprecher() = mit { BoxenBlatt(this, wiedergabe, it, hinten) }
 
     companion object {
         private const val ID = "id"

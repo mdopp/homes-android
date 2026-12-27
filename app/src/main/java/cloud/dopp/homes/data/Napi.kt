@@ -915,6 +915,7 @@ object Napi {
         const val AUSLOESER = "ausloeser" // the geraete module's Mehr row: NFC tags and the charger (homes ADR 0004)
         const val APPS = "apps" // the area „apps“: Laib's list of the box's pages at apps.<domain>/ (owner 2026-12-09)
         const val GAESTE = "gaeste" // „Einladen“ on Kontakte, an admin's device only (homes ADR 0007 §8)
+        const val PARTY = "party" // the party below the speakers, an admin's device only (owner 2026-12-27)
         const val AUFTRAEGE = "auftraege" // the Aufträge, an admin's device only (laib ADR 0038 §4): the screen and „An die Werkstatt“
     }
 
@@ -2129,6 +2130,14 @@ object Napi {
         const val FEHLER = StandJson.FEHLER
     }
 
+    /** The party for guests: whether it is open, when it ends by itself (seconds since 1970; absent: never), what a guest's camera opens. */
+    object PartyJson {
+        const val AN = "an"
+        const val BIS = "bis"
+        const val LINK = "link"
+        const val FEHLER = StandJson.FEHLER
+    }
+
     /** [SprungJson.SPRUNG]: the speaker went to the position; it did not. Anything else: it does not say. */
     const val SPRUNG_JA = "ja"
     const val SPRUNG_NEIN = "nein"
@@ -2166,6 +2175,10 @@ object Napi {
     val HOEREN_AUF = Endpoint(Method.POST, "/napi/hoeren/lautsprecher", body = listOf("entity_id", "url", StelleJson.SEKUNDEN), reply = listOf(SprungJson))
     val HOEREN_HOLEN = Endpoint(Method.POST, "/napi/hoeren/lautsprecher/holen", body = listOf("entity_id", "url"), reply = listOf(GeholtJson))
     val HOEREN_STEUERN = Endpoint(Method.POST, "/napi/hoeren/lautsprecher/steuern", body = listOf("entity_id", "url", "was", "wert"), reply = listOf(DortJson))
+
+    /** The party for guests on Music Assistant, an admin's at home ([KannKey.PARTY]). */
+    val HOEREN_PARTY = Endpoint(Method.GET, "/napi/hoeren/party", reply = listOf(PartyJson))
+    val HOEREN_PARTY_TUN = Endpoint(Method.POST, "/napi/hoeren/party", body = listOf(PartyJson.AN), reply = listOf(PartyJson))
 
     // --- the household's music in the player (owner 2026-12-25, homes ADR 0001 §17) ---
 

@@ -52,7 +52,6 @@ class Wiedergabe(private val ctx: Context, private val neu: () -> Unit) {
     private val uhr = Handler(Looper.getMainLooper())
     private var verbindung: ListenableFuture<MediaController>? = null
     private var player: MediaController? = null
-    private var gefragt = 0L
     private var schaut = false
 
     /** What is said while it is not yet playing, or why it does not. */
@@ -76,6 +75,7 @@ class Wiedergabe(private val ctx: Context, private val neu: () -> Unit) {
                 return@addListener // the screen was left
             }
             dann()
+            if (fern != null) befehl(HoerenDienst.FERN)
             ticken()
         }, ContextCompat.getMainExecutor(ctx))
     }
@@ -96,9 +96,16 @@ class Wiedergabe(private val ctx: Context, private val neu: () -> Unit) {
 
     fun ticken() {
         uhr.removeCallbacksAndMessages(null)
-        if (fern != null && !schaut && SystemClock.elapsedRealtime() - gefragt > NACHFRAGEN) steuern(Befehl.STAND)
+        nachsehen()
         neu()
         uhr.postDelayed({ ticken() }, TAKT)
+    }
+
+    /** Asks the speaker how it stands, where nobody just did; whether it has answered lately. */
+    fun nachsehen(): Boolean {
+        val f = fern ?: return false
+        if (!schaut && SystemClock.elapsedRealtime() - gefragt > NACHFRAGEN) steuern(Befehl.STAND)
+        return SystemClock.elapsedRealtime() - f.am < LANGE
     }
 
     /** What is loud or paused, on a speaker or here. */
@@ -267,13 +274,9 @@ class Wiedergabe(private val ctx: Context, private val neu: () -> Unit) {
 
     // --- a speaker at home ---
 
-    fun boxen(s: Stueck, dann: (List<Box>) -> Unit) {
-        satz = ctx.getString(R.string.hoeren_sucht_boxen)
-        fragen({ if (s.musik != null) MusikClient.fuer(it)?.boxen() else HoerenClient.fuer(it)?.lautsprecher() }) { boxen ->
-            satz = if (boxen.isEmpty()) ctx.getString(R.string.hoeren_keine_box) else null
-            if (boxen.isNotEmpty()) dann(boxen)
-        }
-    }
+    /** The speakers that take [s]. */
+    fun boxen(s: Stueck, dann: (Antwort<List<Box>>) -> Unit) =
+        hinten({ ctx.applicationContext.let { if (s.musik != null) MusikClient.fuer(it)?.boxen() else HoerenClient.fuer(it)?.lautsprecher() } ?: Antwort.Nein(0, ctx.getString(R.string.share_not_paired)) }, dann)
 
     /** The songs of [q] on [box], the phone's player empty: the row is kept, and it goes on here from there. */
     private fun aufReihe(q: Schlange, box: Box) {
@@ -290,6 +293,7 @@ class Wiedergabe(private val ctx: Context, private val neu: () -> Unit) {
             fern = Fern(box, lied, dort, ctx.getString(R.string.hoeren_box_spielt, box.name), vonVorn = false, SystemClock.elapsedRealtime())
             ablage.aufBox(lied to box)
             ablage.spielt(lied)
+            befehl(HoerenDienst.FERN)
         }
     }
 
@@ -305,7 +309,7 @@ class Wiedergabe(private val ctx: Context, private val neu: () -> Unit) {
 
     fun auf(s: Stueck, box: Box, wo: Double = stand(s).wo) {
         if (s.musik != null) return aufReihe(jetzige(s), box)
-        player?.pause()
+        player?.stop() // its own notice goes, the speaker's comes
         satz = ctx.getString(R.string.hoeren_box_startet, box.name)
         befehl++
         fragen({ HoerenClient.fuer(it)?.aufLautsprecher(box.id, s.adresse, wo) }) { ging ->
@@ -315,6 +319,7 @@ class Wiedergabe(private val ctx: Context, private val neu: () -> Unit) {
             fern = Fern(box, s.id, Dort(da = true, spielt = true, springt = false, sekunden = ab, laut = null), sprungSatz(sprung, box, wo), sprung != Napi.SPRUNG_JA, SystemClock.elapsedRealtime())
             ablage.aufBox(s.id to box)
             ablage.spielt(s.id)
+            befehl(HoerenDienst.FERN)
         }
     }
 
@@ -326,7 +331,17 @@ class Wiedergabe(private val ctx: Context, private val neu: () -> Unit) {
     }
 
     /** Back to the phone: from where the speaker is, or where the phone was when it does not say. */
-    fun hierWeiter(s: Stueck) {
+    fun hierWeiter(s: Stueck) = wegVon(s, { reihe(it.lieder, it.index, it.ms) }) { spielen(s, it) }
+
+    /** To [box], from here or from another speaker, which stops. */
+    fun dorthin(s: Stueck, box: Box) = when (dort(s)?.box?.id) {
+        null -> auf(s, box)
+        box.id -> Unit
+        else -> wegVon(s, { aufReihe(it, box) }) { auf(s, box, it ?: ablage.beginn(s.id)) }
+    }
+
+    /** Stops the speaker; then [lieder] with the row, or [sonst] with the place it was at, if it says one. */
+    private fun wegVon(s: Stueck, lieder: (Schlange) -> Unit, sonst: (Double?) -> Unit) {
         val f = dort(s) ?: return
         satz = ctx.getString(R.string.hoeren_box_holt, f.box.name)
         befehl++
@@ -334,12 +349,12 @@ class Wiedergabe(private val ctx: Context, private val neu: () -> Unit) {
             return fragen({ MusikClient.fuer(it)?.steuern(f.box.id, Befehl.PAUSE) }) { d ->
                 val q = jetzige(s)
                 vergessen()
-                reihe(q.lieder, q.index, ((d.sekunden ?: f.wo() ?: 0.0) * 1000).toLong())
+                lieder(q.copy(ms = ((d.sekunden ?: f.wo() ?: 0.0) * 1000).toLong()))
             }
         }
         fragen({ HoerenClient.fuer(it)?.holen(f.box.id, s.adresse) }) { wo ->
             vergessen()
-            spielen(s, wo.takeUnless { it.isNaN() })
+            sonst(wo.takeUnless { it.isNaN() })
         }
     }
 
@@ -426,6 +441,7 @@ class Wiedergabe(private val ctx: Context, private val neu: () -> Unit) {
     companion object {
         private const val TAKT = 500L
         private const val NACHFRAGEN = 2000L
+        private const val LANGE = 10_000L
         private const val MERKEN = 20_000L
         private const val SPRUNG = 30.0
         private const val REST = 30.0
@@ -436,8 +452,9 @@ class Wiedergabe(private val ctx: Context, private val neu: () -> Unit) {
 
         private val MAIN = Handler(Looper.getMainLooper())
 
-        /** One speaker at a time; both screens see the same. */
+        /** One speaker at a time; every screen and the notice see the same, and one of them asks. */
         private var fern: Fern? = null
+        private var gefragt = 0L
 
         /** The pairing ends. */
         fun abmelden() {

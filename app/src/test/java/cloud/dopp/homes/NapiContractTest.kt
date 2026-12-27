@@ -336,6 +336,9 @@ class NapiContractTest {
             Route("POST", "/napi/hoeren/lautsprecher", "internal/napi/hoeren.go:256-277", body = setOf("entity_id", "url", "sekunden"), required = setOf("entity_id", "url"), sends = setOf("sprung", "grund", "fehler")),
             Route("POST", "/napi/hoeren/lautsprecher/holen", "internal/napi/hoeren.go:281-302", body = setOf("entity_id", "url", "sekunden"), required = setOf("entity_id", "url"), sends = setOf("ok", "sekunden", "grund", "fehler")),
             Route("POST", "/napi/hoeren/lautsprecher/steuern", "internal/napi/hoeren.go: steuern, homes#566", body = setOf("entity_id", "url", "was", "wert"), required = setOf("entity_id", "url", "was"), sends = setOf("da", "spielt", "springt", "sekunden", "laut", "grund", "fehler")),
+            // the party for guests, an admin's (owner 2026-12-27, homes#616)
+            Route("GET", "/napi/hoeren/party", "internal/napi/party.go", sends = setOf("an", "bis", "link", "grund", "fehler")),
+            Route("POST", "/napi/hoeren/party", "internal/napi/party.go", body = setOf("an"), required = setOf("an"), sends = setOf("an", "bis", "link", "grund", "fehler")),
             // the household's music in the player (homes ADR 0001 §17, homes#578)
             Route(
                 "GET", "/napi/hoeren/musik", "internal/napi/musik_spieler.go: alles", headers = setOf("If-None-Match", "ETag"),
@@ -787,6 +790,7 @@ class NapiContractTest {
             "GET /napi/hoeren/buecher", "GET /napi/hoeren/buecher/{id}", "GET /napi/hoeren/buecher/{id}/datei/{datei}",
             "GET /napi/hoeren/radio", "GET /napi/hoeren/radio/suche", "POST /napi/hoeren/radio", "POST /napi/hoeren/radio/weg",
             "GET /napi/hoeren/lautsprecher", "POST /napi/hoeren/lautsprecher", "POST /napi/hoeren/lautsprecher/holen", "POST /napi/hoeren/lautsprecher/steuern",
+            "GET /napi/hoeren/party", "POST /napi/hoeren/party",
             "GET /napi/skills", "POST /napi/skills/{name}/bearbeiten", "POST /napi/skills/{name}/ausprobieren", "POST /napi/skills/neu",
         )
 

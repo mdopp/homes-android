@@ -241,4 +241,39 @@ class WiedergabeTest {
         assertEquals(id, w.laufendes())
         assertEquals("Küche", w.stand(folge).box?.name)
     }
+
+    /** On a speaker, Android's own controls show Homes: what plays and where, its orders, the speaker's volume; put away, it plays on. */
+    @Test
+    fun theSpeakerStandsInAndroidsControls() {
+        w.auf(folge, kueche, 600.0)
+        bis("on the speaker") { w.laufendes() == id && w.stand(folge).spielt }
+        val dienst = org.robolectric.Robolectric.buildService(HoerenDienst::class.java).create()
+        val oeffnen = android.app.PendingIntent.getActivity(app, 0, SpielerActivity.intent(app, id), android.app.PendingIntent.FLAG_IMMUTABLE)
+        val an = Fernanzeige(dienst.get(), oeffnen)
+        an.an()
+        val p = dienst.get().sessions.single { it.id == Fernanzeige.ID }.player
+        assertEquals("Eins" to "Lage · Küche", p.mediaMetadata.run { title.toString() to artist.toString() })
+        assertTrue(p.isPlaying)
+        assertEquals(androidx.media3.common.DeviceInfo.PLAYBACK_TYPE_REMOTE, p.deviceInfo.playbackType)
+        assertFalse("an episode has no neighbours", p.isCommandAvailable(androidx.media3.common.Player.COMMAND_SEEK_TO_NEXT))
+        fun gesagt(wort: String) = gesagt.any { wort in it.toString() }
+        shadowOf(Looper.getMainLooper()).idleFor(java.time.Duration.ofSeconds(3))
+        bis("the volume is known") { shadowOf(Looper.getMainLooper()).idleFor(java.time.Duration.ofSeconds(1)); p.isCommandAvailable(androidx.media3.common.Player.COMMAND_ADJUST_DEVICE_VOLUME_WITH_FLAGS) }
+        p.increaseDeviceVolume(0)
+        bis("louder: $gesagt") { gesagt("laut") }
+        p.pause()
+        assertFalse("the tap shows at once", p.isPlaying)
+        bis("paused: $gesagt") { gesagt("pause") }
+        val vorher = gesagt.size
+        p.stop()
+        shadowOf(Looper.getMainLooper()).idle()
+        assertTrue("put away", dienst.get().sessions.none { it.id == Fernanzeige.ID })
+        assertEquals("the speaker was told nothing", vorher, gesagt.size)
+        an.an()
+        assertTrue(dienst.get().sessions.any { it.id == Fernanzeige.ID })
+        dort = """{"da":false}"""
+        bis("gone when it ended there") { shadowOf(Looper.getMainLooper()).idleFor(java.time.Duration.ofSeconds(1)); dienst.get().sessions.none { it.id == Fernanzeige.ID } }
+        an.ende()
+        dienst.destroy()
+    }
 }

@@ -134,7 +134,10 @@ class SpielerAnsicht(private val root: View, private val taten: Taten) {
             isVisible = z.box == null && !radio && z.stueck.musik == null
         }
         root.findViewById<TextView>(R.id.spieler_satz).text = z.satz.orEmpty()
-        root.findViewById<Button>(R.id.spieler_lautsprecher).setText(if (z.box == null) R.string.hoeren_lautsprecher else R.string.hoeren_hier_weiter)
+        root.findViewById<Button>(R.id.spieler_lautsprecher).run {
+            text = z.box?.name ?: context.getString(R.string.hoeren_lautsprecher)
+            isSelected = z.box != null
+        }
     }
 
     /** A song has its neighbours beside pause, else 30 seconds; and its heart, what comes next, the sleep timer. */
