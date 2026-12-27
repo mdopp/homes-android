@@ -74,6 +74,26 @@ class NeueVersionTest {
         assertFalse("an older Homes does not say", zeile.isVisible)
     }
 
+    /** Owner 2026-12-27: „zusätzlich zu prod auch dev Folgen“. Off until switched on; the row behind the gear says which. */
+    @Test
+    fun whoSwitchesTestVersionsOnIsOfferedThem() {
+        KannStore.neu(ctx, """{"ok":true,"version":1,"module":[],"app_version":"4.1.47","app_version_test":"4.1.48-dev.1121"}""", null)
+        neu("4.1.47")
+        assertFalse("off at first", zeile.isVisible)
+        NeueVersion.setzeTest(ctx, true)
+        neu("4.1.47")
+        assertEquals("Version 4.1.48-dev.1121 ist da · Aktualisieren", zeile.text.toString())
+        NeueVersion.lauf = NeueVersion.Lauf.Geladen(File(ctx.cacheDir, "neu/homes.apk"))
+        NeueVersion.setzeTest(ctx, false)
+        assertNull("what was loaded of the other kind is dropped", NeueVersion.lauf)
+        neu("4.1.47")
+        assertFalse(zeile.isVisible)
+        NeueVersion.setzeTest(ctx, true)
+        sagt("4.1.47")
+        neu()
+        assertEquals("an older Homes knows only the release", "Version 4.1.47 ist da · Aktualisieren", zeile.text.toString())
+    }
+
     @Test
     fun withoutAndroidsPermissionItExplainsAndOpensExactlyThatPage() {
         ctx.packageManager.let { shadowOf(it).setCanRequestPackageInstalls(false) }

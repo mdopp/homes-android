@@ -25,6 +25,7 @@ import cloud.dopp.homes.kann.KannLeser
 import cloud.dopp.homes.kann.KannStore
 import cloud.dopp.homes.kann.Liste
 import cloud.dopp.homes.kann.hat
+import cloud.dopp.homes.neu.NeueVersion
 import cloud.dopp.homes.standort.StandortStore
 import cloud.dopp.homes.teilen.Austausch
 import cloud.dopp.homes.teilen.Behalten
@@ -79,6 +80,7 @@ class EinstellungenActivity : AppCompatActivity() {
         gruppe(R.id.zahnrad_sichert, sichert())
         gruppe(R.id.zahnrad_teilt, teilt())
         gruppe(R.id.zahnrad_haus, haus())
+        gruppe(R.id.zahnrad_app, listOf(testversionen()))
         if (Telefon.ueberfaellig(this).isNotEmpty()) { // Daten sichern is the first row wherever a part is set up
             findViewById<View>(R.id.zahnrad_sichert).findViewById<TextView>(R.id.einr_unter).setTextColor(getColor(R.color.gestaltung_accent))
         }
@@ -132,6 +134,15 @@ class EinstellungenActivity : AppCompatActivity() {
             },
             zu(R.drawable.ic_stat_homes, R.string.box_weg_schalter, anAus(BoxWeg.an(this)), BoxWegActivity::class.java).takeIf { BoxWeg.moeglich(this) }, // an admin's
         )
+
+    /** Which new versions the start page offers; off again, the next release brings this phone back. */
+    private fun testversionen(): Reihe {
+        val an = NeueVersion.test(this)
+        return Reihe(R.drawable.ic_refresh, getString(R.string.neu_test), getString(if (an) R.string.neu_test_an else R.string.neu_test_aus)) {
+            NeueVersion.setzeTest(this, !an)
+            render()
+        }
+    }
 
     private fun anAus(an: Boolean) = getString(if (an) R.string.telefon_an else R.string.telefon_aus)
 

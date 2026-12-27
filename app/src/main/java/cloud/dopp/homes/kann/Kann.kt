@@ -73,6 +73,8 @@ class Kann(
     val appsUrl: String? = null,
     /** The app's newest fixed release as the box heard it (`app_version`, owner 2026-12-27); null: not said. */
     val appVersion: String? = null,
+    /** The newest of any kind (`app_version_test`), „4.1.48-dev.1121“; null: not said. */
+    val appTest: String? = null,
 ) {
 
     /** Does the box offer [key] in [liste]? A list Homes did not send: yes. */
@@ -105,6 +107,7 @@ class Kann(
                 o.optJSONArray(KannJson.BEREICHE)?.let { a -> (0 until a.length()).mapNotNull { bereich(a.optJSONObject(it)) } },
                 HomesHttp.text(o, KannAppsJson.APPS_URL)?.takeIf { it.startsWith("https://") },
                 HomesHttp.text(o, KannAppsJson.APP_VERSION),
+                HomesHttp.text(o, KannAppsJson.APP_VERSION_TEST),
             )
         }
 

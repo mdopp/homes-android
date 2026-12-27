@@ -778,6 +778,7 @@ object Napi {
     object KannAppsJson {
         const val APPS_URL = "apps_url"
         const val APP_VERSION = "app_version" // the app's newest fixed release (mdopp/homes#611); none: not known
+        const val APP_VERSION_TEST = "app_version_test" // the newest of any kind, for who follows the test versions
     }
 
     /** One area of `/napi/kann`'s `bereiche` (owner 2026-12-06): its stable [ID], [NAME], picture, module, web place, page, tile, own screen. */

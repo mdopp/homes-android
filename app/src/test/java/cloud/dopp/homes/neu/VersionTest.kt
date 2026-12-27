@@ -27,6 +27,16 @@ class VersionTest {
     }
 
     @Test
+    fun whoFollowsTheTestVersionsGetsEveryNewerOne() {
+        val dev = "4.1.48-dev.1121"
+        for (hier in listOf("4.1.47", "4.1.48-dev.1120", "4.1.48-dev.999")) assertEquals(hier, dev, Version.neuer(dev, hier, test = true))
+        for (hier in listOf(dev, "4.1.48-dev.1122", "4.1.48", "4.1.49-dev.1")) assertNull(hier, Version.neuer(dev, hier, test = true))
+        assertEquals("the release after it", "4.1.48", Version.neuer("4.1.48", dev, test = true))
+        assertNull("only who asked for them", Version.neuer(dev, "4.1.47"))
+        assertNull("no number", Version.neuer("4.1.48-dev.99999999999999999999", "4.1.47", test = true))
+    }
+
+    @Test
     fun onlyTheSameAppWithTheSameKeyAndNewerIsTaken() {
         val unser = setOf(Signature("30aa"))
         val hier = Paket("cloud.dopp.homes", "4.1.46", 100, unser)

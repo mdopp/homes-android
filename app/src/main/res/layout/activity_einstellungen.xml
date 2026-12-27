@@ -111,6 +111,20 @@
                     android:orientation="vertical" />
             </LinearLayout>
 
+            <TextView
+                style="@style/Text.Homes.Headline"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/space_lg"
+                android:layout_marginBottom="@dimen/space_xs"
+                android:text="@string/zahnrad_app" />
+
+            <LinearLayout
+                android:id="@+id/zahnrad_app"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical" />
+
             <!-- Where the app is paired, beside the way to unpair, and the app's version. -->
             <TextView
                 android:id="@+id/status"

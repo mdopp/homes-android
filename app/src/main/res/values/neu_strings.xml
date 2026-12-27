@@ -2,6 +2,9 @@
 <!-- A newer version of the app (neu/NeueVersion.kt, owner 2026-12-27). -->
 <resources>
     <string name="neu_titel">Homes aktualisieren</string>
+    <string name="neu_test">Testversionen</string>
+    <string name="neu_test_an">An · du bekommst jede neue Version, auch unfertige</string>
+    <string name="neu_test_aus">Aus · du bekommst nur fertige Versionen</string>
     <string name="neu_da">Version %1$s ist da · Aktualisieren</string>
     <string name="neu_laedt">Version %1$s lädt … %2$d %%</string>
     <string name="neu_geladen">Version %1$s ist geladen · Installieren</string>

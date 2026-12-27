@@ -104,6 +104,7 @@
     <string name="zahnrad_sichert">Sichern und verbinden</string>
     <string name="zahnrad_teilt">Teilen</string>
     <string name="zahnrad_haus">Zu Hause</string>
+    <string name="zahnrad_app">Diese App</string>
     <string name="telefon_gekoppelt">%1$s ist gekoppelt mit %2$s</string>
     <!-- a page of Homes, and no net -->
     <string name="seite_kein_netz">Kein Netz</string>

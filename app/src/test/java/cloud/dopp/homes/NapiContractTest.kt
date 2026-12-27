@@ -641,8 +641,8 @@ class NapiContractTest {
                 // dokumente_adresse, the device's person's own (owner 2026-11-10): mdopp/homes#338, kann.go:36-38 and modul.go's Kann
                 // bereiche, the areas in Homes' one order (homes ADR 0001 §13): mdopp/homes#451
                 // apps_url, Laib's list of the box's pages (owner 2026-12-09): mdopp/homes#478, kann.go's c.AppsURL and modul.go's Kann
-                // app_version, the app's newest fixed release (owner 2026-12-27): mdopp/homes#611, internal/appversion
-                sends = setOf("version", "module", "app", "dokumente_adresse", "bereiche", "apps_url", "app_version") + KANN_MODUL + KANN_BEREICH + setOf("ok", "reason"),
+                // app_version, the app's newest fixed release (owner 2026-12-27): mdopp/homes#611, internal/appversion; app_version_test, the newest of any kind, beside it
+                sends = setOf("version", "module", "app", "dokumente_adresse", "bereiche", "apps_url", "app_version", "app_version_test") + KANN_MODUL + KANN_BEREICH + setOf("ok", "reason"),
                 headers = setOf("If-None-Match", "ETag"),
             ),
             // Start's order (owner 2026-12-06: one Start for the web and the app): the homes PR feat/start-wie-app;
