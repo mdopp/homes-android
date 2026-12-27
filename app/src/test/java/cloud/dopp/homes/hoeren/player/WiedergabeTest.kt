@@ -236,6 +236,24 @@ class WiedergabeTest {
         bis("told") { gesagt.any { it.getString("was") == "pause" } }
     }
 
+    /** Owner 2026-12-27: „Warum sind die Schlaftimer und co nicht bei allem vorhanden?“: on a speaker Homes keeps the time. */
+    @Test
+    fun theSleepTimerOnASpeaker() {
+        auf()
+        assertNull(w.stand(folge).schlaf)
+        dort = """{"da":true,"spielt":true,"springt":true,"sekunden":600,"laut":0.3,"schlaf":1790}"""
+        w.schlafen(folge, 30)
+        bis("told") { gesagt.any { it.getString("was") == "schlaf" && it.getDouble("wert") == 30.0 } }
+        bis("read back") { w.stand(folge).schlaf == "30 Min." }
+        dort = """{"da":true,"spielt":true,"springt":true,"sekunden":600,"laut":0.3,"schlaf":-1}"""
+        w.schlafen(folge, Schlafuhr.NACH_DIESEM, 900.0)
+        bis("to the chapter's end") { gesagt.any { it.getString("was") == "schlafbis" && it.getDouble("wert") == 900.0 } }
+        bis("said") { w.stand(folge).schlaf == app.getString(R.string.schlaf_nach) }
+        dort = """{"da":true,"spielt":true,"springt":true,"sekunden":600,"laut":0.3}"""
+        w.schlafen(folge, Schlafuhr.AUS)
+        bis("off") { gesagt.any { it.getString("was") == "schlaf" && it.getDouble("wert") == 0.0 } && w.stand(folge).schlaf == null }
+    }
+
     @Test
     fun whenSomethingElsePlaysThereItIsOver() {
         auf()

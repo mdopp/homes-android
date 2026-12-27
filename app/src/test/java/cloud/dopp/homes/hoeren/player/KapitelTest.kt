@@ -59,6 +59,12 @@ class KapitelTest {
         assertEquals("first its own begin, then the one before", listOf(0.0, 10.0, 60.0, 10.0, 120.0), listOf(5.0, 40.0, 90.0, 61.0, 500.0).map(::zurueck))
     }
 
+    @Test
+    fun whereAChapterEnds() {
+        val ks = listOf(Kapitel(0.0, "A"), Kapitel(50.0, "B"))
+        assertEquals(listOf(50.0, 100.0, null), listOf(Kapitel.ende(ks, 10.0, 100.0), Kapitel.ende(ks, 60.0, 100.0), Kapitel.ende(emptyList(), 10.0, 100.0)))
+    }
+
     /** What was found stays when the feed is read again. */
     @Test
     fun keptOverANewReading() {

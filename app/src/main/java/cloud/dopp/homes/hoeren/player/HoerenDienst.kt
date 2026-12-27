@@ -254,7 +254,7 @@ class HoerenDienst : MediaSessionService() {
                 HERZ.customAction -> herz()
                 MISCHEN.customAction -> mischen()
                 FERN.customAction -> fern.an()
-                SCHLAF.customAction -> schlaf.stellen(args.getInt(MINUTEN))
+                SCHLAF.customAction -> schlaf.stellen(args.getInt(MINUTEN), args.getDouble(STELLE).takeIf { args.containsKey(STELLE) })
             }
             return Futures.immediateFuture(SessionResult(SessionResult.RESULT_SUCCESS))
         }
@@ -338,6 +338,7 @@ class HoerenDienst : MediaSessionService() {
         /** A speaker at home plays now, not the phone. */
         val FERN = SessionCommand("homes.fern", Bundle.EMPTY)
         const val MINUTEN = "minuten"
+        const val STELLE = "stelle"
 
         /** The piece in the player, whose sound must not be taken away under it. */
         @Volatile var laeuftGerade: String? = null
