@@ -39,10 +39,17 @@ class StartPreviewTest {
     private fun ctx(): Context = ApplicationProvider.getApplicationContext()
 
     @Test
+    @Config(qualifiers = "+night")
     fun drawTheStartScreen() = draw(exempt = true, suffix = "")
+
+    /** On a light phone or tablet (owner 2026-12-27). */
+    @Test
+    @Config(qualifiers = "+notnight")
+    fun drawTheStartScreenOnALightPhone() = draw(exempt = true, suffix = "-hell")
 
     /** The same, the battery exemption missing: the live row asks for „Zulassen“. */
     @Test
+    @Config(qualifiers = "+night")
     fun drawTheStartScreenWithoutTheExemption() = draw(exempt = false, suffix = "-ohne-akku")
 
     /** A newer version is there (owner 2026-12-27): the row below the version, dark and light, as it loads, and when it failed. */
@@ -77,7 +84,7 @@ class StartPreviewTest {
         content.layout(0, 0, content.measuredWidth, content.measuredHeight)
         assertTrue(content.measuredHeight > 0)
         val bmp = Bitmap.createBitmap(content.measuredWidth, content.measuredHeight, Bitmap.Config.ARGB_8888)
-        bmp.eraseColor(ctx().getColor(R.color.terminal_ground))
+        bmp.eraseColor(a.getColor(R.color.gestaltung_bg))
         content.draw(Canvas(bmp))
         val hell = if (a.resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK == Configuration.UI_MODE_NIGHT_NO) "-hell" else ""
         val tag = System.getenv("START_PREVIEW_TAG") ?: "nachher"

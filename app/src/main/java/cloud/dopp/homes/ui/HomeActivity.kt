@@ -85,7 +85,6 @@ import kotlin.concurrent.thread
  */
 class HomeActivity : AppCompatActivity() {
 
-    init { delegate.localNightMode = androidx.appcompat.app.AppCompatDelegate.MODE_NIGHT_YES } // the assistant's fixed look (owner 2026-11-02): dark also on a light phone
     private val scanLauncher = registerForActivityResult(ScanContract()) { result ->
         result.contents?.let { handleScanned(it) }
     }

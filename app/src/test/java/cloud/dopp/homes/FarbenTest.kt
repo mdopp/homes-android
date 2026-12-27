@@ -73,15 +73,13 @@ class FarbenTest {
         for ((farbe, dunkel) in tokens) assertEquals(ctx().getColor(dunkel), ctx().getColor(farbe))
     }
 
-    /** The start screen wears the assistant's fixed look (owner 2026-11-02): dark also on a light phone. */
+    /** The start screen follows the phone as every screen does (owner 2026-12-27); the green line stays readable. */
     @Test
     @Config(sdk = [34], qualifiers = "notnight")
-    fun theStartScreenStaysDarkOnALightPhone() {
+    fun theStartScreenIsLightOnALightPhone() {
         val a = Robolectric.buildActivity(HomeActivity::class.java).setup().get()
-        assertEquals(a.getColor(R.color.gestaltung_dunkel_bg), a.getColor(R.color.gestaltung_bg))
-        // That the other screens still follow the phone after it is not measured here: Robolectric shares one
-        // Resources between the activities, so the start screen's night reaches them in the test. On a phone each
-        // activity should have its own (AppCompat's setLocalNightMode); unverified: on a light phone, start, then Daten sichern.
+        assertEquals(0xFFF1F5F9.toInt(), a.getColor(R.color.gestaltung_bg))
+        assertTrue(a.resources.getBoolean(R.bool.gestaltung_hell))
     }
 
     /**
