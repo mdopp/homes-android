@@ -9,10 +9,17 @@ import cloud.dopp.homes.kann.KannStore
 import cloud.dopp.homes.kann.Liste
 import java.util.concurrent.ExecutorService
 
-/** „Wo soll es spielen?“: this phone, the speakers, and for an admin the party below them (owner 2026-12-27). */
-class BoxenBlatt(private val a: Activity, private val wiedergabe: Wiedergabe, private val s: Stueck, private val hinten: ExecutorService) {
+/**
+ * „Wo soll es spielen?“ for [s]: this phone (as [handy] calls it; null: not to be chosen), the speakers with what would
+ * give way there, and for an admin the party below them (owner 2026-12-27). It plays on [dort] now; [wahl] hears what
+ * else was chosen, null for the phone; of something [neu], which plays nowhere yet, any.
+ */
+class BoxenBlatt(
+    private val a: Activity, private val wiedergabe: Wiedergabe, private val s: Stueck, private val dort: Box?,
+    private val handy: String? = a.getString(R.string.dieses_handy), private val hinten: ExecutorService? = null,
+    private val neu: Boolean = false, private val wahl: (Box?) -> Unit,
+) {
     private val blatt = LiedBlatt(a, a.getString(R.string.boxen_wo), a.getString(R.string.boxen_sucht))
-    private val dort = wiedergabe.stand(s).box
 
     init {
         val bekannt = wiedergabe.bekannte(s)
@@ -35,8 +42,11 @@ class BoxenBlatt(private val a: Activity, private val wiedergabe: Wiedergabe, pr
     private fun zeigen(boxen: List<Box>) {
         val hier = a.getString(R.string.boxen_hier)
         blatt.leeren()
-        blatt.mit(R.drawable.ic_handy, a.getString(R.string.dieses_handy), hier.takeIf { dort == null }) { if (dort != null) wiedergabe.hierWeiter(s) }
-        boxen.forEach { b -> blatt.mit(R.drawable.ic_lautsprecher, b.name, hier.takeIf { b.id == dort?.id }) { wiedergabe.dorthin(s, b) } }
-        if (KannStore.kann(a)?.nennt(Liste.MEHR, KannKey.PARTY) == true) blatt.mit(R.layout.item_party) { PartyBlatt(a, dort, hinten) }
+        handy?.let { h -> blatt.mit(R.drawable.ic_handy, h, hier.takeIf { dort == null && !neu }) { if (dort != null || neu) wahl(null) } }
+        boxen.forEach { b ->
+            val weicht = Haus.raum(b.id)?.takeIf { it.spielt && b.id != dort?.id }
+            blatt.mit(R.drawable.ic_lautsprecher, if (weicht == null) b.name else a.getString(R.string.boxen_ersetzt, b.name, weicht.titel), hier.takeIf { b.id == dort?.id }) { if (b.id != dort?.id) wahl(b) }
+        }
+        if (hinten != null && KannStore.kann(a)?.nennt(Liste.MEHR, KannKey.PARTY) == true) blatt.mit(R.layout.item_party, { PartyBlatt(a, dort, hinten) })
     }
 }

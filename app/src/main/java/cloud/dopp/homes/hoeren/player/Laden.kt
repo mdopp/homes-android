@@ -102,6 +102,7 @@ object Laden {
         Ablage.vergessen(ctx)
         Sammlung.vergessen(ctx)
         Wiedergabe.abmelden()
+        Haus.abmelden(ctx)
         HoerenActivity.vergessen()
         HoerenWidget.neu(ctx)
         thread {

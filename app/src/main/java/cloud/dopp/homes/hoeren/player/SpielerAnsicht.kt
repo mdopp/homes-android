@@ -27,7 +27,7 @@ import kotlin.math.roundToInt
 
 /**
  * What the player's screen shows: [satz] is how it stands in words, [box] the speaker it plays on, [laut] that one's
- * volume (0 to 1; null: not to be set from here); [herz] a song's heart, [schlaf] when it will stop, [dazu] its wave and words; [springt] false: it cannot go to another place.
+ * volume (0 to 1; null: not to be set from here); [herz] a song's heart, [schlaf] when it will stop, [dazu] its wave and words; [springt] false: it cannot go to another place; [wer] laid it on the speaker, where it has a [liste] and can go to another room ([umzug]).
  */
 data class Spielstand(
     val stueck: Stueck,
@@ -43,6 +43,9 @@ data class Spielstand(
     val herz: Boolean? = null,
     val schlaf: String? = null,
     val dazu: Dazu? = null,
+    val wer: String? = null,
+    val umzug: Boolean = true,
+    val liste: Boolean = true,
 )
 
 /** The player's screen, drawn from a [Spielstand]; its taps go to the caller. */
@@ -135,8 +138,12 @@ class SpielerAnsicht(private val root: View, private val taten: Taten) {
         }
         root.findViewById<TextView>(R.id.spieler_satz).text = z.satz.orEmpty()
         root.findViewById<Button>(R.id.spieler_lautsprecher).run {
-            text = z.box?.name ?: context.getString(R.string.hoeren_lautsprecher)
-            isSelected = z.box != null
+            setText(if (z.box != null) R.string.raum_anderer else R.string.hoeren_lautsprecher)
+            isVisible = z.umzug
+        }
+        root.findViewById<TextView>(R.id.spieler_raum).run {
+            text = z.box?.let { b -> z.wer?.let { context.getString(R.string.hoeren_auf_box, b.name, context.getString(R.string.raum_von, it)) } ?: b.name }
+            isVisible = z.box != null
         }
     }
 
@@ -157,7 +164,7 @@ class SpielerAnsicht(private val root: View, private val taten: Taten) {
             isVisible = z.herz != null
             Stern.zeigen(this, z.herz == true)
         }
-        root.findViewById<View>(R.id.spieler_reihe).isVisible = musik
+        root.findViewById<View>(R.id.spieler_reihe).isVisible = musik && z.liste
         root.findViewById<Button>(R.id.spieler_schlaf).text = z.schlaf ?: root.context.getString(R.string.schlafuhr)
     }
 

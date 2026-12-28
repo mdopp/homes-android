@@ -83,6 +83,17 @@
     <string name="hoeren_widget_leer">Tippe, um etwas auszusuchen</string>
 
     <string name="hoeren_lautsprecher">Lautsprecher</string>
+    <string name="boxen_ersetzt">%1$s · ersetzt %2$s</string>
+    <string name="boxen_daneben">%1$s · %2$s spielt weiter</string>
+    <string name="laeuft_blatt">Läuft gerade</string>
+    <string name="laeuft_alle">Alle ansehen</string>
+    <string name="laeuft_nur_du">Nur du siehst das.</string>
+    <string name="raum_von">von %1$s</string>
+    <string name="raum_anderer">Anderer Raum</string>
+    <string name="raum_kanal">Musik in den Räumen</string>
+    <string name="raum_ohne_liste">Hier läuft gerade keine Liste.</string>
+    <string name="raum_in_liste">In die Liste: %1$s</string>
+    <string name="raum_in_liste_da">„%1$s“ kommt in „%2$s“ dazu.</string>
     <string name="boxen_wo">Wo soll es spielen?</string>
     <string name="boxen_sucht">Sucht eure Lautsprecher …</string>
     <string name="boxen_hier">spielt hier</string>

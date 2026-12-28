@@ -122,22 +122,25 @@ class PartyTest {
         File(RepoFiles.root, "app/build/widget-preview").apply { mkdirs() }.resolve("$name.png").outputStream().use { bmp.compress(Bitmap.CompressFormat.PNG, 100, it) }
     }
 
+    /** As the player opens it. */
+    private fun boxen() = BoxenBlatt(a, w, folge, w.stand(folge).box, hinten = hinten) { b -> if (b == null) w.hierWeiter(folge) else w.dorthin(folge, b) }
+
     @Test
     fun oneListSaysWhereItPlaysAndMovesItThere() {
         darf(party = false)
-        BoxenBlatt(a, w, folge, hinten)
+        boxen()
         assertEquals("the phone is there at once", listOf("Wo soll es spielen?", "Sucht eure Lautsprecher …", "Dieses Handy", "spielt hier"), worte())
         bis("the speakers") { "Flur" in worte() }
         assertFalse("not everybody's", "Party" in worte())
         tippen("Küche")
         bis("on it") { w.stand(folge).box == kueche }
-        BoxenBlatt(a, w, folge, hinten)
+        boxen()
         bis("the speakers") { "Flur" in worte() }
         assertEquals(listOf("Dieses Handy", "Küche", "spielt hier", "Flur"), worte().drop(2))
         malen("boxen-ohne-party")
         tippen("Küche")
         assertFalse("there already", gefragt.any { "holen" in it })
-        BoxenBlatt(a, w, folge, hinten)
+        boxen()
         bis("the speakers") { "Flur" in worte() }
         tippen("Flur")
         bis("moved") { w.stand(folge).box?.name == "Flur" }
@@ -152,7 +155,7 @@ class PartyTest {
         w.auf(folge, kueche, 0.0)
         bis("on it") { w.stand(folge).box == kueche }
         code = 502
-        BoxenBlatt(a, w, folge, hinten)
+        boxen()
         bis("why") { worte()[1] != "Sucht eure Lautsprecher …" }
         assertEquals(listOf("Dieses Handy", "Küche", "spielt hier"), worte().drop(2))
     }
@@ -162,7 +165,7 @@ class PartyTest {
         darf(party = true)
         w.auf(folge, kueche, 0.0)
         bis("on it") { w.stand(folge).box == kueche }
-        BoxenBlatt(a, w, folge, hinten)
+        boxen()
         bis("the speakers") { "Flur" in worte() }
         assertEquals("below them", listOf("Party", "Gäste scannen einen Code und legen Lieder dazu."), worte().takeLast(2))
         malen("boxen-party")

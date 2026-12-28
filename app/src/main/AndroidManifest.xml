@@ -278,6 +278,14 @@
             android:exported="false"
             android:launchMode="singleTop"
             android:theme="@style/Theme.Homes" />
+        <activity
+            android:name=".hoeren.player.RaumActivity"
+            android:exported="false"
+            android:launchMode="singleTop"
+            android:theme="@style/Theme.Homes" />
+        <receiver
+            android:name=".hoeren.player.RaumKnopf"
+            android:exported="false" />
         <service
             android:name=".hoeren.player.HoerenDienst"
             android:exported="true"

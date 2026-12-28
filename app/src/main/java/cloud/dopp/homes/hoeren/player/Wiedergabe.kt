@@ -1,7 +1,9 @@
 package cloud.dopp.homes.hoeren.player
 
+import android.app.Activity
 import android.content.ComponentName
 import android.content.Context
+import android.content.Intent
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
@@ -36,7 +38,7 @@ import java.util.concurrent.Executors
 enum class Befehl { STAND, PAUSE, WEITER, SPRINGEN, LAUT, VOR, ZURUECK, SCHLAF, SCHLAFBIS }
 
 /** How it stands on a speaker, as Homes read it: [da] false when something else plays there, or nothing; [titel] of songs in a row the one that plays; [schlaf] seconds until its sleep timer stops it. */
-data class Dort(val da: Boolean, val spielt: Boolean, val springt: Boolean, val sekunden: Double?, val laut: Double?, val titel: String? = null, val schlaf: Int? = null)
+data class Dort(val da: Boolean, val spielt: Boolean, val springt: Boolean, val sekunden: Double?, val laut: Double?, val titel: String? = null, val schlaf: Int? = null, val von: String? = null)
 
 /** The episode [stueck] on [box], as last read at [am]; [vonVorn]: it did not go to where the person was. */
 private data class Fern(val box: Box, val stueck: String, val dort: Dort, val satz: String, val vonVorn: Boolean, val am: Long) {
@@ -69,6 +71,9 @@ class Wiedergabe(private val ctx: Context, private val neu: () -> Unit) {
     /** What a list's bar says in place of the speaker's name: it starts there, or why it did not. */
     val meldet: String? get() = satz?.takeIf { SystemClock.elapsedRealtime() < haelt }
 
+    /** Asks where a piece is to play while a speaker plays something else; the answer null: on this phone. Without it, it goes on there. */
+    var fragt: ((Stueck, (Box?) -> Unit) -> Unit)? = null
+
     init {
         // the app was closed meanwhile, the speaker played on: how it stands is read next
         if (fern == null) fern = ablage.auf?.let { (id, box) -> Fern(box, id, Dort(da = true, spielt = true, springt = false, sekunden = null, laut = null), ctx.getString(R.string.hoeren_box_spielt, box.name), vonVorn = true, am = 0) }
@@ -87,7 +92,6 @@ class Wiedergabe(private val ctx: Context, private val neu: () -> Unit) {
                 return@addListener // the screen was left
             }
             dann()
-            if (fern != null) befehl(HoerenDienst.FERN)
             ticken()
         }, ContextCompat.getMainExecutor(ctx))
     }
@@ -137,7 +141,7 @@ class Wiedergabe(private val ctx: Context, private val neu: () -> Unit) {
      */
     fun spielen(s: Stueck, ab: Double? = null) {
         if (s.musik != null) return weiterReihe(s)
-        fern?.let { return auf(s, it.box, ab ?: ablage.beginn(s.id)) }
+        fern?.let { f -> return wohin(s, f, { auf(s, it, ab ?: ablage.beginn(s.id)) }) { spielen(s, ab) } }
         if (s.teile.isEmpty()) return dateienHolen(s)
         satz = null
         if (s.nurBox) {
@@ -155,7 +159,7 @@ class Wiedergabe(private val ctx: Context, private val neu: () -> Unit) {
 
     /** Songs one after the other, by their ids, from [index] on, [ms] into that one. */
     fun reihe(ids: List<String>, index: Int = 0, ms: Long = 0) {
-        fern?.let { return aufReihe(Schlange(ids, index, ms), it.box) }
+        fern?.let { f -> return wohin(Lieder.finden(ctx, Stueck.musikId(ids.getOrNull(index).orEmpty())), f, { aufReihe(Schlange(ids, index, ms), it) }) { reihe(ids, index, ms) } }
         satz = null
         player?.run {
             setMediaItems(ids.map(::item), index, ms)
@@ -163,6 +167,18 @@ class Wiedergabe(private val ctx: Context, private val neu: () -> Unit) {
             play()
         }
         ticken()
+    }
+
+    /** While [f] plays on its speaker: where [s] is to go ([fragt]). On the phone, or in another room, it plays beside that one, which plays on. */
+    private fun wohin(s: Stueck?, f: Fern, dort: (Box) -> Unit, hier: () -> Unit) {
+        val frage = fragt
+        if (s == null || frage == null || f.stueck == s.id || !Haus.kann(ctx)) return dort(f.box)
+        frage(s) { b ->
+            Lieder.finden(ctx, f.stueck)?.takeIf { it.musik == null }?.let { merken(it, f, f.dort.copy(sekunden = f.wo())) }
+            if (b != null) return@frage dort(b)
+            vergessen()
+            hier()
+        }
     }
 
     /** The songs laid on last go on where they were; one that is not among them plays alone. */
@@ -177,12 +193,17 @@ class Wiedergabe(private val ctx: Context, private val neu: () -> Unit) {
 
     private fun item(lied: String) = MediaItem.Builder().setMediaId(Stueck.musikId(lied)).build()
 
-    /** [ids] behind the song that plays, or ([amEnde]) behind the last; with nothing laid on they play now. False: a speaker's row stays as it is. */
-    fun dazu(ids: List<String>, amEnde: Boolean): Boolean {
+    /** [ids] behind the song that plays, or ([amEnde]) behind the last, on a speaker into its room's list; with nothing laid on they play now. [sagt] why not, or null. */
+    fun dazu(ids: List<String>, amEnde: Boolean, sagt: (String?) -> Unit) {
         val p = player
-        if (Stueck.istMusik(fern?.stueck)) return false
-        if (p == null || !Stueck.istMusik(hier())) reihe(ids) else p.addMediaItems(if (amEnde) p.mediaItemCount else p.currentMediaItemIndex + 1, ids.map(::item))
-        return true
+        val f = fern?.takeIf { Stueck.istMusik(it.stueck) }
+        when {
+            f != null && Haus.kann(ctx) -> return Haus.aendern(ctx, f.box, if (amEnde) Listentat.DAZU else Listentat.DANACH, lieder = ids) { sagt(Haus.nein(ctx, it)) }
+            f != null -> return sagt(ctx.getString(R.string.musik_nur_handy))
+            p == null || !Stueck.istMusik(hier()) -> reihe(ids)
+            else -> p.addMediaItems(if (amEnde) p.mediaItemCount else p.currentMediaItemIndex + 1, ids.map(::item))
+        }
+        sagt(null)
     }
 
     /** To the song before or after; the one before only at a song's beginning, else its own start. */
@@ -194,8 +215,11 @@ class Wiedergabe(private val ctx: Context, private val neu: () -> Unit) {
     /** What is laid on, for „Als Nächstes“: the player's own row. */
     val reihe: MediaController? get() = player?.takeIf { Stueck.istMusik(it.currentMediaItem?.mediaId) }
 
-    /** The songs that play on a speaker and come after there, to look at. */
-    val dortReihe: Schlange? get() = sammlung.schlange?.takeIf { Stueck.istMusik(fern?.stueck) }
+    /** The speaker this phone's songs play on: what comes next there is its room's list. */
+    val dortReihe: Box? get() = fern?.takeIf { Stueck.istMusik(it.stueck) }?.box
+
+    /** The player of what plays in [r]: this phone's own piece there has its chapters and words. */
+    fun zeigt(r: Raum): Intent = fern?.takeIf { it.box.id == r.box.id }?.let { SpielerActivity.intent(ctx, it.stueck) } ?: RaumActivity.intent(ctx, r.box.id)
 
     fun befehl(was: SessionCommand, args: Bundle = Bundle.EMPTY) {
         player?.sendCustomCommand(was, args)
@@ -284,7 +308,7 @@ class Wiedergabe(private val ctx: Context, private val neu: () -> Unit) {
     private fun mitLied(s: Stueck, p: Player?): Stueck =
         p?.currentMediaItem?.mediaMetadata?.artist?.toString()?.takeIf { it != s.von }?.let { s.copy(von = it, text = s.sagtRadio) } ?: s
 
-    private fun drueben(s: Stueck, f: Fern, bild: List<String>) = Spielstand(s, f.wo() ?: ablage.beginn(s.id), s.dauer, f.dort.spielt, satz = satz ?: f.satz, box = f.box, bild = bild, springt = s.radio == null && f.dort.springt && f.dort.sekunden != null, laut = f.dort.laut, herz = herz(s), schlaf = f.dort.schlaf?.let { Schlafuhr.wort(ctx, it) })
+    private fun drueben(s: Stueck, f: Fern, bild: List<String>) = Spielstand(s, f.wo() ?: ablage.beginn(s.id), s.dauer, f.dort.spielt, satz = satz ?: f.satz, box = f.box, bild = bild, springt = s.radio == null && f.dort.springt && f.dort.sekunden != null, laut = f.dort.laut, herz = herz(s), schlaf = f.dort.schlaf?.let { Schlafuhr.wort(ctx, it) }, wer = Haus.raum(f.box.id)?.wer)
 
     /** What the player itself has to say: it loads, or why it does not play. */
     private fun sagt(p: Player?, radio: Boolean): String? = when {
@@ -332,16 +356,16 @@ class Wiedergabe(private val ctx: Context, private val neu: () -> Unit) {
             fern = Fern(box, lied, dort, ctx.getString(R.string.hoeren_box_spielt, box.name), vonVorn = false, SystemClock.elapsedRealtime())
             ablage.aufBox(lied to box)
             ablage.spielt(lied)
-            befehl(HoerenDienst.FERN)
+            Haus.lesen(ctx)
         }
     }
 
-    /** The song that plays on the speaker by now, by its [titel] in the row. */
-    private fun dortLied(bisher: String, titel: String): String {
+    /** The song that plays on the speaker by now, by its [titel] in the row; else one that somebody added there. */
+    private fun dortLied(bisher: String, titel: String, von: String): String {
         val q = sammlung.schlange
         fun passt(id: String?) = id != null && sammlung.lied(id)?.titel.equals(titel, ignoreCase = true)
         if (q == null || !Stueck.istMusik(bisher) || passt(bisher.removePrefix(Stueck.musikId("")))) return bisher
-        val i = (q.lieder.indices.drop(q.index) + q.lieder.indices).firstOrNull { passt(q.lieder[it]) } ?: return bisher
+        val i = (q.lieder.indices.drop(q.index) + q.lieder.indices).firstOrNull { passt(q.lieder[it]) } ?: return sammlung.finden(titel, von)?.let { Stueck.musikId(it.id) } ?: bisher
         sammlung.mitSchlange(q.copy(index = i, ms = 0))
         return Stueck.musikId(q.lieder[i]).also(ablage::spielt)
     }
@@ -357,7 +381,7 @@ class Wiedergabe(private val ctx: Context, private val neu: () -> Unit) {
             fern = Fern(box, s.id, Dort(da = true, spielt = true, springt = false, sekunden = ab, laut = null), sprungSatz(sprung, box, wo), sprung != Napi.SPRUNG_JA, SystemClock.elapsedRealtime())
             ablage.aufBox(s.id to box)
             ablage.spielt(s.id)
-            befehl(HoerenDienst.FERN)
+            Haus.lesen(ctx)
         }
     }
 
@@ -371,11 +395,21 @@ class Wiedergabe(private val ctx: Context, private val neu: () -> Unit) {
     /** Back to the phone: from where the speaker is, or where the phone was when it does not say. */
     fun hierWeiter(s: Stueck) = wegVon(s, { reihe(it.lieder, it.index, it.ms) }) { spielen(s, it) }
 
-    /** To [box], from here or from another speaker, which stops. */
-    fun dorthin(s: Stueck, box: Box) = when (dort(s)?.box?.id) {
-        null -> auf(s, box)
-        box.id -> Unit
+    /** To [box], from here or from another speaker, which stops; from there with the list as everybody left it. */
+    fun dorthin(s: Stueck, box: Box) = when {
+        dort(s) == null -> auf(s, box)
+        Haus.kann(ctx) -> umziehen(dort(s)!!, box)
         else -> wegVon(s, { aufReihe(it, box) }) { auf(s, box, it ?: ablage.beginn(s.id)) }
+    }
+
+    private fun umziehen(f: Fern, box: Box) {
+        satz = ctx.getString(R.string.hoeren_box_startet, box.name)
+        fragen({ HoerenClient.fuer(it)?.umziehen(f.box.id, box.id) }) {
+            satz = null
+            fern = f.copy(box = box, satz = ctx.getString(R.string.hoeren_box_spielt, box.name), am = SystemClock.elapsedRealtime(), dort = f.dort.copy(sekunden = f.wo()))
+            ablage.aufBox(f.stueck to box)
+            Haus.lesen(ctx)
+        }
     }
 
     /** Stops the speaker; then [lieder] with the row, or [sonst] with the place it was at, if it says one. */
@@ -383,7 +417,11 @@ class Wiedergabe(private val ctx: Context, private val neu: () -> Unit) {
         val f = dort(s) ?: return
         satz = ctx.getString(R.string.hoeren_box_holt, f.box.name)
         if (s.musik != null) {
-            return fragen({ MusikClient.fuer(it)?.steuern(f.box.id, Befehl.PAUSE) }) { d ->
+            val gemeinsam = Haus.kann(ctx)
+            return fragen({ c -> // what others added comes along
+                if (gemeinsam) (HoerenClient.fuer(c)?.hausliste(f.box.id) as? Antwort.Ok)?.wert?.let(::vonDort)
+                MusikClient.fuer(c)?.steuern(f.box.id, Befehl.PAUSE)
+            }) { d ->
                 val q = jetzige(s)
                 vergessen()
                 lieder(q.copy(ms = ((d.sekunden ?: f.wo() ?: 0.0) * 1000).toLong()))
@@ -393,6 +431,12 @@ class Wiedergabe(private val ctx: Context, private val neu: () -> Unit) {
             vergessen()
             sonst(wo.takeUnless { it.isNaN() })
         }
+    }
+
+    /** The room's list as this phone's row, as far as it knows the songs. */
+    private fun vonDort(l: Hausliste) {
+        val lieder = l.lieder.map { sammlung.finden(it.titel, it.von)?.id }
+        if (lieder.getOrNull(l.stelle) != null) sammlung.mitSchlange(Schlange(lieder.filterNotNull(), lieder.take(l.stelle).count { it != null }, 0))
     }
 
     private fun vergessen() {
@@ -427,7 +471,7 @@ class Wiedergabe(private val ctx: Context, private val neu: () -> Unit) {
             if (a !is Antwort.Ok) return@hinten
             if (a.wert.da) {
                 still = 0L
-                fern = fern?.copy(stueck = dortLied(f.stueck, a.wert.titel.orEmpty()), dort = a.wert, am = SystemClock.elapsedRealtime())
+                fern = fern?.copy(stueck = dortLied(f.stueck, a.wert.titel.orEmpty(), a.wert.von.orEmpty()), dort = a.wert, am = SystemClock.elapsedRealtime())
             } else if (!geduld(s, f)) {
                 vergessen()
                 satz = ctx.getString(R.string.hoeren_box_vorbei, f.box.name)
@@ -496,6 +540,14 @@ class Wiedergabe(private val ctx: Context, private val neu: () -> Unit) {
                 dann(t)
                 if (!hinten.isShutdown) neu() // the screen may be gone
             }
+        }
+    }
+
+    /** Its question is asked on the screen [a], as a sheet. */
+    fun fragend(a: Activity) = apply {
+        fragt = { s, dann ->
+            val box = fern?.box
+            BoxenBlatt(a, this, s, dort = null, handy = box?.let { a.getString(R.string.boxen_daneben, a.getString(R.string.dieses_handy), it.name) }, neu = true, wahl = dann)
         }
     }
 
