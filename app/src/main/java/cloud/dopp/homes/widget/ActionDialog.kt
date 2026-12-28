@@ -20,7 +20,7 @@ import androidx.core.view.isNotEmpty
 import androidx.core.view.isVisible
 import cloud.dopp.homes.R
 import cloud.dopp.homes.data.Card
-import com.google.android.material.bottomsheet.BottomSheetBehavior
+import cloud.dopp.homes.ui.UntenBlatt
 import com.google.android.material.bottomsheet.BottomSheetDialog
 
 /**
@@ -65,7 +65,7 @@ object ActionDialog {
         cancelable: Boolean = true,
     ): BottomSheetDialog {
         if (paintScrim) scrim(activity)
-        val dialog = BottomSheetDialog(activity, R.style.Theme_Homes_Sheet)
+        val dialog = UntenBlatt(activity)
         val view = LayoutInflater.from(dialog.context).inflate(R.layout.dialog_action, FrameLayout(dialog.context), false)
         view.findViewById<TextView>(R.id.ad_title).text = title
         view.findViewById<TextView>(R.id.ad_message).apply {
@@ -80,8 +80,6 @@ object ActionDialog {
         dialog.setContentView(view)
         dialog.setOnCancelListener { onCancel() }
         dialog.setCancelable(cancelable)
-        dialog.behavior.state = BottomSheetBehavior.STATE_EXPANDED
-        dialog.behavior.skipCollapsed = true
         aktionen(dialog, sheet, onPick)
         dialog.show()
         return dialog

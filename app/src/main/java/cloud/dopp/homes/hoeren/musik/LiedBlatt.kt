@@ -12,12 +12,11 @@ import androidx.core.view.isVisible
 import cloud.dopp.homes.R
 import cloud.dopp.homes.hoeren.player.Bilder
 import cloud.dopp.homes.ui.Stern
-import com.google.android.material.bottomsheet.BottomSheetBehavior
-import com.google.android.material.bottomsheet.BottomSheetDialog
+import cloud.dopp.homes.ui.UntenBlatt
 
 /** A sheet: what it is about on top, a song with cover and heart, and what can be done (owner's sketch 2026-12-25). */
 class LiedBlatt(private val a: Activity, titel: String, unten: String, bild: String? = null, herz: Boolean? = null, umHerz: () -> Unit = {}) {
-    val dialog = BottomSheetDialog(a, R.style.Theme_Homes_Sheet)
+    val dialog = UntenBlatt(a)
     private val v = a.layoutInflater.cloneInContext(dialog.context).inflate(R.layout.sheet_lied, FrameLayout(dialog.context), false)
 
     init {
@@ -38,8 +37,6 @@ class LiedBlatt(private val a: Activity, titel: String, unten: String, bild: Str
             }
         }
         dialog.setContentView(v)
-        dialog.behavior.state = BottomSheetBehavior.STATE_EXPANDED
-        dialog.behavior.skipCollapsed = true
     }
 
     private val zeilen = v.findViewById<LinearLayout>(R.id.musik_zeilen)

@@ -19,12 +19,11 @@ import cloud.dopp.homes.hoeren.player.Hausliste
 import cloud.dopp.homes.hoeren.player.HoerenDienst
 import cloud.dopp.homes.hoeren.player.Listentat
 import cloud.dopp.homes.hoeren.player.Wiedergabe
-import com.google.android.material.bottomsheet.BottomSheetBehavior
-import com.google.android.material.bottomsheet.BottomSheetDialog
+import cloud.dopp.homes.ui.UntenBlatt
 
 /** „Als Nächstes“: the song that plays and what comes after it, to move, to swipe out and to jump to; on a speaker ([box]) its room's list, which everybody of the household changes (owner 2026-12-28). */
 class ReiheBlatt(private val a: Activity, private val wiedergabe: Wiedergabe, private val box: Box? = wiedergabe.dortReihe, zu: () -> Unit) : MTaten, Griff.Auf {
-    val dialog = BottomSheetDialog(a, R.style.Theme_Homes_Sheet)
+    val dialog = UntenBlatt(a)
     private val sammlung = Sammlung.von(a)
     private val ansicht = Ansicht(this)
     private val griff = ItemTouchHelper(Griff(ansicht, this))
@@ -48,8 +47,6 @@ class ReiheBlatt(private val a: Activity, private val wiedergabe: Wiedergabe, pr
             zeigen()
         }
         dialog.setContentView(v)
-        dialog.behavior.state = BottomSheetBehavior.STATE_EXPANDED
-        dialog.behavior.skipCollapsed = true
         dialog.setOnDismissListener { zu() }
         zeigen()
         dialog.show()

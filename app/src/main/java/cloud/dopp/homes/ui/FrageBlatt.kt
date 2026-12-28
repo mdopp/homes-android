@@ -13,8 +13,6 @@ import cloud.dopp.homes.R
 import cloud.dopp.homes.data.HomesHttp
 import cloud.dopp.homes.data.Napi.FrageJson
 import cloud.dopp.homes.data.Suche
-import com.google.android.material.bottomsheet.BottomSheetBehavior
-import com.google.android.material.bottomsheet.BottomSheetDialog
 import org.json.JSONArray
 import org.json.JSONObject
 
@@ -23,7 +21,7 @@ import org.json.JSONObject
  * the button's own words with what was filled in. It stays open until Homes took it: a refusal stands here, and nothing typed is lost.
  */
 internal class FrageBlatt(a: Activity, titel: String, private val knopf: JSONObject, private val los: (JSONObject) -> Unit) {
-    val dialog = BottomSheetDialog(a, R.style.Theme_Homes_Sheet)
+    val dialog = UntenBlatt(a)
     private val inflater: LayoutInflater = LayoutInflater.from(dialog.context)
     private val felder = objekte(knopf, FrageJson.FELDER).map { Feld(it) }
     private val ja: TextView
@@ -44,8 +42,6 @@ internal class FrageBlatt(a: Activity, titel: String, private val knopf: JSONObj
             los(ausgefuellt())
         }
         dialog.setContentView(v)
-        dialog.behavior.state = BottomSheetBehavior.STATE_EXPANDED
-        dialog.behavior.skipCollapsed = true
     }
 
     /** Homes said no, or nothing: why, and the button is there again. */

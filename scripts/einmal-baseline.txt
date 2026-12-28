@@ -1,5 +1,39 @@
 code cloud/dopp/homes/hochladen/Auftraege.kt cloud/dopp/homes/standort/Import.kt
 code cloud/dopp/homes/konto/KalenderAbgleich.kt cloud/dopp/homes/konto/KontakteAbgleich.kt
+form app/src/main/res/drawable/seg_homes.xml 20
+form app/src/main/res/drawable/tile_homes.xml 20
+form app/src/main/res/drawable/widget_bg.xml 22
+form app/src/main/res/drawable/widget_hoeren_bild.xml 14
+form app/src/main/res/drawable/widget_kachel.xml 19
+kopf app/src/main/res/layout/activity_home.xml
+kopf app/src/main/res/layout/activity_kontakt_fragen.xml
+kopf app/src/main/res/layout/activity_spieler.xml
+kopf app/src/main/res/layout/activity_tag.xml
+kopf app/src/main/res/layout/activity_widget_config.xml
+schrift app/src/main/res/layout/activity_ausloeser.xml 12
+schrift app/src/main/res/layout/activity_home.xml 16
+schrift app/src/main/res/layout/activity_spieler.xml 12
+schrift app/src/main/res/layout/austausch_ankunft.xml 26
+schrift app/src/main/res/layout/dialog_qr.xml 20
+schrift app/src/main/res/layout/energie_verlauf.xml 12
+schrift app/src/main/res/layout/energie_zahl.xml 20
+schrift app/src/main/res/layout/item_bereich.xml 12
+schrift app/src/main/res/layout/item_device_pick.xml 16
+schrift app/src/main/res/layout/item_einkauf_zeile.xml 20
+schrift app/src/main/res/layout/item_einrichtung.xml 16
+schrift app/src/main/res/layout/item_hinweis.xml 20
+schrift app/src/main/res/layout/item_musik_mix.xml 24
+schrift app/src/main/res/layout/item_room_header.xml 12
+schrift app/src/main/res/layout/item_spur.xml 16
+schrift app/src/main/res/layout/item_teilen.xml 16
+schrift app/src/main/res/layout/kontakt_kopf.xml 26
+schrift app/src/main/res/layout/widget_device.xml 11
+schrift app/src/main/res/layout/widget_device.xml 12
+schrift app/src/main/res/layout/widget_device_klein.xml 11
+schrift app/src/main/res/layout/widget_device_klein.xml 12
+schrift app/src/main/res/layout/widget_device_wide.xml 14
+schrift app/src/main/res/values/themes.xml Widget.Homes.Button.Control 14
+schrift app/src/main/res/values/themes.xml Widget.Homes.Button.Farbe 14
 wort appName assistent_name konto_label share_title
 wort archiv_label archiv_titel
 wort auftraege_anhang_datei_zeile hoeren_auf_box

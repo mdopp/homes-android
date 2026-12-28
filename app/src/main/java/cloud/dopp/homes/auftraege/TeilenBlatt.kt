@@ -12,8 +12,7 @@ import android.widget.LinearLayout
 import android.widget.ProgressBar
 import android.widget.TextView
 import cloud.dopp.homes.R
-import com.google.android.material.bottomsheet.BottomSheetBehavior
-import com.google.android.material.bottomsheet.BottomSheetDialog
+import cloud.dopp.homes.ui.UntenBlatt
 
 /**
  * The share's sheet (Teilen → Homes, owner 2026-12-08; `sheet_teilen.xml`), in the Aufträge' own look: what was
@@ -29,7 +28,7 @@ class TeilenBlatt(private val a: Activity) {
     /** Idle (ready to send), running, done, failed, timed out. */
     enum class Zustand { BEREIT, LAEUFT, FERTIG, FEHLER, ZEIT }
 
-    val dialog = BottomSheetDialog(a, R.style.Theme_Homes_Sheet)
+    val dialog = UntenBlatt(a)
     private val v = LayoutInflater.from(dialog.context).inflate(R.layout.sheet_teilen, FrameLayout(dialog.context), false)
     private val lageText: TextView = v.findViewById(R.id.teilen_lage)
     internal val senden: Button = v.findViewById(R.id.teilen_senden)
@@ -68,8 +67,6 @@ class TeilenBlatt(private val a: Activity) {
         senden.setOnClickListener { karte?.let(oeffnen) ?: beimSenden() }
         abbrechen.setOnClickListener { dialog.dismiss() }
         dialog.setContentView(v)
-        dialog.behavior.state = BottomSheetBehavior.STATE_EXPANDED
-        dialog.behavior.skipCollapsed = true
         neben(NEU, neu())
         ziele(null, a.getString(R.string.teilen_ziele_laden), null)
         knoepfe()

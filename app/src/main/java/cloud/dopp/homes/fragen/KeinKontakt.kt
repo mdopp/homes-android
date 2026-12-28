@@ -17,8 +17,7 @@ import cloud.dopp.homes.data.Napi.KannKey
 import cloud.dopp.homes.kann.Teilen
 import cloud.dopp.homes.seite.Adresse
 import cloud.dopp.homes.ui.ShareActivity
-import com.google.android.material.bottomsheet.BottomSheetBehavior
-import com.google.android.material.bottomsheet.BottomSheetDialog
+import cloud.dopp.homes.ui.UntenBlatt
 
 /**
  * Share → „Daten erfragen (Homes)“ with something that is no contact (owner 2026-12-08): the entry takes `text/plain`,
@@ -36,7 +35,7 @@ class KeinKontakt(private val a: Activity, private val geteilt: Intent, wege: Se
     /** What the card shows: a title, the site or the address, the text's start. */
     data class Vorschau(val titel: String, val ort: String?, val auszug: String?)
 
-    val dialog = BottomSheetDialog(a, R.style.Theme_Homes_Sheet)
+    val dialog = UntenBlatt(a)
     private val v = LayoutInflater.from(dialog.context).inflate(R.layout.sheet_kein_kontakt, FrameLayout(dialog.context), false)
     internal val merken: Button = v.findViewById(R.id.kein_kontakt_merken)
     internal val auftrag: Button = v.findViewById(R.id.kein_kontakt_auftrag)
@@ -49,8 +48,6 @@ class KeinKontakt(private val a: Activity, private val geteilt: Intent, wege: Se
         auftrag.setOnClickListener { weiter(Weg.AUFTRAG) }
         abbrechen.setOnClickListener { dialog.dismiss() }
         dialog.setContentView(v)
-        dialog.behavior.state = BottomSheetBehavior.STATE_EXPANDED
-        dialog.behavior.skipCollapsed = true
     }
 
     /** The card: [p]'s title, its site or address, the start of its text; no picture. */

@@ -46,6 +46,9 @@ class Kopf(ctx: Context, attrs: AttributeSet?) : Rutschkopf(ctx, attrs) {
     var gross = false
         set(g) { field = g; requestLayout() }
 
+    /** Whether it is large now, and not only began so. */
+    val istGross get() = gross && ((parent as? View)?.top ?: 0) == 0
+
     init {
         eigene.forEach(::addView)
         listOf(logo, homes, strich, zeichen).forEach { it.importantForAccessibility = IMPORTANT_FOR_ACCESSIBILITY_NO }
@@ -157,7 +160,7 @@ class Kopf(ctx: Context, attrs: AttributeSet?) : Rutschkopf(ctx, attrs) {
         fun vonAussen(a: Activity, vorher: Bundle?): Boolean {
             val eben = SystemClock.elapsedRealtime() - geklickt < FRISCH
             geklickt = -FRISCH
-            return vorher == null && (eben || a.isTaskRoot)
+            return vorher == null && (Reiter.gross(a) ?: (eben || a.isTaskRoot))
         }
     }
 }

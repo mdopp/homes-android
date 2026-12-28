@@ -28,11 +28,10 @@ import cloud.dopp.homes.fragen.KontaktFragenActivity
 import cloud.dopp.homes.fragen.Weitergeben
 import cloud.dopp.homes.ui.KartenBlatt
 import cloud.dopp.homes.ui.Kopf
+import cloud.dopp.homes.ui.UntenBlatt
 import cloud.dopp.homes.ui.karte
 import cloud.dopp.homes.ui.zeile
 import cloud.dopp.homes.widget.HomesPages
-import com.google.android.material.bottomsheet.BottomSheetBehavior
-import com.google.android.material.bottomsheet.BottomSheetDialog
 import org.json.JSONArray
 import org.json.JSONObject
 import java.text.SimpleDateFormat
@@ -235,10 +234,8 @@ class EinladenActivity : KartenBlatt(R.string.gaeste, HomesPages.GAESTE, Napi.GA
     private fun zeigen() {
         val url = link?.second ?: return
         angebot.abbrechen()
-        val d = BottomSheetDialog(this, R.style.Theme_Homes_Sheet)
+        val d = UntenBlatt(this)
         d.setContentView(R.layout.gast_qr)
-        d.behavior.state = BottomSheetBehavior.STATE_EXPANDED
-        d.behavior.skipCollapsed = true
         d.findViewById<ImageView>(R.id.gast_qr)?.run { setImageBitmap(Visitenkarte.qrBild(url, layoutParams.width)) }
         d.findViewById<View>(R.id.gast_schicken)?.setOnClickListener {
             d.dismiss()

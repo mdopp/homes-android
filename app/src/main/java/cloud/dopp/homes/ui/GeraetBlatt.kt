@@ -7,8 +7,8 @@ import android.view.View
 import android.view.ViewGroup
 import android.widget.Button
 import android.widget.LinearLayout
-import android.widget.ScrollView
 import android.widget.TextView
+import androidx.core.widget.NestedScrollView
 import cloud.dopp.homes.R
 import cloud.dopp.homes.data.ApiClient
 import cloud.dopp.homes.data.Automation
@@ -23,8 +23,6 @@ import cloud.dopp.homes.widget.ActionItem
 import cloud.dopp.homes.widget.ActionSheet
 import cloud.dopp.homes.widget.ActionTone
 import cloud.dopp.homes.widget.Unterwegs
-import com.google.android.material.bottomsheet.BottomSheetBehavior
-import com.google.android.material.bottomsheet.BottomSheetDialog
 import com.google.android.material.progressindicator.LinearProgressIndicator
 import kotlin.concurrent.thread
 
@@ -73,7 +71,7 @@ class GeraetBlatt(
     }
     /** The map's picture at its stand (`/napi/geraet/karte`); off the main thread. */
     var karteHolen: (entityId: String, stand: String) -> ApiClient.Karte = { id, v -> ApiClient(activity.applicationContext).saugerKarte(id, v) }
-    val dialog = BottomSheetDialog(activity, R.style.Theme_Homes_Sheet)
+    val dialog = UntenBlatt(activity)
 
     private val ctx = dialog.context
     private val inhalt = LinearLayout(ctx).apply { orientation = LinearLayout.VERTICAL }
@@ -133,10 +131,8 @@ class GeraetBlatt(
         inhalt.setPadding(pad, pad, pad, pad)
         inhalt.clipChildren = false // the slider's round end stands over the edge
         inhalt.clipToPadding = false
-        dialog.setContentView(ScrollView(ctx).apply { addView(inhalt) })
+        dialog.setContentView(NestedScrollView(ctx).apply { addView(inhalt) })
         dialog.setCanceledOnTouchOutside(true)
-        dialog.behavior.state = BottomSheetBehavior.STATE_EXPANDED
-        dialog.behavior.skipCollapsed = true
         inhalt.viewTreeObserver.addOnWindowFocusChangeListener { fokus -> if (!fokus) fahrer.loslassen() } // hidden, the shade: it stops
         zeichnen()
     }

@@ -334,7 +334,12 @@ before the gate, so the old findings pass while nothing new joins them.
   fails on an AlertDialog, a second search field, a text under two names and
   60 equal tokens of Kotlin in two places. Two screens that show the same
   thing (the speakers, a list) use the same code; the check cannot see that a
-  copy was written differently, you can. Baseline: `scripts/einmal-baseline.txt`.
+  copy was written differently, you can. It also fails on what strays from the
+  page patterns (owner 2026-12-28: „Baue solche Design Tests“): a tab that opens
+  a page (`ui/Reiter.kt`), a sheet not made by `ui/UntenBlatt.kt` or scrolling in
+  a plain ScrollView, a page without the shared head, a text size or corner of
+  its own. `ReiterTest` tries tabs and a sheet by hand.
+  Baseline: `scripts/einmal-baseline.txt`.
 - **Line caps** (`sh scripts/loc.sh`): each package's production lines
   under its cap, set at its size on 2026-11-03 plus 5 %; tests are counted,
   not capped. Raising a cap is the owner's call, in the same PR, with its
