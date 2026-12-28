@@ -56,12 +56,7 @@ class EinstellungenActivity : AppCompatActivity() {
         setContentView(R.layout.activity_einstellungen)
         padForSystemBars(findViewById(R.id.einstellungen_root))
         findViewById<View>(R.id.logout_btn).setOnClickListener {
-            // the start screen unpairs as it always did, and shows the pairing
-            startActivity(
-                Intent(this, HomeActivity::class.java).putExtra(HomeActivity.EXTRA_ENTKOPPELN, true)
-                    .addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP),
-            )
-            finish()
+            start(HomeActivity.EXTRA_ENTKOPPELN) // unpairs as it always did, and shows the pairing
         }
         findViewById<TextView>(R.id.app_version).text = getString(
             R.string.app_version_fmt,
@@ -84,7 +79,7 @@ class EinstellungenActivity : AppCompatActivity() {
         gruppe(R.id.zahnrad_sichert, sichert())
         gruppe(R.id.zahnrad_teilt, teilt())
         gruppe(R.id.zahnrad_haus, haus())
-        gruppe(R.id.zahnrad_app, listOf(testversionen()))
+        gruppe(R.id.zahnrad_app, listOf(testversionen(), display()))
         if (Telefon.ueberfaellig(this).isNotEmpty()) { // Daten sichern is the first row wherever a part is set up
             findViewById<View>(R.id.zahnrad_sichert).findViewById<TextView>(R.id.einr_unter).setTextColor(getColor(R.color.gestaltung_accent))
         }
@@ -148,6 +143,15 @@ class EinstellungenActivity : AppCompatActivity() {
             NeueVersion.setzeTest(this, !an)
             render()
         }
+    }
+
+    /** This device stops being somebody's and shows the room's page (owner 2026-12-28: „von einem User oder Gast zu einem Display“). */
+    private fun display() = Reihe(R.drawable.ic_modul_kalender, getString(R.string.anzeige_werden), getString(R.string.anzeige_werden_was)) { start(HomeActivity.EXTRA_DISPLAY) }
+
+    /** The start screen, to do [was]. */
+    private fun start(was: String) {
+        startActivity(Intent(this, HomeActivity::class.java).putExtra(was, true).addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP))
+        finish()
     }
 
     private fun anAus(an: Boolean) = getString(if (an) R.string.wort_an else R.string.wort_aus)

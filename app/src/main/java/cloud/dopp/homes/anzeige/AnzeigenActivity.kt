@@ -116,6 +116,10 @@ class AnzeigenActivity : Blatt(R.string.anzeigen, "anzeigen", Napi.ANZEIGEN) {
         d.setContentView(R.layout.gast_qr)
         d.findViewById<ImageView>(R.id.gast_qr)?.run { setImageBitmap(Visitenkarte.qrBild(link, layoutParams.width)) }
         d.findViewById<TextView>(R.id.gast_qr_was)?.setText(R.string.anzeigen_code_was)
+        d.findViewById<TextView>(R.id.gast_qr_link)?.run { // the way to the app without a camera; the code itself nobody types
+            text = link.substringAfter("://").substringBefore('#')
+            isVisible = true
+        }
         listOf(R.id.gast_schicken, R.id.gast_nfc).forEach { d.findViewById<View>(it)?.isVisible = false }
         d.window?.let { w -> w.attributes = w.attributes.apply { screenBrightness = WindowManager.LayoutParams.BRIGHTNESS_OVERRIDE_FULL } }
         d.setOnDismissListener { holen() }

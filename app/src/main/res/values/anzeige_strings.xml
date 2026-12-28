@@ -9,6 +9,10 @@
     <string name="anzeige">Display</string>
     <string name="anzeige_frage">Dieses Gerät wird ein Display bei %1$s. Es zeigt dann immer Uhr, Termine und Einkaufsliste, für alle im Raum.</string>
     <string name="anzeige_frage_titel">Als Display einrichten?</string>
+    <string name="anzeige_frage_konto">Dein Konto wird dabei auf diesem Gerät abgemeldet.</string>
+    <string name="anzeige_werden">Als Display nutzen</string>
+    <string name="anzeige_werden_was">Uhr, Termine, Einkauf und Timer für alle im Raum</string>
+    <string name="anzeige_werden_code">Scanne den Code, den ein Admin in Homes unter „Displays“ zeigt.</string>
     <string name="anzeige_heute_frei">Heute steht nichts an.</string>
     <string name="anzeige_morgen">Morgen: %1$s</string>
     <string name="anzeige_kalender_fehlt">Der Kalender antwortet gerade nicht.</string>
@@ -52,7 +56,7 @@
     <string name="anzeigen_neu">Neues Display</string>
     <string name="anzeigen_keins">Noch kein Display</string>
     <string name="anzeigen_was">Ein altes Tablet zeigt in der Küche Uhr, Termine, Einkaufsliste und Timer. Scanne dafür mit dem Tablet den Code von „Neues Display“.</string>
-    <string name="anzeigen_code_was">1. Mit der Kamera des Tablets scannen: Du bekommst die Homes-App.\n2. Homes öffnen, „Code scannen“ antippen und denselben Code noch einmal scannen.\n\nDas Tablet muss in eurem WLAN sein. Der Code gilt zehn Minuten.</string>
+    <string name="anzeigen_code_was">1. Mit der Kamera des Tablets scannen oder die Adresse dort im Browser eintippen: Du bekommst die Homes-App.\n2. Homes öffnen, „Code scannen“ antippen und denselben Code noch einmal scannen.\n\nDas Tablet muss in eurem WLAN sein. Der Code gilt zehn Minuten.</string>
     <string name="anzeigen_ohne_raum">Noch ohne Raum</string>
     <string name="anzeigen_eins">Display: %1$s</string>
     <string name="anzeigen_akku">Akku %1$d %%</string>
