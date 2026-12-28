@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The devices that open the photos from anywhere (homes ADR 0013). -->
+<resources>
+    <string name="foto_geraete">Fotos von überall</string>
+    <string name="foto_geraete_adresse">Adresse für diese Geräte</string>
+    <string name="foto_geraete_keins">Noch kein Gerät</string>
+    <string name="foto_geraete_was">Nur Geräte aus dieser Liste kommen von unterwegs an eure Fotos in Immich. Zu Hause ändert sich nichts.</string>
+    <string name="foto_geraete_neu">Neues Gerät</string>
+    <string name="foto_geraete_name">Zum Beispiel „PC von Kim“</string>
+    <string name="foto_geraete_anlegen">Zertifikat erstellen</string>
+    <string name="foto_geraete_code_was">1. Aufs Handy: diesen Code dort scannen. Auf den PC: den Link schicken und dort öffnen. Er gilt einen Tag und nur einmal.\n2. Das Passwort siehst du nur jetzt. Sag es am besten am Telefon, statt es mit dem Link zu schicken.</string>
+    <string name="foto_geraete_wartet">Noch nicht heruntergeladen</string>
+    <string name="foto_geraete_nie">Heruntergeladen, noch nicht benutzt</string>
+    <string name="foto_geraete_zuletzt">Zuletzt benutzt am %1$s</string>
+    <string name="foto_geraete_bis">%1$s. Das Zertifikat gilt bis %2$s.</string>
+    <string name="foto_geraete_sperren_frage">Das Gerät kommt dann sofort nicht mehr von unterwegs an die Fotos. Schon gesicherte Bilder bleiben.</string>
+</resources>

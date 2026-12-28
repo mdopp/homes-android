@@ -406,6 +406,11 @@
             android:label="@string/anzeigen"
             android:theme="@style/Theme.Homes" />
         <activity
+            android:name=".fotos.GeraeteActivity"
+            android:exported="false"
+            android:label="@string/foto_geraete"
+            android:theme="@style/Theme.Homes" />
+        <activity
             android:name=".anzeige.KinderActivity"
             android:exported="false"
             android:label="@string/kinder"

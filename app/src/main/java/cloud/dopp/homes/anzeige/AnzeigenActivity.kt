@@ -1,11 +1,7 @@
 package cloud.dopp.homes.anzeige
 
-import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
-import android.view.WindowManager
-import android.widget.Button
-import android.widget.ImageView
 import android.widget.TextView
 import androidx.core.view.isVisible
 import cloud.dopp.homes.R
@@ -14,7 +10,7 @@ import cloud.dopp.homes.data.Napi
 import cloud.dopp.homes.data.Napi.AnzeigenJson
 import cloud.dopp.homes.data.asBody
 import cloud.dopp.homes.data.json
-import cloud.dopp.homes.teilen.Visitenkarte
+import cloud.dopp.homes.teilen.codeBlatt
 import cloud.dopp.homes.ui.Blatt
 import cloud.dopp.homes.ui.UntenBlatt
 import cloud.dopp.homes.ui.karte
@@ -40,14 +36,7 @@ class AnzeigenActivity : Blatt(R.string.anzeigen, "anzeigen", Napi.ANZEIGEN) {
                 setOnClickListener { eins(o, d) }
             }
         }
-        val rand = findViewById<ViewGroup>(R.id.blatt_rand)
-        if (rand.findViewWithTag<View>(NEU) == null) {
-            val b = LayoutInflater.from(this).inflate(R.layout.gaeste_knopf, rand, false) as Button
-            b.tag = NEU
-            b.setText(R.string.anzeigen_neu)
-            b.setOnClickListener { neu(b) }
-            rand.addView(b)
-        }
+        randKnopf(R.string.anzeigen_neu, ::neu)
         nachfragen(o, alle)
     }
 
@@ -112,26 +101,19 @@ class AnzeigenActivity : Blatt(R.string.anzeigen, "anzeigen", Napi.ANZEIGEN) {
     private fun tun(tun: String, id: String, name: String?) =
         tun(Napi.ANZEIGEN_TUN, Napi.ANZEIGEN_TUN.json(tun, id, name, null).asBody(), null, R.string.wort_moment) {}
 
-    /** A new one's code, black on white and as bright as the phone gets; good once, for ten minutes. */
+    /** A new one's code; good once, for ten minutes. */
     private fun neu(knopf: TextView) = tun(Napi.ANZEIGEN_TUN, Napi.ANZEIGEN_TUN.json("neu", null, null, null).asBody(), knopf, R.string.wort_moment) { o ->
         val link = o?.let { HomesHttp.text(it, AnzeigenJson.SEITE) } ?: return@tun
-        val d = UntenBlatt(this)
-        d.setContentView(R.layout.gast_qr)
-        d.findViewById<ImageView>(R.id.gast_qr)?.run { setImageBitmap(Visitenkarte.qrBild(link, layoutParams.width)) }
+        val d = codeBlatt(this, link)
         d.findViewById<TextView>(R.id.gast_qr_was)?.setText(R.string.anzeigen_code_was)
         d.findViewById<TextView>(R.id.gast_qr_link)?.run { // the way to the app without a camera; the code itself nobody types
             text = link.substringAfter("://").substringBefore('#')
             isVisible = true
         }
         listOf(R.id.gast_schicken, R.id.gast_nfc).forEach { d.findViewById<View>(it)?.isVisible = false }
-        d.window?.let { w -> w.attributes = w.attributes.apply { screenBrightness = WindowManager.LayoutParams.BRIGHTNESS_OVERRIDE_FULL } }
         d.setOnDismissListener { holen() }
         d.show()
         code = d
         holen()
-    }
-
-    private companion object {
-        const val NEU = "neu"
     }
 }
