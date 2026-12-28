@@ -206,6 +206,14 @@ class HausTest {
         bis("its own pause") { gesagt.any { "wohnen" in it && "\"pause\"" in it } }
         knopf(blatt(), "Radio Moos").performClick()
         assertEquals(RaumActivity::class.java.name, shadowOf(a).nextStartedActivity.component!!.className)
+    }
+
+    /** Apart from the sheet: under Robolectric a window left waiting for its frame holds back every later message. */
+    @Test
+    fun aQuietHouseHasNoBar() {
+        lesen()
+        val a = Robolectric.buildActivity(HoerenActivity::class.java).setup().get()
+        bis("the line") { a.findViewById<View>(R.id.laeuft_haus).visibility == View.VISIBLE }
         lesen(listOf())
         bis("quiet house, no bar") { a.findViewById<View>(R.id.laeuft).visibility == View.GONE }
     }
