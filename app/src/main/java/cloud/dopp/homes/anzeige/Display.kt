@@ -4,7 +4,7 @@ import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
-import android.net.Uri
+import androidx.core.net.toUri
 import cloud.dopp.homes.HomesConfig
 import cloud.dopp.homes.data.HomesHttp
 import cloud.dopp.homes.data.Napi
@@ -40,7 +40,7 @@ object Display {
 
     /** [text] as `cloud.dopp.homes://display?server=…&code=…`; null when it is none, or not https. */
     fun code(text: String): Code? = runCatching {
-        val u = Uri.parse(text.trim())
+        val u = text.trim().toUri()
         if (u.scheme != HomesConfig.SCHEME || u.host != HOST) return null
         val server = u.getQueryParameter(HomesConfig.SETUP_SERVER_PARAM)?.let(ServerStore::normalize) ?: return null
         Code(server, u.getQueryParameter(HomesConfig.PAIR_CODE_PARAM)?.ifBlank { null } ?: return null)

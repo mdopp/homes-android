@@ -16,7 +16,10 @@
     <string name="anzeige_einkauf_zahl">Einkaufen · %1$d</string>
     <string name="anzeige_einkauf_leer">Alles da.</string>
     <string name="anzeige_einkauf_fehlt">Die Einkaufsliste antwortet gerade nicht.</string>
-    <string name="anzeige_weitere">und %1$d weitere</string>
+    <plurals name="anzeige_weitere">
+        <item quantity="one">und noch eins</item>
+        <item quantity="other">und %1$d weitere</item>
+    </plurals>
     <string name="anzeige_laeuft">Läuft: %1$s</string>
     <string name="anzeige_pausiert">Pausiert: %1$s</string>
     <string name="anzeige_strom">Strom gerade, in kW</string>

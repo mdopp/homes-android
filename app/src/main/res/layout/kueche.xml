@@ -3,6 +3,7 @@
 <FrameLayout
     xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:background="@color/gestaltung_bg">
@@ -128,13 +129,14 @@
                 </com.google.android.material.chip.ChipGroup>
                 <LinearLayout
                     android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
+                    android:layout_height="0dp"
                     android:layout_weight="1"
                     android:orientation="horizontal"
                     android:id="@+id/kueche_mitte"
                     android:layout_marginTop="@dimen/space_md"
                     android:layout_marginBottom="@dimen/space_md"
-                    android:baselineAligned="false">
+                    android:baselineAligned="false"
+                    tools:ignore="NestedWeights">
                     <LinearLayout
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
@@ -230,6 +232,7 @@
                             android:textColor="@color/gestaltung_homes"
                             android:layout_marginBottom="@dimen/space_sm" />
                         <LinearLayout
+                        android:baselineAligned="false"
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
                             android:orientation="horizontal">

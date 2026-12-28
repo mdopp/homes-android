@@ -4,6 +4,7 @@ import android.graphics.drawable.GradientDrawable
 import android.view.Gravity
 import android.view.View
 import android.view.ViewGroup
+import android.widget.FrameLayout
 import android.widget.LinearLayout
 import android.widget.TextView
 import androidx.annotation.ColorRes
@@ -23,7 +24,7 @@ class KuecheBild(
     private val tun: (tun: String, id: String?, name: String?, sekunden: Int?) -> Unit,
     private val abmelden: () -> Unit,
 ) {
-    val wurzel: View = a.layoutInflater.inflate(R.layout.kueche, null)
+    val wurzel: View = a.layoutInflater.inflate(R.layout.kueche, FrameLayout(a), false)
     var licht = Licht.HELL
         private set
     private val breit = a.resources.configuration.screenWidthDp >= BREIT
@@ -122,7 +123,7 @@ class KuecheBild(
             g.addView(z)
         }
         when {
-            da.size > zeilen -> leise(g, a.getString(R.string.anzeige_weitere, da.size - zeilen))
+            da.size > zeilen -> leise(g, a.resources.getQuantityString(R.plurals.anzeige_weitere, da.size - zeilen, da.size - zeilen))
             da.isEmpty() -> leise(g, if (l.fehlt("einkauf")) R.string.anzeige_einkauf_fehlt else R.string.anzeige_einkauf_leer)
         }
     }
