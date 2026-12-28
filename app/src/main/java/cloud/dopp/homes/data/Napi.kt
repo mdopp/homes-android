@@ -2018,12 +2018,25 @@ object Napi {
         const val FEHLER = AnzeigeJson.FEHLER
     }
 
+    /** A display as a child's player (homes#647): what a parent chose, and what there is to choose from. */
+    object KinderJson {
+        const val KINDER = "kinder"
+        const val AUSWAHL = "auswahl"
+        const val BOX = "box"
+        const val BOXEN = "boxen"
+        const val LAUT = "laut"
+        const val DINGE = "dinge"
+        const val ART = NotizJson.ART
+        const val TITEL = BlattJson.TITEL
+        const val STUMM = AnzeigeJson.STUMM
+    }
+
     private val ANZEIGE_TAT = listOf(FuerDichJson.TUN, AnzeigeJson.ID, AnzeigeJson.NAME, AnzeigeTat.SEKUNDEN, AnzeigeTat.PROZENT)
     val ANZEIGE_KOPPELN = Endpoint(Method.POST, "/napi/anzeige/koppeln", body = listOf("code"), reply = listOf(AnzeigeKeyJson))
     val ANZEIGE = Endpoint(Method.GET, "/napi/anzeige", reply = listOf(AnzeigeJson))
     val ANZEIGE_TUN = Endpoint(Method.POST, "/napi/anzeige", body = ANZEIGE_TAT, reply = listOf(AnzeigeJson))
     val ANZEIGEN = Endpoint(Method.GET, "/napi/anzeigen", reply = listOf(AnzeigenJson))
-    val ANZEIGEN_TUN = Endpoint(Method.POST, "/napi/anzeigen", body = listOf(FuerDichJson.TUN, AnzeigeJson.ID, AnzeigeJson.NAME), reply = listOf(AnzeigenJson))
+    val ANZEIGEN_TUN = Endpoint(Method.POST, "/napi/anzeigen", body = listOf(FuerDichJson.TUN, AnzeigeJson.ID, AnzeigeJson.NAME, KinderJson.KINDER), reply = listOf(AnzeigenJson, KinderJson))
 
     /** What Notizen, Dokumente and Energie say alike (owner 2026-12-26): [HINWEIS] why there is nothing, [SUCHE] what was looked for. */
     object SeiteJson {

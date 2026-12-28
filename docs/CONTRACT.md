@@ -1861,6 +1861,9 @@ to check (`verbindung/BoxWeg.kt`, channel `box`, low importance).
   away, the key goes. Its alias `.anzeige.Start` is offered as Android's start screen only while it is a display.
   `app` on its page is the newest version: „neue Version“ beside the room, installed by a tap there (`neu/NeueVersion.kt`).
   **`/napi/anzeigen`** is an admin's phone (`anzeigen` in `/napi/kann`'s `mehr`): `{tun: neu | raum | dose | pruefen | weg, id, name}`. `fragen` on a display: its room is known, its plug was never said; `pruefen` only answers, in `vorsicht`, what speaks against a plug.
+  A display can be a child's player (homes#647, `anzeige/KinderActivity.kt`): `{tun: auswahl}` only answers, `auswahl: {dinge: [{art:
+  podcast | buch, id, titel}], boxen: [{id, name, raum}], stumm?: [podcasts | buecher | boxen]}`, the parent's own; `{tun: kinder, id,
+  kinder: {box, laut: %, dinge}}` sets it, without `kinder` it is a room's page again; each of `anzeigen` carries its `kinder`.
 - **`GET /napi/gaeste`** (owner 2026-12-26, homes ADR 0007 §8; an admin's device, `gaeste` in `/napi/kann`'s `mehr`; else 403) →
   `{karten: [as above, one per invitation], raeume: [{name, wert?, dinge: [{id, name}]}], musik?: [{feld, wert, text}], stumm?}`:
   „Einladen“. **`POST /napi/gaeste`** `{tun: neu, name, raum: [], geraet: [], musik: [], liste: [], bis}` (`bis` a day, empty:

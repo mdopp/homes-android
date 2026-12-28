@@ -405,6 +405,11 @@
             android:exported="false"
             android:label="@string/anzeigen"
             android:theme="@style/Theme.Homes" />
+        <activity
+            android:name=".anzeige.KinderActivity"
+            android:exported="false"
+            android:label="@string/kinder"
+            android:theme="@style/Theme.Homes" />
         <!-- The kitchen's display (homes#637). Its alias is this tablet's start screen, offered only once it is a display
              (anzeige/Display.kt): after a restart Android opens the start screen, and no app may open itself. -->
         <activity

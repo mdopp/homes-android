@@ -71,7 +71,7 @@ class AnzeigenActivity : Blatt(R.string.anzeigen, "anzeigen", Napi.ANZEIGEN) {
             val (dose, name) = alle[i]
             val nimm = { tun("dose", d.optString(AnzeigenJson.ID), dose) }
             if (dose.isEmpty()) return@wahl nimm()
-            tun(Napi.ANZEIGEN_TUN, Napi.ANZEIGEN_TUN.json("pruefen", null, dose).asBody(), null, R.string.wort_moment) { a ->
+            tun(Napi.ANZEIGEN_TUN, Napi.ANZEIGEN_TUN.json("pruefen", null, dose, null).asBody(), null, R.string.wort_moment) { a ->
                 val satz = a?.let { HomesHttp.text(it, AnzeigenJson.VORSICHT) }
                 if (satz != null) Frage.ja(this, name, satz, ActionItem(R.string.anzeigen_dose_trotzdem, icon = R.drawable.ic_laden)) { nimm() } else if (a != null) nimm()
             }
@@ -96,6 +96,9 @@ class AnzeigenActivity : Blatt(R.string.anzeigen, "anzeigen", Napi.ANZEIGEN) {
                     val r = worte(o, AnzeigenJson.RAEUME)
                     Frage.wahl(this, R.string.anzeigen_raum, r, r.indexOf(d.optString(AnzeigenJson.RAUM))) { tun("raum", id, r[it]) }
                 },
+                ActionItem(R.string.kinder, icon = R.drawable.ic_modul_podcasts, unter = R.string.kinder_unter) to {
+                    startActivity(KinderActivity.fuer(this, id))
+                },
                 ActionItem(R.string.anzeigen_dose, icon = R.drawable.ic_laden) to {
                     dose(o, d)
                 },
@@ -107,10 +110,10 @@ class AnzeigenActivity : Blatt(R.string.anzeigen, "anzeigen", Napi.ANZEIGEN) {
     }
 
     private fun tun(tun: String, id: String, name: String?) =
-        tun(Napi.ANZEIGEN_TUN, Napi.ANZEIGEN_TUN.json(tun, id, name).asBody(), null, R.string.wort_moment) {}
+        tun(Napi.ANZEIGEN_TUN, Napi.ANZEIGEN_TUN.json(tun, id, name, null).asBody(), null, R.string.wort_moment) {}
 
     /** A new one's code, black on white and as bright as the phone gets; good once, for ten minutes. */
-    private fun neu(knopf: TextView) = tun(Napi.ANZEIGEN_TUN, Napi.ANZEIGEN_TUN.json("neu", null, null).asBody(), knopf, R.string.wort_moment) { o ->
+    private fun neu(knopf: TextView) = tun(Napi.ANZEIGEN_TUN, Napi.ANZEIGEN_TUN.json("neu", null, null, null).asBody(), knopf, R.string.wort_moment) { o ->
         val link = o?.let { HomesHttp.text(it, AnzeigenJson.SEITE) } ?: return@tun
         val d = UntenBlatt(this)
         d.setContentView(R.layout.gast_qr)
