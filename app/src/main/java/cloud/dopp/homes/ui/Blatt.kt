@@ -6,6 +6,7 @@ import android.os.Handler
 import android.os.Looper
 import android.view.View
 import android.view.ViewGroup
+import android.widget.Button
 import android.widget.TextView
 import androidx.annotation.StringRes
 import androidx.appcompat.app.AppCompatActivity
@@ -59,6 +60,19 @@ abstract class Blatt(@StringRes private val titel: Int, private val seite: Strin
 
     /** The question asked last; an older one's answer is not shown any more. */
     private var frage = 0
+
+    /** The page's one new thing, at the bottom edge under the thumb; drawn once. */
+    protected fun randKnopf(@StringRes wort: Int, tap: (Button) -> Unit) {
+        val rand = findViewById<ViewGroup>(R.id.blatt_rand)
+        if (rand.findViewWithTag<View>(wort) != null) return
+        rand.addView(
+            (layoutInflater.inflate(R.layout.gaeste_knopf, rand, false) as Button).apply {
+                tag = wort
+                setText(wort)
+                setOnClickListener { tap(this) }
+            },
+        )
+    }
 
     /** What is asked of whom: Homes, as this phone's person; null while there is none. [e] null: a page that is not Homes' own API. */
     protected open fun anfrage(e: Napi.Endpoint?, body: RequestBody?): Request? {

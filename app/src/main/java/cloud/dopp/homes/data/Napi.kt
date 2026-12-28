@@ -936,6 +936,7 @@ object Napi {
         const val APPS = "apps" // the area „apps“: Laib's list of the box's pages at apps.<domain>/ (owner 2026-12-09)
         const val GAESTE = "gaeste" // the tile „Gäste“, an admin's device only (homes ADR 0007 §8)
         const val ANZEIGEN = AnzeigenJson.ANZEIGEN // the household's displays, an admin's device only (homes#637)
+        const val ZERTIFIKATE = "zertifikate" // the devices for the photos from anywhere, an admin's device only (homes ADR 0013)
         const val PARTY = "party" // the party below the speakers, an admin's device only (owner 2026-12-27)
         const val LAEUFT = LAEUFT_FRAME // what plays in the house, for everybody (owner 2026-12-28)
         const val AUFTRAEGE = "auftraege" // the Aufträge, an admin's device only (laib ADR 0038 §4): the screen and „An die Werkstatt“
@@ -2037,6 +2038,22 @@ object Napi {
     val ANZEIGE_TUN = Endpoint(Method.POST, "/napi/anzeige", body = ANZEIGE_TAT, reply = listOf(AnzeigeJson))
     val ANZEIGEN = Endpoint(Method.GET, "/napi/anzeigen", reply = listOf(AnzeigenJson))
     val ANZEIGEN_TUN = Endpoint(Method.POST, "/napi/anzeigen", body = listOf(FuerDichJson.TUN, AnzeigeJson.ID, AnzeigeJson.NAME, KinderJson.KINDER), reply = listOf(AnzeigenJson, KinderJson))
+
+    /** The devices that open Immich from anywhere (homes ADR 0013); [LINK] and [PASSWORT] are a new one's, said once. */
+    object ZertifikateJson {
+        const val GERAETE = "geraete"
+        const val ID = AnzeigeJson.ID
+        const val NAME = AnzeigeJson.NAME
+        const val BIS = "bis"
+        const val GESEHEN = "gesehen"
+        const val WARTET = TeilenEingangStand.WARTET
+        const val ADRESSE = DokumenteJson.ADRESSE
+        const val LINK = "link"
+        const val PASSWORT = "passwort"
+    }
+
+    val ZERTIFIKATE = Endpoint(Method.GET, "/napi/zertifikate", reply = listOf(ZertifikateJson))
+    val ZERTIFIKATE_TUN = Endpoint(Method.POST, "/napi/zertifikate", body = listOf(FuerDichJson.TUN, AnzeigeJson.ID, AnzeigeJson.NAME), reply = listOf(ZertifikateJson))
 
     /** What Notizen, Dokumente and Energie say alike (owner 2026-12-26): [HINWEIS] why there is nothing, [SUCHE] what was looked for. */
     object SeiteJson {

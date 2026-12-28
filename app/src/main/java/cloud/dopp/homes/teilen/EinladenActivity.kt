@@ -8,11 +8,9 @@ import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
-import android.view.WindowManager
 import android.widget.Button
 import android.widget.CompoundButton
 import android.widget.EditText
-import android.widget.ImageView
 import android.widget.RadioGroup
 import android.widget.TextView
 import androidx.core.view.isVisible
@@ -27,7 +25,6 @@ import cloud.dopp.homes.data.Napi.GastNeu
 import cloud.dopp.homes.fragen.Weitergeben
 import cloud.dopp.homes.ui.KartenBlatt
 import cloud.dopp.homes.ui.Kopf
-import cloud.dopp.homes.ui.UntenBlatt
 import cloud.dopp.homes.ui.karte
 import cloud.dopp.homes.ui.zeile
 import cloud.dopp.homes.widget.HomesPages
@@ -163,9 +160,7 @@ class EinladenActivity : KartenBlatt(R.string.gaeste, HomesPages.GAESTE, Napi.GA
     private fun zeigen() {
         val url = link?.second ?: return
         angebot.abbrechen()
-        val d = UntenBlatt(this)
-        d.setContentView(R.layout.gast_qr)
-        d.findViewById<ImageView>(R.id.gast_qr)?.run { setImageBitmap(Visitenkarte.qrBild(url, layoutParams.width)) }
+        val d = codeBlatt(this, url)
         d.findViewById<View>(R.id.gast_schicken)?.setOnClickListener {
             d.dismiss()
             startActivity(Weitergeben.anders(url, getString(R.string.einladen_schicken)))
@@ -174,7 +169,6 @@ class EinladenActivity : KartenBlatt(R.string.gaeste, HomesPages.GAESTE, Napi.GA
             d.dismiss()
             angebot.starten(getString(R.string.wort_einladen), AustauschActivity.ndef(url))
         }
-        d.window?.let { w -> w.attributes = w.attributes.apply { screenBrightness = WindowManager.LayoutParams.BRIGHTNESS_OVERRIDE_FULL } }
         d.show()
     }
 

@@ -1891,6 +1891,10 @@ to check (`verbindung/BoxWeg.kt`, channel `box`, low importance).
   Their device cards say a lamp's level and colour and a blind's height, and `ha/call` takes one of `brightness_pct`,
   `color_temp_kelvin`, `rgb_color` or a `position`; `POST …/napi/geraete` `{tun: stern, entity_id, an}` changes favourites of
   their own, which begin as the inviter's (homes ADR 0007 §14, owner 2026-12-27); a device's page stays the household's.
+- **`GET /napi/zertifikate`** (owner 2026-12-28, homes ADR 0013; `zertifikate` in `mehr`, admins only): the devices that open Immich
+  from anywhere, `{geraete: [{id, name, seit, bis, gesehen, wartet}], adresse}`, times in ms. `POST {tun: "neu", name}` adds `link` and
+  `passwort`, said this once: the app draws them (`fotos/GeraeteActivity.kt`), keeps neither and never sends the password along.
+  `{tun: "sperren", id}` locks one out.
 - **`GET /napi/notizen`** (owner 2026-12-26: „Alles auf dem Handy“) `?q=` → `{notizen: [{name, titel, text?, art?}], suche?,
   hinweis?, tags?, weg?: [{id, titel, text}]}`, `tags` the subjects in use (`?q=#kochen` finds by one), `weg` deleted in the
   last 30 days; `?name=` → one, `{name, titel, art?, text, html, stand, tags?, quelle?, fest?, rezept?: {portionen?, zutaten}}`, a recipe
