@@ -9,6 +9,10 @@ import android.widget.TextView
 import androidx.core.view.ViewCompat
 import androidx.coordinatorlayout.widget.CoordinatorLayout
 import cloud.dopp.homes.einkauf.EinkaufActivity
+import cloud.dopp.homes.einkauf.ListenActivity
+import cloud.dopp.homes.einkauf.RezepteActivity
+import cloud.dopp.homes.energie.EnergieActivity
+import cloud.dopp.homes.notizen.NotizenActivity
 import cloud.dopp.homes.ui.Kopf
 import com.google.android.material.appbar.AppBarLayout
 import org.junit.Assert.assertEquals
@@ -21,6 +25,7 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
+import java.io.File
 import kotlin.math.abs
 
 /** The head of every page (gestaltung ADR 0002). */
@@ -125,6 +130,17 @@ class KopfTest {
         shadowOf(a).setIsTaskRoot(true)
         assertTrue("nothing below it", Kopf.vonAussen(a, null))
         assertFalse("turned around", Kopf.vonAussen(a, Bundle()))
+    }
+
+    /** Every page of [cloud.dopp.homes.ui.Blatt] starts large from outside; said there, not by each (owner 2026-12-28: Energie had none). */
+    @Test
+    fun everyPageStartsLargeFromOutside() {
+        for (seite in listOf(EnergieActivity::class.java, RezepteActivity::class.java, ListenActivity::class.java, NotizenActivity::class.java)) {
+            Kopf.kommtVonAussen()
+            assertTrue(seite.simpleName, Robolectric.buildActivity(seite).create().get().findViewById<Kopf>(R.id.blatt_titel).gross)
+        }
+        val wo = File("src/main/java").walk().filter { it.extension == "kt" && "Kopf.vonAussen(" in it.readText() }.map { it.name }.toSet()
+        assertEquals("a page of its own layout says it itself", setOf("Blatt.kt", "EinkaufActivity.kt", "HoerenActivity.kt", "AustauschActivity.kt"), wo)
     }
 
     @Test

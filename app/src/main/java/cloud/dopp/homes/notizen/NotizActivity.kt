@@ -39,6 +39,7 @@ import org.json.JSONObject
  * a note beside it. A recipe keeps the screen on, and its ingredients go on the shopping list.
  */
 class NotizActivity : Blatt(R.string.notiz, HomesPages.NOTIZEN, Napi.NOTIZ) {
+    override val kopfGross = false
 
     /** Which note; null while it is a new one. */
     private var name: String? = null

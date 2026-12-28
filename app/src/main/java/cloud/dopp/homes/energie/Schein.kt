@@ -41,10 +41,11 @@ internal class Schein(ctx: Context, nacht: Boolean) : Drawable() {
         canvas.withTranslation(0f, -weg.toFloat()) {
             val breit = bounds.width().toFloat()
             pinsel.shader = LinearGradient(0f, 0f, 0f, hoch, ColorUtils.blendARGB(grund, licht, HIMMEL), grund, Shader.TileMode.CLAMP)
-            drawRect(0f, 0f, breit, hoch, pinsel)
+            val rand = minOf(0, weg).toFloat() // the sky above it, behind a large head
+            drawRect(0f, rand, breit, hoch, pinsel)
             val r = hof * stift.dp
             pinsel.shader = RadialGradient(breit / 2, SONNE_Y * stift.dp, r, intArrayOf(mit(mitte, stark), mit(mitte, stark * 2 / 5), mit(mitte, 0)), floatArrayOf(0f, 0.375f, 1f), Shader.TileMode.CLAMP)
-            drawRect(0f, 0f, breit, hoch, pinsel)
+            drawRect(0f, rand, breit, hoch, pinsel)
         }
     }
 

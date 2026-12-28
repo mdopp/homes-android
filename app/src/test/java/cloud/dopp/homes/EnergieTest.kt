@@ -8,6 +8,9 @@ import android.view.MotionEvent
 import android.view.View
 import android.view.ViewGroup
 import android.widget.TextView
+import androidx.coordinatorlayout.widget.CoordinatorLayout
+import cloud.dopp.homes.ui.Kopf
+import com.google.android.material.appbar.AppBarLayout
 import androidx.test.core.app.ApplicationProvider
 import cloud.dopp.homes.data.ServerStore
 import cloud.dopp.homes.data.TokenStore
@@ -203,6 +206,27 @@ class EnergieTest {
         malen(a, "jahr$art")
         malen(seite(Wann.NACHT), "nacht$art")
         malen(seite(Wann.LEER), "leer$art")
+    }
+
+    /** By its icon the page starts as every other does: large, Homes and Energie; reading on, the light stays with the house (owner 2026-12-28). */
+    @Test
+    fun byItsIconItStartsLarge() {
+        for ((w, name) in listOf(Wann.MITTAG to "gross", Wann.NACHT to "gross-nacht")) {
+            Kopf.kommtVonAussen()
+            val a = seite(w)
+            val kopf = a.findViewById<Kopf>(R.id.blatt_titel)
+            assertTrue(kopf.gross)
+            bis("large") { kopf.height > 3 * kopf.minimumHeight }
+            malen(a, name)
+            val bar = a.findViewById<AppBarLayout>(R.id.blatt_oben)
+            val b = (bar.layoutParams as CoordinatorLayout.LayoutParams).behavior as AppBarLayout.Behavior
+            for ((teil, wie) in listOf(2 to "halb", 1 to "klein")) {
+                b.topAndBottomOffset = -bar.totalScrollRange / teil
+                bar.offsetTopAndBottom(0)
+                bar.requestLayout()
+                malen(a, "$name-$wie")
+            }
+        }
     }
 
     @Test fun asTheSketchInTheDark() = alle("")

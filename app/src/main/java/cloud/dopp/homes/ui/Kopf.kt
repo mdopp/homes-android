@@ -80,7 +80,7 @@ class Kopf(ctx: Context, attrs: AttributeSet?) : Rutschkopf(ctx, attrs) {
         val platz = b - dp(TITEL) - if (feld == null) 0 else dp(LUECKE + FELD_MIN)
         homes.measure(MeasureSpec.makeMeasureSpec(b, MeasureSpec.AT_MOST), frei)
         titel.measure(MeasureSpec.makeMeasureSpec(minOf(b, (platz / SCHRUMPF).toInt()), MeasureSpec.AT_MOST), frei)
-        val gross = grundlinie() + if (feld == null) dp(LUECKE) else dp(UNTER + FELD + space(1))
+        val gross = grundlinie() + dp(UNTER) + if (feld == null) 0 else dp(FELD + space(1))
         setMeasuredDimension(b, if (this.gross) gross else minimumHeight)
     }
 

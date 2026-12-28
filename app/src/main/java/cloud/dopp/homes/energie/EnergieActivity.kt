@@ -26,6 +26,7 @@ import cloud.dopp.homes.ui.Blatt
 import cloud.dopp.homes.ui.Kopf
 import cloud.dopp.homes.ui.zeile
 import cloud.dopp.homes.widget.HomesPages
+import com.google.android.material.appbar.AppBarLayout
 import org.json.JSONObject
 
 /**
@@ -41,6 +42,8 @@ class EnergieActivity : Blatt(R.string.energie_titel, HomesPages.ENERGIE, Napi.E
 
     private val stift by lazy { Stift(this) }
     private var schein: Schein? = null
+    private val oben by lazy { findViewById<AppBarLayout>(R.id.blatt_oben) }
+    private val rolle by lazy { findViewById<View>(R.id.blatt_inhalt).parent.parent as NestedScrollView }
 
     override val vorrat get() = "energie-$zeitraum"
 
@@ -52,7 +55,14 @@ class EnergieActivity : Blatt(R.string.energie_titel, HomesPages.ENERGIE, Napi.E
         zeitraum = savedInstanceState?.getString(EnergieJson.ZEITRAUM) ?: zeitraum
         super.onCreate(savedInstanceState)
         findViewById<Kopf>(R.id.blatt_titel).bereich(R.drawable.ic_bolt, R.color.bereich_haus)
-        (findViewById<View>(R.id.blatt_inhalt).parent.parent as NestedScrollView).setOnScrollChangeListener { _, _, y, _, _ -> schein?.weg = y }
+        rolle.setOnScrollChangeListener { _, _, _, _, _ -> mitgehen() }
+        oben.addOnOffsetChangedListener { _, _ -> mitgehen() }
+        oben.addOnLayoutChangeListener { _, _, _, _, _, _, _, _, _ -> mitgehen() }
+    }
+
+    /** The light stays behind the house, below the large head and the small one. */
+    private fun mitgehen() {
+        schein?.weg = rolle.scrollY - (oben.bottom - findViewById<View>(R.id.blatt_titel).minimumHeight)
     }
 
     override fun onSaveInstanceState(outState: Bundle) {
