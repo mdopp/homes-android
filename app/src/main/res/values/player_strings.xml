@@ -40,7 +40,6 @@
     <string name="hoeren_knopf_fuer">%1$s: %2$s</string>
     <string name="hoeren_weg_frage">Vom Handy löschen? Du kannst es jederzeit wieder laden.</string>
 
-    <string name="hoeren_min" tools:ignore="PluralsCandidate">%1$d Min.</string>
     <string name="hoeren_std" tools:ignore="PluralsCandidate">%1$d Std. %2$d Min.</string>
     <string name="hoeren_noch">noch %1$s</string>
     <string name="hoeren_gehoert">gehört</string>

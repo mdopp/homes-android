@@ -19,6 +19,7 @@ import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
 import androidx.core.view.isVisible
 import cloud.dopp.homes.R
+import cloud.dopp.homes.anzeige.Display
 import cloud.dopp.homes.data.ApiClient
 import cloud.dopp.homes.data.Assistent
 import cloud.dopp.homes.data.BoxApiClient
@@ -139,6 +140,10 @@ class HomeActivity : AppCompatActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        if (Display.da(this)) { // the kitchen's tablet: nobody's phone (homes#637)
+            startActivity(Display.intent(this))
+            return finish()
+        }
         setContentView(R.layout.activity_home)
         Kopf.marke(findViewById(R.id.assistent_icon))
         findViewById<Button>(R.id.connect_btn).setOnClickListener { onConnect() }
@@ -531,6 +536,9 @@ class HomeActivity : AppCompatActivity() {
                 startActivity(GastActivity.intent(this))
             }
         }
+        Display.code(text)?.let { c ->
+            return confirm(getString(R.string.anzeige_frage, ServerStore.hostOf(c.server)), getString(R.string.anzeige_frage_titel), R.string.wort_einrichten) { display(c) }
+        }
         val setup = PairLinks.parseSetup(text)
         val raw = setup?.server ?: text.trim().takeIf { it.contains("://") }
         if (raw == null) {
@@ -555,6 +563,20 @@ class HomeActivity : AppCompatActivity() {
             confirm(getString(R.string.pairing_confirm_setup, host)) { pair(server, code, "") }
         } else {
             confirm(getString(R.string.pairing_confirm_server, host)) { openPairing(server) }
+        }
+    }
+
+    /** This tablet becomes one of the household's displays. */
+    private fun display(c: Display.Code) {
+        toast(getString(R.string.wort_moment))
+        thread {
+            val fehler = Display.koppeln(applicationContext, c)
+            runOnUiThread {
+                if (isFinishing) return@runOnUiThread
+                if (fehler != null) return@runOnUiThread toast(fehler.ifEmpty { getString(R.string.anzeige_nicht) })
+                startActivity(Display.intent(this))
+                finish()
+            }
         }
     }
 

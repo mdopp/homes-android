@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- A timer; one that rings has the accent around it. -->
+<selector xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:state_activated="true">
+        <shape android:shape="rectangle">
+            <corners android:radius="16dp" />
+            <solid android:color="@color/gestaltung_accent_soft" />
+            <stroke android:width="2dp" android:color="@color/gestaltung_accent" />
+        </shape>
+    </item>
+    <item>
+        <shape android:shape="rectangle">
+            <corners android:radius="16dp" />
+            <solid android:color="@color/gestaltung_card" />
+            <stroke android:width="2dp" android:color="@color/gestaltung_edge" />
+        </shape>
+    </item>
+</selector>

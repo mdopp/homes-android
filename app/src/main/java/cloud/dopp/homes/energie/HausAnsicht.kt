@@ -168,7 +168,7 @@ class HausAnsicht @JvmOverloads constructor(ctx: Context, attrs: AttributeSet? =
             weg.rewind()
             weg.addRoundRect(335f, 187f, 377f, 259f, 6f, 6f, Path.Direction.CW)
             c.withClip(weg) { drawRect(335f, 260f - 74f * it / 100, 377f, 260f, stift.flaeche(akku, 0.5f)) }
-            c.drawText(context.getString(R.string.energie_prozent, it), 356f, 229f, prozent)
+            c.drawText(context.getString(R.string.wort_prozent, it), 356f, 229f, prozent)
         }
         c.zeilen(k, EnergieJson.AKKU, 356f, 286f, Paint.Align.CENTER)
         val w = k.watt ?: 0.0

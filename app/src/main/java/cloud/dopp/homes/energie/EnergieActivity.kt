@@ -147,7 +147,7 @@ class EnergieActivity : Blatt(R.string.energie_titel, HomesPages.ENERGIE, Napi.E
         val anteil = summe.zahl(EnergieJson.EIGEN)
         v.findViewById<View>(R.id.energie_eigen).isVisible = anteil != null
         if (anteil == null) return
-        v.findViewById<TextView>(R.id.energie_anteil).text = getString(R.string.energie_prozent, anteil.toInt())
+        v.findViewById<TextView>(R.id.energie_anteil).text = getString(R.string.wort_prozent, anteil.toInt())
         v.findViewById<AnteilAnsicht>(R.id.energie_leiste).anteil = anteil.toFloat()
         val haus = summe.optJSONObject(EnergieJson.KWH)?.zahl(EnergieJson.HAUS)
         v.findViewById<TextView>(R.id.energie_verbraucht).sage(haus?.let { getString(if (gestern) R.string.energie_verbraucht_gestern else R.string.energie_verbraucht, Stift.zahl(it)) })

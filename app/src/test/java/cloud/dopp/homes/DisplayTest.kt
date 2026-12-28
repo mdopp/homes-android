@@ -1,0 +1,150 @@
+package cloud.dopp.homes
+
+import android.content.ComponentName
+import android.content.Context
+import android.content.pm.PackageManager
+import android.view.View
+import android.view.ViewGroup
+import android.widget.TextView
+import androidx.core.view.children
+import androidx.test.core.app.ApplicationProvider
+import cloud.dopp.homes.anzeige.Display
+import cloud.dopp.homes.anzeige.KuecheActivity
+import cloud.dopp.homes.anzeige.KuecheBild
+import cloud.dopp.homes.anzeige.Lage
+import cloud.dopp.homes.anzeige.Licht
+import cloud.dopp.homes.data.TokenStore
+import cloud.dopp.homes.teilen.Tresor
+import cloud.dopp.homes.ui.HomeActivity
+import okhttp3.mockwebserver.MockResponse
+import okhttp3.mockwebserver.MockWebServer
+import org.json.JSONObject
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
+import org.junit.Before
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.Robolectric
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.Shadows.shadowOf
+import org.robolectric.annotation.Config
+import javax.crypto.KeyGenerator
+
+/** A tablet as the household's display (homes#637): let in by a code, nobody's, and what one can do on it. */
+@RunWith(RobolectricTestRunner::class)
+@Config(sdk = [30], qualifiers = "w1280dp-h800dp-land-mdpi")
+class DisplayTest {
+    private val ctx: Context = ApplicationProvider.getApplicationContext()
+
+    @Before
+    fun key() {
+        val k = KeyGenerator.getInstance("AES").apply { init(256) }.generateKey()
+        Tresor.schluessel = { k }
+    }
+
+    @Test
+    fun onlyADisplaysCodeOverHttps() {
+        val c = Display.code(" cloud.dopp.homes://display?server=https%3A%2F%2Fwww.example.org&code=ABC ")
+        assertEquals(Display.Code("https://www.example.org", "ABC"), c)
+        listOf(
+            "cloud.dopp.homes://display?server=http%3A%2F%2Fwww.example.org&code=ABC", "cloud.dopp.homes://display?server=https%3A%2F%2Fwww.example.org",
+            "cloud.dopp.homes://setup?server=https%3A%2F%2Fwww.example.org&code=ABC", "https://www.example.org/display?code=ABC", "", "display",
+        ).forEach { assertNull(it, Display.code(it)) }
+    }
+
+    @Test
+    fun theCodeBecomesAKeyOfItsOwn() {
+        val s = MockWebServer().apply { start() }
+        s.enqueue(MockResponse().setResponseCode(410).setBody("""{"fehler":"Der Code gilt nicht mehr."}"""))
+        s.enqueue(MockResponse().setBody("""{"token":"homes_display_x","id":"a"}"""))
+        s.enqueue(MockResponse().setBody(SEITE))
+        s.enqueue(MockResponse().setResponseCode(503))
+        s.enqueue(MockResponse().setResponseCode(401).setBody("""{"fehler":"Dieses Display ist abgemeldet."}"""))
+        val c = Display.Code(s.url("/").toString(), "ABC")
+        assertEquals("Der Code gilt nicht mehr.", Display.koppeln(ctx, c))
+        assertFalse(Display.da(ctx))
+        assertNull(Display.koppeln(ctx, c))
+        assertTrue(Display.da(ctx))
+        assertNull("never where a person's phone has its token", TokenStore.get(ctx))
+        val start = ComponentName(ctx.packageName, "cloud.dopp.homes.anzeige.Start")
+        assertEquals("the tablet's start screen from now on", PackageManager.COMPONENT_ENABLED_STATE_ENABLED, ctx.packageManager.getComponentEnabledSetting(start))
+        assertEquals("Küche", Display.tun(ctx, "timer", sekunden = 300).seite?.optString("raum"))
+        Display.lesen(ctx).run { assertNull(seite); assertFalse("a silent Homes sends nobody away", weg) }
+        assertTrue(Display.lesen(ctx).weg)
+        repeat(2) { s.takeRequest() }
+        s.takeRequest().run {
+            assertEquals("/napi/anzeige", path!!.replace("//", "/"))
+            assertEquals("Bearer homes_display_x", getHeader("Authorization"))
+            assertEquals("""{"tun":"timer","sekunden":300}""", body.readUtf8())
+        }
+        Display.vergessen(ctx)
+        assertFalse(Display.da(ctx))
+        assertEquals(PackageManager.COMPONENT_ENABLED_STATE_DISABLED, ctx.packageManager.getComponentEnabledSetting(start))
+        s.shutdown()
+    }
+
+    @Test
+    fun aDisplayOpensItsPageAndAPhoneNever() {
+        Tresor.schreiben(ctx, "anzeige_key", "homes_display_x")
+        val a = Robolectric.buildActivity(HomeActivity::class.java).create().get()
+        assertEquals(KuecheActivity::class.java.name, shadowOf(a).nextStartedActivity.component?.className)
+        assertTrue(a.isFinishing)
+        Tresor.schreiben(ctx, "anzeige_key", null)
+        val b = Robolectric.buildActivity(KuecheActivity::class.java).create().get()
+        assertEquals(HomeActivity::class.java.name, shadowOf(b).nextStartedActivity.component?.className)
+        assertTrue(b.isFinishing)
+    }
+
+    @Test
+    fun theLightFollowsTheRoomAndTheHour() {
+        fun l(stunde: Int, jemand: Boolean?, wach: Boolean = false) = Licht.jetzt(stunde, jemand, wach)
+        assertEquals(listOf(Licht.NACHT, Licht.HELL, Licht.HELL, Licht.ABEND, Licht.NACHT), listOf(5, 6, 19, 20, 22).map { l(it, null) })
+        assertEquals("nobody there", Licht.NACHT, l(12, false))
+        assertEquals("somebody at night: not blinded", Licht.ABEND, l(2, true))
+        assertEquals("a touch or a timer", Licht.HELL, l(2, false, wach = true))
+    }
+
+    @Test
+    fun timersGoOnWithoutHomes() {
+        val l = Lage(JSONObject(SEITE), 1_000)
+        assertEquals(listOf(60_000L, 90_000L), l.timer(1_000).map { it.rest })
+        assertEquals("one stands", listOf(-10_000L, 90_000L), l.timer(71_000).map { it.rest })
+        assertEquals(listOf("0:00", "0:01", "1:00", "1:04:05"), listOf(0L, 400L, 60_000L, 3_845_000L).map(Lage::uhr))
+    }
+
+    @Test
+    fun whatIsTapped() {
+        Tresor.schreiben(ctx, "anzeige_key", "homes_display_x")
+        val a = Robolectric.buildActivity(KuecheActivity::class.java).create().get()
+        val getan = ArrayList<List<Any?>>()
+        val b = KuecheBild(a, { t, id, name, s -> getan += listOf(t, id, name, s) }, { getan += listOf("abmelden") })
+        val l = Lage(JSONObject(SEITE), 0)
+        fun zeichnen() = b.zeichnen(l, l.timer(0), Licht.HELL)
+        zeichnen()
+        fun tippe(wort: String) = b.wurzel.alle().last { it is TextView && it.text.toString() == wort && it.hasOnClickListeners() }.performClick()
+        tippe("Milch")
+        tippe("5 Min.")
+        tippe("andere …")
+        tippe("45 Min.")
+        tippe("+1 Min.")
+        tippe("Weiter")
+        tippe("Küche")
+        tippe("Flur")
+        assertEquals(
+            listOf(listOf("haken", "1", null, null), listOf("timer", null, null, 300), listOf("timer", null, null, 2700), listOf("mehr", "k", null, 60), listOf("weiter", "k", null, null), listOf("raum", null, "Flur", null)),
+            getan,
+        )
+        assertTrue("ticked off: gone at once", b.wurzel.alle().none { it is TextView && it.isShownHere() && it.text.toString() == "Milch" })
+        assertTrue("silent is not empty", b.wurzel.alle().any { it is TextView && it.text.toString() == "Der Kalender antwortet gerade nicht." })
+    }
+
+    private fun View.isShownHere() = visibility == View.VISIBLE
+    private fun View.alle(): List<View> = listOf(this) + ((this as? ViewGroup)?.children?.toList().orEmpty().flatMap { it.alle() })
+
+    private companion object {
+        const val SEITE = """{"raum":"Küche","raeume":["Flur","Küche"],"heute":[],"morgen":[],"einkauf":[{"id":"1","text":"Milch"}],"an":[],
+            "timer":[{"id":"n","name":"Nudeln","rest":60000,"steht":false},{"id":"k","rest":90000,"steht":true}],"stumm":["kalender"]}"""
+    }
+}

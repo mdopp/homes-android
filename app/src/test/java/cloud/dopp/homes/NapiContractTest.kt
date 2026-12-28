@@ -279,6 +279,12 @@ class NapiContractTest {
                 body = setOf("tun", "name", "raum", "geraet", "musik", "liste", "bis"), required = setOf("tun"),
                 sends = setOf("karten", "titel", "zu", "wartet", "zeilen", "text", "mehr", "knoepfe", "wort", "haupt", "laeuft", "frage", "link", "tun", "id", "name", "stumm", "satz", "raeume", "wert", "alles", "dinge", "musik", "feld", "fragen", "einladungen", "darf", "dabei", "vorbei", "fehler"),
             ),
+            // the household's displays (homes#637): a display's own key opens the first three, an admin's phone the others
+            Route("POST", "/napi/anzeige/koppeln", "internal/pages/anzeige_app.go: Anzeige; {fehler} with 403, 410, 429", body = setOf("code"), required = setOf("code"), sends = setOf("token", "id", "fehler")),
+            Route("GET", "/napi/anzeige", "internal/pages/anzeige_app.go: azAntwort; {fehler} with 401, 403", sends = setOf("raum", "raeume", "jetzt", "heute", "morgen", "einkauf", "laeuft", "strom", "an", "timer", "jemand", "stumm", "text", "wann", "farbe", "id", "titel", "von", "spielt", "sonne", "haus", "netz", "akku", "name", "rest", "steht", "fehler")),
+            Route("POST", "/napi/anzeige", "internal/pages/anzeige_app.go: azFrage; {fehler} with 400, 401, 403, 404", body = setOf("tun", "id", "name", "sekunden", "prozent"), required = setOf("tun"), sends = setOf("raum", "raeume", "jetzt", "heute", "morgen", "einkauf", "laeuft", "strom", "an", "timer", "jemand", "stumm", "text", "wann", "farbe", "id", "titel", "von", "spielt", "sonne", "haus", "netz", "akku", "name", "rest", "steht", "fehler")),
+            Route("GET", "/napi/anzeigen", "internal/pages/anzeige_app.go: AnzeigenApp; {fehler} with 403", sends = setOf("anzeigen", "id", "raum", "dose", "akku", "gesehen", "raeume", "dosen", "name", "link", "fehler")),
+            Route("POST", "/napi/anzeigen", "internal/pages/anzeige_app.go: azFrage; {fehler} with 400, 403", body = setOf("tun", "id", "name"), required = setOf("tun"), sends = setOf("anzeigen", "id", "raum", "dose", "akku", "gesehen", "raeume", "dosen", "name", "link", "fehler")),
             // the lists as such and one music wish (owner 2026-12-27; mdopp/homes#624)
             // every page that asks something (owner 2026-12-27; internal/pages/seite_app.go)
             Route("GET", "/napi/seite", "internal/pages/seite_app.go: SeiteApp; {fehler} with 410 gone", query = mapOf("art" to null, "name" to null), required = setOf("art"), sends = setOf("karten", "titel", "zu", "wartet", "zeilen", "text", "mehr", "knoepfe", "wort", "haupt", "laeuft", "frage", "link", "tun", "id", "name", "stumm", "satz", "fehler", "art", "seite", "mit", "felder", "wert", "wahl", "an", "viele", "frei", "hinweis", "rueck", "dazu", "zurueck", "bilder")),
@@ -802,7 +808,7 @@ class NapiContractTest {
             "GET /napi/automationen", "POST /napi/ausloeser/tag/{tag}/verbinden", "POST /napi/ausloeser/tag/{tag}/loesen",
             "POST /napi/ausloeser/tag/{tag}/neu", "GET /napi/ausloeser/freigabe/{id}",
             "POST /napi/netzlaufwerk", "GET /napi/unterwegs", "POST /napi/unterwegs", "GET /napi/einkauf", "POST /napi/einkauf", "POST /napi/einkauf/gesagt",
-            "GET /napi/musik", "POST /napi/musik/datei", "GET /napi/gesehen", "GET /napi/fuer-dich", "POST /napi/fuer-dich", "GET /napi/gaeste", "POST /napi/gaeste", "GET /napi/notizen", "POST /napi/notizen", "GET /napi/kontakte", "POST /napi/kontakte/tun", "GET /napi/dokumente", "POST /napi/dokumente", "GET /napi/energie", "GET /napi/geraete", "POST /napi/geraete", "GET /napi/rezepte", "POST /napi/wuensche",
+            "GET /napi/musik", "POST /napi/musik/datei", "GET /napi/gesehen", "GET /napi/fuer-dich", "POST /napi/fuer-dich", "GET /napi/gaeste", "POST /napi/gaeste", "POST /napi/anzeige/koppeln", "GET /napi/anzeige", "POST /napi/anzeige", "GET /napi/anzeigen", "POST /napi/anzeigen", "GET /napi/notizen", "POST /napi/notizen", "GET /napi/kontakte", "POST /napi/kontakte/tun", "GET /napi/dokumente", "POST /napi/dokumente", "GET /napi/energie", "GET /napi/geraete", "POST /napi/geraete", "GET /napi/rezepte", "POST /napi/wuensche",
             "GET /napi/discogs", "POST /napi/discogs", "POST /napi/platte", "POST /napi/platte/dazu", "GET /napi/platte/bild",
             "GET /napi/messen", "POST /napi/messen/{id}/antwort", "POST /napi/messen/{id}/ergebnis",
             "GET /napi/auftraege", "POST /napi/auftraege", "GET /napi/auftraege/{id}", "POST /napi/auftraege/{id}/nachricht",
@@ -1181,7 +1187,7 @@ class NapiContractTest {
         HOMES.forEach { r ->
             assertTrue(r.toString(), r.method in setOf("GET", "POST", "HEAD", "PATCH", "PUT", "DELETE"))
             assertTrue(r.toString(), r.path.startsWith("/napi/"))
-            assertTrue(r.toString(), r.at.startsWith("internal/napi/") || r.path in setOf("/napi/koppeln", "/napi/fuer-dich", "/napi/seite", "/napi/gaeste", "/napi/listen", "/napi/wunsch", "/napi/mix", "/napi/mix/bild", "/napi/notizen", "/napi/kontakte", "/napi/kontakte/tun", "/napi/dokumente", "/napi/energie"))
+            assertTrue(r.toString(), r.at.startsWith("internal/napi/") || r.path in setOf("/napi/koppeln", "/napi/fuer-dich", "/napi/seite", "/napi/gaeste", "/napi/anzeige", "/napi/anzeige/koppeln", "/napi/anzeigen", "/napi/listen", "/napi/wunsch", "/napi/mix", "/napi/mix/bild", "/napi/notizen", "/napi/kontakte", "/napi/kontakte/tun", "/napi/dokumente", "/napi/energie"))
         }
         assertEquals(HOMES.size, HOMES.map { "${it.method} ${it.path}" }.toSet().size)
         assertTrue(same("/napi/portal/camera/{x}/snapshot", "/napi/portal/camera/{entity_id}/snapshot"))

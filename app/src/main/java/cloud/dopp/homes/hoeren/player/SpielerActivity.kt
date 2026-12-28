@@ -214,7 +214,7 @@ class SpielerActivity : VonUnten(), SpielerAnsicht.Taten {
             val b = LiedBlatt(a, a.getString(R.string.schlafuhr), z.box?.let { a.getString(R.string.schlaf_box, it.name) } ?: a.getString(R.string.schlaf_wie))
             val ende = if (s.musik != null) z.dauer else Kapitel.ende(s.kapitel.orEmpty(), z.wo, z.dauer).takeIf { z.springt }
             val nach = ende?.takeIf { it > 0 }?.let { Schlafuhr.NACH_DIESEM to a.getString(if (s.musik != null) R.string.schlaf_nach_lied else R.string.schlaf_nach_kapitel) }
-            val zeiten = SCHLAF.map { it to a.getString(R.string.hoeren_min, it) } + (STUNDE to a.getString(R.string.schlaf_stunde)) + listOfNotNull(nach)
+            val zeiten = SCHLAF.map { it to a.getString(R.string.wort_minuten, it) } + (STUNDE to a.getString(R.string.schlaf_stunde)) + listOfNotNull(nach)
             val alle = if (z.schlaf == null) zeiten else zeiten + (Schlafuhr.AUS to a.getString(R.string.schlaf_aus))
             alle.forEach { (minuten, wort) -> b.mit(if (minuten == Schlafuhr.AUS) R.drawable.ic_nicht else R.drawable.ic_mond, wort) { stellen(minuten, ende) } }
             b.dialog.show()

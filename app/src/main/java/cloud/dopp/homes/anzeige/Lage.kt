@@ -1,0 +1,83 @@
+package cloud.dopp.homes.anzeige
+
+import cloud.dopp.homes.data.HomesHttp
+import cloud.dopp.homes.data.Napi.AnzeigeJson
+import org.json.JSONArray
+import org.json.JSONObject
+
+/** What a display shows, as Homes said it at [am] (`SystemClock.elapsedRealtime`): its timers count on by themselves, also without a net. */
+class Lage(o: JSONObject, private val am: Long) {
+    class Termin(val text: String, val wann: String)
+    class Ding(val id: String, val text: String)
+    class Laeuft(val raum: String, val titel: String, val von: String?, val spielt: Boolean)
+    class Strom(val sonne: Double?, val haus: Double?, val netz: Double?, val akku: Double?)
+    class Timer(val id: String, val name: String?, val rest: Long, val steht: Boolean)
+
+    val raum: String? = HomesHttp.text(o, AnzeigeJson.RAUM)
+    val raeume: List<String> = o.optJSONArray(AnzeigeJson.RAEUME).texte()
+    val heute = o.optJSONArray(AnzeigeJson.HEUTE).alle(::termin)
+    val morgen = o.optJSONArray(AnzeigeJson.MORGEN).alle(::termin)
+    val einkauf = o.optJSONArray(AnzeigeJson.EINKAUF).alle { Ding(it.optString(AnzeigeJson.ID), it.optString(AnzeigeJson.TEXT)) }
+    val laeuft = o.optJSONObject(AnzeigeJson.LAEUFT)?.let {
+        Laeuft(it.optString(AnzeigeJson.RAUM), it.optString(AnzeigeJson.TITEL), HomesHttp.text(it, AnzeigeJson.VON), it.optBoolean(AnzeigeJson.SPIELT))
+    }
+    val strom = o.optJSONObject(AnzeigeJson.STROM)?.let {
+        Strom(it.zahl(AnzeigeJson.SONNE), it.zahl(AnzeigeJson.HAUS), it.zahl(AnzeigeJson.NETZ), it.zahl(AnzeigeJson.AKKU))
+    }
+    val an: List<String> = o.optJSONArray(AnzeigeJson.AN).texte()
+
+    /** Somebody is in the room; null when it has no sensor for it. */
+    val jemand: Boolean? = if (o.has(AnzeigeJson.JEMAND)) o.optBoolean(AnzeigeJson.JEMAND) else null
+    private val stumm = o.optJSONArray(AnzeigeJson.STUMM).texte()
+    private val timer = o.optJSONArray(AnzeigeJson.TIMER).alle {
+        Timer(it.optString(AnzeigeJson.ID), HomesHttp.text(it, AnzeigeJson.NAME), it.optLong(AnzeigeJson.REST), it.optBoolean(AnzeigeJson.STEHT))
+    }
+
+    /** Homes did not reach [was]: never the same as nothing there. */
+    fun fehlt(was: String) = was in stumm
+
+    /** The timers with what is left at [jetzt]; below zero one rings. */
+    fun timer(jetzt: Long): List<Timer> = timer.map { if (it.steht) it else Timer(it.id, it.name, it.rest - (jetzt - am), false) }
+
+    private fun termin(o: JSONObject) = Termin(o.optString(AnzeigeJson.TEXT), o.optString(AnzeigeJson.WANN))
+
+    companion object {
+        private const val MINUTE = 60
+        private const val SEKUNDE_MS = 1000L
+
+        /** „4:05“, „1:04:05“; a begun second counts, so the last one shown is 0:01. */
+        fun uhr(ms: Long): String {
+            val s = ((ms.coerceAtLeast(0) + SEKUNDE_MS - 1) / SEKUNDE_MS).toInt()
+            val std = s / (MINUTE * MINUTE)
+            val rest = "%02d".format(s % MINUTE)
+            return if (std > 0) "$std:%02d:$rest".format(s / MINUTE % MINUTE) else "${s / MINUTE}:$rest"
+        }
+
+        private fun JSONObject.zahl(key: String): Double? = optDouble(key).takeIf { !it.isNaN() }
+        private fun JSONArray?.texte(): List<String> = if (this == null) emptyList() else List(length()) { optString(it) }.filter { it.isNotBlank() }
+        private fun <T> JSONArray?.alle(f: (JSONObject) -> T): List<T> = if (this == null) emptyList() else List(length()) { optJSONObject(it) }.filterNotNull().map(f)
+    }
+}
+
+/** How bright a display is (owner 2026-12-28: „Helligkeit über Präsenz und Uhrzeit“): [NACHT] is a dark clock and nothing else. */
+enum class Licht(val wert: Float) {
+    HELL(0.8f), ABEND(0.2f), NACHT(0.01f);
+
+    companion object {
+        private const val MORGENS = 6
+        private const val ABENDS = 20
+        private const val NACHTS = 22
+
+        /** Without a sensor in the room ([jemand] null) only the hour counts; a touch or a timer ([wach]) makes it bright. */
+        fun jetzt(stunde: Int, jemand: Boolean?, wach: Boolean): Licht {
+            val nacht = stunde !in MORGENS until NACHTS
+            return when {
+                wach -> HELL
+                jemand == false -> NACHT
+                nacht -> if (jemand == true) ABEND else NACHT
+                stunde >= ABENDS -> ABEND
+                else -> HELL
+            }
+        }
+    }
+}
