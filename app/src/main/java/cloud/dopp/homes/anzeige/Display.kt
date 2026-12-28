@@ -15,8 +15,9 @@ import cloud.dopp.homes.data.asBody
 import cloud.dopp.homes.data.json
 import cloud.dopp.homes.data.request
 import cloud.dopp.homes.teilen.Tresor
-import org.json.JSONObject
+import cloud.dopp.homes.widget.HomesPages
 import java.net.HttpURLConnection
+import org.json.JSONObject
 
 /**
  * This tablet as one of the household's displays (homes#637): nobody's, with a key of its own that opens `/napi/anzeige` and
@@ -38,9 +39,15 @@ object Display {
 
     fun da(ctx: Context): Boolean = Tresor.lesen(ctx, KEY) != null
 
-    /** [text] as `cloud.dopp.homes://display?server=…&code=…`; null when it is none, or not https. */
+    /**
+     * [text] as `cloud.dopp.homes://display?server=…&code=…`, or as the page that hands a tablet the app,
+     * `https://…/gast/display#<code>` (owner 2026-12-28); null when it is none, or not https.
+     */
     fun code(text: String): Code? = runCatching {
         val u = text.trim().toUri()
+        if (u.scheme == "https" && u.path == HomesPages.DISPLAY) {
+            return Code(ServerStore.normalize("https://${u.authority}") ?: return null, u.fragment?.ifBlank { null } ?: return null)
+        }
         if (u.scheme != HomesConfig.SCHEME || u.host != HOST) return null
         val server = u.getQueryParameter(HomesConfig.SETUP_SERVER_PARAM)?.let(ServerStore::normalize) ?: return null
         Code(server, u.getQueryParameter(HomesConfig.PAIR_CODE_PARAM)?.ifBlank { null } ?: return null)

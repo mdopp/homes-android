@@ -33,6 +33,7 @@ internal class NeueVersion(
     private val a: Activity,
     private val zeile: TextView,
     private val hier: String?,
+    private val neue: () -> String? = { neue(a, hier) },
     private val spielt: () -> Boolean = { HoerenDienst.laeuftGerade != null },
 ) {
 
@@ -51,8 +52,6 @@ internal class NeueVersion(
     fun weg() {
         if (vorn?.get() === this) vorn = null
     }
-
-    private fun neue(): String? = neue(a, hier)
 
     fun zeigen() {
         val v = neue()

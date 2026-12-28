@@ -111,7 +111,7 @@ class AnzeigenActivity : Blatt(R.string.anzeigen, "anzeigen", Napi.ANZEIGEN) {
 
     /** A new one's code, black on white and as bright as the phone gets; good once, for ten minutes. */
     private fun neu(knopf: TextView) = tun(Napi.ANZEIGEN_TUN, Napi.ANZEIGEN_TUN.json("neu", null, null).asBody(), knopf, R.string.wort_moment) { o ->
-        val link = o?.let { HomesHttp.text(it, AnzeigenJson.LINK) } ?: return@tun
+        val link = o?.let { HomesHttp.text(it, AnzeigenJson.SEITE) } ?: return@tun
         val d = UntenBlatt(this)
         d.setContentView(R.layout.gast_qr)
         d.findViewById<ImageView>(R.id.gast_qr)?.run { setImageBitmap(Visitenkarte.qrBild(link, layoutParams.width)) }

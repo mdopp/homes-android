@@ -32,6 +32,7 @@ class KuechePreviewTest {
         draw("quer", SEITE)
         draw("timer", mit("timer", """[{"id":"a","name":"Nudeln","rest":272000,"steht":false},{"id":"b","rest":-4000,"steht":false},{"id":"c","name":"Kuchen","rest":1810000,"steht":true}]"""))
         draw("raum", mit("raum", "\"\""))
+        draw("neu", mit("app", "\"4.1.99\""))
         draw("nacht", SEITE, Licht.NACHT)
         draw("leer", """{"raum":"Küche","raeume":["Küche"],"heute":[],"morgen":[],"einkauf":[],"an":[],"timer":[],"stumm":["kalender"]}""")
     }
@@ -73,6 +74,7 @@ class KuechePreviewTest {
         val b = KuecheBild(a, { _, _, _, _ -> }, {})
         b.wurzel.layoutDirection = View.LAYOUT_DIRECTION_LTR // not on a window: nobody else says so
         val l = Lage(JSONObject(seite), SystemClock.elapsedRealtime())
+        b.neuer = l.app != null
         b.zeichnen(l, l.timer(SystemClock.elapsedRealtime()), licht)
         val m = a.resources.displayMetrics
         b.wurzel.measure(View.MeasureSpec.makeMeasureSpec(m.widthPixels, View.MeasureSpec.EXACTLY), View.MeasureSpec.makeMeasureSpec(m.heightPixels, View.MeasureSpec.EXACTLY))

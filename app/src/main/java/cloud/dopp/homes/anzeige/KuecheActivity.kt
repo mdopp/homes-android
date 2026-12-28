@@ -20,6 +20,8 @@ import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.WindowInsetsControllerCompat
 import cloud.dopp.homes.R
+import cloud.dopp.homes.neu.NeueVersion
+import cloud.dopp.homes.neu.Version
 import cloud.dopp.homes.ui.HomeActivity
 import java.util.Calendar
 import java.util.concurrent.Executors
@@ -40,6 +42,12 @@ class KuecheActivity : AppCompatActivity() {
     private var jemandAm = 0L
     private var klingel: MediaPlayer? = null
 
+    private val hier by lazy { runCatching { packageManager.getPackageInfo(packageName, 0).versionName }.getOrNull() }
+
+    /** A display follows every version: it is nobody's phone, and only a tap installs. */
+    private fun neuer() = Version.neuer(lage?.app, hier, test = true)
+    private val neu by lazy { NeueVersion(this, bild.neu, hier, ::neuer) { false } }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         delegate.localNightMode = AppCompatDelegate.MODE_NIGHT_YES // bright white all evening would light the room
         super.onCreate(savedInstanceState)
@@ -58,6 +66,16 @@ class KuecheActivity : AppCompatActivity() {
             systemBarsBehavior = WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
             hide(WindowInsetsCompat.Type.systemBars())
         }
+    }
+
+    override fun onResume() {
+        super.onResume()
+        if (::bild.isInitialized) neu.vorne()
+    }
+
+    override fun onPause() {
+        if (::bild.isInitialized) neu.weg()
+        super.onPause()
     }
 
     override fun onStart() {
@@ -121,6 +139,8 @@ class KuecheActivity : AppCompatActivity() {
                 if (isFinishing || isDestroyed) return@post
                 if (a.weg) return@post abmelden()
                 a.seite?.let { lage = Lage(it, SystemClock.elapsedRealtime()) }
+                neu.zeigen()
+                bild.neuer = neuer() != null
                 bild.stand(a.seite != null, a.satz ?: getString(if (vonHand) R.string.anzeige_nicht else R.string.anzeige_offline))
                 zeichnen()
             }

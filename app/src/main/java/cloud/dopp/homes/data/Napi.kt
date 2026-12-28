@@ -1972,6 +1972,7 @@ object Napi {
         const val TIMER = "timer"
         const val JEMAND = "jemand"
         const val LICHT = "licht"
+        const val APP = "app"
         const val STUMM = FuerDichJson.STUMM
         const val TEXT = BlattJson.TEXT
         const val WANN = "wann"
@@ -2012,8 +2013,8 @@ object Napi {
         const val DOSE = "dose"
         const val FRAGEN = GaesteJson.FRAGEN
         const val VORSICHT = "vorsicht"
+        const val SEITE = LageJson.SEITE
         const val AKKU = AnzeigeJson.AKKU
-        const val LINK = FuerDichJson.LINK
         const val FEHLER = AnzeigeJson.FEHLER
     }
 

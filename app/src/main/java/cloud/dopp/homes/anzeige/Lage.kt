@@ -31,6 +31,9 @@ class Lage(o: JSONObject, private val am: Long) {
 
     /** A lamp of the room is on: whoever sits still there is still there (owner 2026-12-28). */
     val licht: Boolean = o.optBoolean(AnzeigeJson.LICHT)
+
+    /** The app's newest version, as Homes knows it. */
+    val app: String? = HomesHttp.text(o, AnzeigeJson.APP)
     private val stumm = o.optJSONArray(AnzeigeJson.STUMM).texte()
     private val timer = o.optJSONArray(AnzeigeJson.TIMER).alle {
         Timer(it.optString(AnzeigeJson.ID), HomesHttp.text(it, AnzeigeJson.NAME), it.optLong(AnzeigeJson.REST), it.optBoolean(AnzeigeJson.STEHT))
