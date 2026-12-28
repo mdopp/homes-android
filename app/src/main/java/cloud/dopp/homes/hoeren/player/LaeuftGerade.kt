@@ -74,16 +74,20 @@ class LaeuftGerade(private val activity: ComponentActivity, private val anders: 
         if (HoerenDienst.laeuftGerade == s.id || wiedergabe.laufendes() == s.id) wiedergabe.mit { wiedergabe.aufhoeren(s) }
     }
 
-    private fun zeichnen() {
-        val s = wiedergabe.laufendes()?.let { Lieder.finden(activity, it) }
-        val box = s?.let { wiedergabe.stand(it).box }
+    /** The line below: the rooms that play, but for [box]. True: there are some. */
+    private fun haus(box: Box?): Boolean {
         val raeume = Haus.raeume.filter { it.spielt && it.box.id != box?.id }
-        root.isVisible = s != null || raeume.isNotEmpty()
         root.findViewById<View>(R.id.laeuft_haus).run {
             isVisible = raeume.isNotEmpty()
             setOnClickListener { LaeuftBlatt(activity, wiedergabe) }
         }
         root.findViewById<TextView>(R.id.laeuft_raeume).text = raeume.joinToString { it.box.name }
+        return raeume.isNotEmpty()
+    }
+
+    private fun zeichnen() {
+        val s = wiedergabe.laufendes()?.let { Lieder.finden(activity, it) }
+        root.isVisible = haus(s?.let { wiedergabe.stand(it).box }) || s != null
         if (!root.clipToOutline) ViewCompat.getRootWindowInsets(root)?.let { i -> // a card on the start page, else the foot
             fuss(root, i.getInsets(Type.navigationBars()).bottom, i.getInsets(Type.tappableElement()).bottom)
         }

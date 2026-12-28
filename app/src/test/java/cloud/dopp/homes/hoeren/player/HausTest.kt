@@ -15,7 +15,9 @@ import cloud.dopp.homes.Bereiche
 import cloud.dopp.homes.R
 import cloud.dopp.homes.data.ServerStore
 import cloud.dopp.homes.data.TokenStore
+import cloud.dopp.homes.hoeren.musik.Lieder
 import cloud.dopp.homes.hoeren.musik.ReiheBlatt
+import cloud.dopp.homes.hoeren.musik.Sammlung
 import cloud.dopp.homes.kann.KannStore
 import cloud.dopp.homes.realtime.RealtimeProtocol
 import com.google.android.material.bottomsheet.BottomSheetDialog
@@ -90,6 +92,11 @@ class HausTest {
         Ablage.von(app).run {
             podcastsVonHomes(Wissen(listOf(Podcast("https://f.example", "Waldfunk", emptyList())), emptyList(), emptyMap()))
             folgen(Podcast("https://f.example", "Waldfunk", listOf(folge, andere)))
+        }
+        val titel = listOf("Moosgarten", "Kiesel", "Nordlicht", "Fährmann", "Laternen", "Regenbogen")
+        Sammlung.von(app).vonHomes("""{"lieder":[${titel.withIndex().joinToString(",") { (i, n) -> """{"id":"l$i","titel":"$n","von":"Glasperlen","band":"Glasperlen","album":"A$i","album_id":"a$i","dauer":245}""" }}],"playlists":[]}""".byteInputStream(), "x")
+        listOf(0xff2f7a55, 0xff31478f, 0xffd9653b, 0xff7a4fa3, 0xff2e8a99, 0xffb9862f).forEachIndexed { i, f ->
+            Bilder.behalten(app, Lieder.bild("a$i")!!, createBitmap(64, 64).apply { for (y in 0 until 64) for (x in 0 until 64) setPixel(x, y, androidx.core.graphics.ColorUtils.blendARGB(f.toInt(), Color.WHITE, (x + y) / 380f)) })
         }
         Haus.abmelden(app)
         androidx.work.testing.WorkManagerTestInitHelper.initializeTestWorkManager(app)
