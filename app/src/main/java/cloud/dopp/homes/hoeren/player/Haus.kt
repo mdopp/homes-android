@@ -13,7 +13,8 @@ import cloud.dopp.homes.hoeren.musik.Lieder
 import cloud.dopp.homes.hoeren.musik.Sammlung
 import cloud.dopp.homes.kann.KannStore
 import cloud.dopp.homes.kann.Liste
-import java.util.concurrent.CopyOnWriteArraySet
+import java.util.Collections
+import java.util.WeakHashMap
 import java.util.concurrent.Executors
 
 /** What plays in a room; [ANDERE] is another app's: it can be paused, but has no list here and does not move. */
@@ -71,7 +72,9 @@ object Haus {
         private set
     private val main = Handler(Looper.getMainLooper())
     private val arbeiter = Executors.newCachedThreadPool()
-    private val hoerer = CopyOnWriteArraySet<() -> Unit>()
+
+    /** Weak: a screen that never says goodbye is not kept; each holds its own listener. */
+    private val hoerer: MutableSet<() -> Unit> = Collections.newSetFromMap(WeakHashMap())
     private var gefragt = 0L
 
     /** Counts the looks and orders; an answer to one before [gilt] is old. */
@@ -136,7 +139,7 @@ object Haus {
     private fun neu(ctx: Context, r: List<Raum>, sofort: Boolean = false) {
         raeume = r
         Raumboxen.zeigen(ctx.applicationContext, r, sofort)
-        hoerer.forEach { it() }
+        hoerer.toList().forEach { it() }
     }
 
     /** The pairing ends. */

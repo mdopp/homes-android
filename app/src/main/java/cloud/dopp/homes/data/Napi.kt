@@ -2318,7 +2318,7 @@ object Napi {
     object LaeuftJson {
         const val RAEUME = GeraetJson.RAEUME
         const val ENTITY_ID = LautsprecherJson.ENTITY_ID
-        const val NAME = LautsprecherJson.NAME
+        const val NAME = SenderJson.NAME
         const val GOOGLE = LautsprecherJson.GOOGLE
         const val ART = GeraetJson.ART
         const val TITEL = LiedJson.TITEL

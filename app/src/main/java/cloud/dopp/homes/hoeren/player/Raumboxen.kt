@@ -1,5 +1,6 @@
 package cloud.dopp.homes.hoeren.player
 
+import android.annotation.SuppressLint
 import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.app.PendingIntent
@@ -45,6 +46,7 @@ object Raumboxen {
     private val still = HashMap<String, String>()
 
     /** Keeps how far this phone's own episode is that plays on a speaker. */
+    @SuppressLint("StaticFieldLeak") // the application's context, which lives as long as the process
     private var wache: Wiedergabe? = null
 
     private class Kasten(val player: Raumspieler, val session: MediaSession) {
@@ -79,7 +81,7 @@ object Raumboxen {
             if (sofort || jetzt - k.fehlt >= GEDULD) schliessen(id) else main.postDelayed({ Haus.lesen(ctx) }, GEDULD)
         }
         val nm = ctx.getSystemService(NotificationManager::class.java)
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) nm.activeNotifications.filter { it.id == MELDUNG && it.tag !in da }.forEach { nm.cancel(it.tag, MELDUNG) }
+        nm.activeNotifications.filter { it.id == MELDUNG && it.tag !in da }.forEach { nm.cancel(it.tag, MELDUNG) }
     }
 
     private fun schliessen(id: String) = da.remove(id)?.run {

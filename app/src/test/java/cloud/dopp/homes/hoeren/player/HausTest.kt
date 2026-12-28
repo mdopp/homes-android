@@ -196,6 +196,7 @@ class HausTest {
         bis("the line") { a.findViewById<View>(R.id.laeuft_haus).visibility == View.VISIBLE }
         assertEquals("Wohnzimmer, Küche, Bad", a.findViewById<TextView>(R.id.laeuft_raeume).text.toString())
         assertEquals(View.GONE, a.findViewById<View>(R.id.laeuft_hier).visibility)
+        listOf(R.id.hoeren_stand, R.id.hoeren_nochmal).forEach { a.findViewById<View>(it).visibility = View.GONE } // this Homes serves only what plays
         malen(a.findViewById(android.R.id.content), "haus-1-hoeren")
         a.findViewById<View>(R.id.laeuft_haus).performClick()
         shadowOf(Looper.getMainLooper()).idle()
