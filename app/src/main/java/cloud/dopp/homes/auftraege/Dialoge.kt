@@ -11,8 +11,7 @@ import android.widget.LinearLayout
 import android.widget.TextView
 import cloud.dopp.homes.R
 import cloud.dopp.homes.auftraege.AuftraegeClient.Antwort
-import com.google.android.material.bottomsheet.BottomSheetBehavior
-import com.google.android.material.bottomsheet.BottomSheetDialog
+import cloud.dopp.homes.ui.UntenBlatt
 
 /** The sketch (laib ADR 0038 §4): the whole screen to draw on, „Rückgängig“, „Abbrechen“, „Anhängen“. */
 object SkizzeDialog {
@@ -69,7 +68,7 @@ class ModellAuswahl(
     anleitungen: Anleitungen? = null,
     private val wechseln: (modell: String, fertig: (Antwort<String?>) -> Unit) -> Unit,
 ) {
-    val dialog = BottomSheetDialog(ctx, R.style.Theme_Homes_Sheet)
+    val dialog = UntenBlatt(ctx)
     private val v = LayoutInflater.from(dialog.context).inflate(R.layout.sheet_modell, FrameLayout(dialog.context), false)
     internal val status: TextView = v.findViewById(R.id.modell_status)
     private val box: LinearLayout = v.findViewById(R.id.modell_zeilen)
@@ -90,8 +89,6 @@ class ModellAuswahl(
         status.setText(R.string.auftraege_modelle_laden)
         status.visibility = View.VISIBLE
         dialog.setContentView(v)
-        dialog.behavior.state = BottomSheetBehavior.STATE_EXPANDED
-        dialog.behavior.skipCollapsed = true
         laden(::zeigen)
     }
 

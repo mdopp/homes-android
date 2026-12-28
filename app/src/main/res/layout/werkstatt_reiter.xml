@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The Werkstatt's three parts; „Automationen“ is a screen of its own (ui/Reiter.kt). -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/werkstatt_reiter"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="horizontal">
+
+    <TextView
+        android:id="@+id/auftraege_tab_auftraege"
+        style="@style/Text.Homes.Pille"
+        android:text="@string/werkstatt_liste" />
+
+    <TextView
+        android:id="@+id/auftraege_tab_skills"
+        style="@style/Text.Homes.Pille"
+        android:text="@string/skills_titel" />
+
+    <TextView
+        android:id="@+id/auftraege_tab_automationen"
+        style="@style/Text.Homes.Pille"
+        android:text="@string/ausloeser_title" />
+</LinearLayout>

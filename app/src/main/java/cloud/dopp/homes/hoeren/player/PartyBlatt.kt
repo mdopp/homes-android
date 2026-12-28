@@ -11,22 +11,19 @@ import androidx.core.view.isVisible
 import cloud.dopp.homes.R
 import cloud.dopp.homes.auftraege.AuftraegeClient.Antwort
 import cloud.dopp.homes.teilen.Visitenkarte
-import com.google.android.material.bottomsheet.BottomSheetBehavior
-import com.google.android.material.bottomsheet.BottomSheetDialog
+import cloud.dopp.homes.ui.UntenBlatt
 import java.util.Date
 import java.util.concurrent.ExecutorService
 
 /** The party for guests: what it does and one button; while it runs, the code to scan and when it ends (owner 2026-12-27). */
 class PartyBlatt(private val a: Activity, private val box: Box?, private val hinten: ExecutorService) {
-    val dialog = BottomSheetDialog(a, R.style.Theme_Homes_Sheet)
+    val dialog = UntenBlatt(a)
     private val v = a.layoutInflater.cloneInContext(dialog.context).inflate(R.layout.sheet_party, FrameLayout(dialog.context), false)
     private val sagt = v.findViewById<TextView>(R.id.party_sagt)
     private val knopf = v.findViewById<Button>(R.id.party_knopf)
 
     init {
         dialog.setContentView(v)
-        dialog.behavior.state = BottomSheetBehavior.STATE_EXPANDED
-        dialog.behavior.skipCollapsed = true
         dialog.show()
         fragen(R.string.wort_moment) { it.party() }
     }

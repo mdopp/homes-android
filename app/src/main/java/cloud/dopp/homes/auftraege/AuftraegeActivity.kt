@@ -28,6 +28,7 @@ import cloud.dopp.homes.data.TokenStore
 import cloud.dopp.homes.data.Vorrat
 import cloud.dopp.homes.kann.KannStore
 import cloud.dopp.homes.kann.Liste
+import cloud.dopp.homes.ui.Reiter
 import java.util.concurrent.Callable
 import java.util.concurrent.FutureTask
 import kotlin.concurrent.thread
@@ -101,7 +102,7 @@ class AuftraegeActivity : ComponentActivity() {
         setContentView(R.layout.activity_auftraege)
         client = clientFuer(this)?.also { c -> c.merke = { name, body -> Vorrat.merke(applicationContext, name, body) } }
         offen = savedInstanceState?.getString(OFFEN) ?: idAus(intent?.data)
-        tab = savedInstanceState?.getString(TAB) ?: TAB_AUFTRAEGE
+        tab = savedInstanceState?.getString(TAB) ?: intent?.getStringExtra(TAB) ?: TAB_AUFTRAEGE
         skillWahl = savedInstanceState?.getString(SKILL)
         weg = Wegraeumen(this)
         karte = KarteAnsicht(this)
@@ -114,7 +115,7 @@ class AuftraegeActivity : ComponentActivity() {
         findViewById<View>(R.id.auftraege_tab_skills).setOnClickListener { zeigeTab(TAB_SKILLS) }
         findViewById<View>(R.id.auftraege_tab_automationen).run {
             visibility = if (KannStore.kann(context)?.hat(Liste.MEHR, KannKey.AUSLOESER) == true) View.VISIBLE else View.GONE
-            setOnClickListener { startActivity(Intent(context, AusloeserActivity::class.java)) } // the family's own screen, the same for all
+            setOnClickListener { Reiter.wechseln(this@AuftraegeActivity, AusloeserActivity::class.java, null) } // the family's own screen, the same for all
         }
         if (client == null) findViewById<TextView>(R.id.auftraege_liste_status).setText(R.string.auftraege_nicht_gekoppelt)
         onBackPressedDispatcher.addCallback(this, zurListe)
@@ -375,7 +376,7 @@ class AuftraegeActivity : ComponentActivity() {
         private const val OFFEN = "offen"
         private const val ERLEDIGT_AUF = "erledigt_auf"
         private const val GELESEN = "gelesen"
-        private const val TAB = "tab"
+        const val TAB = "tab"
         private const val SKILL = "skill"
         const val TAB_AUFTRAEGE = "karten"
         const val TAB_SKILLS = "skills"

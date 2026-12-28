@@ -8,17 +8,16 @@ import android.view.Gravity
 import android.view.ViewGroup
 import android.widget.Button
 import android.widget.LinearLayout
-import android.widget.ScrollView
 import android.widget.TextView
 import androidx.activity.ComponentActivity
 import androidx.core.content.ContextCompat
 import androidx.core.view.isVisible
+import androidx.core.widget.NestedScrollView
 import cloud.dopp.homes.R
 import cloud.dopp.homes.auftraege.Markdown
 import cloud.dopp.homes.data.Assistent
+import cloud.dopp.homes.ui.UntenBlatt
 import cloud.dopp.homes.widget.HomesPages
-import com.google.android.material.bottomsheet.BottomSheetBehavior
-import com.google.android.material.bottomsheet.BottomSheetDialog
 import com.google.android.material.chip.Chip
 import com.google.android.material.chip.ChipGroup
 import kotlin.math.abs
@@ -37,7 +36,7 @@ import kotlin.math.abs
  */
 class SprechenBlatt(private val a: ComponentActivity, private val sprechen: Sprechen) {
 
-    internal val dialog = BottomSheetDialog(a, R.style.Theme_Homes_Sheet)
+    internal val dialog = UntenBlatt(a)
     private val frage = text(R.style.Text_Homes_Body)
     private val antwort = text(R.style.Text_Homes_Body).apply { movementMethod = LinkMovementMethod.getInstance(); setTextIsSelectable(true) }
     private val zeile = text(R.style.Text_Homes_Label)
@@ -88,13 +87,11 @@ class SprechenBlatt(private val a: ComponentActivity, private val sprechen: Spre
             },
         )
         spalte.addView(knoepfe)
-        dialog.setContentView(ScrollView(a).apply { addView(spalte) })
+        dialog.setContentView(NestedScrollView(a).apply { addView(spalte) })
         dialog.setOnDismissListener {
             uhr.removeCallbacks(tick)
             uhr.removeCallbacks(zu)
         }
-        dialog.behavior.state = BottomSheetBehavior.STATE_EXPANDED
-        dialog.behavior.skipCollapsed = true
     }
 
     /** His words, sent now: „… denkt nach“ with the seconds. */

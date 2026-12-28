@@ -14,8 +14,7 @@ import android.widget.TextView
 import androidx.core.content.ContextCompat
 import cloud.dopp.homes.R
 import cloud.dopp.homes.auftraege.AuftraegeClient.Antwort
-import com.google.android.material.bottomsheet.BottomSheetBehavior
-import com.google.android.material.bottomsheet.BottomSheetDialog
+import cloud.dopp.homes.ui.UntenBlatt
 import kotlin.concurrent.thread
 
 /**
@@ -94,7 +93,7 @@ class BriefBlock(private val a: AuftraegeActivity) {
  * sentence why not stays in the sheet, his words still in the fields.
  */
 private class BriefAendern(private val a: AuftraegeActivity, private val id: String, b: Brief) {
-    val dialog = BottomSheetDialog(a, R.style.Theme_Homes_Sheet)
+    val dialog = UntenBlatt(a)
     internal val was: EditText = feld(b.was)
     internal val fertigWenn: EditText = feld(b.fertigWenn)
     internal val grenzen: EditText = feld(b.grenzen)
@@ -123,8 +122,6 @@ private class BriefAendern(private val a: AuftraegeActivity, private val id: Str
         }
         dialog.setContentView(v)
         dialog.window?.setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE)
-        dialog.behavior.state = BottomSheetBehavior.STATE_EXPANDED
-        dialog.behavior.skipCollapsed = true
     }
 
     private fun feld(text: String) = EditText(a).apply {

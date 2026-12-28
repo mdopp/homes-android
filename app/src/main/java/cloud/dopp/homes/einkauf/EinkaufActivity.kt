@@ -21,6 +21,7 @@ import cloud.dopp.homes.data.Napi.KannKey
 import cloud.dopp.homes.einrichtung.Bilder
 import cloud.dopp.homes.ui.Kopf
 import cloud.dopp.homes.ui.Leiste
+import cloud.dopp.homes.ui.Reiter
 import cloud.dopp.homes.ui.StartAngebot
 import cloud.dopp.homes.ui.reihe
 import cloud.dopp.homes.widget.HomesPages
@@ -67,7 +68,7 @@ class EinkaufActivity : AppCompatActivity() {
         findViewById<View>(R.id.einkauf_verwalten).setOnClickListener { startActivity(Intent(this, ListenActivity::class.java)) }
         findViewById<View>(R.id.einkauf_nein).setOnClickListener { EinkaufStore.neinGelesen(this); zeichnen() }
         findViewById<View>(R.id.einkauf_reiter_liste).isSelected = true
-        findViewById<View>(R.id.einkauf_reiter_rezepte).setOnClickListener { RezepteActivity.oeffnen(this) }
+        findViewById<View>(R.id.einkauf_reiter_rezepte).setOnClickListener { Reiter.wechseln(this, RezepteActivity::class.java, findViewById(R.id.einkauf_kopf)) }
         onBackPressedDispatcher.addCallback(this, zurueck)
         zeichnen()
     }

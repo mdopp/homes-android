@@ -2,7 +2,7 @@
 <!-- Aufträge: which model works on a card (laib ADR 0038, amendment 2026-12-05): the card's exact context fill, one
      row per model Homes lists (the box's llama's, then Claude; zeile_modell.xml), the current one ticked; the line
      under them says how a switch ended, or that the list is loading (auftraege/Dialoge.kt, ModellAuswahl). -->
-<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+<androidx.core.widget.NestedScrollView xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="wrap_content">
 
@@ -58,4 +58,4 @@
             android:layout_marginTop="@dimen/space_sm"
             android:visibility="gone" />
     </LinearLayout>
-</ScrollView>
+</androidx.core.widget.NestedScrollView>

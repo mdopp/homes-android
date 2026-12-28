@@ -29,6 +29,7 @@ import androidx.core.view.isEmpty
 import androidx.core.view.isVisible
 import androidx.core.widget.NestedScrollView
 import cloud.dopp.homes.R
+import cloud.dopp.homes.auftraege.AuftraegeActivity
 import cloud.dopp.homes.ausloeser.AusloeserClient.Ausgang
 import cloud.dopp.homes.data.ServerStore
 import cloud.dopp.homes.data.TokenStore
@@ -38,6 +39,8 @@ import cloud.dopp.homes.sicherung.Anzeige
 import cloud.dopp.homes.sprechen.Sprechen
 import cloud.dopp.homes.teilen.Behalten
 import cloud.dopp.homes.teilen.Weitergabe
+import cloud.dopp.homes.ui.Kopf
+import cloud.dopp.homes.ui.Reiter
 import cloud.dopp.homes.ui.padForSystemBars
 import cloud.dopp.homes.widget.ActionDialog
 import cloud.dopp.homes.widget.ActionItem
@@ -127,6 +130,7 @@ class AusloeserActivity : AppCompatActivity() {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_ausloeser)
         padForSystemBars(findViewById(R.id.ausloeser_root))
+        if (Reiter.hier(this)) alsReiter()
         automationen = TagAutomationen(this, ::gekoppelt, ::ladeTags)
         haus = HausAutomationen(this, ::gekoppelt)
         neueAutomation()
@@ -153,6 +157,16 @@ class AusloeserActivity : AppCompatActivity() {
         intent?.let { IntentCompat.getParcelableExtra(it, EXTRA_LEER, Parcelable::class.java) }?.let {
             gehalten = it
             leerAngeboten()
+        }
+    }
+
+    /** The Werkstatt's third tab: its head and its tabs over it. */
+    private fun alsReiter() {
+        findViewById<Kopf>(R.id.kopf).text = getString(R.string.auftraege_titel)
+        findViewById<View>(R.id.werkstatt_reiter).isVisible = true
+        findViewById<View>(R.id.auftraege_tab_automationen).isSelected = true
+        for ((id, tab) in listOf(R.id.auftraege_tab_auftraege to AuftraegeActivity.TAB_AUFTRAEGE, R.id.auftraege_tab_skills to AuftraegeActivity.TAB_SKILLS)) {
+            findViewById<View>(id).setOnClickListener { Reiter.wechseln(this, AuftraegeActivity::class.java, null) { putExtra(AuftraegeActivity.TAB, tab) } }
         }
     }
 

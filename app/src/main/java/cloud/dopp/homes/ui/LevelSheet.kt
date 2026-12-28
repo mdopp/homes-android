@@ -5,8 +5,6 @@ import android.view.LayoutInflater
 import android.widget.Button
 import android.widget.TextView
 import cloud.dopp.homes.R
-import com.google.android.material.bottomsheet.BottomSheetBehavior
-import com.google.android.material.bottomsheet.BottomSheetDialog
 import com.google.android.material.slider.Slider
 
 /**
@@ -24,7 +22,7 @@ class LevelSheet(
     send: (service: String, data: Map<String, Any>?) -> Unit,
     extra: List<DeviceControls.Button> = emptyList(),
 ) {
-    val dialog = BottomSheetDialog(context, R.style.Theme_Homes_Sheet)
+    val dialog = UntenBlatt(context)
     private val v = LayoutInflater.from(dialog.context).inflate(R.layout.sheet_level, null, false)
     private val regler = Regler(v, name, level, send, extra)
 
@@ -33,8 +31,6 @@ class LevelSheet(
         v.findViewById<Button>(R.id.sheet_done).setOnClickListener { dialog.dismiss() }
         dialog.setContentView(v)
         dialog.setCanceledOnTouchOutside(true)
-        dialog.behavior.state = BottomSheetBehavior.STATE_EXPANDED
-        dialog.behavior.skipCollapsed = true
     }
 
     val isShowing: Boolean get() = dialog.isShowing

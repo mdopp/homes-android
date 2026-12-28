@@ -1,6 +1,5 @@
 package cloud.dopp.homes.einkauf
 
-import android.content.Intent
 import android.net.Uri
 import android.os.Bundle
 import android.view.View
@@ -17,6 +16,7 @@ import cloud.dopp.homes.data.Suche
 import cloud.dopp.homes.notizen.NotizActivity
 import cloud.dopp.homes.ui.Blatt
 import cloud.dopp.homes.ui.Kopf
+import cloud.dopp.homes.ui.Reiter
 import cloud.dopp.homes.ui.karte
 import cloud.dopp.homes.widget.HomesPages
 import org.json.JSONObject
@@ -40,7 +40,7 @@ class RezepteActivity : Blatt(R.string.einkauf_titel, HomesPages.REZEPTE, Napi.R
         layoutInflater.inflate(R.layout.such_feld, kopf)
         layoutInflater.inflate(R.layout.einkauf_reiter, findViewById(R.id.blatt_oben))
         findViewById<View>(R.id.einkauf_reiter_rezepte).isSelected = true
-        findViewById<View>(R.id.einkauf_reiter_liste).setOnClickListener { finish() }
+        findViewById<View>(R.id.einkauf_reiter_liste).setOnClickListener { Reiter.wechseln(this, EinkaufActivity::class.java, kopf) }
         feld = findViewById(R.id.such_feld)
         feld.setHint(R.string.rezepte_feld)
         feld.doAfterTextChanged { nochmalZeichnen() }
@@ -80,9 +80,5 @@ class RezepteActivity : Blatt(R.string.einkauf_titel, HomesPages.REZEPTE, Napi.R
             setOnClickListener { z.draufsetzen(leiste, ::nochmalZeichnen) }
         }
         return v
-    }
-
-    companion object {
-        fun oeffnen(von: EinkaufActivity) = von.startActivity(Intent(von, RezepteActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NO_ANIMATION))
     }
 }
