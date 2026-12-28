@@ -1,6 +1,5 @@
 package cloud.dopp.homes.hoeren.player
 
-import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
 import android.os.Bundle
@@ -37,6 +36,7 @@ import cloud.dopp.homes.hoeren.musik.Lieder
 import cloud.dopp.homes.hoeren.musik.MusikClient
 import cloud.dopp.homes.hoeren.musik.Sammlung
 import cloud.dopp.homes.hoeren.musik.Schlange
+import cloud.dopp.homes.ui.KachelIcon
 import com.google.common.util.concurrent.Futures
 import com.google.common.util.concurrent.ListenableFuture
 import java.io.File
@@ -79,9 +79,8 @@ class HoerenDienst : MediaSessionService() {
             .build()
         player.addListener(Ohr())
         player.addListener(Sendung(player, ablage::stueck))
-        val oeffnen = PendingIntent.getActivity(this, 0, Intent(this, SpielerActivity::class.java), PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
         session = MediaSession.Builder(this, player).setCallback(Rufe())
-            .setSessionActivity(oeffnen)
+            .setSessionActivity(KachelIcon.auf(this, KachelIcon.WEITER))
             .setMediaButtonPreferences(knoepfe())
             .build()
         val meldung = DefaultMediaNotificationProvider.Builder(this).setChannelId(KANAL).setChannelName(R.string.hoeren_kanal).setNotificationId(MELDUNG).build()

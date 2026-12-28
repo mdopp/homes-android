@@ -35,6 +35,7 @@
 #     kept as e2e-out/auftraege-*.png
 #  14 the pairing end to end (homes ADR 0011) against the real pages of mdopp/homes (cmd/homesdemo on 8444): the link
 #     carries a code, another app that caught it gets nothing, this app its token, once
+#  15 the way back (owner 2026-12-28): from a notice's player to „Hören“, then to the home screen, though Homes was open before
 #     (13: e2e/auftraege_bilder.sh, against the fake Homes' sample board)
 set -uo pipefail
 LOG=${HOMES_LOG:-homes.log}
@@ -377,6 +378,12 @@ wake
 on am instrument -w -r -e class cloud.dopp.homes.e2e.LiveE2EKoppeln $PKG.test/androidx.test.runner.AndroidJUnitRunner > "$OUT/koppeln.txt"
 grep -q "OK (1 test)" "$OUT/koppeln.txt" && pass "14 paired with the real Homes: a caught link gets nothing, the app its token, once" \
   || { grep -m3 -E 'AssertionError|Exception' "$OUT/koppeln.txt"; fail "14 the pairing"; }
+
+# 15 -------------------------------------------------------------------------
+wake
+on am instrument -w -r -e class cloud.dopp.homes.e2e.LiveE2EZurueck $PKG.test/androidx.test.runner.AndroidJUnitRunner > "$OUT/zurueck.txt"
+grep -q "OK (1 test)" "$OUT/zurueck.txt" && pass "15 back from the player: „Hören“, then the home screen" \
+  || { grep -m3 -E 'AssertionError|Exception' "$OUT/zurueck.txt"; fail "15 the way back"; }
 
 adb logcat -d > "$OUT/logcat.txt"
 cp "$LOG" "$OUT/" 2>/dev/null

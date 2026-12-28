@@ -23,12 +23,13 @@ import androidx.media3.common.SimpleBasePlayer
 import androidx.media3.common.util.UnstableApi
 import androidx.media3.session.MediaSession
 import androidx.media3.session.MediaStyleNotificationHelper
+import androidx.media3.session.R as Media3
 import cloud.dopp.homes.R
+import cloud.dopp.homes.ui.KachelIcon
 import com.google.common.util.concurrent.Futures
 import com.google.common.util.concurrent.ListenableFuture
 import java.util.concurrent.Executors
 import kotlin.math.roundToInt
-import androidx.media3.session.R as Media3
 
 /**
  * Homes' own notice for each room where something plays that Homes laid on or can take along (owner 2026-12-28: one
@@ -63,7 +64,7 @@ object Raumboxen {
             if (still[id] != was(r)) still -= id
             val neu = id !in still && r.spielt && r.art != Art.ANDERE
             if (id !in da && !neu) return@forEach
-            val k = da.getOrPut(id) { Raumspieler(ctx, r).let { p -> Kasten(p, MediaSession.Builder(ctx, p).setId("raum $id").setSessionActivity(oeffnen(ctx, id)).build()) } }
+            val k = da.getOrPut(id) { Raumspieler(ctx, r).let { p -> Kasten(p, MediaSession.Builder(ctx, p).setId("raum $id").setSessionActivity(KachelIcon.raum(ctx, id)).build()) } }
             k.fehlt = 0
             k.player.zeigen(r)
             melden(ctx, r, k)
@@ -96,8 +97,6 @@ object Raumboxen {
         ctx.getSystemService(NotificationManager::class.java).cancel(id, MELDUNG)
     }
 
-    private fun oeffnen(ctx: Context, id: String) = PendingIntent.getActivity(ctx, 0, RaumActivity.intent(ctx, id).setData("raum:$id".toUri()), FEST)
-
     private fun knopf(ctx: Context, id: String, tat: String) = PendingIntent.getBroadcast(ctx, 0, Intent(ctx, RaumKnopf::class.java).setAction(tat).setData("raum:$id".toUri()), FEST)
 
     /** Posted when its words, its state or its picture changed; the bar runs by itself. */
@@ -108,7 +107,7 @@ object Raumboxen {
         val nm = ctx.getSystemService(NotificationManager::class.java)
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) nm.createNotificationChannel(NotificationChannel(KANAL, ctx.getString(R.string.raum_kanal), NotificationManager.IMPORTANCE_LOW))
         val b = NotificationCompat.Builder(ctx, KANAL).setSmallIcon(R.drawable.ic_stat_homes).setContentTitle(r.titel).setContentText(unten(ctx, r)).setLargeIcon(k.player.bild)
-            .setContentIntent(oeffnen(ctx, r.box.id)).setDeleteIntent(knopf(ctx, r.box.id, RaumKnopf.WEG)).setVisibility(NotificationCompat.VISIBILITY_PUBLIC).setSilent(true).setShowWhen(false)
+            .setContentIntent(KachelIcon.raum(ctx, r.box.id)).setDeleteIntent(knopf(ctx, r.box.id, RaumKnopf.WEG)).setVisibility(NotificationCompat.VISIBILITY_PUBLIC).setSilent(true).setShowWhen(false)
             .addAction(if (r.spielt) R.drawable.ic_ctl_pause else R.drawable.ic_ctl_play, ctx.getString(if (r.spielt) R.string.wort_pause else R.string.wort_abspielen), knopf(ctx, r.box.id, RaumKnopf.PAUSE))
         if (r.musik) b.addAction(Media3.drawable.media3_icon_next, ctx.getString(R.string.musik_vor), knopf(ctx, r.box.id, RaumKnopf.VOR))
         nm.notify(r.box.id, MELDUNG, b.setStyle(MediaStyleNotificationHelper.MediaStyle(k.session).setShowActionsInCompactView(0)).build())

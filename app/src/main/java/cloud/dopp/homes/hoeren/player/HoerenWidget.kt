@@ -16,6 +16,7 @@ import android.widget.RemoteViews
 import androidx.core.graphics.scale
 import cloud.dopp.homes.R
 import cloud.dopp.homes.hoeren.musik.Lieder
+import cloud.dopp.homes.ui.KachelIcon
 import kotlin.concurrent.thread
 
 /**
@@ -63,7 +64,7 @@ class HoerenWidget : AppWidgetProvider() {
             setTextViewText(R.id.wh_titel, s?.titel ?: ctx.getString(R.string.hoeren_titel))
             setTextViewText(R.id.wh_unten, s?.let { listOfNotNull(if (it.musik == null) Liste.dauer(ctx, Ablage.von(ctx), it) else null, it.von).joinToString(" · ") } ?: ctx.getString(R.string.hoeren_widget_leer))
             setViewVisibility(R.id.wh_spielen, if (s == null) View.GONE else View.VISIBLE)
-            setOnClickPendingIntent(R.id.wh_root, oeffnen(ctx, 0, HoerenActivity.intent(ctx, Reiter.von(s?.id))))
+            setOnClickPendingIntent(R.id.wh_root, KachelIcon.teil(ctx, Reiter.von(s?.id)))
             if (s != null) knoepfe(ctx, s, breit)
         }
 
@@ -76,9 +77,6 @@ class HoerenWidget : AppWidgetProvider() {
         }
 
         private val TASTEN = mapOf(R.id.wh_zurueck to Befehl.ZURUECK, R.id.wh_spielen to Befehl.PAUSE, R.id.wh_vor to Befehl.VOR)
-
-        private fun oeffnen(ctx: Context, nr: Int, i: Intent): PendingIntent =
-            PendingIntent.getActivity(ctx, nr, i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK), PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
     }
 }
 

@@ -82,7 +82,7 @@ class StartNeuTest {
         assertEquals("Einkauf", icon.shortLabel)
         fun auf(i: android.content.Intent) = Robolectric.buildActivity(cloud.dopp.homes.ui.KachelActivity::class.java, i).create().get().let { a -> generateSequence { shadowOf(a).nextStartedActivity?.component?.className }.toList().reversed() to a.isFinishing }
         val i = icon.intent!!
-        assertEquals("back leads to the start screen", listOf(HomeActivity::class.java.name, cloud.dopp.homes.einkauf.EinkaufActivity::class.java.name) to true, auf(i))
+        assertEquals("back leads to the home screen it came from", listOf(cloud.dopp.homes.einkauf.EinkaufActivity::class.java.name) to true, auf(i))
         KannStore.neu(ctx(), Bereiche.kann(emptyList()), "\"i\"")
         assertEquals("gone from the box: the start screen", listOf(HomeActivity::class.java.name), auf(i).first)
     }
@@ -141,7 +141,7 @@ class StartNeuTest {
         val i = manager.pinnedShortcuts.first { it.shortLabel == "Weiterhören" }.intent!!
         val auf = Robolectric.buildActivity(cloud.dopp.homes.ui.KachelActivity::class.java, i).create().get()
         // owner 2026-12-25: „Ein zurück per Geste verlässt dann sofort wieder die App.“
-        assertEquals(listOf("ui.HomeActivity", "hoeren.player.HoerenActivity", "hoeren.player.SpielerActivity"), generateSequence { shadowOf(auf).nextStartedActivity }.map { it.component!!.className.removePrefix("cloud.dopp.homes.") }.toList().reversed())
+        assertEquals("back: „Hören“, then the home screen (owner 2026-12-28)", listOf("hoeren.player.HoerenActivity", "hoeren.player.SpielerActivity"), generateSequence { shadowOf(auf).nextStartedActivity }.map { it.component!!.className.removePrefix("cloud.dopp.homes.") }.toList().reversed())
     }
 
     /** Owner, 2026-12-24: „Dateien brauchen wir dann nicht mehr ausblenden. Damit das pattern einheitlich bleibt.“ */

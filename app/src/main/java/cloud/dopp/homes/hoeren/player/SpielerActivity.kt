@@ -4,11 +4,6 @@ import android.app.Activity
 import android.content.Context
 import android.content.Intent
 import android.os.Bundle
-import android.widget.EditText
-import androidx.activity.ComponentActivity
-import androidx.activity.addCallback
-import androidx.appcompat.app.AppCompatActivity
-import androidx.appcompat.app.AppCompatDelegate
 import androidx.core.net.toUri
 import cloud.dopp.homes.R
 import cloud.dopp.homes.einrichtung.Abschnitte
@@ -18,7 +13,6 @@ import cloud.dopp.homes.hoeren.musik.Lieder
 import cloud.dopp.homes.hoeren.musik.MusikClient
 import cloud.dopp.homes.hoeren.musik.ReiheBlatt
 import cloud.dopp.homes.hoeren.musik.Sammlung
-import cloud.dopp.homes.ui.HomeActivity
 import cloud.dopp.homes.ui.padForSystemBars
 import cloud.dopp.homes.widget.Frage
 import java.io.IOException
@@ -29,7 +23,7 @@ import java.util.concurrent.Executors
  * the speed or the speaker's volume. The service plays; closing this screen stops nothing. Opened with an [ID] it plays
  * that piece, else it shows what played last.
  */
-class SpielerActivity : AppCompatActivity(), SpielerAnsicht.Taten {
+class SpielerActivity : VonUnten(), SpielerAnsicht.Taten {
     private lateinit var ablage: Ablage
     private lateinit var ansicht: SpielerAnsicht
     private lateinit var wiedergabe: Wiedergabe
@@ -46,16 +40,16 @@ class SpielerActivity : AppCompatActivity(), SpielerAnsicht.Taten {
     private var sucht: String? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
-        delegate.localNightMode = AppCompatDelegate.MODE_NIGHT_YES // always dark, in the colour of the picture
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_spieler)
         padForSystemBars(findViewById(R.id.spieler_root))
         ablage = Ablage.von(this)
         ansicht = SpielerAnsicht(findViewById(R.id.spieler_root), this)
         wiedergabe = Wiedergabe(this) { zeichnen() }.fragend(this)
-        zurueckZu(Intent(this, HomeActivity::class.java), liste(this, intent.getStringExtra(ID)))
         if (savedInstanceState != null) intent.removeExtra(ID) // turned, not opened again
     }
+
+    override fun darunter() = liste(this, id)
 
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
@@ -201,13 +195,6 @@ class SpielerActivity : AppCompatActivity(), SpielerAnsicht.Taten {
 
         /** The list, and over it what plays or played last. */
         fun hinterListe(ctx: Context) = arrayOf(liste(ctx), Intent(ctx, SpielerActivity::class.java))
-
-        /** Opened from the widget or the notification nothing lies behind a screen: then back leads to [hin], not out of the app. A word in [suche] is a step of its own: back takes that away first. */
-        fun ComponentActivity.zurueckZu(vararg hin: Intent, suche: EditText? = null) = onBackPressedDispatcher.addCallback(this) {
-            if (!suche?.text.isNullOrEmpty()) return@addCallback suche.setText("")
-            if (isTaskRoot) startActivities(hin)
-            finish()
-        }
 
         /** Plays the newest episode of [feed]. */
         fun neueste(ctx: Context, feed: String) = Intent(ctx, SpielerActivity::class.java).putExtra(FEED, feed)

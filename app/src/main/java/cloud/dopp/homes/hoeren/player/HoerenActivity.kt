@@ -11,6 +11,7 @@ import android.text.InputType
 import android.view.View
 import android.widget.EditText
 import android.widget.TextView
+import androidx.activity.addCallback
 import androidx.annotation.StringRes
 import androidx.core.net.toUri
 import androidx.core.view.isVisible
@@ -37,11 +38,9 @@ import cloud.dopp.homes.hoeren.musik.MZeile
 import cloud.dopp.homes.hoeren.musik.MusikClient
 import cloud.dopp.homes.hoeren.musik.MusikSeite
 import cloud.dopp.homes.hoeren.musik.Seiten
-import cloud.dopp.homes.hoeren.player.SpielerActivity.Companion.zurueckZu
 import cloud.dopp.homes.kann.KannStore
 import cloud.dopp.homes.laufwerk.Laufwerk
 import cloud.dopp.homes.laufwerk.ZuhauseActivity
-import cloud.dopp.homes.ui.HomeActivity
 import cloud.dopp.homes.ui.KachelIcon
 import cloud.dopp.homes.ui.Kopf
 import cloud.dopp.homes.ui.Ueberblick
@@ -103,7 +102,7 @@ class HoerenActivity : MusikSeite(), ListeTaten {
         (ort.autor ?: ablage.podcasts.firstOrNull { it.feed == ort.feed }?.titel)?.let { kopf.text = it }
         suche = findViewById(R.id.such_feld)
         suche.setHint(R.string.hoeren_suche)
-        zurueckZu(Intent(this, HomeActivity::class.java), suche = suche)
+        onBackPressedDispatcher.addCallback(this) { zurueck() }
         if (gast) suche.setHint(R.string.hoeren_suche_gast)
         if (ort.gehoert) kopf.text = getString(R.string.gehoert_titel)
         findViewById<View>(R.id.such_dazu).run {
@@ -121,6 +120,9 @@ class HoerenActivity : MusikSeite(), ListeTaten {
         leiste = LaeuftGerade(this) { zeichnen() }
         zu(ort.reiter)
     }
+
+    /** A word searched for is a step of its own. */
+    private fun zurueck() = if (suche.text.isEmpty()) finish() else suche.setText("")
 
     private fun zu(r: Reiter) {
         ort = ort.copy(reiter = r)

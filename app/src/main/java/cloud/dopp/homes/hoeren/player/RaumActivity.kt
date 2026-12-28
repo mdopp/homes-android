@@ -5,16 +5,12 @@ import android.content.Intent
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
-import androidx.appcompat.app.AppCompatActivity
-import androidx.appcompat.app.AppCompatDelegate
 import cloud.dopp.homes.R
 import cloud.dopp.homes.hoeren.musik.ReiheBlatt
-import cloud.dopp.homes.hoeren.player.SpielerActivity.Companion.zurueckZu
-import cloud.dopp.homes.ui.HomeActivity
 import cloud.dopp.homes.ui.padForSystemBars
 
 /** What plays in one room, whoever laid it on: the known player, for that speaker alone (owner 2026-12-28). */
-class RaumActivity : AppCompatActivity(), SpielerAnsicht.Taten {
+class RaumActivity : VonUnten(), SpielerAnsicht.Taten {
     private lateinit var ansicht: SpielerAnsicht
     private val uhr = Handler(Looper.getMainLooper())
     private val wiedergabe by lazy { Wiedergabe(this) {} }
@@ -27,14 +23,14 @@ class RaumActivity : AppCompatActivity(), SpielerAnsicht.Taten {
     private val neu = { zeichnen() }
 
     override fun onCreate(savedInstanceState: Bundle?) {
-        delegate.localNightMode = AppCompatDelegate.MODE_NIGHT_YES
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_spieler)
         padForSystemBars(findViewById(R.id.spieler_root))
         ansicht = SpielerAnsicht(findViewById(R.id.spieler_root), this)
         id = savedInstanceState?.getString(RAUM) ?: intent.getStringExtra(RAUM)
-        zurueckZu(Intent(this, HomeActivity::class.java), HoerenActivity.intent(this))
     }
+
+    override fun darunter() = HoerenActivity.intent(this)
 
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)

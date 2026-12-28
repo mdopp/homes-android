@@ -1,6 +1,7 @@
 package cloud.dopp.homes.ui
 
 import android.app.Activity
+import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
 import android.content.res.Configuration
@@ -37,6 +38,7 @@ import cloud.dopp.homes.hoeren.player.Ablage
 import cloud.dopp.homes.hoeren.player.Bilder
 import cloud.dopp.homes.hoeren.player.HoerenActivity
 import cloud.dopp.homes.hoeren.player.HoerenWidget
+import cloud.dopp.homes.hoeren.player.RaumActivity
 import cloud.dopp.homes.hoeren.player.Reiter
 import cloud.dopp.homes.hoeren.player.SpielerActivity
 import cloud.dopp.homes.hoeren.player.Stueck
@@ -63,6 +65,11 @@ object KachelIcon {
 
     /** Before a podcast's feed: its newest episode. */
     const val PODCAST = "podcast/"
+    /** Before a speaker's id: what plays there. */
+    internal const val RAUM = "raum/"
+
+    /** Before a part of „Hören“ by its name. */
+    private const val TEIL = "teil/"
     private const val FARBIG = "farbig4"
 
     /** What „Dateien“ was on the home screen until 2026-12-26 (owner: „immer die gleichen Icons und Namen“). */
@@ -147,8 +154,27 @@ object KachelIcon {
         ShortcutManagerCompat.requestPinShortcut(ctx, ShortcutInfoCompat.Builder(ctx, "$ART:$id").setShortLabel(name).setIcon(IconCompat.createWithAdaptiveBitmap(bild)).setIntent(intent(ctx, id)).build(), null)
     }
 
+    /** What a notice's or a widget's tap opens, as an icon does: the app's own screens, wherever they stand, do not lie below it (owner 2026-12-28). */
+    fun auf(ctx: Context, id: String): PendingIntent = PendingIntent.getActivity(ctx, 0, intent(ctx, id), PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
+
+    fun raum(ctx: Context, box: String) = auf(ctx, RAUM + box)
+
+    fun teil(ctx: Context, r: Reiter) = auf(ctx, TEIL + r.name)
+
+    /** The screens behind [id], the upper last; empty: a tile's own. */
+    fun schirme(ctx: Context, id: String): Array<Intent> {
+        fun was(vor: String) = id.takeIf { it.startsWith(vor) }?.removePrefix(vor)
+        was(MUSIK)?.let { return arrayOf(MusikActivity.intent(ctx, MOrt(Art.PLAYLIST, it))) }
+        was(ALBUM)?.let { return arrayOf(MusikActivity.intent(ctx, MOrt(Art.ALBUM, it))) }
+        was(TEIL)?.let { t -> return arrayOf(HoerenActivity.intent(ctx, Reiter.entries.firstOrNull { it.name == t } ?: Reiter.ALLES)) }
+        was(SENDER)?.let { return arrayOf(HoerenActivity.intent(ctx, Reiter.RADIO), SpielerActivity.intent(ctx, it)) }
+        was(PODCAST)?.let { return arrayOf(HoerenActivity.podcast(ctx, it), SpielerActivity.neueste(ctx, it)) }
+        was(RAUM)?.let { return arrayOf(HoerenActivity.intent(ctx), RaumActivity.intent(ctx, it)) }
+        return if (id == WEITER) SpielerActivity.hinterListe(ctx) else emptyArray()
+    }
+
     /** Each its own task, opened anew: a tap never brings back another tile's screen. */
-    private fun intent(ctx: Context, id: String) = Intent(Intent.ACTION_VIEW, Uri.fromParts(ART, id, null), ctx, KachelActivity::class.java)
+    internal fun intent(ctx: Context, id: String) = Intent(Intent.ACTION_VIEW, Uri.fromParts(ART, id, null), ctx, KachelActivity::class.java)
         .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK)
 
     /** The colour of the area [id], or of what an icon [id] opens in it. */
@@ -209,22 +235,23 @@ object KachelIcon {
     }
 }
 
-/** A tile's icon was tapped: what a tap on the tile does, over the start screen, where the way back leads. No screen of its own. */
+/**
+ * A tile's icon was tapped: what a tap on the tile does, and back leads to the home screen it came from (owner 2026-12-28);
+ * from a player first down to „Hören“. No screen of its own.
+ */
 class KachelActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         val id = intent.data?.schemeSpecificPart
-        startActivity(Intent(this, HomeActivity::class.java))
+        val schirme = id?.let { KachelIcon.schirme(this, it) }.orEmpty()
+        val kachel = Ueberblick.fuer(this, id)
         when {
-            id == KachelIcon.WEITER -> startActivities(SpielerActivity.hinterListe(this))
-            id?.startsWith(KachelIcon.MUSIK) == true -> startActivities(arrayOf(HoerenActivity.intent(this, Reiter.MUSIK), MusikActivity.intent(this, MOrt(Art.PLAYLIST, id.removePrefix(KachelIcon.MUSIK)))))
-            id?.startsWith(KachelIcon.ALBUM) == true -> startActivities(arrayOf(HoerenActivity.intent(this, Reiter.MUSIK), MusikActivity.intent(this, MOrt(Art.ALBUM, id.removePrefix(KachelIcon.ALBUM)))))
-            id?.startsWith(KachelIcon.SENDER) == true -> startActivities(arrayOf(HoerenActivity.intent(this, Reiter.RADIO), SpielerActivity.intent(this, id.removePrefix(KachelIcon.SENDER))))
-            id?.startsWith(KachelIcon.PODCAST) == true -> id.removePrefix(KachelIcon.PODCAST).let { startActivities(arrayOf(HoerenActivity.podcast(this, it), SpielerActivity.neueste(this, it))) }
-            else -> {
+            schirme.isNotEmpty() -> startActivities(schirme)
+            kachel != null -> {
                 Kopf.kommtVonAussen()
-                Ueberblick.fuer(this, id)?.tap?.invoke()
+                kachel.tap()
             }
+            else -> startActivity(Intent(this, HomeActivity::class.java)) // the box has it no more
         }
         finish()
     }
