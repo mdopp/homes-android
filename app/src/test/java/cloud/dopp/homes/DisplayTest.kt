@@ -99,6 +99,60 @@ class DisplayTest {
         assertTrue(b.isFinishing)
     }
 
+    /** Owner 2026-12-28: „von einem User oder Gast zu einem Display“: an admin needs no code, and nobody is signed out before it is one. */
+    @Test
+    @Config(sdk = [34], qualifiers = "w411dp-h891dp-night-xxhdpi")
+    fun anAdminsDeviceBecomesADisplay() {
+        val nein = java.util.concurrent.atomic.AtomicBoolean(true)
+        val gefragt = java.util.concurrent.CopyOnWriteArrayList<String>()
+        val s = MockWebServer().apply {
+            dispatcher = object : okhttp3.mockwebserver.Dispatcher() {
+                override fun dispatch(request: okhttp3.mockwebserver.RecordedRequest): MockResponse {
+                    val was = "${request.method} ${request.path} ${request.body.readUtf8()}"
+                    gefragt += was
+                    return when {
+                        "\"neu\"" in was -> MockResponse().setBody("""{"anzeigen":[],"seite":"https://www.example.org/gast/display#ABC"}""")
+                        "koppeln" in was && nein.get() -> MockResponse().setResponseCode(410).setBody("""{"fehler":"Der Code gilt nicht mehr."}""")
+                        "koppeln" in was -> MockResponse().setBody("""{"token":"homes_display_x","id":"a"}""")
+                        else -> MockResponse().setResponseCode(503)
+                    }
+                }
+            }
+            start()
+        }
+        ctx.getSharedPreferences("homes_server", Context.MODE_PRIVATE).edit().putString("base_url", s.url("/").toString().trimEnd('/')).commit()
+        TokenStore.backend = ctx.getSharedPreferences("test_tokens", Context.MODE_PRIVATE)
+        TokenStore.save(ctx, "homes_device_TESTTOKEN123")
+        cloud.dopp.homes.kann.KannStore.neu(ctx, """{"module":[],"mehr":["anzeigen"]}""", null)
+
+        fun los(): HomeActivity {
+            val a = Robolectric.buildActivity(HomeActivity::class.java, android.content.Intent(ctx, HomeActivity::class.java).putExtra(HomeActivity.EXTRA_DISPLAY, true)).setup().get()
+            val d = org.robolectric.shadows.ShadowDialog.getLatestDialog().window!!.decorView
+            assertTrue("it says what becomes of the account", d.alle().any { it is TextView && "Dein Konto wird dabei" in it.text })
+            var v: View? = d.alle().last { it is TextView && it.text.toString() == "Einrichten" }
+            while (!v!!.hasOnClickListeners()) v = v.parent as View
+            v.performClick()
+            return a
+        }
+        fun warte(was: () -> Boolean) {
+            repeat(250) {
+                shadowOf(android.os.Looper.getMainLooper()).idle()
+                if (was()) return
+                Thread.sleep(20)
+            }
+            throw AssertionError("not in time: $gefragt")
+        }
+        los()
+        warte { org.robolectric.shadows.ShadowToast.getTextOfLatestToast() == "Der Code gilt nicht mehr." }
+        assertEquals("refused: still theirs", "homes_device_TESTTOKEN123", TokenStore.get(ctx))
+        nein.set(false)
+        val a = los()
+        warte { a.isFinishing }
+        assertTrue(Display.da(ctx))
+        assertNull("nobody's from now on", TokenStore.get(ctx))
+        s.shutdown()
+    }
+
     @Test
     fun theLightFollowsTheRoomAndTheHour() {
         fun l(stunde: Int, jemand: Boolean?, lampe: Boolean = false, wach: Boolean = false) = Licht.jetzt(stunde, jemand, lampe, wach)

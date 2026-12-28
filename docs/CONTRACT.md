@@ -1861,6 +1861,8 @@ to check (`verbindung/BoxWeg.kt`, channel `box`, low importance).
   away, the key goes. Its alias `.anzeige.Start` is offered as Android's start screen only while it is a display.
   `app` on its page is the newest version: „neue Version“ beside the room, installed by a tap there (`neu/NeueVersion.kt`).
   **`/napi/anzeigen`** is an admin's phone (`anzeigen` in `/napi/kann`'s `mehr`): `{tun: neu | raum | dose | pruefen | weg, id, name}`. `fragen` on a display: its room is known, its plug was never said; `pruefen` only answers, in `vorsicht`, what speaks against a plug.
+  A device that is somebody's or a guest's becomes a display from behind the gear or the guest's bottom line (`ui/HomeActivity.kt`): an
+  admin's asks for its own code (`neu`), any other scans one; the account leaves the device only once it is a display.
 - **`GET /napi/gaeste`** (owner 2026-12-26, homes ADR 0007 §8; an admin's device, `gaeste` in `/napi/kann`'s `mehr`; else 403) →
   `{karten: [as above, one per invitation], raeume: [{name, wert?, dinge: [{id, name}]}], musik?: [{feld, wert, text}], stumm?}`:
   „Einladen“. **`POST /napi/gaeste`** `{tun: neu, name, raum: [], geraet: [], musik: [], liste: [], bis}` (`bis` a day, empty:

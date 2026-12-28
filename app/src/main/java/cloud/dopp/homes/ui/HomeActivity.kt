@@ -18,6 +18,10 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
 import androidx.core.view.isVisible
+import androidx.annotation.StringRes
+import cloud.dopp.homes.widget.Frage
+import cloud.dopp.homes.kann.hat
+import cloud.dopp.homes.data.Napi.KannKey
 import cloud.dopp.homes.R
 import cloud.dopp.homes.anzeige.Display
 import cloud.dopp.homes.data.ApiClient
@@ -187,6 +191,10 @@ class HomeActivity : AppCompatActivity() {
 
     /** „Kopplung aufheben“ on „Dieses Telefon“ (owner 2026-11-27): the unpairing stays here, as it was. */
     private fun entkoppeln(intent: Intent?) {
+        if (intent?.getBooleanExtra(EXTRA_DISPLAY, false) == true) {
+            intent.removeExtra(EXTRA_DISPLAY)
+            displayWerden()
+        }
         if (intent?.getBooleanExtra(EXTRA_ENTKOPPELN, false) != true) return
         intent.removeExtra(EXTRA_ENTKOPPELN)
         unpair()
@@ -262,7 +270,7 @@ class HomeActivity : AppCompatActivity() {
             else -> getString(R.string.home_version_ungekoppelt, version)
         }
         // a guest has no gear: the way out is here
-        zeile.setOnClickListener(if (gast) View.OnClickListener { confirm(getString(R.string.gast_ende), getString(R.string.gast), R.string.gast_ende_ja) { unpair() } } else null)
+        zeile.setOnClickListener(if (gast) View.OnClickListener { gastWege() } else null)
         zeile.isClickable = gast
         findViewById<TextView>(R.id.devices_hint).setText(if (gast) R.string.home_devices_hint_gast else R.string.home_devices_hint)
     }
@@ -515,11 +523,11 @@ class HomeActivity : AppCompatActivity() {
         open(Pairing.start(this, server))
     }
 
-    private fun startScan() {
+    private fun startScan(@StringRes was: Int = R.string.qr_prompt) {
         scanLauncher.launch(
             ScanOptions()
                 .setDesiredBarcodeFormats(ScanOptions.QR_CODE)
-                .setPrompt(getString(R.string.qr_prompt))
+                .setPrompt(getString(was))
                 .setBeepEnabled(false)
                 .setOrientationLocked(false),
         )
@@ -531,7 +539,7 @@ class HomeActivity : AppCompatActivity() {
      */
     private fun handleScanned(text: String) {
         Display.code(text)?.let { c ->
-            return confirm(getString(R.string.anzeige_frage, ServerStore.hostOf(c.server)), getString(R.string.anzeige_frage_titel), R.string.wort_einrichten) { display(c) }
+            return displayFrage(c.server) { display { c } }
         }
         Gast.link(text)?.let { l ->
             return confirm(getString(R.string.gast_frage, ServerStore.hostOf(l)), getString(R.string.gast_frage_titel), R.string.gast_frage_ja) {
@@ -566,14 +574,42 @@ class HomeActivity : AppCompatActivity() {
         }
     }
 
-    /** This tablet becomes one of the household's displays. */
-    private fun display(c: Display.Code) {
+    /** What a guest can do with the line that says where they are. */
+    private fun gastWege() = Frage.menue(
+        this, getString(R.string.gast), null,
+        listOf(
+            ActionItem(R.string.anzeige_werden, icon = R.drawable.ic_modul_kalender, unter = R.string.anzeige_werden_was) to { displayWerden() },
+            ActionItem(R.string.gast_ende_ja, ActionTone.DANGEROUS, icon = R.drawable.ic_nicht) to { confirm(getString(R.string.gast_ende), getString(R.string.gast), R.string.gast_ende_ja) { unpair() } },
+        ),
+    )
+
+    /** This device, a person's or a guest's, as a display: an admin's own word is enough, anybody else scans an admin's code. */
+    private fun displayWerden() {
+        if (paired() && KannStore.kann(this).hat(Liste.MEHR, KannKey.ANZEIGEN)) {
+            displayFrage(ServerStore.baseUrl(this).orEmpty()) { display { Display.eigener(applicationContext) } }
+        } else {
+            startScan(R.string.anzeige_werden_code)
+        }
+    }
+
+    private fun displayFrage(server: String, ja: () -> Unit) = confirm(
+        listOfNotNull(getString(R.string.anzeige_frage, ServerStore.hostOf(server)), getString(R.string.anzeige_frage_konto).takeIf { drin() }).joinToString(" "),
+        getString(R.string.anzeige_frage_titel), R.string.wort_einrichten, onYes = ja,
+    )
+
+    /** This tablet becomes one of the household's displays; whoever was signed in here is not any more, but only once it is one. */
+    private fun display(code: () -> Display.Code?) {
         toast(getString(R.string.wort_moment))
         thread {
-            val fehler = Display.koppeln(applicationContext, c)
+            val fehler = code()?.let { Display.koppeln(applicationContext, it) ?: OK } ?: ""
             runOnUiThread {
+                if (fehler != OK) {
+                    if (!isFinishing) toast(fehler.ifEmpty { getString(R.string.anzeige_nicht) })
+                    return@runOnUiThread
+                }
+                if (drin()) Abmelden.alles(this)
+                Gast.vergessen(this)
                 if (isFinishing) return@runOnUiThread
-                if (fehler != null) return@runOnUiThread toast(fehler.ifEmpty { getString(R.string.anzeige_nicht) })
                 startActivity(Display.intent(this))
                 finish()
             }
@@ -675,10 +711,12 @@ class HomeActivity : AppCompatActivity() {
     private fun toast(msg: String) = Toast.makeText(this, msg, Toast.LENGTH_LONG).show()
 
     companion object {
+        private const val OK = "ok"
         private const val PREFS_ASKED = "homes_asked"
         private const val KEY_SPAETER = "aussuchen_spaeter"
 
         /** From „Dieses Telefon“'s „Kopplung aufheben“: unpair, here. */
         const val EXTRA_ENTKOPPELN = "cloud.dopp.homes.ENTKOPPELN"
+        const val EXTRA_DISPLAY = "cloud.dopp.homes.DISPLAY"
     }
 }

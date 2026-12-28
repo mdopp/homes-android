@@ -11,6 +11,7 @@ import cloud.dopp.homes.data.Napi
 import cloud.dopp.homes.data.Napi.AnzeigeJson
 import cloud.dopp.homes.data.Napi.AnzeigeKeyJson
 import cloud.dopp.homes.data.ServerStore
+import cloud.dopp.homes.data.TokenStore
 import cloud.dopp.homes.data.asBody
 import cloud.dopp.homes.data.json
 import cloud.dopp.homes.data.request
@@ -63,6 +64,13 @@ object Display {
             start(ctx, true)
             null
         }
+    }
+
+    /** A code for this very device, on the word of the admin whose phone it is until then; blocking, null when Homes gave none. */
+    fun eigener(ctx: Context): Code? {
+        val server = ServerStore.baseUrl(ctx) ?: return null
+        val r = Napi.ANZEIGEN_TUN.request(server, TokenStore.get(ctx) ?: return null, body = Napi.ANZEIGEN_TUN.json("neu", null, null).asBody())
+        return HomesHttp.rufe(http, r, null, null) { _, body -> HomesHttp.satz(body, Napi.AnzeigenJson.SEITE)?.substringAfter('#', "")?.ifEmpty { null }?.let { Code(server, it) } }
     }
 
     fun lesen(ctx: Context): Antwort = fragen(ctx, null)
