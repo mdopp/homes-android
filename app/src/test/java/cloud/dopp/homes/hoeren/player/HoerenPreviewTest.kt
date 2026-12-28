@@ -112,8 +112,8 @@ class HoerenPreviewTest {
         override fun laden(s: Stueck, tat: Tat) { getippt += "$tat ${s.titel}" }
         override fun halten(s: Stueck) { getippt += "halten ${s.titel}" }
         override fun weglegen(s: Stueck) { getippt += "weg ${s.titel}" }
-        override fun oeffnen(o: Ort) { getippt += "oeffnen ${o.feed ?: o.autor ?: if (o.sender) "sender" else null}" }
-        override fun sender(z: Zeile.Sender) { getippt += "dazu " + z.stueck.titel }
+        override fun oeffnen(o: Ort) { getippt += "oeffnen ${o.feed ?: o.autor ?: o.dazu}" }
+        override fun dazu(z: Zeile.Fund) { getippt += "dazu " + z.titel }
         override fun immer(p: Podcast, an: Boolean) { getippt += "immer $an" }
         override fun beenden(p: Podcast) { getippt += "ende ${p.titel}" }
         override fun webseite(p: Podcast) { getippt += "web ${p.seite}" }
@@ -136,6 +136,7 @@ class HoerenPreviewTest {
         v.findViewById<View>(R.id.hoeren_reiter).isVisible = reiter != null
         reiter?.let { v.findViewById<View>(it).isSelected = true }
         v.findViewById<View>(R.id.hoeren_reiter_radio).isVisible = Ablage.von(app).sender != null
+        if (kopf == "Podcasts" && reiter == null) v.findViewById<TextView>(R.id.such_feld).setHint(R.string.hoeren_dazu_name)
         if (kopf == "Radiosender") v.findViewById<TextView>(R.id.such_feld).setHint(R.string.radio_name)
         v.findViewById<TextView>(R.id.such_feld).text = suche
         laeuft?.let {
@@ -184,7 +185,7 @@ class HoerenPreviewTest {
             is Zeile.Satz -> it.text
             is Zeile.Abo -> "abo"
             is Zeile.Wer -> "wer"
-            is Zeile.Sender -> (if (it.da) "= " else "+ ") + it.stueck.titel
+            is Zeile.Fund -> (if (it.da) "= " else "+ ") + it.titel
         }
     }
 
@@ -389,17 +390,45 @@ class HoerenPreviewTest {
         val a = Ablage.von(app)
         a.senderVonHomes(listOf(nord, alt))
         val l = Liste(ctx, a, Speicher.von(app), false)
-        val eigene = l.senderSeite(null)
+        val eigene = l.dazuSeite(Reiter.RADIO, null)
         assertEquals(listOf(app.getString(R.string.radio_wie)), titel(eigene))
         liste(eigene, kopf = "Radiosender", reiter = null, name = "sender")
         val neu = Stueck.radio("https://see.example/live", "Radio Nordsee", null, null, "Klassik · Hamburg")
-        val treffer = l.senderSeite(listOf(nord to false, neu to false))
+        val treffer = l.dazuSeite(Reiter.RADIO, listOf(l.fund(nord, false), l.fund(neu, false)), "nord")
         assertEquals("what the house has is not offered again", listOf("= Radio Nord", "+ Radio Nordsee"), titel(treffer))
         val v = liste(treffer, kopf = "Radiosender", reiter = null, suche = "nord", name = "sender-suche")
         assertFalse(knopf(v, 0).isClickable)
         knopf(v, 1).performClick()
         assertEquals(listOf("dazu Radio Nordsee"), getippt)
-        assertEquals(listOf(app.getString(R.string.suche_nichts, "xyz")), titel(l.senderSeite(emptyList(), "xyz")))
+        assertEquals(listOf(app.getString(R.string.suche_nichts, "xyz")), titel(l.dazuSeite(Reiter.RADIO, emptyList(), "xyz")))
+    }
+
+    /** Owner 2026-12-28: „nicht nur url sondern auch über den Namen starten und eine Vorschlag Liste bekommen“. */
+    @Test
+    fun podcastsAreFoundByTheirName() {
+        val l = Liste(ctx, Ablage.von(app), Speicher.von(app), false)
+        liste(l.dazuSeite(Reiter.PODCASTS, null), kopf = "Podcasts", reiter = null, name = "podcast-dazu")
+        malen("/wald", Color.rgb(60, 120, 80), "W")
+        malen("/funk", Color.rgb(217, 101, 59), "F")
+        val treffer = l.dazuSeite(
+            Reiter.PODCASTS,
+            listOf(
+                PodcastFund("https://a.example/1", "Waldfunk", "Ida Falk & Tom Reh", "/wald", 212, "2999-01-01"),
+                PodcastFund("https://a.example/2", "Waldfunk Spezial", "Ida Falk", "/funk", 1, "2999-01-01", da = true),
+                PodcastFund("https://a.example/3", "Der alte Waldfunk", zuletzt = "2019-05-01"),
+            ).map(l::fund),
+            "waldfunk",
+        )
+        assertEquals(listOf("+ Waldfunk", "= Waldfunk Spezial", "+ Der alte Waldfunk"), titel(treffer))
+        assertEquals(listOf("Ida Falk & Tom Reh · 212 Folgen", "Hast du schon", "zuletzt 2019"), treffer.map { (it as Zeile.Fund).unten })
+        val v = liste(treffer, kopf = "Podcasts", reiter = null, suche = "waldfunk", name = "podcast-suche")
+        knopf(v, 0).performClick()
+        assertFalse(knopf(v, 1).isClickable)
+        val link = l.dazuSeite(Reiter.PODCASTS, null, " https://pod.example/waldfunk ")
+        assertEquals("a link is added as it is", listOf("https://pod.example/waldfunk"), link.map { (it as Zeile.Fund).podcast })
+        knopf(liste(link, kopf = "Podcasts", reiter = null, suche = "https://pod.example/waldfunk", name = "podcast-link"), 0).performClick()
+        assertEquals(listOf("dazu Waldfunk", "dazu Podcast hinter diesem Link"), getippt)
+        assertEquals("a name with a dot is no link", listOf(false, false, true), listOf("Dr. Wald", "Wald.Funk", "pod.example/x").map(Liste::istLink))
     }
 
     /** The owner's sketch 2026-12-25: heart, the songs beside, what comes next, the sleep timer. */

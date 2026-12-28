@@ -382,7 +382,7 @@ class AusloeserActivity : AppCompatActivity() {
     }
 
     private fun welcherTag() = Frage.menue(
-        this, getString(R.string.ausloeser_neu), null,
+        this, getString(R.string.ausloeser_schreiben), null,
         listOf(
             ActionItem(R.string.ausloeser_neu_titel, icon = R.drawable.ic_modul_geraete, unter = R.string.ausloeser_neu_was) to { neuerTag(getString(R.string.ausloeser_neu_titel)) },
             ActionItem(R.string.wlan_neu, icon = R.drawable.ic_wlan, unter = R.string.wlan_neu_was) to { wlan.auf(true) },

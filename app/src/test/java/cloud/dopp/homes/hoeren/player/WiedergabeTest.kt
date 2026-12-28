@@ -60,6 +60,7 @@ class WiedergabeTest {
                     if (request.method == "POST") gesagt += JSONObject(request.body.readUtf8())
                     if (radio.isEmpty()) MockResponse().setResponseCode(404) else MockResponse().setBody(if (request.method == "GET") radio else """{"satz":"„Radio Nord“ ist in eurer Liste."}""")
                 }
+                "/napi/hoeren/podcasts/suche?q=wald+%26+funk" -> MockResponse().setBody("""{"treffer":[{"feed":"https://a.example/1","titel":"Waldfunk","von":"Ida Falk","bild":"x1","folgen":12,"zuletzt":"2026-12-01","da":true}]}""")
                 "/napi/hoeren/radio/suche?q=radio+n%C3%B6rd" -> MockResponse().setBody("""{"sender":[{"url":"http://n.example/a","name":"Radio Nord","bild":"https://n.example/a.png","text":"Pop · Bremen","da":true}]}""")
                 "/napi/hoeren/radio/weg" -> {
                     gesagt += JSONObject(request.body.readUtf8())
@@ -127,6 +128,7 @@ class WiedergabeTest {
         assertNull("live has no place", a.stelle(nord.id))
         val (gefunden, da) = (client().senderSuchen("radio nörd") as cloud.dopp.homes.auftraege.AuftraegeClient.Antwort.Ok).wert.single()
         assertTrue(da)
+        assertEquals(PodcastFund("https://a.example/1", "Waldfunk", "Ida Falk", "/napi/hoeren/podcasts/bild?i=x1", 12, "2026-12-01", true), (client().podcastsSuchen("wald & funk") as cloud.dopp.homes.auftraege.AuftraegeClient.Antwort.Ok).wert.single())
         client().senderDazu(gefunden)
         client().senderWeg(gefunden)
         assertEquals(listOf("Radio Nord", ""), gesagt.map { it.optString("name") })

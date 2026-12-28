@@ -37,7 +37,6 @@
     <string name="geraet_auf_homes">Auf Homes öffnen</string>
     <string name="auto_titel">Automationen mit diesem Gerät</string>
     <string name="auto_keine">Keine Automation nutzt dieses Gerät.</string>
-    <string name="auto_zuletzt">zuletzt %1$s</string>
     <string name="auto_nie">noch nie gelaufen</string>
     <string name="auto_fehlgeschlagen">„%1$s“ ließ sich nicht schalten. Homes oder Home Assistant antwortet gerade nicht; versuch es gleich noch einmal.</string>
     <!-- Driving it by hand and one room (owner 2026-12-15), as Homes' page says them. -->

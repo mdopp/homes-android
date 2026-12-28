@@ -4,6 +4,7 @@
     <string name="wort_fertig">Fertig</string>
     <string name="wort_schliessen">Schließen</string>
     <string name="wort_noch_einmal">Noch einmal versuchen</string>
+    <string name="wort_zuletzt">zuletzt %1$s</string>
     <string name="wort_laedt">Lädt …</string>
     <string name="wort_speichert">Speichert …</string>
     <string name="wort_abbrechen">Abbrechen</string>

@@ -2289,6 +2289,22 @@ object Napi {
     /** The person's podcasts and where they stopped in episodes. */
     val HOEREN_PODCASTS = Endpoint(Method.GET, "/napi/hoeren/podcasts", reply = listOf(HoerenPodcastsJson))
     val HOEREN_ABONNIEREN = Endpoint(Method.POST, "/napi/hoeren/podcasts", body = listOf("link"), reply = listOf(HoerenSatzJson))
+
+    /** A podcast found by its name ([TREFFER]); [BILD] goes into [HOEREN_FUND_BILD], [DA]: subscribed already. */
+    object PodcastFundJson {
+        const val TREFFER = "treffer"
+        const val FEED = StelleJson.FEED
+        const val TITEL = GeraetJson.TITEL
+        const val VON = "von"
+        const val BILD = "bild"
+        const val FOLGEN = "folgen"
+        const val ZULETZT = StandJson.ZULETZT
+        const val DA = "da"
+        const val FEHLER = StandJson.FEHLER
+    }
+
+    val HOEREN_PODCAST_SUCHE = Endpoint(Method.GET, "/napi/hoeren/podcasts/suche", query = listOf("q"), reply = listOf(PodcastFundJson))
+    val HOEREN_FUND_BILD = Endpoint(Method.GET, "/napi/hoeren/podcasts/bild", query = listOf("i"))
     val HOEREN_BEENDEN = Endpoint(Method.POST, "/napi/hoeren/podcasts/beenden", body = listOf(StelleJson.FEED), reply = listOf(HoerenSatzJson))
 
     /** Where the person stopped, in an episode (`feed`, `folge`) or a book (`buch`): the later one stands and is answered. */

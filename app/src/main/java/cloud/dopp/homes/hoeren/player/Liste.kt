@@ -6,6 +6,7 @@ import cloud.dopp.homes.data.ServerStore
 import cloud.dopp.homes.data.Suche
 import java.text.Collator
 import java.text.DateFormat
+import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
 
@@ -26,8 +27,8 @@ enum class Reiter {
 enum class Ordnung(val wort: Int) { NAME(R.string.hoeren_nach_name), GEHOERT(R.string.wort_zuletzt_gehoert), DAZU(R.string.hoeren_nach_dazu) }
 
 /** Where one is: a part, or the page of one podcast or of one author, the one to add and delete stations ([sender]), or all that was heard ([gehoert]). */
-data class Ort(val reiter: Reiter = Reiter.ALLES, val feed: String? = null, val autor: String? = null, val sender: Boolean = false, val gehoert: Boolean = false) {
-    val teil: Boolean get() = feed == null && autor == null && !sender && !gehoert
+data class Ort(val reiter: Reiter = Reiter.ALLES, val feed: String? = null, val autor: String? = null, val dazu: Reiter? = null, val gehoert: Boolean = false) {
+    val teil: Boolean get() = feed == null && autor == null && dazu == null && !gehoert
 }
 
 /** One line about podcasts, books and stations. */
@@ -48,8 +49,8 @@ sealed class Zeile {
     /** Who the author is. */
     data class Wer(val ueber: Ueber) : Zeile()
 
-    /** A station on its page: found, to be added ([da]: already in the list), */
-    data class Sender(val stueck: Stueck, val da: Boolean = false) : Zeile()
+    /** Found, to be added: a station ([sender]) or a podcast by its feed or a link ([podcast]); [da]: it is here already. */
+    data class Fund(val titel: String, val unten: String, val bild: List<String>, val da: Boolean, val sender: Stueck? = null, val podcast: String = "") : Zeile()
 
     /** A podcast's own two: the switch and the end of the subscription. */
     data class Abo(val podcast: Podcast, val immer: Boolean) : Zeile()
@@ -77,10 +78,23 @@ class Liste(private val ctx: Context, private val ablage: Ablage, private val sp
 
     private fun radio() = ablage.sender.orEmpty().map(::reihe).ifEmpty { listOf(Zeile.Satz(ctx.getString(R.string.radio_leer))) }
 
-    /** The page to add a station: what was [gefunden] for [suche]. */
-    fun senderSeite(gefunden: List<Pair<Stueck, Boolean>>?, suche: String = ""): List<Zeile> {
-        if (gefunden != null) return gefunden(gefunden.map { (s, da) -> Zeile.Sender(s, da = da || ablage.stueck(s.id) != null) }, suche)
-        return listOf(Zeile.Satz(ctx.getString(R.string.radio_wie)))
+    /** The page where stations or podcasts are added: how, before something is typed; then what was found; a link can be added as it is. */
+    fun dazuSeite(was: Reiter, gefunden: List<Zeile.Fund>?, suche: String = ""): List<Zeile> = when {
+        was == Reiter.PODCASTS && istLink(suche) -> listOf(Zeile.Fund(ctx.getString(R.string.hoeren_dazu_link), suche.trim(), emptyList(), false, podcast = suche.trim()))
+        gefunden != null && suche.isNotBlank() -> gefunden(gefunden, suche)
+        suche.isNotBlank() -> emptyList()
+        else -> listOf(Zeile.Satz(ctx.getString(if (was == Reiter.PODCASTS) R.string.hoeren_dazu_wie else R.string.radio_wie)))
+    }
+
+    fun fund(s: Stueck, da: Boolean) = (da || ablage.stueck(s.id) != null).let { Zeile.Fund(s.titel, if (it) ctx.getString(R.string.radio_schon) else s.sagtRadio, listOfNotNull(s.bild), it, sender = s) }
+
+    /** Who makes it, how much there is, and when it has been quiet for long. */
+    fun fund(p: PodcastFund): Zeile.Fund {
+        val da = p.da || ablage.podcasts.any { it.feed == p.feed }
+        val jahr = p.zuletzt.take(4).takeIf { it.isNotEmpty() && p.zuletzt < SimpleDateFormat("yyyy-MM-dd", Locale.ROOT).format(Date(System.currentTimeMillis() - JAHR_MS)) }
+        val folgen = if (p.folgen > 0) ctx.resources.getQuantityString(R.plurals.hoeren_folgen_zahl, p.folgen, p.folgen) else ""
+        val unten = listOf(p.von, folgen, jahr?.let { ctx.getString(R.string.wort_zuletzt, it) }.orEmpty()).filter { it.isNotEmpty() }.joinToString(" · ")
+        return Zeile.Fund(p.titel, if (da) ctx.getString(R.string.hoeren_dazu_schon) else unten, listOfNotNull(p.bild), da, podcast = p.feed)
     }
 
     /** Of every podcast its newest episode, unless begun or heard. */
@@ -168,8 +182,12 @@ class Liste(private val ctx: Context, private val ablage: Ablage, private val sp
         private const val STUNDE = 3600
         private const val ZIFFERN = 6
         private const val NEU_MS = 14 * 24 * 3600 * 1000L
+        private const val JAHR_MS = 365 * 24 * 60 * 60 * 1000L
         private val ZAHL = Regex("\\d+")
         private val DEUTSCH: Comparator<Any> = Collator.getInstance(Locale.GERMANY)
+
+        /** A link, or something that is none: a name has spaces or no dot before a slash. */
+        fun istLink(s: String) = Regex("""(https?://\S+|\S+\.\S+/\S*)""").containsMatchIn(s.trim())
 
         private fun tag(am: Long): String = DateFormat.getDateInstance(DateFormat.SHORT, Locale.GERMANY).format(Date(am))
 

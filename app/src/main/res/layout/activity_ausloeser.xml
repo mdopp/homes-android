@@ -93,7 +93,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="@dimen/space_xs"
-                    android:text="@string/ausloeser_neu"
+                    android:text="@string/ausloeser_schreiben"
                     android:textColor="@color/gestaltung_ink" />
 
                 <!-- The network's name, its password (masked, „Passwort zeigen“; never saved with the screen's
@@ -111,7 +111,7 @@
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:layout_marginBottom="@dimen/space_xs"
-                        android:text="@string/wlan_titel" />
+                        android:text="@string/wlan_neu" />
 
                     <TextView
                         style="@style/Text.Homes.Body"
