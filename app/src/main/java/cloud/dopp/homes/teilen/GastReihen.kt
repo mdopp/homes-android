@@ -9,6 +9,7 @@ import cloud.dopp.homes.R
 import cloud.dopp.homes.data.Napi.BlattJson
 import cloud.dopp.homes.data.Napi.FuerDichJson
 import cloud.dopp.homes.data.Napi.GaesteJson
+import cloud.dopp.homes.data.Suche
 import cloud.dopp.homes.fragen.KontaktFragenActivity
 import cloud.dopp.homes.ui.karte
 import cloud.dopp.homes.ui.objekte
@@ -19,20 +20,25 @@ import org.json.JSONObject
 internal class GastReihen(private val a: Activity, private val antworten: (JSONObject) -> Unit) {
     private var vorbeiAuf = false
 
-    /** Who waits first, then a row for each invitation with its one state; what is over is folded. A tap opens an invitation. */
-    fun liste(o: JSONObject, inhalt: ViewGroup) {
-        val alle = objekte(o, GaesteJson.EINLADUNGEN)
+    /** Who waits first, then a row for each invitation with its one state; what is over is folded. A tap opens an invitation. With [worte] only those they fit. */
+    fun liste(o: JSONObject, inhalt: ViewGroup, worte: List<String>) {
+        val alle = objekte(o, GaesteJson.EINLADUNGEN).filter { e -> passt(worte, e, FuerDichJson.NAME, BlattJson.TEXT, GaesteJson.DARF) || objekte(e, GaesteJson.DABEI).any { passt(worte, it, BlattJson.TITEL) } }
         val k = a.karte(inhalt, null)
-        val fragen = objekte(o, GaesteJson.FRAGEN)
+        val fragen = objekte(o, GaesteJson.FRAGEN).filter { passt(worte, it, BlattJson.TITEL) }
         fragen.forEach { f -> person(k, f) { oeffnen(wessen(f)) } }
         for (e in alle) {
             val id = e.optString(FuerDichJson.ID)
             if (objekte(e, GaesteJson.DABEI).isEmpty() && fragen.any { wessen(it) == id }) continue // who waits stands for it
             gast(k, e.optString(FuerDichJson.NAME), e.optString(BlattJson.TEXT), emptyList()) { oeffnen(id) }
         }
-        if (alle.isEmpty()) a.zeile(k, null, a.getString(R.string.kontakte_kein_gast))
-        val vorbei = objekte(o, GaesteJson.VORBEI)
-        if (vorbei.isEmpty()) return
+        val vorbei = objekte(o, GaesteJson.VORBEI).filter { passt(worte, it, BlattJson.TITEL) }
+        val sucht = worte.isNotEmpty()
+        if ((alle + fragen + if (sucht) vorbei else emptyList()).isEmpty()) a.zeile(k, null, a.getString(if (sucht) R.string.gaeste_nicht_gefunden else R.string.gaeste_keiner))
+        if (vorbei.isNotEmpty()) vorbeiZeigen(vorbei, inhalt)
+    }
+
+    /** What is over, folded under its count. */
+    private fun vorbeiZeigen(vorbei: List<JSONObject>, inhalt: ViewGroup) {
         val v = a.karte(inhalt, a.getString(R.string.fuer_dich_zu, a.getString(R.string.gaeste_vorbei), vorbei.size))
         vorbei.forEach { a.zeile(v, it.optString(BlattJson.TITEL), it.optString(BlattJson.TEXT)) }
         v.isVisible = vorbeiAuf
@@ -41,6 +47,8 @@ internal class GastReihen(private val a: Activity, private val antworten: (JSONO
             v.isVisible = vorbeiAuf
         }
     }
+
+    private fun passt(worte: List<String>, e: JSONObject, vararg felder: String) = worte.isEmpty() || Suche.passt(worte, felder.joinToString("\n") { e.optString(it) })
 
     private fun oeffnen(id: String) = a.startActivity(EinladenActivity.intent(a, id))
 

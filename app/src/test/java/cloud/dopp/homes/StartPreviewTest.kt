@@ -68,6 +68,19 @@ class StartPreviewTest {
     @Config(qualifiers = "+notnight")
     fun drawTheNewVersionInLight() = drawTheNewVersion()
 
+    /** An admin's twelve tiles, „Gäste“ the last (owner 2026-12-28: „Gäste sollten eine eigene Kachel sein“); without the module in the app's list, eleven. */
+    @Test
+    @Config(qualifiers = "+night")
+    fun drawTheTilesOfAnAdmin() {
+        val alle = listOf("einkauf" to "Einkauf", "notizen" to "Notizen", "kontakte" to "Kontakte", "dokumente" to "Dokumente", "netzlaufwerk" to "Dateien", "hoeren" to "Hören", "sehen" to "Sehen",
+            "energie" to "Energie", "archiv" to "Archiv", "standort" to "Standort")
+        val b = alle.map { Bereiche.bereich(it.first, it.second) } + Bereiche.bereich("auftraege", "Werkstatt", pfad = null) + Bereiche.bereich("gaeste", "Gäste", pfad = null)
+        KannStore.neu(ctx(), Bereiche.kann(b, "\"archiv\",\"standortverlauf\",\"auftraege\",\"gaeste\""), "\"g\"")
+        cloud.dopp.homes.einrichtung.EinrichtungStore.neu(ctx(), """{"version":1,"offen":0,"module":[],"bereiche":{"gaeste":{"stand":"1 möchte herein"}}}""")
+        draw(exempt = true, suffix = "-gaeste")
+        KannStore.clear(ctx())
+    }
+
     /** Owner 2026-12-27: „Icon, Homes, mic und Zahnrad in eine Zeile nach oben“, once one reads on; what the mic says is seen. */
     @Test
     fun theHeadFoldsIntoOneRow() {

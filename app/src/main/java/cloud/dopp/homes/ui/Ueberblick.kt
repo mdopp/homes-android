@@ -35,6 +35,7 @@ import cloud.dopp.homes.laufwerk.Laufwerk
 import cloud.dopp.homes.laufwerk.ZuhauseActivity
 import cloud.dopp.homes.notizen.NotizenActivity
 import cloud.dopp.homes.standort.StandortStore
+import cloud.dopp.homes.teilen.GaesteActivity
 import cloud.dopp.homes.verbindung.Verbindung
 import cloud.dopp.homes.widget.HomesPages
 
@@ -147,6 +148,7 @@ object Ueberblick {
             KannKey.EINKAUF -> R.string.hinweis_einkauf
             "notizen" -> R.string.hinweis_notizen
             KONTAKTE -> R.string.hinweis_kontakte
+            KannKey.GAESTE -> R.string.hinweis_gaeste
             HOEREN -> R.string.hinweis_hoeren
             "gesehen" -> R.string.hinweis_sehen
             DATEIEN -> R.string.laufwerk_kachel_an
@@ -194,7 +196,7 @@ object Ueberblick {
     private val SCHIRME = mapOf(
         KannKey.EINKAUF to EinkaufActivity::class.java, KannKey.AUFTRAEGE to AuftraegeActivity::class.java, KONTAKTE to KontakteActivity::class.java,
         "gesehen" to SehenActivity::class.java, "notizen" to NotizenActivity::class.java, "dokumente" to DokumenteActivity::class.java,
-        KannKey.ENERGIE to EnergieActivity::class.java, KannKey.PLATTE to PlatteActivity::class.java, KannKey.DISCOGS to PlatteActivity::class.java,
+        KannKey.GAESTE to GaesteActivity::class.java, KannKey.ENERGIE to EnergieActivity::class.java, KannKey.PLATTE to PlatteActivity::class.java, KannKey.DISCOGS to PlatteActivity::class.java,
     )
     private val HOEREN_TEILE = setOf(KannKey.PODCASTS, KannKey.MUSIK, KannKey.MUSIK_FUER_DICH, KannKey.RADIO)
     private const val ANGEFANGEN = "angefangen"

@@ -934,7 +934,7 @@ object Napi {
         const val EINKAUF = "einkauf" // the area whose tile is the app's own screen (owner 2026-12-24)
         const val AUSLOESER = "ausloeser" // the geraete module's Mehr row: NFC tags and the charger (homes ADR 0004)
         const val APPS = "apps" // the area „apps“: Laib's list of the box's pages at apps.<domain>/ (owner 2026-12-09)
-        const val GAESTE = "gaeste" // „Einladen“ on Kontakte, an admin's device only (homes ADR 0007 §8)
+        const val GAESTE = "gaeste" // the tile „Gäste“, an admin's device only (homes ADR 0007 §8)
         const val PARTY = "party" // the party below the speakers, an admin's device only (owner 2026-12-27)
         const val LAEUFT = LAEUFT_FRAME // what plays in the house, for everybody (owner 2026-12-28)
         const val AUFTRAEGE = "auftraege" // the Aufträge, an admin's device only (laib ADR 0038 §4): the screen and „An die Werkstatt“

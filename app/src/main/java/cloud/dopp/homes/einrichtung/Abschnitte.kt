@@ -113,6 +113,7 @@ object Bilder {
         "netzlaufwerk" to R.drawable.ic_modul_netzlaufwerk,
         "geraete" to R.drawable.ic_modul_geraete,
         "kontakte" to R.drawable.ic_modul_kontakte,
+        "gaeste" to R.drawable.ic_modul_gaeste,
         "notizen" to R.drawable.ic_modul_notizen,
         "rezepte" to R.drawable.ic_modul_rezepte, // the shared recipes, owner 2026-11-27
         "werkstatt" to R.drawable.ic_modul_werkstatt,

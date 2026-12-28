@@ -18,6 +18,7 @@ import cloud.dopp.homes.data.Vorrat
 import cloud.dopp.homes.kann.KannStore
 import cloud.dopp.homes.kontakte.KontakteActivity
 import cloud.dopp.homes.teilen.EinladenActivity
+import cloud.dopp.homes.teilen.GaesteActivity
 import okhttp3.mockwebserver.Dispatcher
 import okhttp3.mockwebserver.MockResponse
 import okhttp3.mockwebserver.MockWebServer
@@ -103,8 +104,8 @@ class EinladenTest {
         throw AssertionError("never: $was; asked $gefragt")
     }
 
-    /** The guests among „Kontakte“, where every invitation stands. */
-    private fun gaeste(wort: String = "Oma"): AppCompatActivity = Robolectric.buildActivity(KontakteActivity::class.java).setup().visible().get().also { a -> bis("drawn") { wort in worte(root(a)) } }
+    /** „Gäste“, where every invitation stands. */
+    private fun gaeste(wort: String = "Oma"): AppCompatActivity = Robolectric.buildActivity(GaesteActivity::class.java).setup().visible().get().also { a -> bis("drawn") { wort in worte(root(a)) } }
 
     /** The invitation [id]'s own page; none: the form. */
     private fun seite(id: String? = "e1"): AppCompatActivity =
@@ -141,6 +142,19 @@ class EinladenTest {
         assertFalse("folded", "Handwerker" in w)
         tippen(root(a), "Vorbei · 1")
         assertTrue("Handwerker" in worte(root(a)))
+    }
+
+    /** The field finds an invitation, and somebody in it, by the name; nobody of it is said. */
+    @Test
+    fun aGuestIsFoundByName() {
+        val a = gaeste()
+        fun suchen(wort: String) = a.findViewById<EditText>(R.id.such_feld).setText(wort).also { shadowOf(Looper.getMainLooper()).idle() }
+        suchen("tom")
+        assertTrue("Tom" in worte(root(a)) && "Oma" !in worte(root(a)) && "Lena" !in worte(root(a)))
+        suchen("xyz")
+        assertTrue(worte(root(a)).toString(), "So heißt gerade kein Gast." in worte(root(a)))
+        a.findViewById<View>(R.id.such_dazu).performClick()
+        assertEquals(EinladenActivity::class.java.name, shadowOf(a).nextStartedActivity.component?.className)
     }
 
     @Test
@@ -243,18 +257,16 @@ class EinladenTest {
     }
 
     @Test
-    fun onlyAnAdminsPlusOffersIt() {
+    fun onlyAnAdminMakesAnAccountFromKontakte() {
         for (admin in listOf(true, false)) {
             KannStore.neu(ctx(), """{"version":1,"module":[],"app":{"mehr":[${if (admin) "\"gaeste\"" else ""}]}}""", "\"$admin\"")
             val a = Robolectric.buildActivity(KontakteActivity::class.java).setup().visible().get()
             a.findViewById<View>(R.id.such_dazu).performClick()
             shadowOf(Looper.getMainLooper()).idle()
             val wege = ShadowDialog.getLatestDialog().findViewById<ViewGroup>(R.id.musik_zeilen)
-            assertEquals(if (admin) 4 else 2, wege.childCount)
+            assertEquals(if (admin) 3 else 2, wege.childCount)
             if (!admin) continue
             wege.getChildAt(2).performClick()
-            assertEquals(EinladenActivity::class.java.name, shadowOf(a).nextStartedActivity?.component?.className)
-            wege.getChildAt(3).performClick()
             assertTrue("someone new in the house goes through the login", shadowOf(a).nextStartedActivity.dataString!!.endsWith("/box/personen"))
         }
         KannStore.clear(ctx())

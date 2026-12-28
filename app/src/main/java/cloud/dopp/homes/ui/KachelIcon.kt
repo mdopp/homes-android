@@ -183,7 +183,7 @@ object KachelIcon {
         "gesehen" -> R.color.bereich_sehen
         "netzlaufwerk", "dokumente", "notizen", KannKey.ARCHIV -> R.color.bereich_papier
         KannKey.EINKAUF -> R.color.bereich_einkauf
-        "kontakte", "standort" -> R.color.bereich_menschen
+        "kontakte", "standort", KannKey.GAESTE -> R.color.bereich_menschen
         KannKey.ENERGIE, KannKey.AUFTRAEGE -> R.color.bereich_haus
         else -> R.color.bereich_hoeren // the page, its parts, a playlist, an album, a station
     }
