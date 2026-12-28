@@ -350,7 +350,7 @@ class Wiedergabe(private val ctx: Context, private val neu: () -> Unit) {
         if (s.musik != null) return aufReihe(jetzige(s), box)
         player?.stop() // its own notice goes, the speaker's comes
         satz = ctx.getString(R.string.hoeren_box_startet, box.name)
-        fragen({ HoerenClient.fuer(it)?.aufLautsprecher(box.id, s.adresse, wo) }) { ging ->
+        fragen({ HoerenClient.fuer(it)?.aufLautsprecher(box.id, s, wo) }) { ging ->
             val sprung = if (s.radio == null) ging else Napi.SPRUNG_JA // live: there is no place to go to
             satz = null
             val ab = if (sprung == Napi.SPRUNG_NEIN) 0.0 else wo

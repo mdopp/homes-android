@@ -91,10 +91,10 @@ class HoerenClient(private val base: String, private val token: String, private 
 
     fun lautsprecher(): Antwort<List<Box>> = rufe(Napi.HOEREN_LAUTSPRECHER.request(base, token), Box::alle)
 
-    /** [url] on [box] from [sekunden] on: whether it went there ([Napi.SPRUNG_JA], [Napi.SPRUNG_NEIN] or that it does not say). */
-    fun aufLautsprecher(box: String, url: String, sekunden: Double): Antwort<String> {
+    /** [s] on [box] from [sekunden] on, with the words Google shows there: whether it went there ([Napi.SPRUNG_JA], [Napi.SPRUNG_NEIN] or that it does not say). */
+    fun aufLautsprecher(box: String, s: Stueck, sekunden: Double): Antwort<String> {
         val e = Napi.HOEREN_AUF
-        return rufe(e.request(base, token, body = e.json(box, url, sekunden).asBody())) { HomesHttp.text(it, SprungJson.SPRUNG) }
+        return rufe(e.request(base, token, body = e.json(box, s.adresse, sekunden, s.titel, s.von, s.bild.orEmpty()).asBody())) { HomesHttp.text(it, SprungJson.SPRUNG) }
     }
 
     /** Stops [url] on [box]: how far it was, NaN when it does not say. */

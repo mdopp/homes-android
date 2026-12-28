@@ -347,7 +347,7 @@ class NapiContractTest {
             Route("POST", "/napi/hoeren/radio", "internal/napi/hoeren.go, homes#575", body = setOf("url", "name", "bild", "text"), required = setOf("url", "name"), sends = setOf("satz", "fehler")),
             Route("POST", "/napi/hoeren/radio/weg", "internal/napi/hoeren.go, homes#575", body = setOf("url"), required = setOf("url"), sends = setOf("ok", "satz", "fehler")),
             Route("GET", "/napi/hoeren/lautsprecher", "internal/napi/hoeren.go:240-254", sends = setOf("lautsprecher", "entity_id", "name", "raum", "spielt", "google", "grund", "fehler")),
-            Route("POST", "/napi/hoeren/lautsprecher", "internal/napi/hoeren.go:256-277", body = setOf("entity_id", "url", "sekunden"), required = setOf("entity_id", "url"), sends = setOf("sprung", "grund", "fehler")),
+            Route("POST", "/napi/hoeren/lautsprecher", "internal/napi/hoeren.go:256-277", body = setOf("entity_id", "url", "sekunden", "titel", "von", "bild"), required = setOf("entity_id", "url"), sends = setOf("sprung", "grund", "fehler")),
             Route("POST", "/napi/hoeren/lautsprecher/holen", "internal/napi/hoeren.go:281-302", body = setOf("entity_id", "url", "sekunden"), required = setOf("entity_id", "url"), sends = setOf("ok", "sekunden", "grund", "fehler")),
             Route("POST", "/napi/hoeren/lautsprecher/steuern", "internal/napi/hoeren.go: steuern, homes#566", body = setOf("entity_id", "url", "was", "wert"), required = setOf("entity_id", "url", "was"), sends = setOf("da", "spielt", "springt", "sekunden", "laut", "schlaf", "grund", "fehler")),
             // the party for guests, an admin's (owner 2026-12-27, homes#616)
