@@ -68,4 +68,17 @@
     <string name="anzeigen_dose_keine">Keine Steckdose gewählt</string>
     <string name="anzeigen_dose_ohne">Keine</string>
     <string name="anzeigen_weg_frage">Das Tablet zeigt dann nichts mehr von eurem Zuhause. Du kannst es jederzeit mit einem neuen Code wieder anmelden.</string>
+
+    <!-- a display as a child's player (homes#647) -->
+    <string name="kinder">Player für ein Kind</string>
+    <string name="kinder_unter">Bilder antippen und Geschichten hören</string>
+    <string name="kinder_was">Wähle zuerst den Lautsprecher. Danach suchst du aus, was dein Kind hören darf. Das Display zeigt dann nur noch diese Bilder.</string>
+    <string name="kinder_box_fehlt">Noch keiner gewählt</string>
+    <string name="kinder_box_stumm">Homes erreicht die Lautsprecher gerade nicht.</string>
+    <string name="kinder_laut">Höchste Lautstärke</string>
+    <string name="kinder_podcasts_keine">Du hast noch keinen Podcast abonniert. Das geht unter „Hören“.</string>
+    <string name="kinder_buecher_keine">Noch kein Hörbuch da.</string>
+    <string name="kinder_stumm">Das antwortet gerade nicht. Versuch es gleich noch einmal.</string>
+    <string name="kinder_ende">Player beenden</string>
+    <string name="kinder_ende_frage">Das Display zeigt dann wieder Uhr, Termine und Einkaufsliste. Deine Auswahl ist weg.</string>
 </resources>
