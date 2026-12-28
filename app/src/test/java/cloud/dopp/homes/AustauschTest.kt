@@ -379,7 +379,7 @@ class AustauschTest {
     fun overOnceHomesSaysSo() {
         homes.stand = { MockResponse().setResponseCode(410).setBody("""{"ok":false,"error":"Dieses Teilen ist schon vorbei. Starte ein neues."}""") }
         val a = geteilt()
-        warte(100) { a.stand().contains("vorbei") }
+        warte(100) { a.stand().contains("vorbei") && !a.findViewById<Button>(R.id.austausch_freigeben).isEnabled }
         assertEquals("Dieses Teilen ist schon vorbei. Starte ein neues.", a.stand())
         assertNull(Austausch.jetzt)
         assertFalse(a.findViewById<Button>(R.id.austausch_freigeben).isEnabled)

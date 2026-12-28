@@ -97,20 +97,16 @@ class HoerenActivity : MusikSeite(), ListeTaten {
         ort = Ort(Reiter.entries[(savedInstanceState ?: intent.extras)?.getInt(REITER) ?: 0], intent.getStringExtra(FEED), intent.getStringExtra(AUTOR), Reiter.entries.getOrNull(intent.getIntExtra(DAZU, -1)), intent.getBooleanExtra(GEHOERT, false))
         val kopf = findViewById<Kopf>(R.id.hoeren_kopf)
         kopf.gross = Kopf.vonAussen(this, savedInstanceState) && ort.teil
-        (ort.autor ?: ablage.podcasts.firstOrNull { it.feed == ort.feed }?.titel)?.let { kopf.text = it }
         werIstDas(ort.autor.orEmpty())
         suche = findViewById(R.id.such_feld)
-        suche.setHint(R.string.hoeren_suche)
+        benennen(kopf)
         onBackPressedDispatcher.addCallback(this) { zurueck() }
-        if (gast) suche.setHint(R.string.hoeren_suche_gast)
-        if (ort.gehoert) kopf.text = getString(R.string.gehoert_titel)
         findViewById<View>(R.id.such_dazu).run {
             contentDescription = getString(R.string.hoeren_hinzufuegen)
             isVisible = ort.teil && !gast
             setOnClickListener { hinzufuegen() }
         }
         findViewById<View>(R.id.such_zeile).isVisible = !ort.gehoert
-        ort.dazu?.let { dazuKopf(kopf, it == Reiter.PODCASTS) }
         suche.doAfterTextChanged { if (ort.dazu != null) finden() else zeichnen() }
         REITER_KNOEPFE.forEach { (id, r) -> findViewById<View>(id).setOnClickListener { zu(r) } }
         findViewById<View>(R.id.hoeren_sortieren).setOnClickListener { sortieren() }
@@ -119,9 +115,15 @@ class HoerenActivity : MusikSeite(), ListeTaten {
         if (savedInstanceState == null) intent.getStringExtra(LINK)?.let(suche::setText)
     }
 
-    private fun dazuKopf(kopf: Kopf, podcasts: Boolean) {
-        kopf.text = getString(if (podcasts) R.string.hoeren_podcasts else R.string.radio_sender)
-        suche.setHint(if (podcasts) R.string.hoeren_dazu_name else R.string.radio_name)
+    /** What the page is called and what its field finds. */
+    private fun benennen(kopf: Kopf) {
+        val podcasts = ort.dazu == Reiter.PODCASTS
+        when {
+            ort.dazu != null -> kopf.text = getString(if (podcasts) R.string.hoeren_podcasts else R.string.radio_sender)
+            ort.gehoert -> kopf.text = getString(R.string.gehoert_titel)
+            else -> (ort.autor ?: ablage.podcasts.firstOrNull { it.feed == ort.feed }?.titel)?.let { kopf.text = it }
+        }
+        suche.setHint(if (podcasts) R.string.hoeren_dazu_name else if (ort.dazu != null) R.string.radio_name else if (gast) R.string.hoeren_suche_gast else R.string.hoeren_suche)
     }
 
     /** A word searched for is a step of its own. */

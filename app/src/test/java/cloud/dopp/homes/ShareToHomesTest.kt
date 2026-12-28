@@ -1,7 +1,6 @@
 package cloud.dopp.homes
 
 import android.widget.EditText
-import android.widget.TextView
 import androidx.test.core.app.ApplicationProvider
 import cloud.dopp.homes.data.ApiClient
 import cloud.dopp.homes.data.ApiClient.Merken

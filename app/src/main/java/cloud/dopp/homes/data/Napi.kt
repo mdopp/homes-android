@@ -1091,7 +1091,7 @@ object Napi {
     val UPLOAD = Endpoint(Method.POST, "/napi/upload", body = listOf("filename", "file"), reply = listOf(PhotoJson))
 
     /** Share → Homes: what the phone shared, kept as a note when a link is in it. */
-    val MERKEN = Endpoint(Method.POST, "/napi/merken", body = listOf("text", "fragen"), reply = listOf(MerkenJson))
+    val MERKEN = Endpoint(Method.POST, "/napi/merken", body = listOf("text", GaesteJson.FRAGEN), reply = listOf(MerkenJson))
 
     // --- Daten sichern (#194, laib ADR 0029; Homes' side is homes#207) ---
 
