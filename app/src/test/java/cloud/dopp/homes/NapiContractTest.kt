@@ -310,7 +310,7 @@ class NapiContractTest {
             ),
             Route(
                 "GET", "/napi/energie", "internal/pages/energie_app.go: enAntwort", query = mapOf("zeitraum" to setOf("tag", "woche", "monat", "jahr")),
-                sends = setOf("hinweis", "jetzt", "titel", "knoten", "id", "zahl", "text", "mehr", "voll", "wege", "von", "nach", "teil", "autarkie", "zeitraum", "summe", "wahl", "balken", "kurz", "lang", "haus", "dinge", "kwh", "solar", "bezug", "einsp", "geschaetzt", "vorjahr", "heute", "vergleich", "zeilen", "name", "gegen", "gut", "netz", "akku"),
+                sends = setOf("hinweis", "jetzt", "titel", "knoten", "id", "zahl", "text", "mehr", "voll", "wege", "von", "nach", "teil", "autarkie", "zeitraum", "summe", "wahl", "balken", "kurz", "lang", "haus", "dinge", "kwh", "solar", "bezug", "einsp", "geschaetzt", "vorjahr", "heute", "vergleich", "zeilen", "name", "gegen", "gut", "netz", "akku", "satz", "nacht", "watt", "eigen", "woher", "gestern", "jahr", "ist", "rest", "vorjahr_rest"),
             ),
             Route("GET", "/napi/geraete", "internal/napi/raeume.go: raeume", sends = setOf("ok", "error", "lichter", "raeume", "room", "cards", "stern") + CARD),
             Route(
