@@ -11,94 +11,135 @@
     android:orientation="vertical"
     android:visibility="gone">
 
-    <ProgressBar
-        android:id="@+id/laeuft_wo"
-        style="?android:attr/progressBarStyleHorizontal"
-        android:layout_width="match_parent"
-        android:layout_height="2dp"
-        android:importantForAccessibility="no"
-        android:progressBackgroundTint="@color/gestaltung_dunkel_edge"
-        android:progressTint="@color/gestaltung_accent" />
-
     <LinearLayout
+        android:id="@+id/laeuft_hier"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
+        android:orientation="vertical">
+
+        <ProgressBar
+            android:id="@+id/laeuft_wo"
+            style="?android:attr/progressBarStyleHorizontal"
+            android:layout_width="match_parent"
+            android:layout_height="2dp"
+            android:importantForAccessibility="no"
+            android:progressBackgroundTint="@color/gestaltung_dunkel_edge"
+            android:progressTint="@color/gestaltung_accent" />
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:paddingStart="@dimen/screen_gutter"
+            android:paddingTop="6dp"
+            android:paddingEnd="@dimen/space_xs"
+            android:paddingBottom="6dp">
+
+            <ImageView
+                android:id="@+id/laeuft_bild"
+                android:layout_width="44dp"
+                android:layout_height="44dp"
+                android:layout_marginEnd="@dimen/space_sm"
+                android:background="@drawable/hoeren_bild"
+                android:importantForAccessibility="no"
+                android:scaleType="centerCrop" />
+
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:orientation="vertical">
+
+                <TextView
+                    android:id="@+id/laeuft_titel"
+                    style="@style/Text.Homes.Title"
+                    android:textColor="@color/gestaltung_dunkel_ink"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:ellipsize="end"
+                    android:maxLines="1" />
+
+                <TextView
+                    android:id="@+id/laeuft_unten"
+                    style="@style/Text.Homes.Label"
+                    android:alpha="0.75"
+                    android:textColor="@color/gestaltung_dunkel_ink"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:ellipsize="end"
+                    android:maxLines="1" />
+            </LinearLayout>
+
+            <ImageButton
+                android:id="@+id/laeuft_pause"
+                android:layout_width="48dp"
+                android:layout_height="48dp"
+                android:background="?attr/selectableItemBackgroundBorderless"
+                android:contentDescription="@string/wort_abspielen"
+                android:padding="12dp"
+                android:scaleType="fitCenter"
+                android:src="@drawable/ic_ctl_play"
+                app:tint="@color/gestaltung_dunkel_ink" />
+
+            <ImageButton
+                android:id="@+id/laeuft_vor"
+                android:layout_width="48dp"
+                android:layout_height="48dp"
+                android:background="?attr/selectableItemBackgroundBorderless"
+                android:contentDescription="@string/musik_vor"
+                android:padding="12dp"
+                android:scaleType="fitCenter"
+                android:src="@drawable/media3_icon_next"
+                android:visibility="gone"
+                app:tint="@color/gestaltung_dunkel_ink" />
+
+            <ImageButton
+                android:id="@+id/laeuft_stopp"
+                android:layout_width="48dp"
+                android:layout_height="48dp"
+                android:background="?attr/selectableItemBackgroundBorderless"
+                android:contentDescription="@string/hoeren_aufhoeren"
+                android:padding="12dp"
+                android:scaleType="fitCenter"
+                android:src="@drawable/ic_stopp"
+                android:visibility="gone"
+                app:tint="@color/gestaltung_dunkel_ink" />
+        </LinearLayout>
+    </LinearLayout>
+
+    <!-- What else plays in the house (owner 2026-12-28), and the way to steer it. -->
+    <LinearLayout
+        android:id="@+id/laeuft_haus"
+        android:layout_width="match_parent"
+        android:layout_height="48dp"
+        android:background="?attr/selectableItemBackground"
         android:gravity="center_vertical"
         android:orientation="horizontal"
         android:paddingStart="@dimen/screen_gutter"
-        android:paddingTop="6dp"
-        android:paddingEnd="@dimen/space_xs"
-        android:paddingBottom="6dp">
+        android:paddingEnd="@dimen/screen_gutter"
+        android:visibility="gone">
 
-        <ImageView
-            android:id="@+id/laeuft_bild"
-            android:layout_width="44dp"
-            android:layout_height="44dp"
-            android:layout_marginEnd="@dimen/space_sm"
-            android:background="@drawable/hoeren_bild"
-            android:importantForAccessibility="no"
-            android:scaleType="centerCrop" />
-
-        <LinearLayout
+        <TextView
+            android:id="@+id/laeuft_raeume"
+            style="@style/Text.Homes.Label"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_weight="1"
-            android:orientation="vertical">
+            android:drawablePadding="@dimen/space_xs"
+            android:ellipsize="end"
+            android:gravity="center_vertical"
+            android:maxLines="1"
+            android:textColor="@color/gestaltung_dunkel_ink"
+            app:drawableStartCompat="@drawable/ic_lautsprecher_klein"
+            app:drawableTint="@color/gestaltung_dunkel_ok" />
 
-            <TextView
-                android:id="@+id/laeuft_titel"
-                style="@style/Text.Homes.Title"
-                android:textColor="@color/gestaltung_dunkel_ink"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:ellipsize="end"
-                android:maxLines="1" />
-
-            <TextView
-                android:id="@+id/laeuft_unten"
-                style="@style/Text.Homes.Label"
-                android:alpha="0.75"
-                android:textColor="@color/gestaltung_dunkel_ink"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:ellipsize="end"
-                android:maxLines="1" />
-        </LinearLayout>
-
-        <ImageButton
-            android:id="@+id/laeuft_pause"
-            android:layout_width="48dp"
-            android:layout_height="48dp"
-            android:background="?attr/selectableItemBackgroundBorderless"
-            android:contentDescription="@string/wort_abspielen"
-            android:padding="12dp"
-            android:scaleType="fitCenter"
-            android:src="@drawable/ic_ctl_play"
-            app:tint="@color/gestaltung_dunkel_ink" />
-
-        <ImageButton
-            android:id="@+id/laeuft_vor"
-            android:layout_width="48dp"
-            android:layout_height="48dp"
-            android:background="?attr/selectableItemBackgroundBorderless"
-            android:contentDescription="@string/musik_vor"
-            android:padding="12dp"
-            android:scaleType="fitCenter"
-            android:src="@drawable/media3_icon_next"
-            android:visibility="gone"
-            app:tint="@color/gestaltung_dunkel_ink" />
-
-        <ImageButton
-            android:id="@+id/laeuft_stopp"
-            android:layout_width="48dp"
-            android:layout_height="48dp"
-            android:background="?attr/selectableItemBackgroundBorderless"
-            android:contentDescription="@string/hoeren_aufhoeren"
-            android:padding="12dp"
-            android:scaleType="fitCenter"
-            android:src="@drawable/ic_stopp"
-            android:visibility="gone"
-            app:tint="@color/gestaltung_dunkel_ink" />
+        <TextView
+            style="@style/Text.Homes.Label"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="@dimen/space_md"
+            android:text="@string/laeuft_alle"
+            android:textColor="@color/gestaltung_accent" />
     </LinearLayout>
-
 </LinearLayout>

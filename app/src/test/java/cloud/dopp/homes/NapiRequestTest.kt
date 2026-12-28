@@ -92,7 +92,7 @@ class NapiRequestTest {
         val confirmed = Napi.HA_CALL.json("lock.tuer", "lock.open", null, true)
         assertTrue(confirmed.getBoolean("confirmed"))
         try {
-            Napi.WATCH.json("a", "b", "c")
+            Napi.WATCH.json("a", "b", "c", "d")
             fail("more values than fields")
         } catch (e: IllegalArgumentException) {
         }

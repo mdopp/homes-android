@@ -8,6 +8,27 @@
     android:layout_height="match_parent"
     android:orientation="vertical">
 
+    <TextView
+        android:id="@+id/spieler_raum"
+        style="@style/Text.Homes.Label"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_gravity="center_horizontal"
+        android:layout_marginStart="@dimen/screen_gutter"
+        android:layout_marginTop="@dimen/space_md"
+        android:layout_marginEnd="@dimen/screen_gutter"
+        android:background="@drawable/raum_pille"
+        android:drawablePadding="@dimen/space_xs"
+        android:ellipsize="end"
+        android:gravity="center_vertical"
+        android:maxLines="1"
+        android:paddingHorizontal="@dimen/space_md"
+        android:paddingVertical="@dimen/space_xs"
+        android:textColor="@color/gestaltung_dunkel_ok"
+        android:visibility="gone"
+        app:drawableStartCompat="@drawable/ic_lautsprecher_klein"
+        app:drawableTint="@color/gestaltung_dunkel_ok" />
+
     <cloud.dopp.homes.hoeren.player.SpielerRolle
         android:id="@+id/spieler_rolle"
         android:layout_width="match_parent"

@@ -1,6 +1,8 @@
 package cloud.dopp.homes.hoeren.player
 
 import android.content.res.ColorStateList
+import android.os.Handler
+import android.os.Looper
 import android.view.View
 import android.view.ViewGroup
 import android.widget.ImageButton
@@ -25,7 +27,9 @@ import cloud.dopp.homes.hoeren.musik.Lieder
  */
 class LaeuftGerade(private val activity: ComponentActivity, private val anders: () -> Unit = {}) : DefaultLifecycleObserver {
     private val root = activity.findViewById<View>(R.id.laeuft)
-    private val wiedergabe = Wiedergabe(activity) { zeichnen() }
+    private val wiedergabe = Wiedergabe(activity) { zeichnen() }.fragend(activity)
+    private val uhr = Handler(Looper.getMainLooper())
+    private val neu = { zeichnen() }
 
     /** What is to be heard right now. */
     var spielt: String? = null
@@ -37,10 +41,26 @@ class LaeuftGerade(private val activity: ComponentActivity, private val anders: 
 
     override fun onStart(owner: LifecycleOwner) {
         // the player's service is not woken for nothing
-        if (HoerenDienst.laeuftGerade != null || wiedergabe.laufendes() != null) wiedergabe.verbinden() else root.isVisible = false
+        if (HoerenDienst.laeuftGerade != null || wiedergabe.laufendes() != null) wiedergabe.verbinden()
+        Haus.hoeren(neu)
+        umhoeren()
+        zeichnen()
     }
 
-    override fun onStop(owner: LifecycleOwner) = wiedergabe.trennen()
+    override fun onStop(owner: LifecycleOwner) {
+        uhr.removeCallbacksAndMessages(null)
+        Haus.nichtHoeren(neu)
+        wiedergabe.trennen()
+    }
+
+    /** What the rooms play, while somebody looks. */
+    private fun umhoeren() {
+        Haus.lesen(activity, NACHFRAGEN)
+        uhr.postDelayed(::umhoeren, NACHFRAGEN)
+    }
+
+    /** The rooms where songs play, but for this phone's own. */
+    fun andereListen(): List<Raum> = Haus.raeume.filter { it.liste && it.box.id != wiedergabe.dortReihe?.id }
 
     override fun onDestroy(owner: LifecycleOwner) = wiedergabe.ende()
 
@@ -54,9 +74,20 @@ class LaeuftGerade(private val activity: ComponentActivity, private val anders: 
         if (HoerenDienst.laeuftGerade == s.id || wiedergabe.laufendes() == s.id) wiedergabe.mit { wiedergabe.aufhoeren(s) }
     }
 
+    /** The line below: the rooms that play, but for [box]. True: there are some. */
+    private fun haus(box: Box?): Boolean {
+        val raeume = Haus.raeume.filter { it.spielt && it.box.id != box?.id }
+        root.findViewById<View>(R.id.laeuft_haus).run {
+            isVisible = raeume.isNotEmpty()
+            setOnClickListener { LaeuftBlatt(activity, wiedergabe) }
+        }
+        root.findViewById<TextView>(R.id.laeuft_raeume).text = raeume.joinToString { it.box.name }
+        return raeume.isNotEmpty()
+    }
+
     private fun zeichnen() {
         val s = wiedergabe.laufendes()?.let { Lieder.finden(activity, it) }
-        root.isVisible = s != null
+        root.isVisible = haus(s?.let { wiedergabe.stand(it).box }) || s != null
         if (!root.clipToOutline) ViewCompat.getRootWindowInsets(root)?.let { i -> // a card on the start page, else the foot
             fuss(root, i.getInsets(Type.navigationBars()).bottom, i.getInsets(Type.tappableElement()).bottom)
         }
@@ -65,7 +96,7 @@ class LaeuftGerade(private val activity: ComponentActivity, private val anders: 
             spielt = jetzt
             anders()
         }
-        if (s == null) return
+        if (s == null) return root.findViewById<View>(R.id.laeuft_hier).run { isVisible = false }
         zeigen(root, wiedergabe.stand(s))
         wiedergabe.meldet.let { m ->
             root.findViewById<TextView>(R.id.laeuft_unten).run {
@@ -80,6 +111,8 @@ class LaeuftGerade(private val activity: ComponentActivity, private val anders: 
     }
 
     companion object {
+        private const val NACHFRAGEN = 3000L
+
         /** Down to the screen's edge, under the system's [bar]; over its line for gestures only half of it is kept free, [knoepfe] all. */
         fun fuss(v: View, bar: Int, knoepfe: Int) {
             (v.parent as ViewGroup).clipToPadding = false
@@ -88,6 +121,7 @@ class LaeuftGerade(private val activity: ComponentActivity, private val anders: 
         }
 
         fun zeigen(v: View, z: Spielstand) {
+            v.findViewById<View>(R.id.laeuft_hier).isVisible = true
             val ctx = v.context
             val musik = z.stueck.musik != null
             Bilder.zeigen(v.findViewById(R.id.laeuft_bild), z.bild, if (musik) R.drawable.ic_modul_musik else R.drawable.ic_modul_podcasts) { v.backgroundTintList = ColorStateList.valueOf(Bilder.grund(ctx, it)) }

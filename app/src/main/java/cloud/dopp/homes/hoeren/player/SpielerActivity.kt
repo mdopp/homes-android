@@ -1,5 +1,6 @@
 package cloud.dopp.homes.hoeren.player
 
+import android.app.Activity
 import android.content.Context
 import android.content.Intent
 import android.os.Bundle
@@ -51,7 +52,7 @@ class SpielerActivity : AppCompatActivity(), SpielerAnsicht.Taten {
         padForSystemBars(findViewById(R.id.spieler_root))
         ablage = Ablage.von(this)
         ansicht = SpielerAnsicht(findViewById(R.id.spieler_root), this)
-        wiedergabe = Wiedergabe(this) { zeichnen() }
+        wiedergabe = Wiedergabe(this) { zeichnen() }.fragend(this)
         zurueckZu(Intent(this, HomeActivity::class.java), liste(this, intent.getStringExtra(ID)))
         if (savedInstanceState != null) intent.removeExtra(ID) // turned, not opened again
     }
@@ -169,19 +170,12 @@ class SpielerActivity : AppCompatActivity(), SpielerAnsicht.Taten {
 
     /** It stops, here or on a speaker: in some minutes, or after this song or chapter; an episode and a station have nothing after them. */
     override fun schlaf() = mit { s ->
-        val z = wiedergabe.stand(s)
-        val b = LiedBlatt(this, getString(R.string.schlafuhr), z.box?.let { getString(R.string.schlaf_box, it.name) } ?: getString(R.string.schlaf_wie))
-        val ende = if (s.musik != null) z.dauer else Kapitel.ende(s.kapitel.orEmpty(), z.wo, z.dauer).takeIf { z.springt }
-        val nach = ende?.takeIf { it > 0 }?.let { Schlafuhr.NACH_DIESEM to getString(if (s.musik != null) R.string.schlaf_nach_lied else R.string.schlaf_nach_kapitel) }
-        val zeiten = SCHLAF.map { it to getString(R.string.hoeren_min, it) } + (STUNDE to getString(R.string.schlaf_stunde)) + listOfNotNull(nach)
-        val alle = if (z.schlaf == null) zeiten else zeiten + (Schlafuhr.AUS to getString(R.string.schlaf_aus))
-        alle.forEach { (minuten, wort) -> b.mit(if (minuten == Schlafuhr.AUS) R.drawable.ic_nicht else R.drawable.ic_mond, wort) { wiedergabe.schlafen(s, minuten, ende) } }
-        b.dialog.show()
+        schlafBlatt(this, wiedergabe.stand(s)) { minuten, ende -> wiedergabe.schlafen(s, minuten, ende) }
     }
 
     override fun tempo() = Frage.wahl(this, R.string.hoeren_tempo_wort, SpielerAnsicht.TEMPI.map { SpielerAnsicht.tempoWort(this, it) }, SpielerAnsicht.TEMPI.indexOf(ablage.tempo)) { wiedergabe.tempo(SpielerAnsicht.TEMPI[it]) }
 
-    override fun lautsprecher() = mit { BoxenBlatt(this, wiedergabe, it, hinten) }
+    override fun lautsprecher() = mit { s -> BoxenBlatt(this, wiedergabe, s, wiedergabe.stand(s).box, hinten = hinten) { b -> if (b == null) wiedergabe.hierWeiter(s) else wiedergabe.dorthin(s, b) } }
 
     companion object {
         private const val ID = "id"
@@ -189,6 +183,18 @@ class SpielerActivity : AppCompatActivity(), SpielerAnsicht.Taten {
         private const val GEDULD = 4000L
         private val SCHLAF = listOf(15, 30, 45)
         private const val STUNDE = 60
+
+        /** When what [z] shows is to stop: in some minutes, or with this song or chapter, which ends at the seconds [stellen] hears. */
+        fun schlafBlatt(a: Activity, z: Spielstand, stellen: (Int, Double?) -> Unit) {
+            val s = z.stueck
+            val b = LiedBlatt(a, a.getString(R.string.schlafuhr), z.box?.let { a.getString(R.string.schlaf_box, it.name) } ?: a.getString(R.string.schlaf_wie))
+            val ende = if (s.musik != null) z.dauer else Kapitel.ende(s.kapitel.orEmpty(), z.wo, z.dauer).takeIf { z.springt }
+            val nach = ende?.takeIf { it > 0 }?.let { Schlafuhr.NACH_DIESEM to a.getString(if (s.musik != null) R.string.schlaf_nach_lied else R.string.schlaf_nach_kapitel) }
+            val zeiten = SCHLAF.map { it to a.getString(R.string.hoeren_min, it) } + (STUNDE to a.getString(R.string.schlaf_stunde)) + listOfNotNull(nach)
+            val alle = if (z.schlaf == null) zeiten else zeiten + (Schlafuhr.AUS to a.getString(R.string.schlaf_aus))
+            alle.forEach { (minuten, wort) -> b.mit(if (minuten == Schlafuhr.AUS) R.drawable.ic_nicht else R.drawable.ic_mond, wort) { stellen(minuten, ende) } }
+            b.dialog.show()
+        }
 
         /** What lies below the player: „Hören“, at the part of [id], else of what played last. */
         private fun liste(ctx: Context, id: String? = null) = HoerenActivity.intent(ctx, Reiter.von(id ?: Ablage.von(ctx).zuletzt))

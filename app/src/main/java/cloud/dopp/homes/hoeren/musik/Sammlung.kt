@@ -124,6 +124,12 @@ class Sammlung internal constructor(private val ordner: File) {
     @Synchronized
     fun lied(id: String): Lied? = da.lied(id)
 
+    /** The song a speaker names; of several one by [von], who may be written another way. */
+    @Synchronized
+    fun finden(titel: String, von: String): Lied? = da.lieder.filter { it.titel.equals(titel, ignoreCase = true) }.let { l ->
+        l.firstOrNull { it.von.equals(von, ignoreCase = true) || it.band.equals(von, ignoreCase = true) } ?: l.firstOrNull { it.band.isNotEmpty() && (von.contains(it.band, ignoreCase = true) || it.von.contains(von, ignoreCase = true)) }
+    }
+
     @Synchronized
     fun playlist(id: String?): Playlist? = playlists.firstOrNull { it.id == id }
 

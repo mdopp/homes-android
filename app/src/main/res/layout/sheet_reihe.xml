@@ -14,7 +14,17 @@
         android:layout_height="wrap_content"
         android:text="@string/musik_naechstes" />
 
+    <TextView
+        android:id="@+id/reihe_satz"
+        style="@style/Text.Homes.Body"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/space_xs"
+        android:accessibilityLiveRegion="polite"
+        android:visibility="gone" />
+
     <LinearLayout
+        android:id="@+id/reihe_knoepfe"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginTop="@dimen/space_sm"

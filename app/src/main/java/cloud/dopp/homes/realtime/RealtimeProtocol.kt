@@ -43,12 +43,15 @@ object RealtimeProtocol {
     /** `jetzt`: `{}`, a line of what matters now may have changed; the app asks `GET /napi/jetzt`. */
     object JetztEvent : Frame
 
+    /** `laeuft`: `{}`, what plays on the speakers at home changed; the app asks `GET /napi/hoeren/laeuft`. */
+    object LaeuftEvent : Frame
+
     /** `version`: `{}`, there is a newer release of the app; the app asks `GET /napi/kann`. */
     object VersionEvent : Frame
 
     /**
      * One SSE frame of [type] → what it carries, or null for anything that is not
-     * a well-formed `card_state`, `gemeinsam`, `korrektur`, `karte`, `messung`, `jetzt` or `version` frame. Every other type is
+     * a well-formed `card_state`, `gemeinsam`, `korrektur`, `karte`, `messung`, `jetzt`, `version` or `laeuft` frame. Every other type is
      * dropped here, so the stream cannot grow another purpose by accident.
      */
     fun frame(type: String?, data: String?): Frame? = when (type) {
@@ -59,6 +62,7 @@ object RealtimeProtocol {
         Napi.MESSUNG_FRAME -> parseMessung(data)
         Napi.JETZT_FRAME -> JetztEvent
         Napi.VERSION_FRAME -> VersionEvent
+        Napi.LAEUFT_FRAME -> LaeuftEvent
         else -> null
     }
 
