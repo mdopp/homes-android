@@ -8,8 +8,8 @@ data class Zeile(val id: String, val text: String, val herkunft: String? = null,
 /** One list the person may see; [meine]: their own, nobody else sees it. */
 data class Zettel(val id: String, val name: String, val meine: Boolean, val zeilen: List<Zeile>)
 
-/** The lists as Homes sent them, the household's first; [rezepte] is Homes' page of the recipes, where the box has them. */
-data class Einkauf(val zettel: List<Zettel>, val rezepte: String?) {
+/** The lists as Homes sent them, the household's first; [rezepte] is Homes' page of the recipes, where the box has them; [gesagt]: it understands what is said for a list. */
+data class Einkauf(val zettel: List<Zettel>, val rezepte: String?, val gesagt: Boolean = false) {
 
     /** With the changes still [warten]: what the person sees is always what they did. */
     fun mit(warten: List<Aenderung>): Einkauf =
