@@ -45,6 +45,7 @@ import org.json.JSONObject
  * ([ImTelefon]); the groups are ticked here, and an answer that came back on a link is taken over or dropped here (owner 2026-12-27).
  */
 class KontaktActivity : Blatt(R.string.kontakt, HomesPages.KONTAKTE, Napi.KONTAKTE_LISTE) {
+    override val kopfGross = false
 
     /** What was ticked otherwise than Homes proposes, by the answer and the change. */
     private val genommen = mutableMapOf<String, Boolean>()

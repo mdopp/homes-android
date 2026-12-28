@@ -49,7 +49,6 @@ class RaeumeActivity : Blatt(R.string.home_devices_all, HomesPages.RAEUME, Napi.
         if (savedInstanceState == null) gefragt = intent.getStringExtra(EXTRA_GERAET)
         val kopf = findViewById<Kopf>(R.id.blatt_titel)
         kopf.bereich(R.drawable.ic_modul_geraete, R.color.bereich_haus)
-        kopf.gross = Kopf.vonAussen(this, savedInstanceState)
         layoutInflater.inflate(R.layout.such_feld, kopf)
         suche = findViewById(R.id.such_feld)
         suche.setHint(R.string.raeume_feld)

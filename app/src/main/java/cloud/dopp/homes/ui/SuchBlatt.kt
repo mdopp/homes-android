@@ -47,7 +47,6 @@ abstract class SuchBlatt(@StringRes titel: Int, seite: String, lesen: Napi.Endpo
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         val kopf = findViewById<Kopf>(R.id.blatt_titel)
-        kopf.gross = Kopf.vonAussen(this, savedInstanceState)
         layoutInflater.inflate(R.layout.such_feld, kopf)
         feld = findViewById(R.id.such_feld)
         feld.setHint(hinweis)

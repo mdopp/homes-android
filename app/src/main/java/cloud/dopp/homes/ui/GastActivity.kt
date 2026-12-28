@@ -26,6 +26,7 @@ import org.json.JSONObject
  * page opens ([Gast.rein]) and this screen is gone. It comes back to say why somebody is no longer in.
  */
 class GastActivity : Blatt(R.string.gast, "gast", null) {
+    override val kopfGross = false
 
     override val stumm = R.string.gast_stumm
 

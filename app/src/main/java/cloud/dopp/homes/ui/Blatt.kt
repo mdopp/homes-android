@@ -77,6 +77,9 @@ abstract class Blatt(@StringRes private val titel: Int, private val seite: Strin
     /** [o] into [inhalt], and what stands below the screen's own part into [unten]; both are empty. */
     protected abstract fun zeichnen(o: JSONObject, inhalt: ViewGroup, unten: ViewGroup)
 
+    /** Whether the head starts large when one comes from outside Homes ([Kopf]); not for one single thing's page. */
+    protected open val kopfGross = true
+
     /** Something in [o] is about to change: ask again in a moment. */
     protected open fun wartet(o: JSONObject): Boolean = false
 
@@ -91,7 +94,10 @@ abstract class Blatt(@StringRes private val titel: Int, private val seite: Strin
         WindowCompat.setDecorFitsSystemWindows(window, false)
         setContentView(R.layout.activity_blatt)
         Leiste.einruecken(findViewById(R.id.blatt_root))
-        findViewById<Kopf>(R.id.blatt_titel).text = getString(titel)
+        findViewById<Kopf>(R.id.blatt_titel).run {
+            text = getString(this@Blatt.titel)
+            gross = Kopf.vonAussen(this@Blatt, savedInstanceState) && kopfGross
+        }
         leiste = Leiste(this)
         ausVorrat()
     }

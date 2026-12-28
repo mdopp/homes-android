@@ -25,10 +25,7 @@ class SehenActivity : Blatt(R.string.gesehen_titel, HomesPages.GESEHEN, Napi.GES
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        findViewById<Kopf>(R.id.blatt_titel).apply {
-            bereich(R.drawable.ic_modul_filme, R.color.bereich_sehen)
-            gross = Kopf.vonAussen(this@SehenActivity, savedInstanceState)
-        }
+        findViewById<Kopf>(R.id.blatt_titel).bereich(R.drawable.ic_modul_filme, R.color.bereich_sehen)
         wuensche = Wuensche(this, { it != WunschWort.MUSIK && it != WunschWort.BUCH }, { body, warte, fertig -> tun(Napi.WUENSCHE, body, null, warte, fertig) }, { satz, zurueck -> leiste.sagen(satz, zurueck) }, ::oeffnen)
     }
 

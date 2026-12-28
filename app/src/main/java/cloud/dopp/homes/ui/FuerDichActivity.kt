@@ -15,10 +15,7 @@ class FuerDichActivity : KartenBlatt(R.string.fuer_dich, HomesPages.FUER_DICH, N
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        findViewById<Kopf>(R.id.blatt_titel).apply {
-            bereich(R.drawable.ic_check, R.color.bereich_haus)
-            gross = Kopf.vonAussen(this@FuerDichActivity, savedInstanceState)
-        }
+        findViewById<Kopf>(R.id.blatt_titel).bereich(R.drawable.ic_check, R.color.bereich_haus)
     }
 
     override fun zeichnen(o: JSONObject, inhalt: ViewGroup, unten: ViewGroup) = karten(o, inhalt)

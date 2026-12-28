@@ -69,10 +69,7 @@ class EinladenActivity : KartenBlatt(R.string.gaeste, HomesPages.GAESTE, Napi.GA
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        findViewById<Kopf>(R.id.blatt_titel).apply {
-            bereich(R.drawable.ic_modul_kontakte, R.color.bereich_menschen)
-            gross = Kopf.vonAussen(this@EinladenActivity, savedInstanceState)
-        }
+        findViewById<Kopf>(R.id.blatt_titel).bereich(R.drawable.ic_modul_kontakte, R.color.bereich_menschen)
     }
 
     override fun onResume() {
