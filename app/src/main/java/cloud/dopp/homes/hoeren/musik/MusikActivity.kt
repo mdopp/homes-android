@@ -19,14 +19,10 @@ import cloud.dopp.homes.R
 import cloud.dopp.homes.auftraege.AuftraegeClient.Antwort
 import cloud.dopp.homes.data.Napi.PlaylistWort
 import cloud.dopp.homes.hoeren.player.Bilder
-import cloud.dopp.homes.hoeren.player.HoerenActivity
 import cloud.dopp.homes.hoeren.player.LaeuftGerade
 import cloud.dopp.homes.hoeren.player.Ordnung
-import cloud.dopp.homes.hoeren.player.Reiter
 import cloud.dopp.homes.hoeren.player.Speicher
-import cloud.dopp.homes.hoeren.player.SpielerActivity.Companion.zurueckZu
 import cloud.dopp.homes.hoeren.player.Stueck
-import cloud.dopp.homes.ui.HomeActivity
 import cloud.dopp.homes.ui.Kopf
 import cloud.dopp.homes.ui.padForSystemBars
 import cloud.dopp.homes.widget.ActionItem
@@ -54,7 +50,6 @@ class MusikActivity : MusikSeite() {
         val was = savedInstanceState ?: intent.extras
         ort = MOrt(Art.entries[was?.getInt(ART) ?: Art.SAMMLUNG.ordinal], was?.getString(WAS).orEmpty())
         stand = findViewById(R.id.musik_stand)
-        zurueckZu(Intent(this, HomeActivity::class.java), HoerenActivity.intent(this, Reiter.MUSIK))
         findViewById<Kopf>(R.id.musik_kopf).apply {
             val wort = KOPF[ort.art]
             isVisible = wort != null

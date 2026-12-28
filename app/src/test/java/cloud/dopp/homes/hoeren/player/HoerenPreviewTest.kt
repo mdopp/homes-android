@@ -1,5 +1,7 @@
 package cloud.dopp.homes.hoeren.player
 
+import cloud.dopp.homes.ui.KachelActivity
+import cloud.dopp.homes.ui.KachelIcon
 import cloud.dopp.homes.hoeren.musik.Dazu
 import android.widget.Button
 import android.app.Application
@@ -496,7 +498,7 @@ class HoerenPreviewTest {
 
     /** Owner 2026-12-25: „Ich komme also nicht mehr auf den Hauptscreen“. */
     @Test
-    fun backNeverLeavesTheApp() {
+    fun backFromThePlayerIsTheListAndFromThereOut() {
         fun zurueck(was: Class<out androidx.appcompat.app.AppCompatActivity>, wurzel: Boolean): List<String> {
             val a = Robolectric.buildActivity(was).create().start().get()
             shadowOf(a).setIsTaskRoot(wurzel)
@@ -504,13 +506,30 @@ class HoerenPreviewTest {
             assertTrue(a.isFinishing)
             return generateSequence { shadowOf(a).nextStartedActivity }.map { it.component!!.className.substringAfterLast('.') }.toList().reversed()
         }
-        assertEquals(listOf("HomeActivity", "HoerenActivity"), zurueck(SpielerActivity::class.java, true))
-        assertEquals(listOf("HomeActivity"), zurueck(HoerenActivity::class.java, true))
+        assertEquals(listOf("HoerenActivity"), zurueck(SpielerActivity::class.java, true))
+        assertEquals(listOf("HoerenActivity"), zurueck(RaumActivity::class.java, true))
+        assertEquals("the home screen", emptyList<String>(), zurueck(HoerenActivity::class.java, true) + zurueck(cloud.dopp.homes.hoeren.musik.MusikActivity::class.java, true))
         val gesucht = Robolectric.buildActivity(HoerenActivity::class.java).create().start().get()
         val feld = gesucht.findViewById<android.widget.EditText>(R.id.such_feld).apply { setText("wal") }
         gesucht.onBackPressedDispatcher.onBackPressed()
         assertTrue("the search ends first", feld.text.isEmpty() && !gesucht.isFinishing)
         assertEquals("what lies below comes back", emptyList<String>(), zurueck(SpielerActivity::class.java, false) + zurueck(HoerenActivity::class.java, false))
+    }
+
+    /** Owner, 2026-12-28: from a notice „Zurück“ is „Hören“, whatever of the app was open; the player comes up from the bar and goes down to it. */
+    @Test
+    fun aNoticeLeadsToThePlayerOverTheList() {
+        fun schirme(p: android.app.PendingIntent): List<String> {
+            val i = shadowOf(p).savedIntent
+            assertEquals("a task of its own", android.content.Intent.FLAG_ACTIVITY_NEW_TASK or android.content.Intent.FLAG_ACTIVITY_CLEAR_TASK, i.flags)
+            val a = Robolectric.buildActivity(KachelActivity::class.java, i).create().get()
+            return generateSequence { shadowOf(a).nextStartedActivity }.map { it.component!!.className.substringAfterLast('.') }.toList().reversed()
+        }
+        assertEquals(listOf("HoerenActivity", "SpielerActivity"), schirme(KachelIcon.auf(app, KachelIcon.WEITER)))
+        assertEquals(listOf("HoerenActivity", "RaumActivity"), schirme(KachelIcon.raum(app, "media_player.wohnen")))
+        assertEquals("the widget: its part alone", listOf("HoerenActivity"), schirme(KachelIcon.teil(app, Reiter.PODCASTS)))
+        assertTrue("one for each room", KachelIcon.raum(app, "media_player.wohnen") != KachelIcon.raum(app, "media_player.bad"))
+        assertTrue(VonUnten::class.java.isAssignableFrom(SpielerActivity::class.java) && VonUnten::class.java.isAssignableFrom(RaumActivity::class.java))
     }
 
     @Test
