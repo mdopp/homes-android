@@ -2,7 +2,7 @@
 <!-- One thing behind the display's „Menü“, large enough for a wet finger. -->
 <TextView
     xmlns:android="http://schemas.android.com/apk/res/android"
-    style="@style/Text.Homes.Headline"
+    style="@style/Text.Homes.Headline.Ruhig"
     android:textSize="@dimen/kueche_text"
     android:layout_width="0dp"
     android:layout_height="@dimen/kueche_feld"

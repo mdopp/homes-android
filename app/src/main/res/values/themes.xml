@@ -186,6 +186,14 @@
         <item name="android:textStyle">bold</item>
     </style>
 
+    <!-- A display's words (owner 2026-12-28: „sind das alles Fettschrift? Evtl etwas zu übertrieben“): bold are only the clock, a page's name, a timer's rest, a new version and what plays. -->
+    <style name="Text.Homes.Title.Ruhig">
+        <item name="android:textStyle">normal</item>
+    </style>
+    <style name="Text.Homes.Headline.Ruhig">
+        <item name="android:textStyle">normal</item>
+    </style>
+
     <style name="Text.Homes.Body">
         <item name="android:textColor">@color/gestaltung_muted</item>
         <item name="android:textSize">@dimen/text_body</item>

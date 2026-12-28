@@ -59,12 +59,12 @@
                 android:orientation="vertical">
                 <TextView
                     android:id="@+id/kueche_tag"
-                    style="@style/Text.Homes.Headline"
+                    style="@style/Text.Homes.Headline.Ruhig"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content" />
                 <TextView
                     android:id="@+id/kueche_raum"
-                    style="@style/Text.Homes.Title"
+                    style="@style/Text.Homes.Title.Ruhig"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_gravity="end"
@@ -76,7 +76,7 @@
         </LinearLayout>
         <TextView
             android:id="@+id/kueche_satz"
-            style="@style/Text.Homes.Title"
+            style="@style/Text.Homes.Title.Ruhig"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:visibility="gone"
@@ -126,16 +126,15 @@
                 android:visibility="gone"
                 android:layout_marginTop="@dimen/space_lg">
                 <TextView
-                    style="@style/Text.Homes.Headline"
+                    style="@style/Text.Homes.Headline.Ruhig"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:text="@string/anzeige_wo" />
                 <TextView
-                    style="@style/Text.Homes.Title"
+                    style="@style/Text.Homes.Title.Ruhig"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:text="@string/anzeige_wo_was"
-                    android:textStyle="normal"
                     android:textColor="@color/gestaltung_muted"
                     android:layout_marginTop="@dimen/space_xs"
                     android:layout_marginBottom="@dimen/space_md" />
@@ -167,7 +166,7 @@
                     android:layout_marginTop="@dimen/space_md">
                     <TextView
                         android:id="@+id/kueche_menue"
-                        style="@style/Text.Homes.Title"
+                        style="@style/Text.Homes.Title.Ruhig"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:minHeight="48dp"
@@ -189,7 +188,7 @@
                         app:chipSpacingVertical="@dimen/space_xs"
                         android:layout_marginStart="@dimen/space_lg">
                         <TextView
-                            style="@style/Text.Homes.Title"
+                            style="@style/Text.Homes.Title.Ruhig"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:text="@string/anzeige_timer"
@@ -215,7 +214,7 @@
                         android:layout_weight="1"
                         android:layout_marginEnd="@dimen/space_md">
                         <TextView
-                            style="@style/Text.Homes.Title"
+                            style="@style/Text.Homes.Title.Ruhig"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:text="@string/wort_heute"
@@ -235,7 +234,7 @@
                         android:layout_weight="1">
                         <TextView
                             android:id="@+id/kueche_einkauf"
-                            style="@style/Text.Homes.Title"
+                            style="@style/Text.Homes.Title.Ruhig"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:textColor="@color/gestaltung_muted"

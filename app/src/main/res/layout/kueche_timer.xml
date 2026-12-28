@@ -8,7 +8,7 @@
     android:padding="@dimen/space_md">
     <TextView
         android:id="@+id/timer_name"
-        style="@style/Text.Homes.Title"
+        style="@style/Text.Homes.Title.Ruhig"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:textColor="@color/gestaltung_accent" />
@@ -25,6 +25,7 @@
         android:layout_marginTop="@dimen/space_xs">
         <Button
             style="@style/Widget.Homes.Button"
+            android:textStyle="normal"
             android:id="@+id/timer_mehr"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
@@ -35,6 +36,7 @@
             android:text="@string/anzeige_eine_mehr" />
         <Button
             style="@style/Widget.Homes.Button"
+            android:textStyle="normal"
             android:id="@+id/timer_pause"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
@@ -45,6 +47,7 @@
             android:text="@string/wort_pause" />
         <Button
             style="@style/Widget.Homes.Button"
+            android:textStyle="normal"
             android:id="@+id/timer_weg"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"

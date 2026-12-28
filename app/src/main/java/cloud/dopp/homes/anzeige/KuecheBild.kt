@@ -163,7 +163,7 @@ class KuecheBild(
         if (s == null) return
         kreis(R.id.strom_sonne, R.id.strom_sonne_teil, s.sonne?.let(::kw), R.color.energie_solar)
         kreis(R.id.strom_haus, R.id.strom_haus_teil, s.haus?.let(::kw), R.color.gestaltung_ink)
-        kreis(R.id.strom_akku, R.id.strom_akku_teil, s.akku?.let { a.getString(R.string.wort_prozent, it.toInt()) }, R.color.energie_akku)
+        kreis(R.id.strom_akku, R.id.strom_akku_teil, s.akku?.toInt()?.toString(), R.color.energie_akku)
         text(R.id.strom_netz, s.netz?.let { a.getString(if (it < 0) R.string.anzeige_ins_netz else R.string.anzeige_aus_netz, kw(abs(it))) })
     }
 
