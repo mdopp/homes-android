@@ -6,13 +6,11 @@
     <string name="kontakte_neu">Jemanden dazunehmen</string>
     <string name="kontakte_meine">Meine Karte</string>
     <string name="kontakte_keiner">Niemand passt zu „%1$s“. Mit dem Plus nimmst du jemanden dazu.</string>
-    <string name="kontakte_kein_gast">Gerade ist niemand eingeladen. Mit dem Plus lädst du jemanden ein.</string>
     <string name="kontakte_wer">Wer kommt dazu?</string>
     <string name="kontakte_selbst">Selbst eintragen</string>
     <string name="kontakte_selbst_was">Name und Nummer tippen</string>
     <string name="kontakte_traegt">Trägt sich selbst ein</string>
     <string name="kontakte_traegt_was">Link schicken, zum Beispiel per Signal</string>
-    <string name="kontakte_einladen_was">Zu Besuch: Lampen und Musik in eurem WLAN</string>
     <string name="kontakte_konto">Konto anlegen</string>
     <string name="kontakte_konto_was">Für jemanden, der fest zu euch gehört</string>
     <string name="kontakt">Kontakt</string>

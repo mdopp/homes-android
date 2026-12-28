@@ -14,8 +14,6 @@ import androidx.core.view.isVisible
 import cloud.dopp.homes.R
 import cloud.dopp.homes.data.HomesHttp
 import cloud.dopp.homes.data.Napi
-import cloud.dopp.homes.data.Napi.BlattJson
-import cloud.dopp.homes.data.Napi.FuerDichJson
 import cloud.dopp.homes.data.Napi.KannKey
 import cloud.dopp.homes.data.Napi.LeuteJson
 import cloud.dopp.homes.data.Suche
@@ -23,8 +21,6 @@ import cloud.dopp.homes.fragen.KontaktFragenActivity
 import cloud.dopp.homes.kann.KannStore
 import cloud.dopp.homes.kann.Liste
 import cloud.dopp.homes.teilen.Austausch
-import cloud.dopp.homes.teilen.EinladenActivity
-import cloud.dopp.homes.teilen.GastReihen
 import cloud.dopp.homes.teilen.KarteWahl
 import cloud.dopp.homes.teilen.LinkSchicken
 import cloud.dopp.homes.teilen.Visitenkarte
@@ -34,14 +30,13 @@ import cloud.dopp.homes.ui.SuchBlatt
 import cloud.dopp.homes.ui.karte
 import cloud.dopp.homes.ui.zeile
 import cloud.dopp.homes.widget.ActionItem
-import cloud.dopp.homes.widget.ActionTone
 import cloud.dopp.homes.widget.Frage
 import cloud.dopp.homes.widget.HomesPages
 import org.json.JSONObject
 
 /**
  * Kontakte (owner 2026-12-26: „die Kontakte sind auch nur gewachsen nicht geplant“): the people in the middle. The field
- * finds in all of them; without it one's own card, then one part at a time: the house's, one's own, an admin's guests. A tap
+ * finds in all of them; without it one's own card, then one part at a time: the house's, one's own. A tap
  * opens somebody ([KontaktActivity]), the receiver calls; the plus has every way somebody is added.
  */
 class KontakteActivity : SuchBlatt(R.string.kontakte_titel, HomesPages.KONTAKTE, Napi.KONTAKTE_LISTE, R.string.kontakte_feld, R.string.kontakte_neu) {
@@ -59,8 +54,6 @@ class KontakteActivity : SuchBlatt(R.string.kontakte_titel, HomesPages.KONTAKTE,
     }
     private val link = LinkSchicken(this) { s -> leiste.sagen(LinkSchicken.zeile(this, s) ?: getString(R.string.link_laeuft)) }
 
-    private val gaeste = GastReihen(this, ::antworten)
-
     override val imTelefon = true
 
     /** One's own card is there without a net, too. */
@@ -75,8 +68,6 @@ class KontakteActivity : SuchBlatt(R.string.kontakte_titel, HomesPages.KONTAKTE,
     override fun onResume() {
         super.onResume()
         Austausch.getippt = false // back here: a tap that opened nothing releases nothing later
-        EinladenActivity.gesagt?.let { leiste.sagen(it) }
-        EinladenActivity.gesagt = null
         nochmalZeichnen() // what „Teilen“ shows may be another choice now
     }
 
@@ -86,7 +77,7 @@ class KontakteActivity : SuchBlatt(R.string.kontakte_titel, HomesPages.KONTAKTE,
     }
 
     override fun zeigen(o: JSONObject, worte: List<String>, sucht: Boolean, inhalt: ViewGroup) {
-        val teile = objekte(o, LeuteJson.TEILE)
+        val teile = objekte(o, LeuteJson.TEILE).filterNot { it.optBoolean(LeuteJson.GAESTE) } // who visits has its own tile (owner 2026-12-28)
         if (worte.isNotEmpty()) return gefunden(teile, worte, inhalt)
         meine(inhalt)
         if (teile.isEmpty()) return
@@ -105,7 +96,6 @@ class KontakteActivity : SuchBlatt(R.string.kontakte_titel, HomesPages.KONTAKTE,
         }
         inhalt.addView(leiste)
         val t = teile[teil]
-        if (t.optBoolean(LeuteJson.GAESTE)) return gaeste.liste(o, inhalt)
         val da = objekte(t, LeuteJson.KONTAKTE)
         val offen = da.filter { it.has(LeuteJson.FEHLT) }
         wege(inhalt, t, offen.size)
@@ -184,13 +174,7 @@ class KontakteActivity : SuchBlatt(R.string.kontakte_titel, HomesPages.KONTAKTE,
                 setOnClickListener { rufen(nummer.orEmpty()) }
             }
             setOnClickListener {
-                startActivity(
-                    if (t.optBoolean(LeuteJson.GAESTE)) { // found by name: the guests' own part has the rest
-                        EinladenActivity.intent(context, k.optString(LeuteJson.UID).ifEmpty { null })
-                    } else {
-                        KontaktActivity.intent(context, t.optString(LeuteJson.TITEL), k)
-                    },
-                )
+                startActivity(KontaktActivity.intent(context, t.optString(LeuteJson.TITEL), k))
             }
         }
     }
@@ -209,7 +193,6 @@ class KontakteActivity : SuchBlatt(R.string.kontakte_titel, HomesPages.KONTAKTE,
         val wege = listOfNotNull(
             ActionItem(R.string.kontakte_selbst, icon = R.drawable.ic_stift, unter = R.string.kontakte_selbst_was) to ::eintragen,
             ActionItem(R.string.kontakte_traegt, icon = R.drawable.ic_senden, unter = R.string.kontakte_traegt_was) to link::los,
-            (ActionItem(R.string.gaeste_einladen, icon = R.drawable.ic_modul_kontakte, unter = R.string.kontakte_einladen_was) to { startActivity(EinladenActivity.intent(this)) }).takeIf { admin },
             (ActionItem(R.string.kontakte_konto, icon = R.drawable.ic_konto, unter = R.string.kontakte_konto_was) to { oeffnen(HomesPages.PERSONEN) }).takeIf { admin },
         )
         Frage.menue(this, getString(R.string.kontakte_wer), null, wege)
@@ -217,16 +200,6 @@ class KontakteActivity : SuchBlatt(R.string.kontakte_titel, HomesPages.KONTAKTE,
 
     /** The phone's own form, with what was typed as the name. */
     private fun eintragen() = starten(Intent(Intent.ACTION_INSERT, ContactsContract.Contacts.CONTENT_URI).putExtra(ContactsContract.Intents.Insert.NAME, gesucht))
-
-    /** A guest let in, or not; what cannot be undone asks first. */
-    private fun antworten(k: JSONObject) {
-        fun los() = tun(Napi.GAESTE_TUN, JSONObject().put(FuerDichJson.TUN, k.optString(FuerDichJson.TUN)).put(FuerDichJson.NAME, k.optString(FuerDichJson.NAME)), null, R.string.wort_moment) { o ->
-            o?.let { HomesHttp.text(it, BlattJson.SATZ) }?.let { leiste.sagen(it) }
-        }
-        val frage = HomesHttp.text(k, FuerDichJson.FRAGE) ?: return los()
-        val wort = k.optString(FuerDichJson.WORT)
-        Frage.ja(this, wort, frage, ActionItem(0, ActionTone.PRIMARY, icon = R.drawable.ic_nicht, wort = wort), dann = ::los)
-    }
 
     internal companion object {
         private const val TEIL = "teil"

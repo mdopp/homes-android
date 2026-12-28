@@ -401,6 +401,12 @@
             android:theme="@style/Theme.Homes"
             android:windowSoftInputMode="stateHidden|adjustResize" />
         <activity
+            android:name=".teilen.GaesteActivity"
+            android:exported="false"
+            android:label="@string/gaeste"
+            android:theme="@style/Theme.Homes"
+            android:windowSoftInputMode="stateHidden|adjustResize" />
+        <activity
             android:name=".teilen.EinladenActivity"
             android:exported="false"
             android:label="@string/wort_einladen"
@@ -707,6 +713,7 @@
                 <data android:path="/energie" />
                 <data android:path="/raeume" />
                 <data android:path="/fuer-dich" />
+                <data android:path="/box/gaeste" />
                 <data android:path="/familie" />
                 <data android:path="/musik-fuer-dich" />
                 <data android:path="/hoeren-sehen" />

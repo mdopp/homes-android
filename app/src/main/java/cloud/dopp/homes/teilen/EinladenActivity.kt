@@ -38,8 +38,8 @@ import java.util.Calendar
 import java.util.Locale
 
 /**
- * One invitation of a guest, or the form for a new one; an admin's. Who waits and all invitations stand once, among
- * „Kontakte“, under „Gäste“ ([GastReihen]). A guest's link switches what was ticked here, only in the house's Wi-Fi and
+ * One invitation of a guest, or the form for a new one; an admin's. Who waits and all invitations stand once, in
+ * „Gäste“ ([GaesteActivity]). A guest's link switches what was ticked here, only in the house's Wi-Fi and
  * only after a yes.
  */
 class EinladenActivity : KartenBlatt(R.string.gaeste, HomesPages.GAESTE, Napi.GAESTE, Napi.GAESTE_TUN) {
@@ -67,7 +67,7 @@ class EinladenActivity : KartenBlatt(R.string.gaeste, HomesPages.GAESTE, Napi.GA
     override fun onCreate(savedInstanceState: Bundle?) {
         eine = savedInstanceState?.getString(EINE) ?: intent.getStringExtra(EINE)
         super.onCreate(savedInstanceState)
-        findViewById<Kopf>(R.id.blatt_titel).bereich(R.drawable.ic_modul_kontakte, R.color.bereich_menschen)
+        findViewById<Kopf>(R.id.blatt_titel).bereich(R.drawable.ic_modul_gaeste, R.color.bereich_menschen)
     }
 
     override fun onSaveInstanceState(outState: Bundle) {
@@ -261,7 +261,7 @@ class EinladenActivity : KartenBlatt(R.string.gaeste, HomesPages.GAESTE, Napi.GA
     companion object {
         private const val EINE = "eine"
 
-        /** What the page that is no more did, for „Kontakte“ below it. */
+        /** What the page that is no more did, for „Gäste“ below it. */
         var gesagt: String? = null
 
         /** The invitation [id]; none: a new one. */

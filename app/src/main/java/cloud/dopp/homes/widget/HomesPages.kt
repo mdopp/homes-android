@@ -18,6 +18,7 @@ import cloud.dopp.homes.hoeren.player.HoerenActivity
 import cloud.dopp.homes.kontakte.KontakteActivity
 import cloud.dopp.homes.notizen.NotizActivity
 import cloud.dopp.homes.notizen.NotizenActivity
+import cloud.dopp.homes.teilen.GaesteActivity
 import cloud.dopp.homes.ui.FuerDichActivity
 import cloud.dopp.homes.ui.HomeActivity
 import cloud.dopp.homes.ui.RaeumeActivity
@@ -58,7 +59,7 @@ object HomesPages {
     /** The lists on Homes: making and deleting one; and the shopping list where Homes has none for the app yet. */
     const val EINKAUF = "/einkauf"
     const val KONTAKTE = "/kontakte" // the household's address book
-    const val GAESTE = "/box/gaeste" // guests' invitations, where Homes has none for the app yet
+    const val GAESTE = "/box/gaeste" // who visits, an admin's; also where „Für dich“ and a message lead when somebody waits
     const val PERSONEN = "/box/personen" // a new account, behind the login
 
     /** Musik, Sehen and the recipes, where Homes has no answer for the app's own screens yet (ui/Blatt.kt). */
@@ -111,6 +112,7 @@ object HomesPages {
         ENERGIE to EnergieActivity::class.java,
         KONTAKTE to KontakteActivity::class.java,
         "$KONTAKTE/privat" to KontakteActivity::class.java,
+        GAESTE to GaesteActivity::class.java,
         MUSIK_FUER_DICH to BandsActivity::class.java,
         "/hoeren-sehen" to HoerenActivity::class.java,
     )

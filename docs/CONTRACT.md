@@ -1854,7 +1854,8 @@ to check (`verbindung/BoxWeg.kt`, channel `box`, low importance).
   `{karten: [as above, one per invitation], raeume: [{name, wert?, dinge: [{id, name}]}], musik?: [{feld, wert, text}], stumm?}`:
   „Einladen“. **`POST /napi/gaeste`** `{tun: neu, name, raum: [], geraet: [], musik: [], liste: [], bis}` (`bis` a day, empty:
   until ended) or a button's `{tun, name}` → the same with `satz`, and `link` when one was made: shown and handed on, never
-  stored. A new account is not made by the app: `/box/personen`, behind the login. Since mdopp/homes#608 the screen is „Gäste“ (owner
+  stored. A new account is not made by the app: `/box/personen`, behind the login. The area `gaeste` is its tile
+  (`teilen/GaesteActivity.kt`, owner 2026-12-28), no longer a part of „Kontakte“. Since mdopp/homes#608 the screen is „Gäste“ (owner
   2026-12-27) and reads `fragen: [row]` (who waits, with Ja and Nein), `einladungen: [{id, name, text, darf, dabei?: [row]}]` (`text`: its
   one state) and `vorbei?: [row]`, not `karten`. `{tun: neuer | beenden, name: id}` makes a new code or ends it; „QR-Code zeigen“ makes
   one at once, and shows the same again while the screen is open: it may be on its way to somebody.

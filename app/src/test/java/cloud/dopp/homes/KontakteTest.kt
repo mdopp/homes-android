@@ -32,7 +32,6 @@ import cloud.dopp.homes.konto.HomesKonto
 import cloud.dopp.homes.teilen.Austausch
 import cloud.dopp.homes.teilen.AustauschActivity
 import cloud.dopp.homes.teilen.Behalten
-import cloud.dopp.homes.teilen.EinladenActivity
 import cloud.dopp.homes.teilen.Tresor
 import cloud.dopp.homes.teilen.Visitenkarte
 import cloud.dopp.homes.ui.EinstellungenActivity
@@ -152,14 +151,13 @@ class KontakteTest {
     fun thePeopleAreInTheMiddleOnePartAtATime() {
         val a = kontakte()
         malen(a, "kontakte")
-        assertTrue(worte(root(a)).containsAll(listOf("Meine Karte", "Vorname, Nachname", "Teilen", "Haushalt", "Meine", "Gäste")))
+        assertTrue(worte(root(a)).containsAll(listOf("Meine Karte", "Vorname, Nachname", "Teilen", "Haushalt", "Meine")))
+        assertFalse("who visits has its own tile (owner 2026-12-28)", "Gäste" in worte(root(a)))
         assertFalse("one's own are another part", "Clara Feld" in worte(root(a)))
         tippen(root(a), "Meine")
         assertTrue("Clara Feld" in worte(root(a)) && "Berta Brunnen" !in worte(root(a)))
-        tippen(root(a), "Gäste")
-        malen(a, "kontakte-gaeste")
-        tippen(root(a), "Emil Ernst")
-        assertEquals(EinladenActivity::class.java.name, shadowOf(a).nextStartedActivity.component?.className)
+        suchen(a, "Emil")
+        assertFalse("nor among those found", "Emil Ernst" in worte(root(a)))
     }
 
     /** Somebody who is no admin has no guests, and only the house's may be there. */
@@ -366,7 +364,8 @@ class KontakteTest {
         suchen(a, "Paul")
         a.findViewById<View>(R.id.such_dazu).performClick()
         malenBlatt("kontakte-dazu")
-        assertTrue(worte(blatt()).containsAll(listOf("Wer kommt dazu?", "Selbst eintragen", "Name und Nummer tippen", "Trägt sich selbst ein", "Gast einladen", "Konto anlegen")))
+        assertTrue(worte(blatt()).containsAll(listOf("Wer kommt dazu?", "Selbst eintragen", "Name und Nummer tippen", "Trägt sich selbst ein", "Konto anlegen")))
+        assertFalse("a guest is invited in „Gäste“", "Gast einladen" in worte(blatt()))
         tippen(blatt(), "Selbst eintragen")
         val i = shadowOf(a).nextStartedActivity
         assertEquals(Intent.ACTION_INSERT to "Paul", i.action to i.getStringExtra(ContactsContract.Intents.Insert.NAME))

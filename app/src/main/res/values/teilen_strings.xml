@@ -111,6 +111,9 @@
 
     <!-- „Einladen“ (EinladenActivity, an admin's) -->
     <string name="gaeste">Gäste</string>
+    <string name="gaeste_feld">Gast suchen</string>
+    <string name="gaeste_keiner">Gerade ist niemand eingeladen. Mit dem Plus lädst du jemanden ein.</string>
+    <string name="gaeste_nicht_gefunden">So heißt gerade kein Gast.</string>
     <string name="gaeste_einladen">Gast einladen</string>
     <string name="gaeste_vorbei">Vorbei</string>
     <string name="gaeste_darf">Darf</string>
