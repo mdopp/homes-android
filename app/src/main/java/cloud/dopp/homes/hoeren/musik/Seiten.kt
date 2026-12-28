@@ -9,6 +9,8 @@ import cloud.dopp.homes.data.Suche
 import cloud.dopp.homes.hoeren.player.Liste
 import cloud.dopp.homes.hoeren.player.Ordnung
 import cloud.dopp.homes.hoeren.player.Stueck
+import cloud.dopp.homes.hoeren.player.Ueber
+import cloud.dopp.homes.hoeren.player.Wer
 import cloud.dopp.homes.hoeren.player.Zeile
 
 /** A page of the music; [START] is the part „Musik“ of „Hören“, which opens those from [ZULETZT] on itself. An icon holds the place in the row: new ones go last. */
@@ -47,6 +49,8 @@ sealed class MZeile {
 
     /** A line of the podcasts, the books and the radio. */
     data class Andere(val zeile: Zeile) : MZeile()
+    /** Who the band is. */
+    data class Wer(val ueber: Ueber) : MZeile()
     data class Platz(val text: String) : MZeile()
     data class Wunsch(val was: String) : MZeile()
     object NeuePlaylist : MZeile()
@@ -169,7 +173,7 @@ class Seiten(private val ctx: Context, private val s: Sammlung, private val spie
         val alben = Inhalt.alben(lieder).sortedByDescending { it.jahr }
         val id = lieder.firstOrNull()?.bandId?.ifEmpty { null }
         val kopf = gross(name, alben.flatMap { it.lieder }, zahl(R.plurals.musik_alben_zahl, alben.size)).map { it.copy(herzId = id, herz = id != null && s.herz(id)) }
-        return kopf +
+        return kopf + listOfNotNull(Ueber.gemerkt(ctx, Wer.BAND, name)?.let(MZeile::Wer)) +
             MZeile.Kopf(ctx.getString(R.string.musik_alben)) + alben.map { eintrag(it).copy(unten = listOfNotNull(it.jahr.takeIf { j -> j > 0 }?.toString(), zahl(R.plurals.musik_lieder_zahl, it.lieder.size)).joinToString(" · ")) } +
             MZeile.Kopf(ctx.getString(R.string.musik_oft)) + mitBild(lieder.sortedByDescending { it.mal }.take(OFT))
     }

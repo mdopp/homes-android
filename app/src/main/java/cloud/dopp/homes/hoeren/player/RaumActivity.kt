@@ -95,6 +95,8 @@ class RaumActivity : VonUnten(), SpielerAnsicht.Taten {
 
     override fun laut(wert: Double) = tun(Befehl.LAUT, wert)
 
+    override fun wer() = mit { r -> SpielerActivity.wessen(this, r.stueck())?.let(::startActivity) }
+
     override fun reihe() = mit { reihe = ReiheBlatt(this, wiedergabe, it.box) { reihe = null } }
 
     override fun schlaf() = mit { r ->

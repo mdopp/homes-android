@@ -95,4 +95,5 @@
     <string name="verlauf_leer">Darin war kein Lied aus YouTube Music. Nimm den Export, in dem dein Wiedergabeverlauf steckt.</string>
     <string name="verlauf_webseite">Darin steht dein Verlauf als Webseite (HTML). Stell bei Google unter „Mehrere Formate“ den Verlauf auf JSON um und lade ihn noch einmal herunter.</string>
     <string name="verlauf_kaputt">Die Datei ließ sich nicht lesen. Lade sie noch einmal herunter und versuch es dann wieder.</string>
+    <string name="ueber_mehr">Mehr lesen</string>
 </resources>

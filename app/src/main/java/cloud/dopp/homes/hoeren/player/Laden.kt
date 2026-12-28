@@ -109,6 +109,7 @@ object Laden {
             Speicher.von(ctx).aufraeumen(emptySet(), musik = false)
             Bilder.vergessen(ctx)
             Dazu.vergessen(ctx)
+            Ueber.vergessen(ctx)
         }
     }
 }

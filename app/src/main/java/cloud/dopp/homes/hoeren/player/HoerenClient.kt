@@ -92,6 +92,12 @@ class HoerenClient(private val base: String, private val token: String, private 
         if (teile.isEmpty()) null else b.copy(teile = teile, kapitel = o.optJSONArray(HoerbuchDateienJson.KAPITEL).objekte().map(Kapitel::aus))
     }
 
+    /** Empty when Homes knows nothing certain. */
+    fun ueber(wer: Wer, name: String): Antwort<JSONObject> {
+        fun nur(w: Wer) = name.takeIf { w == wer }
+        return rufe(Napi.HOEREN_UEBER.let { it.request(base, token, it.target(nur(Wer.BAND), nur(Wer.AUTOR), nur(Wer.SENDER))) }) { it }
+    }
+
     fun lautsprecher(): Antwort<List<Box>> = rufe(Napi.HOEREN_LAUTSPRECHER.request(base, token), Box::alle)
 
     /** [s] on [box] from [sekunden] on, with the words Google shows there: whether it went there ([Napi.SPRUNG_JA], [Napi.SPRUNG_NEIN] or that it does not say). */

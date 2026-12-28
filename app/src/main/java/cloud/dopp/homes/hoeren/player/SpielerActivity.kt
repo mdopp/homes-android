@@ -10,9 +10,12 @@ import cloud.dopp.homes.einrichtung.Abschnitte
 import cloud.dopp.homes.hoeren.musik.Dazu
 import cloud.dopp.homes.hoeren.musik.LiedBlatt
 import cloud.dopp.homes.hoeren.musik.Lieder
+import cloud.dopp.homes.hoeren.musik.MOrt
+import cloud.dopp.homes.hoeren.musik.MusikActivity
 import cloud.dopp.homes.hoeren.musik.MusikClient
 import cloud.dopp.homes.hoeren.musik.ReiheBlatt
 import cloud.dopp.homes.hoeren.musik.Sammlung
+import cloud.dopp.homes.hoeren.musik.Art as Musikart
 import cloud.dopp.homes.ui.padForSystemBars
 import cloud.dopp.homes.widget.Frage
 import java.io.IOException
@@ -32,6 +35,10 @@ class SpielerActivity : VonUnten(), SpielerAnsicht.Taten {
     /** The piece on the screen. */
     private var id: String? = null
     private var kapitelVon: String? = null
+
+    /** The station asked about, and what it plays. */
+    private var senderVon: String? = null
+    private var sender: Ueber? = null
     private var dazu: Dazu? = null
     private val stueck: Stueck? get() = id?.let { Lieder.finden(this, it) }
     private var reihe: ReiheBlatt? = null
@@ -110,9 +117,10 @@ class SpielerActivity : VonUnten(), SpielerAnsicht.Taten {
         wiedergabe.laufendes()?.takeIf { Stueck.istMusik(it) && Stueck.istMusik(id) }?.let { id = it } // the next song came
         reihe?.zeigen()
         val s = stueck ?: return
-        val z = wiedergabe.stand(s).run { copy(stueck = stueck.copy(web = ablage.seite(s)), dazu = this@SpielerActivity.dazu?.takeIf { it.lied == s.musik }) }
+        val z = wiedergabe.stand(s).run { copy(stueck = stueck.copy(web = ablage.seite(s), text = if (s.radio == null) s.text else sender?.takeIf { senderVon == s.radio }?.ganz.orEmpty()), dazu = this@SpielerActivity.dazu?.takeIf { it.lied == s.musik }) }
         ansicht.zeigen(if (sucht == null) z else z.copy(satz = getString(R.string.hoeren_sucht_neueste)))
         kapitelHolen(s)
+        s.radio?.let(::senderHolen)
         dazuHolen(s.musik ?: return)
     }
 
@@ -127,6 +135,18 @@ class SpielerActivity : VonUnten(), SpielerAnsicht.Taten {
             } catch (ignored: IOException) {
                 // no net: the next time it is opened
             }
+        }
+    }
+
+    /** What the station is; at once what the phone knows. */
+    private fun senderHolen(adresse: String) {
+        if (senderVon == adresse) return
+        senderVon = adresse
+        sender = null
+        hinten.execute {
+            fun zeigen() = Ueber.gemerkt(applicationContext, Wer.SENDER, adresse).let { u -> runOnUiThread { if (senderVon == adresse && !isDestroyed) { sender = u; zeichnen() } } }
+            zeigen()
+            if (Ueber.holen(applicationContext, Wer.SENDER, adresse)) zeigen()
         }
     }
 
@@ -158,6 +178,9 @@ class SpielerActivity : VonUnten(), SpielerAnsicht.Taten {
 
     override fun webseite() = mit { s -> ablage.seite(s)?.let { Abschnitte.oeffnen(this, it.toUri()) } }
 
+    /** To the band, or to the author's books. */
+    override fun wer() = mit { s -> wessen(this, s)?.let(::startActivity) }
+
     override fun reihe() {
         reihe = ReiheBlatt(this, wiedergabe) { reihe = null }
     }
@@ -177,6 +200,12 @@ class SpielerActivity : VonUnten(), SpielerAnsicht.Taten {
         private const val GEDULD = 4000L
         private val SCHLAF = listOf(15, 30, 45)
         private const val STUNDE = 60
+
+        /** The page of who made [s]: its band, or its author's books. */
+        fun wessen(ctx: Context, s: Stueck): Intent? {
+            val band = s.musik?.let { Sammlung.von(ctx).lied(it) }?.band
+            return if (band != null) MusikActivity.intent(ctx, MOrt(Musikart.BAND, band)) else if (s.buch != null) HoerenActivity.autor(ctx, s.von) else null
+        }
 
         /** When what [z] shows is to stop: in some minutes, or with this song or chapter, which ends at the seconds [stellen] hears. */
         fun schlafBlatt(a: Activity, z: Spielstand, stellen: (Int, Double?) -> Unit) {

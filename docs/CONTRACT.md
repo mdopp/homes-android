@@ -2002,6 +2002,9 @@ player“, and ADR 0001 §17.
   when the list opens.
 - **The service** (`HoerenDienst`) plays on with the screen locked, with Android's media notification: pause, 30 seconds
   back and forth, the bar. It plays only a piece the phone's record names, and answers Android's controls and this app.
+- **Who that is** (owner 2026-12-28): `GET /napi/hoeren/ueber?band=|autor=|sender=` answers `{text, von, link}`, or none of
+  it when nothing certain is known; the phone keeps it 30 days (nothing: 3) and shows it on the band's and the author's
+  page and in the player of a station.
 - **Radio** (owner 2026-12-25): `GET /napi/hoeren/radio` is the house's list, the share's `radio` folder, which the
   voice and Music Assistant follow; 404 (an older Homes, no folder): no part „Radio“. `strom` is the secure address the
   phone plays; without one the station plays on a speaker only. `text` says what it plays and from where, `web` is its own website („Zur Webseite“). The song on air comes from the station's stream itself, not from Homes. Live: it is stopped, never paused, and has no place, no

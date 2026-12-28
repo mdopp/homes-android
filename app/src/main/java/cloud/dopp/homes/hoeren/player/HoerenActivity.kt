@@ -100,6 +100,7 @@ class HoerenActivity : MusikSeite(), ListeTaten {
         val kopf = findViewById<Kopf>(R.id.hoeren_kopf)
         kopf.gross = Kopf.vonAussen(this, savedInstanceState) && ort.teil
         (ort.autor ?: ablage.podcasts.firstOrNull { it.feed == ort.feed }?.titel)?.let { kopf.text = it }
+        werIstDas(ort.autor.orEmpty())
         suche = findViewById(R.id.such_feld)
         suche.setHint(R.string.hoeren_suche)
         onBackPressedDispatcher.addCallback(this) { zurueck() }
@@ -155,6 +156,9 @@ class HoerenActivity : MusikSeite(), ListeTaten {
      * Asks Homes and the publishers; meanwhile and afterwards the line under the head says how it stands, pulled down
      * ([vonHand]) also what is new or that nothing is.
      */
+    /** Asks who the author is; nobody's page asks nothing. */
+    private fun werIstDas(autor: String) = hinten.execute { if (Ueber.holen(applicationContext, Wer.AUTOR, autor)) runOnUiThread { zeichnen() } }
+
     private fun holen(vonHand: Boolean = false) {
         if (ablage.podcasts.isEmpty() && !sammlung.hat) sagen(getString(R.string.hoeren_holt), false)
         hinten.execute {
@@ -374,6 +378,9 @@ class HoerenActivity : MusikSeite(), ListeTaten {
     }
 
     companion object {
+        /** The books of one author. */
+        fun autor(ctx: Context, name: String) = intent(ctx, Reiter.BUECHER).putExtra(AUTOR, name)
+
         private const val FEED = "feed"
         private const val AUTOR = "autor"
         private const val SENDER = "sender"

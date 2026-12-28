@@ -29,6 +29,7 @@ import cloud.dopp.homes.hoeren.musik.Seiten
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
@@ -185,6 +186,7 @@ class HoerenPreviewTest {
             is Zeile.Satz -> it.text
             is Zeile.Sortiert -> "sortiert"
             is Zeile.Abo -> "abo"
+            is Zeile.Wer -> "wer"
             Zeile.Neu -> "neu"
             Zeile.Aendern -> "ändern"
             is Zeile.Sender -> (if (it.eigen) "- " else if (it.da) "= " else "+ ") + it.stueck.titel
@@ -541,9 +543,14 @@ class HoerenPreviewTest {
         liste(z, reiter = R.id.hoeren_reiter_buecher, name = "buecher")
         val falk = zeilen(Ort(autor = "Ida Falk"))
         assertEquals("as one counts", listOf(1, 2, 10).map { "Die Sternwarte, Band $it" }, titel(falk))
-        liste(falk, kopf = "Ida Falk", reiter = null, name = "autor")
+        Ueber.merken(app, Wer.AUTOR, "Ida Falk", org.json.JSONObject().put("text", FALK).put("von", "Wikipedia").put("link", "https://de.m.wikipedia.org/wiki/Ida_Falk"))
+        val mitWort = zeilen(Ort(autor = "Ida Falk"))
+        assertEquals("above the books", Zeile.Wer(Ueber(FALK, "Wikipedia", "https://de.m.wikipedia.org/wiki/Ida_Falk")), mitWort.first())
+        assertEquals(falk, mitWort.drop(1))
+        assertEquals("one who looks for a book sees books", 1, zeilen(Ort(autor = "Ida Falk"), "10").size)
+        liste(mitWort, kopf = "Ida Falk", reiter = null, name = "autor")
         a.ordnen(Ordnung.DAZU)
-        assertEquals(listOf(2, 1, 10).map { "Die Sternwarte, Band $it" }, titel(zeilen(Ort(autor = "Ida Falk"))))
+        assertEquals(listOf(2, 1, 10).map { "Die Sternwarte, Band $it" }, titel(zeilen(Ort(autor = "Ida Falk")).drop(1)))
         a.ordnen(Ordnung.GEHOERT)
         assertEquals("Der weiße Wal", titel(zeilen(Ort(Reiter.BUECHER)))[3])
     }
@@ -609,6 +616,7 @@ class HoerenPreviewTest {
             override fun reihe() { getippt += "reihe" }
             override fun schlaf() { getippt += "schlaf" }
             override fun webseite() { getippt += "webseite" }
+            override fun wer() { getippt += "wer" }
         }
         SpielerAnsicht(v, gerufen).zeigen(z)
         malen(v, name)
@@ -617,6 +625,54 @@ class HoerenPreviewTest {
             malen(v, "$name-kapitel")
         }
         return v
+    }
+
+    /** Owner 2026-12-28: who that is, of bands, authors and stations; a tap unfolds it, then the source opens. */
+    @Test
+    fun whoItIsUnfolds() {
+        val v = LayoutInflater.from(dunkel).inflate(R.layout.item_ueber, null)
+        val (text, mehr) = v.findViewById<TextView>(R.id.ueber_text) to v.findViewById<TextView>(R.id.ueber_mehr)
+        Ueber.zeigen(v, Ueber(FALK, "Wikipedia", "https://example.org/falk"))
+        assertEquals(listOf<Any>(3, "Mehr lesen"), listOf(text.maxLines, mehr.text.toString()))
+        mehr.performClick()
+        assertEquals("Wikipedia", mehr.text.toString())
+        assertTrue(text.maxLines > 100)
+        v.performClick()
+        assertEquals(3, text.maxLines)
+        Ueber.zeigen(v, Ueber("Kurz gesagt.", "Wikipedia", null))
+        assertEquals("nothing more to read", "Wikipedia", mehr.text.toString())
+    }
+
+    /** What the phone was told stays; a box that knows nothing is not asked at every look. */
+    @Test
+    fun whoItIsIsAskedOnce() {
+        assertNull(Ueber.gemerkt(app, Wer.BAND, "Nordlicht"))
+        Ueber.merken(app, Wer.BAND, "Nordlicht", org.json.JSONObject())
+        assertNull("nothing known is nothing shown", Ueber.gemerkt(app, Wer.BAND, "Nordlicht"))
+        assertFalse(Ueber.holen(app, Wer.BAND, "Nordlicht"))
+        Ueber.merken(app, Wer.BAND, "Nordlicht", org.json.JSONObject().put("text", "Eine Band."))
+        assertEquals("Eine Band.", Ueber.gemerkt(app, Wer.BAND, "Nordlicht")?.text)
+        assertNull("the author of that name is another", Ueber.gemerkt(app, Wer.AUTOR, "Nordlicht"))
+        Ueber.vergessen(app)
+        assertNull(Ueber.gemerkt(app, Wer.BAND, "Nordlicht"))
+    }
+
+    @Test
+    fun theNameInThePlayerLeadsToTheAuthor() {
+        val v = spieler(Spielstand(wal, 10.0, 87_300.0, spielt = true), "buch-wer")
+        v.findViewById<View>(R.id.spieler_von).performClick()
+        assertEquals(listOf("wer"), getippt)
+        val i = SpielerActivity.wessen(app, wal)!!
+        assertEquals(wal.von, Robolectric.buildActivity(HoerenActivity::class.java, i).setup().get().findViewById<cloud.dopp.homes.ui.Kopf>(R.id.hoeren_kopf).text)
+        assertNull("an episode's podcast has its own page", SpielerActivity.wessen(app, eins))
+        assertFalse(spieler(Spielstand(nord, 0.0, 0.0, spielt = true), "x").findViewById<View>(R.id.spieler_von).isClickable)
+    }
+
+    @Test
+    fun aStationSaysWhatItIs() {
+        val u = Ueber("Radio Nord ist ein Hörfunksender aus Kiel. Er spielt Musik von der Küste und bringt jede Stunde Nachrichten.", "Wikipedia", null)
+        val v = spieler(Spielstand(nord.copy(text = u.ganz), 0.0, 0.0, spielt = true, bild = Bilder.quellen(Ablage.von(app), nord)), "radio-ueber")
+        assertTrue(texte(v).contains(u.ganz))
     }
 
     @Test
@@ -690,6 +746,7 @@ class HoerenPreviewTest {
     private val kapitel = listOf(Kapitel(0.0, "Begrüßung"), Kapitel(212.0, "Was ein Haushalt überhaupt ist"), Kapitel(1685.0, "Die Zahlen"), Kapitel(2700.0, "Gespräch mit der Kämmerin"), Kapitel(3900.0, "Eure Fragen"))
 
     private companion object {
+        const val FALK = "Ida Falk ist eine deutsche Schriftstellerin aus Flensburg. Bekannt wurde sie mit der Reihe „Die Sternwarte“, in der eine Astronomin Fälle an der Küste löst. Für den ersten Band bekam sie 2014 den Deutschen Leuchtturmpreis; seither erschienen zehn weitere."
         const val WORUM = "Der Haushalt steht, und viele Städte rechnen nach. Wir gehen durch, was bei Schulen, Schwimmbädern und Bussen ankommt.\nZu Gast: eine Kämmerin aus dem Ruhrgebiet, die erklärt, wo sie als Erstes spart.\nDazu: was die neuen Regeln für Vereine ändern, warum die Bäder im Süden besser dastehen, und eure Fragen zur letzten Folge."
         const val TAG0 = 1_798_000_000_000L
     }
