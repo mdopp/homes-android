@@ -9,6 +9,7 @@ import cloud.dopp.homes.anzeige.KuecheActivity
 import cloud.dopp.homes.anzeige.KuecheBild
 import cloud.dopp.homes.anzeige.Lage
 import cloud.dopp.homes.anzeige.Licht
+import cloud.dopp.homes.anzeige.Rezept
 import cloud.dopp.homes.teilen.Tresor
 import org.json.JSONObject
 import org.junit.Test
@@ -32,14 +33,48 @@ class KuechePreviewTest {
         draw("quer", SEITE)
         draw("timer", mit("timer", """[{"id":"a","name":"Nudeln","rest":272000,"steht":false},{"id":"b","rest":-4000,"steht":false},{"id":"c","name":"Kuchen","rest":1810000,"steht":true}]"""))
         draw("raum", mit("raum", "\"\""))
-        draw("neu", mit("app", "\"4.1.99\""))
+        draw("neu", SEITE) { neu.run { text = "Version 4.1.99 ist da · Aktualisieren"; visibility = View.VISIBLE } }
+        menue("quer")
         draw("nacht", SEITE, Licht.NACHT)
         draw("leer", """{"raum":"Küche","raeume":["Küche"],"heute":[],"morgen":[],"einkauf":[],"an":[],"timer":[],"stumm":["kalender"]}""")
     }
 
     @Test
     @Config(qualifiers = "w800dp-h1280dp-port-night-mdpi")
-    fun upright() = draw("hoch", SEITE)
+    fun upright() {
+        draw("hoch", SEITE)
+        menue("hoch")
+    }
+
+    /** Read from further away. */
+    @Test
+    @Config(qualifiers = "w1280dp-h800dp-land-night-mdpi")
+    fun large() = listOf("gross" to 1, "sehrgross" to 2).forEach { (tag, n) ->
+        ApplicationProvider.getApplicationContext<android.content.Context>().getSharedPreferences("anzeige_schrift", 0).edit().putInt("anzeige_schrift", n).commit()
+        draw(tag, SEITE)
+        draw("$tag-rezept", SEITE) { rezept() }
+    }
+
+    private fun KuecheBild.rezept() {
+        menue.auf()
+        tippe("Rezepte")
+        menue.rezepte(Rezept.alle(JSONObject(REZEPTE)))
+        tippe("Lasagne")
+    }
+
+    private fun KuecheBild.tippe(wort: String) {
+        fun alle(v: View): List<View> = listOf(v) + if (v is android.view.ViewGroup) (0 until v.childCount).flatMap { alle(v.getChildAt(it)) } else emptyList()
+        alle(wurzel).last { it is android.widget.TextView && it.text.toString() == wort && it.hasOnClickListeners() }.performClick()
+    }
+
+    private fun menue(wie: String) {
+        val timer = mit("timer", """[{"id":"a","name":"Nudeln","rest":272000,"steht":false}]""")
+        draw("menue-$wie", SEITE) { menue.auf() }
+        draw("menue-$wie-rezept", timer) { rezept() }
+        draw("menue-$wie-einkauf", SEITE) { menue.auf(); tippe("Einkaufen") }
+        draw("menue-$wie-timer", SEITE) { menue.auf(); tippe("Timer"); tippe("Nudeln") }
+        draw("menue-$wie-schrift", SEITE) { menue.auf(); tippe("Schrift") }
+    }
 
     @Test
     @Config(qualifiers = "w411dp-h891dp-port-night-xhdpi")
@@ -66,16 +101,16 @@ class KuechePreviewTest {
 
     private fun mit(key: String, wert: String) = JSONObject(SEITE).put(key, org.json.JSONTokener(wert).nextValue()).toString()
 
-    private fun draw(tag: String, seite: String, licht: Licht = Licht.HELL) {
+    private fun draw(tag: String, seite: String, licht: Licht = Licht.HELL, dann: KuecheBild.() -> Unit = {}) {
         val key = KeyGenerator.getInstance("AES").apply { init(256) }.generateKey()
         Tresor.schluessel = { key }
         Tresor.schreiben(ApplicationProvider.getApplicationContext(), "anzeige_key", "homes_display_TEST")
         val a = Robolectric.buildActivity(KuecheActivity::class.java).create().get()
-        val b = KuecheBild(a, { _, _, _, _ -> }, {})
+        val b = KuecheBild(a, { _, _, _, _ -> }, {}, {})
         b.wurzel.layoutDirection = View.LAYOUT_DIRECTION_LTR // not on a window: nobody else says so
         val l = Lage(JSONObject(seite), SystemClock.elapsedRealtime())
-        b.neuer = l.app != null
         b.zeichnen(l, l.timer(SystemClock.elapsedRealtime()), licht)
+        b.dann()
         val m = a.resources.displayMetrics
         b.wurzel.measure(View.MeasureSpec.makeMeasureSpec(m.widthPixels, View.MeasureSpec.EXACTLY), View.MeasureSpec.makeMeasureSpec(m.heightPixels, View.MeasureSpec.EXACTLY))
         b.wurzel.layout(0, 0, m.widthPixels, m.heightPixels)
@@ -85,6 +120,8 @@ class KuechePreviewTest {
     }
 
     private companion object {
+        const val REZEPTE = """{"rezepte":[{"titel":"Waffeln","zutaten":["500 g Mehl"],"schritte":[]},{"titel":"Lasagne","portionen":4,"zutaten":["500 g Hackfleisch","1 Zwiebel","2 Dosen Tomaten","250 g Lasagneplatten","150 g Käse"],
+            "schritte":["Zwiebel würfeln und mit dem Hackfleisch kräftig anbraten.","Tomaten dazugeben und 20 Minuten köcheln lassen.","Soße und Platten abwechselnd in die Form schichten, den Käse darüber streuen.","Bei 180 Grad 35 bis 40 Minuten backen."]}]}"""
         const val SEITE = """{"raum":"Küche","raeume":["Bad","Büro","Flur","Küche","Wohnzimmer"],"heute":[{"text":"Chorprobe","wann":"18:30"},{"text":"Oma anrufen","wann":"20:00"}],
             "morgen":[{"text":"Papiertonne","wann":""}],"einkauf":[{"id":"1","text":"Milch"},{"id":"2","text":"Zitronen"},{"id":"3","text":"Hefe"},{"id":"4","text":"Butter"},{"id":"5","text":"Mehl"},{"id":"6","text":"Eier"},{"id":"7","text":"Salz"}],
             "laeuft":{"raum":"Küche","titel":"Nordwind","von":"Glasperlen","spielt":true},"strom":{"sonne":1800,"haus":900,"netz":-100,"akku":72},"an":["Decke Küche","Flur","Sofa","Leselampe","Bad","Treppe"],"timer":[]}"""

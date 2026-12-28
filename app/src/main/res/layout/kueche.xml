@@ -7,59 +7,117 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:background="@color/gestaltung_bg">
-    <androidx.core.widget.NestedScrollView
+    <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="match_parent"
-        android:fillViewport="true">
+        android:orientation="vertical"
+        android:padding="@dimen/space_lg">
+        <LinearLayout
+            android:id="@+id/menue_kopf"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal"
+            android:gravity="center_vertical"
+            android:visibility="gone">
+            <TextView
+                android:id="@+id/menue_titel"
+                style="@style/Text.Homes.Hero"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:minHeight="64dp"
+                android:gravity="center_vertical"
+                android:maxLines="1"
+                android:ellipsize="end"
+                android:focusable="true"
+                android:background="?attr/selectableItemBackground" />
+            <TextView
+                android:id="@+id/menue_uhr"
+                style="@style/Text.Homes.Hero"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="@dimen/space_md" />
+        </LinearLayout>
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal"
+            android:id="@+id/kueche_oben"
+            android:gravity="center_vertical">
+            <TextView
+                android:id="@+id/kueche_uhr"
+                style="@style/Text.Homes.Hero"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:textSize="@dimen/kueche_uhr"
+                android:includeFontPadding="false"
+                android:letterSpacing="-0.03" />
+            <LinearLayout
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:orientation="vertical">
+                <TextView
+                    android:id="@+id/kueche_tag"
+                    style="@style/Text.Homes.Headline"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content" />
+                <TextView
+                    android:id="@+id/kueche_raum"
+                    style="@style/Text.Homes.Title"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_gravity="end"
+                    android:minHeight="48dp"
+                    android:gravity="center_vertical"
+                    android:textColor="@color/gestaltung_muted"
+                    android:background="?attr/selectableItemBackground" />
+            </LinearLayout>
+        </LinearLayout>
+        <TextView
+            android:id="@+id/kueche_satz"
+            style="@style/Text.Homes.Title"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:visibility="gone"
+            android:textColor="@color/gestaltung_warn"
+            android:layout_marginTop="@dimen/space_sm" />
+        <TextView
+            android:id="@+id/kueche_neu"
+            style="@style/Text.Homes.Title"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:gravity="center_vertical"
+            android:minHeight="48dp"
+            android:focusable="true"
+            android:textColor="@color/gestaltung_accent"
+            android:visibility="gone" />
+        <com.google.android.material.chip.ChipGroup
+            android:id="@+id/kueche_timer"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            app:chipSpacingHorizontal="@dimen/space_xs"
+            app:chipSpacingVertical="@dimen/space_xs"
+            android:visibility="gone"
+            android:layout_marginTop="@dimen/space_md">
+        </com.google.android.material.chip.ChipGroup>
+        <androidx.core.widget.NestedScrollView
+            android:id="@+id/kueche_rollt"
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_weight="1"
+            android:fillViewport="true">
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="match_parent"
-            android:orientation="vertical"
-            android:padding="@dimen/space_lg">
+            android:orientation="vertical">
             <LinearLayout
+                android:id="@+id/menue_inhalt"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:orientation="horizontal"
-                android:id="@+id/kueche_oben"
-                android:gravity="center_vertical">
-                <TextView
-                    android:id="@+id/kueche_uhr"
-                    style="@style/Text.Homes.Hero"
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_weight="1"
-                    android:textSize="@dimen/kueche_uhr"
-                    android:includeFontPadding="false"
-                    android:letterSpacing="-0.03" />
-                <LinearLayout
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:orientation="vertical">
-                    <TextView
-                        android:id="@+id/kueche_tag"
-                        style="@style/Text.Homes.Headline"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content" />
-                    <TextView
-                        android:id="@+id/kueche_raum"
-                        style="@style/Text.Homes.Title"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_gravity="end"
-                        android:minHeight="48dp"
-                        android:gravity="center_vertical"
-                        android:textColor="@color/gestaltung_muted"
-                        android:background="?attr/selectableItemBackground" />
-                </LinearLayout>
-            </LinearLayout>
-            <TextView
-                android:id="@+id/kueche_satz"
-                style="@style/Text.Homes.Title"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:visibility="gone"
-                android:textColor="@color/gestaltung_warn"
-                android:layout_marginTop="@dimen/space_sm" />
+                android:layout_marginTop="@dimen/space_lg"
+                android:orientation="vertical"
+                android:visibility="gone" />
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
@@ -88,16 +146,6 @@
                     app:chipSpacingHorizontal="@dimen/space_xs"
                     app:chipSpacingVertical="@dimen/space_xs">
                 </com.google.android.material.chip.ChipGroup>
-                <TextView
-                    android:id="@+id/wahl_neu"
-                    style="@style/Text.Homes.Title"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="@dimen/space_xl"
-                    android:gravity="center_vertical"
-                    android:minHeight="48dp"
-                    android:textColor="@color/gestaltung_accent"
-                    android:visibility="gone" />
                 <Button
                     style="@style/Widget.Homes.Button.Ghost"
                     android:id="@+id/wahl_abmelden"
@@ -112,31 +160,44 @@
                 android:layout_weight="1"
                 android:orientation="vertical"
                 android:id="@+id/kueche_seite">
-                <com.google.android.material.chip.ChipGroup
-                    android:id="@+id/kueche_timer"
+                <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    app:chipSpacingHorizontal="@dimen/space_xs"
-                    app:chipSpacingVertical="@dimen/space_xs"
-                    android:visibility="gone"
-                    android:layout_marginTop="@dimen/space_md">
-                </com.google.android.material.chip.ChipGroup>
-                <com.google.android.material.chip.ChipGroup
-                    android:id="@+id/kueche_zeiten"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    app:chipSpacingHorizontal="@dimen/space_xs"
-                    app:chipSpacingVertical="@dimen/space_xs"
+                    android:orientation="horizontal"
                     android:layout_marginTop="@dimen/space_md">
                     <TextView
+                        android:id="@+id/kueche_menue"
                         style="@style/Text.Homes.Title"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="@string/anzeige_timer"
-                        android:textColor="@color/gestaltung_muted"
                         android:minHeight="48dp"
-                        android:gravity="center_vertical" />
-                </com.google.android.material.chip.ChipGroup>
+                        android:gravity="center_vertical"
+                        android:background="@drawable/btn_homes_ruhig"
+                        android:drawablePadding="@dimen/space_sm"
+                        android:paddingStart="@dimen/space_md"
+                        android:paddingEnd="@dimen/space_md"
+                        android:focusable="true"
+                        android:text="@string/anzeige_menue"
+                        app:drawableStartCompat="@drawable/ic_menue"
+                        app:drawableTint="@color/gestaltung_ink" />
+                    <com.google.android.material.chip.ChipGroup
+                        android:id="@+id/kueche_zeiten"
+                        android:layout_width="0dp"
+                        android:layout_weight="1"
+                        android:layout_height="wrap_content"
+                        app:chipSpacingHorizontal="@dimen/space_xs"
+                        app:chipSpacingVertical="@dimen/space_xs"
+                        android:layout_marginStart="@dimen/space_lg">
+                        <TextView
+                            style="@style/Text.Homes.Title"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="@string/anzeige_timer"
+                            android:textColor="@color/gestaltung_muted"
+                            android:minHeight="48dp"
+                            android:gravity="center_vertical" />
+                    </com.google.android.material.chip.ChipGroup>
+                </LinearLayout>
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="0dp"
@@ -187,158 +248,11 @@
                         </LinearLayout>
                     </LinearLayout>
                 </LinearLayout>
-                <LinearLayout
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:orientation="horizontal"
-                    android:id="@+id/kueche_karten"
-                    android:baselineAligned="false">
-                    <LinearLayout
-                        android:layout_width="0dp"
-                        android:layout_height="match_parent"
-                        android:orientation="vertical"
-                        android:id="@+id/kueche_laeuft"
-                        android:layout_weight="1"
-                        android:padding="@dimen/space_md"
-                        android:minHeight="150dp"
-                        android:layout_marginEnd="@dimen/space_md">
-                        <TextView
-                            android:id="@+id/laeuft_wo"
-                            style="@style/Text.Homes.Title"
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:textColor="@color/bereich_hoeren" />
-                        <TextView
-                            android:id="@+id/laeuft_titel"
-                            style="@style/Text.Homes.Headline"
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:layout_marginTop="@dimen/space_sm"
-                            android:maxLines="2"
-                            android:ellipsize="end" />
-                        <TextView
-                            android:id="@+id/laeuft_von"
-                            style="@style/Text.Homes.Title"
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:textStyle="normal"
-                            android:maxLines="1"
-                            android:ellipsize="end" />
-                    </LinearLayout>
-                    <LinearLayout
-                        android:layout_width="0dp"
-                        android:layout_height="match_parent"
-                        android:orientation="vertical"
-                        android:id="@+id/kueche_strom"
-                        android:layout_weight="1"
-                        android:padding="@dimen/space_md"
-                        android:minHeight="150dp"
-                        android:layout_marginEnd="@dimen/space_md">
-                        <TextView
-                            style="@style/Text.Homes.Title"
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:text="@string/anzeige_strom"
-                            android:textColor="@color/gestaltung_homes"
-                            android:layout_marginBottom="@dimen/space_sm" />
-                        <LinearLayout
-                        android:baselineAligned="false"
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:orientation="horizontal">
-                            <LinearLayout
-                                android:layout_width="0dp"
-                                android:layout_height="wrap_content"
-                                android:orientation="vertical"
-                                android:id="@+id/strom_sonne_teil"
-                                android:gravity="center_horizontal"
-                                android:layout_weight="1">
-                                <TextView
-                                    android:id="@+id/strom_sonne"
-                                    style="@style/Text.Homes.Title"
-                                    android:layout_width="@dimen/kueche_kreis"
-                                    android:layout_height="@dimen/kueche_kreis"
-                                    android:gravity="center" />
-                                <TextView
-                                    style="@style/Text.Homes.Body"
-                                    android:layout_width="wrap_content"
-                                    android:layout_height="wrap_content"
-                                    android:text="@string/anzeige_sonne" />
-                            </LinearLayout>
-                            <LinearLayout
-                                android:layout_width="0dp"
-                                android:layout_height="wrap_content"
-                                android:orientation="vertical"
-                                android:id="@+id/strom_haus_teil"
-                                android:gravity="center_horizontal"
-                                android:layout_weight="1">
-                                <TextView
-                                    android:id="@+id/strom_haus"
-                                    style="@style/Text.Homes.Title"
-                                    android:layout_width="@dimen/kueche_kreis"
-                                    android:layout_height="@dimen/kueche_kreis"
-                                    android:gravity="center" />
-                                <TextView
-                                    style="@style/Text.Homes.Body"
-                                    android:layout_width="wrap_content"
-                                    android:layout_height="wrap_content"
-                                    android:text="@string/anzeige_haus" />
-                            </LinearLayout>
-                            <LinearLayout
-                                android:layout_width="0dp"
-                                android:layout_height="wrap_content"
-                                android:orientation="vertical"
-                                android:id="@+id/strom_akku_teil"
-                                android:gravity="center_horizontal"
-                                android:layout_weight="1">
-                                <TextView
-                                    android:id="@+id/strom_akku"
-                                    style="@style/Text.Homes.Title"
-                                    android:layout_width="@dimen/kueche_kreis"
-                                    android:layout_height="@dimen/kueche_kreis"
-                                    android:gravity="center" />
-                                <TextView
-                                    style="@style/Text.Homes.Body"
-                                    android:layout_width="wrap_content"
-                                    android:layout_height="wrap_content"
-                                    android:text="@string/anzeige_akku" />
-                            </LinearLayout>
-                        </LinearLayout>
-                        <TextView
-                            android:id="@+id/strom_netz"
-                            style="@style/Text.Homes.Body"
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:layout_gravity="center_horizontal"
-                            android:layout_marginTop="@dimen/space_xs" />
-                    </LinearLayout>
-                    <LinearLayout
-                        android:layout_width="0dp"
-                        android:layout_height="match_parent"
-                        android:orientation="vertical"
-                        android:id="@+id/kueche_an"
-                        android:layout_weight="1"
-                        android:padding="@dimen/space_md"
-                        android:minHeight="150dp">
-                        <TextView
-                            android:id="@+id/an_zahl"
-                            style="@style/Text.Homes.Title"
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:textColor="@color/bereich_einkauf"
-                            android:layout_marginBottom="@dimen/space_sm" />
-                        <com.google.android.material.chip.ChipGroup
-                            android:id="@+id/an_liste"
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            app:chipSpacingHorizontal="@dimen/space_xs"
-                            app:chipSpacingVertical="@dimen/space_xs">
-                        </com.google.android.material.chip.ChipGroup>
-                    </LinearLayout>
-                </LinearLayout>
+                <include layout="@layout/kueche_karten" />
             </LinearLayout>
         </LinearLayout>
-    </androidx.core.widget.NestedScrollView>
+        </androidx.core.widget.NestedScrollView>
+    </LinearLayout>
     <FrameLayout
         android:id="@+id/kueche_nacht"
         android:layout_width="match_parent"

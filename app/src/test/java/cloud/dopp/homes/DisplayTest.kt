@@ -172,12 +172,67 @@ class DisplayTest {
         assertEquals(listOf("0:00", "0:01", "1:00", "1:04:05"), listOf(0L, 400L, 60_000L, 3_845_000L).map(Lage::uhr))
     }
 
+    /** Behind „Menü“ (owner 2026-12-28): what is there, where back leads, and that Homes' silence is not „no recipes“. */
+    @Test
+    fun theMenu() {
+        Tresor.schreiben(ctx, "anzeige_key", "homes_display_x")
+        val a = Robolectric.buildActivity(KuecheActivity::class.java).create().get()
+        val getan = ArrayList<List<Any?>>()
+        var geholt = 0
+        val b = KuecheBild(a, { t, id, name, s -> getan += listOf(t, id, name, s) }, {}, { geholt++ })
+        val l = Lage(JSONObject(SEITE), 0)
+        b.zeichnen(l, l.timer(0), Licht.HELL)
+        fun da(wort: String) = b.wurzel.alle().any { it is TextView && it.isShownHere() && it.text.toString() == wort }
+        fun tippe(wort: String) = b.wurzel.alle().last { it is TextView && it.isShownHere() && it.text.toString() == wort && it.hasOnClickListeners() }.performClick()
+        tippe("Menü")
+        assertTrue(listOf("‹ Menü", "Rezepte", "Einkaufen", "Timer", "Schrift").all(::da))
+        assertFalse("the start page is behind it", da("5 Min."))
+        assertTrue("a running timer stays", da("+1 Min."))
+        tippe("Rezepte")
+        assertTrue(da("Holt die Rezepte …"))
+        b.menue.rezepte(null)
+        val stumm = "Die Rezepte antworten gerade nicht. Tippe hier, um es noch einmal zu versuchen."
+        assertTrue(da(stumm))
+        tippe(stumm)
+        assertEquals(2, geholt)
+        b.menue.rezepte(cloud.dopp.homes.anzeige.Rezept.alle(JSONObject("""{"rezepte":[{"titel":"Waffeln","portionen":4,"zutaten":["500 g Mehl"],"schritte":["1,5 Stunden ruhen.","3 bis 4 Minuten backen, 1 Stunde kühlen."]}]}""")))
+        tippe("Waffeln")
+        assertTrue(listOf("‹ Waffeln", "Für 4 Portionen", "500 g Mehl", "1. 1,5 Stunden ruhen.").all(::da))
+        b.menue.rezepte(null)
+        assertTrue("read on without a net", da("500 g Mehl"))
+        tippe("3 Min.")
+        tippe("60 Min.")
+        b.zurueck()
+        assertTrue("kept from before", da("Waffeln"))
+        b.zurueck()
+        tippe("Timer")
+        tippe("Tee")
+        tippe("4 Min.")
+        tippe("4 Min.")
+        b.zurueck()
+        tippe("Einkaufen")
+        tippe("Milch")
+        assertFalse(da("Milch"))
+        b.zurueck()
+        b.zurueck()
+        assertTrue("the start page again", da("5 Min."))
+        assertEquals(
+            listOf(listOf("timer", null, "Waffeln", 180), listOf("timer", null, "Waffeln", 3600), listOf("timer", null, "Tee", 240), listOf("timer", null, null, 240), listOf("haken", "1", null, null)),
+            getan,
+        )
+        b.menue.auf()
+        tippe("Schrift")
+        tippe("Sehr groß")
+        assertEquals("kept, and read by the next page", cloud.dopp.homes.anzeige.Schrift.SEHR_GROSS, cloud.dopp.homes.anzeige.Schrift.lesen(ctx))
+        assertEquals(1.5f, Robolectric.buildActivity(KuecheActivity::class.java).create().get().resources.configuration.fontScale)
+    }
+
     @Test
     fun whatIsTapped() {
         Tresor.schreiben(ctx, "anzeige_key", "homes_display_x")
         val a = Robolectric.buildActivity(KuecheActivity::class.java).create().get()
         val getan = ArrayList<List<Any?>>()
-        val b = KuecheBild(a, { t, id, name, s -> getan += listOf(t, id, name, s) }, { getan += listOf("abmelden") })
+        val b = KuecheBild(a, { t, id, name, s -> getan += listOf(t, id, name, s) }, { getan += listOf("abmelden") }, {})
         val l = Lage(JSONObject(SEITE), 0)
         fun zeichnen() = b.zeichnen(l, l.timer(0), Licht.HELL)
         zeichnen()
@@ -198,7 +253,7 @@ class DisplayTest {
         assertTrue("silent is not empty", b.wurzel.alle().any { it is TextView && it.text.toString() == "Der Kalender antwortet gerade nicht." })
     }
 
-    private fun View.isShownHere() = visibility == View.VISIBLE
+    private fun View.isShownHere(): Boolean = visibility == View.VISIBLE && (parent as? View)?.isShownHere() != false
     private fun View.alle(): List<View> = listOf(this) + ((this as? ViewGroup)?.children?.toList().orEmpty().flatMap { it.alle() })
 
     private companion object {

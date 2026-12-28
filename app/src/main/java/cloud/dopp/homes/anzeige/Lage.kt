@@ -1,5 +1,7 @@
 package cloud.dopp.homes.anzeige
 
+import android.content.Context
+import androidx.core.content.edit
 import cloud.dopp.homes.data.HomesHttp
 import cloud.dopp.homes.data.Napi.AnzeigeJson
 import org.json.JSONArray
@@ -60,8 +62,20 @@ class Lage(o: JSONObject, private val am: Long) {
         }
 
         private fun JSONObject.zahl(key: String): Double? = optDouble(key).takeIf { !it.isNaN() }
-        private fun JSONArray?.texte(): List<String> = if (this == null) emptyList() else List(length()) { optString(it) }.filter { it.isNotBlank() }
-        private fun <T> JSONArray?.alle(f: (JSONObject) -> T): List<T> = if (this == null) emptyList() else List(length()) { optJSONObject(it) }.filterNotNull().map(f)
+        internal fun JSONArray?.texte(): List<String> = if (this == null) emptyList() else List(length()) { optString(it) }.filter { it.isNotBlank() }
+        internal fun <T> JSONArray?.alle(f: (JSONObject) -> T): List<T> = if (this == null) emptyList() else List(length()) { optJSONObject(it) }.filterNotNull().map(f)
+    }
+}
+
+/** How large everything on a display is written: one often stands further away (owner 2026-12-28). */
+enum class Schrift(val mal: Float) {
+    NORMAL(1f), GROSS(1.25f), SEHR_GROSS(1.5f);
+
+    fun merken(ctx: Context) = ctx.getSharedPreferences(WO, Context.MODE_PRIVATE).edit { putInt(WO, ordinal) }
+
+    companion object {
+        private const val WO = "anzeige_schrift"
+        fun lesen(ctx: Context): Schrift = entries.getOrElse(ctx.getSharedPreferences(WO, Context.MODE_PRIVATE).getInt(WO, 0)) { NORMAL }
     }
 }
 

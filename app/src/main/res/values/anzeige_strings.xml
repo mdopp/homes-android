@@ -3,6 +3,8 @@
 <resources>
     <dimen name="kueche_uhr">88sp</dimen>
     <dimen name="kueche_text">26sp</dimen>
+    <dimen name="kueche_feld">220dp</dimen>
+    <dimen name="kueche_feld_oben">52dp</dimen>
     <dimen name="kueche_ring">3dp</dimen>
     <dimen name="kueche_kreis">64dp</dimen>
 
@@ -44,10 +46,39 @@
     <string name="anzeige_weg">Weg</string>
     <string name="anzeige_fertig">Fertig!</string>
     <string name="anzeige_raum_waehlen">Raum wählen</string>
-    <string name="anzeige_raum_neu">%1$s · neue Version</string>
     <string name="anzeige_wo">Wo steht dieses Display?</string>
     <string name="anzeige_wo_was">Danach zeigt es die Timer und die Musik aus diesem Raum. Ändern kannst du es, indem du oben auf den Raum tippst.</string>
     <string name="anzeige_abmelden">Display abmelden</string>
+    <string name="anzeige_menue">Menü</string>
+    <string name="anzeige_zurueck">‹ %1$s</string>
+    <string name="anzeige_rezepte_leer">Noch kein Rezept. Schick Homes den Link zu einem Rezept, dann steht es hier.</string>
+    <string name="anzeige_rezepte_holt">Holt die Rezepte …</string>
+    <string name="anzeige_rezepte_fehlt">Die Rezepte antworten gerade nicht. Tippe hier, um es noch einmal zu versuchen.</string>
+    <plurals name="anzeige_portionen">
+        <item quantity="one">Für eine Portion</item>
+        <item quantity="other">Für %1$d Portionen</item>
+    </plurals>
+    <string name="anzeige_zutaten">Zutaten</string>
+    <string name="anzeige_schritte">Zubereitung</string>
+    <string name="anzeige_rezept_leer">In diesem Rezept steht noch nichts.</string>
+    <string name="anzeige_timer_dafuer">Timer dafür</string>
+    <string name="anzeige_timer_wofuer">Wofür?</string>
+    <string name="anzeige_schrift">Schrift</string>
+    <string name="anzeige_schrift_was">So groß steht alles auf diesem Display. Wähle, was du von deinem Platz aus gut lesen kannst.</string>
+    <string-array name="anzeige_schriften">
+        <item>Normal</item>
+        <item>Groß</item>
+        <item>Sehr groß</item>
+    </string-array>
+    <string-array name="anzeige_timer_namen">
+        <item>Nudeln</item>
+        <item>Reis</item>
+        <item>Kartoffeln</item>
+        <item>Eier</item>
+        <item>Ofen</item>
+        <item>Kuchen</item>
+        <item>Tee</item>
+    </string-array>
     <string name="anzeige_offline">Homes antwortet gerade nicht. Das hier ist der letzte Stand.</string>
     <string name="anzeige_nicht">Das hat nicht geklappt. Versuch es gleich noch einmal.</string>
 
