@@ -105,7 +105,7 @@ class KuecheActivity : AppCompatActivity() {
         val timer = lage?.timer(jetzt).orEmpty()
         if (lage?.jemand == true) jemandAm = jetzt
         val jemand = lage?.jemand?.let { it || jetzt - jemandAm < GEGANGEN_MS }
-        val l = Licht.jetzt(Calendar.getInstance()[Calendar.HOUR_OF_DAY], jemand, timer.isNotEmpty() || jetzt - beruehrt < WACH_MS)
+        val l = Licht.jetzt(Calendar.getInstance()[Calendar.HOUR_OF_DAY], jemand, lage?.licht == true, timer.isNotEmpty() || jetzt - beruehrt < WACH_MS)
         if (window.attributes.screenBrightness != l.wert) window.attributes = window.attributes.apply { screenBrightness = l.wert }
         bild.zeichnen(lage, timer, l)
         klingeln(timer.any { !it.steht && it.rest <= 0 && it.rest > -KLINGELN_MS })

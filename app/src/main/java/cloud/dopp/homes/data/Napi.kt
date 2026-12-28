@@ -1971,6 +1971,7 @@ object Napi {
         const val AN = "an"
         const val TIMER = "timer"
         const val JEMAND = "jemand"
+        const val LICHT = "licht"
         const val STUMM = FuerDichJson.STUMM
         const val TEXT = BlattJson.TEXT
         const val WANN = "wann"

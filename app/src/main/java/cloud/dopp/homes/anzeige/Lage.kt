@@ -28,6 +28,9 @@ class Lage(o: JSONObject, private val am: Long) {
 
     /** Somebody is in the room; null when it has no sensor for it. */
     val jemand: Boolean? = if (o.has(AnzeigeJson.JEMAND)) o.optBoolean(AnzeigeJson.JEMAND) else null
+
+    /** A lamp of the room is on: whoever sits still there is still there (owner 2026-12-28). */
+    val licht: Boolean = o.optBoolean(AnzeigeJson.LICHT)
     private val stumm = o.optJSONArray(AnzeigeJson.STUMM).texte()
     private val timer = o.optJSONArray(AnzeigeJson.TIMER).alle {
         Timer(it.optString(AnzeigeJson.ID), HomesHttp.text(it, AnzeigeJson.NAME), it.optLong(AnzeigeJson.REST), it.optBoolean(AnzeigeJson.STEHT))
@@ -68,14 +71,17 @@ enum class Licht(val wert: Float) {
         private const val ABENDS = 20
         private const val NACHTS = 22
 
-        /** Without a sensor in the room ([jemand] null) only the hour counts; a touch or a timer ([wach]) makes it bright. */
-        fun jetzt(stunde: Int, jemand: Boolean?, wach: Boolean): Licht {
+        /**
+         * Without a sensor in the room ([jemand] null) only the hour counts, and its [lampe]: one that is on stands for somebody,
+         * and in the evening the room is not dark. A touch or a timer ([wach]) makes it bright.
+         */
+        fun jetzt(stunde: Int, jemand: Boolean?, lampe: Boolean, wach: Boolean): Licht {
             val nacht = stunde !in MORGENS until NACHTS
             return when {
                 wach -> HELL
-                jemand == false -> NACHT
-                nacht -> if (jemand == true) ABEND else NACHT
-                stunde >= ABENDS -> ABEND
+                jemand == false && !lampe -> NACHT
+                nacht -> if (jemand == true || lampe) ABEND else NACHT
+                stunde >= ABENDS && !lampe -> ABEND
                 else -> HELL
             }
         }

@@ -99,10 +99,12 @@ class DisplayTest {
 
     @Test
     fun theLightFollowsTheRoomAndTheHour() {
-        fun l(stunde: Int, jemand: Boolean?, wach: Boolean = false) = Licht.jetzt(stunde, jemand, wach)
+        fun l(stunde: Int, jemand: Boolean?, lampe: Boolean = false, wach: Boolean = false) = Licht.jetzt(stunde, jemand, lampe, wach)
         assertEquals(listOf(Licht.NACHT, Licht.HELL, Licht.HELL, Licht.ABEND, Licht.NACHT), listOf(5, 6, 19, 20, 22).map { l(it, null) })
         assertEquals("nobody there", Licht.NACHT, l(12, false))
         assertEquals("somebody at night: not blinded", Licht.ABEND, l(2, true))
+        assertEquals("a lamp on, whether somebody moves or not", listOf(Licht.HELL, Licht.HELL, Licht.ABEND), listOf(12, 21, 23).map { l(it, false, lampe = true) })
+        assertEquals("only motion", listOf(Licht.HELL, Licht.ABEND, Licht.ABEND), listOf(12, 21, 23).map { l(it, true) })
         assertEquals("a touch or a timer", Licht.HELL, l(2, false, wach = true))
     }
 
