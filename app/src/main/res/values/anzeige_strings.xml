@@ -58,6 +58,8 @@
     <string name="anzeigen_laedt_an">lädt an %1$s</string>
     <string name="anzeigen_raum">Raum ändern</string>
     <string name="anzeigen_dose">Steckdose zum Laden</string>
+    <string name="anzeigen_dose_frage">An welcher Steckdose lädt es?</string>
+    <string name="anzeigen_dose_trotzdem">Trotzdem nehmen</string>
     <string name="anzeigen_dose_keine">Keine Steckdose gewählt</string>
     <string name="anzeigen_dose_ohne">Keine</string>
     <string name="anzeigen_weg_frage">Das Tablet zeigt dann nichts mehr von eurem Zuhause. Du kannst es jederzeit mit einem neuen Code wieder anmelden.</string>

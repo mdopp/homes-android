@@ -27,6 +27,8 @@ import org.json.JSONObject
 
 /** The household's displays on an admin's phone (homes#637), behind the gear: a new one's code, where each stands, the plug it charges on, and away with it. */
 class AnzeigenActivity : Blatt(R.string.anzeigen, "anzeigen", Napi.ANZEIGEN) {
+    private var code: UntenBlatt? = null
+    private val gefragt = mutableSetOf<String>()
 
     override fun zeichnen(o: JSONObject, inhalt: ViewGroup, unten: ViewGroup) {
         val alle = objekte(o, AnzeigenJson.ANZEIGEN)
@@ -45,6 +47,34 @@ class AnzeigenActivity : Blatt(R.string.anzeigen, "anzeigen", Napi.ANZEIGEN) {
             b.setText(R.string.anzeigen_neu)
             b.setOnClickListener { neu(b) }
             rand.addView(b)
+        }
+        nachfragen(o, alle)
+    }
+
+    /** Until a new display has its room, chosen on the display itself, the phone looks again. */
+    override fun wartet(o: JSONObject) = code?.isShowing == true || objekte(o, AnzeigenJson.ANZEIGEN).any { HomesHttp.text(it, AnzeigenJson.RAUM) == null }
+
+    /** Its room is known and its plug is not: asked once, by itself (owner 2026-12-28). */
+    private fun nachfragen(o: JSONObject, alle: List<JSONObject>) {
+        val d = alle.firstOrNull { it.optBoolean(AnzeigenJson.FRAGEN) && it.optString(AnzeigenJson.ID) !in gefragt } ?: return
+        gefragt += d.optString(AnzeigenJson.ID)
+        code?.dismiss()
+        dose(o, d)
+    }
+
+    /** The plugs of its room first, then the others. */
+    private fun dose(o: JSONObject, d: JSONObject) {
+        val hier = objekte(o, AnzeigenJson.DOSEN).filter { it.optString(AnzeigenJson.RAUM) == d.optString(AnzeigenJson.RAUM) }.map { it.optString(AnzeigenJson.ID) }
+        val alle = dosen(o).sortedBy { it.first !in hier } + ("" to getString(R.string.anzeigen_dose_ohne))
+        val jetzt = if (d.optBoolean(AnzeigenJson.FRAGEN)) -1 else alle.indexOfFirst { it.first == d.optString(AnzeigenJson.DOSE) }
+        Frage.wahl(this, R.string.anzeigen_dose_frage, alle.map { it.second }, jetzt) { i ->
+            val (dose, name) = alle[i]
+            val nimm = { tun("dose", d.optString(AnzeigenJson.ID), dose) }
+            if (dose.isEmpty()) return@wahl nimm()
+            tun(Napi.ANZEIGEN_TUN, Napi.ANZEIGEN_TUN.json("pruefen", null, dose).asBody(), null, R.string.wort_moment) { a ->
+                val satz = a?.let { HomesHttp.text(it, AnzeigenJson.VORSICHT) }
+                if (satz != null) Frage.ja(this, name, satz, ActionItem(R.string.anzeigen_dose_trotzdem, icon = R.drawable.ic_laden)) { nimm() } else if (a != null) nimm()
+            }
         }
     }
 
@@ -67,8 +97,7 @@ class AnzeigenActivity : Blatt(R.string.anzeigen, "anzeigen", Napi.ANZEIGEN) {
                     Frage.wahl(this, R.string.anzeigen_raum, r, r.indexOf(d.optString(AnzeigenJson.RAUM))) { tun("raum", id, r[it]) }
                 },
                 ActionItem(R.string.anzeigen_dose, icon = R.drawable.ic_laden) to {
-                    val alle = listOf("" to getString(R.string.anzeigen_dose_ohne)) + dosen(o)
-                    Frage.wahl(this, R.string.anzeigen_dose, alle.map { it.second }, alle.indexOfFirst { it.first == d.optString(AnzeigenJson.DOSE) }) { tun("dose", id, alle[it].first) }
+                    dose(o, d)
                 },
                 ActionItem(R.string.anzeige_abmelden, ActionTone.DANGEROUS, icon = R.drawable.ic_nicht) to {
                     Frage.weg(this, raum(d), R.string.anzeigen_weg_frage, R.string.anzeige_abmelden) { tun("weg", id, null) }
@@ -91,6 +120,8 @@ class AnzeigenActivity : Blatt(R.string.anzeigen, "anzeigen", Napi.ANZEIGEN) {
         d.window?.let { w -> w.attributes = w.attributes.apply { screenBrightness = WindowManager.LayoutParams.BRIGHTNESS_OVERRIDE_FULL } }
         d.setOnDismissListener { holen() }
         d.show()
+        code = d
+        holen()
     }
 
     private companion object {

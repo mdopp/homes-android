@@ -2010,6 +2010,8 @@ object Napi {
         const val RAEUME = AnzeigeJson.RAEUME
         const val DOSEN = "dosen"
         const val DOSE = "dose"
+        const val FRAGEN = GaesteJson.FRAGEN
+        const val VORSICHT = "vorsicht"
         const val AKKU = AnzeigeJson.AKKU
         const val LINK = FuerDichJson.LINK
         const val FEHLER = AnzeigeJson.FEHLER
