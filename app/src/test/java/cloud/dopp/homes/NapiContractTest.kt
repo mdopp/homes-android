@@ -228,13 +228,14 @@ class NapiContractTest {
             // Einkauf on the phone (owner 2026-12-24; mdopp/homes#562): a change {id, liste, was, zeile, text?, herkunft?} internal/einkauf/nachtrag.go
             Route(
                 "GET", "/napi/einkauf", "internal/napi/einkauf.go:63-67, a list :35-47, the answer :55-61, 503 {fehler} :103-112",
-                sends = setOf("listen", "id", "name", "meine", "zeilen", "text", "herkunft", "erledigt", "rezepte", "fehler"),
+                sends = setOf("listen", "id", "name", "meine", "zeilen", "text", "herkunft", "erledigt", "rezepte", "gesagt", "fehler"),
             ),
             Route(
                 "POST", "/napi/einkauf", "internal/napi/einkauf.go:72-100, getan and abgelehnt :49-61; 503 with what was done :95-97",
                 body = setOf("aenderungen"), required = setOf("aenderungen"),
-                sends = setOf("listen", "id", "name", "meine", "zeilen", "text", "herkunft", "erledigt", "rezepte", "getan", "abgelehnt", "fehler"),
+                sends = setOf("listen", "id", "name", "meine", "zeilen", "text", "herkunft", "erledigt", "rezepte", "gesagt", "getan", "abgelehnt", "fehler"),
             ),
+            Route("POST", "/napi/einkauf/gesagt", "internal/napi/einkauf.go: gesagt; {fehler} with 410, 422, 503 and the dictation's", query = mapOf("liste" to null), sends = setOf("zeilen", "fehler")),
             Route("GET", "/napi/rezepte", "internal/napi/rezepte.go", sends = setOf("rezepte", "titel", "portionen", "zutaten", "pfad", "fehler")),
             Route(
                 "POST", "/napi/wuensche", "internal/napi/wuensche.go: post; the list: lesen",
@@ -800,7 +801,7 @@ class NapiContractTest {
             "DELETE /napi/ausloeser/tag/{tag}",
             "GET /napi/automationen", "POST /napi/ausloeser/tag/{tag}/verbinden", "POST /napi/ausloeser/tag/{tag}/loesen",
             "POST /napi/ausloeser/tag/{tag}/neu", "GET /napi/ausloeser/freigabe/{id}",
-            "POST /napi/netzlaufwerk", "GET /napi/unterwegs", "POST /napi/unterwegs", "GET /napi/einkauf", "POST /napi/einkauf",
+            "POST /napi/netzlaufwerk", "GET /napi/unterwegs", "POST /napi/unterwegs", "GET /napi/einkauf", "POST /napi/einkauf", "POST /napi/einkauf/gesagt",
             "GET /napi/musik", "POST /napi/musik/datei", "GET /napi/gesehen", "GET /napi/fuer-dich", "POST /napi/fuer-dich", "GET /napi/gaeste", "POST /napi/gaeste", "GET /napi/notizen", "POST /napi/notizen", "GET /napi/kontakte", "POST /napi/kontakte/tun", "GET /napi/dokumente", "POST /napi/dokumente", "GET /napi/energie", "GET /napi/geraete", "POST /napi/geraete", "GET /napi/rezepte", "POST /napi/wuensche",
             "GET /napi/discogs", "POST /napi/discogs", "POST /napi/platte", "POST /napi/platte/dazu", "GET /napi/platte/bild",
             "GET /napi/messen", "POST /napi/messen/{id}/antwort", "POST /napi/messen/{id}/ergebnis",

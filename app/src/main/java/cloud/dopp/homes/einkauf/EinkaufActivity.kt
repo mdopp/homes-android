@@ -29,7 +29,7 @@ import kotlin.concurrent.thread
 
 /**
  * „Einkauf“ (owner 2026-12-24: „Einkaufsliste bitte auch!“): the household's list, there at once from the phone's own
- * copy, also with no net at all. The field adds, a tap on a line ticks it off and back, × deletes it with
+ * copy, also with no net at all. The field adds, its mic takes what is said ([Ansagen]), a tap on a line ticks it off and back, × deletes it with
  * „Rückgängig“; the ticked ones stand below. Each change shows at once and waits in [EinkaufStore] until Homes has it
  * ([Nachtrag]); a quiet line says so while there is no net. While in front it asks Homes again every [NOCHMAL_MS], so
  * what somebody else adds at home appears in the shop.
@@ -38,6 +38,7 @@ class EinkaufActivity : AppCompatActivity() {
 
     private lateinit var feld: EditText
     private lateinit var leiste: Leiste
+    internal lateinit var ansagen: Ansagen
     private val haupt = Handler(Looper.getMainLooper())
     private val nochmal = Runnable { abgleichen() }
 
@@ -63,6 +64,7 @@ class EinkaufActivity : AppCompatActivity() {
         leiste = Leiste(this)
         findViewById<Kopf>(R.id.einkauf_kopf).gross = Kopf.vonAussen(this, savedInstanceState)
         feld = findViewById(R.id.einkauf_feld)
+        ansagen = Ansagen(this, { zettel()?.id }, ::gesagt) { leiste.sagen(it) }
         feld.setOnEditorActionListener { _, _, _ -> dazu(); true } // the keyboard stays for the next one
         findViewById<View>(R.id.einkauf_dazu).setOnClickListener { dazu() }
         findViewById<View>(R.id.einkauf_verwalten).setOnClickListener { startActivity(Intent(this, ListenActivity::class.java)) }
@@ -87,6 +89,7 @@ class EinkaufActivity : AppCompatActivity() {
 
     override fun onPause() {
         vorn = false
+        ansagen.weg()
         haupt.removeCallbacks(nochmal)
         super.onPause()
     }
@@ -139,6 +142,16 @@ class EinkaufActivity : AppCompatActivity() {
         zeigen(neu.zeile)
     }
 
+    /** What was said, on [liste] at once, with the way back; what stands there already is not put twice. */
+    private fun gesagt(liste: String, zeilen: List<String>) {
+        val da = EinkaufStore.einkauf(this)?.zettel?.firstOrNull { it.id == liste }?.zeilen.orEmpty().filterNot { it.erledigt }
+        val neu = zeilen.filter { z -> da.none { it.text.equals(z, ignoreCase = true) } }.map { Aenderung(liste, Was.DAZU, Aenderung.kennung(), it) }
+        if (neu.isEmpty()) return leiste.sagen(getString(R.string.einkauf_schon_da, zeilen.joinToString(", ")))
+        aendern(neu)
+        zeigen(neu.last().zeile)
+        leiste.sagen(getString(R.string.einkauf_gesagt, neu.joinToString(", ") { it.text.orEmpty() })) { aendern(neu.map { Aenderung(liste, Was.WEG, it.zeile) }) }
+    }
+
     private fun loeschen(liste: String, zeilen: List<Zeile>) {
         aendern(zeilen.map { Aenderung(liste, Was.WEG, it.id) })
         val satz = zeilen.singleOrNull()?.let { getString(R.string.einkauf_geloescht, it.text) }
@@ -153,6 +166,7 @@ class EinkaufActivity : AppCompatActivity() {
         val z = e?.let(::gewaehlt)
         stand(z != null)
         findViewById<View>(R.id.einkauf_eingabe).isVisible = z != null
+        ansagen.anbieten(e?.gesagt == true)
         findViewById<View>(R.id.einkauf_verwalten).isVisible = z != null
         val rezepte = HomesPages.page(e?.rezepte)
         val eigene = z != null && z != e.zettel.firstOrNull() // another list has its name above it, and the way back

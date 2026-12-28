@@ -47,6 +47,9 @@
         <item quantity="one">%1$d gelöscht</item>
         <item quantity="other">%1$d gelöscht</item>
     </plurals>
+    <string name="einkauf_ansagen">Ansagen, was ihr braucht</string>
+    <string name="einkauf_versteht">Versteht …</string>
+    <string name="einkauf_gesagt">Auf der Liste: %1$s</string>
     <string name="einkauf_schon_da">„%1$s“ steht schon drauf</string>
     <string name="einkauf_nein">„%1$s“ ging nicht: %2$s</string>
 </resources>

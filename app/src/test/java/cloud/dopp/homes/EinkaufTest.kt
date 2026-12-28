@@ -56,6 +56,7 @@ class EinkaufHomes : Dispatcher() {
     val rezepte = """{"rezepte":[{"titel":"Waffeln","portionen":4,"zutaten":["500 g Mehl","10 Eier"],"pfad":"/notizen/n/rezepte/waffeln.md"},
         {"titel":"Kürbissuppe","portionen":2,"zutaten":["1 Kürbis","2 Zwiebeln","200 ml Sahne"],"pfad":"/notizen/n/rezepte/suppe.md"},
         {"titel":"Omas Trick","zutaten":[],"pfad":"/notizen/n/rezepte/oma.md"}]}"""
+    var gesagt: MockResponse = MockResponse().setBody("""{"zeilen":["2 l Hafermilch","milch","Hefe"]}""")
     private val getan = mutableSetOf<String>()
     val angewandt = mutableListOf<String>()
 
@@ -65,6 +66,7 @@ class EinkaufHomes : Dispatcher() {
     @Synchronized
     override fun dispatch(request: RecordedRequest): MockResponse {
         if (request.path == "/napi/rezepte") return MockResponse().setBody(rezepte)
+        if (request.path == "/napi/einkauf/gesagt?liste=einkauf") return gesagt
         if (request.path != "/napi/einkauf") return MockResponse().setResponseCode(404).setBody("{}")
         val aus = JSONObject()
         val art = if (request.method == "POST") naechste.removeFirstOrNull() else null
@@ -74,7 +76,7 @@ class EinkaufHomes : Dispatcher() {
             for (i in 0 until n) tun(l.getJSONObject(i), aus)
         }
         if (art == "503") return MockResponse().setResponseCode(503).setBody(aus.put("fehler", "Gerade nicht.").toString())
-        aus.put("listen", JSONArray(listen.map { (id, z) -> liste(id, z) })).put("rezepte", "/rezepte")
+        aus.put("listen", JSONArray(listen.map { (id, z) -> liste(id, z) })).put("rezepte", "/rezepte").put("gesagt", true)
         val r = MockResponse().setBody(aus.toString())
         return if (art == "weg") r.setSocketPolicy(SocketPolicy.DISCONNECT_DURING_RESPONSE_BODY) else r
     }
@@ -281,6 +283,29 @@ class EinkaufTest {
         a.onBackPressedDispatcher.onBackPressed()
         assertEquals("back is the household's list, not out", "Einkauf", a.findViewById<cloud.dopp.homes.ui.Kopf>(R.id.einkauf_kopf).text.toString())
         assertFalse(a.isFinishing)
+    }
+
+    /** Said for the list (owner 2026-12-28): its lines are on it at once, what stands there is not put twice, one tap takes them back; a refusal is said. */
+    @Test
+    fun whatIsSaidGoesOnTheListAndComesBackOff() {
+        val a = schirm()
+        bis("the lists") { offen(a).childCount == 2 }
+        bis("the mic") { a.findViewById<View>(R.id.einkauf_mikro).visibility == View.VISIBLE }
+        val feld = a.findViewById<EditText>(R.id.einkauf_feld)
+        a.ansagen.verstehen(ByteArray(64))
+        assertEquals("Versteht …", feld.hint.toString())
+        bis("on the list") { homes.angewandt == listOf("dazu 2 l Hafermilch", "dazu Hefe") }
+        assertEquals("Was fehlt?", feld.hint.toString())
+        assertTrue(feld.isEnabled)
+        assertEquals("Auf der Liste: 2 l Hafermilch, Hefe", a.findViewById<TextView>(R.id.leiste_text).text.toString())
+        a.findViewById<View>(R.id.leiste_zurueck).performClick()
+        bis("off again") { homes.listen.getValue("einkauf").map { it.text } == listOf("Milch", "500 g Mehl", "Salz") }
+
+        homes.gesagt = MockResponse().setResponseCode(422).setBody("""{"fehler":"Ich habe nichts verstanden."}""")
+        a.ansagen.verstehen(ByteArray(64))
+        bis("why not") { a.findViewById<TextView>(R.id.leiste_text).text.toString() == "Ich habe nichts verstanden." }
+        a.ansagen.verstehen(null)
+        assertTrue(a.findViewById<TextView>(R.id.leiste_text).text.startsWith("Nichts aufgenommen."))
     }
 
     private fun rezept(a: RezepteActivity, titel: String): View =

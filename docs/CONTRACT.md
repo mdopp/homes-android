@@ -1779,6 +1779,9 @@ to check (`verbindung/BoxWeg.kt`, channel `box`, low importance).
 - **`GET /napi/einkauf`** → `{listen: [{id, name, meine, zeilen: [{id, text, herkunft?, erledigt}]}], rezepte?}`: the
   household's list first, then the others this person may see; `meine` is their own and nobody else's. `rezepte`
   says that the box has recipes: then Einkauf has two tabs, Liste and Rezepte. The wish lists are not among them (w).
+- **`POST /napi/einkauf/gesagt?liste=<id>`** (owner 2026-12-28; there when `GET /napi/einkauf` says `gesagt: true`), a WAV as
+  `/napi/sprechen/hoeren` takes it → `{zeilen: [text]}`: what was said, a line a thing. The app puts each on the list with
+  `dazu`, so „Rückgängig“ takes them back. The dictation's refusals, 410 for a list that is gone.
 - **`GET /napi/rezepte`** → `{rezepte: [{titel, portionen?, zutaten: [text], pfad}]}` (the owner, 2026-12-24:
   „Einkaufen und Musik und Rezepte passen für mich noch nicht intuitiv zusammen“, „Ja beides“; mdopp/homes#568). „Auf
   die Liste“ is one `dazu` an ingredient with the recipe's `titel` as `herkunft`, in the queue below, so it works without

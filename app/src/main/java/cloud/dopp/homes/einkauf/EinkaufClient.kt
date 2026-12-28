@@ -1,15 +1,19 @@
 package cloud.dopp.homes.einkauf
 
+import cloud.dopp.homes.auftraege.AuftraegeClient
 import cloud.dopp.homes.data.HomesHttp
 import cloud.dopp.homes.data.Napi
+import cloud.dopp.homes.data.Napi.EinkaufGesagtJson
 import cloud.dopp.homes.data.Napi.EinkaufGetanJson
 import cloud.dopp.homes.data.Napi.EinkaufJson
 import cloud.dopp.homes.data.Napi.EinkaufWunsch
 import cloud.dopp.homes.data.asBody
 import cloud.dopp.homes.data.json
 import cloud.dopp.homes.data.request
+import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.OkHttpClient
 import okhttp3.Request
+import okhttp3.RequestBody.Companion.toRequestBody
 import org.json.JSONArray
 import org.json.JSONObject
 
@@ -34,11 +38,22 @@ class EinkaufClient(private val base: String, private val token: String, private
     /** [l] in their order; one Homes did before it does not do again. */
     fun senden(l: List<Aenderung>): Antwort = rufe(Napi.EINKAUF_AENDERN.request(base, token, body = aenderungen(l).asBody()))
 
+    /** The recording [wav] for [liste] to its lines; in memory only, and the voice stays in the house. */
+    fun gesagt(liste: String, wav: ByteArray): AuftraegeClient.Antwort<List<String>> {
+        val e = Napi.EINKAUF_GESAGT
+        return AuftraegeClient.rufe(LANGSAM, e.request(base, token, e.target(liste), wav.toRequestBody(Napi.WAV.toMediaType()))) { o ->
+            o?.optJSONArray(EinkaufGesagtJson.ZEILEN)?.let { a -> (0 until a.length()).map { a.optString(it) } }
+        }
+    }
+
     private fun rufe(r: Request): Antwort = HomesHttp.rufe(http, r, Antwort(0), Antwort(0)) { code, body -> Antwort(code, body) }
 
     companion object {
         /** In the shop the net is often bad: better to try again soon, sending twice does no harm. */
         private val HTTP: OkHttpClient by lazy { HomesHttp.client(connect = 6, read = 20) }
+
+        /** Whisper and the house's model take their seconds. */
+        private val LANGSAM: OkHttpClient by lazy { HomesHttp.client(connect = 8, read = 120, write = 60) }
 
         private fun objekte(a: JSONArray?): List<JSONObject> = (0 until (a?.length() ?: 0)).mapNotNull { a?.optJSONObject(it) }
 
@@ -53,6 +68,7 @@ class EinkaufClient(private val base: String, private val token: String, private
                     )
                 },
                 HomesHttp.text(o, EinkaufJson.REZEPTE),
+                o.optBoolean(EinkaufJson.GESAGT),
             )
         }
 

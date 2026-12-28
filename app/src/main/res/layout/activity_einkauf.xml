@@ -60,6 +60,16 @@
                         android:textSize="@dimen/text_title" />
 
                     <ImageButton
+                        android:id="@+id/einkauf_mikro"
+                        android:layout_width="48dp"
+                        android:layout_height="match_parent"
+                        android:background="?android:attr/selectableItemBackgroundBorderless"
+                        android:contentDescription="@string/einkauf_ansagen"
+                        android:src="@drawable/ic_mikro"
+                        android:visibility="gone"
+                        app:tint="@color/gestaltung_accent" />
+
+                    <ImageButton
                         android:id="@+id/einkauf_dazu"
                         android:layout_width="52dp"
                         android:layout_height="match_parent"

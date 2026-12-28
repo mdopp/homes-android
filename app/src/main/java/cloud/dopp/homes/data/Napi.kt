@@ -1698,6 +1698,12 @@ object Napi {
         const val TEXT = "text"
         const val HERKUNFT = "herkunft"
         const val ERLEDIGT = EinrichtungModulJson.ERLEDIGT
+        const val GESAGT = "gesagt" // Homes understands a recording for the list ([EINKAUF_GESAGT])
+    }
+
+    /** The lines of what was said; the phone puts them on the list. */
+    object EinkaufGesagtJson {
+        const val ZEILEN = EinkaufJson.ZEILEN
     }
 
     /** What came of each change sent, by its `id`. */
@@ -1720,6 +1726,9 @@ object Napi {
 
     /** The changes made on the phone, in order; Homes does each once, however often it is sent. */
     val EINKAUF_AENDERN = Endpoint(Method.POST, "/napi/einkauf", body = listOf(EinkaufWunsch.AENDERUNGEN), reply = listOf(EinkaufJson, EinkaufGetanJson))
+
+    /** A recording (as [SPRECHEN_HOEREN]'s) for the list `liste` to its lines, as the household writes them (owner 2026-12-28). */
+    val EINKAUF_GESAGT = Endpoint(Method.POST, "/napi/einkauf/gesagt", query = listOf(EinkaufWunsch.LISTE), reply = listOf(EinkaufGesagtJson))
 
     /** The household's recipes with their ingredients (owner 2026-12-24; docs/CONTRACT.md (v)); [PFAD] is a recipe's page. */
     object RezeptJson {
