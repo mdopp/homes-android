@@ -2,10 +2,9 @@
 <!-- A line of a recipe, read from the stove. -->
 <TextView
     xmlns:android="http://schemas.android.com/apk/res/android"
-    style="@style/Text.Homes.Headline"
+    style="@style/Text.Homes.Headline.Ruhig"
     android:textSize="@dimen/kueche_text"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:textStyle="normal"
     android:paddingTop="@dimen/space_xs"
     android:paddingBottom="@dimen/space_xs" />

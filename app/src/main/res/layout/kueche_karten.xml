@@ -19,7 +19,7 @@
         android:layout_marginEnd="@dimen/space_md">
         <TextView
             android:id="@+id/laeuft_wo"
-            style="@style/Text.Homes.Title"
+            style="@style/Text.Homes.Title.Ruhig"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:textColor="@color/bereich_hoeren" />
@@ -33,10 +33,9 @@
             android:ellipsize="end" />
         <TextView
             android:id="@+id/laeuft_von"
-            style="@style/Text.Homes.Title"
+            style="@style/Text.Homes.Title.Ruhig"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:textStyle="normal"
             android:maxLines="1"
             android:ellipsize="end" />
     </LinearLayout>
@@ -50,7 +49,7 @@
         android:minHeight="150dp"
         android:layout_marginEnd="@dimen/space_md">
         <TextView
-            style="@style/Text.Homes.Title"
+            style="@style/Text.Homes.Title.Ruhig"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text="@string/anzeige_strom"
@@ -70,7 +69,7 @@
                 android:layout_weight="1">
                 <TextView
                     android:id="@+id/strom_sonne"
-                    style="@style/Text.Homes.Title"
+                    style="@style/Text.Homes.Title.Ruhig"
                     android:layout_width="@dimen/kueche_kreis"
                     android:layout_height="@dimen/kueche_kreis"
                     android:gravity="center" />
@@ -89,7 +88,7 @@
                 android:layout_weight="1">
                 <TextView
                     android:id="@+id/strom_haus"
-                    style="@style/Text.Homes.Title"
+                    style="@style/Text.Homes.Title.Ruhig"
                     android:layout_width="@dimen/kueche_kreis"
                     android:layout_height="@dimen/kueche_kreis"
                     android:gravity="center" />
@@ -108,7 +107,7 @@
                 android:layout_weight="1">
                 <TextView
                     android:id="@+id/strom_akku"
-                    style="@style/Text.Homes.Title"
+                    style="@style/Text.Homes.Title.Ruhig"
                     android:layout_width="@dimen/kueche_kreis"
                     android:layout_height="@dimen/kueche_kreis"
                     android:gravity="center" />
@@ -137,7 +136,7 @@
         android:minHeight="150dp">
         <TextView
             android:id="@+id/an_zahl"
-            style="@style/Text.Homes.Title"
+            style="@style/Text.Homes.Title.Ruhig"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:textColor="@color/bereich_einkauf"

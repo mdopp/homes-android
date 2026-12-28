@@ -51,7 +51,7 @@ class KuechePreviewTest {
     @Config(qualifiers = "w1280dp-h800dp-land-night-mdpi")
     fun large() = listOf("gross" to 1, "sehrgross" to 2).forEach { (tag, n) ->
         ApplicationProvider.getApplicationContext<android.content.Context>().getSharedPreferences("anzeige_schrift", 0).edit().putInt("anzeige_schrift", n).commit()
-        draw(tag, SEITE)
+        draw(tag, mit("strom", """{"sonne":0,"haus":900,"netz":-100,"akku":100}"""))
         draw("$tag-rezept", SEITE) { rezept() }
     }
 

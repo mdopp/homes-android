@@ -31,7 +31,7 @@
     <string name="anzeige_strom">Strom gerade, in kW</string>
     <string name="anzeige_sonne">Sonne</string>
     <string name="anzeige_haus">Haus</string>
-    <string name="anzeige_akku">Akku</string>
+    <string name="anzeige_akku">Akku, %</string>
     <string name="anzeige_ins_netz">Ins Netz: %1$s</string>
     <string name="anzeige_aus_netz">Aus dem Netz: %1$s</string>
     <plurals name="anzeige_lichter">
