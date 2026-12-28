@@ -415,9 +415,13 @@ class GastTest {
         assertTrue(zeile.text.toString(), "zu Gast bei" in zeile.text)
         zeile.performClick()
         shadowOf(Looper.getMainLooper()).idle()
-        val ja = views(ShadowDialog.getLatestDialog().window!!.decorView).filterIsInstance<TextView>().last { it.text.toString() == a.getString(R.string.gast_ende_ja) }
-        generateSequence<View>(ja) { it.parent as? View }.first { it.hasOnClickListeners() }.performClick()
-        shadowOf(Looper.getMainLooper()).idle()
+        fun worte() = views(ShadowDialog.getLatestDialog().window!!.decorView).filterIsInstance<TextView>()
+        assertTrue("or this device becomes a display", worte().any { it.text.toString() == a.getString(R.string.anzeige_werden) })
+        repeat(2) { // the way, then its question
+            val ja = worte().last { it.text.toString() == a.getString(R.string.gast_ende_ja) }
+            generateSequence<View>(ja) { it.parent as? View }.first { it.hasOnClickListeners() }.performClick()
+            shadowOf(Looper.getMainLooper()).idle()
+        }
         assertFalse(TokenStore.drin(ctx()))
         assertNull("nobody's guest", Gast.bei(ctx()))
     }

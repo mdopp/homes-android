@@ -22,6 +22,18 @@
             android:contentDescription="@string/teilen_qr_knopf"
             android:padding="@dimen/space_md" />
 
+        <!-- The same as an address to type, where one is short enough. -->
+        <TextView
+            android:id="@+id/gast_qr_link"
+            style="@style/Text.Homes.Title"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/space_md"
+            android:gravity="center"
+            android:textColor="@color/gestaltung_ink"
+            android:textIsSelectable="true"
+            android:visibility="gone" />
+
         <TextView
             android:id="@+id/gast_qr_was"
             style="@style/Text.Homes.Label"

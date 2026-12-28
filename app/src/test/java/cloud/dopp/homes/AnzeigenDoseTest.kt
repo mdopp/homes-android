@@ -46,7 +46,7 @@ class AnzeigenDoseTest {
                 if (request.method == "GET") return seite()
                 val o = JSONObject(request.body.readUtf8()).also(gebeten::add)
                 if (o.getString("tun") == "dose") dose = o.getString("name")
-                return seite(if (o.getString("tun") == "pruefen" && o.getString("name") == "switch.schrank") ""","vorsicht":"Daran hängt wohl eine Lampe."""" else "")
+                return seite(if (o.getString("tun") == "pruefen" && o.getString("name") == "switch.schrank") ""","vorsicht":"Daran hängt wohl eine Lampe."""" else if (o.getString("tun") == "neu") ""","seite":"https://www.example.org/gast/display#GEHEIM"""" else "")
             }
         }
     }
@@ -70,6 +70,26 @@ class AnzeigenDoseTest {
         tippe(warnung, "Trotzdem nehmen")
         warte { dose == "switch.schrank" }
         assertTrue(a.window.decorView.isShown)
+    }
+
+    /** The address below the code, for a tablet whose camera reads none (owner 2026-12-28). */
+    @Test
+    @org.robolectric.annotation.GraphicsMode(org.robolectric.annotation.GraphicsMode.Mode.NATIVE)
+    fun theAddressStandsBelowTheCode() {
+        dose = "switch.kaffee"
+        val ctx = ApplicationProvider.getApplicationContext<Context>()
+        ctx.getSharedPreferences("homes_server", Context.MODE_PRIVATE).edit().putString("base_url", server.url("/").toString().trimEnd('/')).commit()
+        TokenStore.backend = ctx.getSharedPreferences("test_tokens", Context.MODE_PRIVATE)
+        TokenStore.save(ctx, "homes_device_TESTTOKEN123")
+        val a = Robolectric.buildActivity(AnzeigenActivity::class.java).setup().get()
+        warte { alle(a.window.decorView).any { it is TextView && it.text.toString() == "Neues Display" } }
+        alle(a.window.decorView).last { it is TextView && it.text.toString() == "Neues Display" }.performClick()
+        val d = bis { "www.example.org/gast/display" in it }
+        assertTrue("the code itself is never shown to be typed", worte(d).none { "GEHEIM" in it })
+        val v = d.window!!.decorView
+        val b = android.graphics.Bitmap.createBitmap(v.width, v.height, android.graphics.Bitmap.Config.ARGB_8888)
+        v.draw(android.graphics.Canvas(b))
+        java.io.File("build/widget-preview").apply { mkdirs() }.resolve("anzeigen-code.png").outputStream().use { b.compress(android.graphics.Bitmap.CompressFormat.PNG, 100, it) }
     }
 
     private fun bis(da: (List<String>) -> Boolean): Dialog {

@@ -1864,6 +1864,8 @@ to check (`verbindung/BoxWeg.kt`, channel `box`, low importance).
   A display can be a child's player (homes#647, `anzeige/KinderActivity.kt`): `{tun: auswahl}` only answers, `auswahl: {dinge: [{art:
   podcast | buch, id, titel}], boxen: [{id, name, raum}], stumm?: [podcasts | buecher | boxen]}`, the parent's own; `{tun: kinder, id,
   kinder: {box, laut: %, dinge}}` sets it, without `kinder` it is a room's page again; each of `anzeigen` carries its `kinder`.
+  A device that is somebody's or a guest's becomes a display from behind the gear or the guest's bottom line (`ui/HomeActivity.kt`): an
+  admin's asks for its own code (`neu`), any other scans one; the account leaves the device only once it is a display.
 - **`GET /napi/gaeste`** (owner 2026-12-26, homes ADR 0007 §8; an admin's device, `gaeste` in `/napi/kann`'s `mehr`; else 403) →
   `{karten: [as above, one per invitation], raeume: [{name, wert?, dinge: [{id, name}]}], musik?: [{feld, wert, text}], stumm?}`:
   „Einladen“. **`POST /napi/gaeste`** `{tun: neu, name, raum: [], geraet: [], musik: [], liste: [], bis}` (`bis` a day, empty:
