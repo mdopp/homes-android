@@ -1,0 +1,174 @@
+package cloud.dopp.homes.anzeige
+
+import android.content.Intent
+import android.content.IntentFilter
+import android.media.AudioAttributes
+import android.media.MediaPlayer
+import android.media.RingtoneManager
+import android.os.BatteryManager
+import android.os.Bundle
+import android.os.Handler
+import android.os.Looper
+import android.os.SystemClock
+import android.view.MotionEvent
+import android.view.WindowManager
+import androidx.activity.addCallback
+import androidx.appcompat.app.AppCompatActivity
+import androidx.appcompat.app.AppCompatDelegate
+import androidx.core.content.ContextCompat
+import androidx.core.view.WindowCompat
+import androidx.core.view.WindowInsetsCompat
+import androidx.core.view.WindowInsetsControllerCompat
+import cloud.dopp.homes.R
+import cloud.dopp.homes.ui.HomeActivity
+import java.util.Calendar
+import java.util.concurrent.Executors
+
+/**
+ * The kitchen's display (homes#637; owner 2026-12-28: „Always on? Full Screen? Helligkeit über Präsenz und Uhrzeit“): the
+ * whole screen, always on, for whoever stands before it. It asks Homes every few seconds; between the answers its timers go
+ * on by themselves, and ring here.
+ */
+class KuecheActivity : AppCompatActivity() {
+    private val main = Handler(Looper.getMainLooper())
+    private val holen = Executors.newSingleThreadExecutor()
+    private lateinit var bild: KuecheBild
+    private var lage: Lage? = null
+    private var fragtSeit = 0L
+    private var akkuAm = -AKKU_MS
+    private var beruehrt = -WACH_MS
+    private var jemandAm = 0L
+    private var klingel: MediaPlayer? = null
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        delegate.localNightMode = AppCompatDelegate.MODE_NIGHT_YES // bright white all evening would light the room
+        super.onCreate(savedInstanceState)
+        if (!Display.da(this)) return keins()
+        window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+        bild = KuecheBild(this, ::tun, ::abmelden)
+        setContentView(bild.wurzel)
+        onBackPressedDispatcher.addCallback(this) { bild.zurueck() } // it is the start screen: there is nothing behind it
+    }
+
+    override fun onWindowFocusChanged(hasFocus: Boolean) {
+        super.onWindowFocusChanged(hasFocus)
+        if (!hasFocus) return
+        WindowCompat.setDecorFitsSystemWindows(window, false)
+        WindowCompat.getInsetsController(window, window.decorView).run {
+            systemBarsBehavior = WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
+            hide(WindowInsetsCompat.Type.systemBars())
+        }
+    }
+
+    override fun onStart() {
+        super.onStart()
+        if (!isFinishing) main.post(takt)
+    }
+
+    override fun onStop() {
+        main.removeCallbacksAndMessages(null)
+        fragtSeit = 0
+        klingeln(false)
+        super.onStop()
+    }
+
+    override fun onDestroy() {
+        holen.shutdown()
+        super.onDestroy()
+    }
+
+    /** The first touch of a dark display only wakes it: nothing is ticked off by accident. */
+    override fun dispatchTouchEvent(e: MotionEvent): Boolean {
+        val dunkel = ::bild.isInitialized && bild.licht == Licht.NACHT
+        if (e.actionMasked == MotionEvent.ACTION_DOWN) beruehrt = SystemClock.elapsedRealtime()
+        if (!dunkel) return super.dispatchTouchEvent(e)
+        if (e.actionMasked == MotionEvent.ACTION_UP) zeichnen()
+        return true
+    }
+
+    private val takt = object : Runnable {
+        override fun run() {
+            zeichnen()
+            val jetzt = SystemClock.elapsedRealtime()
+            if (fragtSeit == 0L || jetzt - fragtSeit >= FRAGEN_MS) {
+                fragtSeit = jetzt
+                val akku = if (jetzt - akkuAm >= AKKU_MS) akku() else null
+                if (akku != null) akkuAm = jetzt
+                fragen { if (akku == null) Display.lesen(this@KuecheActivity) else Display.tun(this@KuecheActivity, "akku", prozent = akku) }
+            }
+            main.postDelayed(this, SEKUNDE_MS - System.currentTimeMillis() % SEKUNDE_MS)
+        }
+    }
+
+    private fun zeichnen() {
+        val jetzt = SystemClock.elapsedRealtime()
+        val timer = lage?.timer(jetzt).orEmpty()
+        if (lage?.jemand == true) jemandAm = jetzt
+        val jemand = lage?.jemand?.let { it || jetzt - jemandAm < GEGANGEN_MS }
+        val l = Licht.jetzt(Calendar.getInstance()[Calendar.HOUR_OF_DAY], jemand, lage?.licht == true, timer.isNotEmpty() || jetzt - beruehrt < WACH_MS)
+        if (window.attributes.screenBrightness != l.wert) window.attributes = window.attributes.apply { screenBrightness = l.wert }
+        bild.zeichnen(lage, timer, l)
+        klingeln(timer.any { !it.steht && it.rest <= 0 && it.rest > -KLINGELN_MS })
+    }
+
+    private fun tun(tun: String, id: String?, name: String?, sekunden: Int?) = fragen(vonHand = true) { Display.tun(this, tun, id, name, sekunden) }
+
+    /** [f] off the main thread; its answer drawn. What somebody tapped says when it failed, a round of its own only how old the page is. */
+    private fun fragen(vonHand: Boolean = false, f: () -> Display.Antwort) {
+        holen.execute {
+            val a = f()
+            main.post {
+                if (isFinishing || isDestroyed) return@post
+                if (a.weg) return@post abmelden()
+                a.seite?.let { lage = Lage(it, SystemClock.elapsedRealtime()) }
+                bild.stand(a.seite != null, a.satz ?: getString(if (vonHand) R.string.anzeige_nicht else R.string.anzeige_offline))
+                zeichnen()
+            }
+        }
+    }
+
+    private fun abmelden() {
+        Display.vergessen(this)
+        keins()
+    }
+
+    private fun keins() {
+        startActivity(Intent(this, HomeActivity::class.java))
+        finish()
+    }
+
+    /** The battery in percent, for the plug Homes switches. */
+    private fun akku(): Int? {
+        val i = ContextCompat.registerReceiver(this, null, IntentFilter(Intent.ACTION_BATTERY_CHANGED), ContextCompat.RECEIVER_NOT_EXPORTED) ?: return null
+        val voll = i.getIntExtra(BatteryManager.EXTRA_SCALE, 0)
+        return if (voll > 0) i.getIntExtra(BatteryManager.EXTRA_LEVEL, 0) * HUNDERT / voll else null
+    }
+
+    private fun klingeln(an: Boolean) {
+        if (an == (klingel != null)) return
+        if (!an) {
+            klingel?.release()
+            klingel = null
+            return
+        }
+        klingel = runCatching {
+            MediaPlayer().apply {
+                setAudioAttributes(AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_ALARM).build())
+                setDataSource(this@KuecheActivity, RingtoneManager.getDefaultUri(RingtoneManager.TYPE_ALARM))
+                isLooping = true
+                prepare()
+                start()
+            }
+        }.getOrNull()
+    }
+
+    private companion object {
+        const val SEKUNDE_MS = 1_000L
+        const val FRAGEN_MS = 8_000L
+        const val WACH_MS = 60_000L
+        const val GEGANGEN_MS = 5 * 60_000L
+        const val AKKU_MS = 5 * 60_000L
+        const val KLINGELN_MS = 5 * 60_000L
+        const val HUNDERT = 100
+    }
+}

@@ -53,6 +53,6 @@ class LaufwerkActivity : AppCompatActivity() {
         val an = Laufwerk.an(this)
         schalter.isEnabled = true
         schalter.isChecked = an
-        stand.text = fehler ?: getString(if (an) R.string.laufwerk_an else R.string.laufwerk_aus)
+        stand.text = fehler ?: getString(if (an) R.string.laufwerk_an else R.string.wort_aus_knopf)
     }
 }

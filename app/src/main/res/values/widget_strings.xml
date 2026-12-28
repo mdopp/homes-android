@@ -33,7 +33,6 @@
     <!-- The device widget (restored by the owner, 2026-11-03): one device per widget. -->
     <string name="widget_device_label">Gerät</string>
     <string name="widget_device_description">Ein Gerät schalten: Licht, Steckdose, Rollladen, Schloss …</string>
-    <string name="widget_device_setup">Einrichten</string>
     <string name="widget_config_loading">Geräte werden geladen …</string>
     <string name="widget_config_pick">Gerät wählen:</string>
     <string name="widget_config_empty">Keine Geräte gefunden. Ist Homes erreichbar?</string>

@@ -1,0 +1,99 @@
+package cloud.dopp.homes.anzeige
+
+import android.content.ComponentName
+import android.content.Context
+import android.content.Intent
+import android.content.pm.PackageManager
+import androidx.core.net.toUri
+import cloud.dopp.homes.HomesConfig
+import cloud.dopp.homes.data.HomesHttp
+import cloud.dopp.homes.data.Napi
+import cloud.dopp.homes.data.Napi.AnzeigeJson
+import cloud.dopp.homes.data.Napi.AnzeigeKeyJson
+import cloud.dopp.homes.data.ServerStore
+import cloud.dopp.homes.data.asBody
+import cloud.dopp.homes.data.json
+import cloud.dopp.homes.data.request
+import cloud.dopp.homes.teilen.Tresor
+import org.json.JSONObject
+import java.net.HttpURLConnection
+
+/**
+ * This tablet as one of the household's displays (homes#637): nobody's, with a key of its own that opens `/napi/anzeige` and
+ * nothing else. Both the key and Homes' address stay in the [Tresor], away from where a person's phone has theirs, so nothing
+ * else in the app ever asks with them.
+ */
+object Display {
+    private const val SERVER = "anzeige_server"
+    private const val KEY = "anzeige_key"
+    private const val HOST = "display"
+
+    private val http by lazy { HomesHttp.client(connect = 5, read = 15) }
+
+    /** What a display's QR code names. */
+    data class Code(val server: String, val code: String)
+
+    /** Homes' answer: the page, or the sentence why not; [weg]: this display was sent away. */
+    class Antwort(val seite: JSONObject?, val satz: String?, val weg: Boolean = false)
+
+    fun da(ctx: Context): Boolean = Tresor.lesen(ctx, KEY) != null
+
+    /** [text] as `cloud.dopp.homes://display?server=…&code=…`; null when it is none, or not https. */
+    fun code(text: String): Code? = runCatching {
+        val u = text.trim().toUri()
+        if (u.scheme != HomesConfig.SCHEME || u.host != HOST) return null
+        val server = u.getQueryParameter(HomesConfig.SETUP_SERVER_PARAM)?.let(ServerStore::normalize) ?: return null
+        Code(server, u.getQueryParameter(HomesConfig.PAIR_CODE_PARAM)?.ifBlank { null } ?: return null)
+    }.getOrNull()
+
+    /** The code for a key, blocking; null once it is a display, else why not ("" when Homes was not reached). */
+    fun koppeln(ctx: Context, c: Code): String? {
+        val r = Napi.ANZEIGE_KOPPELN.request(c.server, "", body = Napi.ANZEIGE_KOPPELN.json(c.code).asBody())
+        return HomesHttp.rufe(http, r, "", "") { _, body ->
+            val key = HomesHttp.satz(body, AnzeigeKeyJson.TOKEN) ?: return@rufe HomesHttp.satz(body, AnzeigeJson.FEHLER).orEmpty()
+            Tresor.schreiben(ctx, SERVER, c.server)
+            Tresor.schreiben(ctx, KEY, key)
+            start(ctx, true)
+            null
+        }
+    }
+
+    fun lesen(ctx: Context): Antwort = fragen(ctx, null)
+
+    /** One thing done on the display, blocking: the page as it is then. */
+    fun tun(ctx: Context, tun: String, id: String? = null, name: String? = null, sekunden: Int? = null, prozent: Int? = null): Antwort =
+        fragen(ctx, Napi.ANZEIGE_TUN.json(tun, id, name, sekunden, prozent))
+
+    private fun fragen(ctx: Context, tat: JSONObject?): Antwort {
+        val server = Tresor.lesen(ctx, SERVER)
+        val key = Tresor.lesen(ctx, KEY)
+        if (server == null || key == null) return Antwort(null, null, weg = true)
+        val r = if (tat == null) Napi.ANZEIGE.request(server, key) else Napi.ANZEIGE_TUN.request(server, key, body = tat.asBody())
+        val offline = Antwort(null, null)
+        return HomesHttp.rufe(http, r, offline, offline) { status, body ->
+            val o = HomesHttp.json(body)
+            when (status) {
+                HttpURLConnection.HTTP_OK -> Antwort(o?.takeIf { it.has(AnzeigeJson.RAEUME) }, null)
+                else -> Antwort(null, HomesHttp.text(o, AnzeigeJson.FEHLER), status == HttpURLConnection.HTTP_UNAUTHORIZED)
+            }
+        }
+    }
+
+    /** No display any more. */
+    fun vergessen(ctx: Context) {
+        listOf(SERVER, KEY).forEach { Tresor.schreiben(ctx, it, null) }
+        start(ctx, false)
+    }
+
+    /**
+     * The kitchen view as this tablet's start screen, there again after a restart: since Android 10 no app may open itself then,
+     * but the start screen always comes. Only a display offers itself as one.
+     */
+    private fun start(ctx: Context, an: Boolean) = ctx.packageManager.setComponentEnabledSetting(
+        ComponentName(ctx.packageName, "${HomesConfig.SCHEME}.anzeige.Start"),
+        if (an) PackageManager.COMPONENT_ENABLED_STATE_ENABLED else PackageManager.COMPONENT_ENABLED_STATE_DISABLED,
+        PackageManager.DONT_KILL_APP,
+    )
+
+    fun intent(ctx: Context): Intent = Intent(ctx, KuecheActivity::class.java)
+}

@@ -78,6 +78,6 @@ class Schlafuhr(private val player: () -> ExoPlayer) {
         }
 
         /** The same of a speaker, which says the seconds left. */
-        fun wort(ctx: Context, sekunden: Int): String = if (sekunden == NACH_DIESEM) ctx.getString(R.string.schlaf_nach) else ctx.getString(R.string.hoeren_min, sekunden / 60 + 1)
+        fun wort(ctx: Context, sekunden: Int): String = if (sekunden == NACH_DIESEM) ctx.getString(R.string.schlaf_nach) else ctx.getString(R.string.wort_minuten, sekunden / 60 + 1)
     }
 }

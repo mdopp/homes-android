@@ -163,7 +163,7 @@ class DeviceWidgetProvider : FedWidgetProvider(ACTION_REFRESH, 900_000) {
             val v = RemoteViews(ctx.packageName, R.layout.widget_device_klein)
             v.setInt(R.id.d_icon, "setColorFilter", ctx.getColor(DeviceLook.Ton.MUTED.dunkel))
             v.setTextViewText(R.id.d_name, ctx.getString(R.string.widget_device_label))
-            v.setTextViewText(R.id.d_state, ctx.getString(R.string.widget_device_setup))
+            v.setTextViewText(R.id.d_state, ctx.getString(R.string.wort_einrichten))
             v.setViewVisibility(R.id.d_state, View.VISIBLE)
             val pick = Intent(ctx, WidgetConfigActivity::class.java)
                 .putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, appWidgetId)

@@ -37,7 +37,7 @@ class LaufwerkPreviewTest {
         val a = Robolectric.buildActivity(LaufwerkActivity::class.java).setup().get()
         val schalter = a.findViewById<SwitchCompat>(R.id.laufwerk_an)
         val stand = a.findViewById<TextView>(R.id.laufwerk_stand)
-        assertEquals(ctx.getString(R.string.laufwerk_aus), stand.text)
+        assertEquals(ctx.getString(R.string.wort_aus_knopf), stand.text)
         malen(a.findViewById(R.id.laufwerk_root), "laufwerk-aus")
         schalter.performClick() // not paired in this test
         assertEquals("answered at once", ctx.getString(R.string.laufwerk_verbindet), stand.text)

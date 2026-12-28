@@ -23,6 +23,7 @@
             android:padding="@dimen/space_md" />
 
         <TextView
+            android:id="@+id/gast_qr_was"
             style="@style/Text.Homes.Label"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"

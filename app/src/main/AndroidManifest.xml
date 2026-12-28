@@ -401,6 +401,32 @@
             android:theme="@style/Theme.Homes"
             android:windowSoftInputMode="stateHidden|adjustResize" />
         <activity
+            android:name=".anzeige.AnzeigenActivity"
+            android:exported="false"
+            android:label="@string/anzeigen"
+            android:theme="@style/Theme.Homes" />
+        <!-- The kitchen's display (homes#637). Its alias is this tablet's start screen, offered only once it is a display
+             (anzeige/Display.kt): after a restart Android opens the start screen, and no app may open itself. -->
+        <activity
+            android:name=".anzeige.KuecheActivity"
+            android:configChanges="keyboard|keyboardHidden"
+            android:exported="false"
+            android:label="@string/anzeige"
+            android:launchMode="singleTask"
+            android:theme="@style/Theme.Homes" />
+        <activity-alias
+            android:name=".anzeige.Start"
+            android:enabled="false"
+            android:exported="true"
+            android:label="@string/appName"
+            android:targetActivity=".anzeige.KuecheActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.HOME" />
+                <category android:name="android.intent.category.DEFAULT" />
+            </intent-filter>
+        </activity-alias>
+        <activity
             android:name=".teilen.GaesteActivity"
             android:exported="false"
             android:label="@string/gaeste"

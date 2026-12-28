@@ -935,6 +935,7 @@ object Napi {
         const val AUSLOESER = "ausloeser" // the geraete module's Mehr row: NFC tags and the charger (homes ADR 0004)
         const val APPS = "apps" // the area „apps“: Laib's list of the box's pages at apps.<domain>/ (owner 2026-12-09)
         const val GAESTE = "gaeste" // the tile „Gäste“, an admin's device only (homes ADR 0007 §8)
+        const val ANZEIGEN = AnzeigenJson.ANZEIGEN // the household's displays, an admin's device only (homes#637)
         const val PARTY = "party" // the party below the speakers, an admin's device only (owner 2026-12-27)
         const val LAEUFT = LAEUFT_FRAME // what plays in the house, for everybody (owner 2026-12-28)
         const val AUFTRAEGE = "auftraege" // the Aufträge, an admin's device only (laib ADR 0038 §4): the screen and „An die Werkstatt“
@@ -1957,6 +1958,69 @@ object Napi {
         body = listOf(FuerDichJson.TUN, FuerDichJson.NAME, GastNeu.RAUM, GastNeu.GERAET, GastNeu.MUSIK, GastNeu.LISTE, GastNeu.BIS),
         reply = listOf(BlattJson, FuerDichJson, GaesteJson),
     )
+
+    /** The household's displays (homes#637, `internal/pages/anzeige_app.go`): what one shows, and what an admin's phone says of them. */
+    object AnzeigeJson {
+        const val RAUM = GastNeu.RAUM
+        const val RAEUME = RaeumeJson.RAEUME
+        const val HEUTE = "heute"
+        const val MORGEN = "morgen"
+        const val EINKAUF = KannKey.EINKAUF
+        const val LAEUFT = Brett.LAEUFT
+        const val STROM = "strom"
+        const val AN = "an"
+        const val TIMER = "timer"
+        const val JEMAND = "jemand"
+        const val LICHT = "licht"
+        const val STUMM = FuerDichJson.STUMM
+        const val TEXT = BlattJson.TEXT
+        const val WANN = "wann"
+        const val FARBE = "farbe"
+        const val ID = FuerDichJson.ID
+        const val TITEL = ModulJson.TITEL
+        const val VON = "von"
+        const val SPIELT = "spielt"
+        const val SONNE = "sonne"
+        const val HAUS = "haus"
+        const val NETZ = "netz"
+        const val AKKU = "akku"
+        const val NAME = FuerDichJson.NAME
+        const val REST = "rest"
+        const val STEHT = "steht"
+        const val FEHLER = StandJson.FEHLER
+    }
+
+    /** What a display does, beside its [AnzeigeJson.ID] and [AnzeigeJson.NAME]. */
+    object AnzeigeTat {
+        const val SEKUNDEN = "sekunden"
+        const val PROZENT = "prozent"
+    }
+
+    /** The key of a tablet let in, once. */
+    object AnzeigeKeyJson {
+        const val TOKEN = "token"
+        const val FEHLER = AnzeigeJson.FEHLER
+    }
+
+    object AnzeigenJson {
+        const val ANZEIGEN = "anzeigen"
+        const val ID = AnzeigeJson.ID
+        const val NAME = AnzeigeJson.NAME
+        const val RAUM = AnzeigeJson.RAUM
+        const val RAEUME = AnzeigeJson.RAEUME
+        const val DOSEN = "dosen"
+        const val DOSE = "dose"
+        const val AKKU = AnzeigeJson.AKKU
+        const val LINK = FuerDichJson.LINK
+        const val FEHLER = AnzeigeJson.FEHLER
+    }
+
+    private val ANZEIGE_TAT = listOf(FuerDichJson.TUN, AnzeigeJson.ID, AnzeigeJson.NAME, AnzeigeTat.SEKUNDEN, AnzeigeTat.PROZENT)
+    val ANZEIGE_KOPPELN = Endpoint(Method.POST, "/napi/anzeige/koppeln", body = listOf("code"), reply = listOf(AnzeigeKeyJson))
+    val ANZEIGE = Endpoint(Method.GET, "/napi/anzeige", reply = listOf(AnzeigeJson))
+    val ANZEIGE_TUN = Endpoint(Method.POST, "/napi/anzeige", body = ANZEIGE_TAT, reply = listOf(AnzeigeJson))
+    val ANZEIGEN = Endpoint(Method.GET, "/napi/anzeigen", reply = listOf(AnzeigenJson))
+    val ANZEIGEN_TUN = Endpoint(Method.POST, "/napi/anzeigen", body = listOf(FuerDichJson.TUN, AnzeigeJson.ID, AnzeigeJson.NAME), reply = listOf(AnzeigenJson))
 
     /** What Notizen, Dokumente and Energie say alike (owner 2026-12-26): [HINWEIS] why there is nothing, [SUCHE] what was looked for. */
     object SeiteJson {

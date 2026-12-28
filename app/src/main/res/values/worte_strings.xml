@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- A word that means the same in several places stands here once (owner 2026-12-27: „single source of truth“; scripts/einmal.py). -->
-<resources>
+<resources xmlns:tools="http://schemas.android.com/tools">
     <string name="wort_fertig">Fertig</string>
     <string name="wort_schliessen">Schließen</string>
     <string name="wort_noch_einmal">Noch einmal versuchen</string>
@@ -63,4 +63,9 @@
     <string name="musik">Musik</string>
     <string name="radio_sender">Radiosender</string>
     <string name="raeume_feld">Gerät oder Raum suchen</string>
+    <string name="wort_aus_knopf">Aus</string>
+    <string name="wort_einrichten">Einrichten</string>
+    <string name="wort_heute">Heute</string>
+    <string name="wort_minuten" tools:ignore="PluralsCandidate">%1$d Min.</string>
+    <string name="wort_prozent">%1$d %%</string>
 </resources>

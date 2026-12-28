@@ -210,7 +210,7 @@ class Liste(private val ctx: Context, private val ablage: Ablage, private val sp
             val s = sekunden.toInt().coerceAtLeast(0)
             val min = (s % STUNDE + 59) / 60
             val std = s / STUNDE + min / 60
-            return if (std == 0) ctx.getString(R.string.hoeren_min, min) else ctx.getString(R.string.hoeren_std, std, min % 60)
+            return if (std == 0) ctx.getString(R.string.wort_minuten, min) else ctx.getString(R.string.hoeren_std, std, min % 60)
         }
 
         /** 3:07, 1:02:03. */

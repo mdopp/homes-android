@@ -65,7 +65,7 @@ class Alles(private val ctx: Context, private val ablage: Ablage, private val sa
     private fun tag(am: Long): Int {
         val heute = Calendar.getInstance().apply { listOf(Calendar.HOUR_OF_DAY, Calendar.MINUTE, Calendar.SECOND, Calendar.MILLISECOND).forEach { set(it, 0) } }.timeInMillis
         return when {
-            am >= heute -> R.string.gehoert_heute
+            am >= heute -> R.string.wort_heute
             am >= heute - TAG -> R.string.gehoert_gestern
             am >= heute - 6 * TAG -> R.string.gehoert_woche
             else -> R.string.gehoert_frueher

@@ -1,0 +1,268 @@
+package cloud.dopp.homes.anzeige
+
+import android.graphics.drawable.GradientDrawable
+import android.view.Gravity
+import android.view.View
+import android.view.ViewGroup
+import android.widget.FrameLayout
+import android.widget.LinearLayout
+import android.widget.TextView
+import androidx.annotation.ColorRes
+import androidx.annotation.StringRes
+import androidx.core.graphics.ColorUtils
+import androidx.core.view.children
+import androidx.core.view.isVisible
+import cloud.dopp.homes.R
+import java.text.SimpleDateFormat
+import java.util.Date
+import java.util.Locale
+import kotlin.math.abs
+
+/** The display's one page (sketched 2026-12-28), beside each other where it is wide, below each other where it is narrow. */
+class KuecheBild(
+    private val a: KuecheActivity,
+    private val tun: (tun: String, id: String?, name: String?, sekunden: Int?) -> Unit,
+    private val abmelden: () -> Unit,
+) {
+    val wurzel: View = a.layoutInflater.inflate(R.layout.kueche, FrameLayout(a), false)
+    var licht = Licht.HELL
+        private set
+    private val breit = a.resources.configuration.screenWidthDp >= BREIT
+    private var zeilen = 0
+    private var gezeichnet: Lage? = null
+    private var waehlt = false
+    private var mehrZeiten = false
+    private val weg = HashSet<String>() // ticked off here, until Homes says the same
+
+    init {
+        listOf(R.id.kueche_oben, R.id.kueche_mitte, R.id.kueche_karten).forEach { id ->
+            val g = v<LinearLayout>(id)
+            g.orientation = if (breit) LinearLayout.HORIZONTAL else LinearLayout.VERTICAL
+            if (!breit) (v<View>(R.id.kueche_raum).layoutParams as LinearLayout.LayoutParams).gravity = Gravity.START
+            if (!breit) g.children.forEach { it.layoutParams = LinearLayout.LayoutParams(VOLL, ViewGroup.LayoutParams.WRAP_CONTENT).apply { bottomMargin = a.resources.getDimensionPixelSize(R.dimen.space_md) } }
+        }
+        grund(R.id.kueche_laeuft, R.color.bereich_hoeren)
+        grund(R.id.kueche_strom, R.color.gestaltung_homes)
+        grund(R.id.kueche_an, R.color.bereich_einkauf)
+        v<View>(R.id.kueche_raum).setOnClickListener { raeume(!waehlt) }
+        zeiten()
+    }
+
+    private fun <T : View> v(id: Int): T = wurzel.findViewById(id)
+    private fun text(id: Int, wort: CharSequence?) = v<TextView>(id).let {
+        it.isVisible = !wort.isNullOrEmpty()
+        if (it.text.toString() != wort?.toString()) it.text = wort
+    }
+
+    private fun grund(id: Int, @ColorRes farbe: Int) {
+        val f = a.getColor(farbe)
+        v<View>(id).background = GradientDrawable(GradientDrawable.Orientation.TL_BR, intArrayOf(ColorUtils.setAlphaComponent(f, STARK), ColorUtils.setAlphaComponent(f, SCHWACH))).apply {
+            cornerRadius = a.resources.getDimension(R.dimen.space_md)
+        }
+    }
+
+    fun zurueck() = raeume(false)
+
+    /** Whether Homes answered: if not, [satz] stands there, and the page as it was last. */
+    fun stand(gut: Boolean, satz: String) = text(R.id.kueche_satz, satz.takeIf { !gut })
+
+    fun zeichnen(l: Lage?, timer: List<Lage.Timer>, neu: Licht) {
+        licht = neu
+        val jetzt = Date()
+        val uhr = SimpleDateFormat("H:mm", Locale.GERMANY).format(jetzt)
+        v<View>(R.id.kueche_nacht).isVisible = neu == Licht.NACHT
+        text(R.id.kueche_nachtuhr, uhr)
+        text(R.id.kueche_uhr, uhr)
+        text(R.id.kueche_tag, SimpleDateFormat("EEEE, d. MMMM", Locale.GERMANY).format(jetzt))
+        timer(timer)
+        val platz = platz(timer.isNotEmpty())
+        if (l == null || (l === gezeichnet && platz == zeilen)) return
+        zeilen = platz
+        gezeichnet = l
+        text(R.id.kueche_raum, l.raum ?: a.getString(R.string.anzeige_raum_waehlen))
+        raeume(waehlt || l.raum == null)
+        kalender(l)
+        einkauf(l)
+        laeuft(l)
+        strom(l)
+        geraete(l)
+    }
+
+    /** How many things of the list fit above the cards: a running timer takes their place, not the cards'. */
+    private fun platz(timer: Boolean): Int =
+        if (breit) ((a.resources.configuration.screenHeightDp - DRUMHERUM - if (timer) TIMER else 0) / ZEILE).coerceIn(1, 12) else ZEILEN
+
+    private fun kalender(l: Lage) {
+        val g = v<ViewGroup>(R.id.kueche_heute)
+        g.removeAllViews()
+        val knapp = breit && timerIds.isNotEmpty() // the timers above take the room
+        (if (knapp) l.heute.take(2) else l.heute).forEach { t ->
+            val z = a.layoutInflater.inflate(R.layout.kueche_termin, g, false)
+            z.findViewById<TextView>(R.id.termin_wann).text = t.wann
+            z.findViewById<TextView>(R.id.termin_text).text = t.text
+            g.addView(z)
+        }
+        if (l.heute.isEmpty()) leise(g, if (l.fehlt("kalender")) R.string.anzeige_kalender_fehlt else R.string.anzeige_heute_frei)
+        if (l.morgen.isNotEmpty() && !knapp) leise(g, a.getString(R.string.anzeige_morgen, l.morgen.joinToString(", ") { it.text }))
+    }
+
+    private fun einkauf(l: Lage) {
+        weg.retainAll(l.einkauf.map { it.id }.toSet())
+        val g = v<ViewGroup>(R.id.kueche_liste)
+        g.removeAllViews()
+        val da = l.einkauf.filter { it.id !in weg }
+        text(R.id.kueche_einkauf, if (da.isEmpty()) a.getString(R.string.anzeige_einkauf) else a.getString(R.string.anzeige_einkauf_zahl, da.size))
+        da.take(zeilen).forEach { d ->
+            val z = a.layoutInflater.inflate(R.layout.kueche_ding, g, false) as TextView
+            z.text = d.text
+            z.setOnClickListener {
+                weg += d.id
+                einkauf(l)
+                tun("haken", d.id, null, null)
+            }
+            g.addView(z)
+        }
+        when {
+            da.size > zeilen -> leise(g, a.resources.getQuantityString(R.plurals.anzeige_weitere, da.size - zeilen, da.size - zeilen))
+            da.isEmpty() -> leise(g, if (l.fehlt("einkauf")) R.string.anzeige_einkauf_fehlt else R.string.anzeige_einkauf_leer)
+        }
+    }
+
+    private fun laeuft(l: Lage) {
+        val s = l.laeuft
+        v<View>(R.id.kueche_laeuft).isVisible = s != null
+        if (s == null) return
+        text(R.id.laeuft_wo, a.getString(if (s.spielt) R.string.anzeige_laeuft else R.string.anzeige_pausiert, s.raum))
+        text(R.id.laeuft_titel, s.titel)
+        text(R.id.laeuft_von, s.von)
+    }
+
+    private fun strom(l: Lage) {
+        val s = l.strom
+        v<View>(R.id.kueche_strom).isVisible = s != null
+        if (s == null) return
+        kreis(R.id.strom_sonne, R.id.strom_sonne_teil, s.sonne?.let(::kw), R.color.energie_solar)
+        kreis(R.id.strom_haus, R.id.strom_haus_teil, s.haus?.let(::kw), R.color.gestaltung_ink)
+        kreis(R.id.strom_akku, R.id.strom_akku_teil, s.akku?.let { a.getString(R.string.wort_prozent, it.toInt()) }, R.color.energie_akku)
+        text(R.id.strom_netz, s.netz?.let { a.getString(if (it < 0) R.string.anzeige_ins_netz else R.string.anzeige_aus_netz, kw(abs(it))) })
+    }
+
+    private fun kw(w: Double) = "%.1f".format(Locale.GERMANY, w / TAUSEND)
+
+    private fun kreis(id: Int, teil: Int, wert: String?, @ColorRes farbe: Int) {
+        v<View>(teil).isVisible = wert != null
+        v<TextView>(id).run {
+            text = wert
+            background = GradientDrawable().apply {
+                shape = GradientDrawable.OVAL
+                setStroke(a.resources.getDimensionPixelSize(R.dimen.kueche_ring), a.getColor(farbe))
+            }
+        }
+    }
+
+    private fun geraete(l: Lage) {
+        v<View>(R.id.kueche_an).isVisible = l.an.isNotEmpty()
+        text(R.id.an_zahl, a.resources.getQuantityString(R.plurals.anzeige_lichter, l.an.size, l.an.size))
+        val g = v<ViewGroup>(R.id.an_liste)
+        g.removeAllViews()
+        l.an.take(LICHTER).forEach { pille(g, it, null) }
+        if (l.an.size > LICHTER) pille(g, a.getString(R.string.anzeige_plus, l.an.size - LICHTER), null)
+    }
+
+    // --- timers ------------------------------------------------------------
+
+    private var timerIds = emptyList<Pair<String, Boolean>>()
+
+    private fun timer(alle: List<Lage.Timer>) {
+        val g = v<ViewGroup>(R.id.kueche_timer)
+        val ids = alle.map { it.id to it.steht }
+        if (ids != timerIds) {
+            timerIds = ids
+            g.removeAllViews()
+            alle.forEach { t ->
+                val k = a.layoutInflater.inflate(R.layout.kueche_timer, g, false)
+                fun knopf(id: Int, was: String, sek: Int? = null) = k.findViewById<View>(id).setOnClickListener { tun(was, t.id, null, sek) }
+                k.findViewById<TextView>(R.id.timer_pause).setText(if (t.steht) R.string.wort_weiter else R.string.wort_pause)
+                knopf(R.id.timer_pause, if (t.steht) "weiter" else "pause")
+                knopf(R.id.timer_mehr, "mehr", MINUTE)
+                knopf(R.id.timer_weg, "weg")
+                g.addView(k)
+            }
+            g.isVisible = alle.isNotEmpty()
+        }
+        alle.zip(g.children.toList()).forEach { (t, k) ->
+            val fertig = !t.steht && t.rest <= 0
+            k.isActivated = fertig
+            k.findViewById<TextView>(R.id.timer_name).text = t.name ?: a.getString(if (fertig) R.string.anzeige_fertig else R.string.anzeige_timer)
+            k.findViewById<TextView>(R.id.timer_rest).text = Lage.uhr(if (fertig) -t.rest else t.rest)
+            k.findViewById<View>(R.id.timer_pause).isVisible = !fertig
+            k.findViewById<TextView>(R.id.timer_weg).setText(if (fertig) R.string.wort_aus_knopf else R.string.anzeige_weg)
+        }
+    }
+
+    /** The three one needs most, „andere …“ for the rest. */
+    private fun zeiten() {
+        val g = v<ViewGroup>(R.id.kueche_zeiten)
+        while (g.childCount > 1) g.removeViewAt(1) // the word „Timer“ stays
+        (if (mehrZeiten) ALLE else WENIGE).forEach { m ->
+            pille(g, a.getString(R.string.wort_minuten, m)) {
+                mehrZeiten = false
+                zeiten()
+                tun("timer", null, null, m * MINUTE)
+            }
+        }
+        pille(g, a.getString(if (mehrZeiten) R.string.anzeige_weniger else R.string.anzeige_andere)) {
+            mehrZeiten = !mehrZeiten
+            zeiten()
+        }
+    }
+
+    // --- the room ----------------------------------------------------------
+
+    /** Where it stands: said once, changed by a tap on its name (owner 2026-12-28). */
+    private fun raeume(offen: Boolean) {
+        waehlt = offen || gezeichnet?.let { it.raum == null } == true
+        v<View>(R.id.kueche_wahl).isVisible = waehlt
+        v<View>(R.id.kueche_seite).isVisible = !waehlt
+        if (!waehlt) return
+        val g = v<ViewGroup>(R.id.wahl_raeume)
+        g.removeAllViews()
+        gezeichnet?.raeume.orEmpty().forEach { r ->
+            pille(g, r) {
+                tun("raum", null, r, null)
+                if (gezeichnet?.raum != null) raeume(false)
+            }
+        }
+        v<View>(R.id.wahl_abmelden).setOnClickListener { abmelden() }
+    }
+
+    private fun pille(g: ViewGroup, wort: String, tap: (() -> Unit)?) {
+        val p = a.layoutInflater.inflate(R.layout.kueche_pille, g, false) as TextView
+        p.text = wort
+        if (tap != null) p.setOnClickListener { tap() } else p.minimumHeight = 0
+        g.addView(p)
+    }
+
+    private fun leise(g: ViewGroup, @StringRes wort: Int) = leise(g, a.getString(wort))
+    private fun leise(g: ViewGroup, wort: String) {
+        val t = a.layoutInflater.inflate(R.layout.kueche_leise, g, false) as TextView
+        t.text = wort
+        g.addView(t)
+    }
+
+    private companion object {
+        const val VOLL = ViewGroup.LayoutParams.MATCH_PARENT
+        const val BREIT = 700
+        const val STARK = 0x4D
+        const val SCHWACH = 0x1A
+        const val ZEILEN = 5
+        const val ZEILE = 48 // dp
+        const val DRUMHERUM = 540 // dp: the clock, the timers' times, the cards
+        const val TIMER = 180 // dp
+        const val LICHTER = 5
+        const val MINUTE = 60
+        const val TAUSEND = 1000
+        val WENIGE = listOf(5, 10, 15)
+        val ALLE = listOf(1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 12, 15, 20, 25, 30, 40, 45, 60, 90, 120)
+    }
+}

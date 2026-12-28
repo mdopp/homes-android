@@ -42,7 +42,6 @@
     <string name="energie_monat">Monat</string>
     <string name="energie_jahr">Jahr</string>
     <string name="energie_voll">%1$d %% voll</string>
-    <string name="energie_prozent">%1$d %%</string>
     <string name="energie_einheit">kWh</string>
     <string name="energie_kwh">%1$s kWh</string>
     <string name="energie_solar">von der Sonne</string>
