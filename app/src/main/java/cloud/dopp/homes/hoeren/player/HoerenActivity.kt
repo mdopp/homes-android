@@ -102,7 +102,7 @@ class HoerenActivity : MusikSeite(), ListeTaten {
         (ort.autor ?: ablage.podcasts.firstOrNull { it.feed == ort.feed }?.titel)?.let { kopf.text = it }
         suche = findViewById(R.id.such_feld)
         suche.setHint(R.string.hoeren_suche)
-        onBackPressedDispatcher.addCallback(this) { if (suche.text.isEmpty()) finish() else suche.setText("") } // a word searched for is a step of its own
+        onBackPressedDispatcher.addCallback(this) { zurueck() }
         if (gast) suche.setHint(R.string.hoeren_suche_gast)
         if (ort.gehoert) kopf.text = getString(R.string.gehoert_titel)
         findViewById<View>(R.id.such_dazu).run {
@@ -120,6 +120,9 @@ class HoerenActivity : MusikSeite(), ListeTaten {
         leiste = LaeuftGerade(this) { zeichnen() }
         zu(ort.reiter)
     }
+
+    /** A word searched for is a step of its own. */
+    private fun zurueck() = if (suche.text.isEmpty()) finish() else suche.setText("")
 
     private fun zu(r: Reiter) {
         ort = ort.copy(reiter = r)
