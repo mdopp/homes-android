@@ -374,7 +374,7 @@
                         android:layout_height="wrap_content"
                         android:fontFamily="monospace"
                         android:textColor="@color/gestaltung_ink"
-                        android:textSize="12sp" />
+                        android:textSize="13sp" />
                 </HorizontalScrollView>
 
                 <Button
@@ -429,7 +429,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginBottom="@dimen/space_xs"
-                    android:text="@string/ausloeser_auto_titel" />
+                    android:text="@string/ausloeser_title" />
 
                 <LinearLayout
                     android:id="@+id/ausloeser_auto_liste"
@@ -572,7 +572,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginBottom="@dimen/space_xs"
-                    android:text="@string/auto_neu_titel" />
+                    android:text="@string/ausloeser_auto_neu" />
 
                 <LinearLayout
                     android:layout_width="match_parent"

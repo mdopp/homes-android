@@ -68,6 +68,8 @@ internal class GastReihen(private val a: Activity, private val antworten: (JSONO
             if (k.optBoolean(FuerDichJson.HAUPT)) {
                 b.setBackgroundResource(R.drawable.btn_homes)
                 b.setTextColor(a.getColor(R.color.gestaltung_accent_ink))
+            } else if (k.has(FuerDichJson.FRAGE)) {
+                b.setTextColor(a.getColor(R.color.gestaltung_bad)) // asks first: somebody goes
             }
             b.setOnClickListener { antworten(k) }
             reihe.addView(b)

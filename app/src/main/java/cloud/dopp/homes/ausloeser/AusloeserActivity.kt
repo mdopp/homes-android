@@ -566,7 +566,7 @@ class AusloeserActivity : AppCompatActivity() {
         val i = TagInhalt.lesen(e.nachricht, ServerStore.baseUrl(this)?.toUri()?.host)
         val vorschlag = when (i) {
             is TagInhalt.Wlan -> i.netz.ssid
-            is TagInhalt.Homes -> tags.firstOrNull { it.tag == i.id }?.name?.ifEmpty { null } ?: getString(R.string.teilen_art_homes)
+            is TagInhalt.Homes -> tags.firstOrNull { it.tag == i.id }?.name?.ifEmpty { null } ?: getString(R.string.tag_label)
             is TagInhalt.Fremd -> getString(R.string.inhalt_behalten_vorschlag)
         }
         when (i) {

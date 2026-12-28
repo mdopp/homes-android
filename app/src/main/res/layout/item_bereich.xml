@@ -45,7 +45,7 @@
             android:minLines="2"
             android:maxLines="2"
             android:textColor="@color/gestaltung_muted"
-            android:textSize="12sp" />
+            android:textSize="13sp" />
     </LinearLayout>
 
     <TextView
@@ -57,6 +57,6 @@
         android:contentDescription="@string/bereich_neu"
         android:text="@string/bereich_punkt"
         android:textColor="@color/gestaltung_homes"
-        android:textSize="12sp"
+        android:textSize="13sp"
         android:visibility="gone" />
 </FrameLayout>

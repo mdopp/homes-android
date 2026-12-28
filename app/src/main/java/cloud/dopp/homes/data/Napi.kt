@@ -1836,6 +1836,9 @@ object Napi {
         const val HINWEIS = SprechenJson.HINWEIS
         const val LAEUFT = Brett.LAEUFT
         const val RUECK = "rueck"
+
+        /** On a part: the ways something is added; one button under the thumb has them. */
+        const val DAZU = "dazu"
         const val ZURUECK = "zurueck"
         const val BILDER = "bilder"
     }

@@ -42,7 +42,7 @@ class ArchivTeilenActivity : Activity() {
 
     private fun senden(uris: List<Uri>, client: SicherungClient) {
         val dialog = ActionDialog.show(
-            activity = this, title = getString(R.string.archiv_titel), message = getString(R.string.archiv_laeuft),
+            activity = this, title = getString(R.string.archiv_label), message = getString(R.string.archiv_laeuft),
             sheet = ActionSheet(emptyList()), onPick = {}, onCancel = {}, footer = null, cancelable = false,
         )
         val resolver = contentResolver
@@ -79,7 +79,7 @@ class ArchivTeilenActivity : Activity() {
         }
     }
 
-    private fun sagen(text: String) = Uebergabe.sagen(this, getString(R.string.archiv_titel), text)
+    private fun sagen(text: String) = Uebergabe.sagen(this, getString(R.string.archiv_label), text)
 
     /** [uri] copied into [ordner], streamed; null when it could not be read. */
     private fun kopie(resolver: ContentResolver, uri: Uri, ordner: File): File? {

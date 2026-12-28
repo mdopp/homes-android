@@ -112,7 +112,6 @@
     <string name="telefon_nie_kurz">noch nie</string>
     <string name="telefon_synchron">%1$s synchron</string>
     <string name="telefon_kalender">Kalender</string>
-    <string name="telefon_kontakte">Kontakte</string>
     <string name="telefon_an_zuletzt">an · zuletzt gesendet %1$s</string>
     <string name="kurz_garage">Garagentor</string>
     <string name="kurz_garage_lang">Garagentor öffnen oder schließen</string>

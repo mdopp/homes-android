@@ -60,7 +60,6 @@
     <string name="sauger_raeume_ohne">Die Räume, die %1$s kennt, sind noch keinem Raum im Haus zugeordnet. Das geht einmal auf der Hauskarte.</string>
     <string name="sauger_hauskarte">Hauskarte</string>
     <!-- A device's settings (owner 2026-12-16), as Homes' page says them. -->
-    <string name="einst_titel">Einstellungen</string>
     <string name="einst_stellt">stellt …</string>
     <string name="einst_setzen">Setzen</string>
     <string name="einst_jetzt">jetzt</string>

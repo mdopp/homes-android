@@ -392,7 +392,7 @@
                             android:layout_height="wrap_content"
                             android:text="@string/live_battery_title"
                             android:textColor="@color/gestaltung_ink"
-                            android:textSize="16sp" />
+                            android:textSize="17sp" />
 
                         <!-- The one action: „Zulassen“, so a restart after a killed process goes live by itself. -->
                         <TextView

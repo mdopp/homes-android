@@ -79,7 +79,7 @@ class StandortImportActivity : Activity() {
             return
         }
         dialog = ActionDialog.show(
-            activity = this, title = getString(R.string.standort_import_title), message = getString(R.string.standort_import_beginnt),
+            activity = this, title = getString(R.string.standort_title), message = getString(R.string.standort_import_beginnt),
             sheet = ActionSheet(emptyList()), onPick = {}, onCancel = { anhalten() },
             footer = getString(R.string.wort_abbrechen), cancelable = false,
         )
@@ -133,9 +133,9 @@ class StandortImportActivity : Activity() {
         halt = true
         dialog = null
         if (aufDerBox) {
-            said(getString(R.string.standort_import_title), getString(R.string.standort_import_im_hintergrund))
+            said(getString(R.string.standort_title), getString(R.string.standort_import_im_hintergrund))
         } else {
-            said(getString(R.string.standort_import_title), getString(R.string.standort_import_angehalten))
+            said(getString(R.string.standort_title), getString(R.string.standort_import_angehalten))
         }
     }
 
@@ -152,8 +152,8 @@ class StandortImportActivity : Activity() {
             )
             Import.Ausgang.NichtGekoppelt -> said(getString(R.string.standort_import_nicht), getString(R.string.share_not_paired))
             Import.Ausgang.Unerreichbar -> said(getString(R.string.standort_import_nicht), getString(R.string.standort_import_unerreichbar))
-            Import.Ausgang.Still -> said(getString(R.string.standort_import_title), getString(R.string.standort_import_still))
-            Import.Ausgang.Angehalten -> said(getString(R.string.standort_import_title), getString(R.string.standort_import_angehalten))
+            Import.Ausgang.Still -> said(getString(R.string.standort_title), getString(R.string.standort_import_still))
+            Import.Ausgang.Angehalten -> said(getString(R.string.standort_title), getString(R.string.standort_import_angehalten))
         }
     }
 

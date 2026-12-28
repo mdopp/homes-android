@@ -90,7 +90,7 @@ object Austausch {
     fun sichtbar(ctx: Context): String {
         val (_, felder) = karte(ctx)
         val an = Visitenkarte.Feld.entries.filter { it in felder && feldAn(ctx, it) }.map(KURZ::getValue)
-        val netz = R.string.austausch_feld_wlan.takeIf { wlanAn(ctx) && Behalten.gastWlan(ctx) != null }
+        val netz = R.string.gast_titel.takeIf { wlanAn(ctx) && Behalten.gastWlan(ctx) != null }
         return (listOf(R.string.austausch_feld_vorname) + an + listOfNotNull(netz)).joinToString(", ") { ctx.getString(it) }
     }
 

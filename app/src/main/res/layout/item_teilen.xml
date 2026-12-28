@@ -34,7 +34,7 @@
             android:ellipsize="end"
             android:maxLines="2"
             android:textColor="@color/gestaltung_ink"
-            android:textSize="16sp" />
+            android:textSize="17sp" />
 
         <TextView
             android:id="@+id/teile_unter"

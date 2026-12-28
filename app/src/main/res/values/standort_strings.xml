@@ -36,7 +36,6 @@
 
     <!-- Standortverlauf übernehmen (owner 2026-11-03): a history file shared to the app into the person's Reitti. -->
     <string name="standort_import_label">In den Standortverlauf übernehmen</string>
-    <string name="standort_import_title">Standortverlauf</string>
     <!-- %1$d Prozent, %2$s MB gesendet, %3$s MB insgesamt -->
     <string name="standort_import_hoch">Lädt die Datei auf die Box … %1$d %% (%2$s von %3$s MB)</string>
     <!-- %1$d Prozent gelesen, %2$s Orte so weit -->

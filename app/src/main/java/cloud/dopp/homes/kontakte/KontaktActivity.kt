@@ -53,7 +53,7 @@ class KontaktActivity : Blatt(R.string.kontakt, HomesPages.KONTAKTE, Napi.KONTAK
     private var bearbeitet = Long.MIN_VALUE / 2
     private val telefon = ImTelefon(this, { bearbeitet = SystemClock.elapsedRealtime() }) { satz, abgleich ->
         if (abgleich) {
-            fragen(getString(R.string.kontakt_abgleich), getString(satz), R.drawable.ic_konto) { startActivity(Intent(this, HomesKontoActivity::class.java)) }
+            fragen(getString(R.string.konto_title), getString(satz), R.drawable.ic_konto) { startActivity(Intent(this, HomesKontoActivity::class.java)) }
         } else {
             leiste.sagen(getString(satz))
         }

@@ -70,7 +70,7 @@ object Uebergabe {
 
     /** A Takeout ZIP for the Standortverlauf, as [name]. */
     fun standort(a: Activity, uri: Uri, name: String) =
-        uebergeben(a, a.getString(R.string.standort_import_title), listOf(uri to name), Ziel.STANDORT) { a.getString(R.string.standort_import_job) }
+        uebergeben(a, a.getString(R.string.standort_title), listOf(uri to name), Ziel.STANDORT) { a.getString(R.string.standort_import_job) }
 
     /** The one dialog with [message]; „Fertig“ closes the share. */
     fun sagen(a: Activity, title: String, message: String) {

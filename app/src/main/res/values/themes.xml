@@ -65,7 +65,7 @@
         <item name="android:minWidth">0dp</item>
         <item name="android:paddingLeft">8dp</item>
         <item name="android:paddingRight">8dp</item>
-        <item name="android:textSize">14sp</item>
+        <item name="android:textSize">15sp</item>
     </style>
 
     <!-- Material's card, chips and progress bar on „Was teilen?“ (owner feedback 2026-11-28), on a view of a
@@ -148,7 +148,7 @@
         <item name="android:textStyle">normal</item>
         <item name="android:gravity">start|center_vertical</item>
         <item name="android:minHeight">48dp</item>
-        <item name="android:textSize">14sp</item>
+        <item name="android:textSize">15sp</item>
         <item name="android:paddingLeft">10dp</item>
         <item name="android:paddingRight">4dp</item>
         <item name="android:maxLines">1</item>

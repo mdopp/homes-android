@@ -145,7 +145,7 @@
                 <CheckBox
                     android:id="@+id/austausch_wlan"
                     style="@style/Widget.Homes.Chip"
-                    android:text="@string/austausch_feld_wlan"
+                    android:text="@string/gast_titel"
                     android:visibility="gone" />
             </com.google.android.material.chip.ChipGroup>
 

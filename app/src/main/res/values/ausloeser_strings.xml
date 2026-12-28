@@ -9,7 +9,6 @@
     <string name="auto_haus_laden">Lädt die Automationen …</string>
     <string name="auto_haus_keine">Noch keine Automationen.</string>
     <string name="auto_haus_alle">Alle anzeigen (%1$d)</string>
-    <string name="auto_neu_titel">Neue Automation</string>
     <string name="auto_neu_hinweis">Was soll passieren?</string>
     <string name="auto_neu_vorweg">"Neue Automation: "</string>
 
@@ -57,7 +56,6 @@
     <string name="ausloeser_tag_zuletzt">zuletzt %1$s, %2$s – %3$s</string>
     <string name="ausloeser_tag_zuletzt_ohne">zuletzt %1$s – %2$s</string>
 
-    <string name="ausloeser_auto_titel">Automationen</string>
     <string name="ausloeser_auto_keine">Noch keine Automation startet mit diesem Tag.</string>
     <string name="ausloeser_auto_loesen">Lösen</string>
     <string name="ausloeser_auto_verbinden">Mit einer Automation verbinden</string>

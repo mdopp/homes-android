@@ -68,14 +68,14 @@
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
                 android:text="@string/energie_null"
-                android:textSize="12sp" />
+                android:textSize="13sp" />
 
             <TextView
                 style="@style/Text.Homes.Label"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="@string/energie_hundert"
-                android:textSize="12sp" />
+                android:textSize="13sp" />
         </LinearLayout>
     </LinearLayout>
 
