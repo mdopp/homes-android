@@ -48,6 +48,11 @@
     <string name="energie_solar">von der Sonne</string>
     <string name="energie_bezug">aus dem Netz</string>
     <string name="energie_einsp">ins Netz</string>
+    <string name="energie_akku">aus dem Akku</string>
+    <string name="energie_geladen">in den Akku</string>
+    <string name="energie_erzeugt">Von der Sonne erzeugt</string>
+    <string name="energie_bezogen">Aus dem Netz bezogen</string>
+    <string name="energie_eingespeist">Ins Netz eingespeist</string>
     <string name="energie_haus">braucht das Haus</string>
     <string name="energie_laedt">lädt</string>
     <string name="energie_gibt_ab">gibt ab</string>

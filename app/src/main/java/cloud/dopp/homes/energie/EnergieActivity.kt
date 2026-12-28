@@ -7,6 +7,7 @@ import android.view.ViewGroup
 import android.widget.LinearLayout
 import android.widget.Space
 import android.widget.TextView
+import androidx.annotation.StringRes
 import androidx.core.text.bold
 import androidx.core.text.buildSpannedString
 import androidx.core.text.color
@@ -135,13 +136,9 @@ class EnergieActivity : Blatt(R.string.energie_titel, HomesPages.ENERGIE, Napi.E
         val summe = heute ?: o.optJSONObject(EnergieJson.GESTERN) ?: JSONObject()
         eigen(v, summe, gestern = heute == null)
         balken(v, o, HomesHttp.text(summe, EnergieJson.DINGE))
-        if (zeitraum == JAHR) {
-            v.findViewById<View>(R.id.energie_zahlen).isVisible = false // the year's stand below, against the last one's
-            v.findViewById<View>(R.id.energie_balken).updateLayoutParams { height = (JAHR_HOCH * stift.dp).toInt() }
-        } else {
-            zahlen(v.findViewById(R.id.energie_zahlen), summe)
-            v.findViewById<View>(R.id.energie_wessen).isVisible = heute == null && summe.has(EnergieJson.KWH)
-        }
+        if (zeitraum == JAHR) v.findViewById<View>(R.id.energie_balken).updateLayoutParams { height = (JAHR_HOCH * stift.dp).toInt() }
+        zahlen(v.findViewById(R.id.energie_zahlen), summe)
+        v.findViewById<View>(R.id.energie_wessen).isVisible = heute == null && summe.has(EnergieJson.KWH)
         inhalt.addView(v)
     }
 
@@ -191,7 +188,7 @@ class EnergieActivity : Blatt(R.string.energie_titel, HomesPages.ENERGIE, Napi.E
     }
 
     private fun saeule(b: JSONObject): BalkenAnsicht.Saeule {
-        fun menge(o: JSONObject?) = o?.run { BalkenAnsicht.Menge(kwh(EnergieJson.SOLAR), kwh(EnergieJson.BEZUG), kwh(EnergieJson.EINSP)) }
+        fun menge(o: JSONObject?) = o?.run { BalkenAnsicht.Menge(kwh(EnergieJson.SOLAR), kwh(EnergieJson.BEZUG), kwh(EnergieJson.EINSP), kwh(EnergieJson.AKKU), kwh(EnergieJson.GELADEN)) }
         val nichts = BalkenAnsicht.Menge(0f, 0f, 0f)
         val vorher = menge(b.optJSONObject(EnergieJson.GESTERN)) ?: b.zahl(EnergieJson.VORJAHR)?.let { BalkenAnsicht.Menge(it.toFloat(), 0f, 0f) }
         return BalkenAnsicht.Saeule(b.optString(EnergieJson.KURZ), menge(b.optJSONObject(EnergieJson.KWH)) ?: nichts, menge(b.optJSONObject(EnergieJson.GESCHAETZT)) ?: nichts, vorher)
@@ -199,21 +196,29 @@ class EnergieActivity : Blatt(R.string.energie_titel, HomesPages.ENERGIE, Napi.E
 
     private fun zahlen(ziel: LinearLayout, summe: JSONObject) {
         val kwh = summe.optJSONObject(EnergieJson.KWH) ?: JSONObject()
-        REIHEN.filter { (id) -> kwh.has(id) }.forEach { (id, wort) ->
-            if (ziel.isNotEmpty()) ziel.addView(Space(this), LinearLayout.LayoutParams(0, 0, 1f))
-            val v = layoutInflater.inflate(R.layout.energie_zahl, ziel, false)
-            v.findViewById<TextView>(R.id.zahl_wert).text = buildSpannedString {
-                bold { append(Stift.zahl(kwh.optDouble(id))) }
-                append(" ")
-                scale(EINHEIT) { color(getColor(R.color.gestaltung_muted)) { append(getString(R.string.energie_einheit)) } }
-            }
-            v.findViewById<TextView>(R.id.zahl_wort).run {
-                text = getString(wort)
-                feld(stift.flaeche(getColor(Stift.reihe(id))))
-            }
-            ziel.addView(v)
+        for (teile in listOf(ins, weg)) {
+            val da = teile.filter { (id) -> kwh.has(id) }
+            if (da.isEmpty()) continue
+            val zeile = LinearLayout(this).apply { setPadding(0, if (ziel.isNotEmpty()) (ZEILE * stift.dp).toInt() else 0, 0, 0) }
+            da.forEach { (id, wort) -> zahl(zeile, id, wort, kwh.optDouble(id)) }
+            repeat(ins.size - da.size) { zeile.addView(Space(this), LinearLayout.LayoutParams(0, 0, 1f)) } // the columns stand below each other
+            ziel.addView(zeile)
         }
         ziel.isVisible = ziel.isNotEmpty()
+    }
+
+    private fun zahl(ziel: LinearLayout, id: String, @StringRes wort: Int, kwh: Double) {
+        val v = layoutInflater.inflate(R.layout.energie_zahl, ziel, false)
+        v.findViewById<TextView>(R.id.zahl_wert).text = buildSpannedString {
+            bold { append(Stift.zahl(kwh)) }
+            append(" ")
+            scale(EINHEIT) { color(getColor(R.color.gestaltung_muted)) { append(getString(R.string.energie_einheit)) } }
+        }
+        v.findViewById<TextView>(R.id.zahl_wort).run {
+            text = getString(wort)
+            feld(stift.reihe(id))
+        }
+        ziel.addView(v, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
     }
 
     // --- against last year -------------------------------------------------------------------
@@ -227,8 +232,8 @@ class EnergieActivity : Blatt(R.string.energie_titel, HomesPages.ENERGIE, Napi.E
             val id = z.optString(EnergieJson.ID)
             val v = layoutInflater.inflate(R.layout.energie_gegen, inhalt, false)
             v.findViewById<TextView>(R.id.gegen_name).run {
-                text = REIHEN.firstOrNull { it.first == id }?.let { getString(it.second).replaceFirstChar(Char::uppercase) }
-                feld(stift.flaeche(getColor(Stift.reihe(id))))
+                text = zaehler[id]?.let(::getString)
+                feld(stift.reihe(id))
             }
             v.findViewById<TextView>(R.id.gegen_satz).run {
                 sage(HomesHttp.text(z, BlattJson.SATZ))
@@ -258,6 +263,13 @@ class EnergieActivity : Blatt(R.string.energie_titel, HomesPages.ENERGIE, Napi.E
         const val JAHR = EnergieJson.JAHR
         const val JAHR_HOCH = 206
         const val EINHEIT = 0.65f
-        val REIHEN = listOf(EnergieJson.SOLAR to R.string.energie_solar, EnergieJson.BEZUG to R.string.energie_bezug, EnergieJson.EINSP to R.string.energie_einsp)
+        const val ZEILE = 12
+
+        /** What went into the house, then what went on; as the bars, up and down. */
+        val ins = listOf(EnergieJson.SOLAR to R.string.energie_solar, EnergieJson.AKKU to R.string.energie_akku, EnergieJson.BEZUG to R.string.energie_bezug)
+        val weg = listOf(EnergieJson.GELADEN to R.string.energie_geladen, EnergieJson.EINSP to R.string.energie_einsp)
+
+        /** What the meters counted, wherever it went: more than the bars' where the battery took some. */
+        val zaehler = mapOf(EnergieJson.SOLAR to R.string.energie_erzeugt, EnergieJson.BEZUG to R.string.energie_bezogen, EnergieJson.EINSP to R.string.energie_eingespeist)
     }
 }
