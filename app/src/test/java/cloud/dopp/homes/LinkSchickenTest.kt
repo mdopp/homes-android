@@ -117,7 +117,7 @@ class LinkSchickenTest {
     private fun Activity.los() {
         findViewById<View>(R.id.such_dazu).performClick()
         shadowOf(Looper.getMainLooper()).idle()
-        waehle(1)
+        Blaetter.tippen("Trägt sich selbst ein")
     }
 
     private fun Activity.zeile() = findViewById<TextView>(R.id.leiste_text).text.toString()

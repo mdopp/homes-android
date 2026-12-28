@@ -57,6 +57,7 @@ class EinladenTest {
         dispatcher = object : Dispatcher() {
             override fun dispatch(request: RecordedRequest): MockResponse {
                 val body = request.body.readUtf8()
+                if (request.path == "/napi/kontakte") return MockResponse().setBody(JSONObject(voll).put("teile", JSONArray("""[{"titel":"Gäste","gaeste":true,"kontakte":[]}]""")).toString())
                 if (request.path != "/napi/gaeste") return MockResponse().setResponseCode(404)
                 gefragt += "${request.method} $body".trim()
                 if (code != 200) return MockResponse().setResponseCode(code).setBody("""{"fehler":"$NEIN"}""")
@@ -102,7 +103,12 @@ class EinladenTest {
         throw AssertionError("never: $was; asked $gefragt")
     }
 
-    private fun seite(): AppCompatActivity = Robolectric.buildActivity(EinladenActivity::class.java).setup().visible().get().also { a -> bis("drawn") { "Oma" in worte(root(a)) } }
+    /** The guests among „Kontakte“, where every invitation stands. */
+    private fun gaeste(wort: String = "Oma"): AppCompatActivity = Robolectric.buildActivity(KontakteActivity::class.java).setup().visible().get().also { a -> bis("drawn") { wort in worte(root(a)) } }
+
+    /** The invitation [id]'s own page; none: the form. */
+    private fun seite(id: String? = "e1"): AppCompatActivity =
+        Robolectric.buildActivity(EinladenActivity::class.java, EinladenActivity.intent(ctx(), id)).setup().visible().get().also { a -> bis("drawn") { (if (id == null) "Einladen" else "Darf") in worte(root(a)) } }
 
     private fun root(a: Activity): View = a.findViewById(R.id.blatt_root)
 
@@ -126,10 +132,10 @@ class EinladenTest {
     /** One row each with one state: who waits on top with the two answers, who was thrown out nowhere, what is over folded. */
     @Test
     fun theListSaysOneThingPerInvitation() {
-        val a = seite()
+        val a = gaeste()
         malen(root(a), "liste")
         val w = worte(root(a))
-        assertTrue(w.toString(), w.containsAll(listOf("Gäste", "Lena", "Möchte herein, seit 21:19", "Nein", "Ja", "Oma", "Ist dabei · bis Sonntag", "Tom", "Noch nicht angemeldet · nur heute", "Vorbei · 1", "Gast einladen")))
+        assertTrue(w.toString(), w.containsAll(listOf("Gäste", "Lena", "Möchte herein, seit 21:19", "Nein", "Ja", "Oma", "Ist dabei · bis Sonntag", "Tom", "Noch nicht angemeldet · nur heute", "Vorbei · 1")))
         assertTrue("who waits is on top", w.indexOf("Lena") < w.indexOf("Oma"))
         assertEquals("the invitation of who waits is not a second row", 1, w.count { it == "Lena" })
         assertFalse("folded", "Handwerker" in w)
@@ -139,7 +145,7 @@ class EinladenTest {
 
     @Test
     fun whoWaitsIsLetInWithOneTap() {
-        val a = seite()
+        val a = gaeste()
         tippen(root(a), "Ja")
         bis("said") { "Lena ist drin." in worte(root(a)) }
         assertEquals(listOf("""{"tun":"herein","name":"e4.p1"}"""), posts())
@@ -148,36 +154,29 @@ class EinladenTest {
     @Test
     fun nobodyInvitedIsSaid() {
         voll = """{"einladungen":[],"raeume":[]}"""
-        val a = Robolectric.buildActivity(EinladenActivity::class.java).setup().visible().get()
-        bis("drawn") { "Gerade ist niemand eingeladen." in worte(root(a)) }
-        assertTrue("Gast einladen" in worte(root(a)))
+        gaeste("Gerade ist niemand eingeladen. Mit dem Plus lädst du jemanden ein.")
     }
 
     /** Two of one name are told apart by their time, and throwing out asks first, for the one tapped. */
     @Test
     fun anInvitationHasItsOwnPageWithWhoIsIn() {
         val a = seite()
-        tippen(root(a), "Oma")
         malen(root(a), "eine")
         val w = worte(root(a))
         assertTrue(w.toString(), w.containsAll(listOf("Darf", "9 Räume, 2 Geräte, bis Sonntag", "Dabei", "Seit heute, 15:02", "Seit heute, 16:40", "QR-Code zeigen", "Einladung beenden")))
-        assertFalse("this one alone", "Tom" in w || "Gast einladen" in w)
+        assertFalse("this one alone", "Tom" in w)
         views(root(a)).filterIsInstance<TextView>().filter { it.text == "Rauswerfen" }[1].performClick()
         assertTrue(worte(blatt()).any { it == "Clara rauswerfen?" })
         assertTrue("asked first", posts().isEmpty())
         tippen(blatt(), "Rauswerfen")
         bis("sent") { posts().isNotEmpty() }
         assertEquals(listOf("""{"tun":"hinaus","name":"e1.p2"}"""), posts())
-        a.onBackPressedDispatcher.onBackPressed()
-        assertFalse("back is the list, not out", a.isFinishing)
-        assertTrue("Tom" in worte(root(a)))
     }
 
     /** A new code at once and unasked; again on this screen it is the same one, which may be on its way to somebody. */
     @Test
     fun theCodeIsMadeAtOnceAndSaysWhatItEnds() {
         val a = seite()
-        tippen(root(a), "Oma")
         tippen(root(a), "QR-Code zeigen")
         bis("the sheet") { ShadowDialog.getLatestDialog() != null }
         assertEquals(listOf("""{"tun":"neuer","name":"e1"}"""), posts())
@@ -195,7 +194,6 @@ class EinladenTest {
     @Test
     fun aRefusedCodeIsSaid() {
         val a = seite()
-        tippen(root(a), "Oma")
         code = 409
         tippen(root(a), "QR-Code zeigen")
         bis("refused") { NEIN in worte(root(a)) }
@@ -206,19 +204,19 @@ class EinladenTest {
     @Test
     fun endingAsksFirstAndGoesBackToTheList() {
         val a = seite()
-        tippen(root(a), "Oma")
         tippen(root(a), "Einladung beenden")
         assertTrue(worte(blatt()).any { "Die Einladung für Oma beenden?" in it })
         assertTrue("asked first", posts().isEmpty())
         tippen(blatt(), "Einladung beenden")
-        bis("ended") { "Die Einladung ist beendet." in worte(root(a)) && "Gast einladen" in worte(root(a)) }
+        bis("ended, its page is gone") { a.isFinishing }
+        assertEquals("said on the list", "Die Einladung ist beendet.", EinladenActivity.gesagt)
+        EinladenActivity.gesagt = null
         assertEquals(listOf("""{"tun":"beenden","name":"e1"}"""), posts())
     }
 
     @Test
     fun aGuestIsInvitedAndTheCodeIsThereAtOnceButNeverKept() {
-        val a = seite()
-        tippen(root(a), "Gast einladen")
+        val a = seite(null)
         assertFalse("the form alone", "Oma" in worte(root(a)))
         root(a).findViewById<EditText>(R.id.einladen_name).setText("Opa ")
         tippen(root(a), "Küche")
@@ -236,24 +234,12 @@ class EinladenTest {
 
     @Test
     fun aRefusalIsSaidAndTheFormStaysAsItWas() {
-        val a = seite()
-        tippen(root(a), "Gast einladen")
+        val a = seite(null)
         root(a).findViewById<EditText>(R.id.einladen_name).setText("Opa")
         code = 409
         tippen(root(a), "Einladen")
         bis("refused") { NEIN in worte(root(a)) }
         assertEquals("Opa", root(a).findViewById<EditText>(R.id.einladen_name).text.toString())
-        code = 200
-        a.onBackPressedDispatcher.onBackPressed()
-        assertFalse("back is the list, not out", a.isFinishing)
-        assertTrue("Oma" in worte(root(a)))
-    }
-
-    @Test
-    fun someoneNewInTheHouseGoesThroughTheLogin() {
-        val a = seite()
-        tippen(root(a), "Gehört jemand fest zu euch? Konto anlegen")
-        assertTrue(shadowOf(a).nextStartedActivity.dataString!!.endsWith("/box/personen"))
     }
 
     @Test
@@ -263,12 +249,13 @@ class EinladenTest {
             val a = Robolectric.buildActivity(KontakteActivity::class.java).setup().visible().get()
             a.findViewById<View>(R.id.such_dazu).performClick()
             shadowOf(Looper.getMainLooper()).idle()
-            val wege = ShadowDialog.getLatestDialog().findViewById<ViewGroup>(R.id.ad_items)
-            assertEquals(if (admin) 3 else 2, wege.childCount)
+            val wege = ShadowDialog.getLatestDialog().findViewById<ViewGroup>(R.id.musik_zeilen)
+            assertEquals(if (admin) 4 else 2, wege.childCount)
             if (!admin) continue
             wege.getChildAt(2).performClick()
-            shadowOf(Looper.getMainLooper()).idle()
             assertEquals(EinladenActivity::class.java.name, shadowOf(a).nextStartedActivity?.component?.className)
+            wege.getChildAt(3).performClick()
+            assertTrue("someone new in the house goes through the login", shadowOf(a).nextStartedActivity.dataString!!.endsWith("/box/personen"))
         }
         KannStore.clear(ctx())
         assertNull(KannStore.kann(ctx()))

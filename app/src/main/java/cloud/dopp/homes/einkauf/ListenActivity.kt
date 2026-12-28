@@ -22,11 +22,18 @@ class ListenActivity : KartenBlatt(R.string.einkauf_verwalten, HomesPages.EINKAU
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         findViewById<Kopf>(R.id.blatt_titel).bereich(R.drawable.ic_modul_einkauf, R.color.bereich_einkauf)
+    }
+
+    /** The new list's sheet; a refusal is said there. */
+    private var neu: FrageBlatt? = null
+
+    override fun abgelehnt(satz: String) = neu?.takeIf { it.dialog.isShowing }?.abgelehnt(satz) ?: super.abgelehnt(satz)
+
+    override fun zeichnen(o: JSONObject, inhalt: ViewGroup, unten: ViewGroup) {
+        karten(o, inhalt)
         layoutInflater.inflate(R.layout.liste_neu, findViewById(R.id.blatt_rand))
         findViewById<View>(R.id.liste_neu).setOnClickListener { fragen() }
     }
-
-    override fun zeichnen(o: JSONObject, inhalt: ViewGroup, unten: ViewGroup) = karten(o, inhalt)
 
     /** Its name and who sees it. */
     private fun fragen() {
@@ -34,12 +41,10 @@ class ListenActivity : KartenBlatt(R.string.einkauf_verwalten, HomesPages.EINKAU
         val felder = JSONArray()
             .put(JSONObject().put(FrageJson.NAME, FuerDichJson.NAME).put(FrageJson.HINWEIS, getString(R.string.liste_bsp)))
             .put(JSONObject().put(FrageJson.NAME, ListenTun.WERT).put(FrageJson.WAHL, JSONArray().put(wahl(ListenTun.HAUSHALT, R.string.liste_haushalt)).put(wahl(ListenTun.MICH, R.string.liste_mich))))
-        var blatt: FrageBlatt? = null
-        blatt = FrageBlatt(this, getString(R.string.liste_neu), JSONObject().put(FrageJson.WORT, getString(R.string.liste_los)).put(FrageJson.FELDER, felder)) { mit ->
+        neu = FrageBlatt(this, getString(R.string.liste_neu), JSONObject().put(FrageJson.WORT, getString(R.string.liste_los)).put(FrageJson.FELDER, felder)) { mit ->
             fun erstes(key: String) = mit.optJSONArray(key)?.optString(0).orEmpty()
-            anlegen(blatt!!, erstes(FuerDichJson.NAME), erstes(ListenTun.WERT).ifEmpty { ListenTun.HAUSHALT })
-        }
-        blatt.dialog.show()
+            anlegen(neu!!, erstes(FuerDichJson.NAME), erstes(ListenTun.WERT).ifEmpty { ListenTun.HAUSHALT })
+        }.also { it.dialog.show() }
     }
 
     /** Refused: the name stays in the field, and why stands under it. */

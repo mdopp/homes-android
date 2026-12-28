@@ -114,6 +114,8 @@ class SkillsTest {
 
     private fun liste(a: AuftraegeActivity) = a.findViewById<ViewGroup>(R.id.skills_liste)
 
+    private fun dazu(a: AuftraegeActivity): View = a.findViewById<View>(R.id.skills_pane).findViewById(R.id.such_dazu)
+
     private fun zeile(a: AuftraegeActivity, titel: String): View {
         val l = liste(a)
         return (0 until l.childCount).map { l.getChildAt(it) }.first { it.contentDescription == titel }
@@ -220,7 +222,7 @@ class SkillsTest {
         assertFalse("no field for a new card on the Skills tab", sichtbar(a, R.id.auftraege_neu))
         warte { a.skills.skills != null }
         val t = texte(liste(a))
-        assertTrue(t.toString(), t.containsAll(listOf("Pflichten (3)", "Grundsätze (1)", "+ Neuer Skill")))
+        assertTrue(t.toString(), t.containsAll(listOf("Pflichten (3)", "Grundsätze (1)")))
         assertTrue(t.toString(), t.contains("Versionen · täglich 05:30"))
         a.findViewById<EditText>(R.id.such_feld).setText("zzz")
         assertEquals("Nichts gefunden für „zzz“. Ein Stück vom Wort reicht.", a.findViewById<TextView>(R.id.skills_status).text.toString())
@@ -284,11 +286,11 @@ class SkillsTest {
         val status = a.findViewById<TextView>(R.id.skills_status)
         warte { status.text.startsWith("Laib") }
         assertTrue(status.text.toString(), status.text.startsWith("Laib gibt Homes die Skills noch nicht."))
-        assertFalse("no „Neuer Skill“ before there is a list", texte(liste(a)).contains("+ Neuer Skill"))
+        assertFalse("no „Neuer Skill“ before there is a list", dazu(a).isShown)
         skillsAntwort = MockResponse().setBody(LISTE)
         status.performClick()
         warte { a.skills.skills != null }
-        assertTrue(texte(liste(a)).contains("+ Neuer Skill"))
+        assertTrue(dazu(a).isShown)
     }
 
     @Test
@@ -300,11 +302,11 @@ class SkillsTest {
         warte { status.text.startsWith("Homes auf der Box") }
         assertEquals("the update brings them: no bare 404", "Homes auf der Box kennt die Skills noch nicht – das kommt mit dem nächsten Homes-Update.\n" +
             "Antippen, um es noch einmal zu versuchen.", status.text.toString())
-        assertFalse(texte(liste(a)).contains("+ Neuer Skill"))
+        assertFalse(dazu(a).isShown)
         skillsAntwort = MockResponse().setBody(LISTE)
         status.performClick()
         warte { a.skills.skills != null }
-        assertTrue("after the update a tap loads them", texte(liste(a)).contains("+ Neuer Skill"))
+        assertTrue("after the update a tap loads them", dazu(a).isShown)
     }
 
     @Test
@@ -312,8 +314,7 @@ class SkillsTest {
         val a = offen()
         a.zeigeTab(AuftraegeActivity.TAB_SKILLS)
         warte { a.skills.skills != null }
-        val neu = (0 until liste(a).childCount).map { liste(a).getChildAt(it) }.first { (it as? TextView)?.text == "+ Neuer Skill" }
-        neu.performClick()
+        dazu(a).performClick()
         warte { a.offen == "t_9" }
         assertEquals("t_9", a.offen)
         assertTrue(synchronized(gesendet) { gesendet.single() }.startsWith("/napi/skills/neu"))

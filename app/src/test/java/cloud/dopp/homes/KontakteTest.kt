@@ -366,8 +366,8 @@ class KontakteTest {
         suchen(a, "Paul")
         a.findViewById<View>(R.id.such_dazu).performClick()
         malenBlatt("kontakte-dazu")
-        assertTrue(worte(blatt()).containsAll(listOf("Wer kommt dazu?", "Selbst eintragen\nName und Nummer tippen", "Zu Homes einladen\nZu Besuch oder als Teil der Familie")))
-        tippen(blatt(), "Selbst eintragen\nName und Nummer tippen")
+        assertTrue(worte(blatt()).containsAll(listOf("Wer kommt dazu?", "Selbst eintragen", "Name und Nummer tippen", "Trägt sich selbst ein", "Gast einladen", "Konto anlegen")))
+        tippen(blatt(), "Selbst eintragen")
         val i = shadowOf(a).nextStartedActivity
         assertEquals(Intent.ACTION_INSERT to "Paul", i.action to i.getStringExtra(ContactsContract.Intents.Insert.NAME))
     }
@@ -421,6 +421,6 @@ class KontakteTest {
             {"uid":"d1","name":"Dora Dach","seite":"/kontakte/d1","zeilen":[]}]}"""
         const val ADMIN = """{"teile":[$HAUS,{"titel":"Meine","kontakte":[
             {"uid":"c1","name":"Clara Feld","text":"Clärchen","seite":"/kontakte/privat/c1","zeilen":[{"art":"telefon","wert":"0170 5678","text":"Mobil"}]}]},
-            {"titel":"Gäste","gaeste":true,"kontakte":[{"uid":"","name":"Emil Ernst","text":"seit heute dabei"}]}]}"""
+            {"titel":"Gäste","gaeste":true,"kontakte":[{"uid":"","name":"Emil Ernst","text":"seit heute dabei"}]}],"einladungen":[{"id":"e1","name":"Emil Ernst","text":"Ist dabei · bis Sonntag"}]}"""
     }
 }

@@ -372,36 +372,33 @@ class HoerenPreviewTest {
         val a = Ablage.von(app)
         a.senderVonHomes(listOf(nord, alt))
         val z = Liste(ctx, a, Speicher.von(app), false, nord.id).zeilen(Ort(Reiter.RADIO))
-        assertEquals(listOf("Radio Nord", "Welle Alt", "ändern"), titel(z))
+        assertEquals(listOf("Radio Nord", "Welle Alt"), titel(z))
         assertEquals(listOf("Pop, Rock · Bremen" to Tat.SPIELT, "Nur auf Lautsprechern" to Tat.DA), z.filterIsInstance<Zeile.Reihe>().map { it.unten to it.tat })
         val v = liste(z, reiter = R.id.hoeren_reiter_radio, laeuft = Spielstand(nord, 0.0, 0.0, spielt = true, springt = false), name = "radio")
         assertEquals("live has no pause", "Stoppen: Radio Nord", knopf(v, 0).contentDescription)
         assertEquals("Stoppen", v.findViewById<View>(R.id.laeuft_pause).contentDescription)
         knopf(v, 1).performClick()
-        v.findViewById<RecyclerView>(R.id.hoeren_liste).findViewHolderForAdapterPosition(2)!!.itemView.performClick()
-        assertEquals(listOf("DA Welle Alt", "oeffnen sender"), getippt)
+        assertEquals(listOf("DA Welle Alt"), getippt)
         assertEquals(listOf("# Radio", "Radio Nord"), titel(suchen("nord")))
         a.senderVonHomes(emptyList())
-        assertEquals(listOf(app.getString(R.string.radio_leer), "ändern"), titel(zeilen(Ort(Reiter.RADIO))))
+        assertEquals(listOf(app.getString(R.string.radio_leer)), titel(zeilen(Ort(Reiter.RADIO))))
     }
 
     @Test
-    fun stationsAreAddedAndDeletedOnOnePage() {
+    fun stationsAreAddedOnTheirPage() {
         val a = Ablage.von(app)
         a.senderVonHomes(listOf(nord, alt))
         val l = Liste(ctx, a, Speicher.von(app), false)
         val eigene = l.senderSeite(null)
-        assertEquals(listOf(app.getString(R.string.radio_wie), "# Eure Sender", "- Radio Nord", "- Welle Alt"), titel(eigene))
-        var v = liste(eigene, kopf = "Radiosender", reiter = null, name = "sender")
-        assertEquals("Löschen: Radio Nord", knopf(v, 2).contentDescription)
-        knopf(v, 2).performClick()
+        assertEquals(listOf(app.getString(R.string.radio_wie)), titel(eigene))
+        liste(eigene, kopf = "Radiosender", reiter = null, name = "sender")
         val neu = Stueck.radio("https://see.example/live", "Radio Nordsee", null, null, "Klassik · Hamburg")
         val treffer = l.senderSeite(listOf(nord to false, neu to false))
         assertEquals("what the house has is not offered again", listOf("= Radio Nord", "+ Radio Nordsee"), titel(treffer))
-        v = liste(treffer, kopf = "Radiosender", reiter = null, suche = "nord", name = "sender-suche")
+        val v = liste(treffer, kopf = "Radiosender", reiter = null, suche = "nord", name = "sender-suche")
         assertFalse(knopf(v, 0).isClickable)
         knopf(v, 1).performClick()
-        assertEquals(listOf("weg Radio Nord", "dazu Radio Nordsee"), getippt)
+        assertEquals(listOf("dazu Radio Nordsee"), getippt)
         assertEquals(listOf(app.getString(R.string.suche_nichts, "xyz")), titel(l.senderSeite(emptyList(), "xyz")))
     }
 
@@ -533,7 +530,7 @@ class HoerenPreviewTest {
         regal()
         val a = Ablage.von(app)
         val z = zeilen(Ort(Reiter.BUECHER))
-        assertEquals(listOf("sortiert", "Ida Falk: 3 Hörbücher", "# Einzelne Hörbücher", "Der weiße Wal", "Die geheime Insel"), titel(z))
+        assertEquals(listOf("Ida Falk: 3 Hörbücher", "# Einzelne Hörbücher", "Der weiße Wal", "Die geheime Insel"), titel(z))
         liste(z, reiter = R.id.hoeren_reiter_buecher, name = "buecher")
         val falk = zeilen(Ort(autor = "Ida Falk"))
         assertEquals("as one counts", listOf(1, 2, 10).map { "Die Sternwarte, Band $it" }, titel(falk))
@@ -546,7 +543,7 @@ class HoerenPreviewTest {
         a.ordnen(Ordnung.DAZU)
         assertEquals(listOf(2, 1, 10).map { "Die Sternwarte, Band $it" }, titel(zeilen(Ort(autor = "Ida Falk")).drop(1)))
         a.ordnen(Ordnung.GEHOERT)
-        assertEquals("Der weiße Wal", titel(zeilen(Ort(Reiter.BUECHER)))[3])
+        assertEquals("Der weiße Wal", titel(zeilen(Ort(Reiter.BUECHER)))[2])
     }
 
     /** Owner's phone, 2026-12-24: „Abbrechen“ and „Löschen“ stood black on grey. */
@@ -556,7 +553,7 @@ class HoerenPreviewTest {
         val a = Robolectric.buildActivity(HoerenActivity::class.java).setup().get()
         a.halten(eins)
         val d = ShadowDialog.getLatestDialog()
-        assertEquals(a.getColor(R.color.gestaltung_accent_ink), d.findViewById<TextView>(R.id.ar_label).currentTextColor)
+        assertEquals(a.getColor(R.color.gestaltung_bad), d.findViewById<TextView>(R.id.ar_label).currentTextColor)
         malen(d.window!!.decorView, "frage", h = 700)
         a.findViewById<View>(R.id.hoeren_sortieren).performClick()
         malen(ShadowDialog.getLatestDialog().window!!.decorView, "sortieren", h = 700)

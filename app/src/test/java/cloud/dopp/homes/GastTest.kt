@@ -352,7 +352,7 @@ class GastTest {
                 "Der Specht" in worte(a)
             }
             assertEquals("the books are the hosts'", !gast, a.findViewById<View>(R.id.hoeren_reiter_buecher).isShown)
-            assertEquals("subscribing too", !gast, a.getString(R.string.hoeren_dazu) in worte(a))
+            assertEquals("subscribing too", !gast, a.findViewById<View>(R.id.such_dazu).isShown)
             val seite = Robolectric.buildActivity(HoerenActivity::class.java, HoerenActivity.intent(ctx()).putExtra("feed", ADRESSE)).setup().visible().get()
             bis("its episodes") {
                 ruhig(seite)
