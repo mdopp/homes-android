@@ -2094,6 +2094,7 @@ object Napi {
         const val SOLAR = "solar"
         const val BEZUG = "bezug"
         const val EINSP = "einsp"
+        const val GELADEN = "geladen"
         const val NETZ = "netz"
         const val AKKU = "akku"
     }

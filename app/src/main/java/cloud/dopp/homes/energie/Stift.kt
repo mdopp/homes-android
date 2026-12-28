@@ -43,6 +43,9 @@ internal class Stift(private val ctx: Context) {
 
     fun flaeche(@ColorInt c: Int, durch: Float = 1f) = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = ColorUtils.setAlphaComponent(c, (durch * VOLL).toInt()) }
 
+    /** The series [id]'s; what went into the battery fainter than what came out of it. */
+    fun reihe(id: String) = flaeche(farbe(Companion.reihe(id)), if (id == EnergieJson.GELADEN) HALB else 1f)
+
     fun strich(@ColorInt c: Int, dick: Float, durch: Float = 1f) = flaeche(c, durch).apply {
         style = Paint.Style.STROKE
         strokeWidth = dick
@@ -70,6 +73,7 @@ internal class Stift(private val ctx: Context) {
         private const val DECKT = 0.85f
         private const val KACHEL = 5f
         private const val LINIE = 0.4f
+        private const val HALB = 0.45f
         private const val SCHRAEG = 45f
         private const val GANZ_AB = 99.95
 
@@ -79,6 +83,7 @@ internal class Stift(private val ctx: Context) {
         @ColorRes fun reihe(id: String): Int = when (id) {
             EnergieJson.SOLAR -> R.color.energie_solar
             EnergieJson.BEZUG -> R.color.energie_netz
+            EnergieJson.AKKU, EnergieJson.GELADEN -> R.color.energie_akku
             else -> R.color.energie_einsp
         }
 

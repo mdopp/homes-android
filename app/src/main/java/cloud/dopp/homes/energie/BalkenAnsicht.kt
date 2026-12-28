@@ -11,6 +11,7 @@ import android.view.View
 import android.view.ViewConfiguration
 import androidx.core.view.ViewCompat
 import cloud.dopp.homes.R
+import cloud.dopp.homes.data.Napi.EnergieJson
 import java.text.NumberFormat
 import java.util.Locale
 import kotlin.math.abs
@@ -19,19 +20,21 @@ import kotlin.math.log10
 import kotlin.math.pow
 
 /**
- * kWh by hour, day or month: upwards what came in, made here and from the grid; downwards what went out. Hatched in their
+ * kWh by hour, day or month: upwards what the house used, from the sun, the battery and the grid; downwards what went into
+ * the battery and the grid (owner 2026-12-28, of a day lived from the battery: „wirkt falsch“). Hatched in their
  * colours: what the rest of the time may bring; grey and wider behind them: the same time before, the day's hatched too
  * (owner 2026-12-28). A tap or a finger along them chooses one, the same one again none.
  */
 class BalkenAnsicht @JvmOverloads constructor(ctx: Context, attrs: AttributeSet? = null) : View(ctx, attrs) {
-    /** What came [rein], from the sun and the grid, and went out. */
-    class Menge(val solar: Float, val bezug: Float, val einsp: Float) {
-        val rein get() = solar + bezug
+    /** What the house used, from the sun, the battery and the grid, and what went [weg]. */
+    class Menge(val solar: Float, val bezug: Float, val einsp: Float, val akku: Float = 0f, val geladen: Float = 0f) {
+        val rein get() = solar + akku + bezug
+        val weg get() = einsp + geladen
     }
 
     class Saeule(val kurz: String, val da: Menge, val dazu: Menge, val vorher: Menge?) {
         val oben get() = maxOf(da.rein + dazu.rein, vorher?.rein ?: 0f)
-        val unten get() = maxOf(da.einsp + dazu.einsp, vorher?.einsp ?: 0f)
+        val unten get() = maxOf(da.weg + dazu.weg, vorher?.weg ?: 0f)
     }
 
     private var saeulen: List<Saeule> = emptyList()
@@ -124,7 +127,7 @@ class BalkenAnsicht @JvmOverloads constructor(ctx: Context, attrs: AttributeSet?
     private fun Canvas.vorher(m: Menge, x: Float, breit: Float, mehr: Float, null0: Float, kwh: Float) {
         val p = if (gestern) stift.schraffur(stift.farbe(R.color.gestaltung_muted)) else stift.flaeche(stift.grau(Stift.DAMALS))
         stueck(x - mehr, breit + 2 * mehr, null0, -m.rein * kwh, p)
-        stueck(x - mehr, breit + 2 * mehr, null0 + LUECKE * dp, m.einsp * kwh, p)
+        stueck(x - mehr, breit + 2 * mehr, null0 + LUECKE * dp, m.weg * kwh, p)
     }
 
     /** What is measured, then what may still come, away from the line; the last piece is rounded. */
@@ -139,11 +142,9 @@ class BalkenAnsicht @JvmOverloads constructor(ctx: Context, attrs: AttributeSet?
                 y += richtung * h
             }
         }
-        val solar = stift.farbe(R.color.energie_solar)
-        val netz = stift.farbe(R.color.energie_netz)
-        val einsp = stift.farbe(R.color.energie_einsp)
-        stapel(listOf(s.da.solar to stift.flaeche(solar), s.dazu.solar to stift.schraffur(solar), s.da.bezug to stift.flaeche(netz), s.dazu.bezug to stift.schraffur(netz)), null0, -1)
-        stapel(listOf(s.da.einsp to stift.flaeche(einsp), s.dazu.einsp to stift.schraffur(einsp)), null0 + LUECKE * dp, 1)
+        fun teile(id: String, wie: (Menge) -> Float): List<Pair<Float, Paint>> = listOf(wie(s.da) to stift.reihe(id), wie(s.dazu) to stift.schraffur(stift.farbe(Stift.reihe(id))))
+        stapel(teile(EnergieJson.SOLAR, Menge::solar) + teile(EnergieJson.AKKU, Menge::akku) + teile(EnergieJson.BEZUG, Menge::bezug), null0, -1)
+        stapel(teile(EnergieJson.EINSP, Menge::einsp) + teile(EnergieJson.GELADEN, Menge::geladen), null0 + LUECKE * dp, 1)
     }
 
     /** From [y] on by [hoch], up when below 0; its far end [rund]. */

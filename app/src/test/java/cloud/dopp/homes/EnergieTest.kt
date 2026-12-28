@@ -54,7 +54,11 @@ class EnergieTest {
         }
     }
 
-    private fun menge(solar: Double, bezug: Double, einsp: Double) = JSONObject(mapOf("solar" to solar, "bezug" to bezug, "einsp" to einsp))
+    /** As a house with a battery: a third of what stayed of the sun went through it. */
+    private fun menge(solar: Double, bezug: Double, einsp: Double): JSONObject {
+        val akku = (solar - einsp).coerceAtLeast(0.0) / 3
+        return JSONObject(mapOf("solar" to (solar - einsp).coerceAtLeast(0.0) - akku, "akku" to akku, "bezug" to bezug, "geladen" to akku, "einsp" to einsp))
+    }
 
     private fun balken(kurz: String, satz: String, kwh: JSONObject?, dazu: Map<String, Any?> = emptyMap()) = JSONObject(mapOf("kurz" to kurz, "satz" to satz, "kwh" to (kwh ?: JSONObject()))).apply {
         if (kwh != null) put("woher", "0,6 von der Sonne · 0,2 aus dem Netz").put("dinge", "Waschmaschine 0,5 kWh · Rest 0,3 kWh")
@@ -253,7 +257,7 @@ class EnergieTest {
     fun beforeTodaysFirstValueTheNumbersAreYesterdays() {
         val a = seite(Wann.NACHT)
         bis("yesterday's") { "92 %" in worte(a) }
-        assertTrue(worte(a).containsAll(listOf("16,8 kWh hat das Haus gestern verbraucht", "25,3 kWh", "gestern", "Gestern insgesamt")))
+        assertTrue(worte(a).containsAll(listOf("16,8 kWh hat das Haus gestern verbraucht", "10,3 kWh", "aus dem Akku", "in den Akku", "gestern", "Gestern insgesamt")))
         assertFalse(worte(a).any { "noch keine Werte" in it })
     }
 
@@ -261,7 +265,7 @@ class EnergieTest {
     fun theYearStandsAgainstTheLastOne() {
         val a = seite(Wann.MITTAG)
         zeit(a, R.id.energie_jahr, "77 %")
-        assertTrue(worte(a).containsAll(listOf("Gegen letztes Jahr", "Von der Sonne", "6 % mehr Sonne · besser", "2025", "geschätzt", "Bis gestern gemessen, der Rest geschätzt wie im Vorjahr.")))
+        assertTrue(worte(a).containsAll(listOf("Gegen letztes Jahr", "Von der Sonne erzeugt", "6 % mehr Sonne · besser", "2025", "geschätzt", "Bis gestern gemessen, der Rest geschätzt wie im Vorjahr.")))
         assertEquals("2026: 4.290 Kilowattstunden bis gestern, geschätzt 5.010 im Ganzen. 2025: 4.040 bis zum selben Tag, 4.760 im Ganzen.", a.findViewById<View>(R.id.gegen_balken).contentDescription)
     }
 

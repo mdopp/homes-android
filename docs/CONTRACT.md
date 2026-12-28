@@ -1897,7 +1897,8 @@ to check (`verbindung/BoxWeg.kt`, channel `box`, low importance).
 - **`GET /napi/energie`** `?zeitraum=` → `{hinweis?, jetzt?, zeitraum, titel?, summe?, balken?, wahl, heute, vergleich?}`: what
   flows now, a span's bars and sums; every word and number is Homes'. Drawn since 2026-12-28 („Ja bitte genau so bauen!“):
   `jetzt` `{satz?, nacht?, knoten: [{id, zahl, text, watt?, voll?}]}` is the house (`watt` of `netz` and `akku`: into it above
-  0); `summe` and, for `tag`, `gestern` have `{eigen?, kwh, dinge?}`; a bar `{kurz, satz, woher?, dinge?, kwh, geschaetzt?,
+  0); every `kwh` is what the house used, `solar` + `akku` + `bezug`, and what went on, `geladen` + `einsp` (owner 2026-12-28);
+  `summe` and, for `tag`, `gestern` have `{eigen?, kwh, dinge?}`; a bar `{kurz, satz, woher?, dinge?, kwh, geschaetzt?,
   vorjahr?, gestern?}`. The day runs from midnight to midnight over yesterday's hatched hours; without a `summe` yet the
   numbers are `gestern`'s and say so, and `hinweis` is not shown. `gegen` `{jahr, text, zeilen: [{id, ist, rest, vorjahr?,
   vorjahr_rest?, satz?, gut?, text?}]}` is this month or year against the last. A box without these shows the bars alone.
