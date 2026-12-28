@@ -35,7 +35,7 @@ class BoxenBlatt(private val a: Activity, private val wiedergabe: Wiedergabe, pr
     private fun zeigen(boxen: List<Box>) {
         val hier = a.getString(R.string.boxen_hier)
         blatt.leeren()
-        blatt.mit(R.drawable.ic_handy, a.getString(R.string.boxen_handy), hier.takeIf { dort == null }) { if (dort != null) wiedergabe.hierWeiter(s) }
+        blatt.mit(R.drawable.ic_handy, a.getString(R.string.dieses_handy), hier.takeIf { dort == null }) { if (dort != null) wiedergabe.hierWeiter(s) }
         boxen.forEach { b -> blatt.mit(R.drawable.ic_lautsprecher, b.name, hier.takeIf { b.id == dort?.id }) { wiedergabe.dorthin(s, b) } }
         if (KannStore.kann(a)?.nennt(Liste.MEHR, KannKey.PARTY) == true) blatt.mit(R.layout.item_party) { PartyBlatt(a, dort, hinten) }
     }

@@ -1,7 +1,6 @@
 package cloud.dopp.homes.ui
 
 import android.app.Activity
-import android.app.AlertDialog
 import android.content.Context
 import android.content.Intent
 import android.content.res.Configuration
@@ -18,9 +17,9 @@ import androidx.activity.ComponentActivity
 import androidx.annotation.ColorRes
 import androidx.annotation.DrawableRes
 import androidx.core.content.ContextCompat
+import androidx.core.content.edit
 import androidx.core.content.pm.ShortcutInfoCompat
 import androidx.core.content.pm.ShortcutManagerCompat
-import androidx.core.content.edit
 import androidx.core.graphics.ColorUtils
 import androidx.core.graphics.applyCanvas
 import androidx.core.graphics.createBitmap
@@ -36,12 +35,13 @@ import cloud.dopp.homes.hoeren.musik.MusikActivity
 import cloud.dopp.homes.hoeren.musik.Sammlung
 import cloud.dopp.homes.hoeren.player.Ablage
 import cloud.dopp.homes.hoeren.player.Bilder
-import cloud.dopp.homes.hoeren.player.HoerenWidget
 import cloud.dopp.homes.hoeren.player.HoerenActivity
+import cloud.dopp.homes.hoeren.player.HoerenWidget
 import cloud.dopp.homes.hoeren.player.Reiter
 import cloud.dopp.homes.hoeren.player.SpielerActivity
 import cloud.dopp.homes.hoeren.player.Stueck
 import cloud.dopp.homes.kann.KannStore
+import cloud.dopp.homes.widget.Frage
 import cloud.dopp.homes.widget.WidgetPin
 import kotlin.concurrent.thread
 
@@ -105,9 +105,7 @@ object KachelIcon {
         welches(ctx, seiten + (ctx.getString(R.string.kachel_player) to { WidgetPin.request(ctx, HoerenWidget::class.java) }))
     }
 
-    private fun welches(ctx: Context, wahl: List<Pair<String, () -> Unit>>) {
-        AlertDialog.Builder(ctx).setTitle(R.string.kachel_welches).setItems(wahl.map { it.first }.toTypedArray()) { _, i -> wahl[i].second() }.show()
-    }
+    private fun welches(a: Activity, wahl: List<Pair<String, () -> Unit>>) = Frage.wahl(a, R.string.kachel_welches, wahl.map { it.first }) { wahl[it].second() }
 
     /** „Dein Mix“, a playlist or an album, held in the music (owner 2026-12-25). */
     fun musik(ctx: Context, o: MOrt, name: String) = cover(ctx, (if (o.art == Art.ALBUM) ALBUM else MUSIK) + o.was, name, R.drawable.ic_playlist, COVER) {

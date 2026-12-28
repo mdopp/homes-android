@@ -52,6 +52,7 @@ abstract class SuchBlatt(@StringRes titel: Int, seite: String, lesen: Napi.Endpo
         feld = findViewById(R.id.such_feld)
         feld.setHint(hinweis)
         findViewById<ImageButton>(R.id.such_dazu).apply {
+            isVisible = true
             contentDescription = getString(dazu)
             setOnClickListener { neu() }
         }

@@ -43,7 +43,7 @@
             android:layout_width="@dimen/auftrag_knopf"
             android:layout_height="@dimen/auftrag_knopf"
             android:background="?android:attr/selectableItemBackgroundBorderless"
-            android:contentDescription="@string/auftraege_anhang"
+            android:contentDescription="@string/wort_anhaengen"
             android:src="@drawable/ic_anhang" />
 
         <FrameLayout

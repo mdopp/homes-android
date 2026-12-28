@@ -26,9 +26,9 @@
         android:layout_width="48dp"
         android:layout_height="48dp"
         android:background="?android:attr/selectableItemBackgroundBorderless"
-        android:contentDescription="@string/jetzt_weg"
+        android:contentDescription="@string/wort_ausblenden"
         android:gravity="center"
-        android:text="@string/jetzt_x"
+        android:text="@string/wort_x"
         android:textColor="@color/gestaltung_muted"
         android:textSize="20sp" />
 </LinearLayout>

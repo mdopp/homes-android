@@ -28,7 +28,7 @@ class PartyBlatt(private val a: Activity, private val box: Box?, private val hin
         dialog.behavior.state = BottomSheetBehavior.STATE_EXPANDED
         dialog.behavior.skipCollapsed = true
         dialog.show()
-        fragen(R.string.party_fragt) { it.party() }
+        fragen(R.string.wort_moment) { it.party() }
     }
 
     private fun fragen(wort: Int, was: (HoerenClient) -> Antwort<Party>) {
@@ -40,7 +40,7 @@ class PartyBlatt(private val a: Activity, private val box: Box?, private val hin
                 if (!dialog.isShowing) return@runOnUiThread
                 if (r is Antwort.Ok) return@runOnUiThread zeigen(r.wert)
                 sagt.text = Abgleich.warum(a, r)
-                tun(R.string.party_nochmal) { fragen(R.string.party_fragt) { it.party() } } // how it stands is not known now
+                tun(R.string.wort_noch_einmal) { fragen(R.string.wort_moment) { it.party() } } // how it stands is not known now
             }
         }
     }
@@ -58,7 +58,7 @@ class PartyBlatt(private val a: Activity, private val box: Box?, private val hin
             text = bis(p)
         }
         knopf.isVisible = !p.an || p.bis > 0
-        if (p.an) tun(R.string.party_beenden) { fragen(R.string.party_endet) { it.party(false) } } else tun(R.string.party_starten) { fragen(R.string.party_startet) { it.party(true) } }
+        if (p.an) tun(R.string.party_beenden) { fragen(R.string.party_endet) { it.party(false) } } else tun(R.string.party_starten) { fragen(R.string.wort_startet) { it.party(true) } }
     }
 
     private fun tun(wort: Int, was: () -> Unit) {

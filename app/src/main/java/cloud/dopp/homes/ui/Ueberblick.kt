@@ -150,7 +150,7 @@ object Ueberblick {
             HOEREN -> R.string.hinweis_hoeren
             "gesehen" -> R.string.hinweis_sehen
             DATEIEN -> R.string.laufwerk_kachel_an
-            else -> R.string.hinweis_seite
+            else -> R.string.wort_antippen
         },
     )
 

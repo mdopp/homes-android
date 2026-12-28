@@ -29,7 +29,7 @@ object Spuren {
     fun stand(ctx: Context, m: Modul?): String {
         val res = when (m?.spurId) {
             "fehlt" -> R.string.spur_fehlt
-            "aus" -> R.string.spur_aus
+            "aus" -> R.string.wort_ausgeschaltet
             "angefordert" -> R.string.spur_angefordert
             "wartet" -> R.string.spur_wartet
             "abgelehnt" -> R.string.spur_abgelehnt

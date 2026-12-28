@@ -115,7 +115,7 @@ class EinladenActivity : KartenBlatt(R.string.gaeste, HomesPages.GAESTE, Napi.GA
             zurueck.isEnabled = formular
         }
         findViewById<Kopf>(R.id.blatt_titel).text = when {
-            formular -> getString(R.string.einladen)
+            formular -> getString(R.string.wort_einladen)
             e != null -> e.optString(FuerDichJson.NAME)
             else -> getString(R.string.gaeste)
         }
@@ -168,7 +168,7 @@ class EinladenActivity : KartenBlatt(R.string.gaeste, HomesPages.GAESTE, Napi.GA
         zeile(karte(inhalt, getString(R.string.gaeste_darf)), null, e.optString(GaesteJson.DARF))
         val drin = objekte(e, GaesteJson.DABEI)
         if (drin.isNotEmpty()) karte(inhalt, getString(R.string.gaeste_dabei)).let { k -> drin.forEach { person(k, it) } }
-        unten(R.string.einladen_qr) { code(id, it) }
+        unten(R.string.wort_qr_zeigen) { code(id, it) }
         unten(R.string.gaeste_beenden, leise = true) {
             antworten(
                 JSONObject().put(FuerDichJson.TUN, GastNeu.BEENDEN).put(FuerDichJson.NAME, id)
@@ -225,7 +225,7 @@ class EinladenActivity : KartenBlatt(R.string.gaeste, HomesPages.GAESTE, Napi.GA
     /** A new code at once: Homes keeps no old one to show. The one made on this screen stays good, it may be on its way to someone. */
     private fun code(id: String, knopf: TextView) {
         if (link?.first == id) return zeigen()
-        tun(Napi.GAESTE_TUN, JSONObject().put(FuerDichJson.TUN, GastNeu.NEUER).put(FuerDichJson.NAME, id), knopf, R.string.fuer_dich_moment) { o -> neu(id, o) }
+        tun(Napi.GAESTE_TUN, JSONObject().put(FuerDichJson.TUN, GastNeu.NEUER).put(FuerDichJson.NAME, id), knopf, R.string.wort_moment) { o -> neu(id, o) }
     }
 
     private fun neu(id: String, o: JSONObject?) {
@@ -249,7 +249,7 @@ class EinladenActivity : KartenBlatt(R.string.gaeste, HomesPages.GAESTE, Napi.GA
         }
         d.findViewById<View>(R.id.gast_nfc)?.setOnClickListener {
             d.dismiss()
-            angebot.starten(getString(R.string.einladen), AustauschActivity.ndef(url))
+            angebot.starten(getString(R.string.wort_einladen), AustauschActivity.ndef(url))
         }
         d.window?.let { w -> w.attributes = w.attributes.apply { screenBrightness = WindowManager.LayoutParams.BRIGHTNESS_OVERRIDE_FULL } }
         d.show()
@@ -274,7 +274,7 @@ class EinladenActivity : KartenBlatt(R.string.gaeste, HomesPages.GAESTE, Napi.GA
             check(DAUER.entries.first { it.value == tage }.key)
             setOnCheckedChangeListener { _, id -> tage = DAUER.getValue(id) }
         }
-        unten(R.string.einladen_los, los = ::anlegen)
+        unten(R.string.wort_einladen, los = ::anlegen)
     }
 
     /** A room as a whole; its things one by one only when asked for, or when they are in no room. */

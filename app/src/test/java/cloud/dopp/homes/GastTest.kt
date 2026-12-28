@@ -10,7 +10,6 @@ import android.view.ViewGroup
 import android.widget.Button
 import android.widget.EditText
 import android.widget.TextView
-import androidx.appcompat.app.AlertDialog
 import androidx.core.view.isVisible
 import androidx.test.core.app.ApplicationProvider
 import androidx.work.WorkManager
@@ -289,7 +288,7 @@ class GastTest {
             val wer = if (gast) "gast" else "haus"
             val a = hoeren(Reiter.MUSIK, "Küchenparty")
             malen(a, "gleich-hoeren-$wer")
-            assertEquals(gast, "Entdecken" !in worte(a) && !a.findViewById<View>(R.id.hoeren_plus).isShown)
+            assertEquals(gast, "Entdecken" !in worte(a) && !a.findViewById<View>(R.id.such_dazu).isShown)
             val r = hoeren(Reiter.RADIO, "Hafenradio")
             malen(r, "gleich-radio-$wer")
             Sammlung.von(ctx()).mitSchlange(Schlange(listOf("l1", "l2"), 0, 0))
@@ -321,7 +320,7 @@ class GastTest {
         a.neuePlaylist()
         shadowOf(Looper.getMainLooper()).idle()
         dialog().filterIsInstance<EditText>().single().setText("Zum Tanzen")
-        (ShadowDialog.getLatestDialog() as AlertDialog).getButton(AlertDialog.BUTTON_POSITIVE).performClick()
+        ShadowDialog.getLatestDialog().findViewById<android.view.View>(R.id.ar_knopf).performClick()
         bis("it is there") {
             malen(a, "gerollt")
             "Zum Tanzen" in worte(a)

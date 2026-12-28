@@ -145,7 +145,7 @@ class AustauschActivity : AppCompatActivity() {
     /** Whether a session goes on or was; before it only what one may choose stands there. */
     private fun laeuft(ja: Boolean) {
         listOf(stand, findViewById(R.id.austausch_beenden)).forEach { it.isVisible = ja }
-        freigeben.setText(if (ja) R.string.austausch_freigeben else R.string.kontakte_teilen)
+        freigeben.setText(if (ja) R.string.austausch_freigeben else R.string.wort_teilen)
         freigeben.isVisible = !(ja && getippt)
     }
 
@@ -392,7 +392,7 @@ class AustauschActivity : AppCompatActivity() {
         findViewById<View>(R.id.austausch_fortschritt).isVisible = false
         findViewById<View>(R.id.austausch_wartet).isVisible = false
         freigeben.isEnabled = false
-        findViewById<Button>(R.id.austausch_beenden).setText(R.string.inhalt_zu)
+        findViewById<Button>(R.id.austausch_beenden).setText(R.string.wort_schliessen)
     }
 
     /** [link] as the QR code, the screen bright for it; null: gone. */

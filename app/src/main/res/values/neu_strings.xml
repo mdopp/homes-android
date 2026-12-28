@@ -13,10 +13,8 @@
     <string name="neu_geladen">Version %1$s ist geladen · Installieren</string>
     <string name="neu_fehler">%1$s Tippe hier, dann geht es weiter.</string>
     <string name="neu_erlauben">Android will einmal wissen, ob Homes Apps installieren darf. Schalte es auf der nächsten Seite ein und geh zurück, dann lädt die neue Version.</string>
-    <string name="neu_weiter">Weiter</string>
     <string name="neu_musik">Was du gerade auf diesem Gerät hörst, hört dabei auf.</string>
     <string name="neu_los">Aktualisieren</string>
-    <string name="neu_noch_einmal">Noch einmal versuchen</string>
     <string name="neu_browser">Im Browser laden</string>
     <string name="neu_kam_nicht">Die neue Version ist nicht angekommen. Vielleicht fehlt gerade das Internet.</string>
     <string name="neu_kein_platz">Auf diesem Gerät ist zu wenig Platz für die neue Version.</string>

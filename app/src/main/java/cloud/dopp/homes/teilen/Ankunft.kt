@@ -142,7 +142,7 @@ class Ankunft(
         val knopf = if (z.isEmpty() && neu.isVisible) neu else ja
         val vorher = knopf.text
         listOf(ja, neu, spaeter).forEach { it.isEnabled = false }
-        knopf.setText(R.string.ankunft_speichert)
+        knopf.setText(R.string.wort_speichert)
         thread(name = "austausch-uebernehmen") {
             val antwort = c.uebernehmen(id, z)
             val geschrieben = (antwort as? Antwort.Uebernommen)?.let { u -> u.korrektur?.let(::schreiben) ?: true } // none: nothing new

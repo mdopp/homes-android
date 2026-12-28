@@ -38,7 +38,7 @@ class SkillsAnsicht(private val a: AuftraegeActivity) {
     private var geladenUm = 0L
     private val aktion = Skills.Aktion()
 
-    private val suche: EditText = a.findViewById(R.id.skills_suche)
+    private val suche: EditText = a.findViewById(R.id.such_feld)
     private val status: TextView = a.findViewById(R.id.skills_status)
     private val liste: LinearLayout = a.findViewById(R.id.skills_liste)
     private val titel: TextView = a.findViewById(R.id.skill_titel)
@@ -50,9 +50,9 @@ class SkillsAnsicht(private val a: AuftraegeActivity) {
     private var neuFehler: String? = null
 
     init {
+        suche.setHint(R.string.skills_suchen)
         suche.doAfterTextChanged { listeZeichnen() }
         status.setOnClickListener { if (fehler != null) laden(immer = true) }
-        a.findViewById<View>(R.id.skill_zurueck).setOnClickListener { a.waehleSkill(null) }
         bearbeiten.setOnClickListener { gewaehlt()?.let { s -> los(bearbeiten, detailFehler, BEARBEITEN) { it.skillBearbeiten(s.name, null) } } }
         ausprobieren.setOnClickListener { gewaehlt()?.let { s -> los(ausprobieren, detailFehler, AUSPROBIEREN) { it.skillAusprobieren(s.name) } } }
     }
@@ -111,7 +111,7 @@ class SkillsAnsicht(private val a: AuftraegeActivity) {
         status.text = when {
             alle == null && fehler != null -> fehler + "\n" + a.getString(R.string.skills_nochmal)
             fehler != null -> a.getString(R.string.vorrat_alt, fehler) + "\n" + a.getString(R.string.skills_nochmal)
-            alle == null -> a.getString(R.string.auftraege_laedt)
+            alle == null -> a.getString(R.string.wort_laedt)
             alle.isEmpty() -> a.getString(R.string.skills_leer)
             gruppen.isEmpty() -> a.getString(R.string.suche_nichts, q)
             else -> null
@@ -205,7 +205,7 @@ class SkillsAnsicht(private val a: AuftraegeActivity) {
 
     /** The two buttons and the sentence under them as the action stands: „läuft …“ on the one that runs, both held. */
     private fun knoepfe() {
-        bearbeiten.text = a.getString(if (aktion.laeuft == BEARBEITEN) R.string.skills_laeuft else R.string.skills_bearbeiten)
+        bearbeiten.text = a.getString(if (aktion.laeuft == BEARBEITEN) R.string.skills_laeuft else R.string.wort_bearbeiten)
         ausprobieren.text = a.getString(if (aktion.laeuft == AUSPROBIEREN) R.string.skills_laeuft else R.string.skills_ausprobieren)
         bearbeiten.isEnabled = aktion.laeuft == null
         ausprobieren.isEnabled = aktion.laeuft == null

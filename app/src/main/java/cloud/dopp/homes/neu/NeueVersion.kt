@@ -72,7 +72,7 @@ internal class NeueVersion(
         when (val l = lauf) {
             is Lauf.Laedt -> Unit
             is Lauf.Geladen -> mitMusik { installieren(l) }
-            is Lauf.Fehler -> frage(l.satz, ActionItem(R.string.neu_noch_einmal, ActionTone.PRIMARY), ActionItem(R.string.neu_browser, icon = R.drawable.ic_webseite)) { i ->
+            is Lauf.Fehler -> frage(l.satz, ActionItem(R.string.wort_noch_einmal, ActionTone.PRIMARY), ActionItem(R.string.neu_browser, icon = R.drawable.ic_webseite)) { i ->
                 if (i == 0) anfangen() else Seitenfenster.oeffnen(a, Herunterladen.adresse(v).toUri())
             }
             null -> anfangen()
@@ -81,7 +81,7 @@ internal class NeueVersion(
 
     private fun anfangen() = mitMusik {
         if (darf()) return@mitMusik laden()
-        frage(R.string.neu_erlauben, ActionItem(R.string.neu_weiter, ActionTone.PRIMARY)) { erlauben() }
+        frage(R.string.neu_erlauben, ActionItem(R.string.wort_weiter, ActionTone.PRIMARY)) { erlauben() }
     }
 
     /** What plays on this phone stops when Android puts the new version in: said before, never done unasked. */

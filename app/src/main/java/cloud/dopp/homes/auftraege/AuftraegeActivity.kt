@@ -110,7 +110,6 @@ class AuftraegeActivity : ComponentActivity() {
         savedInstanceState?.takeIf { it.containsKey(GELESEN) }?.let { karte.wieder(it.getInt(GELESEN)) }
         neu = Eingabe(this, findViewById(R.id.auftraege_neu), null)
         einruecken()
-        findViewById<View>(R.id.auftraege_zurueck).setOnClickListener { oeffne(null) }
         findViewById<View>(R.id.auftraege_tab_auftraege).setOnClickListener { zeigeTab(TAB_AUFTRAEGE) }
         findViewById<View>(R.id.auftraege_tab_skills).setOnClickListener { zeigeTab(TAB_SKILLS) }
         findViewById<View>(R.id.auftraege_tab_automationen).run {
@@ -127,7 +126,7 @@ class AuftraegeActivity : ComponentActivity() {
     /** The list and the skills as Homes said them last time, drawn at once (read off the main thread); Homes' answer,
      *  when it comes, draws over them in place. Nothing kept: „Lädt …“ until it answers. */
     private fun ausVorrat() {
-        if (!geladen) findViewById<TextView>(R.id.auftraege_liste_status).setText(R.string.auftraege_laedt)
+        if (!geladen) findViewById<TextView>(R.id.auftraege_liste_status).setText(R.string.wort_laedt)
         offen?.let(::karteAusVorrat) // opened by a link: its card too
         thread(name = "auftraege-vorrat") {
             val liste = Vorrat.lies(this, AuftraegeClient.VORRAT_LISTE)?.let { AuftraegeClient.kartenAus(HomesHttp.json(it)) }
@@ -298,7 +297,6 @@ class AuftraegeActivity : ComponentActivity() {
         zeige(R.id.auftraege_karte_pane, p.rechts)
         zeige(R.id.skill_detail, p.detail)
         zeige(R.id.auftraege_karte_inhalt, !p.detail)
-        zeige(R.id.skill_zurueck, !zwei)
         val skillsTab = tab == TAB_SKILLS
         tabZeigen(skillsTab)
         // side by side: the list two fifths of the width, the card the rest; else each the whole width
@@ -309,7 +307,6 @@ class AuftraegeActivity : ComponentActivity() {
         } else {
             LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.MATCH_PARENT)
         }
-        zeige(R.id.auftraege_zurueck, !zwei)
         zurListe.isEnabled = p.zurueck
         // unfolded with a card open: only the card's field, not a second one for a new card beside it; none on the Skills tab
         zeige(R.id.auftraege_neu, !skillsTab && Ansicht.neuesFeld(zwei, offen != null))

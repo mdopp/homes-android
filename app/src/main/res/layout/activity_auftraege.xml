@@ -55,14 +55,11 @@
             android:orientation="vertical"
             android:visibility="gone">
 
-            <EditText
-                android:id="@+id/skills_suche"
-                style="@style/Widget.Homes.Suche"
-                android:importantForAutofill="no"
+            <include
+                layout="@layout/such_feld"
                 android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginBottom="@dimen/space_xs"
-                android:hint="@string/skills_suchen" />
+                android:layout_height="52dp"
+                android:layout_marginBottom="@dimen/space_xs" />
 
             <TextView
                 android:id="@+id/skills_status"
@@ -71,7 +68,7 @@
                 android:layout_height="wrap_content"
                 android:paddingTop="@dimen/space_sm"
                 android:paddingBottom="@dimen/space_sm"
-                android:text="@string/auftraege_laedt" />
+                android:text="@string/wort_laedt" />
 
             <!-- the rest of the pane: the last child gets what the field and the line left (no nested weight) -->
             <ScrollView
@@ -95,7 +92,7 @@
             style="@style/Text.Homes.Body"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="@string/auftraege_laedt" />
+            android:text="@string/wort_laedt" />
 
         <ScrollView
             android:id="@+id/auftraege_liste_scroll"
@@ -150,7 +147,7 @@
                 android:gravity="center_vertical"
                 android:paddingStart="@dimen/space_md"
                 android:paddingEnd="@dimen/space_xs"
-                android:text="@string/auftraege_rueckgaengig"
+                android:text="@string/wort_rueckgaengig"
                 android:textColor="@color/gestaltung_accent"
                 android:textStyle="bold" />
         </LinearLayout>
@@ -185,15 +182,6 @@
                 android:gravity="center_vertical"
                 android:minHeight="@dimen/auftrag_knopf"
                 android:orientation="horizontal">
-
-                <ImageButton
-                    android:id="@+id/auftraege_zurueck"
-                    android:layout_width="@dimen/auftrag_knopf"
-                    android:layout_height="@dimen/auftrag_knopf"
-                    android:layout_marginStart="-12dp"
-                    android:background="?android:attr/selectableItemBackgroundBorderless"
-                    android:contentDescription="@string/auftraege_zurueck"
-                    android:src="@drawable/ic_zurueck" />
 
                 <TextView
                     android:id="@+id/auftraege_karte_titel"
@@ -289,7 +277,7 @@
                         android:gravity="center"
                         android:paddingStart="@dimen/space_sm"
                         android:paddingEnd="@dimen/space_sm"
-                        android:text="@string/auftraege_brief_aendern"
+                        android:text="@string/wort_aendern"
                         android:textColor="@color/gestaltung_accent"
                         android:visibility="gone" />
                 </LinearLayout>

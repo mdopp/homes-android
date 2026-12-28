@@ -166,7 +166,7 @@ class AuftragTeilenActivity : ComponentActivity() {
         sendung = s
         val ziel = blatt.ziel.takeIf { it != TeilenBlatt.NEU }
         blatt.sendet = true
-        blatt.lage(getString(R.string.auftraege_sendet), Zustand.LAEUFT)
+        blatt.lage(getString(R.string.wort_sendet), Zustand.LAEUFT)
         thread(name = FADEN) {
             val r = s.senden(ziel) { st -> runOnUiThread { if (!isDestroyed) blatt.lage(stufe(app, s.paket, st), Zustand.LAEUFT) } }
             runOnUiThread {
@@ -192,7 +192,7 @@ class AuftragTeilenActivity : ComponentActivity() {
 
     /** No sheet: the app's own dialog (as Share → Homes' answer), the sentence and „Fertig“. */
     private fun ende(satz: String) {
-        ActionDialog.show(this, getString(R.string.auftrag_teilen_label), satz, ActionSheet(emptyList()), {}, { finish() }, footer = getString(R.string.auftrag_teilen_schliessen))
+        ActionDialog.show(this, getString(R.string.auftrag_teilen_label), satz, ActionSheet(emptyList()), {}, { finish() }, footer = getString(R.string.wort_fertig))
     }
 
     companion object {

@@ -319,7 +319,7 @@ class KarteAnsicht(private val a: AuftraegeActivity) {
                 f != null -> {
                     v.addView(Ansicht.klein(a, a.getString(R.string.auftraege_nicht_gesendet, f)).apply { setTextColor(farbe(R.color.gestaltung_bad)) })
                     v.addView(
-                        tippbar(a.getString(R.string.auftraege_nochmal)) {
+                        tippbar(a.getString(R.string.wort_nochmal_senden)) {
                             ausstehend.remove(p)
                             eingabe.vergessen(p.text)
                             senden(p.text, p.wahl)

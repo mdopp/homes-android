@@ -7,14 +7,12 @@
     <string name="blatt_nichts">Homes antwortet gerade nicht. Sobald es antwortet, steht hier alles – danach auch ohne Netz.</string>
     <string name="blatt_kein_netz">Homes ist gerade nicht erreichbar – so war es zuletzt</string>
     <string name="blatt_stumm">Homes antwortet gerade nicht – so war es zuletzt</string>
-    <string name="blatt_moment">Einen Moment …</string>
     <string name="blatt_ging_nicht">Homes hat nicht geantwortet. Schau gleich noch einmal nach.</string>
 
     <string name="hoeren_hinzufuegen">Hinzufügen</string>
     <string name="hoeren_was_dazu">Was möchtest du hinzufügen?</string>
     <string name="hoeren_dazu_podcast">Podcast</string>
     <string name="hoeren_dazu_platte">Schallplatte</string>
-    <string name="hoeren_dazu_wunsch">Wunsch</string>
     <string name="musik_dateien">Musikdateien</string>
     <string name="gehoert_titel">Gehört</string>
     <string name="gehoert_heute">Heute</string>
@@ -25,18 +23,12 @@
     <string name="hoeren_dazu_buch_wie">Lege es unter „Dateien“ in „Gemeinsam › audiobooks“, jedes Buch in einen eigenen Ordner.</string>
     <string name="musik_nochmal">Noch einmal einsortieren</string>
     <string name="musik_nochmal_laeuft">Legt zurück …</string>
-    <string name="musik_loeschen">Löschen</string>
-    <string name="musik_loeschen_laeuft">Löscht …</string>
 
     <string name="gesehen_titel">Sehen</string>
-    <string name="wunsch_einer">Wunsch</string>
     <string name="wunsch_titel">Was wir uns wünschen</string>
-    <string name="wunsch_feld">Titel</string>
-    <string name="wunsch_los">Wünschen</string>
     <string name="wunsch_weiter">›</string>
     <string name="wunsch_wo">Wo gibt es „%1$s“?</string>
     <string name="wunsch_abgehakt">„%1$s“ abgehakt</string>
-    <string name="gesehen_wunsch_laeuft">Sucht …</string>
     <string name="gesehen_welcher">Welchen Titel wünschst du dir?</string>
     <string name="gesehen_stumm">Antwortet gerade nicht. Schau später noch einmal.</string>
     <string name="gesehen_stumm_zuletzt">Antwortet gerade nicht – so war es zuletzt</string>
@@ -48,8 +40,6 @@
     <string name="platte_scan_hinweis">Strichcode hinten auf der Hülle</string>
     <string name="platte_foto">Kein Strichcode? Foto machen</string>
     <string name="platte_feld">Oder Nummer eintippen, z. B. PB 011</string>
-    <string name="platte_suchen">Suchen</string>
-    <string name="platte_sucht">Sucht …</string>
     <string name="platte_liest">Liest das Foto … bis zu einer Minute</string>
     <string name="platte_nummer_fehlt">Welche Nummer steht auf der Hülle?</string>
     <string name="platte_kein_foto">Das Foto ließ sich nicht öffnen. Versuch es noch einmal.</string>
@@ -73,7 +63,6 @@
     <string name="mix_neu_mischen">Neu mischen</string>
     <string name="mix_aus">Nicht mehr erneuern</string>
     <string name="mix_bands">Bands, die du magst</string>
-    <string name="mix_neu">Neu für dich</string>
     <string name="mix_da">Habt ihr schon</string>
     <string name="mix_neuheiten">Gerade erschienen</string>
     <string name="mix_charts">Charts in Deutschland</string>
@@ -81,7 +70,6 @@
     <string name="mix_platz">%1$d. %2$s</string>
     <string name="mix_lieder">Am meisten gehört</string>
     <string name="mix_lieder_nicht">Ihre Lieder lassen sich gerade nicht nachschlagen. Versuch es in einer Minute noch einmal.</string>
-    <string name="mix_wunsch">Wünschen</string>
     <string name="mix_ja">Mehr davon</string>
     <string name="mix_nein">Nicht meins</string>
     <string name="bands_titel">Was magst du?</string>

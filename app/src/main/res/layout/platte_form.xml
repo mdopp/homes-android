@@ -73,7 +73,7 @@
             android:minHeight="52dp"
             android:paddingStart="@dimen/space_md"
             android:paddingEnd="@dimen/space_md"
-            android:text="@string/platte_suchen" />
+            android:text="@string/wort_suchen" />
     </LinearLayout>
 
     <TextView

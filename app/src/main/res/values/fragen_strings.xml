@@ -25,7 +25,6 @@
     <string name="fragen_unlesbar">Homes hat nicht lesbar geantwortet (%1$d). Bitte später noch einmal teilen.</string>
     <string name="fragen_zeit">Homes hat nicht rechtzeitig geantwortet. Bitte gleich noch einmal teilen.</string>
     <string name="fragen_offline">Homes ist gerade nicht erreichbar. Bitte später noch einmal teilen, im WLAN zu Hause oder mit Netz.</string>
-    <string name="fragen_schliessen">Schließen</string>
     <string name="fragen_nochmal">Noch einmal</string>
     <string name="fragen_keine_app">Auf diesem Telefon ist dafür keine App. Bitte „Andere App …“ nehmen.</string>
     <string name="fragen_waehlt">Wähle den Kontakt …</string>

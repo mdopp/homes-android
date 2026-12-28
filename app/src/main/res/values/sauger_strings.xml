@@ -6,7 +6,6 @@
     <string name="sauger_haelt_an">hält an …</string>
     <string name="sauger_piept">piept …</string>
     <string name="sauger_saugen">Saugen</string>
-    <string name="sauger_pause">Pause</string>
     <string name="sauger_zur_station">Zur Station</string>
     <string name="sauger_finden">Finden</string>
     <string name="sauger_flaeche">Fläche dieser Reinigung</string>
@@ -36,14 +35,10 @@
     <string name="geraet_laedt">lädt …</string>
     <string name="geraet_nicht_gelesen">Homes antwortet gerade nicht. Die Seite des Geräts zeigt es dir auf Homes.</string>
     <string name="geraet_auf_homes">Auf Homes öffnen</string>
-    <string name="geraet_fertig">Fertig</string>
     <string name="auto_titel">Automationen mit diesem Gerät</string>
     <string name="auto_keine">Keine Automation nutzt dieses Gerät.</string>
     <string name="auto_zuletzt">zuletzt %1$s</string>
     <string name="auto_nie">noch nie gelaufen</string>
-    <string name="auto_aus">ausgeschaltet</string>
-    <string name="auto_weg">nicht erreichbar</string>
-    <string name="auto_schaltet">schaltet …</string>
     <string name="auto_fehlgeschlagen">„%1$s“ ließ sich nicht schalten. Homes oder Home Assistant antwortet gerade nicht; versuch es gleich noch einmal.</string>
     <!-- Driving it by hand and one room (owner 2026-12-15), as Homes' page says them. -->
     <string name="sauger_fahren">Fahren</string>
@@ -68,9 +63,6 @@
     <string name="einst_titel">Einstellungen</string>
     <string name="einst_stellt">stellt …</string>
     <string name="einst_setzen">Setzen</string>
-    <string name="einst_an">an</string>
-    <string name="einst_aus">aus</string>
-    <string name="einst_weg">nicht erreichbar</string>
     <string name="einst_jetzt">jetzt</string>
     <string name="einst_fehler">„%1$s“ ließ sich nicht einstellen. Home Assistant hat es nicht angenommen; versuch es gleich noch einmal.</string>
     <string name="einst_ungueltig">„%1$s“: bitte eine Zahl von %2$s bis %3$s.</string>

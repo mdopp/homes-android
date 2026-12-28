@@ -92,7 +92,7 @@ class FavoritenAnsicht(
                 levelView.visibility = View.GONE
             }
         }
-        val switching = { sagt(R.string.home_device_switching) }
+        val switching = { sagt(R.string.wort_schaltet) }
         val level = DeviceControls.of(card).slider
         val stop = DeviceControls.coverButtons(card).filter { it.service == "cover.stop_cover" }
         // the picture's words for a screen reader: „Küchenlicht, an · 60 %“

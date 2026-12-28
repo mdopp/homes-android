@@ -148,7 +148,7 @@ class EinstellungenActivity : AppCompatActivity() {
         }
     }
 
-    private fun anAus(an: Boolean) = getString(if (an) R.string.telefon_an else R.string.telefon_aus)
+    private fun anAus(an: Boolean) = getString(if (an) R.string.wort_an else R.string.wort_aus)
 
     private fun zu(@DrawableRes bild: Int, @StringRes titel: Int, stand: String?, ziel: Class<*>) =
         Reihe(bild, getString(titel), stand) { startActivity(Intent(this, ziel)) }

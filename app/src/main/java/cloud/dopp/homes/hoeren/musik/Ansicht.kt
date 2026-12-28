@@ -20,6 +20,7 @@ import cloud.dopp.homes.R
 import cloud.dopp.homes.hoeren.player.Bilder
 import cloud.dopp.homes.hoeren.player.Liste
 import cloud.dopp.homes.hoeren.player.ListeAnsicht
+import cloud.dopp.homes.hoeren.player.satz
 import cloud.dopp.homes.ui.Stern
 import java.text.NumberFormat
 
@@ -89,14 +90,6 @@ class Ansicht(private val taten: MTaten, private val andere: ListeAnsicht? = nul
         TextViewCompat.setCompoundDrawableTintList(v, v.context.getColorStateList(R.color.gestaltung_muted))
         v.setOnClickListener { z.ort?.let(taten::oeffnen) }
         v.isClickable = z.ort != null
-    }
-
-    /** A sentence, or ([tap]) a quiet thing to do. */
-    private fun satz(v: View, text: String, tap: (() -> Unit)?) {
-        (v as TextView).text = text
-        v.setTextColor(v.context.getColorStateList(if (tap == null) R.color.gestaltung_muted else R.color.gestaltung_accent))
-        v.setOnClickListener { tap?.invoke() }
-        v.isClickable = tap != null
     }
 
     private fun mix(v: View, z: MZeile.Mix) {

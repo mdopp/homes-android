@@ -51,7 +51,7 @@ class BandsActivity : SuchBlatt(R.string.bands_titel, HomesPages.MUSIK_FUER_DICH
 
     override fun neu() {
         if (gesucht.isEmpty()) return leiste.sagen(getString(R.string.bands_schreiben))
-        tun(MixWort.SUCHEN, R.string.suche_sucht, gesucht) { feld.setText("") }
+        tun(MixWort.SUCHEN, R.string.wort_sucht, gesucht) { feld.setText("") }
     }
 
     override fun zeigen(o: JSONObject, worte: List<String>, sucht: Boolean, inhalt: ViewGroup) {
@@ -66,7 +66,7 @@ class BandsActivity : SuchBlatt(R.string.bands_titel, HomesPages.MUSIK_FUER_DICH
             gitter.addView(r)
             repeat(SPALTEN) { i -> band(r, reihe.getOrNull(i)) }
         }
-        findViewById<View>(R.id.bands_mehr).setOnClickListener { tun(MixWort.MEHR, R.string.suche_sucht) }
+        findViewById<View>(R.id.bands_mehr).setOnClickListener { tun(MixWort.MEHR, R.string.wort_sucht) }
         verlauf(karte(inhalt, null), HomesHttp.text(o, MixJson.VERLAUF))
         layoutInflater.inflate(R.layout.bands_fertig, findViewById(R.id.blatt_rand))
         findViewById<Button>(R.id.bands_fertig).apply {
@@ -103,7 +103,7 @@ class BandsActivity : SuchBlatt(R.string.bands_titel, HomesPages.MUSIK_FUER_DICH
         val name = getippt.firstOrNull()
         unterwegs = name != null || fertig
         if (name != null) {
-            tun(Napi.MIX_TUN, body(MixWort.BAND, name), TextView(this), R.string.fuer_dich_moment) {
+            tun(Napi.MIX_TUN, body(MixWort.BAND, name), TextView(this), R.string.wort_moment) {
                 getippt.removeFirst()
                 unterwegs = false
                 nochmalZeichnen()
@@ -131,7 +131,7 @@ class BandsActivity : SuchBlatt(R.string.bands_titel, HomesPages.MUSIK_FUER_DICH
 
     private fun vergessen() = ActionDialog.show(
         this, getString(R.string.verlauf_da), getString(R.string.verlauf_weg_frage),
-        ActionSheet(listOf(ActionItem(0, ActionTone.PRIMARY, icon = R.drawable.ic_nicht, wort = getString(R.string.verlauf_weg)))), { tun(MixWort.VERGESSEN, R.string.fuer_dich_moment) }, {}, paintScrim = false,
+        ActionSheet(listOf(ActionItem(0, ActionTone.PRIMARY, icon = R.drawable.ic_nicht, wort = getString(R.string.verlauf_weg)))), { tun(MixWort.VERGESSEN, R.string.wort_moment) }, {}, paintScrim = false,
     )
 
     private fun lesen(uri: Uri) {

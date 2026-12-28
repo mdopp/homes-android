@@ -4,7 +4,6 @@
     <string name="widget_ist">ist %1$s</string>
     <!-- Bestätigen-Knopf: dasselbe Verb, groß. -->
     <string name="widget_confirm_open">Öffnen</string>
-    <string name="widget_confirm_close">Schließen</string>
     <string name="widget_confirm_lock">Abschließen</string>
     <string name="widget_confirm_unlock">Aufschließen</string>
     <!-- "Öffnen" allein steht neben "Aufschließen" mehrdeutig da (#92): dieser
@@ -37,7 +36,6 @@
     <string name="widget_device_setup">Einrichten</string>
     <string name="widget_config_loading">Geräte werden geladen …</string>
     <string name="widget_config_pick">Gerät wählen:</string>
-    <string name="widget_config_search_hint">Gerät oder Raum suchen</string>
     <string name="widget_config_empty">Keine Geräte gefunden. Ist Homes erreichbar?</string>
     <string name="widget_config_change">Gerät ändern:</string>
     <string name="widget_config_pair_first">Bitte zuerst das Gerät koppeln.</string>

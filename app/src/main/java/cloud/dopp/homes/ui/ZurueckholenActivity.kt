@@ -137,7 +137,7 @@ class ZurueckholenActivity : AppCompatActivity() {
         try {
             if (q == Quelle.WHATSAPP) waehleWhatsapp.launch(store.ziel(q) ?: SafOrdner.WHATSAPP_START) else waehleSignal.launch(store.ziel(q))
         } catch (e: Exception) {
-            meldung(q, getString(R.string.zurueck_kein_picker))
+            meldung(q, getString(R.string.ordner_kein_picker))
         }
     }
 
@@ -265,7 +265,7 @@ class ZurueckholenActivity : AppCompatActivity() {
             when {
                 store.ziel(q) != null -> R.string.zurueck_ordner_neu
                 signal -> R.string.zurueck_ordner_waehlen
-                else -> R.string.zurueck_ordner_freigeben
+                else -> R.string.ordner_freigeben
             },
         )
         val z = Rueckholer.zustand
@@ -276,8 +276,8 @@ class ZurueckholenActivity : AppCompatActivity() {
             when {
                 prueft == q -> R.string.zurueck_prueft
                 (z as? Rueckholer.Zustand.Laeuft)?.quelle == q -> R.string.zurueck_laeuft
-                ausgang != null && ausgang.art != Rueckholung.Art.FERTIG -> R.string.zurueck_weiter
-                else -> R.string.zurueck_holen
+                ausgang != null && ausgang.art != Rueckholung.Art.FERTIG -> R.string.wort_weiter
+                else -> R.string.wort_zurueckholen
             },
         )
         val satz = meldungen[q] ?: ausgang?.let { satzFuer(q, it) }

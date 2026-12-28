@@ -81,7 +81,7 @@ class StandortImportActivity : Activity() {
         dialog = ActionDialog.show(
             activity = this, title = getString(R.string.standort_import_title), message = getString(R.string.standort_import_beginnt),
             sheet = ActionSheet(emptyList()), onPick = {}, onCancel = { anhalten() },
-            footer = getString(R.string.standort_import_abbrechen), cancelable = false,
+            footer = getString(R.string.wort_abbrechen), cancelable = false,
         )
         val resolver = contentResolver
         thread {
@@ -120,7 +120,7 @@ class StandortImportActivity : Activity() {
             is Import.Fortschritt.Uebernehmen -> {
                 if (!aufDerBox) {
                     aufDerBox = true
-                    d.findViewById<Button>(R.id.ad_cancel)?.text = getString(R.string.standort_import_schliessen)
+                    d.findViewById<Button>(R.id.ad_cancel)?.text = getString(R.string.wort_schliessen)
                 }
                 getString(R.string.standort_import_liest, prozent(f.gelesen, f.groesse), zahl(f.punkte))
             }
@@ -147,7 +147,7 @@ class StandortImportActivity : Activity() {
             is Import.Ausgang.Fertig -> said(getString(R.string.standort_import_fertig), a.text)
             is Import.Ausgang.Fehler -> said(
                 getString(R.string.standort_import_nicht),
-                a.satz ?: getString(R.string.standort_import_abgelehnt),
+                a.satz ?: getString(R.string.datei_abgelehnt),
                 verbinden = a.grund == Napi.GRUND_KEIN_SCHLUESSEL || a.grund == Napi.GRUND_SCHLUESSEL_ABGELEHNT,
             )
             Import.Ausgang.NichtGekoppelt -> said(getString(R.string.standort_import_nicht), getString(R.string.share_not_paired))
@@ -167,7 +167,7 @@ class StandortImportActivity : Activity() {
                 finish()
             },
             onCancel = { finish() },
-            footer = getString(R.string.share_done),
+            footer = getString(R.string.wort_fertig),
         )
     }
 

@@ -405,8 +405,8 @@ class AuftraegeAnsichtTest {
         assertTrue("a thumb's target", chip.minHeight >= (48 * ctx.resources.displayMetrics.density).toInt())
         val kopf = a.findViewById<android.view.ViewGroup>(R.id.auftraege_kopf)
         val zu = (0 until kopf.childCount).map { kopf.getChildAt(it) }.filter { it.visibility == View.VISIBLE }
-        assertEquals("one head line: back, title, chip, Wegräumen (2026-12-07) — no state line, no second gauge (field test 2026-12-06)", 4, zu.size)
-        assertEquals("beside them only a trial's „Probe“ (laib ADR 0039 §6), gone here", 5, kopf.childCount)
+        assertEquals("one head line: title, chip, Wegräumen (2026-12-07) — no state line, no second gauge (field test 2026-12-06)", 3, zu.size)
+        assertEquals("beside them only a trial's „Probe“ (laib ADR 0039 §6), gone here", 4, kopf.childCount)
         assertEquals(View.VISIBLE, a.findViewById<View>(R.id.auftraege_wegraeumen).visibility)
         assertEquals(View.GONE, a.findViewById<View>(R.id.auftraege_probe).visibility)
         val knopf = a.findViewById<View>(R.id.auftraege_antwort).findViewById<ImageButton>(R.id.eingabe_knopf)

@@ -58,7 +58,7 @@ class GastActivity : Blatt(R.string.gast, "gast", null) {
         val v = layoutInflater.inflate(R.layout.gast_name, inhalt)
         val feld = v.findViewById<EditText>(R.id.gast_name)
         v.findViewById<Button>(R.id.gast_los).setOnClickListener {
-            tun(null, FormBody.Builder().add(FuerDichJson.NAME, feld.text.toString().trim()).build(), it as TextView, R.string.blatt_moment) { o ->
+            tun(null, FormBody.Builder().add(FuerDichJson.NAME, feld.text.toString().trim()).build(), it as TextView, R.string.wort_moment) { o ->
                 o?.let { HomesHttp.text(it, BlattJson.FEHLER) }?.let(leiste::sagen)
             }
         }

@@ -7,10 +7,11 @@ import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
 import android.os.SystemClock
+import android.text.InputType
 import android.view.View
 import android.widget.EditText
 import android.widget.TextView
-import androidx.appcompat.app.AlertDialog
+import androidx.annotation.StringRes
 import androidx.core.net.toUri
 import androidx.core.view.isVisible
 import androidx.core.widget.doAfterTextChanged
@@ -23,6 +24,7 @@ import cloud.dopp.homes.data.Napi.KannKey
 import cloud.dopp.homes.data.Napi.WunschWort
 import cloud.dopp.homes.data.ServerStore
 import cloud.dopp.homes.data.Vorrat
+import cloud.dopp.homes.einrichtung.Abschnitte
 import cloud.dopp.homes.hoeren.MusikDateienActivity
 import cloud.dopp.homes.hoeren.PlatteActivity
 import cloud.dopp.homes.hoeren.WuenscheActivity
@@ -39,12 +41,16 @@ import cloud.dopp.homes.hoeren.player.SpielerActivity.Companion.zurueckZu
 import cloud.dopp.homes.kann.KannStore
 import cloud.dopp.homes.laufwerk.Laufwerk
 import cloud.dopp.homes.laufwerk.ZuhauseActivity
-import cloud.dopp.homes.einrichtung.Abschnitte
 import cloud.dopp.homes.ui.HomeActivity
 import cloud.dopp.homes.ui.KachelIcon
 import cloud.dopp.homes.ui.Kopf
 import cloud.dopp.homes.ui.Ueberblick
 import cloud.dopp.homes.ui.padForSystemBars
+import cloud.dopp.homes.widget.ActionDialog
+import cloud.dopp.homes.widget.ActionItem
+import cloud.dopp.homes.widget.ActionSheet
+import cloud.dopp.homes.widget.ActionTone
+import cloud.dopp.homes.widget.Frage
 
 /**
  * „Hören“, the one page for music, podcasts, books and radio (owner 2026-12-25: „Könnte da nicht einiges direkt in die
@@ -95,15 +101,17 @@ class HoerenActivity : MusikSeite(), ListeTaten {
         val kopf = findViewById<Kopf>(R.id.hoeren_kopf)
         kopf.gross = Kopf.vonAussen(this, savedInstanceState) && ort.teil
         (ort.autor ?: ablage.podcasts.firstOrNull { it.feed == ort.feed }?.titel)?.let { kopf.text = it }
-        suche = findViewById(R.id.hoeren_suche)
+        suche = findViewById(R.id.such_feld)
+        suche.setHint(R.string.hoeren_suche)
         zurueckZu(Intent(this, HomeActivity::class.java), suche = suche)
         if (gast) suche.setHint(R.string.hoeren_suche_gast)
         if (ort.gehoert) kopf.text = getString(R.string.gehoert_titel)
-        findViewById<View>(R.id.hoeren_plus).run {
+        findViewById<View>(R.id.such_dazu).run {
+            contentDescription = getString(R.string.hoeren_hinzufuegen)
             isVisible = ort.teil && !gast
             setOnClickListener { hinzufuegen() }
         }
-        findViewById<View>(R.id.hoeren_feld).isVisible = !ort.gehoert
+        findViewById<View>(R.id.such_zeile).isVisible = !ort.gehoert
         if (ort.sender) {
             kopf.text = getString(R.string.radio_sender)
             suche.setHint(R.string.radio_name)
@@ -184,7 +192,7 @@ class HoerenActivity : MusikSeite(), ListeTaten {
 
     override fun sagen(satz: String?) = sagen(satz, false)
 
-    private fun sagen(satz: String?, wieder: Boolean, knopf: Int = R.string.hoeren_noch_einmal, tat: () -> Unit = { holen() }) {
+    private fun sagen(satz: String?, wieder: Boolean, knopf: Int = R.string.wort_noch_einmal, tat: () -> Unit = { holen() }) {
         stand.text = satz
         stand.isVisible = satz != null
         nochmal.isVisible = wieder
@@ -234,18 +242,16 @@ class HoerenActivity : MusikSeite(), ListeTaten {
     override fun weglegen(s: Stueck) {
         val zurueck = ablage.weglegen(s.id)
         leiste.aufhoeren(s)
-        sagen(getString(R.string.hoeren_weggelegt, s.titel), true, R.string.auftraege_rueckgaengig) {
+        sagen(getString(R.string.hoeren_weggelegt, s.titel), true, R.string.wort_rueckgaengig) {
             zurueck()
             sagen(null, false)
         }
     }
 
-    override fun halten(s: Stueck) = if (s.radio != null) KachelIcon.sender(this, s) else if (gast) Unit else fragen(getString(R.string.hoeren_weg_frage, s.titel), R.string.hoeren_weg) { hinten.execute { Laden.weg(applicationContext, s) } }
+    override fun halten(s: Stueck) = if (s.radio != null) KachelIcon.sender(this, s) else if (gast) Unit else loeschen(s.titel, getString(R.string.hoeren_weg_frage)) { hinten.execute { Laden.weg(applicationContext, s) } }
 
-    private fun fragen(satz: String, ja: Int, dann: () -> Unit) {
-        AlertDialog.Builder(this).setMessage(satz)
-            .setPositiveButton(ja) { _, _ -> dann() }
-            .setNegativeButton(R.string.hoeren_nein, null).show()
+    private fun loeschen(was: String, frage: String, @StringRes wort: Int = R.string.wort_loeschen, dann: () -> Unit) {
+        Frage.ja(this, was, frage, ActionItem(wort, ActionTone.PRIMARY, icon = R.drawable.ic_nicht), dann = dann)
     }
 
     override fun oeffnen(o: Ort) = startActivity(intent(this, o.reiter).putExtra(FEED, o.feed).putExtra(AUTOR, o.autor).putExtra(SENDER, o.sender).putExtra(GEHOERT, o.gehoert))
@@ -267,36 +273,24 @@ class HoerenActivity : MusikSeite(), ListeTaten {
     private fun hinzufuegen() {
         val b = LiedBlatt(this, getString(R.string.hoeren_hinzufuegen), getString(R.string.hoeren_was_dazu))
         if (hat(KannKey.PODCASTS)) b.mit(R.drawable.ic_modul_podcasts, getString(R.string.hoeren_dazu_podcast)) { neu() }
-        if (ablage.sender != null) b.mit(R.drawable.ic_lautsprecher, getString(R.string.radio_dazu)) { oeffnen(Ort(sender = true)) }
+        if (ablage.sender != null) b.mit(R.drawable.ic_lautsprecher, getString(R.string.radio_sender)) { oeffnen(Ort(sender = true)) }
         if (hat(KannKey.PLATTE, KannKey.DISCOGS)) b.mit(R.drawable.ic_modul_platte, getString(R.string.hoeren_dazu_platte)) { startActivity(Intent(this, PlatteActivity::class.java)) }
         if (hat(KannKey.PODCASTS)) b.mit(R.drawable.ic_modul_netzlaufwerk, getString(R.string.hoeren_dazu_buch)) { buchDazu() }
         if (hat(KannKey.MUSIK)) {
             b.mit(R.drawable.ic_modul_musik, getString(R.string.musik_dateien)) { oeffnen(MOrt(Art.DATEIEN)) }
-            b.mit(R.drawable.ic_wunsch, getString(R.string.hoeren_dazu_wunsch)) { wuenschen("") }
+            b.mit(R.drawable.ic_wunsch, getString(R.string.wort_wunsch)) { wuenschen("") }
         }
         b.dialog.show()
     }
 
     private fun buchDazu() {
-        val b = AlertDialog.Builder(this).setTitle(R.string.hoeren_dazu_buch).setMessage(R.string.hoeren_dazu_buch_wie).setNegativeButton(R.string.hoeren_nein, null)
-        if (Laufwerk.angeboten(KannStore.kann(this)) && Laufwerk.an(this)) b.setPositiveButton(R.string.widget_confirm_open) { _, _ -> ZuhauseActivity.oeffnen(this) }
-        b.show()
+        val auf = listOf(ActionItem(R.string.widget_confirm_open, ActionTone.PRIMARY, icon = R.drawable.ic_modul_netzlaufwerk)).filter { Laufwerk.angeboten(KannStore.kann(this)) && Laufwerk.an(this) }
+        ActionDialog.show(this, getString(R.string.hoeren_dazu_buch), getString(R.string.hoeren_dazu_buch_wie), ActionSheet(auf), { ZuhauseActivity.oeffnen(this) }, {}, paintScrim = false)
     }
 
-    override fun sortieren() {
-        val worte = Ordnung.entries.map { getString(it.wort) }.toTypedArray()
-        AlertDialog.Builder(this).setSingleChoiceItems(worte, ablage.ordnung.ordinal) { d, i ->
-            ablage.ordnen(Ordnung.entries[i])
-            d.dismiss()
-        }.show()
-    }
+    override fun sortieren() = Frage.wahl(this, R.string.musik_sortieren, Ordnung.entries.map { getString(it.wort) }, ablage.ordnung.ordinal) { ablage.ordnen(Ordnung.entries[it]) }
 
-    override fun neu() {
-        val v = layoutInflater.inflate(R.layout.dialog_podcast, null)
-        AlertDialog.Builder(this).setTitle(R.string.hoeren_dazu).setView(v)
-            .setPositiveButton(R.string.hoeren_abonnieren) { _, _ -> v.findViewById<EditText>(R.id.hoeren_link).text.toString().trim().ifEmpty { null }?.let(::abonnieren) }
-            .setNegativeButton(R.string.hoeren_nein, null).show()
-    }
+    override fun neu() = Frage.wort(this, getString(R.string.hoeren_dazu), Frage.Feld(R.string.hoeren_link, art = InputType.TYPE_TEXT_VARIATION_URI), ActionItem(R.string.hoeren_abonnieren, ActionTone.PRIMARY, icon = R.drawable.ic_ctl_plus), dann = ::abonnieren)
 
     private fun abonnieren(link: String) {
         sagen(getString(R.string.hoeren_abonniert_gerade), false)
@@ -328,7 +322,7 @@ class HoerenActivity : MusikSeite(), ListeTaten {
     }
 
     override fun sender(z: Zeile.Sender) = if (z.eigen) {
-        fragen(getString(R.string.radio_weg_frage, z.stueck.titel), R.string.hoeren_weg) { senderWeg(z.stueck) }
+        loeschen(z.stueck.titel, getString(R.string.radio_weg_frage)) { senderWeg(z.stueck) }
     } else {
         senderDazu(z.stueck)
     }
@@ -342,7 +336,7 @@ class HoerenActivity : MusikSeite(), ListeTaten {
         sagen(getString(R.string.radio_weg_laeuft, s.titel), false)
         leiste.aufhoeren(s)
         bitten({ it.senderWeg(s) }) { a ->
-            if (a is Antwort.Ok) sagen(getString(R.string.radio_weg, s.titel), true, R.string.auftraege_rueckgaengig) { senderDazu(s) } else sagen(antwort(a), false)
+            if (a is Antwort.Ok) sagen(getString(R.string.radio_weg, s.titel), true, R.string.wort_rueckgaengig) { senderDazu(s) } else sagen(antwort(a), false)
         }
     }
 
@@ -368,7 +362,7 @@ class HoerenActivity : MusikSeite(), ListeTaten {
 
     override fun alsIcon(feed: String) = KachelIcon.podcast(this, feed)
 
-    override fun beenden(p: Podcast) = fragen(getString(R.string.hoeren_ende_frage, p.titel), R.string.hoeren_beenden) {
+    override fun beenden(p: Podcast) = loeschen(p.titel, getString(R.string.hoeren_ende_frage), R.string.hoeren_beenden) {
         sagen(getString(R.string.hoeren_endet), false)
         hinten.execute {
             val a = HoerenClient.fuer(this)?.beenden(p.feed)

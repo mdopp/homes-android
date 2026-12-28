@@ -37,7 +37,7 @@ class MusikTeilenActivity : Activity() {
             sagen(getString(R.string.musik_nicht), getString(R.string.musik_falsch))
             return
         }
-        Uebergabe.uebergeben(this, getString(R.string.musik_titel), dateien.mapIndexed { i, (u, n) ->
+        Uebergabe.uebergeben(this, getString(R.string.musik), dateien.mapIndexed { i, (u, n) ->
             u to MusikDatei.name(n, contentResolver.getType(u) ?: intent.type, i + 1)
         }, Ziel.MUSIK) { genommen ->
             val fehlen = uris.size - genommen

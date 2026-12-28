@@ -58,6 +58,11 @@ jobs:
         if: github.event_name == 'pull_request'
         run: python3 scripts/deadcode.py
 
+      # No window, search field, text or piece of code built a second time.
+      - name: Everything once
+        if: github.event_name == 'pull_request'
+        run: python3 scripts/einmal.py
+
       # The colours are mdopp/gestaltung's at the tag Homes pins: the generated
       # resources match that tag's tokens.css, and no colour literal outside them.
       - name: Colours

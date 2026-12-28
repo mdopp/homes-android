@@ -207,7 +207,7 @@ class HochladenWorker(ctx: Context, params: WorkerParameters) : Worker(ctx, para
             Auftraege.weg(ctx, a.id)
             datei.delete()
             val inDerMusik = a.ziel == Ziel.MUSIK && ende.first == ctx.getString(R.string.musik_fertig)
-            val woher = ctx.getString(if (a.ziel == Ziel.MUSIK) R.string.musik_titel else R.string.standort_import_title)
+            val woher = ctx.getString(if (a.ziel == Ziel.MUSIK) R.string.musik else R.string.standort_import_title)
             Stand.fertig(ctx, inDerMusik, "$woher: ${ende.second}")
             Hochladen.sagen(ctx, ende.first, ende.second, a.id)
         }
@@ -254,7 +254,7 @@ class HochladenWorker(ctx: Context, params: WorkerParameters) : Worker(ctx, para
             is MusikClient.Ausgang.Abgelehnt -> if (r.code == 401) {
                 ctx.getString(R.string.musik_nicht) to ctx.getString(R.string.share_not_paired)
             } else {
-                ctx.getString(R.string.musik_nicht) to (r.satz ?: ctx.getString(R.string.musik_abgelehnt))
+                ctx.getString(R.string.musik_nicht) to (r.satz ?: ctx.getString(R.string.datei_abgelehnt))
             }
             MusikClient.Ausgang.Offline -> null
         }
@@ -278,7 +278,7 @@ class HochladenWorker(ctx: Context, params: WorkerParameters) : Worker(ctx, para
         val nicht = ctx.getString(R.string.standort_import_nicht)
         return when (r) {
             is Import.Ausgang.Fertig -> ctx.getString(R.string.standort_import_fertig) to r.text
-            is Import.Ausgang.Fehler -> nicht to (r.satz ?: ctx.getString(R.string.standort_import_abgelehnt))
+            is Import.Ausgang.Fehler -> nicht to (r.satz ?: ctx.getString(R.string.datei_abgelehnt))
             Import.Ausgang.NichtGekoppelt -> nicht to ctx.getString(R.string.share_not_paired)
             Import.Ausgang.Still -> ctx.getString(R.string.standort_import_title) to ctx.getString(R.string.standort_import_still)
             Import.Ausgang.Unerreichbar, Import.Ausgang.Angehalten -> null

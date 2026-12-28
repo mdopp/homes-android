@@ -41,7 +41,7 @@ class Alles(private val ctx: Context, private val ablage: Ablage, private val sa
         val alben = sammlung.zuletzt(ALBEN).map { (a, am) -> am to seiten.eintrag(a) }
         val weiter = (stuecke + alben).sortedByDescending { it.first }.map { it.second }
         val sender = ablage.sender.orEmpty().map { kachel(it, it.sagtRadio) }
-        return (nebeneinander(R.string.hoeren_reiter_weiter, Art.GEHOERT, weiter) + listOfNotNull(seiten.mix()) + nebeneinander(R.string.hoeren_podcasts, Art.PODCASTS, podcasts()) +
+        return (nebeneinander(R.string.wort_weiter, Art.GEHOERT, weiter) + listOfNotNull(seiten.mix()) + nebeneinander(R.string.hoeren_podcasts, Art.PODCASTS, podcasts()) +
             nebeneinander(R.string.hoeren_reiter_buecher, Art.BUECHER, buecher()) + nebeneinander(R.string.radio, Art.RADIO, sender)).ifEmpty { satz(R.string.hoeren_nichts_begonnen) }
     }
 

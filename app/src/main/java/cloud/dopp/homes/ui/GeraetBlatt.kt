@@ -187,7 +187,7 @@ class GeraetBlatt(
                 automationen(g)
             }
         }
-        knopf(ctx.getString(R.string.geraet_fertig)) { dialog.dismiss() }
+        knopf(ctx.getString(R.string.wort_fertig)) { dialog.dismiss() }
     }
 
     /** What the device can do now, as its tile and its page: on or off, its buttons, its level and colours, a lock's question. */
@@ -219,7 +219,7 @@ class GeraetBlatt(
     /** „Einschalten“ or „Ausschalten“: „schaltet …“ until Homes' fresh state redraws it. */
     private fun schalter(c: Card, wie: String) {
         val dienst = "${c.domain}.$wie"
-        val b = step(ctx.getString(if (laeuft == dienst) R.string.home_device_switching else if (wie == "turn_on") R.string.geraet_an else R.string.geraet_aus)) {
+        val b = step(ctx.getString(if (laeuft == dienst) R.string.wort_schaltet else if (wie == "turn_on") R.string.geraet_an else R.string.geraet_aus)) {
             laeuft = dienst
             zeichnen()
             steuern(DeviceControls.Button("", dienst))

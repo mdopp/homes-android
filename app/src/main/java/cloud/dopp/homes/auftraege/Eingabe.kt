@@ -41,9 +41,9 @@ class Eingabe(private val a: AuftraegeActivity, wurzel: View, private val k: Kar
     /** The right icon: the mic on an empty field, the send arrow with text, the stop square while recording. */
     enum class Knopf(val bild: Int, val wort: Int, val farbe: Int) {
         MIKRO(R.drawable.ic_mikro, R.string.auftraege_mikro, R.color.gestaltung_muted),
-        SENDEN(R.drawable.ic_senden, R.string.auftraege_senden, R.color.gestaltung_accent),
+        SENDEN(R.drawable.ic_senden, R.string.wort_senden, R.color.gestaltung_accent),
         STOPP(R.drawable.ic_stopp, R.string.auftraege_mikro_stopp, R.color.gestaltung_accent),
-        ANHALTEN(R.drawable.ic_stopp, R.string.auftraege_anhalten, R.color.gestaltung_accent),
+        ANHALTEN(R.drawable.ic_stopp, R.string.wort_anhalten, R.color.gestaltung_accent),
     }
 
     internal val feld: EditText = wurzel.findViewById(R.id.eingabe_feld)
@@ -145,7 +145,7 @@ class Eingabe(private val a: AuftraegeActivity, wurzel: View, private val k: Kar
         val id = a.offen ?: return
         val c = a.client ?: return sage(a.getString(R.string.auftraege_nicht_gekoppelt))
         losKnopf.isEnabled = false
-        losKnopf.setText(R.string.auftraege_los_laeuft)
+        losKnopf.setText(R.string.wort_startet)
         sage(null)
         thread(name = "auftrag-los") {
             val r = c.los(id)
@@ -259,7 +259,7 @@ class Eingabe(private val a: AuftraegeActivity, wurzel: View, private val k: Kar
         val text = feld.text.toString().trim()
         if (text.isEmpty()) return
         if (k == null) {
-            lauf(R.string.auftraege_neu_laeuft, { c -> if (sofort) c.neu(titel(text, text), text, sofort = true) else ziel(c, text, text) }) { id ->
+            lauf(R.string.wort_legt_an, { c -> if (sofort) c.neu(titel(text, text), text, sofort = true) else ziel(c, text, text) }) { id ->
                 feld.text.clear()
                 a.oeffne(id)
                 if (sofort) a.karte.sage(a.getString(R.string.auftraege_sofort_gesagt))
@@ -272,7 +272,7 @@ class Eingabe(private val a: AuftraegeActivity, wurzel: View, private val k: Kar
     }
 
     private fun mikroStart() {
-        if (!diktat.start(a)) return sage(a.getString(R.string.auftraege_mikro_kaputt))
+        if (!diktat.start(a)) return sage(a.getString(R.string.mikro_kaputt))
         sage(null)
         zeigeKnopf()
         uhr.post(tick)
@@ -284,7 +284,7 @@ class Eingabe(private val a: AuftraegeActivity, wurzel: View, private val k: Kar
         val wav = diktat.stopp()
         zeigeKnopf()
         if (wav == null) return sage(a.getString(R.string.auftraege_mikro_nichts))
-        lauf(R.string.auftraege_mikro_erkennt, { c -> c.diktat(wav) }) { text ->
+        lauf(R.string.wort_erkennt, { c -> c.diktat(wav) }) { text ->
             val neu = listOf(feld.text.toString().trimEnd(), text).filter { it.isNotEmpty() }.joinToString(" ")
             feld.setText(neu)
             feld.setSelection(feld.text.length)

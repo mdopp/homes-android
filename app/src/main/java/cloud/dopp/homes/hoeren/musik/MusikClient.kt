@@ -110,8 +110,7 @@ class MusikClient(private val base: String, private val token: String, private v
         )
     }
 
-    private fun <T> rufe(r: Request, aus: (JSONObject) -> T?): Antwort<T> =
-        HomesHttp.rufe(http, r, Antwort.Zeit, Antwort.Offline) { code, body -> AuftraegeClient.antwortAus(code, body) { o -> o?.let(aus) } }
+    private fun <T> rufe(r: Request, aus: (JSONObject) -> T?): Antwort<T> = AuftraegeClient.rufe(http, r) { o -> o?.let(aus) }
 
     companion object {
         private const val AUF_EINMAL = 100

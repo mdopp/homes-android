@@ -103,7 +103,7 @@ class NotizActivity : Blatt(R.string.notiz, HomesPages.NOTIZEN, Napi.NOTIZ) {
             anders = name != null && o.optString(NotizJson.STAND) != stand
             findViewById<View>(R.id.notiz_anders).isVisible = anders
             titel.isVisible = name == null
-            speichern.setText(if (anders) R.string.notiz_als_neue else R.string.notiz_speichern)
+            speichern.setText(if (anders) R.string.notiz_als_neue else R.string.wort_speichern)
             return
         }
         lesen(o, inhalt)
@@ -136,7 +136,7 @@ class NotizActivity : Blatt(R.string.notiz, HomesPages.NOTIZEN, Napi.NOTIZ) {
         val quelle = HomesHttp.text(o, NotizJson.QUELLE)
         if (fest != null) zeile(inhalt, null, fest)
         quelle?.let { q ->
-            zeile(inhalt, getString(R.string.notiz_quelle), q.toUri().host).apply {
+            zeile(inhalt, getString(R.string.wort_webseite), q.toUri().host).apply {
                 findViewById<View>(R.id.zeile_weiter).isVisible = true
                 setOnClickListener { folgen(q) }
             }.let { z -> inhalt.removeView(z); inhalt.addView(z, inhalt.indexOfChild(inhalt.findViewById(R.id.notiz_lesen)) + 1) }
@@ -175,7 +175,7 @@ class NotizActivity : Blatt(R.string.notiz, HomesPages.NOTIZEN, Napi.NOTIZ) {
 
     private fun loeschen(o: JSONObject, knopf: Button) {
         val body = JSONObject().put(FuerDichJson.TUN, NotizTun.LOESCHEN).put(NotizJson.NAME, name).put(NotizJson.STAND, o.optString(NotizJson.STAND))
-        tun(Napi.NOTIZ_TUN, body, knopf, R.string.notiz_loescht) { a ->
+        tun(Napi.NOTIZ_TUN, body, knopf, R.string.wort_loescht) { a ->
             a ?: return@tun
             Entwurf.merke(this, name, null)
             setResult(Activity.RESULT_OK, Intent().putExtra(KORB, HomesHttp.text(a, NotizJson.KORB)))
@@ -243,7 +243,7 @@ class NotizActivity : Blatt(R.string.notiz, HomesPages.NOTIZEN, Napi.NOTIZ) {
             JSONObject().put(FuerDichJson.TUN, NotizTun.SPEICHERN).put(NotizJson.NAME, name).put(BlattJson.TEXT, was).put(NotizJson.STAND, stand)
         }
         if (zu != vorherThemen || anders && zu.isNotEmpty()) body.put(NotizJson.TAGS, zu)
-        tun(Napi.NOTIZ_TUN, body, speichern, R.string.notiz_speichert) { a ->
+        tun(Napi.NOTIZ_TUN, body, speichern, R.string.wort_speichert) { a ->
             gescheitert = a == null
             if (a == null) return@tun
             Entwurf.merke(this, name, null)

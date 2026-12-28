@@ -32,7 +32,7 @@ class GeraetEinstellungen(
             add(TextView(ctx, null, 0, R.style.Text_Homes_Body).apply { text = e.name })
             val laeuft = e.entityId in stellt
             when {
-                !e.erreichbar -> add(label(ctx.getString(R.string.einst_weg)))
+                !e.erreichbar -> add(label(ctx.getString(R.string.wort_nicht_erreichbar)))
                 laeuft -> add(label(ctx.getString(R.string.einst_stellt)))
                 e.istSchalter -> add(schalter(e))
                 e.istZahl -> add(zahl(e))
@@ -64,7 +64,7 @@ class GeraetEinstellungen(
 
     private fun schalter(e: Einstellung): View {
         val row = LinearLayout(ctx).apply { orientation = LinearLayout.HORIZONTAL }
-        row.addView(label(ctx.getString(if (e.wert == "on") R.string.einst_an else R.string.einst_aus)), LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
+        row.addView(label(ctx.getString(if (e.wert == "on") R.string.wort_an else R.string.wort_aus)), LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
         val sw = SwitchCompat(ctx)
         sw.isChecked = e.wert == "on"
         sw.contentDescription = e.name

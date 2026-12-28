@@ -1,6 +1,5 @@
 package cloud.dopp.homes
 
-import android.app.AlertDialog
 import android.content.Context
 import android.net.ConnectivityManager
 import android.net.Uri
@@ -20,7 +19,7 @@ import org.robolectric.Robolectric
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
-import org.robolectric.shadows.ShadowAlertDialog
+import org.robolectric.shadows.ShadowDialog
 import org.robolectric.shadows.ShadowLooper
 
 /** Homes' pages as the app opens them (owner 2026-12-24): with no net the app says so, and the second try goes on. */
@@ -51,7 +50,7 @@ class SeitenfensterTest {
     fun withANetThePageOpens() {
         val a = schirm()
         Abschnitte.oeffnen(a, seite)
-        assertNull(ShadowAlertDialog.getLatestAlertDialog())
+        assertNull(ShadowDialog.getLatestDialog())
         assertEquals(seite, shadowOf(a).nextStartedActivity.data)
     }
 
@@ -62,14 +61,14 @@ class SeitenfensterTest {
         netz.setActiveNetworkInfo(null)
         Abschnitte.oeffnen(a, seite)
         ShadowLooper.idleMainLooper()
-        val d = ShadowAlertDialog.getLatestAlertDialog()
+        val d = ShadowDialog.getLatestDialog()
         assertNotNull(d)
-        assertEquals("Kein Netz", shadowOf(d).title.toString())
+        assertEquals("Kein Netz", d.findViewById<android.widget.TextView>(R.id.ad_title).text.toString())
         assertNull("the browser's error page is not shown", shadowOf(a).nextStartedActivity)
 
         netz.setDefaultNetworkActive(true)
         netz.setActiveNetworkInfo(org.robolectric.shadows.ShadowNetworkInfo.newInstance(null, ConnectivityManager.TYPE_WIFI, 0, true, android.net.NetworkInfo.State.CONNECTED))
-        d.getButton(AlertDialog.BUTTON_POSITIVE).performClick()
+        d.findViewById<android.view.View>(R.id.ar_knopf).performClick()
         ShadowLooper.idleMainLooper()
         assertEquals(seite, shadowOf(a).nextStartedActivity.data)
     }

@@ -165,14 +165,14 @@ class HomeScreenTest {
         val a = open()
         boxNotReachable()
         deviceRows(a)[0].performClick()
-        assertNotEquals("no „schaltet …“ Homes cannot hear", ctx().getString(R.string.home_device_switching), words(deviceRows(a)[0]))
+        assertNotEquals("no „schaltet …“ Homes cannot hear", ctx().getString(R.string.wort_schaltet), words(deviceRows(a)[0]))
         Verbindung.ergebnis(ctx(), null, 200) // Homes answers again
         shadowOf(a.application).clearBroadcastIntents()
         deviceRows(a)[0].performClick()
         val tap = shadowOf(a.application).broadcastIntents.single { it.action == WidgetActionReceiver.ACTION_TAP }
         assertEquals("light.kueche", tap.getStringExtra(WidgetActionReceiver.EXTRA_ENTITY))
         assertEquals(WidgetActionReceiver.OP_TOGGLE, tap.getStringExtra(WidgetActionReceiver.EXTRA_OP))
-        assertEquals("the tap answers at once", ctx().getString(R.string.home_device_switching), words(deviceRows(a)[0]))
+        assertEquals("the tap answers at once", ctx().getString(R.string.wort_schaltet), words(deviceRows(a)[0]))
     }
 
     /** The start screen's read of the favorites goes to a port nothing listens on: wait until it told [Verbindung]. */

@@ -1,10 +1,8 @@
 package cloud.dopp.homes.hoeren.musik
 
 import android.content.Intent
-import android.widget.EditText
 import androidx.annotation.OptIn
 import androidx.annotation.StringRes
-import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import androidx.media3.common.util.UnstableApi
 import cloud.dopp.homes.R
@@ -15,6 +13,9 @@ import cloud.dopp.homes.hoeren.MixActivity
 import cloud.dopp.homes.hoeren.player.Abgleich
 import cloud.dopp.homes.hoeren.player.LaeuftGerade
 import cloud.dopp.homes.ui.KachelIcon
+import cloud.dopp.homes.widget.ActionItem
+import cloud.dopp.homes.widget.ActionTone
+import cloud.dopp.homes.widget.Frage
 import java.util.concurrent.ExecutorService
 import java.util.concurrent.Executors
 
@@ -117,23 +118,20 @@ abstract class MusikSeite : AppCompatActivity(), MTaten {
     override fun alsIcon(o: MOrt, name: String) = if (o.art == Art.PODCAST) KachelIcon.podcast(this, o.was) else KachelIcon.musik(this, o, name)
 
     private fun zuPlaylist(l: Lied) {
-        val meine = sammlung.playlists.filter(Playlist::meine).sortedBy { it.name }
-        AlertDialog.Builder(this).setTitle(R.string.musik_zu_playlist)
-            .setItems((meine.map { it.name } + getString(R.string.musik_playlist_neu)).toTypedArray()) { _, i ->
-                val p = meine.getOrNull(i) ?: return@setItems benennen(R.string.musik_playlist_neu, "") { neu -> tun(R.string.musik_playlist_da) { it.playlist(PlaylistWort.NEU, name = neu, lieder = listOf(l.id)) } }
-                tun(R.string.musik_playlist_da) { it.playlist(PlaylistWort.DAZU, p.id, lieder = listOf(l.id)) }
-            }.show()
+        val b = LiedBlatt(this, getString(R.string.musik_zu_playlist), l.titel)
+        sammlung.playlists.filter(Playlist::meine).sortedBy { it.name }.forEach { p ->
+            b.mit(R.drawable.ic_playlist, p.name) { tun(R.string.musik_playlist_da) { it.playlist(PlaylistWort.DAZU, p.id, lieder = listOf(l.id)) } }
+        }
+        b.mit(R.drawable.ic_ctl_plus, getString(R.string.musik_playlist_neu)) {
+            benennen(R.string.musik_playlist_neu, "") { neu -> tun(R.string.musik_playlist_da) { it.playlist(PlaylistWort.NEU, name = neu, lieder = listOf(l.id)) } }
+        }
+        b.dialog.show()
     }
 
     override fun neuePlaylist() = benennen(R.string.musik_playlist_neu, "") { neu -> tun(R.string.musik_playlist_angelegt) { it.playlist(PlaylistWort.NEU, name = neu) } }
 
-    protected fun benennen(@StringRes titel: Int, bisher: String, dann: (String) -> Unit) {
-        val v = layoutInflater.inflate(R.layout.dialog_playlist, null)
-        val feld = v.findViewById<EditText>(R.id.musik_name).apply { setText(bisher) }
-        AlertDialog.Builder(this).setTitle(titel).setView(v)
-            .setPositiveButton(R.string.musik_name_fertig) { _, _ -> feld.text.toString().trim().ifEmpty { null }?.let(dann) }
-            .setNegativeButton(R.string.hoeren_nein, null).show()
-    }
+    protected fun benennen(@StringRes titel: Int, bisher: String, dann: (String) -> Unit) =
+        Frage.wort(this, getString(titel), Frage.Feld(R.string.musik_playlist_name, bisher), ActionItem(R.string.wort_fertig, ActionTone.PRIMARY), dann = dann)
 
     private companion object {
         const val AM_STUECK = 1000

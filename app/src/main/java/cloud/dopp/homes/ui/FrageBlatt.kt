@@ -40,7 +40,7 @@ internal class FrageBlatt(a: Activity, titel: String, private val knopf: JSONObj
         ja.setOnClickListener {
             nein.isVisible = false
             ja.isEnabled = false
-            ja.text = HomesHttp.text(knopf, FrageJson.LAEUFT) ?: ja.context.getString(R.string.fuer_dich_moment)
+            ja.text = HomesHttp.text(knopf, FrageJson.LAEUFT) ?: ja.context.getString(R.string.wort_moment)
             los(ausgefuellt())
         }
         dialog.setContentView(v)
@@ -84,7 +84,7 @@ internal class FrageBlatt(a: Activity, titel: String, private val knopf: JSONObj
             if (wahl.isEmpty() || frei || wahl.size > ALLE) {
                 text = (inflater.inflate(R.layout.frage_text, ziel, false) as EditText).apply {
                     setText(HomesHttp.text(f, FrageJson.WERT))
-                    hint = HomesHttp.text(f, FrageJson.HINWEIS) ?: if (wahl.isEmpty()) null else context.getString(if (frei) R.string.frage_frei else R.string.frage_suchen)
+                    hint = HomesHttp.text(f, FrageJson.HINWEIS) ?: if (wahl.isEmpty()) null else context.getString(if (frei) R.string.frage_frei else R.string.wort_suchen)
                     contentDescription = HomesHttp.text(f, FrageJson.WORT)
                     if (wahl.isNotEmpty()) doAfterTextChanged { chips() }
                     ziel.addView(this)

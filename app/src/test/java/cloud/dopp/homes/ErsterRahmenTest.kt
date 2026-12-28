@@ -115,7 +115,7 @@ class ErsterRahmenTest {
     @Test
     fun auftraegeOhneVorratSagenLaedt() {
         val a = oeffne(AuftraegeActivity::class.java)
-        assertTrue(texte(a).toString(), binnen(ERST_MS) { zeigt(a, a.getString(R.string.auftraege_laedt)) })
+        assertTrue(texte(a).toString(), binnen(ERST_MS) { zeigt(a, a.getString(R.string.wort_laedt)) })
     }
 
     /** Skills: the kept list at once on the first tap of the tab; with nothing kept, „Lädt …“. */
@@ -131,7 +131,7 @@ class ErsterRahmenTest {
     fun skillsOhneVorratSagenLaedt() {
         val a = oeffne(AuftraegeActivity::class.java)
         a.zeigeTab(AuftraegeActivity.TAB_SKILLS)
-        assertTrue(texte(a).toString(), binnen(ERST_MS) { zeigt(a, a.getString(R.string.auftraege_laedt)) })
+        assertTrue(texte(a).toString(), binnen(ERST_MS) { zeigt(a, a.getString(R.string.wort_laedt)) })
     }
 
     /** A card opened by its link: its chat as kept, at once. */

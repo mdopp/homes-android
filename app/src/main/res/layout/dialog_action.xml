@@ -62,6 +62,18 @@
             </LinearLayout>
         </LinearLayout>
 
+        <EditText
+            android:id="@+id/ad_feld"
+            style="@style/Widget.Homes.EditText"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="@dimen/space_md"
+            android:importantForAutofill="no"
+            android:inputType="text"
+            android:minHeight="52dp"
+            android:visibility="gone"
+            tools:ignore="LabelFor" />
+
         <LinearLayout
             android:id="@+id/ad_items"
             android:layout_width="match_parent"

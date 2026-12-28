@@ -37,11 +37,12 @@ class RezepteActivity : Blatt(R.string.einkauf_titel, HomesPages.REZEPTE, Napi.R
         super.onCreate(savedInstanceState)
         val kopf = findViewById<Kopf>(R.id.blatt_titel)
         kopf.bereich(R.drawable.ic_modul_einkauf, R.color.bereich_einkauf)
-        layoutInflater.inflate(R.layout.rezepte_kopf, kopf)
+        layoutInflater.inflate(R.layout.such_feld, kopf)
         layoutInflater.inflate(R.layout.einkauf_reiter, findViewById(R.id.blatt_oben))
         findViewById<View>(R.id.einkauf_reiter_rezepte).isSelected = true
         findViewById<View>(R.id.einkauf_reiter_liste).setOnClickListener { finish() }
-        feld = findViewById(R.id.rezepte_feld)
+        feld = findViewById(R.id.such_feld)
+        feld.setHint(R.string.rezepte_feld)
         feld.doAfterTextChanged { nochmalZeichnen() }
     }
 

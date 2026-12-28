@@ -129,7 +129,7 @@ class Seiten(private val ctx: Context, private val s: Sammlung, private val spie
         val lieblinge = s.lieblinge().sortedByDescending { it.am }
         return buildList {
             mix()?.let(::add)
-            nebeneinander(R.string.musik_zuletzt, Art.ZULETZT, s.zuletzt(NEBENEINANDER).map { eintrag(it.first) })
+            nebeneinander(R.string.wort_zuletzt_gehoert, Art.ZULETZT, s.zuletzt(NEBENEINANDER).map { eintrag(it.first) })
             nebeneinander(R.string.musik_playlists, Art.PLAYLISTS, listen.take(NEBENEINANDER).map { eintrag(it).copy(unten = zahl(R.plurals.musik_lieder_zahl, it.lieder.size)) })
             nebeneinander(R.string.musik_lieblinge, Art.LIEBLINGE, lieblinge.take(NEBENEINANDER).map { MZeile.Eintrag(it.titel, it.band, listOfNotNull(Lieder.bild(it.albumId)), MOrt(Art.LIED, it.id), it) }, lieblinge.map { it.id })
             add(MZeile.Kopf(ctx.getString(R.string.musik_sammlung)))

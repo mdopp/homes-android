@@ -46,5 +46,5 @@
         android:layout_height="wrap_content"
         android:layout_gravity="end"
         android:layout_marginTop="@dimen/space_sm"
-        android:text="@string/auftraege_abbrechen" />
+        android:text="@string/wort_abbrechen" />
 </LinearLayout>

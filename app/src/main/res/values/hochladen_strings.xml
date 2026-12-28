@@ -21,7 +21,6 @@
 
     <!-- Share → „Zur Musik hinzufügen“ (POST /napi/musik). -->
     <string name="musik_label">Zur Musik hinzufügen</string>
-    <string name="musik_titel">Musik</string>
     <plurals name="musik_im_hintergrund">
         <item quantity="one">Die Datei wird im Hintergrund auf die Box geladen. Wie weit es ist, steht in der Benachrichtigung „Hochladen“.</item>
         <item quantity="other">Die %1$d Dateien werden im Hintergrund auf die Box geladen. Wie weit es ist, steht in der Benachrichtigung „Hochladen“.</item>
@@ -40,7 +39,6 @@
     <string name="musik_fertig_text">„%1$s“ ist auf der Box; die Musik sortiert es gleich ein.</string>
     <string name="musik_nicht">Nicht hinzugefügt</string>
     <string name="musik_noch_nicht">Die Box kann das noch nicht – kommt mit dem nächsten Update.</string>
-    <string name="musik_abgelehnt">Homes hat die Datei nicht angenommen.</string>
     <string name="standort_import_job">Die ZIP wird im Hintergrund auf die Box geladen, auch bei ausgeschaltetem Bildschirm. Wie weit es ist und was daraus wurde, steht in der Benachrichtigung „Hochladen“.</string>
     <!-- Share → „Ins Archiv“ (owner, 2026-11-11): a Facebook or LinkedIn export into the person's archive -->
     <string name="archiv_label">Ins Archiv</string>

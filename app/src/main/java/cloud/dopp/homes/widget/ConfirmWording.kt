@@ -23,7 +23,7 @@ object ConfirmWording {
         ConfirmVerb.LOCK -> R.string.widget_confirm_lock
         ConfirmVerb.UNLOCK -> R.string.widget_confirm_unlock
         ConfirmVerb.UNLATCH -> R.string.widget_confirm_unlatch
-        ConfirmVerb.CLOSE -> R.string.widget_confirm_close
+        ConfirmVerb.CLOSE -> R.string.wort_schliessen
         ConfirmVerb.OPEN -> R.string.widget_confirm_open
         ConfirmVerb.ARM -> R.string.widget_confirm_arm
         ConfirmVerb.DISARM -> R.string.widget_confirm_disarm

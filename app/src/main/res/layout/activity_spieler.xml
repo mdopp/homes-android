@@ -194,7 +194,7 @@
                 android:layout_marginStart="@dimen/space_xs"
                 android:layout_marginEnd="@dimen/space_xs"
                 android:background="@drawable/spieler_knopf"
-                android:contentDescription="@string/hoeren_abspielen"
+                android:contentDescription="@string/wort_abspielen"
                 android:padding="24dp"
                 android:scaleType="fitCenter"
                 android:src="@drawable/ic_ctl_play" />
@@ -339,7 +339,7 @@
                 android:drawableTop="@drawable/ic_webseite"
                 android:drawablePadding="4dp"
                 android:drawableTint="@color/gestaltung_ink"
-                android:text="@string/radio_webseite"
+                android:text="@string/wort_webseite"
                 android:visibility="gone" />
 
             <Button

@@ -62,8 +62,9 @@ class WidgetConfigActivity : WidgetPickerActivity() {
         WidgetStore.setShortcutCatalog(applicationContext, AppShortcuts.catalogOf(devices))
         status.setText(pickPrompt())
 
-        val search = findViewById<EditText>(R.id.config_search)
-        search.visibility = View.VISIBLE
+        findViewById<View>(R.id.such_zeile).visibility = View.VISIBLE
+        val search = findViewById<EditText>(R.id.such_feld)
+        search.setHint(R.string.raeume_feld)
         search.doAfterTextChanged { applyFilter(list, status, it?.toString().orEmpty()) }
 
         // The adapter emits header + row items; the click maps back to the Device.

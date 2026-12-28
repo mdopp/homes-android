@@ -42,7 +42,7 @@ class SprechenBlatt(private val a: ComponentActivity, private val sprechen: Spre
     private val antwort = text(R.style.Text_Homes_Body).apply { movementMethod = LinkMovementMethod.getInstance(); setTextIsSelectable(true) }
     private val zeile = text(R.style.Text_Homes_Label)
     private val wahl = ChipGroup(dialog.context)
-    private val nochmal = knopf(R.string.sprechen_nochmal)
+    private val nochmal = knopf(R.string.wort_nochmal_senden)
     private val browser = knopf(R.string.unterwegs_browser)
     private val schritt = text(R.style.Text_Homes_Body)
     private val letzte = knopf(R.string.sprechen_letzte_zu).apply {
@@ -78,7 +78,7 @@ class SprechenBlatt(private val a: ComponentActivity, private val sprechen: Spre
         }
         (frage.layoutParams as LinearLayout.LayoutParams).apply { width = ViewGroup.LayoutParams.WRAP_CONTENT; gravity = Gravity.END }
         val knoepfe = LinearLayout(a).apply { gravity = Gravity.END }
-        knoepfe.addView(knopf(R.string.sprechen_schliessen).apply { setOnClickListener { dialog.dismiss() } })
+        knoepfe.addView(knopf(R.string.wort_schliessen).apply { setOnClickListener { dialog.dismiss() } })
         knoepfe.addView(
             knopf(R.string.sprechen_antworten).apply {
                 setOnClickListener {
@@ -168,7 +168,7 @@ class SprechenBlatt(private val a: ComponentActivity, private val sprechen: Spre
      * Not sent or not answered: why, in plain German, and the next step — „Nochmal senden“, or [knopf] doing [wieder]
      * (a turn Homes could not be asked about: „Nachsehen“).
      */
-    fun nein(text: String, warum: String, knopf: Int = R.string.sprechen_nochmal, wieder: () -> Unit = { sprechen.weiter(text, this) }) {
+    fun nein(text: String, warum: String, knopf: Int = R.string.wort_nochmal_senden, wieder: () -> Unit = { sprechen.weiter(text, this) }) {
         uhr.removeCallbacks(tick)
         laufendWeg()
         frage.text = text

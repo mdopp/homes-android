@@ -135,8 +135,8 @@ class HoerenPreviewTest {
         v.findViewById<View>(R.id.hoeren_reiter).isVisible = reiter != null
         reiter?.let { v.findViewById<View>(it).isSelected = true }
         v.findViewById<View>(R.id.hoeren_reiter_radio).isVisible = Ablage.von(app).sender != null
-        if (kopf == "Radiosender") v.findViewById<TextView>(R.id.hoeren_suche).setHint(R.string.radio_name)
-        v.findViewById<TextView>(R.id.hoeren_suche).text = suche
+        if (kopf == "Radiosender") v.findViewById<TextView>(R.id.such_feld).setHint(R.string.radio_name)
+        v.findViewById<TextView>(R.id.such_feld).text = suche
         laeuft?.let {
             v.findViewById<View>(R.id.laeuft).isVisible = true
             LaeuftGerade.zeigen(v, it)
@@ -218,7 +218,7 @@ class HoerenPreviewTest {
 
     private fun seite(name: String, ort: Reiter = Reiter.ALLES, suche: String = ""): HoerenActivity {
         val a = Robolectric.buildActivity(HoerenActivity::class.java, HoerenActivity.intent(app, ort)).setup().get()
-        a.findViewById<TextView>(R.id.hoeren_suche).text = suche
+        a.findViewById<TextView>(R.id.such_feld).text = suche
         a.findViewById<View>(R.id.hoeren_stand).isVisible = false // no Homes here
         a.findViewById<View>(R.id.hoeren_nochmal).isVisible = false
         repeat(30) {
@@ -271,7 +271,7 @@ class HoerenPreviewTest {
         assertEquals("Was wir uns wünschen 1", worte(alles(Ort(Reiter.BUECHER))).last())
         seite("teil-musik", Reiter.MUSIK)
         seite("teil-buecher", Reiter.BUECHER)
-        a.findViewById<View>(R.id.hoeren_plus).performClick()
+        a.findViewById<View>(R.id.such_dazu).performClick()
         malen(ShadowDialog.getLatestDialog().window!!.decorView, "plus")
     }
 
@@ -308,7 +308,7 @@ class HoerenPreviewTest {
             shadowOf(android.os.Looper.getMainLooper()).idle()
             Thread.sleep(10)
         }
-        assertFalse(s.findViewById<View>(R.id.hoeren_plus).isVisible)
+        assertFalse(s.findViewById<View>(R.id.such_dazu).isVisible)
         malen(s.window.decorView, "gehoert")
     }
 
@@ -507,7 +507,7 @@ class HoerenPreviewTest {
         assertEquals(listOf("HomeActivity", "HoerenActivity"), zurueck(SpielerActivity::class.java, true))
         assertEquals(listOf("HomeActivity"), zurueck(HoerenActivity::class.java, true))
         val gesucht = Robolectric.buildActivity(HoerenActivity::class.java).create().start().get()
-        val feld = gesucht.findViewById<android.widget.EditText>(R.id.hoeren_suche).apply { setText("wal") }
+        val feld = gesucht.findViewById<android.widget.EditText>(R.id.such_feld).apply { setText("wal") }
         gesucht.onBackPressedDispatcher.onBackPressed()
         assertTrue("the search ends first", feld.text.isEmpty() && !gesucht.isFinishing)
         assertEquals("what lies below comes back", emptyList<String>(), zurueck(SpielerActivity::class.java, false) + zurueck(HoerenActivity::class.java, false))
@@ -535,11 +535,11 @@ class HoerenPreviewTest {
     fun aQuestionCanBeRead() {
         val a = Robolectric.buildActivity(HoerenActivity::class.java).setup().get()
         a.halten(eins)
-        val d = ShadowDialog.getLatestDialog() as androidx.appcompat.app.AlertDialog
-        listOf(android.content.DialogInterface.BUTTON_POSITIVE, android.content.DialogInterface.BUTTON_NEGATIVE).forEach {
-            assertEquals(a.getColor(R.color.gestaltung_accent), d.getButton(it).currentTextColor)
-        }
+        val d = ShadowDialog.getLatestDialog()
+        assertEquals(a.getColor(R.color.gestaltung_accent_ink), d.findViewById<TextView>(R.id.ar_label).currentTextColor)
         malen(d.window!!.decorView, "frage", h = 700)
+        a.sortieren()
+        malen(ShadowDialog.getLatestDialog().window!!.decorView, "sortieren", h = 700)
         a.neu()
         malen(ShadowDialog.getLatestDialog().window!!.decorView, "dazu", h = 700)
     }

@@ -5,10 +5,10 @@ import android.content.pm.PackageManager
 import android.net.Uri
 import android.provider.ContactsContract
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
 import cloud.dopp.homes.R
+import cloud.dopp.homes.hoeren.musik.LiedBlatt
 
 /**
  * „Welcher Kontakt bist du?“ (owner 2026-12-24: the card and its exchange are one): the person's own contact, picked
@@ -31,14 +31,12 @@ class KarteWahl(private val a: AppCompatActivity, private val fertig: (Int?) -> 
     /** Picks at once while there is no card; else asks whether another, or none. */
     fun fragen() {
         if (Behalten.visitenkarte(a) == null) return los()
-        AlertDialog.Builder(a).setItems(arrayOf(a.getString(R.string.karte_andere), a.getString(R.string.karte_entfernen))) { _, i ->
-            if (i == 0) {
-                los()
-            } else {
+        LiedBlatt(a, a.getString(R.string.karte_waehlen), "")
+            .mit(R.drawable.ic_modul_kontakte, a.getString(R.string.karte_andere)) { los() }
+            .mit(R.drawable.ic_nicht, a.getString(R.string.karte_entfernen)) {
                 Behalten.setzeVisitenkarte(a, null)
                 fertig(null)
-            }
-        }.show()
+            }.dialog.show()
     }
 
     private fun los() {

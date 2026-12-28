@@ -1,7 +1,6 @@
 package cloud.dopp.homes
 
 import android.app.Activity
-import android.app.AlertDialog
 import android.app.Dialog
 import android.app.NotificationManager
 import android.content.Context
@@ -378,9 +377,9 @@ class TeilenTest {
         assertEquals(View.VISIBLE, behalten.visibility)
         assertEquals("Im Telefon behalten", behalten.text.toString())
         behalten.performClick()
-        val d = ShadowDialog.getLatestDialog() as AlertDialog
-        (shadowOf(d).view as EditText).setText("Speisekarte")
-        d.getButton(AlertDialog.BUTTON_POSITIVE).performClick()
+        val d = ShadowDialog.getLatestDialog()
+        d.findViewById<EditText>(R.id.ad_feld).setText("Speisekarte")
+        d.findViewById<android.view.View>(R.id.ar_knopf).performClick()
         shadowOf(Looper.getMainLooper()).idle()
         assertEquals("Speisekarte", Behalten.alle(ctx()).single().name)
         assertEquals("„Speisekarte“ ist im Telefon behalten.", a.findViewById<TextView>(R.id.inhalt_stand).text.toString())

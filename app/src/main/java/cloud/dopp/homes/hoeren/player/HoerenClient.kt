@@ -132,8 +132,7 @@ class HoerenClient(private val base: String, private val token: String, private 
 
     private fun satz(r: Request): Antwort<String> = rufe(r) { HomesHttp.text(it, HoerenSatzJson.SATZ) }
 
-    private fun <T> rufe(r: Request, aus: (JSONObject) -> T?): Antwort<T> =
-        HomesHttp.rufe(http, r, Antwort.Zeit, Antwort.Offline) { code, body -> AuftraegeClient.antwortAus(code, body) { o -> o?.let(aus) } }
+    private fun <T> rufe(r: Request, aus: (JSONObject) -> T?): Antwort<T> = AuftraegeClient.rufe(http, r) { o -> o?.let(aus) }
 
     companion object {
         /** A new podcast is read by Homes and Audiobookshelf first, a speaker asked until it plays: up to a minute. */

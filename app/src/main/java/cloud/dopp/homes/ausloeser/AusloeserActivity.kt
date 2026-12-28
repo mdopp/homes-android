@@ -34,15 +34,16 @@ import cloud.dopp.homes.data.ServerStore
 import cloud.dopp.homes.data.TokenStore
 import cloud.dopp.homes.kann.KannStore
 import cloud.dopp.homes.realtime.Live
+import cloud.dopp.homes.sicherung.Anzeige
 import cloud.dopp.homes.sprechen.Sprechen
 import cloud.dopp.homes.teilen.Behalten
 import cloud.dopp.homes.teilen.Weitergabe
-import cloud.dopp.homes.sicherung.Anzeige
 import cloud.dopp.homes.ui.padForSystemBars
 import cloud.dopp.homes.widget.ActionDialog
 import cloud.dopp.homes.widget.ActionItem
 import cloud.dopp.homes.widget.ActionSheet
 import cloud.dopp.homes.widget.ActionTone
+import cloud.dopp.homes.widget.Frage
 import kotlin.concurrent.thread
 
 /**
@@ -382,8 +383,8 @@ class AusloeserActivity : AppCompatActivity() {
             isEnabled = true
             text = getString(
                 when {
-                    bearbeitet != null -> R.string.ausloeser_sichern
-                    offen != null -> R.string.ausloeser_nochmal
+                    bearbeitet != null -> R.string.wort_sichern
+                    offen != null -> R.string.wort_noch_einmal
                     else -> R.string.ausloeser_schreiben
                 },
             )
@@ -425,7 +426,7 @@ class AusloeserActivity : AppCompatActivity() {
     }
 
     private fun anlegen(kopplung: Pair<String, String>, name: String) {
-        laeuft(R.string.ausloeser_legt_an, getString(R.string.ausloeser_legt_an_satz, name))
+        laeuft(R.string.wort_legt_an, getString(R.string.ausloeser_legt_an_satz, name))
         rufe("tag-anlegen", { client(kopplung).benennen(name, aktion = aktion()) }) { a ->
             if (a !is Ausgang.Angelegt) return@rufe false
             offen = name to a
@@ -471,7 +472,7 @@ class AusloeserActivity : AppCompatActivity() {
         val name = tag.name.ifEmpty { getString(R.string.ausloeser_ohne_namen) }
         ActionDialog.show(
             activity = this,
-            title = getString(R.string.ausloeser_entfernen_titel, name),
+            title = getString(R.string.frage_entfernen, name),
             message = getString(R.string.ausloeser_entfernen_frage, name),
             sheet = ActionSheet(listOf(ActionItem(R.string.ausloeser_entfernen, ActionTone.DANGEROUS, icon = R.drawable.ic_nicht)), R.string.ausloeser_entfernen_hinweis),
             onPick = { entfernen(tag, name) },
@@ -491,9 +492,9 @@ class AusloeserActivity : AppCompatActivity() {
         wartet = true
         findViewById<Button>(R.id.ausloeser_schreiben).apply {
             isEnabled = true
-            text = getString(R.string.ausloeser_abbrechen)
+            text = getString(R.string.wort_abbrechen)
         }
-        stand(getString(R.string.ausloeser_halte, tag.first))
+        stand(getString(R.string.tag_halte, tag.first))
         main.removeCallbacks(zuSpaet)
         main.postDelayed(zuSpaet, WARTEN_MS)
         gehalten?.let { direkt(it, tag) }
@@ -557,22 +558,11 @@ class AusloeserActivity : AppCompatActivity() {
 
     /** „Im Telefon behalten“ (owner 2026-11-28): a name asked, the tag's message kept encrypted on this phone to share again. */
     private fun behalten(n: NdefMessage, vorschlag: String, fertig: (String) -> Unit) {
-        val feld = EditText(this).apply {
-            setText(vorschlag)
-            setSelection(text.length)
+        Frage.wort(this, getString(R.string.inhalt_behalten_titel), Frage.Feld(R.string.musik_playlist_name, vorschlag), ActionItem(R.string.inhalt_behalten_ok, ActionTone.PRIMARY), nein = { fertig("") }) { name ->
+            Behalten.dazu(this, name, n)
+            weitergeben()
+            fertig(getString(R.string.inhalt_behalten_fertig, name))
         }
-        android.app.AlertDialog.Builder(this)
-            .setTitle(R.string.inhalt_behalten_titel)
-            .setView(feld)
-            .setPositiveButton(R.string.inhalt_behalten_ok) { _, _ ->
-                val name = feld.text.toString().trim().ifEmpty { vorschlag }
-                Behalten.dazu(this, name, n)
-                weitergeben()
-                fertig(getString(R.string.inhalt_behalten_fertig, name))
-            }
-            .setNegativeButton(R.string.ausloeser_abbrechen) { _, _ -> fertig("") }
-            .setOnCancelListener { fertig("") }
-            .show()
     }
 
     /** One of Homes' tags: its name, action and automations from HA's list, „Bearbeiten“ and „Auslösen“. */
@@ -583,11 +573,11 @@ class AusloeserActivity : AppCompatActivity() {
             t.name.isEmpty() -> getString(R.string.inhalt_homes_ohne)
             else -> getString(R.string.inhalt_homes_titel, t.name)
         }
-        val bearbeiten = TagInhaltAnsicht.Knopf(getString(R.string.inhalt_bearbeiten)) {
+        val bearbeiten = TagInhaltAnsicht.Knopf(getString(R.string.wort_bearbeiten)) {
             inhalt.schliessen()
             bearbeite(t ?: AusloeserClient.Tag(id, ""), t != null)
         }
-        val ausloesen = TagInhaltAnsicht.Knopf(getString(R.string.inhalt_ausloesen), getString(R.string.inhalt_loest_aus)) { fertig -> ausloesen(id, fertig) }
+        val ausloesen = TagInhaltAnsicht.Knopf(getString(R.string.wort_ausloesen), getString(R.string.inhalt_loest_aus)) { fertig -> ausloesen(id, fertig) }
         inhalt.zeige(titel, t?.let { unter(it, Ausloeser.wartende(this).values.toSet()) }.orEmpty(), null, listOf(bearbeiten, ausloesen))
     }
 
@@ -615,7 +605,7 @@ class AusloeserActivity : AppCompatActivity() {
                 wlan.vorbelegen(n)
             }
         }
-        val anbieten = TagInhaltAnsicht.Knopf(getString(R.string.inhalt_anbieten)) {
+        val anbieten = TagInhaltAnsicht.Knopf(getString(R.string.wort_wlan_anbieten)) {
             inhalt.schliessen()
             WlanAnbietenActivity.oeffnen(this, n.ssid, gelesen)
         }

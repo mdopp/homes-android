@@ -336,7 +336,7 @@ class HomeActivity : AppCompatActivity() {
         val ansicht = bedienung.ansicht { c -> bedienung.halten(c, true) { keinFavorit(c) } }
         when {
             shown == null && devicesFailed -> group.addView(note(getString(R.string.home_devices_unreadable)))
-            shown == null -> group.addView(note(getString(R.string.home_devices_loading)))
+            shown == null -> group.addView(note(getString(R.string.wort_laedt)))
             shown.isEmpty() -> group.addView(if (asked().getBoolean(KEY_SPAETER, false)) note(getString(R.string.home_devices_none)) else aussuchen(group))
             else -> ansicht.kacheln(group, shown) // always in the order they were pinned (owner 2026-12-26: „diese Reihenfolge sollte fix sein. Sonst klickt man schnell das falsche“)
         }
@@ -585,7 +585,7 @@ class HomeActivity : AppCompatActivity() {
     }
 
     /** Ask before pairing; [message] names the host. The app's one dialog ([ActionDialog]). */
-    private fun confirm(message: String, titel: String = getString(R.string.pairing_confirm_title), ja: Int = R.string.pairing_confirm_yes, onNo: () -> Unit = {}, onYes: () -> Unit) {
+    private fun confirm(message: String, titel: String = getString(R.string.pairing_confirm_title), ja: Int = R.string.wort_koppeln, onNo: () -> Unit = {}, onYes: () -> Unit) {
         ActionDialog.show(
             activity = this,
             title = titel,

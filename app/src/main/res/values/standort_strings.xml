@@ -6,7 +6,6 @@
     <string name="standort_intro">Die Homes-App zeichnet auf, wo du unterwegs warst, und schickt es über Homes in deinen eigenen Zeitstrahl in Reitti. Der Verlauf bleibt auf eurer Box.</string>
     <string name="standort_schalter_titel">Aufzeichnen</string>
     <!-- what a screen reader says for the switch -->
-    <string name="standort_schalter">Standort aufzeichnen</string>
     <string name="standort_was">Braucht den Standort „Immer zulassen“. Ruht das Handy in einem WLAN, fragt die App nur sehr selten nach dem Ort; sobald es sich bewegt oder das WLAN weg ist, wieder normal. Ohne Google-Dienste: die App fragt Android selbst.</string>
 
     <string name="standort_modus_titel">Wie genau</string>
@@ -21,7 +20,6 @@
     <string name="standort_zuletzt_nie">Noch nichts an Reitti geschickt.</string>
     <string name="standort_verloren">Der Speicher auf dem Handy war voll: %1$d ältere Punkte sind verloren.</string>
     <string name="standort_jetzt">Jetzt senden</string>
-    <string name="standort_sendet">Sendet …</string>
     <string name="standort_gesendet">Gesendet.</string>
     <string name="standort_nichts">Es wartet nichts.</string>
 
@@ -46,8 +44,6 @@
     <string name="standort_import_beginnt">Bereitet die Datei vor …</string>
     <string name="standort_import_fertig">Übernommen</string>
     <string name="standort_import_nicht">Nicht übernommen</string>
-    <string name="standort_import_abbrechen">Abbrechen</string>
-    <string name="standort_import_schliessen">Schließen</string>
     <string name="standort_import_verbinden">Reitti verbinden</string>
     <string name="standort_import_falsch">Das ist kein Standortverlauf, den Homes kennt. Teile eine Datei mit der Endung .json (die Zeitachse aus Google Maps, Records.json aus Google Takeout, GeoJSON) oder .gpx.</string>
     <string name="standort_import_unlesbar">Die geteilte Datei ließ sich auf dem Handy nicht öffnen.</string>
@@ -55,5 +51,4 @@
     <string name="standort_import_still">Die Box meldet seit fünf Minuten keinen Fortschritt. Sie arbeitet vielleicht noch weiter; teile die Datei später noch einmal, dann siehst du den Stand.</string>
     <string name="standort_import_angehalten">Angehalten. Teile die Datei noch einmal, dann geht es dort weiter, wo es stehen blieb.</string>
     <string name="standort_import_im_hintergrund">Die Box übernimmt die Orte weiter. Teile die Datei später noch einmal, dann siehst du, was daraus wurde.</string>
-    <string name="standort_import_abgelehnt">Homes hat die Datei nicht angenommen.</string>
 </resources>

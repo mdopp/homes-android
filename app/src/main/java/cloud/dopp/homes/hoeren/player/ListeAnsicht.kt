@@ -78,13 +78,6 @@ class ListeAnsicht(private val taten: ListeTaten) : ListAdapter<Zeile, RecyclerV
         }
     }
 
-    private fun satz(v: View, text: String, tap: (() -> Unit)?) {
-        (v as TextView).text = text
-        v.setTextColor(v.context.getColorStateList(if (tap == null) R.color.gestaltung_muted else R.color.gestaltung_accent))
-        v.setOnClickListener(tap?.let { { it() } })
-        v.isClickable = tap != null
-    }
-
     private fun worte(v: View, titel: String, unten: String, bild: List<String>, text: String = "") {
         Bilder.zeigen(v.findViewById(R.id.hoeren_bild), bild)
         text(v, text)
@@ -154,8 +147,8 @@ class ListeAnsicht(private val taten: ListeTaten) : ListAdapter<Zeile, RecyclerV
         Tat.LADEN -> R.string.hoeren_laden
         Tat.NOCHMAL -> R.string.hoeren_nochmal
         Tat.STOPPEN -> R.string.hoeren_stoppen
-        Tat.DA -> R.string.hoeren_abspielen
-        Tat.SPIELT -> R.string.hoeren_pause
+        Tat.DA -> R.string.wort_abspielen
+        Tat.SPIELT -> R.string.wort_pause
     }
 
     private fun Tat.zeichen() = when (this) {
@@ -172,7 +165,7 @@ class ListeAnsicht(private val taten: ListeTaten) : ListAdapter<Zeile, RecyclerV
         val tun = { _: View -> taten.sender(z) }.takeUnless { z.da }
         v.findViewById<View>(R.id.hoeren_knopf).run {
             isVisible = true
-            contentDescription = context.getString(R.string.hoeren_knopf_fuer, context.getString(if (z.eigen) R.string.hoeren_weg else R.string.hoeren_hinzufuegen), z.stueck.titel)
+            contentDescription = context.getString(R.string.hoeren_knopf_fuer, context.getString(if (z.eigen) R.string.wort_loeschen else R.string.hoeren_hinzufuegen), z.stueck.titel)
             setOnClickListener(tun)
             isClickable = tun != null
         }
@@ -233,4 +226,12 @@ class ListeAnsicht(private val taten: ListeTaten) : ListAdapter<Zeile, RecyclerV
     private companion object {
         const val BLASS = 0.45f
     }
+}
+
+/** A row that is a sentence, or ([tap]) a quiet thing to do. */
+internal fun satz(v: View, text: String, tap: (() -> Unit)?) {
+    (v as TextView).text = text
+    v.setTextColor(v.context.getColorStateList(if (tap == null) R.color.gestaltung_muted else R.color.gestaltung_accent))
+    v.setOnClickListener(tap?.let { { it() } })
+    v.isClickable = tap != null
 }

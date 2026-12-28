@@ -83,7 +83,7 @@
             android:layout_weight="1"
             android:drawableStart="@drawable/ic_ctl_play"
             android:drawableTint="@color/knopf_text"
-            android:text="@string/musik_abspielen" />
+            android:text="@string/wort_abspielen" />
 
         <Button
             android:id="@+id/musik_mischen"

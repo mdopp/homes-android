@@ -38,7 +38,7 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
-import org.robolectric.shadows.ShadowAlertDialog
+import org.robolectric.shadows.ShadowDialog
 import java.io.ByteArrayOutputStream
 import java.io.File
 import java.util.concurrent.CopyOnWriteArrayList
@@ -154,7 +154,7 @@ class PlatteTest {
     fun recordsAreUnderThePlus() {
         KannStore.neu(ctx(), kann(listOf(bereich("hoeren", "Hören", pfad = "/hoeren-sehen"), bereich("musik-fuer-dich", "Musik für dich", "hoeren"), bereich("discogs", "Discogs", "hoeren"))), "\"k\"")
         val a = Robolectric.buildActivity(HoerenActivity::class.java).setup().visible().get()
-        a.findViewById<View>(R.id.hoeren_plus).performClick()
+        a.findViewById<View>(R.id.such_dazu).performClick()
         val zeilen = org.robolectric.shadows.ShadowDialog.getLatestDialog().findViewById<android.view.ViewGroup>(R.id.musik_zeilen)
         assertEquals("only what this box can take", listOf("Schallplatte"), (0 until zeilen.childCount).map { zeilen.getChildAt(it).findViewById<TextView>(R.id.musik_titel).text.toString() })
         zeilen.getChildAt(0).performClick()
@@ -232,7 +232,7 @@ class PlatteTest {
         bis("said") { "Discogs: verbunden mit „plattenanna“ · Trennen" in worte(a) }
         knopf(a, "Discogs: verbunden mit „plattenanna“ · Trennen").performClick()
         assertTrue("asked before", posts("/napi/discogs").isEmpty())
-        ShadowAlertDialog.getLatestAlertDialog().getButton(android.app.AlertDialog.BUTTON_POSITIVE).performClick()
+        ShadowDialog.getLatestDialog().findViewById<android.view.View>(R.id.ar_knopf).performClick()
         bis("gone") { "Mit Discogs verbinden" in worte(a) }
         assertTrue(leiste(a).startsWith("Getrennt"))
     }

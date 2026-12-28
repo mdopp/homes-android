@@ -29,32 +29,7 @@
                 android:tint="@color/bereich_hoeren"
                 app:layout_scrollFlags="scroll|exitUntilCollapsed|snap">
 
-                <LinearLayout
-                    android:id="@+id/hoeren_feld"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:background="@drawable/hoeren_feld"
-                    android:orientation="horizontal">
-
-                    <EditText
-                        android:id="@+id/hoeren_suche"
-                        style="@style/Widget.Homes.Suche"
-                        android:importantForAutofill="no"
-                        android:layout_width="0dp"
-                        android:layout_height="match_parent"
-                        android:layout_weight="1"
-                        android:background="@null"
-                        android:hint="@string/hoeren_suche" />
-
-                    <ImageButton
-                        android:id="@+id/hoeren_plus"
-                        android:layout_width="52dp"
-                        android:layout_height="match_parent"
-                        android:background="?attr/selectableItemBackgroundBorderless"
-                        android:contentDescription="@string/hoeren_hinzufuegen"
-                        android:src="@drawable/ic_ctl_plus"
-                        app:tint="@color/gestaltung_accent" />
-                </LinearLayout>
+                <include layout="@layout/such_feld" />
             </cloud.dopp.homes.ui.Kopf>
 
             <HorizontalScrollView
@@ -112,7 +87,7 @@
                 android:layout_marginTop="@dimen/space_xs"
                 android:paddingStart="@dimen/space_md"
                 android:paddingEnd="@dimen/space_md"
-                android:text="@string/hoeren_noch_einmal"
+                android:text="@string/wort_noch_einmal"
                 android:visibility="gone" />
 
         </com.google.android.material.appbar.AppBarLayout>

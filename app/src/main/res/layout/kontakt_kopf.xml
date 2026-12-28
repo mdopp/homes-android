@@ -36,5 +36,5 @@
         style="@style/Text.Homes.KopfLink"
         android:layout_gravity="center_horizontal"
         android:layout_marginEnd="0dp"
-        android:text="@string/kontakt_bearbeiten" />
+        android:text="@string/wort_bearbeiten" />
 </merge>
