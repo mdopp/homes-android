@@ -88,6 +88,16 @@
                     app:chipSpacingHorizontal="@dimen/space_xs"
                     app:chipSpacingVertical="@dimen/space_xs">
                 </com.google.android.material.chip.ChipGroup>
+                <TextView
+                    android:id="@+id/wahl_neu"
+                    style="@style/Text.Homes.Title"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/space_xl"
+                    android:gravity="center_vertical"
+                    android:minHeight="48dp"
+                    android:textColor="@color/gestaltung_accent"
+                    android:visibility="gone" />
                 <Button
                     style="@style/Widget.Homes.Button.Ghost"
                     android:id="@+id/wahl_abmelden"

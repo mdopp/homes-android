@@ -46,11 +46,13 @@ class DisplayTest {
 
     @Test
     fun onlyADisplaysCodeOverHttps() {
+        assertEquals("the page that hands out the app", Display.Code("https://www.example.org", "AB-c"), Display.code("https://www.example.org/gast/display#AB-c"))
         val c = Display.code(" cloud.dopp.homes://display?server=https%3A%2F%2Fwww.example.org&code=ABC ")
         assertEquals(Display.Code("https://www.example.org", "ABC"), c)
         listOf(
             "cloud.dopp.homes://display?server=http%3A%2F%2Fwww.example.org&code=ABC", "cloud.dopp.homes://display?server=https%3A%2F%2Fwww.example.org",
             "cloud.dopp.homes://setup?server=https%3A%2F%2Fwww.example.org&code=ABC", "https://www.example.org/display?code=ABC", "", "display",
+            "http://www.example.org/gast/display#ABC", "https://www.example.org/gast/display", "https://www.example.org/gast/andere#ABC",
         ).forEach { assertNull(it, Display.code(it)) }
     }
 

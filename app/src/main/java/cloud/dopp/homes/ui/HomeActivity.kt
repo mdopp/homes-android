@@ -530,14 +530,14 @@ class HomeActivity : AppCompatActivity() {
      * plain address. Nothing switches before the person confirms the host.
      */
     private fun handleScanned(text: String) {
+        Display.code(text)?.let { c ->
+            return confirm(getString(R.string.anzeige_frage, ServerStore.hostOf(c.server)), getString(R.string.anzeige_frage_titel), R.string.wort_einrichten) { display(c) }
+        }
         Gast.link(text)?.let { l ->
             return confirm(getString(R.string.gast_frage, ServerStore.hostOf(l)), getString(R.string.gast_frage_titel), R.string.gast_frage_ja) {
                 Gast.merken(this, l)
                 startActivity(GastActivity.intent(this))
             }
-        }
-        Display.code(text)?.let { c ->
-            return confirm(getString(R.string.anzeige_frage, ServerStore.hostOf(c.server)), getString(R.string.anzeige_frage_titel), R.string.wort_einrichten) { display(c) }
         }
         val setup = PairLinks.parseSetup(text)
         val raw = setup?.server ?: text.trim().takeIf { it.contains("://") }

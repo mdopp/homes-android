@@ -1855,11 +1855,12 @@ to check (`verbindung/BoxWeg.kt`, channel `box`, low importance).
   newer release; the app asks `GET /napi/kann` and says it once as a notification (`neu/Meldung.kt`), also when it hears of it
   as the stream opens. Nothing loads by itself.
 - (an) **A display** (homes#637, `anzeige/`; Homes' `docs/REFERENCE.md` has the shapes). A tablet that scanned
-  `cloud.dopp.homes://display?server=…&code=…` asks `POST /napi/anzeige/koppeln` `{code}` → `{token, id}` and keeps the key apart
+  `https://…/gast/display#<code>` (the page hands a tablet without Homes the app first; the box sends it as `seite`) asks `POST /napi/anzeige/koppeln` `{code}` → `{token, id}` and keeps the key apart
   from a person's (`Tresor`): it opens `/napi/anzeige` only, at home only. `GET` every 8 s; `POST` `{tun, id, name, sekunden,
   prozent}` (`raum`, `haken`, `timer`, `pause`, `weiter`, `mehr`, `weg`, `akku` every 5 min) → the page as it is then. 401: sent
   away, the key goes. Its alias `.anzeige.Start` is offered as Android's start screen only while it is a display.
-  **`/napi/anzeigen`** is an admin's phone (`anzeigen` in `/napi/kann`'s `mehr`): `{tun: neu | raum | dose | weg, id, name}`.
+  `app` on its page is the newest version: „neue Version“ beside the room, installed by a tap there (`neu/NeueVersion.kt`).
+  **`/napi/anzeigen`** is an admin's phone (`anzeigen` in `/napi/kann`'s `mehr`): `{tun: neu | raum | dose | pruefen | weg, id, name}`. `fragen` on a display: its room is known, its plug was never said; `pruefen` only answers, in `vorsicht`, what speaks against a plug.
 - **`GET /napi/gaeste`** (owner 2026-12-26, homes ADR 0007 §8; an admin's device, `gaeste` in `/napi/kann`'s `mehr`; else 403) →
   `{karten: [as above, one per invitation], raeume: [{name, wert?, dinge: [{id, name}]}], musik?: [{feld, wert, text}], stumm?}`:
   „Einladen“. **`POST /napi/gaeste`** `{tun: neu, name, raum: [], geraet: [], musik: [], liste: [], bis}` (`bis` a day, empty:

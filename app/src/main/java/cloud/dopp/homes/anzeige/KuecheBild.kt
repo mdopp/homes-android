@@ -25,6 +25,9 @@ class KuecheBild(
     private val abmelden: () -> Unit,
 ) {
     val wurzel: View = a.layoutInflater.inflate(R.layout.kueche, FrameLayout(a), false)
+    /** „Version … ist da“, behind the room's name; the head says that there is one. */
+    val neu: TextView = wurzel.findViewById(R.id.wahl_neu)
+    var neuer = false
     var licht = Licht.HELL
         private set
     private val breit = a.resources.configuration.screenWidthDp >= BREIT
@@ -79,7 +82,7 @@ class KuecheBild(
         if (l == null || (l === gezeichnet && platz == zeilen)) return
         zeilen = platz
         gezeichnet = l
-        text(R.id.kueche_raum, l.raum ?: a.getString(R.string.anzeige_raum_waehlen))
+        text(R.id.kueche_raum, (l.raum ?: a.getString(R.string.anzeige_raum_waehlen)).let { if (neuer) a.getString(R.string.anzeige_raum_neu, it) else it })
         raeume(waehlt || l.raum == null)
         kalender(l)
         einkauf(l)

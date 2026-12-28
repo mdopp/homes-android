@@ -40,6 +40,7 @@
     <string name="anzeige_weg">Weg</string>
     <string name="anzeige_fertig">Fertig!</string>
     <string name="anzeige_raum_waehlen">Raum wählen</string>
+    <string name="anzeige_raum_neu">%1$s · neue Version</string>
     <string name="anzeige_wo">Wo steht dieses Display?</string>
     <string name="anzeige_wo_was">Danach zeigt es die Timer und die Musik aus diesem Raum. Ändern kannst du es, indem du oben auf den Raum tippst.</string>
     <string name="anzeige_abmelden">Display abmelden</string>
@@ -50,14 +51,16 @@
     <string name="anzeigen">Displays</string>
     <string name="anzeigen_neu">Neues Display</string>
     <string name="anzeigen_keins">Noch kein Display</string>
-    <string name="anzeigen_was">Ein altes Tablet zeigt in der Küche Uhr, Termine, Einkaufsliste und Timer. Installiere dort Homes und scanne damit den Code von „Neues Display“.</string>
-    <string name="anzeigen_code_was">Öffne Homes auf dem Tablet und tippe auf „Code scannen“. Der Code gilt einmal und zehn Minuten.</string>
+    <string name="anzeigen_was">Ein altes Tablet zeigt in der Küche Uhr, Termine, Einkaufsliste und Timer. Scanne dafür mit dem Tablet den Code von „Neues Display“.</string>
+    <string name="anzeigen_code_was">1. Mit der Kamera des Tablets scannen: Du bekommst die Homes-App.\n2. Homes öffnen, „Code scannen“ antippen und denselben Code noch einmal scannen.\n\nDas Tablet muss in eurem WLAN sein. Der Code gilt zehn Minuten.</string>
     <string name="anzeigen_ohne_raum">Noch ohne Raum</string>
     <string name="anzeigen_eins">Display: %1$s</string>
     <string name="anzeigen_akku">Akku %1$d %%</string>
     <string name="anzeigen_laedt_an">lädt an %1$s</string>
     <string name="anzeigen_raum">Raum ändern</string>
     <string name="anzeigen_dose">Steckdose zum Laden</string>
+    <string name="anzeigen_dose_frage">An welcher Steckdose lädt es?</string>
+    <string name="anzeigen_dose_trotzdem">Trotzdem nehmen</string>
     <string name="anzeigen_dose_keine">Keine Steckdose gewählt</string>
     <string name="anzeigen_dose_ohne">Keine</string>
     <string name="anzeigen_weg_frage">Das Tablet zeigt dann nichts mehr von eurem Zuhause. Du kannst es jederzeit mit einem neuen Code wieder anmelden.</string>

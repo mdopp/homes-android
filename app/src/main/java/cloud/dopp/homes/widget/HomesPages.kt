@@ -80,6 +80,9 @@ object HomesPages {
     /** Meine Daten: every source with its last arrival (homes#342, Homes' internal/pages/meine_daten.go). */
     const val MEINE_DATEN = "/meine-daten"
 
+    /** Hands a tablet the app; a new display's QR code names it, with the code behind the #. */
+    const val DISPLAY = "/gast/display"
+
     /** [page] of [base]. */
     fun url(base: String, page: String): String = base.trimEnd('/') + page
 
