@@ -1,6 +1,7 @@
 package cloud.dopp.homes.hoeren.musik
 
 import android.app.Activity
+import android.view.View
 import android.widget.FrameLayout
 import android.widget.ImageView
 import android.widget.LinearLayout
@@ -52,9 +53,10 @@ class LiedBlatt(private val a: Activity, titel: String, unten: String, bild: Str
 
     fun leeren() = zeilen.removeAllViews()
 
-    /** Something of its own below the rows. */
-    fun mit(@LayoutRes was: Int, tun: () -> Unit) = apply {
+    /** A row of its own, filled by [malen]. */
+    fun mit(@LayoutRes was: Int, tun: () -> Unit, malen: (View) -> Unit = {}) = apply {
         val z = a.layoutInflater.cloneInContext(dialog.context).inflate(was, zeilen, false)
+        malen(z)
         z.setOnClickListener {
             dialog.dismiss()
             tun()

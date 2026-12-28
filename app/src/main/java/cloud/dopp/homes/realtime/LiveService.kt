@@ -34,6 +34,7 @@ import cloud.dopp.homes.data.TokenStore
 import cloud.dopp.homes.data.request
 import cloud.dopp.homes.widget.DeviceWidgetProvider
 import cloud.dopp.homes.data.HomesHttp
+import cloud.dopp.homes.hoeren.player.Haus
 import cloud.dopp.homes.verbindung.Verbindung
 import cloud.dopp.homes.verbindung.Zustand
 import cloud.dopp.homes.zeile.LageLeser
@@ -311,6 +312,7 @@ class LiveService : Service() {
                 KannLeser.lesen(this@LiveService, immer = true)
                 // a korrektur frame missed while the stream was down: what waits, at most every few minutes
                 KorrekturJetzt.anstossen(this@LiveService, KorrekturJetzt.Anlass.STROM)
+                Haus.lesen(this@LiveService)
                 MessungFrage.holen(this@LiveService) // a messung frame missed while the stream was down (homes ADR 0006)
                 LageLeser.holen(this@LiveService, immer = true) // what matters now: an approval may just have restarted Homes (owner 2026-12-24)
             }
@@ -329,6 +331,7 @@ class LiveService : Service() {
                     // the Werkstatt asks this phone to measure: its person is asked first (homes ADR 0006)
                     is RealtimeProtocol.MessungEvent -> MessungFrage.holen(this@LiveService)
                     RealtimeProtocol.JetztEvent -> LageLeser.holen(this@LiveService) // a line of what matters may have changed
+                    RealtimeProtocol.LaeuftEvent -> Haus.lesen(this@LiveService)
                     RealtimeProtocol.VersionEvent -> KannLeser.lesen(this@LiveService, immer = true) // it says the newer app
                     is RealtimeProtocol.CardStateEvent -> {
                         runCatching { DeviceWidgetProvider.wakeEntity(this@LiveService, ev.entityId, ev.card) }

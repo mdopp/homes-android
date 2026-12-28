@@ -11,7 +11,10 @@ import cloud.dopp.homes.data.Napi.PlaylistWort
 import cloud.dopp.homes.data.ServerStore
 import cloud.dopp.homes.hoeren.MixActivity
 import cloud.dopp.homes.hoeren.player.Abgleich
+import cloud.dopp.homes.hoeren.player.Aenderung
+import cloud.dopp.homes.hoeren.player.Haus
 import cloud.dopp.homes.hoeren.player.LaeuftGerade
+import cloud.dopp.homes.hoeren.player.Listentat
 import cloud.dopp.homes.ui.KachelIcon
 import cloud.dopp.homes.widget.ActionItem
 import cloud.dopp.homes.widget.ActionTone
@@ -66,6 +69,7 @@ abstract class MusikSeite : AppCompatActivity(), MTaten {
             .mit(R.drawable.ic_ans_ende, getString(R.string.musik_ans_ende)) { dazu(l, true) }
             .mit(R.drawable.ic_band, getString(R.string.musik_zur_band)) { oeffnen(MOrt(Art.BAND, l.band)) }
             .mit(R.drawable.ic_ctl_plus, getString(R.string.musik_zu_playlist)) { zuPlaylist(l) }
+            .apply { inRaeume(l) }
             .apply { if (!gast) meins(l) }
             .dialog.show()
     }
@@ -87,7 +91,14 @@ abstract class MusikSeite : AppCompatActivity(), MTaten {
     }
 
     private fun dazu(l: Lied, amEnde: Boolean) {
-        leiste.mit { w -> sagen(if (w.dazu(listOf(l.id), amEnde)) getString(if (amEnde) R.string.musik_ans_ende_da else R.string.musik_als_naechstes_da, l.titel) else getString(R.string.musik_nur_handy)) }
+        leiste.mit { w -> w.dazu(listOf(l.id), amEnde) { nein -> sagen(nein ?: getString(if (amEnde) R.string.musik_ans_ende_da else R.string.musik_als_naechstes_da, l.titel)) } }
+    }
+
+    /** Into the list of every other room that plays songs, whoever laid them on (owner 2026-12-28). */
+    private fun LiedBlatt.inRaeume(l: Lied) = leiste.andereListen().forEach { r ->
+        mit(R.drawable.ic_lautsprecher, getString(R.string.raum_in_liste, r.box.name)) {
+            Haus.aendern(this@MusikSeite, r.box, Aenderung(Listentat.DAZU, lieder = listOf(l.id))) { a -> sagen(Haus.nein(this@MusikSeite, a) ?: getString(R.string.raum_in_liste_da, l.titel, r.box.name)) }
+        }
     }
 
     /** Does it at Homes and says [da], or why not; then the list comes afresh. */

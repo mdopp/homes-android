@@ -64,7 +64,6 @@ class HoerenDienst : MediaSessionService() {
     private var takte = 0
     private lateinit var sammlung: Sammlung
     private val schlaf = Schlafuhr({ player })
-    private lateinit var fern: Fernanzeige
 
     override fun onCreate() {
         super.onCreate()
@@ -81,12 +80,11 @@ class HoerenDienst : MediaSessionService() {
         player.addListener(Ohr())
         player.addListener(Sendung(player, ablage::stueck))
         val oeffnen = PendingIntent.getActivity(this, 0, Intent(this, SpielerActivity::class.java), PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
-        fern = Fernanzeige(this, oeffnen)
         session = MediaSession.Builder(this, player).setCallback(Rufe())
             .setSessionActivity(oeffnen)
             .setMediaButtonPreferences(knoepfe())
             .build()
-        val meldung = DefaultMediaNotificationProvider.Builder(this).setChannelId(KANAL).setChannelName(R.string.hoeren_kanal).setNotificationIdProvider { if (it.id == Fernanzeige.ID) MELDUNG + 1 else MELDUNG }.build()
+        val meldung = DefaultMediaNotificationProvider.Builder(this).setChannelId(KANAL).setChannelName(R.string.hoeren_kanal).setNotificationId(MELDUNG).build()
         meldung.setSmallIcon(R.drawable.ic_stat_homes)
         setMediaNotificationProvider(meldung)
     }
@@ -120,7 +118,6 @@ class HoerenDienst : MediaSessionService() {
         merken()
         uhr.removeCallbacksAndMessages(null)
         schlaf.aus()
-        fern.ende()
         laeuftGerade = null
         spielt = false
         session.release()
@@ -247,13 +244,12 @@ class HoerenDienst : MediaSessionService() {
 
         override fun onConnect(session: MediaSession, controller: MediaSession.ControllerInfo): MediaSession.ConnectionResult =
             MediaSession.ConnectionResult.AcceptedResultBuilder(session)
-                .setAvailableSessionCommands(MediaSession.ConnectionResult.DEFAULT_SESSION_COMMANDS.buildUpon().add(HERZ).add(MISCHEN).add(SCHLAF).add(FERN).build()).build()
+                .setAvailableSessionCommands(MediaSession.ConnectionResult.DEFAULT_SESSION_COMMANDS.buildUpon().add(HERZ).add(MISCHEN).add(SCHLAF).build()).build()
 
         override fun onCustomCommand(session: MediaSession, controller: MediaSession.ControllerInfo, customCommand: SessionCommand, args: Bundle): ListenableFuture<SessionResult> {
             when (customCommand.customAction) {
                 HERZ.customAction -> herz()
                 MISCHEN.customAction -> mischen()
-                FERN.customAction -> fern.an()
                 SCHLAF.customAction -> schlaf.stellen(args.getInt(MINUTEN), args.getDouble(STELLE).takeIf { args.containsKey(STELLE) })
             }
             return Futures.immediateFuture(SessionResult(SessionResult.RESULT_SUCCESS))
@@ -334,9 +330,6 @@ class HoerenDienst : MediaSessionService() {
         val HERZ = SessionCommand("homes.herz", Bundle.EMPTY)
         val MISCHEN = SessionCommand("homes.mischen", Bundle.EMPTY)
         val SCHLAF = SessionCommand("homes.schlaf", Bundle.EMPTY)
-
-        /** A speaker at home plays now, not the phone. */
-        val FERN = SessionCommand("homes.fern", Bundle.EMPTY)
         const val MINUTEN = "minuten"
         const val STELLE = "stelle"
 

@@ -461,7 +461,8 @@ class ManifestTest {
      * Werkstatt's measurement — its question and what came of it (owner
      * 2026-12-03, homes ADR 0006) —, and that the box is down (owner
      * 2026-12-22), which asks nothing and wakes nothing itself —, and that a
-     * newer version of the app is there, once each (owner 2026-12-27: „schickt eine Push Nachricht“); each in its
+     * newer version of the app is there, once each (owner 2026-12-27: „schickt eine Push Nachricht“) —, and what plays in a
+     * room (owner 2026-12-28: one box per playback), silent, with its orders; each in its
      * one file, and only the live service's and the Hochladen job's go
      * foreground.
      */
@@ -469,7 +470,7 @@ class ManifestTest {
     fun noOtherNotificationNoWebShellNoVoiceInTheSources() {
         val hits = noneSay(
             "NotificationCompat", "NotificationManager", "NotificationChannel",
-            except = setOf(serviceFile, zeileFile, hochladenFile, teilenFile, messungFile, boxWegFile, "app/src/main/java/cloud/dopp/homes/neu/Meldung.kt"),
+            except = setOf(serviceFile, zeileFile, hochladenFile, teilenFile, messungFile, boxWegFile, "app/src/main/java/cloud/dopp/homes/neu/Meldung.kt", "app/src/main/java/cloud/dopp/homes/hoeren/player/Raumboxen.kt"),
         ) + noneSay("startForeground", except = setOf(serviceFile)) + noneSay("RecognizerIntent", "SpeechRecognizer") + noneSay(
             // Homes' pages without the browser's bar (owner 2026-12-24), from the one place that opens them
             "TrustedWebActivity", "androidx.browser.trusted", except = setOf("app/src/main/java/cloud/dopp/homes/einrichtung/Seitenfenster.kt"),

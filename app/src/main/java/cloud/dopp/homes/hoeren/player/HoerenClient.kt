@@ -12,6 +12,8 @@ import cloud.dopp.homes.data.Napi.HoerbuchJson
 import cloud.dopp.homes.data.Napi.HoerbuecherJson
 import cloud.dopp.homes.data.Napi.HoerenPodcastsJson
 import cloud.dopp.homes.data.Napi.HoerenSatzJson
+import cloud.dopp.homes.data.Napi.HauslisteJson
+import cloud.dopp.homes.data.Napi.LaeuftJson
 import cloud.dopp.homes.data.Napi.LautsprecherJson
 import cloud.dopp.homes.data.Napi.PartyJson
 import cloud.dopp.homes.data.Napi.SenderJson
@@ -22,6 +24,7 @@ import cloud.dopp.homes.data.TokenStore
 import cloud.dopp.homes.data.asBody
 import cloud.dopp.homes.data.json
 import cloud.dopp.homes.data.request
+import cloud.dopp.homes.hoeren.musik.Sammlung
 import okhttp3.OkHttpClient
 import okhttp3.Request
 import org.json.JSONArray
@@ -91,10 +94,10 @@ class HoerenClient(private val base: String, private val token: String, private 
 
     fun lautsprecher(): Antwort<List<Box>> = rufe(Napi.HOEREN_LAUTSPRECHER.request(base, token), Box::alle)
 
-    /** [url] on [box] from [sekunden] on: whether it went there ([Napi.SPRUNG_JA], [Napi.SPRUNG_NEIN] or that it does not say). */
-    fun aufLautsprecher(box: String, url: String, sekunden: Double): Antwort<String> {
+    /** [s] on [box] from [sekunden] on, with the words Google shows there: whether it went there ([Napi.SPRUNG_JA], [Napi.SPRUNG_NEIN] or that it does not say). */
+    fun aufLautsprecher(box: String, s: Stueck, sekunden: Double): Antwort<String> {
         val e = Napi.HOEREN_AUF
-        return rufe(e.request(base, token, body = e.json(box, url, sekunden).asBody())) { HomesHttp.text(it, SprungJson.SPRUNG) }
+        return rufe(e.request(base, token, body = e.json(box, s.adresse, sekunden, s.titel, s.von, s.bild.orEmpty()).asBody())) { HomesHttp.text(it, SprungJson.SPRUNG) }
     }
 
     /** Stops [url] on [box]: how far it was, NaN when it does not say. */
@@ -111,6 +114,35 @@ class HoerenClient(private val base: String, private val token: String, private 
             if (!o.has(DortJson.DA)) null else Dort(o.optBoolean(DortJson.DA), o.optBoolean(DortJson.SPIELT), o.optBoolean(DortJson.SPRINGT), zahl(DortJson.SEKUNDEN), zahl(DortJson.LAUT), schlaf = zahl(DortJson.SCHLAF)?.toInt())
         }
     }
+
+    /** What plays in every room; a song is looked up in [s], for its picture. */
+    fun laeuft(s: Sammlung): Antwort<List<Raum>> = rufe(Napi.HOEREN_LAEUFT.request(base, token)) { o ->
+        o.optJSONArray(LaeuftJson.RAEUME)?.objekte()?.map { r ->
+            val zahl = { k: String -> r.optDouble(k).takeUnless { it.isNaN() } }
+            val art = Art.entries.firstOrNull { it.name.equals(r.optString(LaeuftJson.ART), ignoreCase = true) } ?: Art.ANDERE
+            val (titel, von) = r.optString(LaeuftJson.TITEL) to r.optString(LaeuftJson.VON)
+            Raum(
+                Box(r.optString(LaeuftJson.ENTITY_ID), r.optString(LaeuftJson.NAME), r.optBoolean(LaeuftJson.GOOGLE)), art, titel, von, HomesHttp.text(r, LaeuftJson.BILD), HomesHttp.text(r, LaeuftJson.WER),
+                r.optBoolean(LaeuftJson.SPIELT), r.optBoolean(LaeuftJson.SPRINGT), zahl(LaeuftJson.SEKUNDEN) ?: 0.0, zahl(LaeuftJson.DAUER) ?: 0.0, zahl(LaeuftJson.LAUT), zahl(LaeuftJson.SCHLAF)?.toInt(),
+                r.optLong(LaeuftJson.SEIT), r.optBoolean(LaeuftJson.LISTE), r.optBoolean(LaeuftJson.UMZUG), if (art == Art.MUSIK) s.finden(titel, von) else null,
+            )
+        }
+    }
+
+    fun laeuftTun(box: String, was: Befehl, wert: Double): Antwort<Boolean> =
+        Napi.HOEREN_LAEUFT_TUN.let { e -> rufe(e.request(base, token, body = e.json(box, was.name.lowercase(Locale.ROOT), wert).asBody())) { true } }
+
+    fun umziehen(von: String, nach: String): Antwort<Boolean> = Napi.HOEREN_UMZIEHEN.let { e -> rufe(e.request(base, token, body = e.json(von, nach).asBody())) { true } }
+
+    fun hausliste(box: String): Antwort<Hausliste> = rufe(Napi.HOEREN_LISTE.let { it.request(base, token, it.target(box)) }, ::listeAus)
+
+    fun hauslisteTun(box: String, was: Aenderung): Antwort<Hausliste> =
+        Napi.HOEREN_LISTE_TUN.let { e -> rufe(e.request(base, token, body = was.run { e.json(box, this.was.name.lowercase(Locale.ROOT), id, um, lieder?.let(::JSONArray)) }.asBody()), ::listeAus) }
+
+    private fun listeAus(o: JSONObject) = Hausliste(
+        o.optInt(HauslisteJson.STELLE),
+        o.optJSONArray(HauslisteJson.LIEDER).objekte().map { Hausliste.Eintrag(it.optString(HauslisteJson.ID), it.optString(HauslisteJson.TITEL), it.optString(HauslisteJson.VON), it.optDouble(HauslisteJson.DAUER, 0.0), HomesHttp.text(it, HauslisteJson.WER)) },
+    )
 
     fun party(): Antwort<Party> = rufe(Napi.HOEREN_PARTY.request(base, token), ::partyAus)
 
