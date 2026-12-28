@@ -1742,6 +1742,16 @@ object Napi {
         const val FEHLER = StandJson.FEHLER
     }
 
+    /** The same on a display, with its steps instead of its page. */
+    object AnzeigeRezeptJson {
+        const val REZEPTE = RezeptJson.REZEPTE
+        const val TITEL = RezeptJson.TITEL
+        const val PORTIONEN = RezeptJson.PORTIONEN
+        const val ZUTATEN = RezeptJson.ZUTATEN
+        const val SCHRITTE = JetztJson.SCHRITTE
+        const val FEHLER = StandJson.FEHLER
+    }
+
     val REZEPTE = Endpoint(Method.GET, "/napi/rezepte", reply = listOf(RezeptJson))
 
     /** What „Hören“ and „Sehen“ share (owner 2026-12-24; docs/CONTRACT.md (w)): titled rows, what was done, why not. */
@@ -2036,6 +2046,7 @@ object Napi {
     val ANZEIGE_KOPPELN = Endpoint(Method.POST, "/napi/anzeige/koppeln", body = listOf("code"), reply = listOf(AnzeigeKeyJson))
     val ANZEIGE = Endpoint(Method.GET, "/napi/anzeige", reply = listOf(AnzeigeJson))
     val ANZEIGE_TUN = Endpoint(Method.POST, "/napi/anzeige", body = ANZEIGE_TAT, reply = listOf(AnzeigeJson))
+    val ANZEIGE_REZEPTE = Endpoint(Method.GET, "/napi/anzeige/rezepte", reply = listOf(AnzeigeRezeptJson))
     val ANZEIGEN = Endpoint(Method.GET, "/napi/anzeigen", reply = listOf(AnzeigenJson))
     val ANZEIGEN_TUN = Endpoint(Method.POST, "/napi/anzeigen", body = listOf(FuerDichJson.TUN, AnzeigeJson.ID, AnzeigeJson.NAME, KinderJson.KINDER), reply = listOf(AnzeigenJson, KinderJson))
 

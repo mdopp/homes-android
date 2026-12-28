@@ -40,7 +40,7 @@ class FakeHomes : Dispatcher() {
     val base: String get() = server.url("/").toString().trimEnd('/')
 
     /** A client that does not retry on its own: each test says when the next run starts. */
-    val http: OkHttpClient = OkHttpClient.Builder().retryOnConnectionFailure(false).readTimeout(60, TimeUnit.SECONDS).build()
+    val http: OkHttpClient = OkHttpClient.Builder().retryOnConnectionFailure(false).readTimeout(60, TimeUnit.SECONDS).writeTimeout(60, TimeUnit.SECONDS).build()
 
     val uploads = LinkedHashMap<String, Upload>()
 

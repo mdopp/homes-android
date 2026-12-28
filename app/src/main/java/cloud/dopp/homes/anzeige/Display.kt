@@ -94,6 +94,12 @@ object Display {
         }
     }
 
+    /** The household's recipes, blocking; null when Homes gave none. */
+    fun rezepte(ctx: Context): List<Rezept>? {
+        val r = Napi.ANZEIGE_REZEPTE.request(Tresor.lesen(ctx, SERVER) ?: return null, Tresor.lesen(ctx, KEY) ?: return null)
+        return HomesHttp.rufe(http, r, null, null) { status, body -> if (status == HttpURLConnection.HTTP_OK) Rezept.alle(HomesHttp.json(body)) else null }
+    }
+
     /** No display any more. */
     fun vergessen(ctx: Context) {
         listOf(SERVER, KEY).forEach { Tresor.schreiben(ctx, it, null) }

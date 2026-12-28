@@ -1,7 +1,9 @@
 package cloud.dopp.homes.anzeige
 
+import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
+import android.content.res.Configuration
 import android.media.AudioAttributes
 import android.media.MediaPlayer
 import android.media.RingtoneManager
@@ -48,12 +50,17 @@ class KuecheActivity : AppCompatActivity() {
     private fun neuer() = Version.neuer(lage?.app, hier, test = true)
     private val neu by lazy { NeueVersion(this, bild.neu, hier, ::neuer) { false } }
 
+    override fun attachBaseContext(newBase: Context) {
+        super.attachBaseContext(newBase)
+        applyOverrideConfiguration(Configuration().apply { fontScale = newBase.resources.configuration.fontScale * Schrift.lesen(newBase).mal })
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         delegate.localNightMode = AppCompatDelegate.MODE_NIGHT_YES // bright white all evening would light the room
         super.onCreate(savedInstanceState)
         if (!Display.da(this)) return keins()
         window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
-        bild = KuecheBild(this, ::tun, ::abmelden)
+        bild = KuecheBild(this, ::tun, ::abmelden, ::rezepte)
         setContentView(bild.wurzel)
         onBackPressedDispatcher.addCallback(this) { bild.zurueck() } // it is the start screen: there is nothing behind it
     }
@@ -121,9 +128,11 @@ class KuecheActivity : AppCompatActivity() {
     private fun zeichnen() {
         val jetzt = SystemClock.elapsedRealtime()
         val timer = lage?.timer(jetzt).orEmpty()
+        val ruhe = jetzt - beruehrt
+        if (ruhe >= bild.menue.bleibt) bild.menue.zu()
         if (lage?.jemand == true) jemandAm = jetzt
         val jemand = lage?.jemand?.let { it || jetzt - jemandAm < GEGANGEN_MS }
-        val l = Licht.jetzt(Calendar.getInstance()[Calendar.HOUR_OF_DAY], jemand, lage?.licht == true, timer.isNotEmpty() || jetzt - beruehrt < WACH_MS)
+        val l = Licht.jetzt(Calendar.getInstance()[Calendar.HOUR_OF_DAY], jemand, lage?.licht == true, timer.isNotEmpty() || bild.menue.offen || ruhe < WACH_MS)
         if (window.attributes.screenBrightness != l.wert) window.attributes = window.attributes.apply { screenBrightness = l.wert }
         bild.zeichnen(lage, timer, l)
         klingeln(timer.any { !it.steht && it.rest <= 0 && it.rest > -KLINGELN_MS })
@@ -140,11 +149,15 @@ class KuecheActivity : AppCompatActivity() {
                 if (a.weg) return@post abmelden()
                 a.seite?.let { lage = Lage(it, SystemClock.elapsedRealtime()) }
                 neu.zeigen()
-                bild.neuer = neuer() != null
                 bild.stand(a.seite != null, a.satz ?: getString(if (vonHand) R.string.anzeige_nicht else R.string.anzeige_offline))
                 zeichnen()
             }
         }
+    }
+
+    private fun rezepte() = holen.execute {
+        val r = Display.rezepte(this)
+        main.post { if (!isDestroyed) bild.menue.rezepte(r) }
     }
 
     private fun abmelden() {
