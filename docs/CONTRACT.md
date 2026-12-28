@@ -1895,7 +1895,12 @@ to check (`verbindung/BoxWeg.kt`, channel `box`, low importance).
   wahl: [{wort, feld, wert}]}], ablegen?, scan?: {titel, text?, laeuft?, tun?: [{wort, tun}], eins?}, satz?, tut?, seit?}`. A document
   opens in Paperless. **`POST /napi/dokumente`** `{tun}` is a button of the scanner; `tut` and `seit` are asked with until it is done.
 - **`GET /napi/energie`** `?zeitraum=` → `{hinweis?, jetzt?, zeitraum, titel?, summe?, balken?, wahl, heute, vergleich?}`: what
-  flows now, a span's bars and sums; every word and number is Homes'.
+  flows now, a span's bars and sums; every word and number is Homes'. Drawn since 2026-12-28 („Ja bitte genau so bauen!“):
+  `jetzt` `{satz?, nacht?, knoten: [{id, zahl, text, watt?, voll?}]}` is the house (`watt` of `netz` and `akku`: into it above
+  0); `summe` and, for `tag`, `gestern` have `{eigen?, kwh, dinge?}`; a bar `{kurz, satz, woher?, dinge?, kwh, geschaetzt?,
+  vorjahr?, gestern?}`. The day runs from midnight to midnight over yesterday's hatched hours; without a `summe` yet the
+  numbers are `gestern`'s and say so, and `hinweis` is not shown. `gegen` `{jahr, text, zeilen: [{id, ist, rest, vorjahr?,
+  vorjahr_rest?, satz?, gut?, text?}]}` is this month or year against the last. A box without these shows the bars alone.
 - **`GET /napi/geraete`** (owner 2026-12-26) → `{ok, lichter, raeume: [{room, cards: [card + stern]}]}`: „Alle Geräte“ as the
   app's own screen, the cards as the favourites'; `lichter`: how many lamps are on, `stern`: on the person's start screen.
   **`POST /napi/geraete`** `{tun: licht_aus}` turns those lamps off, `{tun: stern, entity_id, an}` pins a device or takes it off.

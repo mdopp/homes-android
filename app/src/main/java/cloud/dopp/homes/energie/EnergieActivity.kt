@@ -1,11 +1,21 @@
 package cloud.dopp.homes.energie
 
+import android.graphics.Paint
 import android.os.Bundle
 import android.view.View
 import android.view.ViewGroup
+import android.widget.LinearLayout
+import android.widget.Space
 import android.widget.TextView
-import androidx.annotation.ColorRes
+import androidx.core.text.bold
+import androidx.core.text.buildSpannedString
+import androidx.core.text.color
+import androidx.core.text.scale
+import androidx.core.view.ViewCompat
+import androidx.core.view.isNotEmpty
 import androidx.core.view.isVisible
+import androidx.core.view.updateLayoutParams
+import androidx.core.widget.NestedScrollView
 import cloud.dopp.homes.R
 import cloud.dopp.homes.data.HomesHttp
 import cloud.dopp.homes.data.Napi
@@ -14,20 +24,23 @@ import cloud.dopp.homes.data.Napi.EnergieJson
 import cloud.dopp.homes.data.Napi.NotizJson
 import cloud.dopp.homes.ui.Blatt
 import cloud.dopp.homes.ui.Kopf
-import cloud.dopp.homes.ui.karte
 import cloud.dopp.homes.ui.zeile
 import cloud.dopp.homes.widget.HomesPages
 import org.json.JSONObject
 
 /**
- * The house's power (owner 2026-12-26: „Alles auf dem Handy. Alles Android.“): where it flows now, a day to a year as bars
- * of which one says what it was made of, and what that compares to. Numbers and words are Homes'.
+ * The house's power (owner 2026-12-26: „Alles auf dem Handy. Alles Android.“; the look 2026-12-28: „Ja bitte genau so
+ * bauen!“): a sentence and a drawn house for now; below, a day to a year as one share, one row of bars and three numbers,
+ * the day over yesterday's and the year over the last. Numbers and sentences are Homes'.
  */
 class EnergieActivity : Blatt(R.string.energie_titel, HomesPages.ENERGIE, Napi.ENERGIE) {
-    private var zeitraum = "tag"
+    private var zeitraum = TAG
 
-    /** The bar touched; −1: Homes' choice. */
+    /** The bar touched; −1: none, and the time itself is said. */
     private var gewaehlt = -1
+
+    private val stift by lazy { Stift(this) }
+    private var schein: Schein? = null
 
     override val vorrat get() = "energie-$zeitraum"
 
@@ -36,53 +49,50 @@ class EnergieActivity : Blatt(R.string.energie_titel, HomesPages.ENERGIE, Napi.E
     override fun wartet(o: JSONObject): Boolean = o.has(EnergieJson.JETZT)
 
     override fun onCreate(savedInstanceState: Bundle?) {
-        zeitraum = savedInstanceState?.getString(ZEITRAUM) ?: zeitraum
+        zeitraum = savedInstanceState?.getString(EnergieJson.ZEITRAUM) ?: zeitraum
         super.onCreate(savedInstanceState)
         findViewById<Kopf>(R.id.blatt_titel).bereich(R.drawable.ic_bolt, R.color.bereich_haus)
+        (findViewById<View>(R.id.blatt_inhalt).parent.parent as NestedScrollView).setOnScrollChangeListener { _, _, y, _, _ -> schein?.weg = y }
     }
 
     override fun onSaveInstanceState(outState: Bundle) {
         super.onSaveInstanceState(outState)
-        outState.putString(ZEITRAUM, zeitraum)
+        outState.putString(EnergieJson.ZEITRAUM, zeitraum)
     }
 
     override fun zeichnen(o: JSONObject, inhalt: ViewGroup, unten: ViewGroup) {
-        o.optJSONObject(EnergieJson.JETZT)?.let { fluss(it, karte(inhalt, it.optString(BlattJson.TITEL))) }
+        o.optJSONObject(EnergieJson.JETZT)?.let { jetzt(it, inhalt) }
         val dieser = o.optString(EnergieJson.ZEITRAUM) == zeitraum
-        if (o.has(EnergieJson.BALKEN) || o.has(EnergieJson.VERGLEICH) || gewechselt) reiter(inhalt)
-        HomesHttp.text(o, NotizJson.HINWEIS)?.let { zeile(inhalt, null, it) }
+        val balken = o.has(EnergieJson.BALKEN)
+        if (balken || o.has(EnergieJson.GEGEN) || gewechselt) reiter(inhalt)
         if (!dieser) return zeile(inhalt, null, getString(R.string.blatt_laedt)).let { }
-        if (o.has(EnergieJson.BALKEN)) verlauf(o, inhalt)
-        o.optJSONObject(EnergieJson.SUMME)?.let { summe(it, inhalt) }
-        objekte(o, EnergieJson.VERGLEICH).forEach { vergleich(it, inhalt) }
+        inhalt.minimumHeight = 0
+        if (balken) verlauf(o, inhalt) else HomesHttp.text(o, NotizJson.HINWEIS)?.let { zeile(inhalt, null, it) }
+        o.optJSONObject(EnergieJson.GEGEN)?.let { gegen(it, inhalt) }
     }
 
-    private fun fluss(f: JSONObject, ziel: ViewGroup) {
-        val v = layoutInflater.inflate(R.layout.energie_fluss, ziel, false) as FlussAnsicht
-        v.zeigen(
-            objekte(f, EnergieJson.KNOTEN).map { k ->
-                val voll = k.optDouble(EnergieJson.VOLL).takeIf { !it.isNaN() }
-                val mehr = HomesHttp.text(k, EnergieJson.MEHR) ?: voll?.let { getString(R.string.energie_voll, Math.round(it).toInt()) }
-                FlussAnsicht.Knoten(k.optString(EnergieJson.ID), HomesHttp.text(k, EnergieJson.ZAHL).orEmpty(), k.optString(BlattJson.TEXT), mehr)
-            },
-            objekte(f, EnergieJson.WEGE).map { FlussAnsicht.Weg(it.optString(EnergieJson.VON), it.optString(EnergieJson.NACH), it.optDouble(EnergieJson.TEIL, 0.0).toFloat()) },
-        )
-        ziel.addView(v)
-    }
+    // --- now -------------------------------------------------------------------------------
 
-    /** What it came to over the time shown, in numbers. */
-    private fun summe(f: JSONObject, inhalt: ViewGroup) {
-        val k = karte(inhalt, f.optString(BlattJson.TITEL))
-        objekte(f, EnergieJson.KNOTEN).forEach { n -> zahl(k, n.optString(BlattJson.TEXT), HomesHttp.text(n, EnergieJson.MEHR), HomesHttp.text(n, EnergieJson.ZAHL).orEmpty(), R.color.gestaltung_ink) }
-        HomesHttp.text(f, EnergieJson.AUTARKIE)?.let { zeile(k, null, getString(R.string.energie_autarkie, it)) }
-    }
-
-    /** A row with its number at the end. */
-    private fun zahl(ziel: ViewGroup, titel: String, text: String?, wert: String, @ColorRes farbe: Int) =
-        zeile(ziel, titel, text).findViewById<TextView>(R.id.zeile_wort).run {
-            this.text = wert
-            setTextColor(getColor(farbe))
+    private fun jetzt(f: JSONObject, inhalt: ViewGroup) {
+        val v = layoutInflater.inflate(R.layout.energie_jetzt, inhalt, false)
+        v.findViewById<TextView>(R.id.energie_satz).run {
+            sage(HomesHttp.text(f, BlattJson.SATZ))
+            ViewCompat.setAccessibilityHeading(this, true)
         }
+        val nacht = f.optBoolean(EnergieJson.NACHT)
+        v.findViewById<HausAnsicht>(R.id.energie_haus).zeigen(
+            objekte(f, EnergieJson.KNOTEN).associate { k ->
+                k.optString(EnergieJson.ID) to HausAnsicht.Knoten(k.optString(EnergieJson.ZAHL), k.zahl(EnergieJson.WATT), k.optString(BlattJson.TEXT), k.zahl(EnergieJson.VOLL)?.toInt())
+            },
+            nacht,
+        )
+        inhalt.addView(v)
+        listOf(v, inhalt, inhalt.parent).forEach { (it as ViewGroup).run { clipChildren = false; clipToPadding = false } } // the house takes the page's edge too
+        schein = Schein(this, nacht).also {
+            it.weg = schein?.weg ?: 0
+            findViewById<View>(R.id.blatt_root).background = it
+        }
+    }
 
     // --- a day, a week, a month, a year ----------------------------------------------------
 
@@ -90,7 +100,7 @@ class EnergieActivity : Blatt(R.string.energie_titel, HomesPages.ENERGIE, Napi.E
 
     private fun reiter(inhalt: ViewGroup) {
         val v = layoutInflater.inflate(R.layout.energie_reiter, inhalt, false)
-        listOf(R.id.energie_tag to "tag", R.id.energie_woche to "woche", R.id.energie_monat to "monat", R.id.energie_jahr to "jahr").forEach { (id, was) ->
+        listOf(R.id.energie_tag to TAG, R.id.energie_woche to "woche", R.id.energie_monat to "monat", R.id.energie_jahr to JAHR).forEach { (id, was) ->
             v.findViewById<View>(id).apply {
                 isSelected = was == zeitraum
                 setOnClickListener { if (was != zeitraum) wechseln(was) }
@@ -103,6 +113,7 @@ class EnergieActivity : Blatt(R.string.energie_titel, HomesPages.ENERGIE, Napi.E
         zeitraum = was
         gewechselt = true
         gewaehlt = -1
+        findViewById<View>(R.id.blatt_inhalt).run { minimumHeight = height } // the page stays where it is while the new time comes
         ausVorrat()
         nochmalZeichnen()
         holen()
@@ -110,64 +121,133 @@ class EnergieActivity : Blatt(R.string.energie_titel, HomesPages.ENERGIE, Napi.E
 
     private fun verlauf(o: JSONObject, inhalt: ViewGroup) {
         val v = layoutInflater.inflate(R.layout.energie_verlauf, inhalt, false)
-        val alle = objekte(o, EnergieJson.BALKEN)
-        val balken = v.findViewById<BalkenAnsicht>(R.id.energie_balken)
-        val worte = { i: Int ->
-            val b = alle[i]
-            v.findViewById<TextView>(R.id.energie_wann).text = b.optString(EnergieJson.LANG)
-            v.findViewById<TextView>(R.id.energie_haus).text = b.optString(EnergieJson.HAUS)
-            v.findViewById<TextView>(R.id.energie_dinge).run {
-                text = HomesHttp.text(b, EnergieJson.DINGE)
-                isVisible = !text.isNullOrEmpty()
-            }
-            balken.contentDescription = listOf(b.optString(EnergieJson.LANG), b.optString(EnergieJson.HAUS)).joinToString(", ")
-        }
-        v.findViewById<TextView>(R.id.energie_wovon).text = o.optString(BlattJson.TITEL)
-        val wahl = (if (gewaehlt in alle.indices) gewaehlt else o.optInt(EnergieJson.WAHL)).coerceIn(alle.indices)
-        balken.zeigen(alle.map(::saeule), wahl, o.optDouble(EnergieJson.HEUTE, -1.0).toFloat()) { i ->
-            gewaehlt = i
-            worte(i)
-        }
-        worte(wahl)
-        val dazu = listOfNotNull(
-            getString(R.string.energie_geschaetzt).takeIf { alle.any { it.has(EnergieJson.GESCHAETZT) } },
-            getString(R.string.energie_vorjahr).takeIf { alle.any { it.has(EnergieJson.VORJAHR) } },
-        )
-        v.findViewById<TextView>(R.id.energie_dazu).run {
-            text = dazu.joinToString(" · ")
-            isVisible = dazu.isNotEmpty()
+        val heute = o.optJSONObject(EnergieJson.SUMME)
+        val summe = heute ?: o.optJSONObject(EnergieJson.GESTERN) ?: JSONObject()
+        eigen(v, summe, gestern = heute == null)
+        balken(v, o, HomesHttp.text(summe, EnergieJson.DINGE))
+        if (zeitraum == JAHR) {
+            v.findViewById<View>(R.id.energie_zahlen).isVisible = false // the year's stand below, against the last one's
+            v.findViewById<View>(R.id.energie_balken).updateLayoutParams { height = (JAHR_HOCH * stift.dp).toInt() }
+        } else {
+            zahlen(v.findViewById(R.id.energie_zahlen), summe)
+            v.findViewById<View>(R.id.energie_wessen).isVisible = heute == null && summe.has(EnergieJson.KWH)
         }
         inhalt.addView(v)
     }
 
-    private fun saeule(b: JSONObject): BalkenAnsicht.Saeule {
-        val da = b.optJSONObject(EnergieJson.KWH) ?: JSONObject()
-        val dazu = b.optJSONObject(EnergieJson.GESCHAETZT) ?: JSONObject()
-        fun JSONObject.kwh(was: String) = optDouble(was, 0.0).toFloat()
-        return BalkenAnsicht.Saeule(
-            HomesHttp.text(b, EnergieJson.KURZ).orEmpty(), da.kwh(EnergieJson.SOLAR), da.kwh(EnergieJson.BEZUG), da.kwh(EnergieJson.EINSP),
-            dazu.kwh(EnergieJson.SOLAR) + dazu.kwh(EnergieJson.BEZUG), b.optDouble(EnergieJson.VORJAHR).toFloat().takeIf { !it.isNaN() },
-        )
+    private fun eigen(v: View, summe: JSONObject, gestern: Boolean) {
+        val anteil = summe.zahl(EnergieJson.EIGEN)
+        v.findViewById<View>(R.id.energie_eigen).isVisible = anteil != null
+        if (anteil == null) return
+        v.findViewById<TextView>(R.id.energie_anteil).text = getString(R.string.energie_prozent, anteil.toInt())
+        v.findViewById<AnteilAnsicht>(R.id.energie_leiste).anteil = anteil.toFloat()
+        val haus = summe.optJSONObject(EnergieJson.KWH)?.zahl(EnergieJson.HAUS)
+        v.findViewById<TextView>(R.id.energie_verbraucht).sage(haus?.let { getString(if (gestern) R.string.energie_verbraucht_gestern else R.string.energie_verbraucht, Stift.zahl(it)) })
     }
 
-    private fun vergleich(c: JSONObject, inhalt: ViewGroup) {
-        val k = karte(inhalt, c.optString(BlattJson.TITEL))
-        objekte(c, BlattJson.ZEILEN).forEach { z ->
-            val unter = listOfNotNull(HomesHttp.text(z, EnergieJson.GEGEN), HomesHttp.text(z, BlattJson.TEXT)).joinToString("\n")
-            zahl(k, z.optString(EnergieJson.NAME), unter.ifEmpty { null }, z.optString(EnergieJson.ZAHL), ton(z))
+    private fun balken(v: View, o: JSONObject, meiste: String?) {
+        val alle = objekte(o, EnergieJson.BALKEN)
+        val tag = zeitraum == TAG
+        val ansicht = v.findViewById<BalkenAnsicht>(R.id.energie_balken)
+        val worte = { i: Int ->
+            val b = alle.getOrNull(i)
+            v.findViewById<TextView>(R.id.energie_wann).sage(b?.let { HomesHttp.text(it, BlattJson.SATZ) })
+            v.findViewById<TextView>(R.id.energie_woher).sage(b?.let { HomesHttp.text(it, EnergieJson.WOHER) })
+            v.findViewById<TextView>(R.id.energie_dinge).sage((if (b != null) HomesHttp.text(b, EnergieJson.DINGE) else meiste?.let { getString(R.string.energie_meiste, it) })?.replace(" kWh", "\u00a0kWh"))
+            ansicht.contentDescription = listOfNotNull(o.optString(BlattJson.TITEL), b?.let { HomesHttp.text(it, BlattJson.SATZ) }).joinToString(". ")
         }
-        HomesHttp.text(c, BlattJson.TEXT)?.let { zeile(k, null, it) }
+        val nun = if (o.has(EnergieJson.HEUTE)) o.optDouble(EnergieJson.HEUTE) else -1.0
+        ansicht.zeigen(alle.map(::saeule), gewaehlt, if (nun >= 0) nun.toInt() else -1, tag) { i ->
+            gewaehlt = i
+            worte(i)
+        }
+        worte(gewaehlt)
+        legende(v, alle, o.optJSONObject(EnergieJson.GEGEN)?.optInt(EnergieJson.JAHR))
     }
 
-    /** Better, worse or neither; the words say it too. */
-    @ColorRes
-    private fun ton(z: JSONObject): Int = when {
-        !z.has(EnergieJson.GUT) -> R.color.gestaltung_ink
-        z.optBoolean(EnergieJson.GUT) -> R.color.gestaltung_ok
-        else -> R.color.gestaltung_warn
+    /** What the grey behind the bars and the hatching are; [jahr]: this one. */
+    private fun legende(v: View, alle: List<JSONObject>, jahr: Int?) {
+        val tag = zeitraum == TAG
+        val vorher = if (tag) alle.any { it.has(EnergieJson.GESTERN) } else jahr != null && alle.any { it.has(EnergieJson.VORJAHR) }
+        val muster = if (tag) stift.schraffur(getColor(R.color.gestaltung_muted)) else stift.flaeche(stift.grau(Stift.DAMALS))
+        v.findViewById<TextView>(R.id.energie_vorher).run {
+            sage(if (!vorher) null else if (tag) getString(R.string.energie_gestern) else jahr?.minus(1).toString())
+            feld(muster)
+        }
+        v.findViewById<TextView>(R.id.energie_geschaetzt).run {
+            isVisible = alle.any { it.has(EnergieJson.GESCHAETZT) }
+            feld(stift.schraffur(getColor(R.color.gestaltung_muted)))
+        }
     }
+
+    private fun saeule(b: JSONObject): BalkenAnsicht.Saeule {
+        fun menge(o: JSONObject?) = o?.run { BalkenAnsicht.Menge(kwh(EnergieJson.SOLAR), kwh(EnergieJson.BEZUG), kwh(EnergieJson.EINSP)) }
+        val nichts = BalkenAnsicht.Menge(0f, 0f, 0f)
+        val vorher = menge(b.optJSONObject(EnergieJson.GESTERN)) ?: b.zahl(EnergieJson.VORJAHR)?.let { BalkenAnsicht.Menge(it.toFloat(), 0f, 0f) }
+        return BalkenAnsicht.Saeule(b.optString(EnergieJson.KURZ), menge(b.optJSONObject(EnergieJson.KWH)) ?: nichts, menge(b.optJSONObject(EnergieJson.GESCHAETZT)) ?: nichts, vorher)
+    }
+
+    private fun zahlen(ziel: LinearLayout, summe: JSONObject) {
+        val kwh = summe.optJSONObject(EnergieJson.KWH) ?: JSONObject()
+        REIHEN.filter { (id) -> kwh.has(id) }.forEach { (id, wort) ->
+            if (ziel.isNotEmpty()) ziel.addView(Space(this), LinearLayout.LayoutParams(0, 0, 1f))
+            val v = layoutInflater.inflate(R.layout.energie_zahl, ziel, false)
+            v.findViewById<TextView>(R.id.zahl_wert).text = buildSpannedString {
+                bold { append(Stift.zahl(kwh.optDouble(id))) }
+                append(" ")
+                scale(EINHEIT) { color(getColor(R.color.gestaltung_muted)) { append(getString(R.string.energie_einheit)) } }
+            }
+            v.findViewById<TextView>(R.id.zahl_wort).run {
+                text = getString(wort)
+                feld(stift.flaeche(getColor(Stift.reihe(id))))
+            }
+            ziel.addView(v)
+        }
+        ziel.isVisible = ziel.isNotEmpty()
+    }
+
+    // --- against last year -------------------------------------------------------------------
+
+    private fun gegen(c: JSONObject, inhalt: ViewGroup) {
+        val kopf = layoutInflater.inflate(R.layout.energie_gegen_kopf, inhalt, false)
+        ViewCompat.setAccessibilityHeading(kopf.findViewById(R.id.gegen_titel), true)
+        inhalt.addView(kopf)
+        val jahr = c.optInt(EnergieJson.JAHR)
+        objekte(c, EnergieJson.ZEILEN).forEach { z ->
+            val id = z.optString(EnergieJson.ID)
+            val v = layoutInflater.inflate(R.layout.energie_gegen, inhalt, false)
+            v.findViewById<TextView>(R.id.gegen_name).run {
+                text = REIHEN.firstOrNull { it.first == id }?.let { getString(it.second).replaceFirstChar(Char::uppercase) }
+                feld(stift.flaeche(getColor(Stift.reihe(id))))
+            }
+            v.findViewById<TextView>(R.id.gegen_satz).run {
+                sage(HomesHttp.text(z, BlattJson.SATZ))
+                setTextColor(getColor(if (!z.has(EnergieJson.GUT)) R.color.gestaltung_ink else if (z.optBoolean(EnergieJson.GUT)) R.color.gestaltung_ok else R.color.gestaltung_warn))
+            }
+            val damals = z.zahl(EnergieJson.VORJAHR)?.let { GegenAnsicht.Reihe(jahr - 1, it, z.zahl(EnergieJson.VORJAHR_REST) ?: 0.0) }
+            v.findViewById<GegenAnsicht>(R.id.gegen_balken).zeigen(id, GegenAnsicht.Reihe(jahr, z.zahl(EnergieJson.IST) ?: 0.0, z.zahl(EnergieJson.REST) ?: 0.0), damals)
+            v.findViewById<TextView>(R.id.gegen_text).sage(HomesHttp.text(z, BlattJson.TEXT))
+            inhalt.addView(v)
+        }
+        HomesHttp.text(c, BlattJson.TEXT)?.let { zeile(inhalt, null, it) }
+    }
+
+    private fun TextView.sage(was: String?) {
+        text = was
+        isVisible = !was.isNullOrEmpty()
+    }
+
+    private fun TextView.feld(farbe: Paint) = setCompoundDrawablesRelative(Feld(farbe, stift.dp), null, null, null)
+
+    private fun JSONObject.zahl(was: String): Double? = optDouble(was).takeIf { !it.isNaN() }
+
+    private fun JSONObject.kwh(was: String): Float = optDouble(was, 0.0).toFloat()
 
     private companion object {
-        const val ZEITRAUM = "zeitraum"
+        const val TAG = "tag"
+        const val JAHR = EnergieJson.JAHR
+        const val JAHR_HOCH = 206
+        const val EINHEIT = 0.65f
+        val REIHEN = listOf(EnergieJson.SOLAR to R.string.energie_solar, EnergieJson.BEZUG to R.string.energie_bezug, EnergieJson.EINSP to R.string.energie_einsp)
     }
 }

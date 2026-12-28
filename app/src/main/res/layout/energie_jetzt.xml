@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Now: one sentence over the drawn house, which takes the page's whole width (energie/HausAnsicht.kt). -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical">
+
+    <TextView
+        android:id="@+id/energie_satz"
+        style="@style/Text.Homes.Seite"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginBottom="@dimen/space_xs"
+        android:includeFontPadding="false" />
+
+    <cloud.dopp.homes.energie.HausAnsicht
+        android:id="@+id/energie_haus"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="-24dp"
+        android:layout_marginEnd="-24dp" />
+</LinearLayout>
