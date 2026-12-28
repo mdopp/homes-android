@@ -2303,6 +2303,16 @@ object Napi {
     val HOEREN_DATEI = Endpoint(Method.GET, "/napi/hoeren/buecher/{id}/datei/{datei}", headers = listOf(RANGE))
 
     /** The house's radio stations, found, added and taken out for everybody (homes#575); 404 where Homes has no folder for them. */
+    /** Who a band or an author is, what a station plays; nothing known: none of it (owner 2026-12-28, homes#639). */
+    object UeberJson {
+        const val TEXT = "text"
+        const val VON = "von"
+        const val LINK = "link"
+    }
+
+    /** One of the three. */
+    val HOEREN_UEBER = Endpoint(Method.GET, "/napi/hoeren/ueber", query = listOf("band", "autor", "sender"), reply = listOf(UeberJson))
+
     val HOEREN_RADIO = Endpoint(Method.GET, "/napi/hoeren/radio", reply = listOf(SenderJson))
     val HOEREN_RADIO_SUCHE = Endpoint(Method.GET, "/napi/hoeren/radio/suche", query = listOf("q"), reply = listOf(SenderJson))
     val HOEREN_RADIO_DAZU = Endpoint(Method.POST, "/napi/hoeren/radio", body = listOf(SenderJson.URL, SenderJson.NAME, SenderJson.BILD, SenderJson.TEXT), reply = listOf(HoerenSatzJson))

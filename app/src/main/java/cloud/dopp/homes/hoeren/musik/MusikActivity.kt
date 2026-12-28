@@ -23,6 +23,8 @@ import cloud.dopp.homes.hoeren.player.LaeuftGerade
 import cloud.dopp.homes.hoeren.player.Ordnung
 import cloud.dopp.homes.hoeren.player.Speicher
 import cloud.dopp.homes.hoeren.player.Stueck
+import cloud.dopp.homes.hoeren.player.Ueber
+import cloud.dopp.homes.hoeren.player.Wer
 import cloud.dopp.homes.ui.Kopf
 import cloud.dopp.homes.ui.padForSystemBars
 import cloud.dopp.homes.widget.ActionItem
@@ -69,6 +71,7 @@ class MusikActivity : MusikSeite() {
         REITER.forEach { (id, t) -> findViewById<View>(id).setOnClickListener { ort = MOrt(Art.SAMMLUNG, t.name); zeichnen() } }
         findViewById<View>(R.id.musik_sortieren).setOnClickListener { sortieren() }
         leiste = LaeuftGerade(this) { zeichnen() }
+        if (ort.art == Art.BAND) hinten.execute { if (Ueber.holen(applicationContext, Wer.BAND, ort.was)) runOnUiThread { zeichnen() } }
     }
 
     override fun onSaveInstanceState(outState: Bundle) {

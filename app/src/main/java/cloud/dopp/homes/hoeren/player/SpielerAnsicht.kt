@@ -62,6 +62,7 @@ class SpielerAnsicht(private val root: View, private val taten: Taten) {
         fun reihe()
         fun schlaf()
         fun webseite()
+        fun wer()
     }
 
     private val bar = root.findViewById<Zeitstrahl>(R.id.spieler_bar)
@@ -85,6 +86,7 @@ class SpielerAnsicht(private val root: View, private val taten: Taten) {
         root.findViewById<View>(R.id.spieler_herz).setOnClickListener { taten.herz() }
         root.findViewById<View>(R.id.spieler_reihe).setOnClickListener { taten.reihe() }
         root.findViewById<View>(R.id.spieler_schlaf).setOnClickListener { taten.schlaf() }
+        root.findViewById<View>(R.id.spieler_von).setOnClickListener { taten.wer() }
         root.findViewById<View>(R.id.spieler_web).setOnClickListener { taten.webseite() }
         bar.setOnSeekBarChangeListener(Zug({ zeiten(it, bar.max.toDouble()) }, taten::suchen))
         laut.setOnSeekBarChangeListener(Zug({}, { taten.laut(it / laut.max) }))
@@ -110,7 +112,10 @@ class SpielerAnsicht(private val root: View, private val taten: Taten) {
         if (z == gezeigt) return
         gezeigt = z
         root.findViewById<TextView>(R.id.spieler_titel).text = z.stueck.titel
-        root.findViewById<TextView>(R.id.spieler_von).text = z.stueck.von
+        root.findViewById<TextView>(R.id.spieler_von).run {
+            text = z.stueck.von
+            isClickable = z.stueck.musik != null || z.stueck.buch != null // leads to the band, or to the author's books
+        }
         Bilder.zeigen(root.findViewById(R.id.spieler_bild), z.bild, if (z.stueck.musik != null) R.drawable.ic_modul_musik else R.drawable.ic_modul_podcasts, ::faerben)
         root.findViewById<TextView>(R.id.spieler_text).run {
             text = z.dazu?.text ?: z.stueck.text

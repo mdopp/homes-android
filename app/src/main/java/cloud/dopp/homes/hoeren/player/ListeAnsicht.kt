@@ -52,6 +52,7 @@ class ListeAnsicht(private val taten: ListeTaten) : ListAdapter<Zeile, RecyclerV
         is Zeile.Kopf -> R.layout.item_hoeren_kopf
         is Zeile.Satz, is Zeile.Sortiert, Zeile.Neu, Zeile.Aendern -> R.layout.item_hoeren_satz
         is Zeile.Reihe, is Zeile.Gruppe, is Zeile.Sender -> R.layout.item_hoeren
+        is Zeile.Wer -> R.layout.item_ueber
         is Zeile.Abo -> R.layout.item_hoeren_abo
     }
 
@@ -74,6 +75,7 @@ class ListeAnsicht(private val taten: ListeTaten) : ListAdapter<Zeile, RecyclerV
             is Zeile.Sender -> sender(v, z)
             is Zeile.Reihe -> reihe(v, z)
             is Zeile.Gruppe -> gruppe(v, z)
+            is Zeile.Wer -> Ueber.zeigen(v, z.ueber)
             is Zeile.Abo -> abo(v, z)
         }
     }

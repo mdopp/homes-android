@@ -20,6 +20,7 @@ import cloud.dopp.homes.R
 import cloud.dopp.homes.hoeren.player.Bilder
 import cloud.dopp.homes.hoeren.player.Liste
 import cloud.dopp.homes.hoeren.player.ListeAnsicht
+import cloud.dopp.homes.hoeren.player.Ueber
 import cloud.dopp.homes.hoeren.player.satz
 import cloud.dopp.homes.ui.Stern
 import java.text.NumberFormat
@@ -48,6 +49,7 @@ class Ansicht(private val taten: MTaten, private val andere: ListeAnsicht? = nul
     @LayoutRes
     override fun getItemViewType(position: Int): Int = when (val z = getItem(position)) {
         is MZeile.Andere -> andere!!.typ(z.zeile)
+        is MZeile.Wer -> R.layout.item_ueber
         is MZeile.Kopf -> R.layout.item_hoeren_kopf
         is MZeile.Satz, is MZeile.Platz -> R.layout.item_hoeren_satz
         is MZeile.Mix -> R.layout.item_musik_mix
@@ -74,6 +76,7 @@ class Ansicht(private val taten: MTaten, private val andere: ListeAnsicht? = nul
             is MZeile.Kopf -> kopf(v as TextView, z)
             is MZeile.Satz -> satz(v, z.text, null)
             is MZeile.Platz -> satz(v, z.text, taten::platz)
+            is MZeile.Wer -> Ueber.zeigen(v, z.ueber)
             is MZeile.Mix -> mix(v, z)
             is MZeile.Kacheln -> kacheln(v, z)
             is MZeile.Gross -> gross(v, z)
