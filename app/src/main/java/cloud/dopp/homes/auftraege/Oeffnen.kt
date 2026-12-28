@@ -180,7 +180,8 @@ object Oeffnen {
         }
     }
 
-    private const val ORDNER = "anhang"
+    /** The file provider's folder in the cache. */
+    const val ORDNER = "anhang"
     private const val AUTHORITY = ".dateien"
     private const val TEXT_PLAIN = "text/plain"
     private const val OKTETTE = "application/octet-stream"

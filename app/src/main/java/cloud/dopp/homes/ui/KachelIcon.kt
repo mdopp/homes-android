@@ -181,7 +181,7 @@ object KachelIcon {
     @ColorRes
     fun farbe(id: String): Int = when (id) {
         "gesehen" -> R.color.bereich_sehen
-        "netzlaufwerk", "dokumente", "notizen", KannKey.ARCHIV -> R.color.bereich_papier
+        "netzlaufwerk", "dokumente", "notizen", KannKey.ARCHIV, KannKey.FREUND_ORDNER -> R.color.bereich_papier
         KannKey.EINKAUF -> R.color.bereich_einkauf
         "kontakte", "standort", KannKey.GAESTE -> R.color.bereich_menschen
         KannKey.ENERGIE, KannKey.AUFTRAEGE -> R.color.bereich_haus

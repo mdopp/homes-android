@@ -272,13 +272,19 @@ class NapiContractTest {
             ),
             Route(
                 "GET", "/napi/gaeste", "internal/pages/gaeste_app.go: gaAntwort; 403 for who is no admin",
-                sends = setOf("karten", "titel", "zu", "wartet", "zeilen", "text", "mehr", "knoepfe", "wort", "haupt", "laeuft", "frage", "link", "tun", "id", "name", "stumm", "satz", "raeume", "wert", "alles", "dinge", "musik", "feld", "fragen", "einladungen", "darf", "dabei", "vorbei", "fehler"),
+                sends = setOf("karten", "titel", "zu", "wartet", "zeilen", "text", "mehr", "knoepfe", "wort", "haupt", "laeuft", "frage", "link", "tun", "id", "name", "stumm", "satz", "raeume", "wert", "alles", "dinge", "musik", "feld", "fragen", "einladungen", "darf", "dabei", "vorbei", "fern", "fehler"),
             ),
             Route(
                 "POST", "/napi/gaeste", "internal/pages/gaeste_app.go: gaFrage; {fehler} with 400, 403, 409",
-                body = setOf("tun", "name", "raum", "geraet", "musik", "liste", "bis"), required = setOf("tun"),
-                sends = setOf("karten", "titel", "zu", "wartet", "zeilen", "text", "mehr", "knoepfe", "wort", "haupt", "laeuft", "frage", "link", "tun", "id", "name", "stumm", "satz", "raeume", "wert", "alles", "dinge", "musik", "feld", "fragen", "einladungen", "darf", "dabei", "vorbei", "fehler"),
+                body = setOf("tun", "name", "raum", "geraet", "musik", "liste", "fern", "bis"), required = setOf("tun"),
+                sends = setOf("karten", "titel", "zu", "wartet", "zeilen", "text", "mehr", "knoepfe", "wort", "haupt", "laeuft", "frage", "link", "tun", "id", "name", "stumm", "satz", "raeume", "wert", "alles", "dinge", "musik", "feld", "fragen", "einladungen", "darf", "dabei", "vorbei", "fern", "fehler"),
             ),
+            // a friend's, below their link only (homes ADR 0012)
+            Route("GET", "/napi/dateien", "internal/pages/freund.go: dateien; {fehler} with 401, 404", sends = setOf("dateien", "name", "groesse", "am", "frei", "fehler")),
+            Route("GET", "/napi/dateien/{name}", "internal/pages/freund.go: datei"),
+            Route("PUT", "/napi/dateien/{name}", "internal/pages/freund.go: ablegen, the file itself; {fehler} with 400, 507", sends = setOf("name", "fehler")),
+            Route("DELETE", "/napi/dateien/{name}", "internal/pages/freund.go: dateiWeg", sends = setOf("ok", "fehler")),
+            Route("GET", "/napi/fotos", "internal/pages/freund.go: fotos", sends = setOf("adresse", "fehler")),
             // the household's displays (homes#637): a display's own key opens the first three, an admin's phone the others
             Route("POST", "/napi/anzeige/koppeln", "internal/pages/anzeige_app.go: Anzeige; {fehler} with 403, 410, 429", body = setOf("code"), required = setOf("code"), sends = setOf("token", "id", "fehler")),
             Route("GET", "/napi/anzeige", "internal/pages/anzeige_app.go: azAntwort; {fehler} with 401, 403", sends = setOf("raum", "raeume", "jetzt", "heute", "morgen", "einkauf", "laeuft", "strom", "an", "timer", "jemand", "licht", "app", "stumm", "text", "wann", "farbe", "id", "titel", "von", "spielt", "sonne", "haus", "netz", "akku", "name", "rest", "steht", "fehler")),
@@ -1187,7 +1193,7 @@ class NapiContractTest {
         HOMES.forEach { r ->
             assertTrue(r.toString(), r.method in setOf("GET", "POST", "HEAD", "PATCH", "PUT", "DELETE"))
             assertTrue(r.toString(), r.path.startsWith("/napi/"))
-            assertTrue(r.toString(), r.at.startsWith("internal/napi/") || r.path in setOf("/napi/koppeln", "/napi/fuer-dich", "/napi/seite", "/napi/gaeste", "/napi/anzeige", "/napi/anzeige/koppeln", "/napi/anzeigen", "/napi/listen", "/napi/wunsch", "/napi/mix", "/napi/mix/bild", "/napi/notizen", "/napi/kontakte", "/napi/kontakte/tun", "/napi/dokumente", "/napi/energie"))
+            assertTrue(r.toString(), r.at.startsWith("internal/napi/") || r.path in setOf("/napi/koppeln", "/napi/fuer-dich", "/napi/seite", "/napi/gaeste", "/napi/anzeige", "/napi/anzeige/koppeln", "/napi/anzeigen", "/napi/listen", "/napi/wunsch", "/napi/mix", "/napi/mix/bild", "/napi/notizen", "/napi/kontakte", "/napi/kontakte/tun", "/napi/dokumente", "/napi/energie", "/napi/dateien", "/napi/dateien/{name}", "/napi/fotos"))
         }
         assertEquals(HOMES.size, HOMES.map { "${it.method} ${it.path}" }.toSet().size)
         assertTrue(same("/napi/portal/camera/{x}/snapshot", "/napi/portal/camera/{entity_id}/snapshot"))

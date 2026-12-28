@@ -71,6 +71,33 @@
             android:orientation="vertical" />
     </LinearLayout>
 
+    <LinearLayout
+        android:id="@+id/einladen_fern_teil"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical">
+
+        <TextView
+            style="@style/Text.Homes.Headline"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/space_lg"
+            android:text="@string/einladen_fern" />
+
+        <TextView
+            style="@style/Text.Homes.Label"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/space_xs"
+            android:text="@string/einladen_fern_mehr" />
+
+        <LinearLayout
+            android:id="@+id/einladen_fern"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical" />
+    </LinearLayout>
+
     <TextView
         style="@style/Text.Homes.Headline"
         android:layout_width="match_parent"

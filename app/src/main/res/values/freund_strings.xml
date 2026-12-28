@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- What a friend who does not live here has from anywhere (freund/, homes ADR 0012), and its part of „Einladen“. -->
+<resources>
+    <item name="freund_ablegen" type="id" />
+    <string name="hinweis_freund">von überall</string>
+    <string name="freund_ordner">Mein Ordner</string>
+    <string name="freund_leer">Hier liegt noch nichts.</string>
+    <string name="freund_frei">%1$s sind noch frei.</string>
+    <string name="freund_ablegen">Datei ablegen</string>
+    <string name="freund_legt_ab">Wird abgelegt …</string>
+    <string name="freund_laeuft">Wird abgelegt … %1$d %%</string>
+    <string name="freund_speichern">Auf dem Handy speichern</string>
+    <string name="freund_gespeichert">„%1$s“ liegt jetzt bei deinen Downloads.</string>
+    <string name="freund_loeschen_frage">Die Datei ist danach weg. Zurückholen kannst du sie nicht.</string>
+    <string name="freund_fotos">Fotos</string>
+    <string name="freund_fotos_wozu">Die App Immich sichert die Fotos und Videos deines Handys bei deinen Gastgebern, von überall. Einmal einrichten, danach läuft es von selbst.</string>
+    <string name="freund_fotos_laden">1. Immich installieren</string>
+    <string name="freund_fotos_laden_mehr">Öffnet den Play Store.</string>
+    <string name="freund_fotos_adresse">2. Deine Adresse kopieren</string>
+    <string name="freund_fotos_adresse_mehr">Füg sie in Immich als Server-Adresse ein.</string>
+    <string name="freund_fotos_anmelden">3. In Immich anmelden</string>
+    <string name="freund_fotos_anmelden_mehr">Mit E-Mail und Passwort, die du von deinen Gastgebern bekommst. Danach schaltest du dort die Sicherung ein.</string>
+    <string name="freund_fotos_geheim">Die Adresse gilt nur für dich. Gib sie nicht weiter.</string>
+    <string name="freund_fotos_kopiert">Kopiert. Füg sie jetzt in Immich ein.</string>
+    <string name="freund_fotos_kein_laden">Auf diesem Handy ist kein Play Store. Such im Browser nach „Immich App“.</string>
+    <string name="einladen_fern">Auch wenn er nicht im Haus ist?</string>
+    <string name="einladen_fern_mehr">Dann hört er Podcasts und Radio, die du oben erlaubst, auch unterwegs auf seinem Handy.</string>
+</resources>

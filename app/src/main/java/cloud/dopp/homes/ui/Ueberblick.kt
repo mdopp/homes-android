@@ -23,6 +23,8 @@ import cloud.dopp.homes.einrichtung.Abschnitte
 import cloud.dopp.homes.einrichtung.Bilder
 import cloud.dopp.homes.einrichtung.EinrichtungStore
 import cloud.dopp.homes.energie.EnergieActivity
+import cloud.dopp.homes.freund.FotosActivity
+import cloud.dopp.homes.freund.OrdnerActivity
 import cloud.dopp.homes.hoeren.PlatteActivity
 import cloud.dopp.homes.hoeren.SehenActivity
 import cloud.dopp.homes.hoeren.player.HoerenActivity
@@ -103,6 +105,7 @@ object Ueberblick {
 
     /** The app's own screen for [b]; null where the app has none. */
     private fun eigenerBildschirm(a: Activity, kann: Kann, b: KannBereich): (() -> Unit)? {
+        if (ServerStore.zuGast(a)) FREUND[b.id]?.let { s -> return { a.startActivity(Intent(a, s)) } }
         if (b.id == DATEIEN && Laufwerk.angeboten(kann)) return { ZuhauseActivity.oeffnen(a) } // the phone's own files app; else Homes' page
         if (b.id == HOEREN) return hoeren(a)
         val i = if (b.id in HOEREN_TEILE) HoerenActivity.intent(a, if (b.id == KannKey.PODCASTS) Reiter.ALLES else Reiter.MUSIK) else SCHIRME[b.id]?.let { Intent(a, it) }
@@ -156,8 +159,13 @@ object Ueberblick {
         },
     )
 
-    /** A guest's „Hören“ says the parts they have, not the household's. */
-    private fun teile(a: Activity, b: Bereich): String? = if (b.id == HOEREN && ServerStore.zuGast(a)) bereiche(a, HOEREN).joinToString { it.name } else null
+    /** A guest's „Hören“ says the parts they have, not the household's; a friend's own tiles that they are there from anywhere. */
+    private fun teile(a: Activity, b: Bereich): String? = when {
+        !ServerStore.zuGast(a) -> null
+        b.id == HOEREN -> bereiche(a, HOEREN).joinToString { it.name }
+        b.id in FREUND -> a.getString(R.string.hinweis_freund)
+        else -> null
+    }
 
     private fun zelle(ctx: Context) = LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f).apply {
         val m = ctx.resources.getDimensionPixelSize(R.dimen.bereich_abstand)
@@ -193,6 +201,9 @@ object Ueberblick {
     // --- opened on this phone -----------------------------------------------------------
 
     private const val PREFS = "start_bereiche"
+
+    /** What a friend has besides (homes ADR 0012). */
+    private val FREUND = mapOf(KannKey.FREUND_ORDNER to OrdnerActivity::class.java, KannKey.FREUND_FOTOS to FotosActivity::class.java)
     private val SCHIRME = mapOf(
         KannKey.EINKAUF to EinkaufActivity::class.java, KannKey.AUFTRAEGE to AuftraegeActivity::class.java, KONTAKTE to KontakteActivity::class.java,
         "gesehen" to SehenActivity::class.java, "notizen" to NotizenActivity::class.java, "dokumente" to DokumenteActivity::class.java,

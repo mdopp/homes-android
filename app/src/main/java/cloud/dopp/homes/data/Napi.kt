@@ -934,6 +934,8 @@ object Napi {
         const val EINKAUF = "einkauf" // the area whose tile is the app's own screen (owner 2026-12-24)
         const val AUSLOESER = "ausloeser" // the geraete module's Mehr row: NFC tags and the charger (homes ADR 0004)
         const val APPS = "apps" // the area „apps“: Laib's list of the box's pages at apps.<domain>/ (owner 2026-12-09)
+        const val FREUND_ORDNER = StandJson.DATEIEN // a friend's tiles (homes ADR 0012), a guest's phone only
+        const val FREUND_FOTOS = "fotos"
         const val GAESTE = "gaeste" // the tile „Gäste“, an admin's device only (homes ADR 0007 §8)
         const val ANZEIGEN = AnzeigenJson.ANZEIGEN // the household's displays, an admin's device only (homes#637)
         const val PARTY = "party" // the party below the speakers, an admin's device only (owner 2026-12-27)
@@ -1950,12 +1952,33 @@ object Napi {
         const val MUSIK = "musik"
         const val LISTE = EinkaufWunsch.LISTE
         const val BIS = "bis"
+
+        /** A friend's, who comes in from anywhere (homes ADR 0012): the offer, and what was ticked of it. */
+        const val FERN = "fern"
     }
+
+    /** What a friend has from anywhere, below their link (homes `internal/pages/freund.go`): their folder, and the address for Immich's app. */
+    object FreundJson {
+        const val DATEIEN = StandJson.DATEIEN
+        const val NAME = FuerDichJson.NAME
+        const val GROESSE = "groesse"
+        const val FREI = "frei"
+    }
+
+    object FreundFotosJson {
+        const val ADRESSE = DokumenteJson.ADRESSE
+    }
+
+    val FREUND_DATEIEN = Endpoint(Method.GET, "/napi/dateien", reply = listOf(FreundJson))
+    val FREUND_DATEI = Endpoint(Method.GET, "/napi/dateien/{name}")
+    val FREUND_ABLEGEN = Endpoint(Method.PUT, FREUND_DATEI.path)
+    val FREUND_LOESCHEN = Endpoint(Method.DELETE, FREUND_DATEI.path)
+    val FREUND_FOTOS = Endpoint(Method.GET, "/napi/fotos", reply = listOf(FreundFotosJson))
 
     val GAESTE = Endpoint(Method.GET, "/napi/gaeste", reply = listOf(BlattJson, FuerDichJson, GaesteJson))
     val GAESTE_TUN = Endpoint(
         Method.POST, "/napi/gaeste",
-        body = listOf(FuerDichJson.TUN, FuerDichJson.NAME, GastNeu.RAUM, GastNeu.GERAET, GastNeu.MUSIK, GastNeu.LISTE, GastNeu.BIS),
+        body = listOf(FuerDichJson.TUN, FuerDichJson.NAME, GastNeu.RAUM, GastNeu.GERAET, GastNeu.MUSIK, GastNeu.LISTE, GastNeu.FERN, GastNeu.BIS),
         reply = listOf(BlattJson, FuerDichJson, GaesteJson),
     )
 

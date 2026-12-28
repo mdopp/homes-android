@@ -24,7 +24,7 @@ object HomesHttp {
 
     private val rauswurf = Interceptor { c ->
         val r = c.request()
-        c.proceed(r).also { a -> if (a.code == HttpURLConnection.HTTP_UNAUTHORIZED && r.url.pathSegments.first() == "gast") r.headers[Napi.AUTH_HEADER]?.let(raus) }
+        c.proceed(r).also { a -> if (a.code == HttpURLConnection.HTTP_UNAUTHORIZED && "gast" in r.url.pathSegments.take(2)) r.headers[Napi.AUTH_HEADER]?.let(raus) }
     }
 
     /** The phone's answer to an Aufgabe (homes ADR 0009 §8, [cloud.dopp.homes.unterwegs.Finger]): the same request, signed; null: it stays refused. */

@@ -1891,6 +1891,11 @@ to check (`verbindung/BoxWeg.kt`, channel `box`, low importance).
   Their device cards say a lamp's level and colour and a blind's height, and `ha/call` takes one of `brightness_pct`,
   `color_temp_kelvin`, `rgb_color` or a `position`; `POST …/napi/geraete` `{tun: stern, entity_id, an}` changes favourites of
   their own, which begin as the inviter's (homes ADR 0007 §14, owner 2026-12-27); a device's page stays the household's.
+- **A friend who does not live here** (owner 2026-12-28, homes ADR 0012): `GET /napi/gaeste` offers `fern: [{feld, wert, text}]`, what is
+  ticked goes back as `fern: [wert]`, no room needed. The link is then `https://<homes>/napi/gast/<token>`, a guest's in everything and open
+  from anywhere; away from the house Homes names nothing of it. `kann` has the tiles `dateien` (`freund/OrdnerActivity.kt`: `GET /napi/dateien`
+  → `{dateien: [{name, groesse, am}], frei}`, `GET`, `PUT` (the file itself), `DELETE /napi/dateien/{name}`; 507 full) and `fotos`
+  (`freund/FotosActivity.kt`: `GET /napi/fotos` → `{adresse}`, the friend's own server address for Immich's app: copied, never shown or kept).
 - **`GET /napi/notizen`** (owner 2026-12-26: „Alles auf dem Handy“) `?q=` → `{notizen: [{name, titel, text?, art?}], suche?,
   hinweis?, tags?, weg?: [{id, titel, text}]}`, `tags` the subjects in use (`?q=#kochen` finds by one), `weg` deleted in the
   last 30 days; `?name=` → one, `{name, titel, art?, text, html, stand, tags?, quelle?, fest?, rezept?: {portionen?, zutaten}}`, a recipe

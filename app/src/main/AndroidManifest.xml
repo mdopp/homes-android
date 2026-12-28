@@ -432,6 +432,16 @@
             </intent-filter>
         </activity-alias>
         <activity
+            android:name=".freund.OrdnerActivity"
+            android:exported="false"
+            android:label="@string/freund_ordner"
+            android:theme="@style/Theme.Homes" />
+        <activity
+            android:name=".freund.FotosActivity"
+            android:exported="false"
+            android:label="@string/freund_fotos"
+            android:theme="@style/Theme.Homes" />
+        <activity
             android:name=".teilen.GaesteActivity"
             android:exported="false"
             android:label="@string/gaeste"

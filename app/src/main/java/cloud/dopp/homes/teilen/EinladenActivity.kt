@@ -40,7 +40,7 @@ import java.util.Locale
 /**
  * One invitation of a guest, or the form for a new one; an admin's. Who waits and all invitations stand once, in
  * „Gäste“ ([GaesteActivity]). A guest's link switches what was ticked here, only in the house's Wi-Fi and
- * only after a yes.
+ * only after a yes; a friend's opens elsewhere too, without the house (homes ADR 0012).
  */
 class EinladenActivity : KartenBlatt(R.string.gaeste, HomesPages.GAESTE, Napi.GAESTE, Napi.GAESTE_TUN) {
 
@@ -193,6 +193,9 @@ class EinladenActivity : KartenBlatt(R.string.gaeste, HomesPages.GAESTE, Napi.GA
         v.findViewById<View>(R.id.einladen_musik_teil).isVisible = musik.isNotEmpty()
         val m = v.findViewById<ViewGroup>(R.id.einladen_musik)
         musik.forEach { haken(m, it.optString(GaesteJson.FELD), it.optString(GaesteJson.WERT), it.optString(BlattJson.TEXT)) }
+        val fern = objekte(o, GastNeu.FERN)
+        v.findViewById<View>(R.id.einladen_fern_teil).isVisible = fern.isNotEmpty()
+        fern.forEach { haken(v.findViewById(R.id.einladen_fern), it.optString(GaesteJson.FELD), it.optString(GaesteJson.WERT), it.optString(BlattJson.TEXT)) }
         v.findViewById<RadioGroup>(R.id.einladen_dauer).apply {
             check(DAUER.entries.first { it.value == tage }.key)
             setOnCheckedChangeListener { _, id -> tage = DAUER.getValue(id) }
@@ -242,7 +245,7 @@ class EinladenActivity : KartenBlatt(R.string.gaeste, HomesPages.GAESTE, Napi.GA
 
     private fun anlegen(knopf: TextView) {
         val body = JSONObject().put(FuerDichJson.TUN, GastNeu.NEU).put(FuerDichJson.NAME, name.trim()).put(GastNeu.BIS, bis())
-        listOf(GastNeu.RAUM, GastNeu.GERAET, GastNeu.MUSIK, GastNeu.LISTE).forEach { body.put(it, JSONArray(gewaehlt[it].orEmpty().toList())) }
+        listOf(GastNeu.RAUM, GastNeu.GERAET, GastNeu.MUSIK, GastNeu.LISTE, GastNeu.FERN).forEach { body.put(it, JSONArray(gewaehlt[it].orEmpty().toList())) }
         val vorher = bekannt
         tun(Napi.GAESTE_TUN, body, knopf, R.string.einladen_laeuft) { o ->
             if (o == null) return@tun

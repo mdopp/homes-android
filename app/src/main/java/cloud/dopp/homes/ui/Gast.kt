@@ -19,13 +19,13 @@ import okhttp3.RequestBody
  * A guest's way to the hosts' Homes (homes ADR 0007 §9 and §11): the link behind the QR code and what Homes gave this phone
  * for it (a cookie), both in the [Tresor]. Once a host said yes ([rein]) the link stands where the household's phones have
  * Homes' address and the cookie's value where they have the token: the app's own screens then ask below the link, and Homes
- * answers with what the invitation names. Shown out ([raus]), nothing of it stays.
+ * answers with what the invitation names; a friend's link (homes ADR 0012) stands one part deeper and opens from anywhere. Shown out ([raus]), nothing of it stays.
  */
 object Gast {
     private const val LINK = "gast_link"
     private const val KEKS = "gast_keks"
     private const val PAUSE_MS = 9_000L
-    private val FORM = Regex("https://[^/?#@]+/gast/[A-Za-z0-9_-]{20,}")
+    private val FORM = Regex("https://[^/?#@]+(/[a-z]+)?/gast/[A-Za-z0-9_-]{20,}")
 
     /** When this phone was shown out last: not let in again in the same breath, whatever the page says. */
     @Volatile

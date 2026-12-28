@@ -241,9 +241,25 @@ class EinladenTest {
         malen(root(a), "formular")
         tippen(root(a), "Einladen")
         bis("sent") { ShadowDialog.getLatestDialog() != null }
-        assertEquals("""{"tun":"neu","name":"Opa","bis":"","raum":["Küche"],"geraet":["light.lese"],"musik":["radio"],"liste":[]}""", posts().single())
+        assertEquals("""{"tun":"neu","name":"Opa","bis":"","raum":["Küche"],"geraet":["light.lese"],"musik":["radio"],"liste":[],"fern":[]}""", posts().single())
         assertTrue("on its own page", worte(root(a)).containsAll(listOf("Opa", "1 Raum, 1 Gerät, bis du es beendest")))
         assertFalse("the link is not kept", "/gast/" in Vorrat.lies(ctx(), "box/gaeste").orEmpty())
+    }
+
+    /** A friend who does not live here (homes ADR 0012): no room, from anywhere, with the photos; a Homes without it offers none. */
+    @Test
+    fun aFriendNeedsNoRoom() {
+        val a = seite(null)
+        root(a).findViewById<EditText>(R.id.einladen_name).setText("Kim")
+        val fotos = texte(root(a)).single { it.text.startsWith("Fotos mit der Immich-App") }
+        fotos.performClick()
+        malen(root(a), "freund")
+        tippen(root(a), "Einladen")
+        bis("sent") { posts().isNotEmpty() }
+        assertEquals("""["fotos"]""", JSONObject(posts().single()).getJSONArray("fern").toString())
+        voll = JSONObject(VOLL).apply { remove("fern") }.toString()
+        Vorrat.leeren(ctx())
+        assertFalse(root(seite(null)).findViewById<View>(R.id.einladen_fern_teil).isShown)
     }
 
     @Test
@@ -303,6 +319,7 @@ class EinladenTest {
           "raeume":[{"name":"Flur","wert":"Flur","alles":"Alles in Flur","dinge":[{"id":"light.flur","name":"Flurlicht"},{"id":"light.lese","name":"Leselampe"}]},
             {"name":"Küche","wert":"Küche","alles":"Alles in Küche","dinge":[{"id":"light.kueche","name":"Küchenlicht"},{"id":"media_player.radio","name":"Radio"}]},
             {"name":"Ohne Raum","dinge":[{"id":"switch.stern","name":"Weihnachtsstern"}]}],
-          "musik":[{"feld":"musik","wert":"radio","text":"Eure Radiosender"},{"feld":"musik","wert":"podcasts","text":"Deine Podcasts: alle Folgen; wie weit du gehört hast, sieht der Gast nicht. Sein Handy bekommt die Adressen, bei bezahlten Podcasts also auch deine private"},{"feld":"liste","wert":"p1","text":"Deine Playlist „Küchenparty“"}]}"""
+          "musik":[{"feld":"musik","wert":"radio","text":"Eure Radiosender"},{"feld":"musik","wert":"podcasts","text":"Deine Podcasts: alle Folgen; wie weit du gehört hast, sieht der Gast nicht. Sein Handy bekommt die Adressen, bei bezahlten Podcasts also auch deine private"},{"feld":"liste","wert":"p1","text":"Deine Playlist „Küchenparty“"}],
+          "fern":[{"feld":"fern","wert":"zugang","text":"Darf auch von unterwegs rein. Geräte sieht und schaltet er nur in eurem WLAN"},{"feld":"fern","wert":"ordner","text":"Eigener Ordner für Dateien, bis 20 GB"},{"feld":"fern","wert":"fotos","text":"Fotos mit der Immich-App sichern. Das Konto dafür legst du in Immich an, dort mit einer Obergrenze für den Platz"}]}"""
     }
 }

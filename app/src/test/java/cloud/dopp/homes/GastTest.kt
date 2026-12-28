@@ -224,6 +224,29 @@ class GastTest {
         assertFalse("nothing of the household's runs for a guest", TokenStore.isPaired(ctx()))
     }
 
+    /** A friend's link opens from anywhere (homes ADR 0012) and is a guest's in everything else, being shown out too. */
+    @Test
+    fun aFriendsLinkIsAGuests() {
+        val freund = LINK.replace("/gast/", "/napi/gast/")
+        assertEquals(freund, Gast.link(freund))
+        ServerStore.setBaseUrl(ctx(), freund)
+        assertTrue(ServerStore.zuGast(ctx()))
+        var raus = ""
+        val vorher = HomesHttp.raus
+        HomesHttp.raus = { raus = it }
+        try {
+            for ((pfad, wer) in listOf("/napi/gaeste" to "", "/napi/gast/$TOKEN/napi/kann" to "Bearer eigen")) {
+                server.dispatcher = object : Dispatcher() {
+                    override fun dispatch(request: RecordedRequest) = MockResponse().setResponseCode(401)
+                }
+                HomesHttp.client().newCall(okhttp3.Request.Builder().url(server.url(pfad)).header("Authorization", "Bearer eigen").build()).execute().close()
+                assertEquals(pfad, wer, raus)
+            }
+        } finally {
+            HomesHttp.raus = vorher
+        }
+    }
+
     @Test
     fun theStartPageIsTheHouseholdsWithLessInIt() {
         drin(gast = false)
