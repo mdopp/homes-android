@@ -45,12 +45,9 @@ sealed class Zeile {
     data class Gruppe(val titel: String, val unten: String, val bild: List<String>, val ort: Ort) : Zeile()
     /** Who the author is. */
     data class Wer(val ueber: Ueber) : Zeile()
-    object Neu : Zeile()
-    object Aendern : Zeile()
 
-    /** A station on its page: found, to be added ([da]: already in the list), or one of the house's ([eigen]), to be deleted. */
-    data class Sender(val stueck: Stueck, val eigen: Boolean, val da: Boolean = false) : Zeile()
-    data class Sortiert(val nach: Ordnung) : Zeile()
+    /** A station on its page: found, to be added ([da]: already in the list), */
+    data class Sender(val stueck: Stueck, val da: Boolean = false) : Zeile()
 
     /** A podcast's own two: the switch and the end of the subscription. */
     data class Abo(val podcast: Podcast, val immer: Boolean) : Zeile()
@@ -67,7 +64,7 @@ class Liste(private val ctx: Context, private val ablage: Ablage, private val sp
         return when {
             podcast != null -> podcast(podcast, suche)
             ort.autor != null -> autor(ort.autor, worte.isEmpty()) + gefunden(sortiert(ablage.buecher.filter { it.von == ort.autor && Suche.passt(worte, it.titel) }).map { reihe(it, vonWem = false) }, suche)
-            ort.reiter == Reiter.PODCASTS -> (neue() + abschnitt(R.string.hoeren_podcasts, ablage.podcasts.map(::gruppe)) + listOfNotNull(Zeile.Neu.takeUnless { gast }))
+            ort.reiter == Reiter.PODCASTS -> (neue() + abschnitt(R.string.hoeren_podcasts, ablage.podcasts.map(::gruppe)))
                 .ifEmpty { listOf(Zeile.Satz(ctx.getString(R.string.hoeren_keine_folgen))) }
             ort.reiter == Reiter.BUECHER -> buecher()
             else -> radio()
@@ -76,12 +73,12 @@ class Liste(private val ctx: Context, private val ablage: Ablage, private val sp
 
     private fun autor(name: String, ganz: Boolean) = listOfNotNull(Ueber.gemerkt(ctx, Wer.AUTOR, name)?.takeIf { ganz }?.let(Zeile::Wer))
 
-    private fun radio() = ablage.sender.orEmpty().map(::reihe).ifEmpty { listOf(Zeile.Satz(ctx.getString(R.string.radio_leer))) } + listOfNotNull(Zeile.Aendern.takeUnless { gast })
+    private fun radio() = ablage.sender.orEmpty().map(::reihe).ifEmpty { listOf(Zeile.Satz(ctx.getString(R.string.radio_leer))) }
 
-    /** The page to add and delete stations: what was [gefunden] for [suche], else the house's own. */
+    /** The page to add a station: what was [gefunden] for [suche]. */
     fun senderSeite(gefunden: List<Pair<Stueck, Boolean>>?, suche: String = ""): List<Zeile> {
-        if (gefunden != null) return gefunden(gefunden.map { (s, da) -> Zeile.Sender(s, eigen = false, da = da || ablage.stueck(s.id) != null) }, suche)
-        return listOf(Zeile.Satz(ctx.getString(R.string.radio_wie))) + abschnitt(R.string.radio_eure, ablage.sender.orEmpty().map { Zeile.Sender(it, eigen = true) })
+        if (gefunden != null) return gefunden(gefunden.map { (s, da) -> Zeile.Sender(s, da = da || ablage.stueck(s.id) != null) }, suche)
+        return listOf(Zeile.Satz(ctx.getString(R.string.radio_wie)))
     }
 
     /** Of every podcast its newest episode, unless begun or heard. */
@@ -108,7 +105,7 @@ class Liste(private val ctx: Context, private val ablage: Ablage, private val sp
         if (ablage.buecher.isEmpty()) return listOf(Zeile.Satz(ctx.getString(R.string.hoeren_keine_buecher)))
         val (viele, einzelne) = sortiert(ablage.buecher).groupBy { it.von }.entries.partition { (von, b) -> von.isNotEmpty() && b.size > 1 }
         val gruppen = (if (ablage.ordnung == Ordnung.NAME) viele.sortedWith(compareBy(DEUTSCH) { it.key }) else viele).map { (von, b) -> autor(von, b) }
-        return listOf(Zeile.Sortiert(ablage.ordnung)) + gruppen +
+        return gruppen +
             sortiert(einzelne.flatMap { it.value }).map(::reihe).let { if (gruppen.isEmpty()) it else abschnitt(R.string.hoeren_einzelne, it) }
     }
 

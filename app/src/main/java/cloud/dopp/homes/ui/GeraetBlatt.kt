@@ -128,7 +128,7 @@ class GeraetBlatt(
 
     init {
         val pad = ctx.resources.getDimensionPixelSize(R.dimen.space_lg)
-        inhalt.setPadding(pad, pad, pad, pad)
+        inhalt.setPadding(pad, ctx.resources.getDimensionPixelSize(R.dimen.space_xs), pad, pad)
         inhalt.clipChildren = false // the slider's round end stands over the edge
         inhalt.clipToPadding = false
         dialog.setContentView(NestedScrollView(ctx).apply { addView(inhalt) })
@@ -167,7 +167,7 @@ class GeraetBlatt(
     private fun zeichnen(gelesen: Boolean = true) {
         inhalt.removeAllViews()
         val g = blatt
-        text(g?.card?.name ?: card.name, R.style.Text_Homes_Title)
+        text(g?.card?.name ?: card.name, R.style.Text_Homes_Headline)
         when {
             g == null && gelesen -> text(ctx.getString(R.string.geraet_laedt), R.style.Text_Homes_Body)
             g == null -> nichtGelesen()

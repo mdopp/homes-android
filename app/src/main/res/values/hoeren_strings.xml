@@ -26,7 +26,6 @@
 
     <string name="gesehen_titel">Sehen</string>
     <string name="wunsch_titel">Was wir uns wünschen</string>
-    <string name="wunsch_weiter">›</string>
     <string name="wunsch_wo">Wo gibt es „%1$s“?</string>
     <string name="wunsch_abgehakt">„%1$s“ abgehakt</string>
     <string name="gesehen_welcher">Welchen Titel wünschst du dir?</string>

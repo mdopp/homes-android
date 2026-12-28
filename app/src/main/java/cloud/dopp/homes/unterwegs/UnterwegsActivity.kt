@@ -1,5 +1,6 @@
 package cloud.dopp.homes.unterwegs
 
+import cloud.dopp.homes.ui.objekte
 import android.os.Bundle
 import android.util.Base64
 import android.view.ViewGroup

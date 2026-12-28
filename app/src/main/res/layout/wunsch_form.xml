@@ -16,13 +16,6 @@
         android:text="@string/wunsch_titel" />
 
     <LinearLayout
-        android:id="@+id/wunsch_arten"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginBottom="@dimen/space_xs"
-        android:orientation="horizontal" />
-
-    <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:background="@drawable/hoeren_feld"
@@ -57,4 +50,11 @@
             android:src="@drawable/ic_ctl_plus"
             app:tint="@color/gestaltung_accent" />
     </LinearLayout>
+
+    <LinearLayout
+        android:id="@+id/wunsch_arten"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/space_xs"
+        android:orientation="horizontal" />
 </LinearLayout>

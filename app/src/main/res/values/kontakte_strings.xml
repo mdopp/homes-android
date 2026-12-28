@@ -12,8 +12,9 @@
     <string name="kontakte_selbst_was">Name und Nummer tippen</string>
     <string name="kontakte_traegt">Trägt sich selbst ein</string>
     <string name="kontakte_traegt_was">Link schicken, zum Beispiel per Signal</string>
-    <string name="kontakte_einladen">Zu Homes einladen</string>
-    <string name="kontakte_einladen_was">Zu Besuch oder als Teil der Familie</string>
+    <string name="kontakte_einladen_was">Zu Besuch: Lampen und Musik in eurem WLAN</string>
+    <string name="kontakte_konto">Konto anlegen</string>
+    <string name="kontakte_konto_was">Für jemanden, der fest zu euch gehört</string>
     <string name="kontakt">Kontakt</string>
     <string name="kontakt_anrufen">%1$s anrufen</string>
     <string name="kontakt_keine_app">Auf diesem Telefon ist dafür keine App.</string>

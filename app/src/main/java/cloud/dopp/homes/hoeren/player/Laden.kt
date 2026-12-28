@@ -151,6 +151,7 @@ class LadeWorker(ctx: Context, params: WorkerParameters) : Worker(ctx, params) {
                     if (!speicher.ganz(t)) speicher.laden(s, t) { weiter(s, it) }
                 }
             }
+            if (s.buch != null) Ueber.holen(applicationContext, Wer.AUTOR, s.von) // to read on the way, too
             return speicher.ganz(s)
         } catch (ignored: InterruptedIOException) {
             // stopped, taken back by the person, or a line too slow: the next run goes on from here

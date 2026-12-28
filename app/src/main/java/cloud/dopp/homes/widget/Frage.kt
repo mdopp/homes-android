@@ -4,9 +4,11 @@ import android.app.Activity
 import android.text.InputType
 import android.view.WindowManager
 import android.widget.EditText
+import android.widget.TextView
 import androidx.annotation.StringRes
 import androidx.core.view.isVisible
 import cloud.dopp.homes.R
+import cloud.dopp.homes.hoeren.musik.Ansicht
 import cloud.dopp.homes.hoeren.musik.LiedBlatt
 
 /**
@@ -22,6 +24,26 @@ object Frage {
     fun wahl(a: Activity, @StringRes titel: Int, worte: List<String>, jetzt: Int = -1, dann: (Int) -> Unit) = LiedBlatt(a, a.getString(titel), "").run {
         worte.forEachIndexed { i, w -> mit(if (i == jetzt) R.drawable.ic_check else 0, w) { dann(i) } }
         dialog.show()
+    }
+
+    /** What can be done with something, or what can be added: rows with their signs, never a pile of buttons; each does its [los]. */
+    fun menue(a: Activity, titel: CharSequence, text: CharSequence?, wege: List<Pair<ActionItem, () -> Unit>>) {
+        val b = LiedBlatt(a, titel.toString(), text?.toString().orEmpty())
+        wege.forEach { (w, los) ->
+            b.mit(R.layout.item_musik_punkt, los) { z ->
+                Ansicht.punkt(z, w.icon, w.wort ?: a.getString(w.labelRes), null) {}
+                z.findViewById<TextView>(R.id.musik_unten).apply {
+                    isVisible = w.unter != null
+                    w.unter?.let(::setText)
+                }
+            }
+        }
+        b.dialog.show()
+    }
+
+    /** [was] goes away with a yes: set apart in the warning colour, what it means right beside it, wherever something is deleted. */
+    fun weg(a: Activity, was: CharSequence, @StringRes frage: Int, @StringRes wort: Int = R.string.wort_loeschen, dann: () -> Unit) {
+        ActionDialog.show(a, was, null, ActionSheet(listOf(ActionItem(wort, ActionTone.DANGEROUS, icon = R.drawable.ic_nicht)), frage), { dann() }, {}, paintScrim = false)
     }
 
     /** Where a word is typed: what goes there, what stands there, and which keyboard. */

@@ -230,15 +230,13 @@ abstract class Blatt(@StringRes private val titel: Int, private val seite: Strin
         private const val ENTKOPPELT = 401
         private const val NOCHMAL_MS = 10_000L
 
-        /** The objects of [o]'s list [key]. */
-        fun objekte(o: JSONObject, key: String): List<JSONObject> = liste(o, key).let { a -> (0 until a.length()).mapNotNull { a.optJSONObject(it) } }
-
         /** The words of [o]'s list [key]. */
-        fun worte(o: JSONObject, key: String): List<String> = liste(o, key).let { a -> (0 until a.length()).map { a.optString(it) } }
-
-        private fun liste(o: JSONObject, key: String) = o.optJSONArray(key) ?: JSONArray()
+        fun worte(o: JSONObject, key: String): List<String> = (o.optJSONArray(key) ?: JSONArray()).let { a -> (0 until a.length()).map { a.optString(it) } }
     }
 }
+
+/** The objects of [o]'s list [key]. */
+internal fun objekte(o: JSONObject, key: String): List<JSONObject> = (o.optJSONArray(key) ?: JSONArray()).let { a -> (0 until a.length()).mapNotNull { a.optJSONObject(it) } }
 
 /** A card in [ziel] under [titel]; what is returned takes its rows. */
 internal fun Activity.karte(ziel: ViewGroup, titel: String?): ViewGroup {

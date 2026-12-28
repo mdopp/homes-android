@@ -22,7 +22,7 @@ import org.json.JSONObject
 /**
  * „Was wir uns wünschen“ (owner 2026-12-24: „Einkaufen und Musik und Rezepte passen für mich noch nicht intuitiv
  * zusammen“): the household's list, of it the kinds this screen is for ([darf]): films and series on „Sehen“, the rest on
- * a page of „Hören“. A tap ticks a wish off, with „Rückgängig“; › on a piece of music is Homes' page of where to get it.
+ * a page of „Hören“. A tap ticks a wish off, with „Rückgängig“; the arrow on a piece of music is Homes' page of where to get it.
  * [tun] sends to Homes ([cloud.dopp.homes.ui.Blatt.tun]).
  */
 internal class Wuensche(
@@ -62,9 +62,9 @@ internal class Wuensche(
         v.findViewById<TextView>(R.id.zeile_text).text = titel
         v.findViewById<TextView>(R.id.zeile_herkunft).text = w.optString(BlattJson.TEXT)
         val pfad = HomesPages.page(HomesHttp.text(w, WunschJson.PFAD))
-        v.findViewById<TextView>(R.id.zeile_weg).apply {
+        v.findViewById<View>(R.id.zeile_weg).isVisible = false
+        v.findViewById<View>(R.id.zeile_weiter).apply {
             isVisible = pfad != null
-            setText(R.string.wunsch_weiter)
             contentDescription = a.getString(R.string.wunsch_wo, titel)
             setOnClickListener {
                 if (w.optString(WunschJson.LISTE) == WunschWort.MUSIKLISTE) a.startActivity(WunschActivity.intent(a, w.optString(WunschJson.ID))) else pfad?.let(oeffnen)

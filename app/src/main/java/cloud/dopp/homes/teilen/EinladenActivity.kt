@@ -1,8 +1,10 @@
 package cloud.dopp.homes.teilen
 
+import cloud.dopp.homes.ui.objekte
+import android.content.Context
+import android.content.Intent
 import android.content.res.ColorStateList
 import android.os.Bundle
-import android.text.style.ForegroundColorSpan
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
@@ -13,8 +15,6 @@ import android.widget.EditText
 import android.widget.ImageView
 import android.widget.RadioGroup
 import android.widget.TextView
-import androidx.activity.addCallback
-import androidx.core.text.toSpannable
 import androidx.core.view.isVisible
 import androidx.core.widget.doAfterTextChanged
 import cloud.dopp.homes.R
@@ -24,7 +24,6 @@ import cloud.dopp.homes.data.Napi.BlattJson
 import cloud.dopp.homes.data.Napi.FuerDichJson
 import cloud.dopp.homes.data.Napi.GaesteJson
 import cloud.dopp.homes.data.Napi.GastNeu
-import cloud.dopp.homes.fragen.KontaktFragenActivity
 import cloud.dopp.homes.fragen.Weitergeben
 import cloud.dopp.homes.ui.KartenBlatt
 import cloud.dopp.homes.ui.Kopf
@@ -39,23 +38,20 @@ import java.util.Calendar
 import java.util.Locale
 
 /**
- * „Gäste“ (owner 2026-12-27: „noch etwas chaotisch“), an admin's, from „Kontakte“: who waits for a yes, and a row for each
- * invitation with its one state; a tap opens it: what it may, who is in, its code. A guest's link switches what was ticked
- * here, only in the house's Wi-Fi and only after a yes. Someone who belongs to the house gets an account, on Homes' page
- * behind the login: this phone's token alone must not make one.
+ * One invitation of a guest, or the form for a new one; an admin's. Who waits and all invitations stand once, among
+ * „Kontakte“, under „Gäste“ ([GastReihen]). A guest's link switches what was ticked here, only in the house's Wi-Fi and
+ * only after a yes.
  */
 class EinladenActivity : KartenBlatt(R.string.gaeste, HomesPages.GAESTE, Napi.GAESTE, Napi.GAESTE_TUN) {
 
-    /** The form, open or not, and what is in it; kept while the screen is drawn anew. */
-    private var formular = false
+    /** What is in the form; kept while the screen is drawn anew. */
     private var name = ""
     private val gewaehlt = mutableMapOf<String, MutableSet<String>>()
     private val offen = mutableSetOf<String>()
     private var tage = TAGE
 
-    /** The invitation that is open; none: the list. */
+    /** The invitation that is open; none: the form for a new one. */
     private var eine: String? = null
-    private var vorbeiAuf = false
 
     /** The invitations drawn last: one that is not among them is the new one. */
     private var bekannt = emptySet<String>()
@@ -64,11 +60,19 @@ class EinladenActivity : KartenBlatt(R.string.gaeste, HomesPages.GAESTE, Napi.GA
     private var link: Pair<String, String>? = null
 
     private val angebot = Anbieten(this) { satz -> leiste.sagen(satz) }
-    private val zurueck by lazy { onBackPressedDispatcher.addCallback(this, false) { zeige(false, null) } }
+    private val gaeste = GastReihen(this, ::antworten)
+
+    override val kopfGross = false
 
     override fun onCreate(savedInstanceState: Bundle?) {
+        eine = savedInstanceState?.getString(EINE) ?: intent.getStringExtra(EINE)
         super.onCreate(savedInstanceState)
         findViewById<Kopf>(R.id.blatt_titel).bereich(R.drawable.ic_modul_kontakte, R.color.bereich_menschen)
+    }
+
+    override fun onSaveInstanceState(outState: Bundle) {
+        super.onSaveInstanceState(outState)
+        outState.putString(EINE, eine)
     }
 
     override fun onResume() {
@@ -94,76 +98,29 @@ class EinladenActivity : KartenBlatt(R.string.gaeste, HomesPages.GAESTE, Napi.GA
         neu.remove(FuerDichJson.LINK)
     }
 
-    private fun zeige(form: Boolean, id: String?) {
-        formular = form
-        eine = id
-        findViewById<Kopf>(R.id.blatt_titel).gross = false
-        zurueck.isEnabled = form || id != null
-        nochmalZeichnen()
+    /** Ended: there is no page of it any more. */
+    override fun getan(k: JSONObject, o: JSONObject) {
+        if (k.optString(FuerDichJson.TUN) != GastNeu.BEENDEN) return super.getan(k, o)
+        gesagt = HomesHttp.text(o, BlattJson.SATZ)
+        finish()
     }
 
     override fun zeichnen(o: JSONObject, inhalt: ViewGroup, unten: ViewGroup) {
         val alle = objekte(o, GaesteJson.EINLADUNGEN)
         bekannt = alle.map { it.optString(FuerDichJson.ID) }.toSet()
         val e = alle.firstOrNull { it.optString(FuerDichJson.ID) == eine }
-        if (eine != null && e == null) { // ended
-            eine = null
-            zurueck.isEnabled = formular
-        }
-        findViewById<Kopf>(R.id.blatt_titel).text = when {
-            formular -> getString(R.string.wort_einladen)
-            e != null -> e.optString(FuerDichJson.NAME)
-            else -> getString(R.string.gaeste)
-        }
-        when {
-            formular -> formular(o, inhalt)
-            e != null -> einladung(o, e, inhalt)
-            else -> liste(o, alle, inhalt)
-        }
+        findViewById<Kopf>(R.id.blatt_titel).text = e?.optString(FuerDichJson.NAME) ?: getString(R.string.gaeste_einladen)
+        if (e != null) einladung(o, e, inhalt) else if (eine == null) formular(o, inhalt)
     }
-
-    // --- the list and one invitation ------------------------------------------------------
-
-    private fun liste(o: JSONObject, alle: List<JSONObject>, inhalt: ViewGroup) {
-        worte(o, FuerDichJson.STUMM).forEach { zeile(inhalt, null, it) }
-        val k = karte(inhalt, null)
-        val fragen = objekte(o, GaesteJson.FRAGEN)
-        fragen.forEach { f -> person(k, f) { zeige(false, wessen(f)) } }
-        for (e in alle) {
-            val id = e.optString(FuerDichJson.ID)
-            if (objekte(e, GaesteJson.DABEI).isEmpty() && fragen.any { wessen(it) == id }) continue // who waits stands for it
-            gast(k, e.optString(FuerDichJson.NAME), e.optString(BlattJson.TEXT), emptyList()) { zeige(false, id) }
-        }
-        if (alle.isEmpty()) zeile(k, null, getString(R.string.gaeste_keiner))
-        val vorbei = objekte(o, GaesteJson.VORBEI)
-        if (vorbei.isNotEmpty()) {
-            val v = karte(inhalt, getString(R.string.fuer_dich_zu, getString(R.string.gaeste_vorbei), vorbei.size))
-            vorbei.forEach { zeile(v, it.optString(BlattJson.TITEL), it.optString(BlattJson.TEXT)) }
-            v.isVisible = vorbeiAuf
-            (v.parent as View).setOnClickListener {
-                vorbeiAuf = !vorbeiAuf
-                v.isVisible = vorbeiAuf
-            }
-        }
-        val satz = getString(R.string.einladen_konto)
-        val rand = unten(R.string.gaeste_einladen) { zeige(true, null) }
-        val konto = layoutInflater.inflate(R.layout.gaeste_konto, rand, false) as TextView
-        konto.text = satz.toSpannable().apply { setSpan(ForegroundColorSpan(getColor(R.color.gestaltung_accent)), satz.lastIndexOf('?') + 1, length, 0) }
-        konto.setOnClickListener { oeffnen(HomesPages.PERSONEN) }
-        rand.addView(konto)
-    }
-
-    /** The invitation the button of the row [z] names: `<invitation>.<person>`. */
-    private fun wessen(z: JSONObject) = objekte(z, FuerDichJson.KNOEPFE).firstOrNull()?.optString(FuerDichJson.NAME).orEmpty().substringBefore('.')
 
     private fun einladung(o: JSONObject, e: JSONObject, inhalt: ViewGroup) {
         val id = e.optString(FuerDichJson.ID)
         val name = e.optString(FuerDichJson.NAME)
-        val fragen = objekte(o, GaesteJson.FRAGEN).filter { wessen(it) == id }
-        if (fragen.isNotEmpty()) karte(inhalt, null).let { k -> fragen.forEach { person(k, it) } }
+        val fragen = objekte(o, GaesteJson.FRAGEN).filter { gaeste.wessen(it) == id }
+        if (fragen.isNotEmpty()) karte(inhalt, null).let { k -> fragen.forEach { gaeste.person(k, it) } }
         zeile(karte(inhalt, getString(R.string.gaeste_darf)), null, e.optString(GaesteJson.DARF))
         val drin = objekte(e, GaesteJson.DABEI)
-        if (drin.isNotEmpty()) karte(inhalt, getString(R.string.gaeste_dabei)).let { k -> drin.forEach { person(k, it) } }
+        if (drin.isNotEmpty()) karte(inhalt, getString(R.string.gaeste_dabei)).let { k -> drin.forEach { gaeste.person(k, it) } }
         unten(R.string.wort_qr_zeigen) { code(id, it) }
         unten(R.string.gaeste_beenden, leise = true) {
             antworten(
@@ -171,35 +128,6 @@ class EinladenActivity : KartenBlatt(R.string.gaeste, HomesPages.GAESTE, Napi.GA
                     .put(FuerDichJson.WORT, getString(R.string.gaeste_beenden)).put(FuerDichJson.FRAGE, getString(R.string.gaeste_beenden_frage, name)),
             )
         }
-    }
-
-    /** Somebody, with their buttons on the row: Homes' words, the fitting one filled and last. */
-    private fun person(ziel: ViewGroup, z: JSONObject, auf: (() -> Unit)? = null) =
-        gast(ziel, z.optString(BlattJson.TITEL), z.optString(BlattJson.TEXT), objekte(z, FuerDichJson.KNOEPFE).sortedBy { it.optBoolean(FuerDichJson.HAUPT) }, auf)
-
-    private fun gast(ziel: ViewGroup, name: String, text: String, knoepfe: List<JSONObject>, auf: (() -> Unit)?) {
-        val v = layoutInflater.inflate(R.layout.item_gast, ziel, false)
-        v.findViewById<TextView>(R.id.gast_kreis).text = KontaktFragenActivity.initialen(name)
-        v.findViewById<TextView>(R.id.gast_name).text = name
-        val wartet = knoepfe.any { it.optBoolean(FuerDichJson.HAUPT) }
-        v.findViewById<TextView>(R.id.gast_text).apply {
-            this.text = text
-            if (wartet) setTextColor(getColor(R.color.gestaltung_accent))
-        }
-        v.findViewById<View>(R.id.gast_weiter).isVisible = knoepfe.isEmpty()
-        val reihe = v.findViewById<ViewGroup>(R.id.gast_knoepfe)
-        for (k in knoepfe) {
-            val b = layoutInflater.inflate(R.layout.gast_knopf, reihe, false) as TextView
-            b.text = k.optString(FuerDichJson.WORT)
-            if (k.optBoolean(FuerDichJson.HAUPT)) {
-                b.setBackgroundResource(R.drawable.btn_homes)
-                b.setTextColor(getColor(R.color.gestaltung_accent_ink))
-            }
-            b.setOnClickListener { antworten(k) }
-            reihe.addView(b)
-        }
-        auf?.let { v.setOnClickListener { _ -> it() } }
-        ziel.addView(v)
     }
 
     /** What this page is there for, under the thumb. */
@@ -226,7 +154,8 @@ class EinladenActivity : KartenBlatt(R.string.gaeste, HomesPages.GAESTE, Napi.GA
 
     private fun neu(id: String, o: JSONObject?) {
         link = id to (o?.let { HomesHttp.text(it, FuerDichJson.LINK) } ?: return)
-        zeige(false, id)
+        eine = id
+        nochmalZeichnen()
         zeigen()
     }
 
@@ -329,8 +258,16 @@ class EinladenActivity : KartenBlatt(R.string.gaeste, HomesPages.GAESTE, Napi.GA
         return SimpleDateFormat("yyyy-MM-dd", Locale.ROOT).format(Calendar.getInstance().apply { add(Calendar.DATE, tage) }.time)
     }
 
-    private companion object {
-        const val TAGE = 3
-        val DAUER = mapOf(R.id.einladen_heute to 0, R.id.einladen_drei to TAGE, R.id.einladen_woche to 7, R.id.einladen_immer to -1)
+    companion object {
+        private const val EINE = "eine"
+
+        /** What the page that is no more did, for „Kontakte“ below it. */
+        var gesagt: String? = null
+
+        /** The invitation [id]; none: a new one. */
+        fun intent(ctx: Context, id: String? = null) = Intent(ctx, EinladenActivity::class.java).putExtra(EINE, id)
+
+        private const val TAGE = 3
+        private val DAUER = mapOf(R.id.einladen_heute to 0, R.id.einladen_drei to TAGE, R.id.einladen_woche to 7, R.id.einladen_immer to -1)
     }
 }

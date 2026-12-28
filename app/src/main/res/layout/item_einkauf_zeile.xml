@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- One line of a list: the whole row ticks it off and back, × deletes it. -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:foreground="?android:attr/selectableItemBackground"
@@ -37,7 +38,17 @@
             style="@style/Text.Homes.Label"
             android:layout_width="match_parent"
             android:layout_height="wrap_content" />
-    </LinearLayout>
+    
+    <ImageView
+        android:id="@+id/zeile_weiter"
+        android:layout_width="48dp"
+        android:layout_height="48dp"
+        android:background="?android:attr/selectableItemBackgroundBorderless"
+        android:scaleType="center"
+        android:src="@drawable/ic_weiter_pfeil"
+        android:visibility="gone"
+        app:tint="@color/gestaltung_muted" />
+</LinearLayout>
 
     <TextView
         android:id="@+id/zeile_weg"

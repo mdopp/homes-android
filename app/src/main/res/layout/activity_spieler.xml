@@ -103,6 +103,10 @@
                 android:layout_height="wrap_content"
                 android:layout_marginTop="@dimen/space_md" />
 
+            <include
+                layout="@layout/ueber_quelle"
+                android:visibility="gone" />
+
             <LinearLayout
                 android:id="@+id/spieler_kapitel_liste"
                 android:layout_width="match_parent"

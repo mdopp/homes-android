@@ -1,5 +1,6 @@
 package cloud.dopp.homes.kontakte
 
+import cloud.dopp.homes.ui.objekte
 import android.content.ActivityNotFoundException
 import android.content.Context
 import android.content.Intent

@@ -1,5 +1,6 @@
 package cloud.dopp.homes.dokumente
 
+import cloud.dopp.homes.ui.objekte
 import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Intent
@@ -28,10 +29,8 @@ import cloud.dopp.homes.ui.ShareActivity
 import cloud.dopp.homes.ui.SuchBlatt
 import cloud.dopp.homes.ui.karte
 import cloud.dopp.homes.ui.zeile
-import cloud.dopp.homes.widget.ActionDialog
 import cloud.dopp.homes.widget.ActionItem
-import cloud.dopp.homes.widget.ActionSheet
-import cloud.dopp.homes.widget.ActionTone
+import cloud.dopp.homes.widget.Frage
 import cloud.dopp.homes.widget.HomesPages
 import org.json.JSONObject
 
@@ -152,18 +151,15 @@ class DokumenteActivity : SuchBlatt(R.string.dokumente_titel, HomesPages.DOKUMEN
             stapel?.let { Triple(if (eins) R.string.dokumente_mehrere else R.string.dokumente_stapel, R.drawable.ic_modul_dokumente) { fuerWen(null) } },
             stapel?.takeIf { eins }?.let { Triple(R.string.dokumente_eins, R.drawable.ic_modul_dokumente) { fuerWen(DokumenteJson.EINS) } },
         )
-        fragen(R.string.dokumente_dazu, null, wahl.map { (wort, bild, _) -> ActionItem(wort, ActionTone.NORMAL, icon = bild) }) { wahl[it].third() }
+        Frage.menue(this, getString(R.string.dokumente_dazu), null, wahl.map { (wort, bild, los) -> ActionItem(wort, icon = bild) to los })
     }
 
-    private fun fuerWen(wie: String?) = fragen(
-        R.string.dokumente_wer, R.string.dokumente_wer_was,
-        listOf(ActionItem(R.string.dokumente_alle, ActionTone.PRIMARY, icon = R.drawable.ic_modul_kontakte), ActionItem(R.string.dokumente_ich, ActionTone.NORMAL, icon = R.drawable.ic_check)),
-    ) { i ->
-        auftrag(JSONObject().put(FuerDichJson.TUN, ScanTun.START).putOpt("wie", wie).putOpt("fuer", ScanTun.MICH.takeIf { i == 1 }), null, R.string.dokumente_startet)
-    }
-
-    private fun fragen(@StringRes titel: Int, @StringRes text: Int?, items: List<ActionItem>, los: (Int) -> Unit) {
-        ActionDialog.show(this, getString(titel), text?.let(::getString), ActionSheet(items), los, {}, paintScrim = false)
+    private fun fuerWen(wie: String?) {
+        fun los(fuer: String?) = auftrag(JSONObject().put(FuerDichJson.TUN, ScanTun.START).putOpt("wie", wie).putOpt("fuer", fuer), null, R.string.dokumente_startet)
+        Frage.menue(
+            this, getString(R.string.dokumente_wer), getString(R.string.dokumente_wer_was),
+            listOf(ActionItem(R.string.dokumente_alle, icon = R.drawable.ic_modul_kontakte) to { los(null) }, ActionItem(R.string.dokumente_ich, icon = R.drawable.ic_konto) to { los(ScanTun.MICH) }),
+        )
     }
 
     /** The way a shared photo goes ([ShareActivity]): it says how far it is and what became of each. */

@@ -1,5 +1,6 @@
 package cloud.dopp.homes.kontakte
 
+import cloud.dopp.homes.ui.objekte
 import android.content.ActivityNotFoundException
 import android.content.Intent
 import android.os.Bundle
@@ -13,6 +14,8 @@ import androidx.core.view.isVisible
 import cloud.dopp.homes.R
 import cloud.dopp.homes.data.HomesHttp
 import cloud.dopp.homes.data.Napi
+import cloud.dopp.homes.data.Napi.BlattJson
+import cloud.dopp.homes.data.Napi.FuerDichJson
 import cloud.dopp.homes.data.Napi.KannKey
 import cloud.dopp.homes.data.Napi.LeuteJson
 import cloud.dopp.homes.data.Suche
@@ -21,6 +24,7 @@ import cloud.dopp.homes.kann.KannStore
 import cloud.dopp.homes.kann.Liste
 import cloud.dopp.homes.teilen.Austausch
 import cloud.dopp.homes.teilen.EinladenActivity
+import cloud.dopp.homes.teilen.GastReihen
 import cloud.dopp.homes.teilen.KarteWahl
 import cloud.dopp.homes.teilen.LinkSchicken
 import cloud.dopp.homes.teilen.Visitenkarte
@@ -29,9 +33,9 @@ import cloud.dopp.homes.ui.SeiteActivity
 import cloud.dopp.homes.ui.SuchBlatt
 import cloud.dopp.homes.ui.karte
 import cloud.dopp.homes.ui.zeile
-import cloud.dopp.homes.widget.ActionDialog
 import cloud.dopp.homes.widget.ActionItem
-import cloud.dopp.homes.widget.ActionSheet
+import cloud.dopp.homes.widget.ActionTone
+import cloud.dopp.homes.widget.Frage
 import cloud.dopp.homes.widget.HomesPages
 import org.json.JSONObject
 
@@ -55,6 +59,8 @@ class KontakteActivity : SuchBlatt(R.string.kontakte_titel, HomesPages.KONTAKTE,
     }
     private val link = LinkSchicken(this) { s -> leiste.sagen(LinkSchicken.zeile(this, s) ?: getString(R.string.link_laeuft)) }
 
+    private val gaeste = GastReihen(this, ::antworten)
+
     override val imTelefon = true
 
     /** One's own card is there without a net, too. */
@@ -69,6 +75,8 @@ class KontakteActivity : SuchBlatt(R.string.kontakte_titel, HomesPages.KONTAKTE,
     override fun onResume() {
         super.onResume()
         Austausch.getippt = false // back here: a tap that opened nothing releases nothing later
+        EinladenActivity.gesagt?.let { leiste.sagen(it) }
+        EinladenActivity.gesagt = null
         nochmalZeichnen() // what „Teilen“ shows may be another choice now
     }
 
@@ -97,13 +105,13 @@ class KontakteActivity : SuchBlatt(R.string.kontakte_titel, HomesPages.KONTAKTE,
         }
         inhalt.addView(leiste)
         val t = teile[teil]
+        if (t.optBoolean(LeuteJson.GAESTE)) return gaeste.liste(o, inhalt)
         val da = objekte(t, LeuteJson.KONTAKTE)
-        val gaeste = t.optBoolean(LeuteJson.GAESTE)
         val offen = da.filter { it.has(LeuteJson.FEHLT) }
         wege(inhalt, t, offen.size)
         val k = karte(inhalt, null)
         (if (unvollstaendig) offen else da).forEach { person(k, t, it) }
-        (HomesHttp.text(t, LeuteJson.HINWEIS) ?: getString(R.string.kontakte_kein_gast).takeIf { gaeste && da.isEmpty() })?.let { zeile(k, null, it) }
+        HomesHttp.text(t, LeuteJson.HINWEIS)?.let { zeile(k, null, it) }
     }
 
     /** What else is done with one's own: names, groups, faces, Familie; and who lacks a number or an address. */
@@ -177,8 +185,8 @@ class KontakteActivity : SuchBlatt(R.string.kontakte_titel, HomesPages.KONTAKTE,
             }
             setOnClickListener {
                 startActivity(
-                    if (t.optBoolean(LeuteJson.GAESTE)) {
-                        Intent(context, EinladenActivity::class.java)
+                    if (t.optBoolean(LeuteJson.GAESTE)) { // found by name: the guests' own part has the rest
+                        EinladenActivity.intent(context, k.optString(LeuteJson.UID).ifEmpty { null })
                     } else {
                         KontaktActivity.intent(context, t.optString(LeuteJson.TITEL), k)
                     },
@@ -197,19 +205,28 @@ class KontakteActivity : SuchBlatt(R.string.kontakte_titel, HomesPages.KONTAKTE,
 
     /** The plus: every way somebody is added, in one place. */
     override fun neu() {
+        val admin = KannStore.kann(this)?.nennt(Liste.MEHR, KannKey.GAESTE) == true
         val wege = listOfNotNull(
             ActionItem(R.string.kontakte_selbst, icon = R.drawable.ic_stift, unter = R.string.kontakte_selbst_was) to ::eintragen,
             ActionItem(R.string.kontakte_traegt, icon = R.drawable.ic_senden, unter = R.string.kontakte_traegt_was) to link::los,
-            (ActionItem(R.string.kontakte_einladen, icon = R.drawable.ic_modul_kontakte, unter = R.string.kontakte_einladen_was) to ::einladen)
-                .takeIf { KannStore.kann(this)?.nennt(Liste.MEHR, KannKey.GAESTE) == true },
+            (ActionItem(R.string.gaeste_einladen, icon = R.drawable.ic_modul_kontakte, unter = R.string.kontakte_einladen_was) to { startActivity(EinladenActivity.intent(this)) }).takeIf { admin },
+            (ActionItem(R.string.kontakte_konto, icon = R.drawable.ic_konto, unter = R.string.kontakte_konto_was) to { oeffnen(HomesPages.PERSONEN) }).takeIf { admin },
         )
-        ActionDialog.show(this, getString(R.string.kontakte_wer), null, ActionSheet(wege.map { it.first }), { wege[it].second() }, {}, paintScrim = false)
+        Frage.menue(this, getString(R.string.kontakte_wer), null, wege)
     }
 
     /** The phone's own form, with what was typed as the name. */
     private fun eintragen() = starten(Intent(Intent.ACTION_INSERT, ContactsContract.Contacts.CONTENT_URI).putExtra(ContactsContract.Intents.Insert.NAME, gesucht))
 
-    private fun einladen() = startActivity(Intent(this, EinladenActivity::class.java))
+    /** A guest let in, or not; what cannot be undone asks first. */
+    private fun antworten(k: JSONObject) {
+        fun los() = tun(Napi.GAESTE_TUN, JSONObject().put(FuerDichJson.TUN, k.optString(FuerDichJson.TUN)).put(FuerDichJson.NAME, k.optString(FuerDichJson.NAME)), null, R.string.wort_moment) { o ->
+            o?.let { HomesHttp.text(it, BlattJson.SATZ) }?.let { leiste.sagen(it) }
+        }
+        val frage = HomesHttp.text(k, FuerDichJson.FRAGE) ?: return los()
+        val wort = k.optString(FuerDichJson.WORT)
+        Frage.ja(this, wort, frage, ActionItem(0, ActionTone.PRIMARY, icon = R.drawable.ic_nicht, wort = wort), dann = ::los)
+    }
 
     internal companion object {
         private const val TEIL = "teil"

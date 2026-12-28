@@ -27,8 +27,6 @@ import cloud.dopp.homes.hoeren.player.Ueber
 import cloud.dopp.homes.hoeren.player.Wer
 import cloud.dopp.homes.ui.Kopf
 import cloud.dopp.homes.ui.padForSystemBars
-import cloud.dopp.homes.widget.ActionItem
-import cloud.dopp.homes.widget.ActionTone
 import cloud.dopp.homes.widget.Frage
 
 /**
@@ -154,7 +152,7 @@ class MusikActivity : MusikSeite() {
 
     override fun aendern(p: Playlist) = LiedBlatt(this, p.name, "")
         .mit(R.drawable.ic_stift, getString(R.string.musik_umbenennen)) { benennen(R.string.musik_umbenennen, p.name) { neu -> umbenennen(p, neu) } }
-        .mit(R.drawable.ic_nicht, getString(R.string.wort_loeschen)) { Frage.ja(this, p.name, getString(R.string.musik_playlist_weg_frage), ActionItem(R.string.wort_loeschen, ActionTone.PRIMARY, icon = R.drawable.ic_nicht)) { weg(p) } }
+        .mit(R.drawable.ic_nicht, getString(R.string.wort_loeschen)) { Frage.weg(this, p.name, R.string.musik_playlist_weg_frage) { weg(p) } }
         .dialog.show()
 
     /** With a new name Homes' playlist has a new id: the page follows it. */

@@ -28,11 +28,9 @@ interface ListeTaten {
     /** Stop: out of „Weiter“. */
     fun weglegen(s: Stueck)
     fun oeffnen(o: Ort)
-    fun neu()
 
-    /** A station into the house's list, or out of it. */
+    /** A station into the house's list. */
     fun sender(z: Zeile.Sender)
-    fun sortieren()
     fun immer(p: Podcast, an: Boolean)
     fun beenden(p: Podcast)
 
@@ -50,7 +48,7 @@ class ListeAnsicht(private val taten: ListeTaten) : ListAdapter<Zeile, RecyclerV
     @LayoutRes
     fun typ(z: Zeile): Int = when (z) {
         is Zeile.Kopf -> R.layout.item_hoeren_kopf
-        is Zeile.Satz, is Zeile.Sortiert, Zeile.Neu, Zeile.Aendern -> R.layout.item_hoeren_satz
+        is Zeile.Satz -> R.layout.item_hoeren_satz
         is Zeile.Reihe, is Zeile.Gruppe, is Zeile.Sender -> R.layout.item_hoeren
         is Zeile.Wer -> R.layout.item_ueber
         is Zeile.Abo -> R.layout.item_hoeren_abo
@@ -69,9 +67,6 @@ class ListeAnsicht(private val taten: ListeTaten) : ListAdapter<Zeile, RecyclerV
         when (z) {
             is Zeile.Kopf -> (v as TextView).text = z.text
             is Zeile.Satz -> satz(v, z.text, null)
-            is Zeile.Sortiert -> satz(v, v.context.getString(R.string.hoeren_sortiert, v.context.getString(z.nach.wort)), taten::sortieren)
-            Zeile.Neu -> satz(v, v.context.getString(R.string.hoeren_dazu), taten::neu)
-            Zeile.Aendern -> satz(v, v.context.getString(R.string.radio_aendern)) { taten.oeffnen(Ort(sender = true)) }
             is Zeile.Sender -> sender(v, z)
             is Zeile.Reihe -> reihe(v, z)
             is Zeile.Gruppe -> gruppe(v, z)
@@ -160,21 +155,21 @@ class ListeAnsicht(private val taten: ListeTaten) : ListAdapter<Zeile, RecyclerV
         else -> R.drawable.ic_laden
     }
 
-    /** The whole line adds or deletes; one that is in the list already says so. */
+    /** The whole line adds; one that is in the list already says so. */
     private fun sender(v: View, z: Zeile.Sender) {
         worte(v, z.stueck.titel, if (z.da) v.context.getString(R.string.radio_schon) else z.stueck.sagtRadio, listOfNotNull(z.stueck.bild))
         listOf(R.id.hoeren_stopp, R.id.hoeren_ring, R.id.hoeren_prozent).forEach { v.findViewById<View>(it).isVisible = false }
         val tun = { _: View -> taten.sender(z) }.takeUnless { z.da }
         v.findViewById<View>(R.id.hoeren_knopf).run {
             isVisible = true
-            contentDescription = context.getString(R.string.hoeren_knopf_fuer, context.getString(if (z.eigen) R.string.wort_loeschen else R.string.hoeren_hinzufuegen), z.stueck.titel)
+            contentDescription = context.getString(R.string.hoeren_knopf_fuer, context.getString(R.string.hoeren_hinzufuegen), z.stueck.titel)
             setOnClickListener(tun)
             isClickable = tun != null
         }
         v.findViewById<ImageView>(R.id.hoeren_zeichen).run {
             isInvisible = false
-            setImageResource(if (z.da) R.drawable.ic_check else if (z.eigen) R.drawable.ic_ctl_minus else R.drawable.ic_ctl_plus)
-            imageTintList = context.getColorStateList(if (z.eigen || z.da) R.color.gestaltung_muted else R.color.gestaltung_accent)
+            setImageResource(if (z.da) R.drawable.ic_check else R.drawable.ic_ctl_plus)
+            imageTintList = context.getColorStateList(if (z.da) R.color.gestaltung_muted else R.color.gestaltung_accent)
         }
         v.alpha = 1f
         v.setOnClickListener(tun)
