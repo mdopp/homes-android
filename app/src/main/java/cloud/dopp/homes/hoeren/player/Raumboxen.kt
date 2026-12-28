@@ -23,7 +23,6 @@ import androidx.media3.common.util.UnstableApi
 import androidx.media3.session.MediaSession
 import androidx.media3.session.MediaStyleNotificationHelper
 import cloud.dopp.homes.R
-import cloud.dopp.homes.data.Napi.LaeuftJson
 import com.google.common.util.concurrent.Futures
 import com.google.common.util.concurrent.ListenableFuture
 import java.util.concurrent.Executors
@@ -57,17 +56,23 @@ object Raumboxen {
 
     /** [sofort]: what is not in [raeume] is over at once. */
     internal fun zeigen(ctx: Context, raeume: List<Raum>, sofort: Boolean) {
-        val jetzt = SystemClock.elapsedRealtime()
         raeume.forEach { r ->
             val id = r.box.id
             if (still[id] != was(r)) still -= id
-            if (r.art == LaeuftJson.ANDERE || id in still || (id !in da && !r.spielt)) return@forEach
+            val neu = id !in still && r.spielt && r.art != Art.ANDERE
+            if (id !in da && !neu) return@forEach
             val k = da.getOrPut(id) { Raumspieler(ctx, r).let { p -> Kasten(p, MediaSession.Builder(ctx, p).setId("raum $id").setSessionActivity(oeffnen(ctx, id)).build()) } }
             k.fehlt = 0
             k.player.zeigen(r)
             melden(ctx, r, k)
         }
-        val hier = raeume.map { it.box.id }.toSet()
+        aufraeumen(ctx, raeume.map { it.box.id }.toSet(), sofort)
+        if (raeume.isNotEmpty()) (wache ?: Wiedergabe(ctx) {}.also { wache = it }).nachsehen()
+    }
+
+    /** Away with the notices of rooms that are not [hier] any more, and with those of an app that was killed. */
+    private fun aufraeumen(ctx: Context, hier: Set<String>, sofort: Boolean) {
+        val jetzt = SystemClock.elapsedRealtime()
         still.keys.retainAll { it in hier || !sofort && it in da }
         da.filterKeys { it !in hier }.forEach { (id, k) ->
             if (k.fehlt == 0L) k.fehlt = jetzt
@@ -75,7 +80,6 @@ object Raumboxen {
         }
         val nm = ctx.getSystemService(NotificationManager::class.java)
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) nm.activeNotifications.filter { it.id == MELDUNG && it.tag !in da }.forEach { nm.cancel(it.tag, MELDUNG) }
-        if (raeume.isNotEmpty()) (wache ?: Wiedergabe(ctx) {}.also { wache = it }).nachsehen()
     }
 
     private fun schliessen(id: String) = da.remove(id)?.run {

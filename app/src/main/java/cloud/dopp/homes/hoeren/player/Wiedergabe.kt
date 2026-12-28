@@ -172,7 +172,8 @@ class Wiedergabe(private val ctx: Context, private val neu: () -> Unit) {
     /** While [f] plays on its speaker: where [s] is to go ([fragt]). On the phone, or in another room, it plays beside that one, which plays on. */
     private fun wohin(s: Stueck?, f: Fern, dort: (Box) -> Unit, hier: () -> Unit) {
         val frage = fragt
-        if (s == null || frage == null || f.stueck == s.id || !Haus.kann(ctx)) return dort(f.box)
+        if (s == null || f.stueck == s.id) return dort(f.box)
+        if (frage == null || !Haus.kann(ctx)) return dort(f.box)
         frage(s) { b ->
             Lieder.finden(ctx, f.stueck)?.takeIf { it.musik == null }?.let { merken(it, f, f.dort.copy(sekunden = f.wo())) }
             if (b != null) return@frage dort(b)
@@ -198,7 +199,7 @@ class Wiedergabe(private val ctx: Context, private val neu: () -> Unit) {
         val p = player
         val f = fern?.takeIf { Stueck.istMusik(it.stueck) }
         when {
-            f != null && Haus.kann(ctx) -> return Haus.aendern(ctx, f.box, if (amEnde) Listentat.DAZU else Listentat.DANACH, lieder = ids) { sagt(Haus.nein(ctx, it)) }
+            f != null && Haus.kann(ctx) -> return Haus.aendern(ctx, f.box, Aenderung(if (amEnde) Listentat.DAZU else Listentat.DANACH, lieder = ids)) { sagt(Haus.nein(ctx, it)) }
             f != null -> return sagt(ctx.getString(R.string.musik_nur_handy))
             p == null || !Stueck.istMusik(hier()) -> reihe(ids)
             else -> p.addMediaItems(if (amEnde) p.mediaItemCount else p.currentMediaItemIndex + 1, ids.map(::item))
@@ -547,7 +548,7 @@ class Wiedergabe(private val ctx: Context, private val neu: () -> Unit) {
     fun fragend(a: Activity) = apply {
         fragt = { s, dann ->
             val box = fern?.box
-            BoxenBlatt(a, this, s, dort = null, handy = box?.let { a.getString(R.string.boxen_daneben, a.getString(R.string.dieses_handy), it.name) }, neu = true, wahl = dann)
+            BoxenBlatt(a, this, s, dort = null, handy = box?.let { a.getString(R.string.boxen_daneben, a.getString(R.string.dieses_handy), it.name) }, wahl = dann)
         }
     }
 

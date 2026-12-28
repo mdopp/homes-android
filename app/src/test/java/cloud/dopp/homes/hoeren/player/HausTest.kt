@@ -92,6 +92,7 @@ class HausTest {
             folgen(Podcast("https://f.example", "Waldfunk", listOf(folge, andere)))
         }
         Haus.abmelden(app)
+        androidx.work.testing.WorkManagerTestInitHelper.initializeTestWorkManager(app)
     }
 
     @After
@@ -107,7 +108,7 @@ class HausTest {
 
     private fun bis(was: String, so: () -> Boolean) {
         repeat(250) {
-            shadowOf(Looper.getMainLooper()).idle()
+            shadowOf(Looper.getMainLooper()).idleFor(java.time.Duration.ofMillis(16)) // a frame: a window that draws holds the rest back
             if (so()) return
             Thread.sleep(20)
         }
@@ -250,9 +251,9 @@ class HausTest {
     @Test
     fun somethingNewAsksWhere() {
         lesen()
+        val a = Robolectric.buildActivity(HoerenActivity::class.java).setup().get()
         w.auf(folge, Box("media_player.wohnen", "Wohnzimmer"), 0.0)
         bis("on the speaker") { w.laufendes() == folge.id && w.stand(folge).spielt }
-        val a = Robolectric.buildActivity(HoerenActivity::class.java).setup().get()
         w.fragend(a)
         w.spielen(andere)
         bis("asked") { "Dieses Handy · Wohnzimmer spielt weiter" in texte(blatt()) && "Wohnzimmer · ersetzt Moosgarten" in texte(blatt()) }

@@ -12,6 +12,7 @@ import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import cloud.dopp.homes.R
 import cloud.dopp.homes.auftraege.AuftraegeClient.Antwort
+import cloud.dopp.homes.hoeren.player.Aenderung
 import cloud.dopp.homes.hoeren.player.Box
 import cloud.dopp.homes.hoeren.player.Haus
 import cloud.dopp.homes.hoeren.player.Hausliste
@@ -95,7 +96,7 @@ class ReiheBlatt(private val a: Activity, private val wiedergabe: Wiedergabe, pr
         })
     }
 
-    private fun aendern(b: Box, was: Listentat, id: String, um: Int? = null) = Haus.aendern(a, b, was, id, um) { r ->
+    private fun aendern(b: Box, was: Listentat, id: String, um: Int? = null) = Haus.aendern(a, b, Aenderung(was, id, um)) { r ->
         gekommen(r)
         if (r !is Antwort.Ok) Haus.liste(a, b) { neu -> if (neu is Antwort.Ok) liste = neu.wert.also { malen() } } // as it really is; the sentence stays
     }

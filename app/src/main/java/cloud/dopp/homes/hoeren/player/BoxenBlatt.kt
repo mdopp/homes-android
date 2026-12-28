@@ -12,13 +12,14 @@ import java.util.concurrent.ExecutorService
 /**
  * „Wo soll es spielen?“ for [s]: this phone (as [handy] calls it; null: not to be chosen), the speakers with what would
  * give way there, and for an admin the party below them (owner 2026-12-27). It plays on [dort] now; [wahl] hears what
- * else was chosen, null for the phone; of something [neu], which plays nowhere yet, any.
+ * else was chosen, null for the phone.
  */
 class BoxenBlatt(
     private val a: Activity, private val wiedergabe: Wiedergabe, private val s: Stueck, private val dort: Box?,
-    private val handy: String? = a.getString(R.string.dieses_handy), private val hinten: ExecutorService? = null,
-    private val neu: Boolean = false, private val wahl: (Box?) -> Unit,
+    private val handy: String? = a.getString(R.string.dieses_handy), private val hinten: ExecutorService? = null, private val wahl: (Box?) -> Unit,
 ) {
+    /** It plays on the phone already, not nowhere yet. */
+    private val schonHier = dort == null && handy == a.getString(R.string.dieses_handy)
     private val blatt = LiedBlatt(a, a.getString(R.string.boxen_wo), a.getString(R.string.boxen_sucht))
 
     init {
@@ -42,7 +43,7 @@ class BoxenBlatt(
     private fun zeigen(boxen: List<Box>) {
         val hier = a.getString(R.string.boxen_hier)
         blatt.leeren()
-        handy?.let { h -> blatt.mit(R.drawable.ic_handy, h, hier.takeIf { dort == null && !neu }) { if (dort != null || neu) wahl(null) } }
+        handy?.let { h -> blatt.mit(R.drawable.ic_handy, h, hier.takeIf { schonHier }) { if (!schonHier) wahl(null) } }
         boxen.forEach { b ->
             val weicht = Haus.raum(b.id)?.takeIf { it.spielt && b.id != dort?.id }
             blatt.mit(R.drawable.ic_lautsprecher, if (weicht == null) b.name else a.getString(R.string.boxen_ersetzt, b.name, weicht.titel), hier.takeIf { b.id == dort?.id }) { if (b.id != dort?.id) wahl(b) }

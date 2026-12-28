@@ -6,7 +6,6 @@ import android.os.Looper
 import android.os.SystemClock
 import cloud.dopp.homes.auftraege.AuftraegeClient.Antwort
 import cloud.dopp.homes.data.Napi.KannKey
-import cloud.dopp.homes.data.Napi.LaeuftJson
 import cloud.dopp.homes.data.ServerStore
 import cloud.dopp.homes.R
 import cloud.dopp.homes.hoeren.musik.Lied
@@ -17,20 +16,23 @@ import cloud.dopp.homes.kann.Liste
 import java.util.concurrent.CopyOnWriteArraySet
 import java.util.concurrent.Executors
 
+/** What plays in a room; [ANDERE] is another app's: it can be paused, but has no list here and does not move. */
+enum class Art { MUSIK, FOLGE, RADIO, BUCH, ANDERE }
+
 /** What one speaker plays, as Homes told it at [am]: the same for every phone. [lied]: it, in the phone's collection; [wer] laid it on, [seit] when; [schlaf] as in [Dort]. */
 data class Raum(
-    val box: Box, val art: String, val titel: String, val von: String, val bild: String?, val wer: String?, val spielt: Boolean, val springt: Boolean,
+    val box: Box, val art: Art, val titel: String, val von: String, val bild: String?, val wer: String?, val spielt: Boolean, val springt: Boolean,
     val sekunden: Double, val dauer: Double, val laut: Double?, val schlaf: Int?, val seit: Long, val liste: Boolean, val umzug: Boolean, val lied: Lied?,
     val am: Long = SystemClock.elapsedRealtime(),
 ) {
-    val musik: Boolean get() = art == LaeuftJson.MUSIK
+    val musik: Boolean get() = art == Art.MUSIK
 
     fun wo(): Double = if (spielt) sekunden + (SystemClock.elapsedRealtime() - am) / 1000.0 else sekunden
 
     /** As the player draws it. */
     fun stueck(): Stueck = lied?.let(Lieder::stueck) ?: when (art) {
-        LaeuftJson.MUSIK -> Stueck(Stueck.musikId(""), titel, von, dauer, 0, emptyList(), bild = bild)
-        LaeuftJson.RADIO -> Stueck.radio(box.id, titel, bild, null, von.ifEmpty { null })
+        Art.MUSIK -> Stueck(Stueck.musikId(""), titel, von, dauer, 0, emptyList(), bild = bild)
+        Art.RADIO -> Stueck.radio(box.id, titel, bild, null, von.ifEmpty { null })
         else -> Stueck(box.id, titel, von, dauer, 0, emptyList(), bild = bild)
     }
 
@@ -59,6 +61,8 @@ data class Hausliste(val stelle: Int, val lieder: List<Eintrag>) {
 
 /** What is done to a room's list: songs to its end or next, one taken out, one moved. */
 enum class Listentat { DAZU, DANACH, WEG, SCHIEBEN }
+
+data class Aenderung(val was: Listentat, val id: String? = null, val um: Int? = null, val lieder: List<String>? = null)
 
 /** What plays on the speakers at home, for everybody of the household to see and to steer (owner 2026-12-28). Homes keeps it; here is what it last said. On the main thread, asked behind it. */
 object Haus {
@@ -108,8 +112,7 @@ object Haus {
 
     fun liste(ctx: Context, box: Box, dann: (Antwort<Hausliste>) -> Unit) = hinten(ctx, { it.hausliste(box.id) }, dann)
 
-    fun aendern(ctx: Context, box: Box, was: Listentat, id: String? = null, um: Int? = null, lieder: List<String>? = null, dann: (Antwort<Hausliste>) -> Unit) =
-        tun(ctx, { it.hauslisteTun(box.id, was, id, um, lieder) }, dann)
+    fun aendern(ctx: Context, box: Box, was: Aenderung, dann: (Antwort<Hausliste>) -> Unit) = tun(ctx, { it.hauslisteTun(box.id, was) }, dann)
 
     fun nein(ctx: Context, a: Antwort<*>): String? = if (a is Antwort.Ok) null else Abgleich.warum(ctx, a)
 

@@ -367,7 +367,7 @@ object Napi {
     const val VERSION_FRAME = KorrekturenJson.VERSION
 
     /** The stream's eighth frame (owner 2026-12-28): what plays on the speakers at home changed, `{}`, sent only to a watch that says `laeuft: true`; the app asks [HOEREN_LAEUFT] (`hoeren/player/Haus.kt`). */
-    const val LAEUFT_FRAME = "laeuft"
+    const val LAEUFT_FRAME = Brett.LAEUFT
 
     /** A `messung` frame's payload. */
     object MessungFrameJson {
@@ -2316,7 +2316,7 @@ object Napi {
 
     /** What plays on the speakers at home, the same for every phone of the household ([KannKey.LAEUFT], owner 2026-12-28), and one song of a room's list. */
     object LaeuftJson {
-        const val RAEUME = "raeume"
+        const val RAEUME = GeraetJson.RAEUME
         const val ENTITY_ID = LautsprecherJson.ENTITY_ID
         const val NAME = LautsprecherJson.NAME
         const val GOOGLE = LautsprecherJson.GOOGLE
@@ -2336,25 +2336,28 @@ object Napi {
         const val SEIT = "seit"
 
         /** It has a list everybody may change; [UMZUG]: it can go on in another room. */
-        const val LISTE = "liste"
+        const val LISTE = LageJson.LISTE
         const val UMZUG = "umzug"
+        const val FEHLER = StandJson.FEHLER
+    }
+
+    /** `GET`/`POST /napi/hoeren/laeuft/liste`: a room's songs, the one at [STELLE] plays; [WER] added it. */
+    object HauslisteJson {
         const val STELLE = StelleJson.STELLE
         const val LIEDER = SammlungJson.LIEDER
         const val ID = LiedJson.ID
+        const val TITEL = LiedJson.TITEL
+        const val VON = LiedJson.VON
+        const val DAUER = StelleJson.DAUER
+        const val WER = LaeuftJson.WER
         const val FEHLER = StandJson.FEHLER
-
-        const val MUSIK = KannKey.MUSIK
-        const val RADIO = KannKey.RADIO
-
-        /** Another app's: it can be paused, but has no list here and does not move. */
-        const val ANDERE = "andere"
     }
 
     val HOEREN_LAEUFT = Endpoint(Method.GET, "/napi/hoeren/laeuft", reply = listOf(LaeuftJson))
-    val HOEREN_LAEUFT_TUN = Endpoint(Method.POST, "/napi/hoeren/laeuft", body = listOf("entity_id", "was", "wert"), reply = listOf(LaeuftJson))
-    val HOEREN_UMZIEHEN = Endpoint(Method.POST, "/napi/hoeren/laeuft/umziehen", body = listOf("entity_id", "nach"), reply = listOf(LaeuftJson))
-    val HOEREN_LISTE = Endpoint(Method.GET, "/napi/hoeren/laeuft/liste", query = listOf("entity_id"), reply = listOf(LaeuftJson))
-    val HOEREN_LISTE_TUN = Endpoint(Method.POST, "/napi/hoeren/laeuft/liste", body = listOf("entity_id", "was", LiedJson.ID, "um", SammlungJson.LIEDER), reply = listOf(LaeuftJson))
+    val HOEREN_LAEUFT_TUN = Endpoint(Method.POST, "/napi/hoeren/laeuft", body = listOf("entity_id", "was", "wert"))
+    val HOEREN_UMZIEHEN = Endpoint(Method.POST, "/napi/hoeren/laeuft/umziehen", body = listOf("entity_id", "nach"))
+    val HOEREN_LISTE = Endpoint(Method.GET, "/napi/hoeren/laeuft/liste", query = listOf("entity_id"), reply = listOf(HauslisteJson))
+    val HOEREN_LISTE_TUN = Endpoint(Method.POST, "/napi/hoeren/laeuft/liste", body = listOf("entity_id", "was", LiedJson.ID, "um", SammlungJson.LIEDER), reply = listOf(HauslisteJson))
 
     /** The party for guests on Music Assistant, an admin's at home ([KannKey.PARTY]). */
     val HOEREN_PARTY = Endpoint(Method.GET, "/napi/hoeren/party", reply = listOf(PartyJson))

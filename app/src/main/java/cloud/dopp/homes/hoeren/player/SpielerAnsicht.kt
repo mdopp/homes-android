@@ -137,6 +137,11 @@ class SpielerAnsicht(private val root: View, private val taten: Taten) {
             isVisible = z.box == null && !radio && z.stueck.musik == null
         }
         root.findViewById<TextView>(R.id.spieler_satz).text = z.satz.orEmpty()
+        raum(z)
+    }
+
+    /** The speaker it plays on, and the way to another. */
+    private fun raum(z: Spielstand) {
         root.findViewById<Button>(R.id.spieler_lautsprecher).run {
             setText(if (z.box != null) R.string.raum_anderer else R.string.hoeren_lautsprecher)
             isVisible = z.umzug

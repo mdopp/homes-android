@@ -203,7 +203,7 @@ class NapiContractTest {
             ),
             Route(
                 "POST", "/napi/portal/watch", "internal/napi/live.go:106-145",
-                body = setOf("entity_ids", "active", "jetzt"), required = setOf("entity_ids"), sends = setOf("ok", "error"),
+                body = setOf("entity_ids", "active", "jetzt", "laeuft"), required = setOf("entity_ids"), sends = setOf("ok", "error"),
             ),
             Route(
                 "GET", "/napi/portal/events",
@@ -215,7 +215,7 @@ class NapiContractTest {
                     "messung {id} to the request's person (homes ADR 0006, mdopp/homes feat/telefon-misst) live.go:562-567 (messungOut), napi.go:193; " +
                     "jetzt {} to a watch with jetzt: true (owner 2026-12-10, mdopp/homes#483) live.go merk, jetztOut",
                 sends = setOf("entity_id", "card", "entity_ids", "teil", "id", "uid") + CARD, accept = "text/event-stream",
-                events = listOf("card_state", "active_set", "gemeinsam", "korrektur", "karte", "messung", "jetzt", "version"),
+                events = listOf("card_state", "active_set", "gemeinsam", "korrektur", "karte", "messung", "jetzt", "version", "laeuft"),
             ),
             // „Meine Dateien zu Hause“ (owner 2026-12-22; mdopp/homes#552): this phone's own account on the network drive
             Route(
@@ -353,6 +353,12 @@ class NapiContractTest {
             // the party for guests, an admin's (owner 2026-12-27, homes#616)
             Route("GET", "/napi/hoeren/party", "internal/napi/party.go", sends = setOf("an", "bis", "link", "grund", "fehler")),
             Route("POST", "/napi/hoeren/party", "internal/napi/party.go", body = setOf("an"), required = setOf("an"), sends = setOf("an", "bis", "link", "grund", "fehler")),
+            // what plays in every room, for everybody at home (owner 2026-12-28, homes#634, #635)
+            Route("GET", "/napi/hoeren/laeuft", "internal/napi/laeuft.go: raeume", sends = setOf("raeume", "entity_id", "name", "google", "art", "titel", "von", "bild", "wer", "spielt", "springt", "sekunden", "dauer", "laut", "schlaf", "seit", "liste", "umzug", "fehler")),
+            Route("POST", "/napi/hoeren/laeuft", "internal/napi/laeuft.go: steuern", body = setOf("entity_id", "was", "wert"), required = setOf("entity_id", "was"), sends = setOf("ok", "grund", "fehler")),
+            Route("POST", "/napi/hoeren/laeuft/umziehen", "internal/napi/laeuft.go: umziehen", body = setOf("entity_id", "nach"), required = setOf("entity_id", "nach"), sends = setOf("ok", "grund", "fehler")),
+            Route("GET", "/napi/hoeren/laeuft/liste", "internal/napi/laeuft.go: liste", query = mapOf("entity_id" to null), required = setOf("entity_id"), sends = setOf("stelle", "lieder", "id", "titel", "von", "dauer", "wer", "grund", "fehler")),
+            Route("POST", "/napi/hoeren/laeuft/liste", "internal/napi/laeuft.go: aendern", body = setOf("entity_id", "was", "id", "um", "lieder"), required = setOf("entity_id", "was"), sends = setOf("stelle", "lieder", "id", "titel", "von", "dauer", "wer", "grund", "fehler")),
             // the household's music in the player (homes ADR 0001 §17, homes#578)
             Route(
                 "GET", "/napi/hoeren/musik", "internal/napi/musik_spieler.go: alles", headers = setOf("If-None-Match", "ETag"),
@@ -805,6 +811,7 @@ class NapiContractTest {
             "GET /napi/hoeren/radio", "GET /napi/hoeren/radio/suche", "POST /napi/hoeren/radio", "POST /napi/hoeren/radio/weg",
             "GET /napi/hoeren/lautsprecher", "POST /napi/hoeren/lautsprecher", "POST /napi/hoeren/lautsprecher/holen", "POST /napi/hoeren/lautsprecher/steuern",
             "GET /napi/hoeren/party", "POST /napi/hoeren/party",
+            "GET /napi/hoeren/laeuft", "POST /napi/hoeren/laeuft", "POST /napi/hoeren/laeuft/umziehen", "GET /napi/hoeren/laeuft/liste", "POST /napi/hoeren/laeuft/liste",
             "GET /napi/skills", "POST /napi/skills/{name}/bearbeiten", "POST /napi/skills/{name}/ausprobieren", "POST /napi/skills/neu",
         )
 
@@ -1016,7 +1023,7 @@ class NapiContractTest {
         val route = HOMES.single { it.path == "/napi/portal/events" }
         assertEquals(route.accept, events!!.accept)
         // Homes also sends active_set, but only to a watch that asks for it; the app no longer does
-        assertEquals("the frames the app reads", listOf("card_state", "gemeinsam", "korrektur", "karte", "messung", "jetzt", "version"), events.events)
+        assertEquals("the frames the app reads", listOf("card_state", "gemeinsam", "korrektur", "karte", "messung", "jetzt", "version", "laeuft"), events.events)
         assertTrue("a frame Homes does not send", route.events.containsAll(events.events))
     }
 

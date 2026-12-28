@@ -22,10 +22,11 @@
         android:ellipsize="end"
         android:gravity="center_vertical"
         android:maxLines="1"
-        android:padding="@dimen/space_xs"
+        android:paddingHorizontal="@dimen/space_md"
+        android:paddingVertical="@dimen/space_xs"
         android:textColor="@color/gestaltung_dunkel_ok"
         android:visibility="gone"
-        app:drawableStartCompat="@drawable/ic_lautsprecher"
+        app:drawableStartCompat="@drawable/ic_lautsprecher_klein"
         app:drawableTint="@color/gestaltung_dunkel_ok" />
 
     <cloud.dopp.homes.hoeren.player.SpielerRolle

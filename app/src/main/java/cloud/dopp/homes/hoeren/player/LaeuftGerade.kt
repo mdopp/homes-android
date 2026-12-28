@@ -79,7 +79,6 @@ class LaeuftGerade(private val activity: ComponentActivity, private val anders: 
         val box = s?.let { wiedergabe.stand(it).box }
         val raeume = Haus.raeume.filter { it.spielt && it.box.id != box?.id }
         root.isVisible = s != null || raeume.isNotEmpty()
-        root.findViewById<View>(R.id.laeuft_hier).isVisible = s != null
         root.findViewById<View>(R.id.laeuft_haus).run {
             isVisible = raeume.isNotEmpty()
             setOnClickListener { LaeuftBlatt(activity, wiedergabe) }
@@ -93,7 +92,7 @@ class LaeuftGerade(private val activity: ComponentActivity, private val anders: 
             spielt = jetzt
             anders()
         }
-        if (s == null) return
+        if (s == null) return root.findViewById<View>(R.id.laeuft_hier).run { isVisible = false }
         zeigen(root, wiedergabe.stand(s))
         wiedergabe.meldet.let { m ->
             root.findViewById<TextView>(R.id.laeuft_unten).run {
@@ -118,6 +117,7 @@ class LaeuftGerade(private val activity: ComponentActivity, private val anders: 
         }
 
         fun zeigen(v: View, z: Spielstand) {
+            v.findViewById<View>(R.id.laeuft_hier).isVisible = true
             val ctx = v.context
             val musik = z.stueck.musik != null
             Bilder.zeigen(v.findViewById(R.id.laeuft_bild), z.bild, if (musik) R.drawable.ic_modul_musik else R.drawable.ic_modul_podcasts) { v.backgroundTintList = ColorStateList.valueOf(Bilder.grund(ctx, it)) }

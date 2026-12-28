@@ -11,6 +11,7 @@ import cloud.dopp.homes.data.Napi.PlaylistWort
 import cloud.dopp.homes.data.ServerStore
 import cloud.dopp.homes.hoeren.MixActivity
 import cloud.dopp.homes.hoeren.player.Abgleich
+import cloud.dopp.homes.hoeren.player.Aenderung
 import cloud.dopp.homes.hoeren.player.Haus
 import cloud.dopp.homes.hoeren.player.LaeuftGerade
 import cloud.dopp.homes.hoeren.player.Listentat
@@ -96,7 +97,7 @@ abstract class MusikSeite : AppCompatActivity(), MTaten {
     /** Into the list of every other room that plays songs, whoever laid them on (owner 2026-12-28). */
     private fun LiedBlatt.inRaeume(l: Lied) = leiste.andereListen().forEach { r ->
         mit(R.drawable.ic_lautsprecher, getString(R.string.raum_in_liste, r.box.name)) {
-            Haus.aendern(this@MusikSeite, r.box, Listentat.DAZU, lieder = listOf(l.id)) { a -> sagen(Haus.nein(this@MusikSeite, a) ?: getString(R.string.raum_in_liste_da, l.titel, r.box.name)) }
+            Haus.aendern(this@MusikSeite, r.box, Aenderung(Listentat.DAZU, lieder = listOf(l.id))) { a -> sagen(Haus.nein(this@MusikSeite, a) ?: getString(R.string.raum_in_liste_da, l.titel, r.box.name)) }
         }
     }
 

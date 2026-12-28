@@ -128,9 +128,10 @@
             android:layout_weight="1"
             android:drawablePadding="@dimen/space_xs"
             android:ellipsize="end"
+            android:gravity="center_vertical"
             android:maxLines="1"
             android:textColor="@color/gestaltung_dunkel_ink"
-            app:drawableStartCompat="@drawable/ic_lautsprecher"
+            app:drawableStartCompat="@drawable/ic_lautsprecher_klein"
             app:drawableTint="@color/gestaltung_dunkel_ok" />
 
         <TextView

@@ -28,11 +28,11 @@ class LaeuftBlatt(private val a: Activity, private val wiedergabe: Wiedergabe) {
         gezeigt = jetzt
         if (jetzt.isEmpty()) return blatt.dialog.dismiss()
         blatt.leeren()
-        hier?.let { z -> zeile(z, a.getString(R.string.dieses_handy), a.getString(R.string.laeuft_nur_du), R.drawable.ic_handy, { a.startActivity(SpielerActivity.intent(a, z.stueck.id)) }) { wiedergabe.pause(z.stueck).also { zeigen() } } }
+        hier?.let { z -> zeile(z, a.getString(R.string.dieses_handy), a.getString(R.string.laeuft_nur_du), R.drawable.ic_handy_klein, { a.startActivity(SpielerActivity.intent(a, z.stueck.id)) }) { wiedergabe.pause(z.stueck).also { zeigen() } } }
         Haus.raeume.forEach { r ->
             val z = r.stand(a)
             val unten = listOfNotNull(r.von.ifEmpty { null }, r.wer?.let { a.getString(R.string.raum_von, it) }).joinToString(" · ")
-            zeile(z, r.box.name, unten, R.drawable.ic_lautsprecher, { a.startActivity(wiedergabe.zeigt(r)) }) { Haus.pause(a, Haus.raum(r.box.id) ?: r) { nein -> blatt.sagen(nein.orEmpty()) } }
+            zeile(z, r.box.name, unten, R.drawable.ic_lautsprecher_klein, { a.startActivity(wiedergabe.zeigt(r)) }) { Haus.pause(a, Haus.raum(r.box.id) ?: r) { nein -> blatt.sagen(nein.orEmpty()) } }
         }
     }
 
