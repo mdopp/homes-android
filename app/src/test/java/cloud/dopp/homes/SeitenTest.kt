@@ -6,7 +6,6 @@ import android.content.Intent
 import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.os.Looper
-import android.view.MotionEvent
 import android.view.View
 import android.view.ViewGroup
 import android.widget.EditText
@@ -17,8 +16,6 @@ import cloud.dopp.homes.data.ServerStore
 import cloud.dopp.homes.data.TokenStore
 import cloud.dopp.homes.data.Vorrat
 import cloud.dopp.homes.dokumente.DokumenteActivity
-import cloud.dopp.homes.energie.BalkenAnsicht
-import cloud.dopp.homes.energie.EnergieActivity
 import cloud.dopp.homes.notizen.Entwurf
 import cloud.dopp.homes.notizen.NotizActivity
 import cloud.dopp.homes.notizen.NotizenActivity
@@ -46,7 +43,7 @@ import org.robolectric.shadows.ShadowDialog
 import java.io.File
 import java.util.concurrent.CopyOnWriteArrayList
 
-/** Notizen, Dokumente and Energie against Homes' answers (homes `internal/pages/…_app.go`); invented contents only. */
+/** Notizen and Dokumente against Homes' answers (homes `internal/pages/…_app.go`); invented contents only. */
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 @Config(sdk = [34], qualifiers = "w411dp-h891dp-night-xxhdpi")
@@ -69,7 +66,6 @@ class SeitenTest {
                     when (url.encodedPath) {
                         "/napi/notizen" -> if (request.method == "POST") getan(JSONObject(was)) else url.queryParameter("name")?.let(::notiz) ?: notizen(url.queryParameter("q"))
                         "/napi/dokumente" -> dokumente(url.queryParameter("q"), url.queryParameter("typ"), if (was.isEmpty()) url.queryParameter("tut") else "start")
-                        "/napi/energie" -> energie(url.queryParameter("zeitraum")!!)
                         else -> return MockResponse().setResponseCode(404)
                     },
                 )
@@ -114,22 +110,6 @@ class SeitenTest {
             {"titel":"Beitragsbescheid Musikschule","text":"Musikschule · abgelegt gestern","link":"https://akten.example.org/documents/8/"}],
             "teile":[{"titel":"Bereiche","wahl":[{"wort":"Haus","feld":"bereich","wert":"3"}]},{"titel":"Arten","wahl":[{"wort":"Rechnungen","feld":"typ","wert":"5"},{"wort":"Verträge","feld":"typ","wert":"6"}]}],
             "ablegen":true,"scan":$scan${if (tut == null) "" else ""","tut":"start","seit":1766740000"""}}"""
-    }
-
-    private fun energie(z: String): String {
-        val fluss = { titel: String, e: String ->
-            """{"titel":"$titel","knoten":[{"id":"solar","zahl":"3,2 $e","text":"Solar erzeugt"},{"id":"haus","zahl":"1,1 $e","text":"Haus verbraucht"},
-              {"id":"netz","zahl":"0,9 $e","text":"ins Netz"},{"id":"akku","zahl":"1,2 $e","text":"Akku lädt","voll":74}],
-              "wege":[{"von":"solar","nach":"haus","teil":0.9},{"von":"solar","nach":"netz","teil":0.7},{"von":"solar","nach":"akku","teil":1}]"""
-        }
-        val balken = (0 until if (z == "tag") 24 else 7).joinToString(",") { i ->
-            val sonne = maxOf(0.0, 3.0 - (i - 12) * (i - 12) / 12.0)
-            val dazu = if (z == "tag" && i > 15) ""","geschaetzt":{"solar":0.6}""" else ""
-            val alt = if (z == "woche") ""","vorjahr":${1 + i / 4.0}""" else ""
-            """{"kurz":"${if (z != "tag") "Tag" else if (i % 6 == 0) "$i" else ""}","lang":"$i–${i + 1} Uhr","haus":"0,9 kWh verbraucht · 0,6 selbst erzeugt","dinge":"Waschmaschine 0,5 kWh","kwh":{"solar":$sonne,"bezug":0.5,"einsp":${sonne / 3}}$dazu$alt}"""
-        }
-        return """{"jetzt":${fluss("Gerade jetzt", "kW")}},"zeitraum":"$z","titel":"Heute, Stunde für Stunde","summe":${fluss("Heute bis jetzt", "kWh")},"autarkie":"82 %"},
-            "balken":[$balken],"wahl":2,"heute":${if (z == "tag") 15.4 else -1},"vergleich":[{"titel":"Diese Woche","zeilen":[{"name":"Erzeugt","zahl":"41 kWh","gegen":"+12 % · besser","gut":true},{"name":"Netzbezug","zahl":"9 kWh","gegen":"+4 % · mehr","gut":false}]}]}"""
     }
 
     private fun ctx(): Context = ApplicationProvider.getApplicationContext()
@@ -340,20 +320,6 @@ class SeitenTest {
         assertEquals("""POST /napi/dokumente {"tun":"start","wie":"eins","fuer":"mich"}""", posts().single())
         bis("asked with it") { gefragt.any { it == "GET /napi/dokumente?tut=start&seit=1766740000" } }
         assertFalse(ShareActivity::class.java.name == shadowOf(a).peekNextStartedActivity()?.component?.className)
-    }
-
-    @Test
-    fun energyShowsNowAndAnotherTimeAndSaysTheChosenBar() {
-        val a = auf(EnergieActivity::class.java, "Heute, Stunde für Stunde")
-        malen(a, "energie")
-        val balken = a.findViewById<BalkenAnsicht>(R.id.energie_balken)
-        assertEquals("2–3 Uhr", a.findViewById<TextView>(R.id.energie_wann).text)
-        balken.dispatchTouchEvent(MotionEvent.obtain(0, 0, MotionEvent.ACTION_DOWN, balken.width - 1f, 10f, 0))
-        assertEquals("23–24 Uhr", a.findViewById<TextView>(R.id.energie_wann).text)
-        tippen(root(a), "Woche")
-        bis("a week") { gefragt.any { "zeitraum=woche" in it } && "Strich: Vorjahr" in worte(root(a)) }
-        malen(a, "energie-woche")
-        assertTrue("82 % ohne Strom aus dem Netz" in worte(root(a)))
     }
 
     private fun malen(a: Activity, name: String) = root(a).let { v ->

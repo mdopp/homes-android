@@ -4,56 +4,94 @@ import android.annotation.SuppressLint
 import android.content.Context
 import android.graphics.Canvas
 import android.graphics.Paint
+import android.graphics.Path
 import android.util.AttributeSet
 import android.view.MotionEvent
 import android.view.View
-import androidx.annotation.ColorRes
+import android.view.ViewConfiguration
+import androidx.core.view.ViewCompat
 import cloud.dopp.homes.R
 import java.text.NumberFormat
 import java.util.Locale
+import kotlin.math.abs
+import kotlin.math.floor
+import kotlin.math.log10
+import kotlin.math.pow
 
 /**
- * kWh by hour, day or month: upwards what came in, made here and from the grid; downwards what went out. A finger on them
- * chooses one, the others step back. Pale: what the rest of the time may bring; a line: the year before.
+ * kWh by hour, day or month: upwards what came in, made here and from the grid; downwards what went out. Hatched in their
+ * colours: what the rest of the time may bring; grey and wider behind them: the same time before, the day's hatched too
+ * (owner 2026-12-28). A tap or a finger along them chooses one, the same one again none.
  */
 class BalkenAnsicht @JvmOverloads constructor(ctx: Context, attrs: AttributeSet? = null) : View(ctx, attrs) {
-    class Saeule(val kurz: String, val solar: Float, val bezug: Float, val einsp: Float, val dazu: Float, val vorjahr: Float?) {
-        val oben get() = maxOf(solar + bezug + dazu, vorjahr ?: 0f)
+    /** What came [rein], from the sun and the grid, and went out. */
+    class Menge(val solar: Float, val bezug: Float, val einsp: Float) {
+        val rein get() = solar + bezug
+    }
+
+    class Saeule(val kurz: String, val da: Menge, val dazu: Menge, val vorher: Menge?) {
+        val oben get() = maxOf(da.rein + dazu.rein, vorher?.rein ?: 0f)
+        val unten get() = maxOf(da.einsp + dazu.einsp, vorher?.einsp ?: 0f)
     }
 
     private var saeulen: List<Saeule> = emptyList()
-    private var wahl = 0
-    private var heute = -1f
+    private var gestern = false
+    private var jetzt = -1
     private var waehlt: (Int) -> Unit = {}
 
-    private val dp = resources.displayMetrics.density
-    private val farbe = Paint(Paint.ANTI_ALIAS_FLAG)
-    private val linie = Paint().apply {
-        color = ctx.getColor(R.color.gestaltung_edge)
-        strokeWidth = dp
-    }
-    private val wort = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-        textSize = WORT_SP * dp * resources.configuration.fontScale
-        color = ctx.getColor(R.color.gestaltung_muted)
+    /** The bar chosen; −1: none. */
+    private var wahl = -1
+
+    private val stift = Stift(ctx)
+    private val dp = stift.dp
+    private val ink = stift.farbe(R.color.gestaltung_ink)
+    private val wort = stift.wort(WORT_SP, stift.farbe(R.color.gestaltung_muted))
+    private val dieses = stift.wort(WORT_SP, ink, fett = true)
+    private val schatten = stift.flaeche(ink, GEWAEHLT)
+    private val form = Path()
+    private val schwelle = ViewConfiguration.get(ctx).scaledTouchSlop
+    private var ab = 0f
+    private var streicht = false
+
+    init {
+        listOf(R.string.energie_naechster to 1, R.string.energie_voriger to -1).forEach { (was, um) ->
+            ViewCompat.addAccessibilityAction(this, ctx.getString(was)) { _, _ -> waehle(wahl + um).let { true } }
+        }
     }
 
-    fun zeigen(s: List<Saeule>, welche: Int, jetzt: Float, gewaehlt: (Int) -> Unit) {
+    /** [nun]: the bar of now, its word strong; [tag]: what was before is yesterday. */
+    fun zeigen(s: List<Saeule>, welche: Int, nun: Int, tag: Boolean, gewaehlt: (Int) -> Unit) {
         saeulen = s
         wahl = welche
-        heute = jetzt
+        jetzt = nun
+        gestern = tag
         waehlt = gewaehlt
         invalidate()
     }
 
-    @SuppressLint("ClickableViewAccessibility") // a reader hears the chosen one; its steps are the actions below
+    @SuppressLint("ClickableViewAccessibility") // a reader steps through them with the actions above
     override fun onTouchEvent(event: MotionEvent): Boolean {
         if (saeulen.isEmpty()) return false
-        if (event.action == MotionEvent.ACTION_DOWN || event.action == MotionEvent.ACTION_MOVE) waehle((event.x / width * saeulen.size).toInt())
+        val hier = (event.x / width * saeulen.size).toInt()
+        when (event.actionMasked) {
+            MotionEvent.ACTION_DOWN -> {
+                ab = event.x
+                streicht = false
+            }
+            MotionEvent.ACTION_MOVE -> {
+                if (abs(event.x - ab) > schwelle) {
+                    streicht = true
+                    parent.requestDisallowInterceptTouchEvent(true)
+                }
+                if (streicht) waehle(hier)
+            }
+            MotionEvent.ACTION_UP -> if (!streicht) waehle(if (hier == wahl) -1 else hier)
+        }
         return true
     }
 
     private fun waehle(i: Int) {
-        val neu = i.coerceIn(saeulen.indices)
+        val neu = i.coerceIn(-1, saeulen.lastIndex)
         if (neu == wahl) return
         wahl = neu
         waehlt(neu)
@@ -62,46 +100,85 @@ class BalkenAnsicht @JvmOverloads constructor(ctx: Context, attrs: AttributeSet?
 
     override fun onDraw(canvas: Canvas) {
         if (saeulen.isEmpty()) return
-        val hoechste = saeulen.maxOf { it.oben }.coerceAtLeast(KLEIN)
-        val tiefste = saeulen.maxOf { it.einsp }
-        val fuss = wort.fontSpacing
+        val hoechste = rund(saeulen.maxOf { it.oben }.coerceAtLeast(KLEIN))
+        val fuss = maxOf(FUSS * dp, wort.fontSpacing)
         val je = width / saeulen.size.toFloat()
-        val kwh = (height - 2 * fuss) / (hoechste + tiefste)
-        val null0 = fuss + hoechste * kwh
-        canvas.drawText(context.getString(R.string.energie_bis, ZAHL.format(hoechste)), 0f, -wort.ascent(), wort)
+        val kwh = (height - fuss - KOPF * dp) / (hoechste + saeulen.maxOf { it.unten })
+        val null0 = KOPF * dp + hoechste * kwh
+        val breit = minOf(je * if (saeulen.size <= MONATE) DICK else DICHT, DICKSTE * dp)
+        if (wahl in saeulen.indices) canvas.drawRoundRect(wahl * je, 0f, (wahl + 1) * je, height.toFloat(), RUND * dp, RUND * dp, schatten)
+        val linie = stift.strich(ink, dp, GITTER)
+        canvas.drawLine(0f, KOPF * dp, width.toFloat(), KOPF * dp, linie)
+        canvas.drawLine(0f, null0, width.toFloat(), null0, stift.strich(ink, dp, NULL))
         saeulen.forEachIndexed { i, s ->
-            val x = i * je + je * (1 - DICK) / 2
-            val alpha = if (i == wahl) VOLL else LEISE
-            var y = null0
-            fun stueck(wert: Float, @ColorRes c: Int, a: Int) {
-                if (wert <= 0f) return
-                farbe.color = context.getColor(c)
-                farbe.alpha = a
-                canvas.drawRect(x, y - wert * kwh, x + je * DICK, y, farbe)
-                y -= wert * kwh
-            }
-            stueck(s.solar, R.color.energie_solar, alpha)
-            stueck(s.bezug, R.color.energie_netz, alpha)
-            stueck(s.dazu, R.color.gestaltung_muted, alpha / BLASS)
-            y = null0 + s.einsp * kwh
-            stueck(s.einsp, R.color.energie_einsp, alpha)
-            s.vorjahr?.let {
-                farbe.color = context.getColor(R.color.gestaltung_ink)
-                canvas.drawRect(x - dp, null0 - it * kwh - dp, x + je * DICK + dp, null0 - it * kwh + dp, farbe)
-            }
-            canvas.drawText(s.kurz, (x + (je * DICK - wort.measureText(s.kurz)) / 2).coerceIn(0f, maxOf(0f, width - wort.measureText(s.kurz))), height - wort.descent(), wort)
+            val x = i * je + (je - breit) / 2
+            s.vorher?.let { canvas.vorher(it, x, breit, minOf(WEITER * dp, (je - breit) / 2 - LUECKE * dp / 2), null0, kwh) }
+            canvas.farbig(s, x, breit, null0, kwh)
+            val stil = if (i == jetzt) dieses else wort
+            val w = stil.measureText(s.kurz)
+            canvas.drawText(s.kurz, (x + (breit - w) / 2).coerceIn(0f, maxOf(0f, width - w)), height - 4 * dp, stil)
         }
-        canvas.drawLine(0f, null0, width.toFloat(), null0, linie)
-        if (heute >= 0) canvas.drawLine(heute * je, fuss, heute * je, height - fuss, linie)
+        canvas.drawText(context.getString(R.string.energie_kwh, ZAHL.format(hoechste)), 0f, (KOPF - 4) * dp, wort)
+    }
+
+    private fun Canvas.vorher(m: Menge, x: Float, breit: Float, mehr: Float, null0: Float, kwh: Float) {
+        val p = if (gestern) stift.schraffur(stift.farbe(R.color.gestaltung_muted)) else stift.flaeche(stift.grau(Stift.DAMALS))
+        stueck(x - mehr, breit + 2 * mehr, null0, -m.rein * kwh, p)
+        stueck(x - mehr, breit + 2 * mehr, null0 + LUECKE * dp, m.einsp * kwh, p)
+    }
+
+    /** What is measured, then what may still come, away from the line; the last piece is rounded. */
+    private fun Canvas.farbig(s: Saeule, x: Float, breit: Float, null0: Float, kwh: Float) {
+        fun stapel(teile: List<Pair<Float, Paint>>, y0: Float, richtung: Int) {
+            val sichtbar = teile.filter { it.first * kwh >= KAUM * dp }
+            var y = y0
+            sichtbar.forEachIndexed { j, (wert, p) ->
+                val h = wert * kwh
+                val letzte = j == sichtbar.lastIndex
+                stueck(x, breit, y, richtung * if (letzte) h else maxOf(KAUM * dp, h - LUECKE * dp), p, letzte)
+                y += richtung * h
+            }
+        }
+        val solar = stift.farbe(R.color.energie_solar)
+        val netz = stift.farbe(R.color.energie_netz)
+        val einsp = stift.farbe(R.color.energie_einsp)
+        stapel(listOf(s.da.solar to stift.flaeche(solar), s.dazu.solar to stift.schraffur(solar), s.da.bezug to stift.flaeche(netz), s.dazu.bezug to stift.schraffur(netz)), null0, -1)
+        stapel(listOf(s.da.einsp to stift.flaeche(einsp), s.dazu.einsp to stift.schraffur(einsp)), null0 + LUECKE * dp, 1)
+    }
+
+    /** From [y] on by [hoch], up when below 0; its far end [rund]. */
+    private fun Canvas.stueck(x: Float, breit: Float, y: Float, hoch: Float, p: Paint, rund: Boolean = true) {
+        if (abs(hoch) < KAUM * dp) return
+        val r = if (rund) minOf(ECKE * dp, abs(hoch), breit / 2) else 0f
+        form.rewind()
+        val ecken = if (hoch < 0) floatArrayOf(r, r, r, r, 0f, 0f, 0f, 0f) else floatArrayOf(0f, 0f, 0f, 0f, r, r, r, r)
+        form.addRoundRect(x, minOf(y, y + hoch), x + breit, maxOf(y, y + hoch), ecken, Path.Direction.CW)
+        drawPath(form, p)
     }
 
     private companion object {
         const val WORT_SP = 12f
-        const val DICK = 0.72f
-        const val VOLL = 255
-        const val LEISE = 140
-        const val BLASS = 3
+        const val MONATE = 12
+        const val DICK = 0.56f
+        const val DICHT = 0.7f
+        const val DICKSTE = 24f
+        const val WEITER = 3f
+        const val KOPF = 22f
+        const val FUSS = 20f
+        const val RUND = 8f
+        const val ECKE = 3f
+        const val LUECKE = 1.5f
+        const val KAUM = 0.8f
         const val KLEIN = 0.1f
+        const val GEWAEHLT = 0.13f
+        const val GITTER = 0.09f
+        const val NULL = 0.3f
         val ZAHL: NumberFormat = NumberFormat.getNumberInstance(Locale.GERMANY).apply { maximumFractionDigits = 1 }
+
+        /** The next plain number the bars stay under: 5 for 4,1; 800 for 750. */
+        fun rund(hoechste: Float): Float {
+            val zehner = 10f.pow(floor(log10(hoechste)))
+            return listOf(1f, 1.2f, 1.5f, 2f, 2.5f, 3f, 4f, 5f, 6f, 8f, 10f).first { it * zehner >= hoechste * 0.9999f || it == 10f } * zehner
+        }
     }
 }
