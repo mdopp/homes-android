@@ -80,7 +80,6 @@ class Liste(private val ctx: Context, private val ablage: Ablage, private val sp
 
     /** The page where stations or podcasts are added: how, before something is typed; then what was found; a link can be added as it is. */
     fun dazuSeite(was: Reiter, gefunden: List<Zeile.Fund>?, suche: String = ""): List<Zeile> = when {
-        was == Reiter.PODCASTS && istLink(suche) -> listOf(Zeile.Fund(ctx.getString(R.string.hoeren_dazu_link), suche.trim(), emptyList(), false, podcast = suche.trim()))
         gefunden != null && suche.isNotBlank() -> gefunden(gefunden, suche)
         suche.isNotBlank() -> emptyList()
         else -> listOf(Zeile.Satz(ctx.getString(if (was == Reiter.PODCASTS) R.string.hoeren_dazu_wie else R.string.radio_wie)))
@@ -187,7 +186,7 @@ class Liste(private val ctx: Context, private val ablage: Ablage, private val sp
         private val DEUTSCH: Comparator<Any> = Collator.getInstance(Locale.GERMANY)
 
         /** A link, or something that is none: a name has spaces or no dot before a slash. */
-        fun istLink(s: String) = Regex("""(https?://\S+|\S+\.\S+/\S*)""").containsMatchIn(s.trim())
+        fun link(s: String): String? = Regex("""(https?://\S+|\S+\.\S+/\S*)""").find(s)?.value?.let { if (it.startsWith("http")) it else "https://$it" }
 
         private fun tag(am: Long): String = DateFormat.getDateInstance(DateFormat.SHORT, Locale.GERMANY).format(Date(am))
 

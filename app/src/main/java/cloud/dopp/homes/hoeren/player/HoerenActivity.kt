@@ -116,6 +116,7 @@ class HoerenActivity : MusikSeite(), ListeTaten {
         findViewById<View>(R.id.hoeren_sortieren).setOnClickListener { sortieren() }
         leiste = LaeuftGerade(this) { zeichnen() }
         zu(ort.reiter)
+        if (savedInstanceState == null) intent.getStringExtra(LINK)?.let(suche::setText)
     }
 
     private fun dazuKopf(kopf: Kopf, podcasts: Boolean) {
@@ -286,9 +287,9 @@ class HoerenActivity : MusikSeite(), ListeTaten {
     private fun hinzufuegen() {
         val b = LiedBlatt(this, getString(R.string.hoeren_hinzufuegen), getString(R.string.hoeren_was_dazu))
         if (hat(KannKey.PODCASTS)) b.mit(R.drawable.ic_modul_podcasts, getString(R.string.hoeren_dazu_podcast)) { oeffnen(Ort(dazu = Reiter.PODCASTS)) }
-        if (ablage.sender != null) b.mit(R.drawable.ic_lautsprecher, getString(R.string.radio_sender)) { oeffnen(Ort(dazu = Reiter.RADIO)) }
+        if (ablage.sender != null) b.mit(R.drawable.ic_radio, getString(R.string.radio_sender)) { oeffnen(Ort(dazu = Reiter.RADIO)) }
         if (hat(KannKey.PLATTE, KannKey.DISCOGS)) b.mit(R.drawable.ic_modul_platte, getString(R.string.hoeren_dazu_platte)) { startActivity(Intent(this, PlatteActivity::class.java)) }
-        if (hat(KannKey.PODCASTS)) b.mit(R.drawable.ic_modul_netzlaufwerk, getString(R.string.hoeren_dazu_buch)) { buchDazu() }
+        if (hat(KannKey.PODCASTS)) b.mit(R.drawable.ic_buch, getString(R.string.hoeren_dazu_buch)) { buchDazu() }
         if (hat(KannKey.MUSIK)) {
             b.mit(R.drawable.ic_modul_musik, getString(R.string.musik_dateien)) { oeffnen(MOrt(Art.DATEIEN)) }
             b.mit(R.drawable.ic_wunsch, getString(R.string.wort_wunsch)) { wuenschen("") }
@@ -316,12 +317,12 @@ class HoerenActivity : MusikSeite(), ListeTaten {
         }
     }
 
-    /** Asks Homes for stations or podcasts once the typing rests; what was typed over meanwhile is dropped. A link is not searched for. */
+    /** Asks Homes for stations or podcasts once the typing rests; what was typed over meanwhile is dropped. A link finds the podcast behind it. */
     private fun finden() {
         val was = suche.text.toString().trim()
         val podcasts = ort.dazu == Reiter.PODCASTS
         suchUhr.removeCallbacksAndMessages(null)
-        val leer = was.isEmpty() || podcasts && Liste.istLink(was)
+        val leer = was.isEmpty()
         sagen(if (leer) null else getString(if (podcasts) R.string.hoeren_dazu_sucht else R.string.radio_sucht), false)
         if (leer) {
             gefunden = null
@@ -329,7 +330,7 @@ class HoerenActivity : MusikSeite(), ListeTaten {
         }
         suchUhr.postDelayed({
             val liste = Liste(applicationContext, ablage, Speicher.von(applicationContext), ohneNetz)
-            bitten({ c -> if (podcasts) c.podcastsSuchen(was).dann { l -> Antwort.Ok(l.map { liste.fund(it) }) } else c.senderSuchen(was).dann { l -> Antwort.Ok(l.map { (s, da) -> liste.fund(s, da) }) } }) { a ->
+            bitten({ c -> if (podcasts) c.podcastsSuchen(Liste.link(was) ?: was).dann { l -> Antwort.Ok(l.map { liste.fund(it) }) } else c.senderSuchen(was).dann { l -> Antwort.Ok(l.map { (s, da) -> liste.fund(s, da) }) } }) { a ->
                 if (was != suche.text.toString().trim()) return@bitten
                 gefunden = if (a is Antwort.Ok) a.wert else null
                 sagen(if (a is Antwort.Ok) null else antwort(a), a !is Antwort.Ok, tat = ::finden)
@@ -390,6 +391,7 @@ class HoerenActivity : MusikSeite(), ListeTaten {
         private const val FEED = "feed"
         private const val AUTOR = "autor"
         private const val DAZU = "dazu"
+        private const val LINK = "link"
         private const val REITER = "reiter"
         private const val GEHOERT = "gehoert"
         private val REITER_KNOEPFE = mapOf(R.id.hoeren_reiter_alles to Reiter.ALLES, R.id.hoeren_reiter_musik to Reiter.MUSIK, R.id.hoeren_reiter_podcasts to Reiter.PODCASTS, R.id.hoeren_reiter_buecher to Reiter.BUECHER, R.id.hoeren_reiter_radio to Reiter.RADIO)
@@ -407,6 +409,9 @@ class HoerenActivity : MusikSeite(), ListeTaten {
         fun vergessen() {
             gefragt = 0
         }
+
+        /** The page that adds a podcast, with the one behind [link] looked for. */
+        fun podcastDazu(ctx: Context, link: String) = intent(ctx).putExtra(DAZU, Reiter.PODCASTS.ordinal).putExtra(LINK, link)
 
         fun podcast(ctx: Context, feed: String) = intent(ctx, Reiter.PODCASTS).putExtra(FEED, feed)
 

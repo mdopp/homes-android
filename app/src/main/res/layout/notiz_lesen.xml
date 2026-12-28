@@ -54,5 +54,7 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginTop="@dimen/space_md"
-        android:text="@string/wort_loeschen" />
+        android:background="@drawable/btn_homes_warn"
+        android:text="@string/wort_loeschen"
+        android:textColor="@color/gestaltung_bad" />
 </merge>

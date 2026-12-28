@@ -45,17 +45,14 @@
     <string name="hoeren_noch">noch %1$s</string>
     <string name="hoeren_gehoert">gehört</string>
 
-    <string name="hoeren_dazu">Podcast hinzufügen</string>
     <string name="hoeren_dazu_name">Name oder Link</string>
-    <string name="hoeren_dazu_wie">Gib oben den Namen ein, zum Beispiel „Lage der Nation“. Auch ein Link geht, etwa aus Spotify oder von der Webseite des Podcasts. Deine Podcasts siehst nur du.</string>
+    <string name="hoeren_dazu_wie">Gib oben den Namen ein, zum Beispiel „Lage der Nation“. Auch ein Link geht, etwa aus Spotify oder von der Webseite des Podcasts. Oder teile die Seite aus dem Browser an Homes. Deine Podcasts siehst nur du.</string>
     <string name="hoeren_dazu_sucht">Sucht Podcasts …</string>
     <string name="hoeren_dazu_schon">Hast du schon</string>
-    <string name="hoeren_dazu_link">Podcast hinter diesem Link</string>
     <plurals name="hoeren_folgen_zahl">
         <item quantity="one">%1$d Folge</item>
         <item quantity="other">%1$d Folgen</item>
     </plurals>
-    <string name="hoeren_abonnieren">Abonnieren</string>
     <string name="hoeren_abonniert_gerade">Abonniert …</string>
     <string name="hoeren_immer">Die neueste Folge immer laden</string>
     <string name="hoeren_immer_was">Von selbst, nur im WLAN. Gehörtes löscht sich.</string>

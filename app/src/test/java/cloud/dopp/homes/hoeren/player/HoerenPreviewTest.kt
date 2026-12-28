@@ -424,11 +424,8 @@ class HoerenPreviewTest {
         val v = liste(treffer, kopf = "Podcasts", reiter = null, suche = "waldfunk", name = "podcast-suche")
         knopf(v, 0).performClick()
         assertFalse(knopf(v, 1).isClickable)
-        val link = l.dazuSeite(Reiter.PODCASTS, null, " https://pod.example/waldfunk ")
-        assertEquals("a link is added as it is", listOf("https://pod.example/waldfunk"), link.map { (it as Zeile.Fund).podcast })
-        knopf(liste(link, kopf = "Podcasts", reiter = null, suche = "https://pod.example/waldfunk", name = "podcast-link"), 0).performClick()
-        assertEquals(listOf("dazu Waldfunk", "dazu Podcast hinter diesem Link"), getippt)
-        assertEquals("a name with a dot is no link", listOf(false, false, true), listOf("Dr. Wald", "Wald.Funk", "pod.example/x").map(Liste::istLink))
+        assertEquals(listOf("dazu Waldfunk"), getippt)
+        assertEquals("a name with a dot is no link", listOf(null, null, "https://pod.example/x", "http://a.example/y"), listOf("Dr. Wald", "Wald.Funk", "pod.example/x", "Waldfunk http://a.example/y").map(Liste::link))
     }
 
     /** The owner's sketch 2026-12-25: heart, the songs beside, what comes next, the sleep timer. */

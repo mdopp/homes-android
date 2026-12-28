@@ -38,7 +38,7 @@
     <string name="platte_naechste">Nächste Platte scannen</string>
     <string name="platte_scan_hinweis">Strichcode hinten auf der Hülle</string>
     <string name="platte_foto">Kein Strichcode? Foto machen</string>
-    <string name="platte_feld">Oder Nummer eintippen, z. B. PB 011</string>
+    <string name="platte_feld">Nummer, z. B. PB 011</string>
     <string name="platte_liest">Liest das Foto … bis zu einer Minute</string>
     <string name="platte_nummer_fehlt">Welche Nummer steht auf der Hülle?</string>
     <string name="platte_kein_foto">Das Foto ließ sich nicht öffnen. Versuch es noch einmal.</string>

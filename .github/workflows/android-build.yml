@@ -191,6 +191,20 @@ jobs:
             gh release delete "$tag" --repo "$GITHUB_REPOSITORY" --cleanup-tag --yes
           done
 
+      # Every screen as a picture, drawn by the unit tests with invented data,
+      # for the walk through all pages (owner 2026-12-28; laib werkstatt/routinen,
+      # rundgang). After the release is out: a phone does not wait for them.
+      - name: Pictures of every screen
+        if: steps.keystore.outputs.present == 'true' && github.ref == 'refs/heads/main'
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: v${{ steps.version.outputs.name }}
+        run: |
+          ./gradlew :app:testDebugUnitTest --continue || true
+          (cd app/build/widget-preview && zip -q "$RUNNER_TEMP/bilder.zip" ./*.png)
+          gh release upload "$TAG" "$RUNNER_TEMP/bilder.zip" --repo "$GITHUB_REPOSITORY"
+
       - name: Upload build artifacts
         if: ${{ always() }}
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2

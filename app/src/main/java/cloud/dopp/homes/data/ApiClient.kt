@@ -59,6 +59,9 @@ class ApiClient(private val ctx: Context) {
         /** Kept: Homes' line, its note's address, whether it was there already; [art] `rezept` for a recipe, its [titel]. */
         data class Kept(val said: String, val note: String?, val already: Boolean, val art: String = "", val titel: String = "") : Merken()
         data class Refused(val sentence: String) : Merken()
+
+        /** The page of a podcast: to be added by its [link] (owner 2026-12-28: „Seite an Homes teilen startet den hinzufügen für Podcasts Prozess“). */
+        data class Podcast(val link: String) : Merken()
         object NotPaired : Merken()
         object Unreachable : Merken()
     }
@@ -162,7 +165,7 @@ class ApiClient(private val ctx: Context) {
      * thread. Never throws.
      */
     fun merken(text: String): Merken = try {
-        val body = Napi.MERKEN.json(text).asBody()
+        val body = Napi.MERKEN.json(text, true).asBody()
         slow.newCall(authed(Napi.MERKEN, body = body)).execute().use { resp -> merkenOutcome(resp.code, resp.body?.string()) }
     } catch (e: NotPairedException) {
         Merken.NotPaired
@@ -437,6 +440,7 @@ class ApiClient(private val ctx: Context) {
         fun merkenOutcome(code: Int, body: String?): Merken {
             val o = HomesHttp.json(body)
             if (code in 200..299 && o != null) {
+                HomesHttp.text(o, MerkenJson.LINK)?.takeIf { o.optString(MerkenJson.KIND) == Napi.ART_PODCAST }?.let { return Merken.Podcast(it) }
                 val note = o.optString(MerkenJson.NOTE).takeIf { it.startsWith("https://") }
                 return Merken.Kept(
                     o.optString(MerkenJson.SAID), note, o.optBoolean(MerkenJson.ALREADY),

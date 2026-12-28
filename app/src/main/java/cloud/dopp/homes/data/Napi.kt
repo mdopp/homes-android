@@ -414,8 +414,12 @@ object Napi {
         const val SAID = "kurz"
         const val ALREADY = "schon"
         const val NOTE = "notiz"
+        const val LINK = "link"
         const val ERROR = "error"
     }
+
+    /** `art` of a podcast's page: [MerkenJson.LINK] is for the page that adds one, nothing is subscribed yet. */
+    const val ART_PODCAST = "podcast"
 
     /**
      * `GET /napi/sicherung/stand` (#194): per source what reached the box,
@@ -1087,7 +1091,7 @@ object Napi {
     val UPLOAD = Endpoint(Method.POST, "/napi/upload", body = listOf("filename", "file"), reply = listOf(PhotoJson))
 
     /** Share → Homes: what the phone shared, kept as a note when a link is in it. */
-    val MERKEN = Endpoint(Method.POST, "/napi/merken", body = listOf("text"), reply = listOf(MerkenJson))
+    val MERKEN = Endpoint(Method.POST, "/napi/merken", body = listOf("text", "fragen"), reply = listOf(MerkenJson))
 
     // --- Daten sichern (#194, laib ADR 0029; Homes' side is homes#207) ---
 

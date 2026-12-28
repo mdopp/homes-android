@@ -16,7 +16,7 @@
         android:paddingBottom="@dimen/space_lg">
 
         <TextView
-            style="@style/Text.Homes.Title"
+            style="@style/Text.Homes.Headline"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:text="@string/auftraege_arbeiter_frage" />

@@ -46,7 +46,7 @@ class LaeuftBlatt(private val a: Activity, private val wiedergabe: Wiedergabe) {
             v.findViewById<TextView>(R.id.raum_titel).text = z.stueck.titel
             v.findViewById<TextView>(R.id.raum_unten).text = unten
             v.findViewById<ImageButton>(R.id.raum_pause).run {
-                SpielerAnsicht.pause(this, z.spielt)
+                SpielerAnsicht.pause(this, z.spielt, z.stueck.radio != null)
                 contentDescription = "$contentDescription, $ort"
                 setOnClickListener { pause() }
             }

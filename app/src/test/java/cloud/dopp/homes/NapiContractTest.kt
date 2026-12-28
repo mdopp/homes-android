@@ -472,8 +472,8 @@ class NapiContractTest {
             ),
             Route(
                 "POST", "/napi/merken", "internal/napi/merken.go:49-94, registered napi.go:233 (homes#120)",
-                body = setOf("text"), required = setOf("text"),
-                sends = setOf("titel", "art", "kurz", "schon", "teilweise", "notiz", "error"),
+                body = setOf("text", "fragen"), required = setOf("text"),
+                sends = setOf("titel", "art", "kurz", "schon", "teilweise", "notiz", "link", "error"),
             ),
             // Daten sichern (homes#208 at ad8c269, routes sicherung.go:112-118; errors {fehler} :121-124).
             Route(

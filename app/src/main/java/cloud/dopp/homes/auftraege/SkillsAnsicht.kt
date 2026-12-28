@@ -11,6 +11,7 @@ import android.view.ContextThemeWrapper
 import android.view.LayoutInflater
 import android.view.View
 import android.widget.EditText
+import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.TextView
 import androidx.core.content.ContextCompat
@@ -48,11 +49,12 @@ class SkillsAnsicht(private val a: AuftraegeActivity) {
     private val detailFehler: TextView = a.findViewById(R.id.skill_fehler)
     private val bearbeiten: TextView = a.findViewById(R.id.skill_bearbeiten)
     private val ausprobieren: TextView = a.findViewById(R.id.skill_ausprobieren)
-    private val neu: View = a.findViewById<View>(R.id.skills_pane).findViewById(R.id.such_dazu)
+    private val neu: ImageView = a.findViewById<View>(R.id.skills_pane).findViewById(R.id.such_dazu)
     private var neuFehler: String? = null
 
     init {
         suche.setHint(R.string.skills_suchen)
+        neu.imageTintList = a.getColorStateList(R.color.gestaltung_accent) // no AppCompat here: the layout's app:tint does nothing
         neu.contentDescription = a.getString(R.string.skills_neu)
         neu.setOnClickListener { los(null, null, NEU) { it.skillNeu() } }
         suche.doAfterTextChanged { listeZeichnen() }

@@ -96,7 +96,7 @@ each row naming the Homes file and lines it came from.
 | Daten erfragen (Share, or „Kontakt fragen“'s picker) | `POST /napi/kontakte/fragen` `{name, telefon: [...], mail: [...], uid?}`: a contact's vCard, shared from the contacts app or picked, Homes answers the link that asks its person to check and complete: see (l) |
 | Kontakt austauschen | `POST /napi/teilen` `{vorname}`, `PUT\|GET\|DELETE /napi/teilen/{id}`, `POST /napi/teilen/{id}/uebernehmen` `{ziel}`: a live share session, its link for the other phone, the guest's answer into the person's own contacts: see (n) |
 | Messungen | `GET /napi/messen`, `POST /napi/messen/{id}/antwort` `{erlaubt}`, `POST /napi/messen/{id}/ergebnis` `{ok, zusammenfassung, ms, fehler?, daten}`: a measurement the Werkstatt asked this phone for, only after its person's yes: see (o) |
-| Share → Homes | `POST /napi/merken` `{text}`: what the share sheet sent (title and link); Homes keeps the page as a note and answers `{kurz, notiz, schon, …}` or `{error}` with a German sentence (homes#120); the share sheet's Direct Share target carries the assistant's name (#188) |
+| Share → Homes | `POST /napi/merken` `{text, fragen: true}`: what the share sheet sent (title and link); the page of a podcast is only recognised, `{art: "podcast", link}`, and „Podcasts“ opens to add it; of any other page Homes keeps the page as a note and answers `{kurz, notiz, schon, …}` or `{error}` with a German sentence (homes#120); the share sheet's Direct Share target carries the assistant's name (#188) |
 | tools | none since 2026-11-28 (owner: „Ein leeres Widget kann weg.“): the tool widget went with its provider, so the app calls neither `GET /napi/defs/tool` nor `POST /napi/action-callback` nor a tool's rows (`/napi/portal/{tool}`). Its last tools had gone before (`contacts` 2026-11-02, `task` 2026-11-03, `doc` and `note` 2026-11-27); a widget still placed shows Android's „Widget nicht verfügbar“ and is removed by hand |
 | Rezepte | „Öffnen“'s `rezepte` entry of `/napi/einrichtung` (its icon the app's own, its `stand` the count line Homes sends) opens `<homes>/rezepte` in a Custom Tab. Share → Homes: `POST /napi/merken`'s `{"art":"rezept","titel","notiz"}` says „‚<titel>‘ als Rezept gemerkt“ with „Ansehen“, opening `notiz`; any `notiz` is opened only as an https address on the paired Homes |
 | live stream | `POST /napi/portal/watch`, `GET /napi/portal/events` |
@@ -2003,8 +2003,12 @@ player“, and ADR 0001 §17.
 - **The service** (`HoerenDienst`) plays on with the screen locked, with Android's media notification: pause, 30 seconds
   back and forth, the bar. It plays only a piece the phone's record names, and answers Android's controls and this app.
 - **Who that is** (owner 2026-12-28): `GET /napi/hoeren/ueber?band=|autor=|sender=` answers `{text, von, link}`, or none of
-  it when nothing certain is known; the phone keeps it 30 days (nothing: 3) and shows it on the band's and the author's
+  it when nothing certain is known; the phone keeps it for good, asks again beside it when it is older than 3 days (nothing: 1), has it with everything
+  kept for offline, and shows it on the band's and the author's
   page and in the player of a station.
+- **A podcast is found by its name** (owner 2026-12-28): `GET /napi/hoeren/podcasts/suche?q=` answers `{treffer: [{feed,
+  titel, von, bild, folgen, zuletzt, da}]}`, for a link the podcast behind it; `GET …/podcasts/bild?i=` its picture, so
+  the phone asks no directory. Added with `POST /napi/hoeren/podcasts` `{link: feed}`.
 - **Radio** (owner 2026-12-25): `GET /napi/hoeren/radio` is the house's list, the share's `radio` folder, which the
   voice and Music Assistant follow; 404 (an older Homes, no folder): no part „Radio“. `strom` is the secure address the
   phone plays; without one the station plays on a speaker only. `text` says what it plays and from where, `web` is its own website („Zur Webseite“). The song on air comes from the station's stream itself, not from Homes. Live: it is stopped, never paused, and has no place, no
