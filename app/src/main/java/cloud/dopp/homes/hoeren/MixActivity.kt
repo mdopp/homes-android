@@ -1,5 +1,6 @@
 package cloud.dopp.homes.hoeren
 
+import cloud.dopp.homes.ui.objekte
 import android.app.Activity
 import android.content.Context
 import android.content.Intent
@@ -20,10 +21,8 @@ import cloud.dopp.homes.hoeren.player.Bilder
 import cloud.dopp.homes.ui.Blatt
 import cloud.dopp.homes.ui.karte
 import cloud.dopp.homes.ui.zeile
-import cloud.dopp.homes.widget.ActionDialog
 import cloud.dopp.homes.widget.ActionItem
-import cloud.dopp.homes.widget.ActionSheet
-import cloud.dopp.homes.widget.ActionTone
+import cloud.dopp.homes.widget.Frage
 import cloud.dopp.homes.widget.HomesPages
 import org.json.JSONObject
 
@@ -41,14 +40,6 @@ class MixActivity : Blatt(R.string.musik_entdecken, HomesPages.MUSIK_FUER_DICH, 
             if (!gefragt) startActivity(Intent(this, BandsActivity::class.java))
             gefragt = true // back from there without an answer: this page, not the question again
         }
-        val mix = karte(inhalt, getString(R.string.musik_mix))
-        val lieder = o.optInt(MixJson.LIEDER)
-        if (lieder > 0) {
-            knopf(mix, resources.getQuantityString(R.plurals.musik_lieder_zahl, lieder, lieder), HomesHttp.text(o, MixJson.WANN)) { mischen(o) }
-        } else {
-            knopf(mix, getString(R.string.mix_anlegen), getString(R.string.mix_was)) { tun(MixWort.MISCHEN) }
-        }
-        knopf(mix, getString(R.string.mix_bands), objekte(o, MixJson.BANDS).filter { it.optBoolean(MixJson.MAG) }.joinToString { it.optString(MixJson.NAME) }) { startActivity(Intent(this, BandsActivity::class.java)) }
         val (da, neu) = objekte(o, MixJson.VORSCHLAEGE).partition { it.optBoolean(MixJson.DA) }
         listOf(R.string.wort_neu_fuer_dich to neu, R.string.mix_da to da).filter { it.second.isNotEmpty() }.forEach { (titel, bands) ->
             val k = karte(inhalt, getString(titel))
@@ -63,6 +54,19 @@ class MixActivity : Blatt(R.string.musik_entdecken, HomesPages.MUSIK_FUER_DICH, 
                 nochmalZeichnen()
             }
         }
+        meinMix(o, inhalt)
+    }
+
+    /** What is made of all this, at the end: this page is for what one does not know yet. */
+    private fun meinMix(o: JSONObject, inhalt: ViewGroup) {
+        val mix = karte(inhalt, getString(R.string.musik_mix))
+        val lieder = o.optInt(MixJson.LIEDER)
+        if (lieder > 0) {
+            knopf(mix, resources.getQuantityString(R.plurals.musik_lieder_zahl, lieder, lieder), HomesHttp.text(o, MixJson.WANN)) { mischen(o) }
+        } else {
+            knopf(mix, getString(R.string.mix_anlegen), getString(R.string.mix_was)) { tun(MixWort.MISCHEN) }
+        }
+        knopf(mix, getString(R.string.mix_bands), objekte(o, MixJson.BANDS).filter { it.optBoolean(MixJson.MAG) }.joinToString { it.optString(MixJson.NAME) }) { startActivity(Intent(this, BandsActivity::class.java)) }
     }
 
     /** Records or songs, each to wish for with a tap; null: none came. */
@@ -80,11 +84,13 @@ class MixActivity : Blatt(R.string.musik_entdecken, HomesPages.MUSIK_FUER_DICH, 
         return k
     }
 
-    private fun mischen(o: JSONObject) {
-        val was = listOf(MixWort.MISCHEN) + listOf(MixWort.AUS).filter { o.optBoolean(MixJson.AN) }
-        val items = listOf(ActionItem(0, ActionTone.PRIMARY, icon = R.drawable.ic_refresh, wort = getString(R.string.mix_neu_mischen)), ActionItem(0, ActionTone.NORMAL, icon = R.drawable.ic_nicht, wort = getString(R.string.mix_aus)))
-        ActionDialog.show(this, getString(R.string.musik_mix), getString(R.string.mix_was), ActionSheet(items.take(was.size)), { tun(was[it]) }, {}, paintScrim = false)
-    }
+    private fun mischen(o: JSONObject) = Frage.menue(
+        this, getString(R.string.musik_mix), getString(R.string.mix_was),
+        listOfNotNull(
+            ActionItem(R.string.mix_neu_mischen, icon = R.drawable.ic_refresh) to { tun(MixWort.MISCHEN) },
+            (ActionItem(R.string.mix_aus, icon = R.drawable.ic_nicht) to { tun(MixWort.AUS) }).takeIf { o.optBoolean(MixJson.AN) },
+        ),
+    )
 
     private fun tun(was: String, id: String? = null) = tun(Napi.MIX_TUN, JSONObject().put(FuerDichJson.TUN, was).putOpt(MixJson.ID, id), null, if (was == MixWort.MISCHEN) R.string.musik_mischt else R.string.wort_moment) { o -> HomesHttp.text(o, BlattJson.SATZ)?.let { leiste.sagen(it) } }
 
@@ -115,9 +121,9 @@ class BandActivity : Blatt(R.string.musik_entdecken, HomesPages.MUSIK_FUER_DICH,
                 z.setOnClickListener { senden(MixWort.WUNSCH, l) { leiste.sagen(it) } }
             }
         }
-        val u = karte(unten, null)
-        knopf(u, getString(R.string.mix_ja), null) { senden(MixWort.JA, null, ::fertig) }
-        knopf(u, getString(R.string.mix_nein), null) { senden(MixWort.NEIN, null, ::fertig) }
+        val u = layoutInflater.inflate(R.layout.band_urteil, unten, false).also(unten::addView)
+        u.findViewById<View>(R.id.band_ja).setOnClickListener { senden(MixWort.JA, null, ::fertig) }
+        u.findViewById<View>(R.id.band_nein).setOnClickListener { senden(MixWort.NEIN, null, ::fertig) }
     }
 
     private fun senden(was: String, lied: String?, dann: (String) -> Unit) {

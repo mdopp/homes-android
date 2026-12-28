@@ -36,7 +36,7 @@
             android:maxLines="2"
             android:ellipsize="end"
             android:textColor="@color/gestaltung_muted"
-            android:textSize="16sp" />
+            android:textSize="17sp" />
 
         <TextView
             android:id="@+id/spur_stand"

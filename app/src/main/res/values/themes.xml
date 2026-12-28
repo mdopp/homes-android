@@ -65,7 +65,7 @@
         <item name="android:minWidth">0dp</item>
         <item name="android:paddingLeft">8dp</item>
         <item name="android:paddingRight">8dp</item>
-        <item name="android:textSize">14sp</item>
+        <item name="android:textSize">15sp</item>
     </style>
 
     <!-- Material's card, chips and progress bar on „Was teilen?“ (owner feedback 2026-11-28), on a view of a
@@ -89,6 +89,8 @@
         <item name="colorSecondary">@color/gestaltung_accent</item>
         <item name="colorAccent">@color/gestaltung_accent</item>
         <item name="colorSurface">@color/gestaltung_panel</item>
+        <item name="buttonStyle">@style/Widget.Homes.Button</item>
+        <item name="editTextStyle">@style/Widget.Homes.EditText</item>
         <item name="android:textColorPrimary">@color/gestaltung_ink</item>
         <item name="android:textColorSecondary">@color/gestaltung_muted</item>
         <item name="android:backgroundDimAmount">0.55</item>
@@ -146,7 +148,7 @@
         <item name="android:textStyle">normal</item>
         <item name="android:gravity">start|center_vertical</item>
         <item name="android:minHeight">48dp</item>
-        <item name="android:textSize">14sp</item>
+        <item name="android:textSize">15sp</item>
         <item name="android:paddingLeft">10dp</item>
         <item name="android:paddingRight">4dp</item>
         <item name="android:maxLines">1</item>
@@ -251,7 +253,7 @@
 
     <!-- Dark, rounded input field. -->
     <style name="Widget.Homes.EditText" parent="Widget.AppCompat.EditText">
-        <item name="android:background">@drawable/field_homes</item>
+        <item name="android:background">@drawable/hoeren_feld</item>
         <item name="android:textColor">@color/gestaltung_ink</item>
         <item name="android:textColorHint">@color/gestaltung_muted</item>
         <item name="android:paddingLeft">16dp</item>

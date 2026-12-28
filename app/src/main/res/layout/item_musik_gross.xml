@@ -77,6 +77,10 @@
 
         <Button
             android:id="@+id/musik_spielen"
+            android:ellipsize="end"
+            android:maxLines="1"
+            android:paddingStart="@dimen/space_sm"
+            android:paddingEnd="@dimen/space_sm"
             style="@style/Widget.Homes.Button"
             android:layout_width="0dp"
             android:layout_height="52dp"
@@ -87,6 +91,10 @@
 
         <Button
             android:id="@+id/musik_mischen"
+            android:ellipsize="end"
+            android:maxLines="1"
+            android:paddingStart="@dimen/space_sm"
+            android:paddingEnd="@dimen/space_sm"
             style="@style/Widget.Homes.Button.Ghost"
             android:layout_width="0dp"
             android:layout_height="52dp"

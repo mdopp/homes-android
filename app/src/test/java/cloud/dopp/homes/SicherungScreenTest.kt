@@ -138,7 +138,7 @@ class SicherungScreenTest {
         ServerStore.setBaseUrl(ctx(), "https://www.box.test")
         var a = Robolectric.buildActivity(SicherungActivity::class.java).setup().get()
         val ueberblick = a.findViewById<TextView>(R.id.sicherung_ueberblick)
-        assertEquals("Meine Daten: was wann ankam ›", ueberblick.text.toString())
+        assertEquals("Meine Daten: was wann ankam", ueberblick.text.toString())
         ueberblick.performClick()
         assertEquals("https://www.box.test/meine-daten", shadowOf(a).nextStartedActivity.dataString)
         a.findViewById<View>(R.id.sicherung_signal).findViewById<View>(R.id.quelle_schluessel).performClick()

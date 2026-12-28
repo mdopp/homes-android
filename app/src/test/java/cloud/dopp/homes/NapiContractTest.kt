@@ -280,8 +280,8 @@ class NapiContractTest {
             ),
             // the lists as such and one music wish (owner 2026-12-27; mdopp/homes#624)
             // every page that asks something (owner 2026-12-27; internal/pages/seite_app.go)
-            Route("GET", "/napi/seite", "internal/pages/seite_app.go: SeiteApp; {fehler} with 410 gone", query = mapOf("art" to null, "name" to null), required = setOf("art"), sends = setOf("karten", "titel", "zu", "wartet", "zeilen", "text", "mehr", "knoepfe", "wort", "haupt", "laeuft", "frage", "link", "tun", "id", "name", "stumm", "satz", "fehler", "art", "seite", "mit", "felder", "wert", "wahl", "an", "viele", "frei", "hinweis", "rueck", "zurueck", "bilder")),
-            Route("POST", "/napi/seite", "internal/pages/seite_app.go: SeiteApp; {fehler} with 400, 409, 410", body = setOf("art", "name", "mit"), required = setOf("art", "mit"), sends = setOf("karten", "titel", "zu", "wartet", "zeilen", "text", "mehr", "knoepfe", "wort", "haupt", "laeuft", "frage", "link", "tun", "id", "name", "stumm", "satz", "fehler", "art", "seite", "mit", "felder", "wert", "wahl", "an", "viele", "frei", "hinweis", "rueck", "zurueck", "bilder")),
+            Route("GET", "/napi/seite", "internal/pages/seite_app.go: SeiteApp; {fehler} with 410 gone", query = mapOf("art" to null, "name" to null), required = setOf("art"), sends = setOf("karten", "titel", "zu", "wartet", "zeilen", "text", "mehr", "knoepfe", "wort", "haupt", "laeuft", "frage", "link", "tun", "id", "name", "stumm", "satz", "fehler", "art", "seite", "mit", "felder", "wert", "wahl", "an", "viele", "frei", "hinweis", "rueck", "dazu", "zurueck", "bilder")),
+            Route("POST", "/napi/seite", "internal/pages/seite_app.go: SeiteApp; {fehler} with 400, 409, 410", body = setOf("art", "name", "mit"), required = setOf("art", "mit"), sends = setOf("karten", "titel", "zu", "wartet", "zeilen", "text", "mehr", "knoepfe", "wort", "haupt", "laeuft", "frage", "link", "tun", "id", "name", "stumm", "satz", "fehler", "art", "seite", "mit", "felder", "wert", "wahl", "an", "viele", "frei", "hinweis", "rueck", "dazu", "zurueck", "bilder")),
             Route("GET", "/napi/listen", "internal/pages/einkauf_app.go: ListenApp; {fehler} with 503", sends = setOf("karten", "titel", "zu", "wartet", "zeilen", "text", "mehr", "knoepfe", "wort", "haupt", "laeuft", "frage", "link", "tun", "id", "name", "wert", "stumm", "satz", "fehler")),
             Route("POST", "/napi/listen", "internal/pages/einkauf_app.go: ListenApp; {fehler} with 400, 409, 410", body = setOf("tun", "name", "wert"), required = setOf("tun"), sends = setOf("karten", "titel", "zu", "wartet", "zeilen", "text", "mehr", "knoepfe", "wort", "haupt", "laeuft", "frage", "link", "tun", "id", "name", "wert", "stumm", "satz", "fehler")),
             Route("GET", "/napi/wunsch", "internal/pages/einkauf_app.go: WunschApp; {fehler} with 410 gone", query = mapOf("name" to null), sends = setOf("karten", "titel", "zu", "wartet", "zeilen", "text", "mehr", "knoepfe", "wort", "haupt", "laeuft", "frage", "link", "tun", "id", "name", "wert", "stumm", "satz", "fehler")),
@@ -344,10 +344,12 @@ class NapiContractTest {
             Route("GET", "/napi/hoeren/buecher/{id}/datei/{datei}", "internal/napi/hoeren.go:212-235, Range :215", headers = setOf("Range")),
             Route("GET", "/napi/hoeren/ueber", "internal/napi/hoeren.go: SagUeber, homes#639", query = mapOf("band" to null, "autor" to null, "sender" to null), sends = setOf("text", "von", "link", "fehler")),
             Route("GET", "/napi/hoeren/radio", "internal/napi/hoeren.go, homes#575", sends = setOf("sender", "url", "name", "bild", "text", "strom", "web", "da", "fehler")),
+            Route("GET", "/napi/hoeren/podcasts/suche", "internal/napi/hoeren.go, homes#643", query = mapOf("q" to null), sends = setOf("treffer", "feed", "titel", "von", "bild", "folgen", "zuletzt", "da", "fehler")),
+            Route("GET", "/napi/hoeren/podcasts/bild", "internal/napi/hoeren.go, homes#643", query = mapOf("i" to null)),
             Route("GET", "/napi/hoeren/radio/suche", "internal/napi/hoeren.go, homes#575", query = mapOf("q" to null), sends = setOf("sender", "url", "name", "bild", "text", "strom", "web", "da", "fehler")),
             Route("POST", "/napi/hoeren/radio", "internal/napi/hoeren.go, homes#575", body = setOf("url", "name", "bild", "text"), required = setOf("url", "name"), sends = setOf("satz", "fehler")),
             Route("POST", "/napi/hoeren/radio/weg", "internal/napi/hoeren.go, homes#575", body = setOf("url"), required = setOf("url"), sends = setOf("ok", "satz", "fehler")),
-            Route("GET", "/napi/hoeren/lautsprecher", "internal/napi/hoeren.go:240-254", sends = setOf("lautsprecher", "entity_id", "name", "raum", "spielt", "google", "grund", "fehler")),
+            Route("GET", "/napi/hoeren/lautsprecher", "internal/napi/hoeren.go:240-254", sends = setOf("lautsprecher", "entity_id", "name", "raum", "spielt", "weg", "google", "grund", "fehler")),
             Route("POST", "/napi/hoeren/lautsprecher", "internal/napi/hoeren.go:256-277", body = setOf("entity_id", "url", "sekunden", "titel", "von", "bild"), required = setOf("entity_id", "url"), sends = setOf("sprung", "grund", "fehler")),
             Route("POST", "/napi/hoeren/lautsprecher/holen", "internal/napi/hoeren.go:281-302", body = setOf("entity_id", "url", "sekunden"), required = setOf("entity_id", "url"), sends = setOf("ok", "sekunden", "grund", "fehler")),
             Route("POST", "/napi/hoeren/lautsprecher/steuern", "internal/napi/hoeren.go: steuern, homes#566", body = setOf("entity_id", "url", "was", "wert"), required = setOf("entity_id", "url", "was"), sends = setOf("da", "spielt", "springt", "sekunden", "laut", "schlaf", "grund", "fehler")),
@@ -378,7 +380,7 @@ class NapiContractTest {
             Route("POST", "/napi/hoeren/musik/gehoert", "internal/napi/musik_spieler.go: gehoert", body = setOf("lieder"), required = setOf("lieder"), sends = setOf("genommen", "fehler")),
             Route("POST", "/napi/hoeren/musik/nicht", "internal/napi/musik_spieler.go: nicht", body = setOf("id"), required = setOf("id"), sends = setOf("ok", "fehler")),
             Route("POST", "/napi/hoeren/musik/playlist", "internal/napi/musik_spieler.go: playlist", body = setOf("was", "id", "name", "lied", "lieder", "nach"), required = setOf("was"), sends = setOf("id", "fehler")),
-            Route("GET", "/napi/hoeren/musik/lautsprecher", "internal/napi/musik_spieler.go: lautsprecher", sends = setOf("lautsprecher", "entity_id", "name", "raum", "spielt", "google", "grund", "fehler")),
+            Route("GET", "/napi/hoeren/musik/lautsprecher", "internal/napi/musik_spieler.go: lautsprecher", sends = setOf("lautsprecher", "entity_id", "name", "raum", "spielt", "weg", "google", "grund", "fehler")),
             Route("POST", "/napi/hoeren/musik/lautsprecher", "internal/napi/musik_spieler.go: spielen", body = setOf("entity_id", "lieder", "sekunden"), required = setOf("entity_id", "lieder"), sends = setOf("da", "spielt", "springt", "sekunden", "laut", "schlaf", "titel", "von", "grund", "fehler")),
             Route("POST", "/napi/hoeren/musik/lautsprecher/steuern", "internal/napi/musik_spieler.go: steuern", body = setOf("entity_id", "was", "wert"), required = setOf("entity_id", "was"), sends = setOf("da", "spielt", "springt", "sekunden", "laut", "schlaf", "titel", "von", "grund", "fehler")),
             // Das Telefon misst für die Werkstatt (homes ADR 0006 §6, owner 2026-12-03; mdopp/homes feat/telefon-misst, registered messen.go:43-50)
@@ -470,8 +472,8 @@ class NapiContractTest {
             ),
             Route(
                 "POST", "/napi/merken", "internal/napi/merken.go:49-94, registered napi.go:233 (homes#120)",
-                body = setOf("text"), required = setOf("text"),
-                sends = setOf("titel", "art", "kurz", "schon", "teilweise", "notiz", "error"),
+                body = setOf("text", "fragen"), required = setOf("text"),
+                sends = setOf("titel", "art", "kurz", "schon", "teilweise", "notiz", "link", "error"),
             ),
             // Daten sichern (homes#208 at ad8c269, routes sicherung.go:112-118; errors {fehler} :121-124).
             Route(
@@ -807,7 +809,7 @@ class NapiContractTest {
             "POST /napi/auftraege/diktat", "POST /napi/auftraege/{id}/los", "POST /napi/auftraege/{id}/anhalten", "POST /napi/auftraege/{id}/brief",
             "DELETE /napi/auftraege/{id}",
             "POST /napi/sprechen/hoeren", "POST /napi/sprechen", "GET /napi/sprechen/zug/{id}",
-            "GET /napi/hoeren/podcasts", "POST /napi/hoeren/podcasts", "POST /napi/hoeren/podcasts/beenden", "POST /napi/hoeren/stelle",
+            "GET /napi/hoeren/podcasts", "POST /napi/hoeren/podcasts", "POST /napi/hoeren/podcasts/beenden", "GET /napi/hoeren/podcasts/suche", "GET /napi/hoeren/podcasts/bild", "POST /napi/hoeren/stelle",
             "GET /napi/hoeren/buecher", "GET /napi/hoeren/buecher/{id}", "GET /napi/hoeren/buecher/{id}/datei/{datei}",
             "GET /napi/hoeren/ueber", "GET /napi/hoeren/radio", "GET /napi/hoeren/radio/suche", "POST /napi/hoeren/radio", "POST /napi/hoeren/radio/weg",
             "GET /napi/hoeren/lautsprecher", "POST /napi/hoeren/lautsprecher", "POST /napi/hoeren/lautsprecher/holen", "POST /napi/hoeren/lautsprecher/steuern",

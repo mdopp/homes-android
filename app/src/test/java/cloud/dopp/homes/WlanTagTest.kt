@@ -189,7 +189,8 @@ class WlanTagTest {
     private fun AusloeserActivity.stand() = findViewById<TextView>(R.id.ausloeser_stand).text.toString()
 
     private fun AusloeserActivity.ausfuellen(ssid: String = "Gast", passwort: String = PASSWORT) {
-        findViewById<TextView>(R.id.ausloeser_wlan_zeile).performClick()
+        findViewById<View>(R.id.ausloeser_neu).performClick()
+        Blaetter.tippen("WLAN-Tag beschreiben")
         findViewById<EditText>(R.id.wlan_ssid).setText(ssid)
         findViewById<EditText>(R.id.wlan_passwort).setText(passwort)
     }
@@ -198,9 +199,13 @@ class WlanTagTest {
     fun theFormIsClosedUntilAskedForAndSaysItsWarnings() {
         val a = bildschirm()
         assertEquals("idle: closed", View.GONE, a.formular().visibility)
-        assertEquals("+ WLAN-Tag beschreiben", a.findViewById<TextView>(R.id.ausloeser_wlan_zeile).text.toString())
-        a.findViewById<TextView>(R.id.ausloeser_neu_zeile).performClick()
-        a.findViewById<TextView>(R.id.ausloeser_wlan_zeile).performClick()
+        val neu = a.findViewById<View>(R.id.ausloeser_neu)
+        neu.performClick()
+        Blaetter.tippen("Neuen Tag beschreiben")
+        assertEquals("no other form beside an open one", View.GONE, neu.visibility)
+        a.findViewById<View>(R.id.ausloeser_zurueck).performClick()
+        neu.performClick()
+        Blaetter.tippen("WLAN-Tag beschreiben")
         assertEquals(View.VISIBLE, a.formular().visibility)
         assertEquals("one form at a time", View.GONE, a.findViewById<View>(R.id.ausloeser_formular).visibility)
         val texte = (0 until (a.formular() as android.view.ViewGroup).childCount)

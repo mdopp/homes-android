@@ -1,5 +1,6 @@
 package cloud.dopp.homes.hoeren
 
+import cloud.dopp.homes.ui.objekte
 import android.Manifest
 import android.content.pm.PackageManager
 import android.graphics.Bitmap
@@ -31,19 +32,17 @@ import cloud.dopp.homes.laufwerk.Vorschau
 import cloud.dopp.homes.ui.Blatt
 import cloud.dopp.homes.ui.karte
 import cloud.dopp.homes.ui.zeile
-import cloud.dopp.homes.widget.ActionItem
-import cloud.dopp.homes.widget.ActionTone
 import cloud.dopp.homes.widget.Frage
 import cloud.dopp.homes.widget.HomesPages
 import com.journeyapps.barcodescanner.ScanContract
 import com.journeyapps.barcodescanner.ScanOptions
+import java.io.ByteArrayOutputStream
+import java.io.File
 import kotlin.concurrent.thread
 import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.MultipartBody
 import okhttp3.RequestBody.Companion.toRequestBody
 import org.json.JSONObject
-import java.io.ByteArrayOutputStream
-import java.io.File
 
 /**
  * „Platte erfassen“ and one's own Discogs on one screen (owner 2026-12-24: „Ja“ to both in the app itself): the camera
@@ -101,7 +100,7 @@ class PlatteActivity : Blatt(R.string.platte_titel, HomesPages.PLATTE, Napi.DISC
         findViewById<TextView>(R.id.platte_konto).apply {
             text = getString(R.string.discogs_verbunden, o.optString(DiscogsJson.NAME))
             setOnClickListener {
-                Frage.ja(this@PlatteActivity, getString(R.string.discogs_trennen), getString(R.string.discogs_trennen_frage), ActionItem(R.string.discogs_trennen, ActionTone.PRIMARY, icon = R.drawable.ic_nicht)) {
+                Frage.weg(this@PlatteActivity, getString(R.string.discogs_trennen), R.string.discogs_trennen_frage, R.string.discogs_trennen) {
                     discogs(DiscogsWort.TRENNEN, this, R.string.discogs_trennt)
                 }
             }

@@ -27,7 +27,7 @@ class GeraetEinstellungen(
 ) {
     fun zeigen(es: List<Einstellung>, stellt: Set<String>, fehler: String?) {
         if (es.isEmpty()) return
-        add(TextView(ctx, null, 0, R.style.Text_Homes_Title).apply { text = ctx.getString(R.string.einst_titel) })
+        add(TextView(ctx, null, 0, R.style.Text_Homes_Title).apply { text = ctx.getString(R.string.zahnrad_titel) })
         es.forEach { e ->
             add(TextView(ctx, null, 0, R.style.Text_Homes_Body).apply { text = e.name })
             val laeuft = e.entityId in stellt

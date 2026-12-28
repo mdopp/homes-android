@@ -48,8 +48,11 @@
                 android:background="?android:attr/selectableItemBackground"
                 android:paddingTop="@dimen/space_xs"
                 android:paddingBottom="@dimen/space_xs"
-                android:text="@string/sicherung_ueberblick"
-                android:textColor="@color/gestaltung_accent" />
+                app:drawableEndCompat="@drawable/ic_weiter_pfeil"
+                app:drawableTint="@color/gestaltung_muted"
+                android:gravity="center_vertical"
+                android:minHeight="48dp"
+                android:text="@string/sicherung_ueberblick" />
 
             <!-- Homes' own sentence why it cannot take backups, or that the app is not paired. -->
             <TextView
@@ -88,7 +91,7 @@
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
                         android:layout_weight="1"
-                        android:text="@string/handy_kontakte_titel" />
+                        android:text="@string/kontakte_titel" />
 
                     <androidx.appcompat.widget.SwitchCompat
                         android:id="@+id/handy_kontakte"
@@ -144,7 +147,7 @@
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
                         android:layout_weight="1"
-                        android:text="@string/handy_anrufe_titel" />
+                        android:text="@string/sicherung_anrufe" />
 
                     <androidx.appcompat.widget.SwitchCompat
                         android:id="@+id/handy_anrufe"
@@ -212,7 +215,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="@dimen/space_md"
-                android:text="@string/zurueck_oeffnen" />
+                android:text="@string/zurueck_title" />
         </LinearLayout>
     </androidx.core.widget.NestedScrollView>
 </androidx.coordinatorlayout.widget.CoordinatorLayout>

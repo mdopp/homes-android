@@ -32,7 +32,7 @@
                 android:background="@drawable/kreis_initialen"
                 android:gravity="center"
                 android:textColor="@color/gestaltung_accent"
-                android:textSize="26sp"
+                android:textSize="22sp"
                 android:textStyle="bold" />
 
             <ImageView

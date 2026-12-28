@@ -44,7 +44,7 @@ object Telefon {
         val konto = KontoStore(ctx)
         return HomesKonto.Teil.values().filter { HomesKonto.an(ctx, it) && konto.stand(it) != null }
             .joinToString(" · ") {
-                ctx.getString(R.string.telefon_synchron, ctx.getString(if (it == HomesKonto.Teil.KALENDER) R.string.telefon_kalender else R.string.telefon_kontakte))
+                ctx.getString(R.string.telefon_synchron, ctx.getString(if (it == HomesKonto.Teil.KALENDER) R.string.telefon_kalender else R.string.kontakte_titel))
             }.ifEmpty { null }
     }
 }

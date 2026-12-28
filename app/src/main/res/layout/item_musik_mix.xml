@@ -32,7 +32,7 @@
             android:layout_height="wrap_content"
             android:text="@string/musik_mix"
             android:textColor="@color/gestaltung_dunkel_ink"
-            android:textSize="24sp" />
+            android:textSize="22sp" />
 
         <TextView
             android:id="@+id/musik_unten"

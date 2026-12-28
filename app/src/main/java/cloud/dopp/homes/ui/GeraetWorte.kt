@@ -75,7 +75,7 @@ object GeraetWorte {
     /** An automation's line under its name: „ausgeschaltet · zuletzt heute 07:30“, „noch nie gelaufen“, „nicht erreichbar“. */
     fun detail(ctx: Context, a: Automation, now: Long): String {
         if (a.weg) return ctx.getString(R.string.wort_nicht_erreichbar)
-        val lief = a.zuletztMs?.let { ctx.getString(R.string.auto_zuletzt, wann(it, now)) } ?: ctx.getString(R.string.auto_nie)
+        val lief = a.zuletztMs?.let { ctx.getString(R.string.wort_zuletzt, wann(it, now)) } ?: ctx.getString(R.string.auto_nie)
         return if (a.an) lief else ctx.getString(R.string.wort_ausgeschaltet) + " · " + lief
     }
 }

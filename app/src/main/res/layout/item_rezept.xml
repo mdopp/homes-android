@@ -16,7 +16,7 @@
 
         <TextView
             android:id="@+id/rezept_titel"
-            style="@style/Text.Homes.Body"
+            style="@style/Text.Homes.Title"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:textColor="@color/gestaltung_ink" />

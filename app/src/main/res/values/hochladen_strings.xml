@@ -42,7 +42,6 @@
     <string name="standort_import_job">Die ZIP wird im Hintergrund auf die Box geladen, auch bei ausgeschaltetem Bildschirm. Wie weit es ist und was daraus wurde, steht in der Benachrichtigung „Hochladen“.</string>
     <!-- Share → „Ins Archiv“ (owner, 2026-11-11): a Facebook or LinkedIn export into the person's archive -->
     <string name="archiv_label">Ins Archiv</string>
-    <string name="archiv_titel">Ins Archiv</string>
     <string name="archiv_laeuft">Verschlüsselt die Datei für dein Archiv und schickt sie zur Box …</string>
     <string name="archiv_facebook">Facebook-Freunde</string>
     <string name="archiv_linkedin">LinkedIn-Kontakte</string>

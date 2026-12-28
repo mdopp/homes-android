@@ -1,13 +1,17 @@
 package cloud.dopp.homes
 
+import android.widget.EditText
+import androidx.test.core.app.ApplicationProvider
 import cloud.dopp.homes.data.ApiClient
 import cloud.dopp.homes.data.ApiClient.Merken
+import cloud.dopp.homes.hoeren.player.HoerenActivity
 import cloud.dopp.homes.ui.ShareActivity
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
+import org.robolectric.Robolectric
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 import java.io.File
@@ -41,6 +45,16 @@ class ShareToHomesTest {
         assertEquals(Merken.Kept("Das ist schon gemerkt: „X“.", null, true), again)
         // a note address that is not https is no link to open
         assertEquals(null, (ApiClient.merkenOutcome(200, """{"kurz":"x","notiz":"javascript:alert(1)"}""") as Merken.Kept).note)
+    }
+
+    /** Owner 2026-12-28: „Seite an Homes teilen startet den hinzufügen für Podcasts Prozess“. */
+    @Test
+    fun aPodcastsPageStartsAddingIt() {
+        val r = ApiClient.merkenOutcome(200, """{"titel":"","art":"podcast","kurz":"","schon":false,"notiz":"","link":"https://pod.example/waldfunk"}""")
+        assertEquals(Merken.Podcast("https://pod.example/waldfunk"), r)
+        val a = Robolectric.buildActivity(HoerenActivity::class.java, HoerenActivity.podcastDazu(ApplicationProvider.getApplicationContext(), "https://pod.example/waldfunk")).setup().get()
+        assertEquals("Podcasts", a.findViewById<cloud.dopp.homes.ui.Kopf>(R.id.hoeren_kopf).text.toString())
+        assertEquals("https://pod.example/waldfunk", a.findViewById<EditText>(R.id.such_feld).text.toString())
     }
 
     @Test

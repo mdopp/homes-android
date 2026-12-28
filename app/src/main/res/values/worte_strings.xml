@@ -4,6 +4,7 @@
     <string name="wort_fertig">Fertig</string>
     <string name="wort_schliessen">Schließen</string>
     <string name="wort_noch_einmal">Noch einmal versuchen</string>
+    <string name="wort_zuletzt">zuletzt %1$s</string>
     <string name="wort_laedt">Lädt …</string>
     <string name="wort_speichert">Speichert …</string>
     <string name="wort_abbrechen">Abbrechen</string>
@@ -19,7 +20,6 @@
     <string name="wort_loeschen">Löschen</string>
     <string name="wort_startet">Startet …</string>
     <string name="wort_anhalten">Anhalten</string>
-    <string name="wort_aendern">Ändern</string>
     <string name="wort_speichern">Speichern</string>
     <string name="wort_sendet">Sendet …</string>
     <string name="wort_anhaengen">Anhängen</string>

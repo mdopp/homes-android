@@ -86,30 +86,15 @@
                     android:layout_height="wrap_content"
                     android:orientation="vertical" />
 
-                <!-- The list's last row (owner 2026-11-27: „Neu nimmt zu viel Platz ein“): a tap opens the
-                     form below in place; a blank tag held to the phone opens it too. -->
-                <TextView
-                    android:id="@+id/ausloeser_neu_zeile"
-                    style="@style/Text.Homes.Body"
+                <!-- Describing one; a sheet asks which kind. A blank tag held to the phone opens the form, too. -->
+                <Button
+                    android:id="@+id/ausloeser_neu"
+                    style="@style/Widget.Homes.Button.Ghost"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:background="?android:attr/selectableItemBackground"
-                    android:paddingTop="@dimen/space_xs"
-                    android:paddingBottom="@dimen/space_xs"
-                    android:text="@string/ausloeser_neu_zeile"
-                    android:textColor="@color/gestaltung_accent" />
-
-                <!-- A WLAN tag (owner 2026-11-27: „Ja WLAN schreiben“): its own form, closed until asked for. -->
-                <TextView
-                    android:id="@+id/ausloeser_wlan_zeile"
-                    style="@style/Text.Homes.Body"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:background="?android:attr/selectableItemBackground"
-                    android:paddingTop="@dimen/space_xs"
-                    android:paddingBottom="@dimen/space_xs"
-                    android:text="@string/wlan_zeile"
-                    android:textColor="@color/gestaltung_accent" />
+                    android:layout_marginTop="@dimen/space_xs"
+                    android:text="@string/ausloeser_schreiben"
+                    android:textColor="@color/gestaltung_ink" />
 
                 <!-- The network's name, its password (masked, „Passwort zeigen“; never saved with the screen's
                      state), open or not, the two plain warnings, the button that answers at once, „Abbrechen“. -->
@@ -126,7 +111,7 @@
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:layout_marginBottom="@dimen/space_xs"
-                        android:text="@string/wlan_titel" />
+                        android:text="@string/wlan_neu" />
 
                     <TextView
                         style="@style/Text.Homes.Body"
@@ -389,7 +374,7 @@
                         android:layout_height="wrap_content"
                         android:fontFamily="monospace"
                         android:textColor="@color/gestaltung_ink"
-                        android:textSize="12sp" />
+                        android:textSize="13sp" />
                 </HorizontalScrollView>
 
                 <Button
@@ -444,7 +429,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginBottom="@dimen/space_xs"
-                    android:text="@string/ausloeser_auto_titel" />
+                    android:text="@string/ausloeser_title" />
 
                 <LinearLayout
                     android:id="@+id/ausloeser_auto_liste"
@@ -587,7 +572,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginBottom="@dimen/space_xs"
-                    android:text="@string/auto_neu_titel" />
+                    android:text="@string/ausloeser_auto_neu" />
 
                 <LinearLayout
                     android:layout_width="match_parent"

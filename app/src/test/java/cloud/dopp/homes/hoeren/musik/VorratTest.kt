@@ -38,10 +38,12 @@ import java.util.concurrent.Executors
 class VorratTest {
     private val app: Application = ApplicationProvider.getApplicationContext()
     private val gefragt = CopyOnWriteArrayList<String>()
+    private val ueber = CopyOnWriteArrayList<String>()
     private val server = MockWebServer().also {
         it.dispatcher = object : Dispatcher() {
             override fun dispatch(request: RecordedRequest): MockResponse {
                 if (request.path!!.contains("/welle/")) return MockResponse().setBody("""{"welle":[5,100]}""")
+                if (request.path!!.contains("/ueber?")) return MockResponse().setResponseCode(503).also { ueber += request.path!! }
                 gefragt += request.path!!.removePrefix("/napi/hoeren/musik/lied/")
                 return if (request.path!!.contains("weg")) MockResponse().setResponseCode(404) else MockResponse().setBody("x".repeat(if (request.path!!.contains("klein")) 100 else 1000))
             }
@@ -105,6 +107,7 @@ class VorratTest {
         s.mitFest(MOrt(Art.LIED, "fest"), true)
         lauf()
         assertEquals(listOf("fest?klein=1"), gefragt.toList())
+        assertEquals("who the band is comes with it", listOf("/napi/hoeren/ueber?band=Bfest"), ueber.toList())
         assertEquals(setOf("fest"), Speicher.von(app).lieder().keys)
     }
 

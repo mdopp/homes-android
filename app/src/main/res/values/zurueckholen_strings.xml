@@ -3,7 +3,6 @@
 <resources>
     <string name="zurueck_title">Sicherung zurückholen</string>
     <string name="zurueck_intro">Für ein neues Handy: Die App holt deine letzte Signal- und WhatsApp-Sicherung von der Box zurück. Bleib dabei im WLAN und lass die App offen.</string>
-    <string name="zurueck_oeffnen">Sicherung zurückholen</string>
 
     <string name="zurueck_laedt">Frage die Box, was bereitliegt …</string>
     <string name="zurueck_signal_bereit">Auf der Box: Sicherung vom %1$s, %2$s.</string>

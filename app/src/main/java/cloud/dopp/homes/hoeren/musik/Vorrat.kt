@@ -19,6 +19,8 @@ import cloud.dopp.homes.data.ServerStore
 import cloud.dopp.homes.hoeren.player.HoerenDienst
 import cloud.dopp.homes.hoeren.player.Speicher
 import cloud.dopp.homes.hoeren.player.Stueck
+import cloud.dopp.homes.hoeren.player.Ueber
+import cloud.dopp.homes.hoeren.player.Wer
 import java.io.IOException
 import java.util.concurrent.TimeUnit
 
@@ -95,7 +97,14 @@ class VorratWorker(ctx: Context, params: WorkerParameters) : Worker(ctx, params)
             fehlt = !laden(l, teuer) || fehlt
             s.neu()
         }
+        baender(s)
         if (isStopped || (fehlt && runAttemptCount < VERSUCHE)) Result.retry() else Result.success()
+    }
+
+    /** Who the bands on the phone are goes along with their songs (owner 2026-12-28). */
+    private fun baender(s: Sammlung) {
+        val da = Speicher.von(applicationContext).lieder().keys
+        s.lieder.filter { it.id in da }.map { it.band }.distinct().forEach { if (!isStopped) Ueber.holen(applicationContext, Wer.BAND, it) }
     }
 
     private fun laden(l: Lied, teuer: Boolean): Boolean = try {

@@ -117,8 +117,9 @@ class SpielerActivity : VonUnten(), SpielerAnsicht.Taten {
         wiedergabe.laufendes()?.takeIf { Stueck.istMusik(it) && Stueck.istMusik(id) }?.let { id = it } // the next song came
         reihe?.zeigen()
         val s = stueck ?: return
-        val z = wiedergabe.stand(s).run { copy(stueck = stueck.copy(web = ablage.seite(s), text = if (s.radio == null) s.text else sender?.takeIf { senderVon == s.radio }?.ganz.orEmpty()), dazu = this@SpielerActivity.dazu?.takeIf { it.lied == s.musik }) }
+        val z = wiedergabe.stand(s).run { copy(stueck = stueck.copy(web = ablage.seite(s), text = if (s.radio == null) s.text else sender?.takeIf { senderVon == s.radio }?.text.orEmpty()), dazu = this@SpielerActivity.dazu?.takeIf { it.lied == s.musik }) }
         ansicht.zeigen(if (sucht == null) z else z.copy(satz = getString(R.string.hoeren_sucht_neueste)))
+        Ueber.quelle(findViewById(R.id.ueber_quelle), sender?.takeIf { s.radio != null && senderVon == s.radio })
         kapitelHolen(s)
         s.radio?.let(::senderHolen)
         dazuHolen(s.musik ?: return)

@@ -207,7 +207,7 @@ class HochladenWorker(ctx: Context, params: WorkerParameters) : Worker(ctx, para
             Auftraege.weg(ctx, a.id)
             datei.delete()
             val inDerMusik = a.ziel == Ziel.MUSIK && ende.first == ctx.getString(R.string.musik_fertig)
-            val woher = ctx.getString(if (a.ziel == Ziel.MUSIK) R.string.musik else R.string.standort_import_title)
+            val woher = ctx.getString(if (a.ziel == Ziel.MUSIK) R.string.musik else R.string.standort_title)
             Stand.fertig(ctx, inDerMusik, "$woher: ${ende.second}")
             Hochladen.sagen(ctx, ende.first, ende.second, a.id)
         }
@@ -270,7 +270,7 @@ class HochladenWorker(ctx: Context, params: WorkerParameters) : Worker(ctx, para
             fortschritt = { f ->
                 when (f) {
                     is Import.Fortschritt.Hochladen -> zeige(a.name, prozent(f.gesendet, f.groesse), rest)
-                    is Import.Fortschritt.Uebernehmen -> zeige(ctx.getString(R.string.standort_import_title), prozent(f.gelesen, f.groesse), rest)
+                    is Import.Fortschritt.Uebernehmen -> zeige(ctx.getString(R.string.standort_title), prozent(f.gelesen, f.groesse), rest)
                 }
             },
             halt = { isStopped },
@@ -280,7 +280,7 @@ class HochladenWorker(ctx: Context, params: WorkerParameters) : Worker(ctx, para
             is Import.Ausgang.Fertig -> ctx.getString(R.string.standort_import_fertig) to r.text
             is Import.Ausgang.Fehler -> nicht to (r.satz ?: ctx.getString(R.string.datei_abgelehnt))
             Import.Ausgang.NichtGekoppelt -> nicht to ctx.getString(R.string.share_not_paired)
-            Import.Ausgang.Still -> ctx.getString(R.string.standort_import_title) to ctx.getString(R.string.standort_import_still)
+            Import.Ausgang.Still -> ctx.getString(R.string.standort_title) to ctx.getString(R.string.standort_import_still)
             Import.Ausgang.Unerreichbar, Import.Ausgang.Angehalten -> null
         }
     }

@@ -11,9 +11,11 @@ import android.view.ContextThemeWrapper
 import android.view.LayoutInflater
 import android.view.View
 import android.widget.EditText
+import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.TextView
 import androidx.core.content.ContextCompat
+import androidx.core.view.isVisible
 import androidx.core.widget.doAfterTextChanged
 import cloud.dopp.homes.R
 import cloud.dopp.homes.auftraege.AuftraegeClient.Antwort
@@ -23,7 +25,7 @@ import kotlin.concurrent.thread
 
 /**
  * The Skills tab of the Aufträge screen (laib ADR 0039 §6; the owner's sketch 2026-12-06, which he liked): the
- * search, the skills by Pflichten, Grundsätze and Wissen, one compact row each, and „Neuer Skill“ at the end; a tap
+ * search, the skills by Pflichten, Grundsätze and Wissen, one compact row each, and the plus in the field for a new one; a tap
  * opens the skill where a card opens (beside the list unfolded, the whole screen folded — never unfolded in place).
  * The detail ends in two buttons, „Bearbeiten“ and „Ausprobieren“: each lays a card on the Auftragsbrett through
  * Homes and opens its chat. Homes and the app decide nothing: a change is a proposal in the Inbox.
@@ -47,10 +49,14 @@ class SkillsAnsicht(private val a: AuftraegeActivity) {
     private val detailFehler: TextView = a.findViewById(R.id.skill_fehler)
     private val bearbeiten: TextView = a.findViewById(R.id.skill_bearbeiten)
     private val ausprobieren: TextView = a.findViewById(R.id.skill_ausprobieren)
+    private val neu: ImageView = a.findViewById<View>(R.id.skills_pane).findViewById(R.id.such_dazu)
     private var neuFehler: String? = null
 
     init {
         suche.setHint(R.string.skills_suchen)
+        neu.imageTintList = a.getColorStateList(R.color.gestaltung_accent) // no AppCompat here: the layout's app:tint does nothing
+        neu.contentDescription = a.getString(R.string.skills_neu)
+        neu.setOnClickListener { los(null, null, NEU) { it.skillNeu() } }
         suche.doAfterTextChanged { listeZeichnen() }
         status.setOnClickListener { if (fehler != null) laden(immer = true) }
         bearbeiten.setOnClickListener { gewaehlt()?.let { s -> los(bearbeiten, detailFehler, BEARBEITEN) { it.skillBearbeiten(s.name, null) } } }
@@ -102,7 +108,7 @@ class SkillsAnsicht(private val a: AuftraegeActivity) {
         listeZeichnen()
     }
 
-    /** The list: its state line (loading, Homes' sentence with a retry, empty, nothing found), the groups, „Neuer Skill“. */
+    /** The list: its state line (loading, Homes' sentence with a retry, empty, nothing found), the groups. */
     fun listeZeichnen() {
         liste.removeAllViews()
         val alle = skills
@@ -111,18 +117,19 @@ class SkillsAnsicht(private val a: AuftraegeActivity) {
         status.text = when {
             alle == null && fehler != null -> fehler + "\n" + a.getString(R.string.skills_nochmal)
             fehler != null -> a.getString(R.string.vorrat_alt, fehler) + "\n" + a.getString(R.string.skills_nochmal)
-            alle == null -> a.getString(R.string.wort_laedt)
+            alle == null || aktion.laeuft == NEU -> a.getString(R.string.wort_laedt)
             alle.isEmpty() -> a.getString(R.string.skills_leer)
             gruppen.isEmpty() -> a.getString(R.string.suche_nichts, q)
             else -> null
         }
         status.visibility = if (status.text.isNullOrEmpty()) View.GONE else View.VISIBLE
+        neu.isVisible = alle != null
+        neu.isEnabled = aktion.laeuft == null
+        neuFehler?.let { liste.addView(fehlerZeile(it)) }
         gruppen.forEach { (art, reihe) ->
             liste.addView(gruppe(art, reihe.size))
             reihe.forEach { liste.addView(zeile(it)) }
         }
-        if (alle != null) liste.addView(neuZeile())
-        neuFehler?.let { liste.addView(fehlerZeile(it)) }
     }
 
     private fun gruppe(art: String, n: Int): TextView {
@@ -132,8 +139,7 @@ class SkillsAnsicht(private val a: AuftraegeActivity) {
             SkillArt.WISSEN -> a.getString(R.string.skills_gruppe_wissen, n)
             else -> a.getString(R.string.skills_gruppe_andere, Skills.gross(art), n)
         }
-        return Ansicht.klein(a, s).apply {
-            setTextColor(farbe(R.color.gestaltung_faint))
+        return Ansicht.einzeilig(a, s, R.style.Text_Homes_Headline).apply {
             val pad = a.resources.getDimensionPixelSize(R.dimen.space_xs)
             setPadding(0, pad * 2, 0, pad / 2)
         }
@@ -154,19 +160,6 @@ class SkillsAnsicht(private val a: AuftraegeActivity) {
         setBackgroundResource(if (s.name == a.skillWahl) R.drawable.row_current else Ansicht.ripple(a))
         contentDescription = s.titel
         setOnClickListener { a.waehleSkill(s.name) }
-    }
-
-    /** „+ Neuer Skill“ at the list's end: a card for the guided interview, which ends in one proposal. */
-    private fun neuZeile(): TextView = Ansicht.einzeilig(a, a.getString(if (aktion.laeuft == NEU) R.string.skills_laeuft else R.string.skills_neu), R.style.Text_Homes_Body).apply {
-        setTextColor(farbe(R.color.gestaltung_accent))
-        val pad = a.resources.getDimensionPixelSize(R.dimen.space_xs)
-        setPadding(0, pad * 2, 0, pad * 2)
-        minHeight = a.resources.getDimensionPixelSize(R.dimen.auftrag_knopf)
-        setBackgroundResource(Ansicht.ripple(a))
-        isEnabled = aktion.laeuft == null
-        setOnClickListener { _ ->
-            los(this, null, NEU) { it.skillNeu() }
-        }
     }
 
     private fun fehlerZeile(satz: String): TextView = Ansicht.klein(a, satz).apply {
@@ -225,12 +218,12 @@ class SkillsAnsicht(private val a: AuftraegeActivity) {
      * Run one button's call ([was]: which one): „läuft …“ on it at once, the others held; the new card's chat opens when
      * Homes answers, or Homes' sentence (or the timeout's) stays under it and the button is free again.
      */
-    private fun los(knopf: TextView, unter: TextView?, was: String, ruf: (AuftraegeClient) -> Antwort<String>) {
+    private fun los(knopf: TextView?, unter: TextView?, was: String, ruf: (AuftraegeClient) -> Antwort<String>) {
         val c = a.client ?: return
         if (!aktion.starte(was)) return
-        knopf.text = a.getString(R.string.skills_laeuft)
-        knopf.isEnabled = false
-        if (unter != null) knoepfe()
+        knopf?.setText(R.string.skills_laeuft)
+        knopf?.isEnabled = false
+        if (unter != null) knoepfe() else listeZeichnen()
         thread(name = "skill-$was") {
             val r = ruf(c)
             a.runOnUiThread {

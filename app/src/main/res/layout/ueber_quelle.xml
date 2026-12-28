@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Where a text on a band, an author or a station stands; a tap opens it (hoeren/player/Ueber.kt). -->
+<TextView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/ueber_quelle"
+    style="@style/Text.Homes.Body"
+    android:layout_width="wrap_content"
+    android:layout_height="wrap_content"
+    android:background="?attr/selectableItemBackground"
+    android:drawablePadding="@dimen/space_xs"
+    android:gravity="center_vertical"
+    android:minHeight="48dp"
+    android:textColor="@color/gestaltung_accent"
+    app:drawableTint="@color/gestaltung_accent" />

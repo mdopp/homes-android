@@ -103,6 +103,10 @@
                 android:layout_height="wrap_content"
                 android:layout_marginTop="@dimen/space_md" />
 
+            <include
+                layout="@layout/ueber_quelle"
+                android:visibility="gone" />
+
             <LinearLayout
                 android:id="@+id/spieler_kapitel_liste"
                 android:layout_width="match_parent"
@@ -290,7 +294,7 @@
                 android:maxLines="1"
                 android:paddingStart="0dp"
                 android:paddingEnd="0dp"
-                android:textSize="12sp"
+                android:textSize="13sp"
                 android:background="?attr/selectableItemBackgroundBorderless"
                 android:drawableTop="@drawable/media3_icon_playback_speed"
                 android:drawablePadding="4dp"
@@ -306,7 +310,7 @@
                 android:maxLines="1"
                 android:paddingStart="0dp"
                 android:paddingEnd="0dp"
-                android:textSize="12sp"
+                android:textSize="13sp"
                 android:background="?attr/selectableItemBackgroundBorderless"
                 android:drawableTop="@drawable/ic_kapitel"
                 android:drawablePadding="4dp"
@@ -322,7 +326,7 @@
                 android:maxLines="1"
                 android:paddingStart="0dp"
                 android:paddingEnd="0dp"
-                android:textSize="12sp"
+                android:textSize="13sp"
                 android:background="?attr/selectableItemBackgroundBorderless"
                 android:drawableTop="@drawable/ic_playlist"
                 android:drawablePadding="4dp"
@@ -339,7 +343,7 @@
                 android:maxLines="1"
                 android:paddingStart="0dp"
                 android:paddingEnd="0dp"
-                android:textSize="12sp"
+                android:textSize="13sp"
                 android:background="?attr/selectableItemBackgroundBorderless"
                 android:drawableTop="@drawable/ic_mond"
                 android:drawablePadding="4dp"
@@ -355,7 +359,7 @@
                 android:maxLines="1"
                 android:paddingStart="0dp"
                 android:paddingEnd="0dp"
-                android:textSize="12sp"
+                android:textSize="13sp"
                 android:background="?attr/selectableItemBackgroundBorderless"
                 android:drawableTop="@drawable/ic_webseite"
                 android:drawablePadding="4dp"
@@ -372,7 +376,7 @@
                 android:maxLines="1"
                 android:paddingStart="0dp"
                 android:paddingEnd="0dp"
-                android:textSize="12sp"
+                android:textSize="13sp"
                 android:background="?attr/selectableItemBackgroundBorderless"
                 android:drawableTop="@drawable/ic_lautsprecher"
                 android:drawablePadding="4dp"

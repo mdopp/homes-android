@@ -51,7 +51,7 @@ object Weitergabe {
     /** What a kept tag carries, in a few words. */
     fun art(a: Activity, i: TagInhalt): String = when (i) {
         is TagInhalt.Wlan -> a.getString(R.string.teilen_art_wlan, i.netz.ssid)
-        is TagInhalt.Homes -> a.getString(R.string.teilen_art_homes)
+        is TagInhalt.Homes -> a.getString(R.string.tag_label)
         is TagInhalt.Fremd -> i.zeilen.first()
     }
 }

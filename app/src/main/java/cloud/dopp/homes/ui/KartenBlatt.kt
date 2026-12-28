@@ -8,6 +8,7 @@ import android.view.ViewGroup
 import android.widget.HorizontalScrollView
 import android.widget.ImageView
 import android.widget.LinearLayout
+import android.widget.TextView
 import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
 import androidx.core.net.toUri
@@ -23,6 +24,7 @@ import cloud.dopp.homes.widget.ActionDialog
 import cloud.dopp.homes.widget.ActionItem
 import cloud.dopp.homes.widget.ActionSheet
 import cloud.dopp.homes.widget.ActionTone
+import cloud.dopp.homes.widget.Frage
 import org.json.JSONObject
 
 /**
@@ -61,6 +63,7 @@ abstract class KartenBlatt(@StringRes titel: Int, seite: String, lesen: Napi.End
     protected fun karten(o: JSONObject, inhalt: ViewGroup) {
         worte(o, FuerDichJson.STUMM).forEach { zeile(inhalt, null, it) }
         objekte(o, FuerDichJson.KARTEN).forEach { k ->
+            if (k.optBoolean(FrageJson.DAZU)) return@forEach dazu(k)
             val zeilen = objekte(k, BlattJson.ZEILEN)
             val titel = HomesHttp.text(k, BlattJson.TITEL)
             val zu = k.optBoolean(FuerDichJson.ZU)
@@ -74,6 +77,23 @@ abstract class KartenBlatt(@StringRes titel: Int, seite: String, lesen: Napi.End
                 }
             }
         }
+    }
+
+    /** The ways something is added, behind one button under the thumb. */
+    private fun dazu(k: JSONObject) {
+        val rand = findViewById<ViewGroup>(R.id.blatt_rand)
+        val b = layoutInflater.inflate(R.layout.gaeste_knopf, rand, false) as TextView
+        val titel = k.optString(BlattJson.TITEL)
+        b.text = titel
+        val wege = objekte(k, BlattJson.ZEILEN).mapNotNull { z -> objekte(z, FuerDichJson.KNOEPFE).firstOrNull()?.let { z.optString(BlattJson.TITEL) to it } }
+        fun los(weg: Pair<String, JSONObject>) {
+            wovon = weg.first
+            druecken(weg.second)
+        }
+        b.setOnClickListener {
+            wege.singleOrNull()?.let(::los) ?: Frage.menue(this, titel, null, wege.map { w -> ActionItem(0, icon = R.drawable.ic_ctl_plus, wort = w.first) to { los(w) } })
+        }
+        rand.addView(b)
     }
 
     private fun eintrag(karte: ViewGroup, z: JSONObject, teil: String?) {

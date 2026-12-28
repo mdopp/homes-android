@@ -7,12 +7,10 @@ import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
 import android.os.SystemClock
-import android.text.InputType
 import android.view.View
 import android.widget.EditText
 import android.widget.TextView
 import androidx.activity.addCallback
-import androidx.annotation.StringRes
 import androidx.core.net.toUri
 import androidx.core.view.isVisible
 import androidx.core.widget.doAfterTextChanged
@@ -55,7 +53,7 @@ import cloud.dopp.homes.widget.Frage
  * „Hören“, the one page for music, podcasts, books and radio (owner 2026-12-25: „Könnte da nicht einiges direkt in die
  * "Musik" integriert werden?“): its parts ([Reiter]) stay on top, one field searches them all, plus adds. On pages of
  * their own: what was heard ([GEHOERT]), one podcast ([FEED]), one author's books ([AUTOR]), the stations to add and
- * delete ([SENDER]). It stands at once from what the phone knows and asks Homes and the publishers behind it. A tap
+ * delete ([DAZU]). It stands at once from what the phone knows and asks Homes and the publishers behind it. A tap
  * plays, the sign beside it keeps the piece on the phone, then plays it right here; stop puts it out of „Weiter“.
  */
 class HoerenActivity : MusikSeite(), ListeTaten {
@@ -68,8 +66,8 @@ class HoerenActivity : MusikSeite(), ListeTaten {
     private val geaendert: () -> Unit = { zeichnen() }
     private lateinit var suche: EditText
     private lateinit var ort: Ort
-    /** The stations found for the word in the field; null: none looked for. */
-    private var gefunden: List<Pair<Stueck, Boolean>>? = null
+    /** What was found for the words in the field, to be added; null: nothing looked for. */
+    private var gefunden: List<Zeile.Fund>? = null
     private val suchUhr = Handler(Looper.getMainLooper())
     private var gezeigt: Pair<Ort, String>? = null
 
@@ -96,30 +94,36 @@ class HoerenActivity : MusikSeite(), ListeTaten {
             adapter = ansicht
             itemAnimator = null
         }
-        ort = Ort(Reiter.entries[(savedInstanceState ?: intent.extras)?.getInt(REITER) ?: 0], intent.getStringExtra(FEED), intent.getStringExtra(AUTOR), intent.getBooleanExtra(SENDER, false), intent.getBooleanExtra(GEHOERT, false))
+        ort = Ort(Reiter.entries[(savedInstanceState ?: intent.extras)?.getInt(REITER) ?: 0], intent.getStringExtra(FEED), intent.getStringExtra(AUTOR), Reiter.entries.getOrNull(intent.getIntExtra(DAZU, -1)), intent.getBooleanExtra(GEHOERT, false))
         val kopf = findViewById<Kopf>(R.id.hoeren_kopf)
         kopf.gross = Kopf.vonAussen(this, savedInstanceState) && ort.teil
-        (ort.autor ?: ablage.podcasts.firstOrNull { it.feed == ort.feed }?.titel)?.let { kopf.text = it }
         werIstDas(ort.autor.orEmpty())
         suche = findViewById(R.id.such_feld)
-        suche.setHint(R.string.hoeren_suche)
+        benennen(kopf)
         onBackPressedDispatcher.addCallback(this) { zurueck() }
-        if (gast) suche.setHint(R.string.hoeren_suche_gast)
-        if (ort.gehoert) kopf.text = getString(R.string.gehoert_titel)
         findViewById<View>(R.id.such_dazu).run {
             contentDescription = getString(R.string.hoeren_hinzufuegen)
             isVisible = ort.teil && !gast
             setOnClickListener { hinzufuegen() }
         }
         findViewById<View>(R.id.such_zeile).isVisible = !ort.gehoert
-        if (ort.sender) {
-            kopf.text = getString(R.string.radio_sender)
-            suche.setHint(R.string.radio_name)
-        }
-        suche.doAfterTextChanged { if (ort.sender) senderSuchen() else zeichnen() }
+        suche.doAfterTextChanged { if (ort.dazu != null) finden() else zeichnen() }
         REITER_KNOEPFE.forEach { (id, r) -> findViewById<View>(id).setOnClickListener { zu(r) } }
+        findViewById<View>(R.id.hoeren_sortieren).setOnClickListener { sortieren() }
         leiste = LaeuftGerade(this) { zeichnen() }
         zu(ort.reiter)
+        if (savedInstanceState == null) intent.getStringExtra(LINK)?.let(suche::setText)
+    }
+
+    /** What the page is called and what its field finds. */
+    private fun benennen(kopf: Kopf) {
+        val podcasts = ort.dazu == Reiter.PODCASTS
+        when {
+            ort.dazu != null -> kopf.text = getString(if (podcasts) R.string.hoeren_podcasts else R.string.radio_sender)
+            ort.gehoert -> kopf.text = getString(R.string.gehoert_titel)
+            else -> (ort.autor ?: ablage.podcasts.firstOrNull { it.feed == ort.feed }?.titel)?.let { kopf.text = it }
+        }
+        suche.setHint(if (podcasts) R.string.hoeren_dazu_name else if (ort.dazu != null) R.string.radio_name else if (gast) R.string.hoeren_suche_gast else R.string.hoeren_suche)
     }
 
     /** A word searched for is a step of its own. */
@@ -212,6 +216,7 @@ class HoerenActivity : MusikSeite(), ListeTaten {
         val wo = ort
         val worte = suche.text.toString()
         findViewById<View>(R.id.hoeren_reiter).isVisible = wo.teil && worte.isBlank()
+        findViewById<View>(R.id.hoeren_sortieren).isVisible = wo.reiter == Reiter.BUECHER && ablage.buecher.isNotEmpty()
         findViewById<View>(R.id.hoeren_reiter_musik).isVisible = hat(KannKey.MUSIK_FUER_DICH, KannKey.MUSIK)
         findViewById<View>(R.id.hoeren_reiter_podcasts).isVisible = hat(KannKey.PODCASTS)
         findViewById<View>(R.id.hoeren_reiter_buecher).isVisible = hat(KannKey.PODCASTS) && !gast
@@ -222,7 +227,7 @@ class HoerenActivity : MusikSeite(), ListeTaten {
             val speicher = Speicher.von(applicationContext)
             val liste = Liste(applicationContext, ablage, speicher, ohneNetz, spielt)
             val lied = spielt?.takeIf(Stueck::istMusik)?.removePrefix(Stueck.musikId(""))
-            val zeilen = if (wo.sender) liste.senderSeite(treffer, worte).map(MZeile::Andere) else Alles(applicationContext, ablage, sammlung, liste, Seiten(applicationContext, sammlung, lied, speicher.lieder(), ohneNetz || Lieder.ohneNetz(this))).zeilen(wo, worte)
+            val zeilen = if (wo.dazu != null) liste.dazuSeite(wo.dazu, treffer, worte).map(MZeile::Andere) else Alles(applicationContext, ablage, sammlung, liste, Seiten(applicationContext, sammlung, lied, speicher.lieder(), ohneNetz || Lieder.ohneNetz(this))).zeilen(wo, worte)
             runOnUiThread {
                 val woanders = gezeigt != wo to worte
                 gezeigt = wo to worte
@@ -254,13 +259,18 @@ class HoerenActivity : MusikSeite(), ListeTaten {
         }
     }
 
-    override fun halten(s: Stueck) = if (s.radio != null) KachelIcon.sender(this, s) else if (gast) Unit else loeschen(s.titel, getString(R.string.hoeren_weg_frage)) { hinten.execute { Laden.weg(applicationContext, s) } }
+    override fun halten(s: Stueck) = if (s.radio != null) senderHalten(s) else if (gast) Unit else Frage.weg(this, s.titel, R.string.hoeren_weg_frage) { hinten.execute { Laden.weg(applicationContext, s) } }
 
-    private fun loeschen(was: String, frage: String, @StringRes wort: Int = R.string.wort_loeschen, dann: () -> Unit) {
-        Frage.ja(this, was, frage, ActionItem(wort, ActionTone.PRIMARY, icon = R.drawable.ic_nicht), dann = dann)
-    }
+    /** A station held: its icon, and, for the house, out of the list. */
+    private fun senderHalten(s: Stueck) = if (gast) KachelIcon.sender(this, s) else Frage.menue(
+        this, s.titel, null,
+        listOf(
+            ActionItem(R.string.kachel_als_icon, icon = R.drawable.ic_ctl_plus) to { KachelIcon.sender(this, s) },
+            ActionItem(R.string.radio_aus_liste, icon = R.drawable.ic_nicht) to { Frage.weg(this, s.titel, R.string.radio_weg_frage) { senderWeg(s) } },
+        ),
+    )
 
-    override fun oeffnen(o: Ort) = startActivity(intent(this, o.reiter).putExtra(FEED, o.feed).putExtra(AUTOR, o.autor).putExtra(SENDER, o.sender).putExtra(GEHOERT, o.gehoert))
+    override fun oeffnen(o: Ort) = startActivity(intent(this, o.reiter).putExtra(FEED, o.feed).putExtra(AUTOR, o.autor).putExtra(DAZU, o.dazu?.ordinal ?: -1).putExtra(GEHOERT, o.gehoert))
 
     override fun oeffnen(o: MOrt) = when (o.art) {
         Art.GEHOERT -> oeffnen(Ort(gehoert = true))
@@ -278,10 +288,10 @@ class HoerenActivity : MusikSeite(), ListeTaten {
     /** Plus: everything that can be put here, each where it is done. */
     private fun hinzufuegen() {
         val b = LiedBlatt(this, getString(R.string.hoeren_hinzufuegen), getString(R.string.hoeren_was_dazu))
-        if (hat(KannKey.PODCASTS)) b.mit(R.drawable.ic_modul_podcasts, getString(R.string.hoeren_dazu_podcast)) { neu() }
-        if (ablage.sender != null) b.mit(R.drawable.ic_lautsprecher, getString(R.string.radio_sender)) { oeffnen(Ort(sender = true)) }
+        if (hat(KannKey.PODCASTS)) b.mit(R.drawable.ic_modul_podcasts, getString(R.string.hoeren_dazu_podcast)) { oeffnen(Ort(dazu = Reiter.PODCASTS)) }
+        if (ablage.sender != null) b.mit(R.drawable.ic_radio, getString(R.string.radio_sender)) { oeffnen(Ort(dazu = Reiter.RADIO)) }
         if (hat(KannKey.PLATTE, KannKey.DISCOGS)) b.mit(R.drawable.ic_modul_platte, getString(R.string.hoeren_dazu_platte)) { startActivity(Intent(this, PlatteActivity::class.java)) }
-        if (hat(KannKey.PODCASTS)) b.mit(R.drawable.ic_modul_netzlaufwerk, getString(R.string.hoeren_dazu_buch)) { buchDazu() }
+        if (hat(KannKey.PODCASTS)) b.mit(R.drawable.ic_buch, getString(R.string.hoeren_dazu_buch)) { buchDazu() }
         if (hat(KannKey.MUSIK)) {
             b.mit(R.drawable.ic_modul_musik, getString(R.string.musik_dateien)) { oeffnen(MOrt(Art.DATEIEN)) }
             b.mit(R.drawable.ic_wunsch, getString(R.string.wort_wunsch)) { wuenschen("") }
@@ -294,9 +304,7 @@ class HoerenActivity : MusikSeite(), ListeTaten {
         ActionDialog.show(this, getString(R.string.hoeren_dazu_buch), getString(R.string.hoeren_dazu_buch_wie), ActionSheet(auf), { ZuhauseActivity.oeffnen(this) }, {}, paintScrim = false)
     }
 
-    override fun sortieren() = Frage.wahl(this, R.string.musik_sortieren, Ordnung.entries.map { getString(it.wort) }, ablage.ordnung.ordinal) { ablage.ordnen(Ordnung.entries[it]) }
-
-    override fun neu() = Frage.wort(this, getString(R.string.hoeren_dazu), Frage.Feld(R.string.hoeren_link, art = InputType.TYPE_TEXT_VARIATION_URI), ActionItem(R.string.hoeren_abonnieren, ActionTone.PRIMARY, icon = R.drawable.ic_ctl_plus), dann = ::abonnieren)
+    private fun sortieren() = Frage.wahl(this, R.string.musik_sortieren, Ordnung.entries.map { getString(it.wort) }, ablage.ordnung.ordinal) { ablage.ordnen(Ordnung.entries[it]) }
 
     private fun abonnieren(link: String) {
         sagen(getString(R.string.hoeren_abonniert_gerade), false)
@@ -305,33 +313,34 @@ class HoerenActivity : MusikSeite(), ListeTaten {
             if (a is Antwort.Ok) Abgleich.holen(applicationContext)
             runOnUiThread {
                 sagen(antwort(a), false)
+                gefunden = gefunden?.map { if (a is Antwort.Ok && it.podcast == link) it.copy(unten = getString(R.string.hoeren_dazu_schon), da = true) else it }
+                zeichnen()
             }
         }
     }
 
-    /** Asks Homes for stations once the typing rests; what was typed over meanwhile is dropped. */
-    private fun senderSuchen() {
+    /** Asks Homes for stations or podcasts once the typing rests; what was typed over meanwhile is dropped. A link finds the podcast behind it. */
+    private fun finden() {
         val was = suche.text.toString().trim()
+        val podcasts = ort.dazu == Reiter.PODCASTS
         suchUhr.removeCallbacksAndMessages(null)
-        sagen(if (was.isEmpty()) null else getString(R.string.radio_sucht), false)
-        if (was.isEmpty()) {
+        val leer = was.isEmpty()
+        sagen(if (leer) null else getString(if (podcasts) R.string.hoeren_dazu_sucht else R.string.radio_sucht), false)
+        if (leer) {
             gefunden = null
             return zeichnen()
         }
         suchUhr.postDelayed({
-            bitten({ it.senderSuchen(was) }) { a ->
+            val liste = Liste(applicationContext, ablage, Speicher.von(applicationContext), ohneNetz)
+            bitten({ c -> if (podcasts) c.podcastsSuchen(Liste.link(was) ?: was).dann { l -> Antwort.Ok(l.map { liste.fund(it) }) } else c.senderSuchen(was).dann { l -> Antwort.Ok(l.map { (s, da) -> liste.fund(s, da) }) } }) { a ->
                 if (was != suche.text.toString().trim()) return@bitten
                 gefunden = if (a is Antwort.Ok) a.wert else null
-                sagen(if (a is Antwort.Ok) null else antwort(a), a !is Antwort.Ok, tat = ::senderSuchen)
+                sagen(if (a is Antwort.Ok) null else antwort(a), a !is Antwort.Ok, tat = ::finden)
             }
         }, TIPPT)
     }
 
-    override fun sender(z: Zeile.Sender) = if (z.eigen) {
-        loeschen(z.stueck.titel, getString(R.string.radio_weg_frage)) { senderWeg(z.stueck) }
-    } else {
-        senderDazu(z.stueck)
-    }
+    override fun dazu(z: Zeile.Fund) = z.sender?.let(::senderDazu) ?: abonnieren(z.podcast)
 
     private fun senderDazu(s: Stueck) {
         sagen(getString(R.string.radio_dazu_laeuft, s.titel), false)
@@ -351,7 +360,7 @@ class HoerenActivity : MusikSeite(), ListeTaten {
         hinten.execute {
             val c = HoerenClient.fuer(this)
             val a = c?.let(was)
-            if (c != null && a is Antwort.Ok) Abgleich.radio(ablage, c)
+            if (c != null && a is Antwort.Ok && ort.dazu != Reiter.PODCASTS) Abgleich.radio(ablage, c)
             runOnUiThread {
                 dann(a)
                 zeichnen()
@@ -368,7 +377,7 @@ class HoerenActivity : MusikSeite(), ListeTaten {
 
     override fun alsIcon(feed: String) = KachelIcon.podcast(this, feed)
 
-    override fun beenden(p: Podcast) = loeschen(p.titel, getString(R.string.hoeren_ende_frage), R.string.hoeren_beenden) {
+    override fun beenden(p: Podcast) = Frage.weg(this, p.titel, R.string.hoeren_ende_frage, R.string.hoeren_beenden) {
         sagen(getString(R.string.hoeren_endet), false)
         hinten.execute {
             val a = HoerenClient.fuer(this)?.beenden(p.feed)
@@ -383,7 +392,8 @@ class HoerenActivity : MusikSeite(), ListeTaten {
 
         private const val FEED = "feed"
         private const val AUTOR = "autor"
-        private const val SENDER = "sender"
+        private const val DAZU = "dazu"
+        private const val LINK = "link"
         private const val REITER = "reiter"
         private const val GEHOERT = "gehoert"
         private val REITER_KNOEPFE = mapOf(R.id.hoeren_reiter_alles to Reiter.ALLES, R.id.hoeren_reiter_musik to Reiter.MUSIK, R.id.hoeren_reiter_podcasts to Reiter.PODCASTS, R.id.hoeren_reiter_buecher to Reiter.BUECHER, R.id.hoeren_reiter_radio to Reiter.RADIO)
@@ -401,6 +411,9 @@ class HoerenActivity : MusikSeite(), ListeTaten {
         fun vergessen() {
             gefragt = 0
         }
+
+        /** The page that adds a podcast, with the one behind [link] looked for. */
+        fun podcastDazu(ctx: Context, link: String) = intent(ctx).putExtra(DAZU, Reiter.PODCASTS.ordinal).putExtra(LINK, link)
 
         fun podcast(ctx: Context, feed: String) = intent(ctx, Reiter.PODCASTS).putExtra(FEED, feed)
 

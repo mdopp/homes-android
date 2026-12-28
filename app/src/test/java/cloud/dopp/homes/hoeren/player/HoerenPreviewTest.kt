@@ -112,10 +112,8 @@ class HoerenPreviewTest {
         override fun laden(s: Stueck, tat: Tat) { getippt += "$tat ${s.titel}" }
         override fun halten(s: Stueck) { getippt += "halten ${s.titel}" }
         override fun weglegen(s: Stueck) { getippt += "weg ${s.titel}" }
-        override fun oeffnen(o: Ort) { getippt += "oeffnen ${o.feed ?: o.autor ?: if (o.sender) "sender" else null}" }
-        override fun neu() { getippt += "neu" }
-        override fun sender(z: Zeile.Sender) { getippt += (if (z.eigen) "weg " else "dazu ") + z.stueck.titel }
-        override fun sortieren() { getippt += "sortieren" }
+        override fun oeffnen(o: Ort) { getippt += "oeffnen ${o.feed ?: o.autor ?: o.dazu}" }
+        override fun dazu(z: Zeile.Fund) { getippt += "dazu " + z.titel }
         override fun immer(p: Podcast, an: Boolean) { getippt += "immer $an" }
         override fun beenden(p: Podcast) { getippt += "ende ${p.titel}" }
         override fun webseite(p: Podcast) { getippt += "web ${p.seite}" }
@@ -138,6 +136,7 @@ class HoerenPreviewTest {
         v.findViewById<View>(R.id.hoeren_reiter).isVisible = reiter != null
         reiter?.let { v.findViewById<View>(it).isSelected = true }
         v.findViewById<View>(R.id.hoeren_reiter_radio).isVisible = Ablage.von(app).sender != null
+        if (kopf == "Podcasts" && reiter == null) v.findViewById<TextView>(R.id.such_feld).setHint(R.string.hoeren_dazu_name)
         if (kopf == "Radiosender") v.findViewById<TextView>(R.id.such_feld).setHint(R.string.radio_name)
         v.findViewById<TextView>(R.id.such_feld).text = suche
         laeuft?.let {
@@ -184,12 +183,9 @@ class HoerenPreviewTest {
             is Zeile.Reihe -> it.stueck.titel
             is Zeile.Gruppe -> it.titel + ": " + it.unten
             is Zeile.Satz -> it.text
-            is Zeile.Sortiert -> "sortiert"
             is Zeile.Abo -> "abo"
             is Zeile.Wer -> "wer"
-            Zeile.Neu -> "neu"
-            Zeile.Aendern -> "ändern"
-            is Zeile.Sender -> (if (it.eigen) "- " else if (it.da) "= " else "+ ") + it.stueck.titel
+            is Zeile.Fund -> (if (it.da) "= " else "+ ") + it.titel
         }
     }
 
@@ -358,13 +354,12 @@ class HoerenPreviewTest {
     }
 
     @Test
-    fun thePodcastsAndAWayToAddOne() {
+    fun thePodcasts() {
         val z = zeilen(Ort(Reiter.PODCASTS))
         assertEquals(listOf("Politik der Woche", "Wissen am Morgen"), z.filterIsInstance<Zeile.Gruppe>().map { it.titel })
-        assertEquals(Zeile.Neu, z.last())
         val v = liste(z, reiter = R.id.hoeren_reiter_podcasts, name = "podcasts")
-        v.findViewById<RecyclerView>(R.id.hoeren_liste).run { listOf(3, 5).forEach { findViewHolderForAdapterPosition(it)!!.itemView.performClick() } }
-        assertEquals(listOf("oeffnen $feed", "neu"), getippt)
+        v.findViewById<RecyclerView>(R.id.hoeren_liste).findViewHolderForAdapterPosition(z.indexOfFirst { it is Zeile.Gruppe })!!.itemView.performClick()
+        assertEquals(listOf("oeffnen $feed"), getippt)
     }
 
     private val nord = Stueck.radio("http://nord.example/live", "Radio Nord", null, "https://nord.example/live", "Pop, Rock · Bremen")
@@ -378,37 +373,59 @@ class HoerenPreviewTest {
         val a = Ablage.von(app)
         a.senderVonHomes(listOf(nord, alt))
         val z = Liste(ctx, a, Speicher.von(app), false, nord.id).zeilen(Ort(Reiter.RADIO))
-        assertEquals(listOf("Radio Nord", "Welle Alt", "ändern"), titel(z))
+        assertEquals(listOf("Radio Nord", "Welle Alt"), titel(z))
         assertEquals(listOf("Pop, Rock · Bremen" to Tat.SPIELT, "Nur auf Lautsprechern" to Tat.DA), z.filterIsInstance<Zeile.Reihe>().map { it.unten to it.tat })
         val v = liste(z, reiter = R.id.hoeren_reiter_radio, laeuft = Spielstand(nord, 0.0, 0.0, spielt = true, springt = false), name = "radio")
         assertEquals("live has no pause", "Stoppen: Radio Nord", knopf(v, 0).contentDescription)
         assertEquals("Stoppen", v.findViewById<View>(R.id.laeuft_pause).contentDescription)
         knopf(v, 1).performClick()
-        v.findViewById<RecyclerView>(R.id.hoeren_liste).findViewHolderForAdapterPosition(2)!!.itemView.performClick()
-        assertEquals(listOf("DA Welle Alt", "oeffnen sender"), getippt)
+        assertEquals(listOf("DA Welle Alt"), getippt)
         assertEquals(listOf("# Radio", "Radio Nord"), titel(suchen("nord")))
         a.senderVonHomes(emptyList())
-        assertEquals(listOf(app.getString(R.string.radio_leer), "ändern"), titel(zeilen(Ort(Reiter.RADIO))))
+        assertEquals(listOf(app.getString(R.string.radio_leer)), titel(zeilen(Ort(Reiter.RADIO))))
     }
 
     @Test
-    fun stationsAreAddedAndDeletedOnOnePage() {
+    fun stationsAreAddedOnTheirPage() {
         val a = Ablage.von(app)
         a.senderVonHomes(listOf(nord, alt))
         val l = Liste(ctx, a, Speicher.von(app), false)
-        val eigene = l.senderSeite(null)
-        assertEquals(listOf(app.getString(R.string.radio_wie), "# Eure Sender", "- Radio Nord", "- Welle Alt"), titel(eigene))
-        var v = liste(eigene, kopf = "Radiosender", reiter = null, name = "sender")
-        assertEquals("Löschen: Radio Nord", knopf(v, 2).contentDescription)
-        knopf(v, 2).performClick()
+        val eigene = l.dazuSeite(Reiter.RADIO, null)
+        assertEquals(listOf(app.getString(R.string.radio_wie)), titel(eigene))
+        liste(eigene, kopf = "Radiosender", reiter = null, name = "sender")
         val neu = Stueck.radio("https://see.example/live", "Radio Nordsee", null, null, "Klassik · Hamburg")
-        val treffer = l.senderSeite(listOf(nord to false, neu to false))
+        val treffer = l.dazuSeite(Reiter.RADIO, listOf(l.fund(nord, false), l.fund(neu, false)), "nord")
         assertEquals("what the house has is not offered again", listOf("= Radio Nord", "+ Radio Nordsee"), titel(treffer))
-        v = liste(treffer, kopf = "Radiosender", reiter = null, suche = "nord", name = "sender-suche")
+        val v = liste(treffer, kopf = "Radiosender", reiter = null, suche = "nord", name = "sender-suche")
         assertFalse(knopf(v, 0).isClickable)
         knopf(v, 1).performClick()
-        assertEquals(listOf("weg Radio Nord", "dazu Radio Nordsee"), getippt)
-        assertEquals(listOf(app.getString(R.string.suche_nichts, "xyz")), titel(l.senderSeite(emptyList(), "xyz")))
+        assertEquals(listOf("dazu Radio Nordsee"), getippt)
+        assertEquals(listOf(app.getString(R.string.suche_nichts, "xyz")), titel(l.dazuSeite(Reiter.RADIO, emptyList(), "xyz")))
+    }
+
+    /** Owner 2026-12-28: „nicht nur url sondern auch über den Namen starten und eine Vorschlag Liste bekommen“. */
+    @Test
+    fun podcastsAreFoundByTheirName() {
+        val l = Liste(ctx, Ablage.von(app), Speicher.von(app), false)
+        liste(l.dazuSeite(Reiter.PODCASTS, null), kopf = "Podcasts", reiter = null, name = "podcast-dazu")
+        malen("/wald", Color.rgb(60, 120, 80), "W")
+        malen("/funk", Color.rgb(217, 101, 59), "F")
+        val treffer = l.dazuSeite(
+            Reiter.PODCASTS,
+            listOf(
+                PodcastFund("https://a.example/1", "Waldfunk", "Ida Falk & Tom Reh", "/wald", 212, "2999-01-01"),
+                PodcastFund("https://a.example/2", "Waldfunk Spezial", "Ida Falk", "/funk", 1, "2999-01-01", da = true),
+                PodcastFund("https://a.example/3", "Der alte Waldfunk", zuletzt = "2019-05-01"),
+            ).map(l::fund),
+            "waldfunk",
+        )
+        assertEquals(listOf("+ Waldfunk", "= Waldfunk Spezial", "+ Der alte Waldfunk"), titel(treffer))
+        assertEquals(listOf("Ida Falk & Tom Reh · 212 Folgen", "Hast du schon", "zuletzt 2019"), treffer.map { (it as Zeile.Fund).unten })
+        val v = liste(treffer, kopf = "Podcasts", reiter = null, suche = "waldfunk", name = "podcast-suche")
+        knopf(v, 0).performClick()
+        assertFalse(knopf(v, 1).isClickable)
+        assertEquals(listOf("dazu Waldfunk"), getippt)
+        assertEquals("a name with a dot is no link", listOf(null, null, "https://pod.example/x", "http://a.example/y"), listOf("Dr. Wald", "Wald.Funk", "pod.example/x", "Waldfunk http://a.example/y").map(Liste::link))
     }
 
     /** The owner's sketch 2026-12-25: heart, the songs beside, what comes next, the sleep timer. */
@@ -539,7 +556,7 @@ class HoerenPreviewTest {
         regal()
         val a = Ablage.von(app)
         val z = zeilen(Ort(Reiter.BUECHER))
-        assertEquals(listOf("sortiert", "Ida Falk: 3 Hörbücher", "# Einzelne Hörbücher", "Der weiße Wal", "Die geheime Insel"), titel(z))
+        assertEquals(listOf("Ida Falk: 3 Hörbücher", "# Einzelne Hörbücher", "Der weiße Wal", "Die geheime Insel"), titel(z))
         liste(z, reiter = R.id.hoeren_reiter_buecher, name = "buecher")
         val falk = zeilen(Ort(autor = "Ida Falk"))
         assertEquals("as one counts", listOf(1, 2, 10).map { "Die Sternwarte, Band $it" }, titel(falk))
@@ -552,7 +569,7 @@ class HoerenPreviewTest {
         a.ordnen(Ordnung.DAZU)
         assertEquals(listOf(2, 1, 10).map { "Die Sternwarte, Band $it" }, titel(zeilen(Ort(autor = "Ida Falk")).drop(1)))
         a.ordnen(Ordnung.GEHOERT)
-        assertEquals("Der weiße Wal", titel(zeilen(Ort(Reiter.BUECHER)))[3])
+        assertEquals("Der weiße Wal", titel(zeilen(Ort(Reiter.BUECHER)))[2])
     }
 
     /** Owner's phone, 2026-12-24: „Abbrechen“ and „Löschen“ stood black on grey. */
@@ -562,11 +579,11 @@ class HoerenPreviewTest {
         val a = Robolectric.buildActivity(HoerenActivity::class.java).setup().get()
         a.halten(eins)
         val d = ShadowDialog.getLatestDialog()
-        assertEquals(a.getColor(R.color.gestaltung_accent_ink), d.findViewById<TextView>(R.id.ar_label).currentTextColor)
+        assertEquals(a.getColor(R.color.gestaltung_bad), d.findViewById<TextView>(R.id.ar_label).currentTextColor)
         malen(d.window!!.decorView, "frage", h = 700)
-        a.sortieren()
+        a.findViewById<View>(R.id.hoeren_sortieren).performClick()
         malen(ShadowDialog.getLatestDialog().window!!.decorView, "sortieren", h = 700)
-        a.neu()
+        a.findViewById<View>(R.id.such_dazu).performClick()
         malen(ShadowDialog.getLatestDialog().window!!.decorView, "dazu", h = 700)
     }
 
@@ -633,14 +650,17 @@ class HoerenPreviewTest {
         val v = LayoutInflater.from(dunkel).inflate(R.layout.item_ueber, null)
         val (text, mehr) = v.findViewById<TextView>(R.id.ueber_text) to v.findViewById<TextView>(R.id.ueber_mehr)
         Ueber.zeigen(v, Ueber(FALK, "Wikipedia", "https://example.org/falk"))
-        assertEquals(listOf<Any>(3, "Mehr lesen"), listOf(text.maxLines, mehr.text.toString()))
+        val quelle = v.findViewById<TextView>(R.id.ueber_quelle)
+        assertEquals(listOf<Any>(3, "Mehr lesen", "Wikipedia"), listOf(text.maxLines, mehr.text.toString(), quelle.text.toString()))
+        assertTrue("the source opens before one unfolds", quelle.hasOnClickListeners())
         mehr.performClick()
-        assertEquals("Wikipedia", mehr.text.toString())
+        assertEquals(View.GONE, mehr.visibility)
         assertTrue(text.maxLines > 100)
         v.performClick()
         assertEquals(3, text.maxLines)
         Ueber.zeigen(v, Ueber("Kurz gesagt.", "Wikipedia", null))
-        assertEquals("nothing more to read", "Wikipedia", mehr.text.toString())
+        assertEquals("nothing more to read", View.GONE, mehr.visibility)
+        assertFalse("no page to open", quelle.isClickable)
     }
 
     /** What the phone was told stays; a box that knows nothing is not asked at every look. */
@@ -652,6 +672,10 @@ class HoerenPreviewTest {
         assertFalse(Ueber.holen(app, Wer.BAND, "Nordlicht"))
         Ueber.merken(app, Wer.BAND, "Nordlicht", org.json.JSONObject().put("text", "Eine Band."))
         assertEquals("Eine Band.", Ueber.gemerkt(app, Wer.BAND, "Nordlicht")?.text)
+        val datei = java.io.File(app.filesDir, "ueber").listFiles()!!.single()
+        datei.setLastModified(System.currentTimeMillis() - 4L * 24 * 60 * 60 * 1000)
+        assertFalse("no line to ask on", Ueber.holen(app, Wer.BAND, "Nordlicht"))
+        assertEquals("what is old stays until there is something new", "Eine Band.", Ueber.gemerkt(app, Wer.BAND, "Nordlicht")?.text)
         assertNull("the author of that name is another", Ueber.gemerkt(app, Wer.AUTOR, "Nordlicht"))
         Ueber.vergessen(app)
         assertNull(Ueber.gemerkt(app, Wer.BAND, "Nordlicht"))
@@ -671,8 +695,8 @@ class HoerenPreviewTest {
     @Test
     fun aStationSaysWhatItIs() {
         val u = Ueber("Radio Nord ist ein Hörfunksender aus Kiel. Er spielt Musik von der Küste und bringt jede Stunde Nachrichten.", "Wikipedia", null)
-        val v = spieler(Spielstand(nord.copy(text = u.ganz), 0.0, 0.0, spielt = true, bild = Bilder.quellen(Ablage.von(app), nord)), "radio-ueber")
-        assertTrue(texte(v).contains(u.ganz))
+        val v = spieler(Spielstand(nord.copy(text = u.text), 0.0, 0.0, spielt = true, bild = Bilder.quellen(Ablage.von(app), nord)), "radio-ueber")
+        assertTrue(texte(v).contains(u.text))
     }
 
     @Test

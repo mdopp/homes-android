@@ -10,7 +10,6 @@
     <string name="teilen_kein_qr">Nur per NFC, ohne QR-Code</string>
     <string name="teilen_halte">Halte das andere Telefon an deins … noch %1$s</string>
     <string name="teilen_art_wlan">WLAN „%1$s“</string>
-    <string name="teilen_art_homes">Homes-Tag</string>
     <string name="teilen_geteilt">Geteilt.</string>
     <string name="teilen_abgelaufen">Abgelaufen.</string>
 
@@ -85,7 +84,6 @@
     <string name="austausch_feld_firma">Firma</string>
     <string name="austausch_feld_spitznamen">Spitznamen</string>
     <string name="austausch_feld_profile">Gamer-Tags</string>
-    <string name="austausch_feld_wlan">Gast-WLAN</string>
     <string name="austausch_wartet">Wartet auf die Daten …</string>
     <string name="austausch_nur_geben">Fertig? Dann Beenden.</string>
     <!-- What the guest sent: the card (owner feedback 2026-11-28). -->
@@ -112,10 +110,8 @@
     <string name="kurz_erfragen">Kontaktdaten erfragen</string>
 
     <!-- „Einladen“ (EinladenActivity, an admin's) -->
-    <string name="einladen_konto">Gehört jemand fest zu euch? Konto anlegen</string>
     <string name="gaeste">Gäste</string>
     <string name="gaeste_einladen">Gast einladen</string>
-    <string name="gaeste_keiner">Gerade ist niemand eingeladen.</string>
     <string name="gaeste_vorbei">Vorbei</string>
     <string name="gaeste_darf">Darf</string>
     <string name="gaeste_dabei">Dabei</string>

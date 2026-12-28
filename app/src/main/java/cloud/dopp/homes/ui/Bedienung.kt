@@ -5,11 +5,9 @@ import cloud.dopp.homes.R
 import cloud.dopp.homes.data.Card
 import cloud.dopp.homes.data.ServerStore
 import cloud.dopp.homes.verbindung.Verbindung
-import cloud.dopp.homes.widget.ActionDialog
 import cloud.dopp.homes.widget.ActionItem
-import cloud.dopp.homes.widget.ActionSheet
-import cloud.dopp.homes.widget.ActionTone
 import cloud.dopp.homes.widget.DeviceLook
+import cloud.dopp.homes.widget.Frage
 import cloud.dopp.homes.widget.WidgetActionReceiver
 import cloud.dopp.homes.widget.WidgetPin
 
@@ -40,11 +38,11 @@ class Bedienung(private val a: Activity, private val openHomes: (page: String) -
     fun halten(card: Card, favorit: Boolean, umstellen: () -> Unit) {
         val gast = ServerStore.zuGast(a) // the pages are the household's, and a widget would outlast the visit
         val wahl = listOfNotNull(
-            ActionItem(if (favorit) R.string.favorit_weg else R.string.favorit, ActionTone.PRIMARY, icon = if (favorit) R.drawable.ic_stern else R.drawable.ic_stern_voll) to umstellen,
-            (ActionItem(R.string.geraet_widget, ActionTone.NORMAL, icon = R.drawable.ic_ctl_plus) to { WidgetPin.geraet(a, card); Unit }).takeIf { !gast && WidgetPin.geht(a) },
-            (ActionItem(R.string.raeume_alles, ActionTone.NORMAL, icon = R.drawable.ic_weiter_pfeil) to { seite(card) }).takeUnless { gast },
+            ActionItem(if (favorit) R.string.favorit_weg else R.string.favorit, icon = if (favorit) R.drawable.ic_stern else R.drawable.ic_stern_voll) to umstellen,
+            (ActionItem(R.string.geraet_widget, icon = R.drawable.ic_ctl_plus) to { WidgetPin.geraet(a, card); Unit }).takeIf { !gast && WidgetPin.geht(a) },
+            (ActionItem(R.string.raeume_alles, icon = R.drawable.ic_weiter_pfeil) to { seite(card) }).takeUnless { gast },
         )
-        ActionDialog.show(a, DeviceLook.shortName(card.name), StartDevices.stateText(card), ActionSheet(wahl.map { it.first }), { wahl[it].second() }, {}, paintScrim = false)
+        Frage.menue(a, DeviceLook.shortName(card.name), StartDevices.stateText(card), wahl)
     }
 
     /** Everything about [card], in its sheet. */

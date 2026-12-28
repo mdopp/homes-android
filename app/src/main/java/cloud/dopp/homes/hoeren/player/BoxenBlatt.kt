@@ -46,7 +46,7 @@ class BoxenBlatt(
         handy?.let { h -> blatt.mit(R.drawable.ic_handy, h, hier.takeIf { schonHier }) { if (!schonHier) wahl(null) } }
         boxen.forEach { b ->
             val weicht = Haus.raum(b.id)?.takeIf { it.spielt && b.id != dort?.id }
-            blatt.mit(R.drawable.ic_lautsprecher, if (weicht == null) b.name else a.getString(R.string.boxen_ersetzt, b.name, weicht.titel), hier.takeIf { b.id == dort?.id }) { if (b.id != dort?.id) wahl(b) }
+            blatt.mit(R.drawable.ic_lautsprecher, if (weicht == null) b.name else a.getString(R.string.boxen_ersetzt, b.name, weicht.titel), if (b.id == dort?.id) hier else a.getString(R.string.boxen_weg).takeIf { b.weg }) { if (b.id != dort?.id) wahl(b) }
         }
         if (hinten != null && KannStore.kann(a)?.nennt(Liste.MEHR, KannKey.PARTY) == true) blatt.mit(R.layout.item_party, { PartyBlatt(a, dort, hinten) })
     }

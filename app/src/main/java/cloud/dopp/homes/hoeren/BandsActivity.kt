@@ -1,5 +1,6 @@
 package cloud.dopp.homes.hoeren
 
+import cloud.dopp.homes.ui.objekte
 import android.net.Uri
 import android.os.Bundle
 import android.view.View
@@ -21,14 +22,11 @@ import cloud.dopp.homes.data.Napi.MixWort
 import cloud.dopp.homes.data.Suche
 import cloud.dopp.homes.ui.SuchBlatt
 import cloud.dopp.homes.ui.karte
-import cloud.dopp.homes.widget.ActionDialog
-import cloud.dopp.homes.widget.ActionItem
-import cloud.dopp.homes.widget.ActionSheet
-import cloud.dopp.homes.widget.ActionTone
+import cloud.dopp.homes.widget.Frage
 import cloud.dopp.homes.widget.HomesPages
+import kotlin.concurrent.thread
 import org.json.JSONArray
 import org.json.JSONObject
-import kotlin.concurrent.thread
 
 /**
  * „Was magst du?“ (owner 2026-12-25): bands to tap, each brings fitting ones; the field narrows them, its plus looks one up.
@@ -129,10 +127,7 @@ class BandsActivity : SuchBlatt(R.string.bands_titel, HomesPages.MUSIK_FUER_DICH
         ziel.addView(v)
     }
 
-    private fun vergessen() = ActionDialog.show(
-        this, getString(R.string.verlauf_da), getString(R.string.verlauf_weg_frage),
-        ActionSheet(listOf(ActionItem(0, ActionTone.PRIMARY, icon = R.drawable.ic_nicht, wort = getString(R.string.verlauf_weg)))), { tun(MixWort.VERGESSEN, R.string.wort_moment) }, {}, paintScrim = false,
-    )
+    private fun vergessen() = Frage.weg(this, getString(R.string.verlauf_da), R.string.verlauf_weg_frage, R.string.verlauf_weg) { tun(MixWort.VERGESSEN, R.string.wort_moment) }
 
     private fun lesen(uri: Uri) {
         leiste.sagen(getString(R.string.verlauf_liest))

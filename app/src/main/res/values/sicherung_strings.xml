@@ -4,7 +4,7 @@
      E-Mail and Kalender included, is Homes' page „Daten sichern“, and the keys go into the archive. -->
 <resources>
     <string name="sicherung_title">Daten sichern</string>
-    <string name="sicherung_ueberblick">Meine Daten: was wann ankam ›</string>
+    <string name="sicherung_ueberblick">Meine Daten: was wann ankam</string>
 
     <string name="sicherung_whatsapp">WhatsApp</string>
     <string name="sicherung_signal">Signal</string>

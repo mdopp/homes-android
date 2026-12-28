@@ -8,7 +8,7 @@
 #                              „Erledigt (1)“, the one input line „Was soll die Box tun?“ at the bottom
 #   auftraege-besprechung.png  a card in the Besprechung (owner 2026-12-05): „● Besprechung“, the brief folded to one
 #                              line under the head, the household model's lines, „Los“ beside the field
-#   auftraege-brief.png        the same with the brief unfolded: „Brief ▾“ and „Ändern“, then Was, Fertig, wenn …, Grenzen
+#   auftraege-brief.png        the same with the brief unfolded: „Brief ▾“ and „Bearbeiten“, then Was, Fertig, wenn …, Grenzen
 #   auftraege-besprechung-tastatur.png  the same with the keyboard open: the head one line, no brief, „Los“ still there
 #   auftraege-karte.png        the game's card as it opens, its pictures loaded, „Qwen 4 arbeitet“ at its end, the
 #                              model chip „Qwen 4“ in the title row, its ground filled to the context used
@@ -208,7 +208,7 @@ dumpe brief
 # the three parts are one text, „Was“ first: look for each inside it
 grep -q 'Fertig, wenn' "$OUT/auftraege-brief.xml" && grep -q 'Grenzen' "$OUT/auftraege-brief.xml" && grep -q 'text="Brief ▾' "$OUT/auftraege-brief.xml" \
   && pass "the brief unfolds: Was, Fertig, wenn …, Grenzen" || fail "the brief does not unfold"
-grep -q 'text="Ändern"' "$OUT/auftraege-brief.xml" && pass "„Ändern“ in the Besprechung" || fail "no „Ändern“ on the unfolded brief"
+grep -q 'text="Bearbeiten"' "$OUT/auftraege-brief.xml" && pass "„Bearbeiten“ in the Besprechung" || fail "no „Bearbeiten“ on the unfolded brief"
 bild brief
 feld || fail "no field under the Besprechung, or it does not take the focus"
 on input text "Und%sbitte%sauch%sdie%sVideos."

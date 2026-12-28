@@ -150,10 +150,10 @@ class HomeScreenTest {
         val rows = deviceRows(a).map { texts(it) }
         assertEquals(listOf(listOf("Küche", "60 %"), listOf("Haustür"), listOf("Bad", "21,5 °C")), rows)
         assertEquals(listOf("Küche, an · 60 %", "Haustür, abgeschlossen", "Bad, 21,5 °C"), deviceRows(a).map { it.contentDescription })
-        // „Alle Geräte“ is the head's „Alle →“, no row of its own
+        // „Alle Geräte“ is the head's „Alle“ with its arrow, no row of its own
         val all = a.findViewById<TextView>(R.id.devices_all)
         assertEquals(View.VISIBLE, all.visibility)
-        assertEquals("Alle →", all.text.toString())
+        assertEquals("Alle", all.text.toString())
         assertEquals("Alle Geräte", all.contentDescription)
     }
 

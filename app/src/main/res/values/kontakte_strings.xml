@@ -12,8 +12,9 @@
     <string name="kontakte_selbst_was">Name und Nummer tippen</string>
     <string name="kontakte_traegt">Trägt sich selbst ein</string>
     <string name="kontakte_traegt_was">Link schicken, zum Beispiel per Signal</string>
-    <string name="kontakte_einladen">Zu Homes einladen</string>
-    <string name="kontakte_einladen_was">Zu Besuch oder als Teil der Familie</string>
+    <string name="kontakte_einladen_was">Zu Besuch: Lampen und Musik in eurem WLAN</string>
+    <string name="kontakte_konto">Konto anlegen</string>
+    <string name="kontakte_konto_was">Für jemanden, der fest zu euch gehört</string>
     <string name="kontakt">Kontakt</string>
     <string name="kontakt_anrufen">%1$s anrufen</string>
     <string name="kontakt_keine_app">Auf diesem Telefon ist dafür keine App.</string>
@@ -34,7 +35,6 @@
     <string name="kontakt_nicht_hier">Dieser Kontakt ist nicht auf diesem Handy. Ändere ihn auf dem Handy, von dem er kommt.</string>
     <string name="kontakt_noch_nicht_hier">Dieser Kontakt ist noch nicht auf diesem Handy. Tippe dort auf „Jetzt abgleichen“, dann kannst du ihn bearbeiten.</string>
     <string name="kontakt_schalter_aus">Die Haushalts-Kontakte sind auf diesem Handy ausgeschaltet. Schalte sie dort ein, dann kannst du sie bearbeiten.</string>
-    <string name="kontakt_abgleich">Homes auf dem Handy</string>
     <string name="kontakt_gruppen">Gruppen</string>
     <string name="kontakt_neues_bild">Das neue Bild</string>
     <string name="kontakt_statt">%1$s (bisher %2$s)</string>

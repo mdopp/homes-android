@@ -16,6 +16,7 @@ import cloud.dopp.homes.data.Napi.HauslisteJson
 import cloud.dopp.homes.data.Napi.LaeuftJson
 import cloud.dopp.homes.data.Napi.LautsprecherJson
 import cloud.dopp.homes.data.Napi.PartyJson
+import cloud.dopp.homes.data.Napi.PodcastFundJson
 import cloud.dopp.homes.data.Napi.SenderJson
 import cloud.dopp.homes.data.Napi.SprungJson
 import cloud.dopp.homes.data.Napi.StelleJson
@@ -31,12 +32,12 @@ import org.json.JSONArray
 import org.json.JSONObject
 import java.util.Locale
 
-/** One speaker at home. */
-data class Box(val id: String, val name: String, val google: Boolean = true) {
+/** One speaker at home; [weg]: it left the network seconds ago and is most likely back at once. */
+data class Box(val id: String, val name: String, val google: Boolean = true, val weg: Boolean = false) {
     companion object {
         /** The speakers of an answer, the one reading for songs, episodes, books and the radio: by the name the household gave (owner 2026-12-27). */
         fun alle(o: JSONObject): List<Box>? = o.optJSONArray(LautsprecherJson.LAUTSPRECHER)?.objekte()?.map {
-            Box(it.optString(LautsprecherJson.ENTITY_ID), it.optString(LautsprecherJson.NAME), it.optBoolean(LautsprecherJson.GOOGLE, true))
+            Box(it.optString(LautsprecherJson.ENTITY_ID), it.optString(LautsprecherJson.NAME), it.optBoolean(LautsprecherJson.GOOGLE, true), it.optBoolean(LautsprecherJson.WEG))
         }
 
         /** [alle] the other way, to keep them for the next time. */
@@ -53,6 +54,9 @@ data class Party(val an: Boolean, val bis: Long, val link: String?)
 /** What Homes knows of the person's listening: their podcasts (without episodes) or books, and where they stopped. */
 class Wissen(val podcasts: List<Podcast>, val buecher: List<Stueck>, val stellen: Map<String, Stelle>)
 
+/** A podcast a directory knows: its newest episode came [zuletzt] („2026-12-28“). */
+data class PodcastFund(val feed: String, val titel: String, val von: String = "", val bild: String? = null, val folgen: Int = 0, val zuletzt: String = "", val da: Boolean = false)
+
 /** Homes' `/napi/hoeren/…` (docs/CONTRACT.md (x)). Blocking; call it off the main thread. */
 class HoerenClient(private val base: String, private val token: String, private val http: OkHttpClient = HTTP) {
 
@@ -66,6 +70,10 @@ class HoerenClient(private val base: String, private val token: String, private 
 
     /** Homes' sentence on what came of it. */
     fun abonnieren(link: String): Antwort<String> = satz(Napi.HOEREN_ABONNIEREN.let { it.request(base, token, body = it.json(link).asBody()) })
+
+    /** Podcasts by their name, the fitting ones first. */
+    fun podcastsSuchen(was: String): Antwort<List<PodcastFund>> =
+        rufe(Napi.HOEREN_PODCAST_SUCHE.let { it.request(base, token, it.target(was)) }) { o -> o.optJSONArray(PodcastFundJson.TREFFER)?.objekte()?.map(::fundAus) }
 
     fun beenden(feed: String): Antwort<String> = satz(Napi.HOEREN_BEENDEN.let { it.request(base, token, body = it.json(feed).asBody()) })
 
@@ -184,6 +192,11 @@ class HoerenClient(private val base: String, private val token: String, private 
 
         private fun senderAus(o: JSONObject) =
             Stueck.radio(o.optString(SenderJson.URL), o.optString(SenderJson.NAME), HomesHttp.text(o, SenderJson.BILD), HomesHttp.text(o, SenderJson.STROM), HomesHttp.text(o, SenderJson.TEXT), HomesHttp.text(o, SenderJson.WEB))
+
+        private fun fundAus(o: JSONObject) = PodcastFund(
+            o.optString(PodcastFundJson.FEED), o.optString(PodcastFundJson.TITEL), HomesHttp.text(o, PodcastFundJson.VON).orEmpty(), HomesHttp.text(o, PodcastFundJson.BILD)?.let { Napi.HOEREN_FUND_BILD.target(it) },
+            o.optInt(PodcastFundJson.FOLGEN), HomesHttp.text(o, PodcastFundJson.ZULETZT).orEmpty(), o.optBoolean(PodcastFundJson.DA),
+        )
 
         private fun stelleAus(o: JSONObject) =
             Stelle(o.optDouble(StelleJson.SEKUNDEN, 0.0), o.optDouble(StelleJson.DAUER, 0.0), o.optBoolean(StelleJson.FERTIG), o.optLong(StelleJson.AM))

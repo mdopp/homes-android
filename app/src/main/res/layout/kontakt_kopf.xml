@@ -11,7 +11,7 @@
         android:gravity="center"
         android:importantForAccessibility="no"
         android:textColor="@color/bereich_menschen"
-        android:textSize="26sp"
+        android:textSize="22sp"
         android:textStyle="bold" />
 
     <TextView

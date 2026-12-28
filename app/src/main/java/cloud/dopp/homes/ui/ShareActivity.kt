@@ -12,6 +12,7 @@ import cloud.dopp.homes.data.ApiClient.Merken
 import cloud.dopp.homes.data.ApiClient.Upload
 import cloud.dopp.homes.data.Napi
 import cloud.dopp.homes.data.ServerStore
+import cloud.dopp.homes.hoeren.player.HoerenActivity
 import cloud.dopp.homes.widget.ActionDialog
 import cloud.dopp.homes.widget.ActionItem
 import cloud.dopp.homes.widget.ActionSheet
@@ -23,7 +24,8 @@ import kotlin.concurrent.thread
  * Share → Homes (homes#120): the phone's share sheet sends a link or a text
  * here — a recipe, an album review, a holiday flat from the browser — and
  * Homes keeps the page as a note, as "Aus Link merken" does on its Notizen
- * page and the assistant does in the chat.
+ * page and the assistant does in the chat. The page of a podcast opens the
+ * one that adds podcasts, with it found.
  *
  * A photo — one or several, as the camera app shares them — goes to Homes'
  * document inbox instead ([PhotoShare], owner 2026-11-02: „Foto machen und
@@ -130,6 +132,10 @@ class ShareActivity : Activity() {
         busy?.dismiss()
         when (result) {
             is Merken.Kept -> gemerkt(this, result, ServerStore.baseUrl(this)).let { said(it.titel, it.text, it.link, it.knopf) }
+            is Merken.Podcast -> {
+                startActivity(HoerenActivity.podcastDazu(this, result.link))
+                finish()
+            }
             is Merken.Refused -> said(getString(R.string.share_not_kept), result.sentence)
             Merken.NotPaired -> said(getString(R.string.share_not_kept), getString(R.string.share_not_paired))
             Merken.Unreachable -> said(getString(R.string.share_not_kept), getString(R.string.share_unreachable))

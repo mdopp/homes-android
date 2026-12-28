@@ -2,8 +2,6 @@
 <!-- Kontakte und Anrufe on „Daten sichern“ (laib ADR 0029): two
      switches, each with its own permission. -->
 <resources>
-    <string name="handy_kontakte_titel">Kontakte</string>
-    <string name="handy_anrufe_titel">Anrufe</string>
     <!-- what a screen reader says for each switch -->
     <string name="handy_kontakte">Kontakte übertragen</string>
     <string name="handy_anrufe">Anrufe übertragen</string>

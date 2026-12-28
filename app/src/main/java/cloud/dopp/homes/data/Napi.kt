@@ -414,8 +414,12 @@ object Napi {
         const val SAID = "kurz"
         const val ALREADY = "schon"
         const val NOTE = "notiz"
+        const val LINK = "link"
         const val ERROR = "error"
     }
+
+    /** `art` of a podcast's page: [MerkenJson.LINK] is for the page that adds one, nothing is subscribed yet. */
+    const val ART_PODCAST = "podcast"
 
     /**
      * `GET /napi/sicherung/stand` (#194): per source what reached the box,
@@ -1087,7 +1091,7 @@ object Napi {
     val UPLOAD = Endpoint(Method.POST, "/napi/upload", body = listOf("filename", "file"), reply = listOf(PhotoJson))
 
     /** Share → Homes: what the phone shared, kept as a note when a link is in it. */
-    val MERKEN = Endpoint(Method.POST, "/napi/merken", body = listOf("text"), reply = listOf(MerkenJson))
+    val MERKEN = Endpoint(Method.POST, "/napi/merken", body = listOf("text", GaesteJson.FRAGEN), reply = listOf(MerkenJson))
 
     // --- Daten sichern (#194, laib ADR 0029; Homes' side is homes#207) ---
 
@@ -1836,6 +1840,9 @@ object Napi {
         const val HINWEIS = SprechenJson.HINWEIS
         const val LAEUFT = Brett.LAEUFT
         const val RUECK = "rueck"
+
+        /** On a part: the ways something is added; one button under the thumb has them. */
+        const val DAZU = "dazu"
         const val ZURUECK = "zurueck"
         const val BILDER = "bilder"
     }
@@ -2238,6 +2245,9 @@ object Napi {
         const val ENTITY_ID = "entity_id"
         const val NAME = "name"
 
+        /** It left the network seconds ago; Homes waits for it when something is to play there. */
+        const val WEG = "weg"
+
         /** Google shows on every phone itself what plays there. */
         const val GOOGLE = "google"
         const val FEHLER = StandJson.FEHLER
@@ -2283,6 +2293,22 @@ object Napi {
     /** The person's podcasts and where they stopped in episodes. */
     val HOEREN_PODCASTS = Endpoint(Method.GET, "/napi/hoeren/podcasts", reply = listOf(HoerenPodcastsJson))
     val HOEREN_ABONNIEREN = Endpoint(Method.POST, "/napi/hoeren/podcasts", body = listOf("link"), reply = listOf(HoerenSatzJson))
+
+    /** A podcast found by its name ([TREFFER]); [BILD] goes into [HOEREN_FUND_BILD], [DA]: subscribed already. */
+    object PodcastFundJson {
+        const val TREFFER = "treffer"
+        const val FEED = StelleJson.FEED
+        const val TITEL = GeraetJson.TITEL
+        const val VON = "von"
+        const val BILD = "bild"
+        const val FOLGEN = "folgen"
+        const val ZULETZT = StandJson.ZULETZT
+        const val DA = "da"
+        const val FEHLER = StandJson.FEHLER
+    }
+
+    val HOEREN_PODCAST_SUCHE = Endpoint(Method.GET, "/napi/hoeren/podcasts/suche", query = listOf("q"), reply = listOf(PodcastFundJson))
+    val HOEREN_FUND_BILD = Endpoint(Method.GET, "/napi/hoeren/podcasts/bild", query = listOf("i"))
     val HOEREN_BEENDEN = Endpoint(Method.POST, "/napi/hoeren/podcasts/beenden", body = listOf(StelleJson.FEED), reply = listOf(HoerenSatzJson))
 
     /** Where the person stopped, in an episode (`feed`, `folge`) or a book (`buch`): the later one stands and is answered. */

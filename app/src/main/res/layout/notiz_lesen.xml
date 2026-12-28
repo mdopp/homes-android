@@ -2,12 +2,26 @@
 <!-- A note to read; a tap on it writes. -->
 <merge xmlns:android="http://schemas.android.com/apk/res/android">
 
-    <TextView
-        android:id="@+id/notiz_name"
-        style="@style/Text.Homes.Seite"
+    <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginTop="@dimen/space_sm" />
+        android:layout_marginTop="@dimen/space_sm"
+        android:baselineAligned="true"
+        android:orientation="horizontal">
+
+        <TextView
+            android:id="@+id/notiz_name"
+            style="@style/Text.Homes.Seite"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1" />
+
+        <TextView
+            android:id="@+id/notiz_aendern"
+            style="@style/Text.Homes.KopfLink"
+            android:layout_marginStart="@dimen/space_sm"
+            android:text="@string/wort_bearbeiten" />
+    </LinearLayout>
 
     <TextView
         android:id="@+id/notiz_themen_lesen"
@@ -34,27 +48,13 @@
         android:layout_marginTop="@dimen/space_lg"
         android:text="@string/notiz_drauf" />
 
-    <LinearLayout
+    <Button
+        android:id="@+id/notiz_loeschen"
+        style="@style/Widget.Homes.Button.Ghost"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginTop="@dimen/space_md"
-        android:orientation="horizontal">
-
-        <Button
-            android:id="@+id/notiz_aendern"
-            style="@style/Widget.Homes.Button.Ghost"
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_marginEnd="@dimen/space_sm"
-            android:layout_weight="1"
-            android:text="@string/wort_aendern" />
-
-        <Button
-            android:id="@+id/notiz_loeschen"
-            style="@style/Widget.Homes.Button.Ghost"
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_weight="1"
-            android:text="@string/wort_loeschen" />
-    </LinearLayout>
+        android:background="@drawable/btn_homes_warn"
+        android:text="@string/wort_loeschen"
+        android:textColor="@color/gestaltung_bad" />
 </merge>
