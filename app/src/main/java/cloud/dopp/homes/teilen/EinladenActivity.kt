@@ -122,7 +122,7 @@ class EinladenActivity : KartenBlatt(R.string.gaeste, HomesPages.GAESTE, Napi.GA
         val drin = objekte(e, GaesteJson.DABEI)
         if (drin.isNotEmpty()) karte(inhalt, getString(R.string.gaeste_dabei)).let { k -> drin.forEach { gaeste.person(k, it) } }
         unten(R.string.wort_qr_zeigen) { code(id, it) }
-        unten(R.string.gaeste_beenden, leise = true) {
+        unten(R.string.gaeste_beenden, weg = true) {
             antworten(
                 JSONObject().put(FuerDichJson.TUN, GastNeu.BEENDEN).put(FuerDichJson.NAME, id)
                     .put(FuerDichJson.WORT, getString(R.string.gaeste_beenden)).put(FuerDichJson.FRAGE, getString(R.string.gaeste_beenden_frage, name)),
@@ -131,13 +131,13 @@ class EinladenActivity : KartenBlatt(R.string.gaeste, HomesPages.GAESTE, Napi.GA
     }
 
     /** What this page is there for, under the thumb. */
-    private fun unten(wort: Int, leise: Boolean = false, los: (TextView) -> Unit): ViewGroup {
+    private fun unten(wort: Int, weg: Boolean = false, los: (TextView) -> Unit): ViewGroup {
         val rand = findViewById<ViewGroup>(R.id.blatt_rand)
         val v = layoutInflater.inflate(R.layout.gaeste_knopf, rand, false) as Button
         v.setText(wort)
-        if (leise) {
-            v.setBackgroundResource(R.drawable.btn_homes_ruhig)
-            v.setTextColor(getColor(R.color.gestaltung_ink))
+        if (weg) {
+            v.setBackgroundResource(R.drawable.btn_homes_warn)
+            v.setTextColor(getColor(R.color.gestaltung_bad))
         }
         v.setOnClickListener { los(v) }
         rand.addView(v)

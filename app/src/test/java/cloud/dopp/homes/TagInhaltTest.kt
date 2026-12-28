@@ -343,7 +343,8 @@ class TagInhaltTest {
     @Test
     fun whileWaitingAWrittenTagIsShownNotWritten() {
         val a = bildschirm()
-        a.findViewById<TextView>(R.id.ausloeser_neu_zeile).performClick()
+        a.findViewById<View>(R.id.ausloeser_neu).performClick()
+        Blaetter.tippen("Neuen Tag beschreiben")
         a.findViewById<EditText>(R.id.ausloeser_name).setText("Flur")
         a.findViewById<Button>(R.id.ausloeser_schreiben).performClick()
         warte { schreiber.uriVon?.invoke() != null }

@@ -134,10 +134,12 @@
 
                 <Button
                     android:id="@+id/connect_btn"
+                    style="@style/Widget.Homes.Button.Ghost"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="@dimen/space_sm"
-                    android:text="@string/wort_koppeln" />
+                    android:text="@string/wort_koppeln"
+                    android:textColor="@color/gestaltung_ink" />
             </LinearLayout>
 
             <Button
@@ -275,7 +277,7 @@
                     android:gravity="center_vertical">
 
                     <TextView
-                        style="@style/Text.Homes.Title"
+                        style="@style/Text.Homes.Headline"
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
                         android:layout_weight="1"
@@ -284,6 +286,8 @@
                     <TextView
                         android:id="@+id/devices_all"
                         style="@style/Text.Homes.KopfLink"
+                        app:drawableEndCompat="@drawable/ic_weiter_pfeil"
+                        app:drawableTint="@color/gestaltung_accent"
                         android:text="@string/home_devices_all_link"
                         android:contentDescription="@string/home_devices_all" />
                 </LinearLayout>

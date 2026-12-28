@@ -31,12 +31,12 @@ import org.json.JSONArray
 import org.json.JSONObject
 import java.util.Locale
 
-/** One speaker at home. */
-data class Box(val id: String, val name: String, val google: Boolean = true) {
+/** One speaker at home; [weg]: it left the network seconds ago and is most likely back at once. */
+data class Box(val id: String, val name: String, val google: Boolean = true, val weg: Boolean = false) {
     companion object {
         /** The speakers of an answer, the one reading for songs, episodes, books and the radio: by the name the household gave (owner 2026-12-27). */
         fun alle(o: JSONObject): List<Box>? = o.optJSONArray(LautsprecherJson.LAUTSPRECHER)?.objekte()?.map {
-            Box(it.optString(LautsprecherJson.ENTITY_ID), it.optString(LautsprecherJson.NAME), it.optBoolean(LautsprecherJson.GOOGLE, true))
+            Box(it.optString(LautsprecherJson.ENTITY_ID), it.optString(LautsprecherJson.NAME), it.optBoolean(LautsprecherJson.GOOGLE, true), it.optBoolean(LautsprecherJson.WEG))
         }
 
         /** [alle] the other way, to keep them for the next time. */

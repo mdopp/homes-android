@@ -145,7 +145,7 @@
                         android:orientation="horizontal">
 
                         <TextView
-                            style="@style/Text.Homes.Label"
+                            style="@style/Text.Homes.Headline"
                             android:layout_width="0dp"
                             android:layout_height="wrap_content"
                             android:layout_weight="1"
@@ -175,7 +175,7 @@
                     android:visibility="gone">
 
                     <TextView
-                        style="@style/Text.Homes.Label"
+                        style="@style/Text.Homes.Headline"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:text="@string/einkauf_andere" />
@@ -187,7 +187,6 @@
                         android:orientation="vertical" />
                 </LinearLayout>
 
-                <!-- making and deleting a list stays Homes' page -->
                 <TextView
                     android:id="@+id/einkauf_verwalten"
                     style="@style/Text.Homes.Label"

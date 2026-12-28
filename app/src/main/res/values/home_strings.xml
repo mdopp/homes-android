@@ -61,7 +61,7 @@
     <string name="home_devices_none">Hier steht noch kein Gerät. Tippe unter „Alle“ auf den Stern, dann steht es hier.</string>
     <string name="home_devices_unreadable">Deine Favoriten lassen sich gerade nicht laden.</string>
     <string name="home_devices_all">Alle Geräte</string>
-    <string name="home_devices_all_link">Alle →</string>
+    <string name="home_devices_all_link">Alle</string>
     <!-- A favorite's level, the button that opens its sheet, for a screen reader: „Küchenlicht Helligkeit 60 %, einstellen“. -->
     <string name="home_device_level">%1$s %2$s %3$s, einstellen</string>
     <!-- The level sheet's close button (owner, 2026-11-03). -->

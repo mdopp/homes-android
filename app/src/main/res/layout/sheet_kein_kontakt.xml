@@ -33,18 +33,18 @@
 
     <Button
         android:id="@+id/kein_kontakt_auftrag"
-        style="@style/Widget.Homes.Button"
+        style="@style/Widget.Homes.Button.Ghost"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginTop="@dimen/space_sm"
-        android:text="@string/auftrag_teilen_label" />
+        android:text="@string/auftrag_teilen_label"
+        android:textColor="@color/gestaltung_ink" />
 
     <Button
         android:id="@+id/kein_kontakt_abbrechen"
         style="@style/Widget.Homes.Button.Ghost"
-        android:layout_width="wrap_content"
+        android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_gravity="end"
         android:layout_marginTop="@dimen/space_sm"
         android:text="@string/wort_abbrechen" />
 </LinearLayout>

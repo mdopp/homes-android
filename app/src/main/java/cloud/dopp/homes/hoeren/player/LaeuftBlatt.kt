@@ -38,7 +38,7 @@ class LaeuftBlatt(private val a: Activity, private val wiedergabe: Wiedergabe) {
 
     private fun zeile(z: Spielstand, ort: String, unten: String, zeichen: Int, oeffnen: () -> Unit, pause: () -> Unit) {
         blatt.mit(R.layout.item_raum, oeffnen) { v: View ->
-            Bilder.zeigen(v.findViewById(R.id.raum_bild), z.bild, if (z.stueck.musik != null) R.drawable.ic_modul_musik else R.drawable.ic_modul_podcasts)
+            Bilder.zeigen(v.findViewById(R.id.raum_bild), z.bild, z.stueck.zeichen)
             v.findViewById<TextView>(R.id.raum_ort).run {
                 text = ort
                 setCompoundDrawablesRelativeWithIntrinsicBounds(zeichen, 0, 0, 0)

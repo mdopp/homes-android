@@ -132,7 +132,12 @@ class AusloeserKompaktTest {
     }
 
     private fun AusloeserActivity.formular() = findViewById<View>(R.id.ausloeser_formular)
-    private fun AusloeserActivity.neuZeile() = findViewById<TextView>(R.id.ausloeser_neu_zeile)
+    private fun AusloeserActivity.neuZeile() = findViewById<TextView>(R.id.ausloeser_neu)
+    private fun AusloeserActivity.neuerTag() {
+        neuZeile().performClick()
+        Blaetter.tippen("Neuen Tag beschreiben")
+    }
+
     private fun AusloeserActivity.titel() = findViewById<TextView>(R.id.ausloeser_name_titel).text.toString()
     private fun AusloeserActivity.zeile() = findViewById<LinearLayout>(R.id.ausloeser_liste).getChildAt(0) as TextView
 
@@ -143,7 +148,7 @@ class AusloeserKompaktTest {
         val a = bildschirm()
         assertEquals(View.GONE, a.formular().visibility)
         assertEquals(View.VISIBLE, a.neuZeile().visibility)
-        assertEquals("+ Neuen Tag beschreiben", a.neuZeile().text.toString())
+        assertEquals("Tag beschreiben", a.neuZeile().text.toString())
         assertEquals("no empty line under the list", View.GONE, a.findViewById<View>(R.id.ausloeser_stand).visibility)
         // the tags' card is the screen's first card, before the charger's
         val karten = a.findViewById<ViewGroup>(R.id.seite_inhalt).getChildAt(0) as ViewGroup
@@ -157,7 +162,7 @@ class AusloeserKompaktTest {
     @Test
     fun theLastRowOpensTheFormInPlaceAndAbbrechenClosesIt() {
         val a = bildschirm()
-        a.neuZeile().performClick()
+        a.neuerTag()
         assertEquals(View.VISIBLE, a.formular().visibility)
         assertEquals("the row gives way to the form", View.GONE, a.neuZeile().visibility)
         assertEquals("Neuen Tag beschreiben", a.titel())
@@ -182,7 +187,7 @@ class AusloeserKompaktTest {
     @Test
     fun aWrittenTagClosesTheFormAndSaysSo() {
         val a = bildschirm()
-        a.neuZeile().performClick()
+        a.neuerTag()
         assertEquals(View.GONE, a.findViewById<View>(R.id.ausloeser_entfernen).visibility)
         a.findViewById<EditText>(R.id.ausloeser_name).setText("Flur")
         a.findViewById<Button>(R.id.ausloeser_schreiben).performClick()
@@ -199,7 +204,7 @@ class AusloeserKompaktTest {
     @Test
     fun aFailedWriteKeepsTheFormOpen() {
         val a = bildschirm()
-        a.neuZeile().performClick()
+        a.neuerTag()
         a.findViewById<EditText>(R.id.ausloeser_name).setText("Flur")
         a.findViewById<Button>(R.id.ausloeser_schreiben).performClick()
         warte { schreiber.uri != null }

@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- A skill's detail (the owner's sketch 2026-12-06; inline unfolding was rejected): where a card opens — beside the list
      when unfolded, the whole screen when folded. The title, Homes' line „Pflicht · samstags 10:00 ·
-     Hand: ops“, then what it is (auftraege/SkillsAnsicht.kt fills skill_inhalt), and fixed at the bottom „Bearbeiten“ and
-     „Ausprobieren“, each a card on the Auftragsbrett. -->
+     Hand: ops“, „Bearbeiten“ beside the title, what it is (auftraege/SkillsAnsicht.kt fills skill_inhalt), and fixed at the
+     bottom „Ausprobieren“; each a card on the Auftragsbrett. -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
@@ -23,6 +23,11 @@
             android:layout_weight="1"
             android:ellipsize="end"
             android:maxLines="2" />
+
+        <TextView
+            android:id="@+id/skill_bearbeiten"
+            style="@style/Text.Homes.KopfLink"
+            android:text="@string/wort_bearbeiten" />
     </LinearLayout>
 
     <TextView
@@ -63,16 +68,6 @@
         android:paddingTop="@dimen/space_sm"
         android:paddingBottom="@dimen/space_sm"
         android:orientation="horizontal">
-
-        <Button
-            android:id="@+id/skill_bearbeiten"
-            style="@style/Widget.Homes.Button.Ghost"
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_marginEnd="@dimen/space_sm"
-            android:layout_weight="1"
-            android:text="@string/wort_bearbeiten"
-            android:textColor="@color/gestaltung_ink" />
 
         <Button
             android:id="@+id/skill_ausprobieren"

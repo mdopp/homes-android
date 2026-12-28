@@ -1,59 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- A new list (einkauf/ListenActivity): its name and who sees it. -->
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<!-- „Neue Liste“ under the thumb (einkauf/ListenActivity). -->
+<Button xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/liste_neu"
+    style="@style/Widget.Homes.Button"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:orientation="vertical">
-
-    <TextView
-        style="@style/Text.Homes.Headline"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="@dimen/space_lg"
-        android:text="@string/liste_neu" />
-
-    <EditText
-        android:id="@+id/liste_name"
-        style="@style/Widget.Homes.EditText"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="@dimen/space_sm"
-        android:hint="@string/liste_bsp"
-        android:imeOptions="actionDone"
-        android:importantForAutofill="no"
-        android:inputType="textCapSentences"
-        android:maxLength="40"
-        android:minHeight="48dp" />
-
-    <RadioGroup
-        android:id="@+id/liste_wer"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:checkedButton="@+id/liste_haushalt">
-
-        <RadioButton
-            android:id="@id/liste_haushalt"
-            style="@style/Text.Homes.Body"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:minHeight="48dp"
-            android:text="@string/liste_haushalt"
-            android:textColor="@color/gestaltung_ink" />
-
-        <RadioButton
-            android:id="@+id/liste_mich"
-            style="@style/Text.Homes.Body"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:minHeight="48dp"
-            android:text="@string/liste_mich"
-            android:textColor="@color/gestaltung_ink" />
-    </RadioGroup>
-
-    <Button
-        android:id="@+id/liste_los"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="@dimen/space_sm"
-        android:text="@string/liste_los" />
-</LinearLayout>
+    android:layout_marginTop="@dimen/space_xs"
+    android:layout_marginBottom="@dimen/space_xs"
+    android:text="@string/liste_neu" />

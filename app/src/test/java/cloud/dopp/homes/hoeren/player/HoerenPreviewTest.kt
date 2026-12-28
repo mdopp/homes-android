@@ -113,9 +113,7 @@ class HoerenPreviewTest {
         override fun halten(s: Stueck) { getippt += "halten ${s.titel}" }
         override fun weglegen(s: Stueck) { getippt += "weg ${s.titel}" }
         override fun oeffnen(o: Ort) { getippt += "oeffnen ${o.feed ?: o.autor ?: if (o.sender) "sender" else null}" }
-        override fun neu() { getippt += "neu" }
-        override fun sender(z: Zeile.Sender) { getippt += (if (z.eigen) "weg " else "dazu ") + z.stueck.titel }
-        override fun sortieren() { getippt += "sortieren" }
+        override fun sender(z: Zeile.Sender) { getippt += "dazu " + z.stueck.titel }
         override fun immer(p: Podcast, an: Boolean) { getippt += "immer $an" }
         override fun beenden(p: Podcast) { getippt += "ende ${p.titel}" }
         override fun webseite(p: Podcast) { getippt += "web ${p.seite}" }
@@ -184,12 +182,9 @@ class HoerenPreviewTest {
             is Zeile.Reihe -> it.stueck.titel
             is Zeile.Gruppe -> it.titel + ": " + it.unten
             is Zeile.Satz -> it.text
-            is Zeile.Sortiert -> "sortiert"
             is Zeile.Abo -> "abo"
             is Zeile.Wer -> "wer"
-            Zeile.Neu -> "neu"
-            Zeile.Aendern -> "ändern"
-            is Zeile.Sender -> (if (it.eigen) "- " else if (it.da) "= " else "+ ") + it.stueck.titel
+            is Zeile.Sender -> (if (it.da) "= " else "+ ") + it.stueck.titel
         }
     }
 
@@ -358,13 +353,12 @@ class HoerenPreviewTest {
     }
 
     @Test
-    fun thePodcastsAndAWayToAddOne() {
+    fun thePodcasts() {
         val z = zeilen(Ort(Reiter.PODCASTS))
         assertEquals(listOf("Politik der Woche", "Wissen am Morgen"), z.filterIsInstance<Zeile.Gruppe>().map { it.titel })
-        assertEquals(Zeile.Neu, z.last())
         val v = liste(z, reiter = R.id.hoeren_reiter_podcasts, name = "podcasts")
-        v.findViewById<RecyclerView>(R.id.hoeren_liste).run { listOf(3, 5).forEach { findViewHolderForAdapterPosition(it)!!.itemView.performClick() } }
-        assertEquals(listOf("oeffnen $feed", "neu"), getippt)
+        v.findViewById<RecyclerView>(R.id.hoeren_liste).findViewHolderForAdapterPosition(z.indexOfFirst { it is Zeile.Gruppe })!!.itemView.performClick()
+        assertEquals(listOf("oeffnen $feed"), getippt)
     }
 
     private val nord = Stueck.radio("http://nord.example/live", "Radio Nord", null, "https://nord.example/live", "Pop, Rock · Bremen")
@@ -564,9 +558,9 @@ class HoerenPreviewTest {
         val d = ShadowDialog.getLatestDialog()
         assertEquals(a.getColor(R.color.gestaltung_accent_ink), d.findViewById<TextView>(R.id.ar_label).currentTextColor)
         malen(d.window!!.decorView, "frage", h = 700)
-        a.sortieren()
+        a.findViewById<View>(R.id.hoeren_sortieren).performClick()
         malen(ShadowDialog.getLatestDialog().window!!.decorView, "sortieren", h = 700)
-        a.neu()
+        a.findViewById<View>(R.id.such_dazu).performClick()
         malen(ShadowDialog.getLatestDialog().window!!.decorView, "dazu", h = 700)
     }
 
@@ -678,8 +672,8 @@ class HoerenPreviewTest {
     @Test
     fun aStationSaysWhatItIs() {
         val u = Ueber("Radio Nord ist ein Hörfunksender aus Kiel. Er spielt Musik von der Küste und bringt jede Stunde Nachrichten.", "Wikipedia", null)
-        val v = spieler(Spielstand(nord.copy(text = u.ganz), 0.0, 0.0, spielt = true, bild = Bilder.quellen(Ablage.von(app), nord)), "radio-ueber")
-        assertTrue(texte(v).contains(u.ganz))
+        val v = spieler(Spielstand(nord.copy(text = u.text), 0.0, 0.0, spielt = true, bild = Bilder.quellen(Ablage.von(app), nord)), "radio-ueber")
+        assertTrue(texte(v).contains(u.text))
     }
 
     @Test

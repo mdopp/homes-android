@@ -3,6 +3,7 @@ package cloud.dopp.homes.ui
 import android.content.Context
 import android.view.View
 import android.view.ViewGroup
+import android.widget.FrameLayout
 import android.widget.LinearLayout
 import cloud.dopp.homes.R
 import com.google.android.material.bottomsheet.BottomSheetBehavior
@@ -20,8 +21,10 @@ class UntenBlatt(ctx: Context) : BottomSheetDialog(ctx, R.style.Theme_Homes_Shee
     }
 
     override fun setContentView(view: View) {
-        val blatt = layoutInflater.inflate(R.layout.blatt_griff, null) as LinearLayout
+        val blatt = layoutInflater.inflate(R.layout.blatt_griff, FrameLayout(context), false) as LinearLayout
         blatt.addView(view, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
         super.setContentView(blatt)
     }
+
+    override fun setContentView(layoutResId: Int) = setContentView(layoutInflater.inflate(layoutResId, FrameLayout(context), false))
 }

@@ -114,19 +114,23 @@ class ListenTest {
     fun aListIsMadeForTheHouseholdOrForOneself() {
         val a = listen()
         malen(wurzel(a), "listen")
-        tippen(wurzel(a), "Liste anlegen")
+        tippen(wurzel(a), "Neue Liste")
+        malen(blatt(), "listen-neu")
+        tippen(blatt(), "Liste anlegen")
         assertFalse("without a name nothing goes out", gefragt.any { it.startsWith("POST") })
-        val feld = a.findViewById<EditText>(R.id.liste_name)
-        feld.setText("Geschenke")
-        a.findViewById<View>(R.id.liste_mich).performClick()
-        tippen(wurzel(a), "Liste anlegen")
-        bis("made") { feld.text.isEmpty() }
+        fun feld() = views(blatt()).filterIsInstance<EditText>().single()
+        feld().setText("Geschenke")
+        tippen(blatt(), "Nur für mich")
+        val dialog = ShadowDialog.getLatestDialog()
+        tippen(blatt(), "Liste anlegen")
+        bis("made") { !dialog.isShowing }
         assertEquals("""{"tun":"neu","name":"Geschenke","wert":"mich"}""", gefragt.single { it.startsWith("POST") }.substringAfter("/napi/listen "))
         code = 409
-        feld.setText("Baumarkt")
-        tippen(wurzel(a), "Liste anlegen")
-        bis("refused in Homes' words") { NEIN in worte(wurzel(a)) }
-        assertEquals("the name stays", "Baumarkt", feld.text.toString())
+        tippen(wurzel(a), "Neue Liste")
+        feld().setText("Baumarkt")
+        tippen(blatt(), "Liste anlegen")
+        bis("the button is there again") { "Liste anlegen" in worte(blatt()) }
+        assertEquals("the name stays", "Baumarkt", feld().text.toString())
     }
 
     @Test

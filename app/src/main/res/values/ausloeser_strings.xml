@@ -29,7 +29,8 @@
     <string name="ausloeser_kein_tag">Kein Tag gekommen. Tippe noch einmal und halte ihn ans Telefon.</string>
     <string name="ausloeser_fertig">„%1$s“ ist fertig. Kleb ihn hin und sag in der Werkstatt, was er tun soll. Schreib den Namen auch auf den Aufkleber – der Tag selbst trägt ihn nicht.</string>
     <!-- the form is closed until asked for (owner 2026-11-27): the list's last row, or a blank tag held to the phone -->
-    <string name="ausloeser_neu_zeile">+ Neuen Tag beschreiben</string>
+    <string name="ausloeser_neu">Tag beschreiben</string>
+    <string name="ausloeser_neu_was">Dranhalten startet etwas im Haus</string>
     <string name="ausloeser_neu_erkannt">Neuer Tag erkannt – wie soll er heißen?</string>
 
     <string name="ausloeser_sichert">Sichert …</string>
@@ -88,7 +89,8 @@
     <string name="tag_link_frage">Ein Link zu einem Homes-Tag.</string>
 
     <!-- A WLAN tag (owner 2026-11-27: „Ja WLAN schreiben“): written on the phone, nothing goes to Homes -->
-    <string name="wlan_zeile">+ WLAN-Tag beschreiben</string>
+    <string name="wlan_neu">WLAN-Tag beschreiben</string>
+    <string name="wlan_neu_was">Dranhalten bringt Gäste ins WLAN</string>
     <string name="wlan_titel">WLAN-Tag beschreiben</string>
     <string name="wlan_warnung">Das Passwort steht lesbar auf dem Tag. Nimm das Gastnetz der FRITZ!Box, nicht euer Hauptnetz.</string>
     <string name="wlan_iphone">iPhones können WLAN nicht von NFC lesen – dort hilft der QR-Code der FRITZ!Box.</string>

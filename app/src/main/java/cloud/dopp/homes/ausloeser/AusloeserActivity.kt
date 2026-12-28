@@ -148,7 +148,7 @@ class AusloeserActivity : AppCompatActivity() {
             zuklappen()
             stand("")
         }
-        findViewById<TextView>(R.id.ausloeser_neu_zeile).setOnClickListener { neuerTag(getString(R.string.ausloeser_neu_titel)) }
+        findViewById<View>(R.id.ausloeser_neu).setOnClickListener { welcherTag() }
         findViewById<TextView>(R.id.ausloeser_stand).setOnClickListener {
             if (schreiber.bereit(this) == TagSchreiber.Bereit.AUS) runCatching { startActivity(Intent(Settings.ACTION_NFC_SETTINGS)) }
         }
@@ -372,11 +372,24 @@ class AusloeserActivity : AppCompatActivity() {
     private fun aufklappen(an: Boolean) {
         if (an) wlan.auf(false) // one form at a time
         findViewById<View>(R.id.ausloeser_formular).isVisible = an
-        findViewById<View>(R.id.ausloeser_neu_zeile).isVisible = !an
+        neuZeigen()
         if (an) findViewById<NestedScrollView>(R.id.seite_inhalt).run { post { smoothScrollTo(0, this@AusloeserActivity.findViewById<View>(R.id.ausloeser_karte).top) } }
     }
 
-    /** „+ Neuen Tag beschreiben“, or a blank tag held to the phone: the form open for a new tag, [titel] above it. */
+    /** The button is there while no form is open. */
+    private fun neuZeigen() {
+        findViewById<View>(R.id.ausloeser_neu).isVisible = !findViewById<View>(R.id.ausloeser_formular).isVisible && !findViewById<View>(R.id.wlan_formular).isVisible
+    }
+
+    private fun welcherTag() = Frage.menue(
+        this, getString(R.string.ausloeser_neu), null,
+        listOf(
+            ActionItem(R.string.ausloeser_neu_titel, icon = R.drawable.ic_modul_geraete, unter = R.string.ausloeser_neu_was) to { neuerTag(getString(R.string.ausloeser_neu_titel)) },
+            ActionItem(R.string.wlan_neu, icon = R.drawable.ic_wlan, unter = R.string.wlan_neu_was) to { wlan.auf(true) },
+        ),
+    )
+
+    /** A new tag, or a blank tag held to the phone: the form open for a new tag, [titel] above it. */
     private fun neuerTag(titel: String) {
         bearbeite(null, false)
         aufklappen(true)

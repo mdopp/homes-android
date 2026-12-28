@@ -124,7 +124,7 @@ class LaeuftGerade(private val activity: ComponentActivity, private val anders: 
             v.findViewById<View>(R.id.laeuft_hier).isVisible = true
             val ctx = v.context
             val musik = z.stueck.musik != null
-            Bilder.zeigen(v.findViewById(R.id.laeuft_bild), z.bild, if (musik) R.drawable.ic_modul_musik else R.drawable.ic_modul_podcasts) { v.backgroundTintList = ColorStateList.valueOf(Bilder.grund(ctx, it)) }
+            Bilder.zeigen(v.findViewById(R.id.laeuft_bild), z.bild, z.stueck.zeichen) { v.backgroundTintList = ColorStateList.valueOf(Bilder.grund(ctx, it)) }
             v.findViewById<View>(R.id.laeuft_vor).isVisible = musik && z.spielt
             v.findViewById<View>(R.id.laeuft_stopp).isVisible = !z.spielt
             v.findViewById<TextView>(R.id.laeuft_titel).text = z.stueck.titel

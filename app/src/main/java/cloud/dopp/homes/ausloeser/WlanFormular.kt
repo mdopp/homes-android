@@ -37,7 +37,6 @@ internal class WlanFormular(
     private val sagen: (String) -> Unit,
 ) {
     private val main = Handler(Looper.getMainLooper())
-    private val zeile = a.findViewById<TextView>(R.id.ausloeser_wlan_zeile)
     private val formular = a.findViewById<View>(R.id.wlan_formular)
     private val ssid = a.findViewById<EditText>(R.id.wlan_ssid)
     private val passwort = a.findViewById<EditText>(R.id.wlan_passwort)
@@ -60,7 +59,6 @@ internal class WlanFormular(
     }
 
     init {
-        zeile.setOnClickListener { auf(true) }
         abbrechen.setOnClickListener {
             val warteteGerade = wartet
             auf(false)
@@ -79,7 +77,7 @@ internal class WlanFormular(
     fun auf(an: Boolean) {
         if (!an && wartet) warteAus()
         formular.isVisible = an
-        zeile.isVisible = !an
+        a.findViewById<View>(R.id.ausloeser_neu).isVisible = !an
         if (an) {
             aufgeklappt()
             stand.text = ""

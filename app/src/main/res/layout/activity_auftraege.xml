@@ -27,7 +27,7 @@
 
         <include layout="@layout/werkstatt_reiter" />
 
-        <!-- the Skills tab (auftraege/SkillsAnsicht.kt): the search, the groups, „Neuer Skill“ at the end -->
+        <!-- the Skills tab (auftraege/SkillsAnsicht.kt): the search, with the plus for a new one, the groups -->
         <LinearLayout
             android:id="@+id/skills_pane"
             android:layout_width="match_parent"

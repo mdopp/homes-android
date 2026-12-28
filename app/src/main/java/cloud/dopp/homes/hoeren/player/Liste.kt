@@ -42,7 +42,9 @@ sealed class Zeile {
     data class Reihe(val stueck: Stueck, val unten: String, val tat: Tat, val prozent: Int?, val blass: Boolean, val bild: List<String> = emptyList(), val text: String = "", val weglegen: Boolean = false) : Zeile()
 
     /** A podcast or an author's books; a tap opens [ort]. */
-    data class Gruppe(val titel: String, val unten: String, val bild: List<String>, val ort: Ort) : Zeile()
+    data class Gruppe(val titel: String, val unten: String, val bild: List<String>, val ort: Ort) : Zeile() {
+        val zeichen: Int get() = if (ort.autor != null) R.drawable.ic_buch else R.drawable.ic_modul_podcasts
+    }
     /** Who the author is. */
     data class Wer(val ueber: Ueber) : Zeile()
 

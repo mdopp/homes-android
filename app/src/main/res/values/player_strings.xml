@@ -95,6 +95,7 @@
     <string name="raum_in_liste_da">„%1$s“ kommt in „%2$s“ dazu.</string>
     <string name="boxen_wo">Wo soll es spielen?</string>
     <string name="boxen_sucht">Sucht eure Lautsprecher …</string>
+    <string name="boxen_weg">kurz nicht erreichbar</string>
     <string name="boxen_hier">spielt hier</string>
     <string name="party">Party</string>
     <string name="party_kurz">Gäste scannen einen Code und legen Lieder dazu.</string>

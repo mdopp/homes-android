@@ -1,10 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- What one thinks of a band (hoeren/MixActivity.kt). -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:layout_marginTop="@dimen/space_lg"
-    android:orientation="horizontal">
+    android:orientation="horizontal"
+    tools:ignore="ButtonStyle">
 
     <Button
         android:id="@+id/band_nein"
@@ -13,7 +15,8 @@
         android:layout_height="wrap_content"
         android:layout_marginEnd="@dimen/space_sm"
         android:layout_weight="1"
-        android:text="@string/mix_nein" />
+        android:text="@string/mix_nein"
+        android:textColor="@color/gestaltung_ink" />
 
     <Button
         android:id="@+id/band_ja"

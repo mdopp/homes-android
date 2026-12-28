@@ -2238,6 +2238,9 @@ object Napi {
         const val ENTITY_ID = "entity_id"
         const val NAME = "name"
 
+        /** It left the network seconds ago; Homes waits for it when something is to play there. */
+        const val WEG = "weg"
+
         /** Google shows on every phone itself what plays there. */
         const val GOOGLE = "google"
         const val FEHLER = StandJson.FEHLER

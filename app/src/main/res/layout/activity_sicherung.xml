@@ -48,8 +48,11 @@
                 android:background="?android:attr/selectableItemBackground"
                 android:paddingTop="@dimen/space_xs"
                 android:paddingBottom="@dimen/space_xs"
-                android:text="@string/sicherung_ueberblick"
-                android:textColor="@color/gestaltung_accent" />
+                app:drawableEndCompat="@drawable/ic_weiter_pfeil"
+                app:drawableTint="@color/gestaltung_muted"
+                android:gravity="center_vertical"
+                android:minHeight="48dp"
+                android:text="@string/sicherung_ueberblick" />
 
             <!-- Homes' own sentence why it cannot take backups, or that the app is not paired. -->
             <TextView

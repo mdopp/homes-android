@@ -347,7 +347,7 @@ class NapiContractTest {
             Route("GET", "/napi/hoeren/radio/suche", "internal/napi/hoeren.go, homes#575", query = mapOf("q" to null), sends = setOf("sender", "url", "name", "bild", "text", "strom", "web", "da", "fehler")),
             Route("POST", "/napi/hoeren/radio", "internal/napi/hoeren.go, homes#575", body = setOf("url", "name", "bild", "text"), required = setOf("url", "name"), sends = setOf("satz", "fehler")),
             Route("POST", "/napi/hoeren/radio/weg", "internal/napi/hoeren.go, homes#575", body = setOf("url"), required = setOf("url"), sends = setOf("ok", "satz", "fehler")),
-            Route("GET", "/napi/hoeren/lautsprecher", "internal/napi/hoeren.go:240-254", sends = setOf("lautsprecher", "entity_id", "name", "raum", "spielt", "google", "grund", "fehler")),
+            Route("GET", "/napi/hoeren/lautsprecher", "internal/napi/hoeren.go:240-254", sends = setOf("lautsprecher", "entity_id", "name", "raum", "spielt", "weg", "google", "grund", "fehler")),
             Route("POST", "/napi/hoeren/lautsprecher", "internal/napi/hoeren.go:256-277", body = setOf("entity_id", "url", "sekunden", "titel", "von", "bild"), required = setOf("entity_id", "url"), sends = setOf("sprung", "grund", "fehler")),
             Route("POST", "/napi/hoeren/lautsprecher/holen", "internal/napi/hoeren.go:281-302", body = setOf("entity_id", "url", "sekunden"), required = setOf("entity_id", "url"), sends = setOf("ok", "sekunden", "grund", "fehler")),
             Route("POST", "/napi/hoeren/lautsprecher/steuern", "internal/napi/hoeren.go: steuern, homes#566", body = setOf("entity_id", "url", "was", "wert"), required = setOf("entity_id", "url", "was"), sends = setOf("da", "spielt", "springt", "sekunden", "laut", "schlaf", "grund", "fehler")),
@@ -378,7 +378,7 @@ class NapiContractTest {
             Route("POST", "/napi/hoeren/musik/gehoert", "internal/napi/musik_spieler.go: gehoert", body = setOf("lieder"), required = setOf("lieder"), sends = setOf("genommen", "fehler")),
             Route("POST", "/napi/hoeren/musik/nicht", "internal/napi/musik_spieler.go: nicht", body = setOf("id"), required = setOf("id"), sends = setOf("ok", "fehler")),
             Route("POST", "/napi/hoeren/musik/playlist", "internal/napi/musik_spieler.go: playlist", body = setOf("was", "id", "name", "lied", "lieder", "nach"), required = setOf("was"), sends = setOf("id", "fehler")),
-            Route("GET", "/napi/hoeren/musik/lautsprecher", "internal/napi/musik_spieler.go: lautsprecher", sends = setOf("lautsprecher", "entity_id", "name", "raum", "spielt", "google", "grund", "fehler")),
+            Route("GET", "/napi/hoeren/musik/lautsprecher", "internal/napi/musik_spieler.go: lautsprecher", sends = setOf("lautsprecher", "entity_id", "name", "raum", "spielt", "weg", "google", "grund", "fehler")),
             Route("POST", "/napi/hoeren/musik/lautsprecher", "internal/napi/musik_spieler.go: spielen", body = setOf("entity_id", "lieder", "sekunden"), required = setOf("entity_id", "lieder"), sends = setOf("da", "spielt", "springt", "sekunden", "laut", "schlaf", "titel", "von", "grund", "fehler")),
             Route("POST", "/napi/hoeren/musik/lautsprecher/steuern", "internal/napi/musik_spieler.go: steuern", body = setOf("entity_id", "was", "wert"), required = setOf("entity_id", "was"), sends = setOf("da", "spielt", "springt", "sekunden", "laut", "schlaf", "titel", "von", "grund", "fehler")),
             // Das Telefon misst für die Werkstatt (homes ADR 0006 §6, owner 2026-12-03; mdopp/homes feat/telefon-misst, registered messen.go:43-50)

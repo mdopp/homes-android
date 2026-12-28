@@ -75,8 +75,8 @@ class ListeAnsicht(private val taten: ListeTaten) : ListAdapter<Zeile, RecyclerV
         }
     }
 
-    private fun worte(v: View, titel: String, unten: String, bild: List<String>, text: String = "") {
-        Bilder.zeigen(v.findViewById(R.id.hoeren_bild), bild)
+    private fun worte(v: View, titel: String, unten: String, bild: List<String>, zeichen: Int, text: String = "") {
+        Bilder.zeigen(v.findViewById(R.id.hoeren_bild), bild, zeichen)
         text(v, text)
         v.findViewById<TextView>(R.id.hoeren_titel).text = titel
         v.findViewById<TextView>(R.id.hoeren_unten).run {
@@ -98,7 +98,7 @@ class ListeAnsicht(private val taten: ListeTaten) : ListAdapter<Zeile, RecyclerV
     }
 
     private fun reihe(v: View, z: Zeile.Reihe) {
-        worte(v, z.stueck.titel, z.unten, z.bild, z.text)
+        worte(v, z.stueck.titel, z.unten, z.bild, z.stueck.zeichen, z.text)
         zeichen(v, z)
         v.findViewById<ImageView>(R.id.hoeren_stopp).apply {
             imageTintList = context.getColorStateList(R.color.gestaltung_muted)
@@ -157,7 +157,7 @@ class ListeAnsicht(private val taten: ListeTaten) : ListAdapter<Zeile, RecyclerV
 
     /** The whole line adds; one that is in the list already says so. */
     private fun sender(v: View, z: Zeile.Sender) {
-        worte(v, z.stueck.titel, if (z.da) v.context.getString(R.string.radio_schon) else z.stueck.sagtRadio, listOfNotNull(z.stueck.bild))
+        worte(v, z.stueck.titel, if (z.da) v.context.getString(R.string.radio_schon) else z.stueck.sagtRadio, listOfNotNull(z.stueck.bild), z.stueck.zeichen)
         listOf(R.id.hoeren_stopp, R.id.hoeren_ring, R.id.hoeren_prozent).forEach { v.findViewById<View>(it).isVisible = false }
         val tun = { _: View -> taten.sender(z) }.takeUnless { z.da }
         v.findViewById<View>(R.id.hoeren_knopf).run {
@@ -178,7 +178,7 @@ class ListeAnsicht(private val taten: ListeTaten) : ListAdapter<Zeile, RecyclerV
     }
 
     private fun gruppe(v: View, z: Zeile.Gruppe) {
-        worte(v, z.titel, z.unten, z.bild)
+        worte(v, z.titel, z.unten, z.bild, z.zeichen)
         v.findViewById<View>(R.id.hoeren_knopf).isVisible = false
         v.findViewById<View>(R.id.hoeren_stopp).isVisible = false
         v.alpha = 1f

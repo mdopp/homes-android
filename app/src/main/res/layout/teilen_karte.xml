@@ -14,7 +14,7 @@
         android:layout_width="64dp"
         android:layout_height="64dp"
         android:layout_marginEnd="@dimen/space_sm"
-        android:background="@drawable/field_homes"
+        android:background="@drawable/hoeren_feld"
         android:importantForAccessibility="no"
         android:scaleType="centerCrop"
         android:visibility="gone" />

@@ -253,7 +253,7 @@
 
     <!-- Dark, rounded input field. -->
     <style name="Widget.Homes.EditText" parent="Widget.AppCompat.EditText">
-        <item name="android:background">@drawable/field_homes</item>
+        <item name="android:background">@drawable/hoeren_feld</item>
         <item name="android:textColor">@color/gestaltung_ink</item>
         <item name="android:textColorHint">@color/gestaltung_muted</item>
         <item name="android:paddingLeft">16dp</item>

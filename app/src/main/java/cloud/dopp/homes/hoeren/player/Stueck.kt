@@ -1,5 +1,7 @@
 package cloud.dopp.homes.hoeren.player
 
+import androidx.annotation.DrawableRes
+import cloud.dopp.homes.R
 import org.json.JSONArray
 import org.json.JSONObject
 
@@ -37,6 +39,15 @@ data class Stueck(
 
     /** A song of the household's collection ([cloud.dopp.homes.hoeren.musik.Sammlung]): it plays in a row with others, and keeps no place. */
     val musik: String? get() = if (istMusik(id)) id.removePrefix(MUSIK) else null
+
+    /** What stands where it has no picture. */
+    @get:DrawableRes
+    val zeichen: Int get() = when {
+        musik != null -> R.drawable.ic_modul_musik
+        radio != null -> R.drawable.ic_radio
+        buch != null -> R.drawable.ic_buch
+        else -> R.drawable.ic_modul_podcasts
+    }
 
     /** What a station plays, when somebody said so. */
     val sagtRadio: String get() = von.takeUnless { it == OHNE }.orEmpty()

@@ -161,7 +161,8 @@ class WlanAnbietenTest {
     @Test
     fun theWlanFormOffersInsteadOfWriting() {
         val a = Robolectric.buildActivity(cloud.dopp.homes.ausloeser.AusloeserActivity::class.java).setup().get()
-        a.findViewById<TextView>(R.id.ausloeser_wlan_zeile).performClick()
+        a.findViewById<android.view.View>(R.id.ausloeser_neu).performClick()
+        Blaetter.tippen("WLAN-Tag beschreiben")
         a.findViewById<android.widget.EditText>(R.id.wlan_ssid).setText("Zuhause")
         a.findViewById<android.widget.EditText>(R.id.wlan_passwort).setText("kurz")
         a.findViewById<Button>(R.id.wlan_anbieten).performClick()

@@ -116,7 +116,7 @@ class SpielerAnsicht(private val root: View, private val taten: Taten) {
             text = z.stueck.von
             isClickable = z.stueck.musik != null || z.stueck.buch != null // leads to the band, or to the author's books
         }
-        Bilder.zeigen(root.findViewById(R.id.spieler_bild), z.bild, if (z.stueck.musik != null) R.drawable.ic_modul_musik else R.drawable.ic_modul_podcasts, ::faerben)
+        Bilder.zeigen(root.findViewById(R.id.spieler_bild), z.bild, z.stueck.zeichen, ::faerben)
         root.findViewById<TextView>(R.id.spieler_text).run {
             text = z.dazu?.text ?: z.stueck.text
             isVisible = text.isNotEmpty()
