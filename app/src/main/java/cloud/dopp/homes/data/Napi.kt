@@ -1980,6 +1980,10 @@ object Napi {
         const val EINKAUF = KannKey.EINKAUF
         const val LAEUFT = Brett.LAEUFT
         const val STROM = "strom"
+        const val WETTER = "wetter"
+        const val GRAD = "grad"
+        const val ART = NotizJson.ART
+        const val WORT = "wort"
         const val AN = "an"
         const val TIMER = "timer"
         const val JEMAND = "jemand"

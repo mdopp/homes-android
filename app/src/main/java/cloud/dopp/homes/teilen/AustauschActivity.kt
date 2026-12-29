@@ -284,7 +284,7 @@ class AustauschActivity : AppCompatActivity() {
             val a = c.setzen(s.id, vorname, karte, netz, form)
             runOnUiThread {
                 setzt = false
-                if (isFinishing || isDestroyed) return@runOnUiThread
+                if (isFinishing || isDestroyed || vorbei) return@runOnUiThread // over meanwhile: this answer switches nothing on again
                 freigeben.isEnabled = true
                 freigeben.text = getString(R.string.austausch_freigeben)
                 when {
