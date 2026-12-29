@@ -40,6 +40,7 @@ class KuecheActivity : AppCompatActivity() {
     private lateinit var kinder: KinderBild
     private var lage: Lage? = null
     private var fragtSeit = 0L
+    private var cover: String? = null
     private var akkuAm = -AKKU_MS
     private var beruehrt = -WACH_MS
     private var jemandAm = 0L
@@ -61,7 +62,7 @@ class KuecheActivity : AppCompatActivity() {
         super.onCreate(savedInstanceState)
         if (!Display.da(this)) return keins()
         window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
-        bild = KuecheBild(this, ::tun, ::abmelden, ::rezepte)
+        bild = KuecheBild(this, ::tun, ::abmelden, ::rezepte, ::hoeren)
         setContentView(bild.wurzel)
         kinder = KinderBild(findViewById(R.id.kueche_kinder), ::tipp)
         onBackPressedDispatcher.addCallback(this) { bild.zurueck() } // it is the start screen: there is nothing behind it
@@ -155,7 +156,19 @@ class KuecheActivity : AppCompatActivity() {
                 neu.zeigen()
                 bild.stand(a.seite != null, a.satz ?: getString(if (vonHand) R.string.anzeige_nicht else R.string.anzeige_offline))
                 zeichnen()
+                cover()
             }
+        }
+    }
+
+    /** The cover of what plays here, once for each. */
+    private fun cover() {
+        val will = lage?.laeuft?.cover
+        if (will == cover) return
+        cover = will
+        if (will != null) holen.execute {
+            val b = Display.cover(this)
+            main.post { if (!isDestroyed && will == cover) bild.hoeren.cover(b) }
         }
     }
 
@@ -167,6 +180,11 @@ class KuecheActivity : AppCompatActivity() {
     private fun rezepte() = holen.execute {
         val r = Display.rezepte(this)
         main.post { if (!isDestroyed) bild.menue.rezepte(r) }
+    }
+
+    private fun hoeren() = holen.execute {
+        val h = Display.hoeren(this)
+        main.post { if (!isDestroyed) bild.menue.hoeren(h) }
     }
 
     private fun abmelden() {

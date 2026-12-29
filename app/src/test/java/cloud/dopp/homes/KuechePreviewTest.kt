@@ -36,6 +36,13 @@ class KuechePreviewTest {
             draw("wetter-$art", mit("wetter", """{"grad":-12,"art":"$art","wort":"$wort"}"""))
         }
         draw("raum", mit("raum", "\"\""))
+        val spielt = mit("laeuft", LIED)
+        draw("musik", spielt) { hoeren.cover(cover()) }
+        draw("stille", JSONObject(SEITE).apply { remove("laeuft") }.toString())
+        draw("hoeren", spielt) {
+            menue.hoeren()
+            menue.hoeren(Lage.Hoeren(JSONObject(HOEREN)))
+        }
         draw("neu", SEITE) { neu.run { text = "Version 4.1.99 ist da · Aktualisieren"; visibility = View.VISIBLE } }
         menue("quer")
         draw("nacht", SEITE, Licht.NACHT)
@@ -46,6 +53,7 @@ class KuechePreviewTest {
     @Config(qualifiers = "w800dp-h1280dp-port-night-mdpi")
     fun upright() {
         draw("hoch", SEITE)
+        draw("hoch-musik", mit("laeuft", LIED)) { hoeren.cover(cover()) }
         menue("hoch")
     }
 
@@ -56,7 +64,11 @@ class KuechePreviewTest {
         ApplicationProvider.getApplicationContext<android.content.Context>().getSharedPreferences("anzeige_schrift", 0).edit().putInt("anzeige_schrift", n).commit()
         draw(tag, mit("strom", """{"sonne":0,"haus":900,"netz":-100,"akku":100}"""))
         draw("$tag-rezept", SEITE) { rezept() }
+        draw("$tag-musik", mit("laeuft", LIED)) { hoeren.cover(cover()) }
+        draw("$tag-stille", JSONObject(SEITE).apply { remove("laeuft") }.toString())
     }
+
+    private fun cover() = Bitmap.createBitmap(64, 64, Bitmap.Config.ARGB_8888).apply { eraseColor(android.graphics.Color.rgb(90, 130, 190)) }
 
     private fun KuecheBild.rezept() {
         menue.auf()
@@ -109,7 +121,7 @@ class KuechePreviewTest {
         Tresor.schluessel = { key }
         Tresor.schreiben(ApplicationProvider.getApplicationContext(), "anzeige_key", "homes_display_TEST")
         val a = Robolectric.buildActivity(KuecheActivity::class.java).create().get()
-        val b = KuecheBild(a, { _, _, _, _ -> }, {}, {})
+        val b = KuecheBild(a, { _, _, _, _ -> }, {}, {}, {})
         b.wurzel.layoutDirection = View.LAYOUT_DIRECTION_LTR // not on a window: nobody else says so
         val l = Lage(JSONObject(seite), SystemClock.elapsedRealtime())
         b.zeichnen(l, l.timer(SystemClock.elapsedRealtime()), licht)
@@ -123,6 +135,8 @@ class KuechePreviewTest {
     }
 
     private companion object {
+        const val LIED = """{"raum":"Küche","titel":"Mondlied","von":"Glasperlen","spielt":true,"hier":true,"vor":true,"laut":true,"bild":"a1"}"""
+        const val HOEREN = """{"box":"Küche","playlists":[{"id":"playlists:1","text":"Sommerfest"},{"id":"playlists:2","text":"Beim Kochen"},{"id":"playlists:3","text":"Ruhiger Abend"}],"buecher":[],"sender":[]}"""
         const val REZEPTE = """{"rezepte":[{"titel":"Waffeln","zutaten":["500 g Mehl"],"schritte":[]},{"titel":"Lasagne","portionen":4,"zutaten":["500 g Hackfleisch","1 Zwiebel","2 Dosen Tomaten","250 g Lasagneplatten","150 g Käse"],
             "schritte":["Zwiebel würfeln und mit dem Hackfleisch kräftig anbraten.","Tomaten dazugeben und 20 Minuten köcheln lassen.","Soße und Platten abwechselnd in die Form schichten, den Käse darüber streuen.","Bei 180 Grad 35 bis 40 Minuten backen."]}]}"""
         const val SEITE = """{"raum":"Küche","drinnen":20,"wetter":{"grad":8,"art":"rainy","wort":"Regen","heute":"3 bis 9°, Regen","morgen":"−2 bis 4°, bewölkt"},"raeume":["Bad","Büro","Flur","Küche","Wohnzimmer"],"heute":[{"text":"Chorprobe","wann":"18:30"},{"text":"Oma anrufen","wann":"20:00"}],

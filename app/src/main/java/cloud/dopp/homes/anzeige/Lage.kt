@@ -1,8 +1,11 @@
 package cloud.dopp.homes.anzeige
 
 import android.content.Context
+import androidx.annotation.StringRes
 import androidx.core.content.edit
+import cloud.dopp.homes.R
 import cloud.dopp.homes.data.HomesHttp
+import cloud.dopp.homes.data.Napi.AnzeigeHoerenJson
 import cloud.dopp.homes.data.Napi.AnzeigeJson
 import org.json.JSONArray
 import org.json.JSONObject
@@ -11,7 +14,35 @@ import org.json.JSONObject
 class Lage(o: JSONObject, private val am: Long) {
     class Termin(val text: String, val wann: String)
     class Ding(val id: String, val text: String)
-    class Laeuft(val raum: String, val titel: String, val von: String?, val spielt: Boolean)
+    /** [hier]: on this room's speaker, which the display steers; [cover] changes with its picture; [wartet]: only just asked for, [von] says how it stands. */
+    class Laeuft(o: JSONObject) {
+        val raum: String = o.optString(AnzeigeJson.RAUM)
+        val titel: String = o.optString(AnzeigeJson.TITEL)
+        val von = HomesHttp.text(o, AnzeigeJson.VON)
+        val spielt = o.optBoolean(AnzeigeJson.SPIELT)
+        val hier = o.optBoolean(AnzeigeJson.HIER)
+        val vor = o.optBoolean(AnzeigeJson.VOR)
+        val laut = o.optBoolean(AnzeigeJson.LAUT)
+        val wartet = o.optBoolean(AnzeigeJson.WARTET)
+        val cover = HomesHttp.text(o, AnzeigeJson.BILD)
+    }
+
+    /** What the room can hear, as Homes offers it. */
+    class Hoeren(o: JSONObject) {
+        val box = HomesHttp.text(o, AnzeigeHoerenJson.BOX)
+        private val listen = Art.entries.associateWith { a -> o.optJSONArray(a.key).alle { Ding(it.optString(AnzeigeHoerenJson.ID), it.optString(AnzeigeHoerenJson.TEXT)) } }
+        private val stumm = o.optJSONArray(AnzeigeHoerenJson.STUMM).texte()
+
+        fun liste(a: Art): List<Ding> = listen[a].orEmpty()
+        fun fehlt(a: Art) = a.key in stumm || (box == null && "boxen" in stumm)
+    }
+
+    enum class Art(val key: String, @StringRes val wort: Int, @StringRes val leer: Int) {
+        PLAYLISTS(AnzeigeHoerenJson.PLAYLISTS, R.string.musik_playlists, R.string.anzeige_playlists_leer),
+        BUECHER(AnzeigeHoerenJson.BUECHER, R.string.hoeren_buecher, R.string.kinder_buecher_keine),
+        SENDER(AnzeigeHoerenJson.SENDER, R.string.radio, R.string.anzeige_sender_leer),
+    }
+
     /** The rough weather; [heute] and [morgen] in Homes' words, „2 bis 7°, Regen“. */
     class Wetter(val grad: Int?, val art: String?, val wort: String?, val heute: String?, val morgen: String?)
     class Strom(val sonne: Double?, val haus: Double?, val netz: Double?, val akku: Double?)
@@ -25,9 +56,7 @@ class Lage(o: JSONObject, private val am: Long) {
     val heute = o.optJSONArray(AnzeigeJson.HEUTE).alle(::termin)
     val morgen = o.optJSONArray(AnzeigeJson.MORGEN).alle(::termin)
     val einkauf = o.optJSONArray(AnzeigeJson.EINKAUF).alle { Ding(it.optString(AnzeigeJson.ID), it.optString(AnzeigeJson.TEXT)) }
-    val laeuft = o.optJSONObject(AnzeigeJson.LAEUFT)?.let {
-        Laeuft(it.optString(AnzeigeJson.RAUM), it.optString(AnzeigeJson.TITEL), HomesHttp.text(it, AnzeigeJson.VON), it.optBoolean(AnzeigeJson.SPIELT))
-    }
+    val laeuft = o.optJSONObject(AnzeigeJson.LAEUFT)?.let(::Laeuft)
     val wetter = o.optJSONObject(AnzeigeJson.WETTER)?.let {
         fun t(key: String) = HomesHttp.text(it, key)
         Wetter(it.zahl(AnzeigeJson.GRAD)?.toInt(), t(AnzeigeJson.ART), t(AnzeigeJson.WORT), t(AnzeigeJson.HEUTE), t(AnzeigeJson.MORGEN))

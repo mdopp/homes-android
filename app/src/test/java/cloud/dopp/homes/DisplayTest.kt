@@ -180,7 +180,7 @@ class DisplayTest {
         val a = Robolectric.buildActivity(KuecheActivity::class.java).create().get()
         val getan = ArrayList<List<Any?>>()
         var geholt = 0
-        val b = KuecheBild(a, { t, id, name, s -> getan += listOf(t, id, name, s) }, {}, { geholt++ })
+        val b = KuecheBild(a, { t, id, name, s -> getan += listOf(t, id, name, s) }, {}, { geholt++ }, {})
         val l = Lage(JSONObject(SEITE), 0)
         b.zeichnen(l, l.timer(0), Licht.HELL)
         fun da(wort: String) = b.wurzel.alle().any { it is TextView && it.isShownHere() && it.text.toString() == wort }
@@ -228,12 +228,61 @@ class DisplayTest {
         assertEquals(1.5f, Robolectric.buildActivity(KuecheActivity::class.java).create().get().resources.configuration.fontScale)
     }
 
+    /** „Hören“ (owner 2026-12-29): what plays in this room is steered here, another room's only said; with nothing on one chooses, and silence is not „nothing there“. */
+    @Test
+    fun whatTheRoomHears() {
+        Tresor.schreiben(ctx, "anzeige_key", "homes_display_x")
+        val a = Robolectric.buildActivity(KuecheActivity::class.java).create().get()
+        val getan = ArrayList<List<Any?>>()
+        var geholt = 0
+        val b = KuecheBild(a, { t, id, name, s -> getan += listOf(t, id, name, s) }, {}, {}, { geholt++ })
+        fun lage(laeuft: String?) = Lage(JSONObject(SEITE).apply { if (laeuft == null) remove("laeuft") else put("laeuft", JSONObject(laeuft)) }, 0).also { b.zeichnen(it, emptyList(), Licht.HELL) }
+        fun da(wort: String) = b.wurzel.alle().any { it is TextView && it.isShownHere() && it.text.toString() == wort }
+        fun tippe(wort: String) = b.wurzel.alle().last { it is TextView && it.isShownHere() && it.text.toString() == wort && it.hasOnClickListeners() }.performClick()
+        fun knopf(id: Int) = b.wurzel.findViewById<android.view.View>(id)
+        val knoepfe = listOf(R.id.hoeren_leiser, R.id.hoeren_zurueck, R.id.hoeren_pause, R.id.hoeren_vor, R.id.hoeren_lauter)
+
+        lage(null)
+        assertTrue("always there", listOf("Hören", "Playlists", "Hörbücher", "Radio").all(::da))
+        lage("""{"raum":"Bad","titel":"Nordwind","spielt":true}""")
+        assertTrue(da("Nordwind") && da("Hier hören"))
+        assertTrue("nobody stops the bathroom's", knoepfe.none { knopf(it).isShownHere() })
+
+        lage("""{"raum":"Küche","titel":"Mondlied","spielt":true,"hier":true,"vor":true,"laut":true}""")
+        assertTrue(knoepfe.all { knopf(it).isShownHere() })
+        knoepfe.forEach { knopf(it).performClick() }
+        lage("""{"raum":"Küche","titel":"Welle Nord","spielt":false,"hier":true}""")
+        assertEquals("a station has no next one", listOf(R.id.hoeren_pause), knoepfe.filter { knopf(it).isShownHere() })
+        knopf(R.id.hoeren_pause).performClick()
+        lage("""{"raum":"Küche","titel":"Sommerfest","von":"Startet …","spielt":true,"hier":true,"wartet":true}""")
+        assertTrue(da("Startet …") && knoepfe.none { knopf(it).isShownHere() })
+
+        tippe("Anderes")
+        assertTrue(da("Schaut, was es zu hören gibt …"))
+        b.menue.hoeren(null)
+        tippe("Das antwortet gerade nicht. Tippe hier, um es noch einmal zu versuchen.")
+        assertEquals(2, geholt)
+        b.menue.hoeren(Lage.Hoeren(JSONObject("""{"box":"Küche","playlists":[{"id":"playlists:1","text":"Beim Kochen"}],"buecher":[],"sender":[],"stumm":["buecher"]}""")))
+        assertTrue(da("Beim Kochen") && da("Spielt auf: Küche"))
+        tippe("Radio")
+        assertTrue(da("Noch kein Sender da. Füge einen in Homes am Handy hinzu."))
+        tippe("Hörbücher")
+        assertTrue("silent is not empty", da("Das antwortet gerade nicht. Tippe hier, um es noch einmal zu versuchen."))
+        tippe("Playlists")
+        tippe("Beim Kochen")
+        assertFalse("back on the start page", da("Beim Kochen"))
+        b.menue.hoeren()
+        b.menue.hoeren(Lage.Hoeren(JSONObject("""{"box":"","playlists":[],"buecher":[],"sender":[]}""")))
+        assertTrue(da("In diesem Raum steht kein Lautsprecher."))
+        assertEquals(listOf("leiser", "zurueck", "pause", "vor", "lauter", "weiter").map { listOf("musik", null, it, null) } + listOf(listOf("spielen", "playlists:1", null, null)), getan)
+    }
+
     @Test
     fun whatIsTapped() {
         Tresor.schreiben(ctx, "anzeige_key", "homes_display_x")
         val a = Robolectric.buildActivity(KuecheActivity::class.java).create().get()
         val getan = ArrayList<List<Any?>>()
-        val b = KuecheBild(a, { t, id, name, s -> getan += listOf(t, id, name, s) }, { getan += listOf("abmelden") }, {})
+        val b = KuecheBild(a, { t, id, name, s -> getan += listOf(t, id, name, s) }, { getan += listOf("abmelden") }, {}, {})
         val l = Lage(JSONObject(SEITE), 0)
         fun zeichnen() = b.zeichnen(l, l.timer(0), Licht.HELL)
         zeichnen()

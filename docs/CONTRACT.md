@@ -84,7 +84,7 @@ each row naming the Homes file and lines it came from.
 | Öffnen, Für dich | `GET /napi/einrichtung`, `POST /napi/einrichtung/apps`: see (i) |
 | Einkauf | `GET /napi/einkauf`, `POST /napi/einkauf`, `GET /napi/rezepte`: the lists, and the changes made on the phone: see (v) |
 | Für dich (the screen) | `GET /napi/fuer-dich`, `POST /napi/fuer-dich`: see (w) |
-| Displays, and the display itself | `GET`/`POST /napi/anzeigen`; `POST /napi/anzeige/koppeln`, `GET`/`POST /napi/anzeige`, `GET /napi/anzeige/rezepte`, `GET /napi/anzeige/bild.png`, `POST /napi/anzeige/tipp`: see (an) |
+| Displays, and the display itself | `GET`/`POST /napi/anzeigen`; `POST /napi/anzeige/koppeln`, `GET`/`POST /napi/anzeige`, `GET /napi/anzeige/rezepte`, `GET /napi/anzeige/hoeren`, `GET /napi/anzeige/cover`, `GET /napi/anzeige/bild.png`, `POST /napi/anzeige/tipp`: see (an) |
 | Einladen | `GET /napi/gaeste`, `POST /napi/gaeste`: see (w) |
 | Kontakte | `GET /napi/kontakte`: see (w) |
 | Notizen, Rezepte | `GET /napi/notizen`, `POST /napi/notizen`: see (w) |
@@ -1862,6 +1862,10 @@ to check (`verbindung/BoxWeg.kt`, channel `box`, low importance).
   `app` on its page is the newest version: a line on its start page says so, a tap on it installs (`neu/NeueVersion.kt`).
   **`GET /napi/anzeige/rezepte`** → `{rezepte: [{titel, portionen?, zutaten, schritte}]}`, the household's recipes whole, for „Menü“
   (`anzeige/KuecheMenue.kt`); 503 `{fehler}`: not reached, never shown as none.
+  **What plays in the room** (`anzeige/KuecheHoeren.kt`): `laeuft` with `hier` is on the room's own speaker: `bild` changes with its
+  cover (`GET /napi/anzeige/cover`, 404 without one), `POST {tun: musik, name: pause | weiter | vor | zurueck | lauter | leiser}` steers it
+  (`vor`, `laut`: whether it can). `GET /napi/anzeige/hoeren` → `{box, playlists, buecher, sender: [{id, text}], stumm}`; `POST {tun: spielen, id}`
+  starts one there, and `wartet` says it was only just asked for (`von`: „Startet …“ or why not).
   **`/napi/anzeigen`** is an admin's phone (`anzeigen` in `/napi/kann`'s `mehr`): `{tun: neu | raum | dose | pruefen | stimme | weg, id, name}`. `stimmen` are the voice devices (`id`, `name`, `raum`); `stimme` moves one into the display's room, which pairs them: `timer` of `/napi/anzeige` are then the device's, each with `stimme: true`, and the display does not ring for those. `wetter` (absent where Home Assistant knows none): `grad`, `art` (Home Assistant's condition, for the sign), `wort`, and `heute`/`morgen` in Homes' words. `drinnen` (absent without a thermometer there): the room's degrees, beside its name. `fragen` on a display: its room is known, its plug was never said; `pruefen` only answers, in `vorsicht`, what speaks against a plug. `neu` answers `seite` (the QR code) and `zahl`: six digits that do the same on a display without a camera.
   A display can be a child's player (homes#647, `anzeige/KinderActivity.kt`): `{tun: auswahl}` only answers, `auswahl: {dinge: [{art:
   podcast | buch, id, titel}], boxen: [{id, name, raum}], stumm?: [podcasts | buecher | boxen]}`, the parent's own; `{tun: kinder, id,

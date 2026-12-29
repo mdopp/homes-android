@@ -30,6 +30,17 @@
     </plurals>
     <string name="anzeige_laeuft">Läuft: %1$s</string>
     <string name="anzeige_pausiert">Pausiert: %1$s</string>
+    <string name="anzeige_anderes">Anderes</string>
+    <string name="anzeige_hier_hoeren">Hier hören</string>
+    <string name="anzeige_leiser">Leiser</string>
+    <string name="anzeige_lauter">Lauter</string>
+    <string name="anzeige_lied_davor">Voriges Lied</string>
+    <string name="anzeige_spielt_auf">Spielt auf: %1$s</string>
+    <string name="anzeige_keine_box">In diesem Raum steht kein Lautsprecher.</string>
+    <string name="anzeige_playlists_leer">Noch keine Playlist da. Lege eine in Homes am Handy an.</string>
+    <string name="anzeige_sender_leer">Noch kein Sender da. Füge einen in Homes am Handy hinzu.</string>
+    <string name="anzeige_hoeren_holt">Schaut, was es zu hören gibt …</string>
+    <string name="anzeige_hoeren_fehlt">Das antwortet gerade nicht. Tippe hier, um es noch einmal zu versuchen.</string>
     <string name="anzeige_strom">Strom gerade, in kW</string>
     <string name="anzeige_sonne">Sonne</string>
     <string name="anzeige_haus">Haus</string>

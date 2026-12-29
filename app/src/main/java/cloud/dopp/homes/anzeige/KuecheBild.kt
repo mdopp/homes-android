@@ -26,6 +26,7 @@ class KuecheBild(
     private val tun: (tun: String, id: String?, name: String?, sekunden: Int?) -> Unit,
     private val abmelden: () -> Unit,
     rezepte: () -> Unit,
+    hoeren: () -> Unit,
 ) {
     val wurzel: View = a.layoutInflater.inflate(R.layout.kueche, FrameLayout(a), false)
     /** „Version … ist da · Aktualisieren“ (owner 2026-12-28: „Dann sollte ein Hinweis auf dem Display stehen“): only a tap installs. */
@@ -39,7 +40,8 @@ class KuecheBild(
     private var waehlt = false
     private var mehrZeiten = false
     /** What is behind „Menü“. */
-    val menue = KuecheMenue(a, this, rezepte)
+    val menue = KuecheMenue(a, this, rezepte, hoeren)
+    val hoeren = KuecheHoeren(a, this, tun)
     private val weg = HashSet<String>() // ticked off here, until Homes says the same
 
     init {
@@ -59,7 +61,7 @@ class KuecheBild(
     }
 
     internal fun <T : View> v(id: Int): T = wurzel.findViewById(id)
-    private fun text(id: Int, wort: CharSequence?) = v<TextView>(id).let {
+    internal fun text(id: Int, wort: CharSequence?) = v<TextView>(id).let {
         it.isVisible = !wort.isNullOrEmpty()
         if (it.text.toString() != wort?.toString()) it.text = wort
     }
@@ -98,7 +100,7 @@ class KuecheBild(
         wetter(l.wetter)
         kalender(l)
         einkauf(l)
-        laeuft(l)
+        hoeren.zeichnen(l)
         strom(l)
         geraete(l)
         menue.zeichnen()
@@ -162,15 +164,6 @@ class KuecheBild(
             da.size > zeilen -> leise(g, a.resources.getQuantityString(R.plurals.anzeige_weitere, da.size - zeilen, da.size - zeilen))
             da.isEmpty() -> leise(g, if (l.fehlt("einkauf")) R.string.anzeige_einkauf_fehlt else R.string.anzeige_einkauf_leer)
         }
-    }
-
-    private fun laeuft(l: Lage) {
-        val s = l.laeuft
-        v<View>(R.id.kueche_laeuft).isVisible = s != null
-        if (s == null) return
-        text(R.id.laeuft_wo, a.getString(if (s.spielt) R.string.anzeige_laeuft else R.string.anzeige_pausiert, s.raum))
-        text(R.id.laeuft_titel, s.titel)
-        text(R.id.laeuft_von, s.von)
     }
 
     private fun strom(l: Lage) {
@@ -289,6 +282,14 @@ class KuecheBild(
         if (tap != null) p.setOnClickListener { tap() } else p.minimumHeight = 0
         g.addView(p)
         return p
+    }
+
+    /** A row of a list one chooses from. */
+    internal fun zeile(g: ViewGroup, wort: String, tap: () -> Unit) = (a.layoutInflater.inflate(R.layout.kueche_ding, g, false) as TextView).run {
+        text = wort
+        setCompoundDrawablesRelative(null, null, null, null)
+        setOnClickListener { tap() }
+        g.addView(this)
     }
 
     internal fun leise(g: ViewGroup, @StringRes wort: Int) = leise(g, a.getString(wort))

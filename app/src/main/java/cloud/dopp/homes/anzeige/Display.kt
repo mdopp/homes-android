@@ -20,6 +20,7 @@ import cloud.dopp.homes.data.request
 import cloud.dopp.homes.teilen.Tresor
 import cloud.dopp.homes.widget.HomesPages
 import java.net.HttpURLConnection
+import okhttp3.Request
 import org.json.JSONObject
 
 /**
@@ -105,13 +106,27 @@ object Display {
         return HomesHttp.rufe(http, r, null, null) { status, body -> if (status == HttpURLConnection.HTTP_OK) Rezept.alle(HomesHttp.json(body)) else null }
     }
 
+    /** What there is to hear in the room, blocking; null when Homes gave nothing. */
+    fun hoeren(ctx: Context): Lage.Hoeren? {
+        val r = Napi.ANZEIGE_HOEREN.request(Tresor.lesen(ctx, SERVER) ?: return null, Tresor.lesen(ctx, KEY) ?: return null)
+        return HomesHttp.rufe(http, r, null, null) { status, body -> if (status == HttpURLConnection.HTTP_OK) HomesHttp.json(body)?.let(Lage::Hoeren) else null }
+    }
+
+    /** The picture of what plays in the room, blocking; null without one. */
+    fun cover(ctx: Context): Bitmap? {
+        return gemalt(Napi.ANZEIGE_COVER.request(Tresor.lesen(ctx, SERVER) ?: return null, Tresor.lesen(ctx, KEY) ?: return null))
+    }
+
     /** A child's player as Homes draws it, after a finger was at [wo]; blocking, null when there is none. */
     fun bild(ctx: Context, wo: Pair<Int, Int>? = null): Bitmap? {
         val server = Tresor.lesen(ctx, SERVER) ?: return null
         val key = Tresor.lesen(ctx, KEY) ?: return null
         val r = if (wo == null) Napi.ANZEIGE_BILD.request(server, key) else Napi.ANZEIGE_TIPP.request(server, key, body = Napi.ANZEIGE_TIPP.json(wo.first, wo.second).asBody())
-        return runCatching { http.newCall(r).execute().use { a -> a.body?.byteStream()?.takeIf { a.isSuccessful }?.let(BitmapFactory::decodeStream) } }.getOrNull()
+        return gemalt(r)
     }
+
+    private fun gemalt(r: Request): Bitmap? =
+        runCatching { http.newCall(r).execute().use { a -> a.body?.byteStream()?.takeIf { a.isSuccessful }?.let(BitmapFactory::decodeStream) } }.getOrNull()
 
     /** No display any more. */
     fun vergessen(ctx: Context) {

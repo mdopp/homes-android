@@ -23,9 +23,10 @@ class KuecheMenue(
     private val a: KuecheActivity,
     private val bild: KuecheBild,
     private val rezepteHolen: () -> Unit,
+    private val hoerenHolen: () -> Unit,
 ) {
     private enum class Seite(@StringRes val titel: Int) {
-        ZU(0), MENUE(R.string.anzeige_menue), REZEPTE(R.string.einkauf_rezepte), REZEPT(0), EINKAUF(R.string.anzeige_einkauf), TIMER(R.string.anzeige_timer), SCHRIFT(R.string.anzeige_schrift)
+        ZU(0), MENUE(R.string.anzeige_menue), REZEPTE(R.string.einkauf_rezepte), REZEPT(0), EINKAUF(R.string.anzeige_einkauf), TIMER(R.string.anzeige_timer), SCHRIFT(R.string.anzeige_schrift), HOEREN(R.string.hoeren_titel)
     }
 
     private var seite = Seite.ZU
@@ -44,8 +45,9 @@ class KuecheMenue(
     }
 
     fun auf() = zeige(Seite.MENUE)
+    fun hoeren() = zeige(Seite.HOEREN)
     fun zu() = zeige(Seite.ZU)
-    fun zurueck() = zeige(if (seite == Seite.REZEPT) Seite.REZEPTE else if (seite == Seite.MENUE) Seite.ZU else Seite.MENUE)
+    fun zurueck() = zeige(if (seite == Seite.REZEPT) Seite.REZEPTE else if (seite == Seite.MENUE || seite == Seite.HOEREN) Seite.ZU else Seite.MENUE)
 
     /** Homes' recipes; null when it did not answer: what was read before stays. */
     fun rezepte(neu: List<Rezept>?) {
@@ -54,9 +56,14 @@ class KuecheMenue(
         if (seite == Seite.REZEPTE) fuellen()
     }
 
-    /** Something changed in the house: only the shopping list here shows it. */
+    fun hoeren(neu: Lage.Hoeren?) {
+        bild.hoeren.da(neu)
+        if (seite == Seite.HOEREN) fuellen()
+    }
+
+    /** Something changed: only the shopping list and what there is to hear show it here. */
     fun zeichnen() {
-        if (seite == Seite.EINKAUF) fuellen()
+        if (seite == Seite.EINKAUF || seite == Seite.HOEREN) fuellen()
     }
 
     private fun zeige(neu: Seite) {
@@ -64,6 +71,10 @@ class KuecheMenue(
         if (neu == Seite.REZEPTE) {
             holt = true
             rezepteHolen()
+        }
+        if (neu == Seite.HOEREN) {
+            bild.hoeren.holt()
+            hoerenHolen()
         }
         if (neu == Seite.TIMER) name = null
         bild.v<ViewGroup>(R.id.menue_kopf).isVisible = offen
@@ -89,6 +100,7 @@ class KuecheMenue(
             Seite.EINKAUF -> bild.liste(g, Int.MAX_VALUE)
             Seite.TIMER -> timer(g)
             Seite.SCHRIFT -> schrift(g)
+            Seite.HOEREN -> bild.hoeren.seite(g, pillen(g))
         }
     }
 
@@ -130,14 +142,9 @@ class KuecheMenue(
             r == null -> bild.leise(g, R.string.anzeige_rezepte_fehlt).setOnClickListener { zeige(Seite.REZEPTE) }
             r.isEmpty() -> bild.leise(g, R.string.anzeige_rezepte_leer)
             else -> r.forEach { e ->
-                (a.layoutInflater.inflate(R.layout.kueche_ding, g, false) as TextView).run {
-                    text = e.titel
-                    setCompoundDrawablesRelative(null, null, null, null)
-                    setOnClickListener {
-                        rezept = e
-                        zeige(Seite.REZEPT)
-                    }
-                    g.addView(this)
+                bild.zeile(g, e.titel) {
+                    rezept = e
+                    zeige(Seite.REZEPT)
                 }
             }
         }
