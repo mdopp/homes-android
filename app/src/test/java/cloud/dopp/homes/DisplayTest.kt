@@ -267,6 +267,33 @@ class DisplayTest {
         assertEquals(listOf("leiser", "zurueck", "pause", "vor", "lauter", "weiter").map { listOf("musik", null, it, null) } + listOf(listOf("spielen", "sender:1", null, null)), getan)
     }
 
+    /** A person's display has their lists; a room with several speakers lets one choose for what is begun next (owner 2026-12-29). */
+    @Test
+    fun aPersonsDisplay() = Tafel(ctx).run {
+        spielt(null)
+        tippe("Hören")
+        b.menue.hoeren(Lage.Hoeren(JSONObject("""{"box":"Fernseher","boxen":[{"id":"m.tv","text":"Fernseher"},{"id":"m.w","text":"Wohnzimmer"}],"sender":[{"id":"sender:1","text":"Welle Nord"}],"stumm":["podcasts"],
+            "listen":[{"id":"playlists","text":"Playlists","dinge":[{"id":"playlists:1","text":"Sommerfest"}]},{"id":"sender","text":"Radio","dinge":[{"id":"sender:1","text":"Welle Nord"}]}]}""")))
+        assertTrue("what did not answer hides nothing that did", da("Sommerfest") && !da("Welle Nord"))
+        tippe("Radio")
+        assertTrue(da("Welle Nord") && !da("Sommerfest"))
+        tippe("Spielt auf: Fernseher ▾")
+        org.robolectric.shadows.ShadowDialog.getLatestDialog().window!!.decorView.alle().first { it is TextView && it.text.toString() == "Wohnzimmer" }.let { v ->
+            generateSequence(v) { it.parent as? android.view.View }.first { it.hasOnClickListeners() }.performClick()
+        }
+        assertTrue(da("Spielt auf: Wohnzimmer ▾"))
+        tippe("Welle Nord")
+        assertEquals(listOf<List<Any?>>(listOf("spielen", "sender:1", "m.w", null)), getan)
+        assertTrue("only for that one", da("Spielt auf: Fernseher ▾"))
+        b.menue.zu()
+        tippe("Hören")
+        assertTrue("whoever comes next begins with the first", da("Sommerfest"))
+        listOf(true, false).forEach { film ->
+            spielt("""{"raum":"Küche","titel":"Der Nachbar","spielt":true,"hier":true,"film":$film}""")
+            assertEquals("no radio beside a film", !film, knopf(R.id.hoeren_radio) != null)
+        }
+    }
+
     /** What was bought before goes on the list by a tap: beside it where the display lies, behind „Hinzufügen“ where it stands. */
     @Test
     @Config(qualifiers = "w800dp-h1280dp-port")

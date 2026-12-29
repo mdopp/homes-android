@@ -1,5 +1,6 @@
 package cloud.dopp.homes.anzeige
 
+import android.text.InputType
 import android.view.View
 import android.view.ViewGroup
 import android.widget.TextView
@@ -25,6 +26,7 @@ import org.json.JSONObject
 class AnzeigenActivity : Blatt(R.string.anzeigen, "anzeigen", Napi.ANZEIGEN) {
     private var code: UntenBlatt? = null
     private val gefragt = mutableSetOf<String>()
+    private val wemGefragt = mutableSetOf<String>()
 
     override fun zeichnen(o: JSONObject, inhalt: ViewGroup, unten: ViewGroup) {
         val alle = objekte(o, AnzeigenJson.ANZEIGEN)
@@ -43,12 +45,31 @@ class AnzeigenActivity : Blatt(R.string.anzeigen, "anzeigen", Napi.ANZEIGEN) {
     /** Until a new display has its room, chosen on the display itself, the phone looks again. */
     override fun wartet(o: JSONObject) = code?.isShowing == true || objekte(o, AnzeigenJson.ANZEIGEN).any { HomesHttp.text(it, AnzeigenJson.RAUM) == null }
 
-    /** Its room is known and its plug is not: asked once, by itself (owner 2026-12-28). */
+    /** Its room is known and its plug is not: whose it is and then the plug, each asked once, by itself (owner 2026-12-28, 2026-12-29). */
     private fun nachfragen(o: JSONObject, alle: List<JSONObject>) {
         val d = alle.firstOrNull { it.optBoolean(AnzeigenJson.FRAGEN) && it.optString(AnzeigenJson.ID) !in gefragt } ?: return
-        gefragt += d.optString(AnzeigenJson.ID)
         code?.dismiss()
+        if (o.has(AnzeigenJson.LEUTE) && wemGefragt.add(d.optString(AnzeigenJson.ID))) return gehoert(o, d)
+        gefragt += d.optString(AnzeigenJson.ID)
         dose(o, d)
+    }
+
+    /** Everybody's, the admin's own, or somebody's without an account: a child, whose player a parent fills. */
+    private fun gehoert(o: JSONObject, d: JSONObject) {
+        val alle = listOf("" to getString(R.string.anzeigen_allen)) + objekte(o, AnzeigenJson.LEUTE).map { it.optString(AnzeigenJson.ID) to it.optString(AnzeigenJson.TEXT) }
+        Frage.wahl(this, R.string.anzeigen_wem_frage, alle.map { it.second } + getString(R.string.anzeigen_wem_kind), alle.indexOfFirst { it.first == d.optString(AnzeigenJson.GEHOERT) }) { i ->
+            if (i < alle.size) return@wahl geben(d, alle[i].first)
+            Frage.wort(this, getString(R.string.anzeigen_wem_kind), Frage.Feld(R.string.austausch_feld_vorname, art = InputType.TYPE_TEXT_FLAG_CAP_WORDS), ActionItem(R.string.wort_fertig, icon = R.drawable.ic_check)) { name ->
+                geben(d, OHNE + name)
+            }
+        }
+    }
+
+    private fun geben(d: JSONObject, wem: String) {
+        val id = d.optString(AnzeigenJson.ID)
+        tun(Napi.ANZEIGEN_TUN, Napi.ANZEIGEN_TUN.json("gehoert", id, wem, null).asBody(), null, R.string.wort_moment) { a ->
+            if (a != null && wem.startsWith(OHNE) && !d.has(Napi.KinderJson.KINDER)) startActivity(KinderActivity.fuer(this, id))
+        }
     }
 
     /** The plugs of its room first, then the others. */
@@ -88,6 +109,7 @@ class AnzeigenActivity : Blatt(R.string.anzeigen, "anzeigen", Napi.ANZEIGEN) {
     private fun raum(d: JSONObject) = HomesHttp.text(d, AnzeigenJson.RAUM) ?: getString(R.string.anzeigen_ohne_raum)
 
     private fun stand(o: JSONObject, d: JSONObject): String = listOfNotNull(
+        HomesHttp.text(d, AnzeigenJson.WEM)?.let { getString(R.string.anzeigen_wem_ist, it) },
         if (d.has(AnzeigenJson.AKKU)) getString(R.string.anzeigen_akku, d.optInt(AnzeigenJson.AKKU)) else null,
         objekte(o, AnzeigenJson.STIMMEN).firstOrNull { d.optString(AnzeigenJson.RAUM).isNotEmpty() && it.optString(AnzeigenJson.RAUM) == d.optString(AnzeigenJson.RAUM) }
             ?.let { getString(R.string.anzeigen_stimme_hier, it.optString(AnzeigenJson.NAME)) },
@@ -105,6 +127,9 @@ class AnzeigenActivity : Blatt(R.string.anzeigen, "anzeigen", Napi.ANZEIGEN) {
                     val r = worte(o, AnzeigenJson.RAEUME)
                     Frage.wahl(this, R.string.anzeigen_raum, r, r.indexOf(d.optString(AnzeigenJson.RAUM))) { tun("raum", id, r[it]) }
                 },
+            ) + listOfNotNull(
+                (ActionItem(R.string.anzeigen_wem, icon = R.drawable.ic_modul_kontakte, unter = R.string.anzeigen_wem_unter) to { gehoert(o, d) }).takeIf { o.has(AnzeigenJson.LEUTE) },
+            ) + listOf(
                 ActionItem(R.string.kinder, icon = R.drawable.ic_modul_podcasts, unter = R.string.kinder_unter) to {
                     startActivity(KinderActivity.fuer(this, id))
                 },
@@ -145,5 +170,10 @@ class AnzeigenActivity : Blatt(R.string.anzeigen, "anzeigen", Napi.ANZEIGEN) {
         d.show()
         code = d
         holen()
+    }
+
+    private companion object {
+        /** Begins somebody without an account, as Homes names them. */
+        const val OHNE = "ohne:"
     }
 }

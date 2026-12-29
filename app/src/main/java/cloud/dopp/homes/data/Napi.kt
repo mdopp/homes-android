@@ -2003,6 +2003,7 @@ object Napi {
         const val VOR = "vor"
         const val LAUT = "laut"
         const val WARTET = TeilenEingangStand.WARTET
+        const val FILM = "film"
         const val SONNE = "sonne"
         const val HAUS = "haus"
         const val NETZ = "netz"
@@ -2025,6 +2026,9 @@ object Napi {
     /** The stations a display's room can hear on [BOX], its speaker, each with [ID] and [TEXT]. */
     object AnzeigeHoerenJson {
         const val BOX = KinderJson.BOX
+        const val BOXEN = KinderJson.BOXEN
+        const val LISTEN = EinkaufJson.LISTEN
+        const val DINGE = KinderJson.DINGE
         const val SENDER = SenderJson.SENDER
         const val STUMM = AnzeigeJson.STUMM
         const val ID = AnzeigeJson.ID
@@ -2055,6 +2059,10 @@ object Napi {
         const val DOSE = "dose"
         const val FRAGEN = GaesteJson.FRAGEN
         const val VORSICHT = "vorsicht"
+        const val LEUTE = MitbewohnerJson.LEUTE
+        const val TEXT = AnzeigeJson.TEXT
+        const val GEHOERT = "gehoert"
+        const val WEM = "wem"
         const val SEITE = LageJson.SEITE
         const val ZAHL = "zahl"
         const val AKKU = AnzeigeJson.AKKU
