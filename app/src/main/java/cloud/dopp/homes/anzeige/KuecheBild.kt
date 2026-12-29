@@ -113,7 +113,7 @@ class KuecheBild(
         l.laeuft?.takeIf { !it.hier }?.let { leise(g, a.getString(if (it.spielt) R.string.anzeige_laeuft else R.string.anzeige_pausiert, "${it.raum} · ${it.titel}")) }
         if (l.an.isNotEmpty()) leise(g, a.resources.getQuantityString(R.plurals.anzeige_lichter, l.an.size, l.an.size) + ": " + l.an.joinToString(", "))
         pille(menue.pillen(g as LinearLayout), a.getString(R.string.anzeige_steht_in, l.raum.orEmpty())) { raeume(true) }
-        a.hier?.let { leise(g, a.getString(R.string.anzeige_app, it)) }
+        a.hier?.let { leise(g, a.getString(R.string.anzeige_app, it, a.getString(R.string.gebaut_am))) }
     }
 
     private fun einkauf(l: Lage) {
