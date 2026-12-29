@@ -158,7 +158,7 @@ class KuechePreviewTest {
     }
 
     private companion object {
-        const val LIED = """{"sender":"Welle Nord","box":"Soundbar","stufe":35,"raum":"Küche","titel":"Mondlied","von":"Glasperlen","spielt":true,"hier":true,"vor":true,"laut":true,"bild":"a1"}"""
+        const val LIED = """{"sender":"Welle Nord","stufe":35,"raum":"Küche","titel":"Mondlied","von":"Glasperlen","spielt":true,"hier":true,"vor":true,"laut":true,"bild":"a1"}"""
         const val DINGE = """[{"id":"1","name":"Deckenlicht","art":"light","wort":"an, 60 %","an":true},{"id":"2","name":"Herdlicht","art":"light","wort":"aus","an":false},{"id":"3","name":"Rollo","art":"cover","wort":"offen","an":true},{"id":"4","name":"Kaffeemaschine","art":"switch","wort":"aus","an":false},{"id":"5","name":"Fensterbank","art":"light","wort":"aus","an":false}]"""
         const val HOEREN = """{"box":"Küche","sender":[{"id":"sender:1","text":"Welle Nord"},{"id":"sender:2","text":"Radio Glasperle"},{"id":"sender:3","text":"Hafenradio"}]}"""
         const val REZEPTE = """{"rezepte":[{"titel":"Waffeln","zutaten":["500 g Mehl"],"schritte":[]},{"titel":"Lasagne","portionen":4,"zutaten":["500 g Hackfleisch","1 Zwiebel","2 Dosen Tomaten","250 g Lasagneplatten","150 g Käse"],
