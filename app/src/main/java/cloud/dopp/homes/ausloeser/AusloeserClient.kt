@@ -62,9 +62,9 @@ class AusloeserClient(
     sealed class Ausgang {
         /**
          * A report Homes passed on: the tag's name in HA, `""` when HA does not know it (and for the charger); a tag
-         * with an action of Homes' own (§4) brings its [aktion] and [text], the sentence to show instead.
+         * with an action of Homes' own (§4) brings its [aktion] and [text], the sentence to show instead; one that asks (§8) its [wahl].
          */
-        data class Gemeldet(val name: String, val aktion: String = "", val text: String? = null, val oeffnen: String? = null) : Ausgang()
+        data class Gemeldet(val name: String, val aktion: String = "", val text: String? = null, val wahl: List<Aktion> = emptyList()) : Ausgang()
 
         /** A tag in HA: its [tag] id, the [uri] to write onto a new one, and what it does now. */
         data class Angelegt(val tag: String, val uri: String, val aktion: String = "") : Ausgang()
@@ -120,13 +120,14 @@ class AusloeserClient(
         object Offline : Ausgang()
     }
 
-    /** An NFC tag [tag] was touched. */
-    fun nfc(tag: String): Ausgang = post(Napi.AUSLOESER, Napi.AUSLOESER.json(Napi.Art.NFC.wire, tag, null, null)) { gemeldet(it) }
+    /** An NFC tag [tag] was touched; [fuer] is the answer to one that asks (§8). */
+    fun nfc(tag: String, fuer: String? = null): Ausgang =
+        post(Napi.AUSLOESER, Napi.AUSLOESER.json(Napi.Art.NFC.wire, tag, null, null, fuer)) { gemeldet(it) }
 
     /** The phone began ([an]) or stopped charging, by [ladeart]. */
     fun laden(an: Boolean, ladeart: Napi.Ladeart): Ausgang {
         val zustand = if (an) Napi.ZUSTAND_AN else Napi.ZUSTAND_AUS
-        return post(Napi.AUSLOESER, Napi.AUSLOESER.json(Napi.Art.LADEN.wire, null, zustand, ladeart.wire)) { gemeldet(it) }
+        return post(Napi.AUSLOESER, Napi.AUSLOESER.json(Napi.Art.LADEN.wire, null, zustand, ladeart.wire, null)) { gemeldet(it) }
     }
 
     /**
@@ -219,7 +220,7 @@ class AusloeserClient(
             HomesHttp.text(o, GemeldetJson.NAME).orEmpty(),
             HomesHttp.text(o, GemeldetJson.AKTION).orEmpty(),
             HomesHttp.text(o, GemeldetJson.TEXT),
-            HomesHttp.text(o, GemeldetJson.OEFFNEN),
+            aktionenAus(o, GemeldetJson.WAHL),
         )
 
         /** `[{id, name, an?}]`; an entry without its id or name is left out. */
@@ -246,7 +247,7 @@ class AusloeserClient(
             }
             val v = o.optJSONArray(TagsJson.VORSCHLAEGE)
             val vorschlaege = (0 until (v?.length() ?: 0)).mapNotNull { v?.optString(it)?.trim()?.ifBlank { null } }.distinct()
-            return Ausgang.Tags(tags, vorschlaege, aktionenAus(o))
+            return Ausgang.Tags(tags, vorschlaege, aktionenAus(o, TagsJson.AKTIONEN))
         }
 
         /** `zuletzt: {wann, person?, text}`; null without it or without a text to show. */
@@ -255,9 +256,9 @@ class AusloeserClient(
             return Zuletzt(Ausloeser.zeitpunkt(o?.opt(TagsJson.WANN)), HomesHttp.text(o, TagsJson.PERSON).orEmpty(), text)
         }
 
-        /** `aktionen: [{id, titel}]`, as Homes lists them; HA's id is `""`, an entry without a title is left out. */
-        private fun aktionenAus(o: JSONObject): List<Aktion> {
-            val a = o.optJSONArray(TagsJson.AKTIONEN) ?: return emptyList()
+        /** [feld] `[{id, titel}]`, as Homes lists them; HA's id is `""`, an entry without a title is left out. */
+        private fun aktionenAus(o: JSONObject, feld: String): List<Aktion> {
+            val a = o.optJSONArray(feld) ?: return emptyList()
             return (0 until a.length()).mapNotNull { i ->
                 val e = a.optJSONObject(i) ?: return@mapNotNull null
                 val titel = HomesHttp.text(e, TagsJson.TITEL) ?: return@mapNotNull null

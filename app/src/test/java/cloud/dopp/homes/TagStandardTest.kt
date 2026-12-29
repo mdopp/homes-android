@@ -43,7 +43,6 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
 import org.robolectric.shadows.ShadowDialog
-import org.robolectric.shadows.ShadowToast
 
 /**
  * The tag's own address and what a tag can do (homes ADR 0004 §5, §8, owner
@@ -185,31 +184,37 @@ class TagStandardTest {
 
     // --- §8: the scanner asks for whom ----------------------------------------------------------
 
+    /** The question and its answers stand in the app; the tap names for whom, nothing opens in a browser. */
     @Test
-    fun theScannersQuestionOpensHomesScannen() {
+    fun theScannersQuestionIsAskedInTheApp() {
+        var gefragt = 0
         homes.melden = {
-            MockResponse().setBody(
-                """{"ok":true,"name":"Scanner","aktion":"scanner-fragen","text":"Wähle auf Homes, für wen gescannt wird.",""" +
-                    """"oeffnen":"https://$host/dokumente#scannen"}""",
-            )
+            val satz = if (gefragt++ == 0) {
+                """"aktion":"scanner-fragen","text":"Für wen wird gescannt?","oeffnen":"https://$host/scannen",""" +
+                    """"wahl":[{"id":"scanner-ich","titel":"Für mich"},{"id":"scanner-haushalt","titel":"Für den Haushalt"}]"""
+            } else {
+                """"aktion":"scanner-ich","text":"Der Scanner startet – nur für dich.""""
+            }
+            MockResponse().setBody("""{"ok":true,"name":"Scanner",$satz}""")
         }
         val t = oeffne(NfcAdapter.ACTION_NDEF_DISCOVERED, "https://$host/tag/$TAG")
-        warte { t.isFinishing }
+        val reihe = t.findViewById<LinearLayout>(R.id.tag_wahl)
+        warte { reihe.childCount == 2 }
+        assertEquals("Für wen wird gescannt?", t.zeile())
+        assertEquals(listOf("Für mich", "Für den Haushalt"), (0 until reihe.childCount).map { (reihe.getChildAt(it) as Button).text.toString() })
+        assertNull(shadowOf(t).nextStartedActivity)
+        reihe.getChildAt(0).performClick()
+        assertEquals("one answer, once", 0, reihe.childCount)
+        warte { t.zeile() == "Der Scanner startet – nur für dich." }
+        assertEquals("Der Scanner startet – nur für dich.", t.zeile())
+        val (_, zweite) = homes.anfragen.filter { it.first == "POST /napi/ausloeser" }.also { assertEquals(2, it.size) }.last()
+        assertEquals("scanner-ich", JSONObject(zweite).getString("fuer"))
+        shadowOf(Looper.getMainLooper()).idleFor(TagActivity.ZEIGEN_MS, TimeUnit.MILLISECONDS)
         assertTrue(t.isFinishing)
-        assertEquals("Wähle auf Homes, für wen gescannt wird.", ShadowToast.getTextOfLatestToast())
-        val geoeffnet = shadowOf(t).nextStartedActivity
-        assertEquals("https://$host/dokumente#scannen", geoeffnet.dataString)
     }
 
     @Test
-    fun anAddressOffTheBoxIsNotOpened() {
-        homes.melden = {
-            MockResponse().setBody("""{"ok":true,"name":"Scanner","aktion":"scanner-fragen","text":"Wähle auf Homes.","oeffnen":"https://evil.example/x"}""")
-        }
-        val t = oeffne(NfcAdapter.ACTION_NDEF_DISCOVERED, "https://$host/tag/$TAG")
-        warte { t.zeile() != "Meldet …" }
-        assertEquals("Wähle auf Homes.", t.zeile())
-        assertNull(shadowOf(t).nextStartedActivity)
+    fun onlyAnAddressOnHomesIsHomes() {
         assertNull(Ausloeser.aufHomes("https://evil.example/x", base))
         assertNull("only https", Ausloeser.aufHomes("http://$host/x", base))
     }

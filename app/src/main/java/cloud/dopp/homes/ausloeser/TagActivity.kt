@@ -10,14 +10,12 @@ import android.os.Looper
 import android.util.Log
 import android.view.View
 import android.widget.Button
+import android.widget.LinearLayout
 import android.widget.TextView
-import android.widget.Toast
-import androidx.core.net.toUri
 import androidx.annotation.VisibleForTesting
 import cloud.dopp.homes.R
 import cloud.dopp.homes.data.ServerStore
 import cloud.dopp.homes.data.TokenStore
-import cloud.dopp.homes.einrichtung.Abschnitte
 import kotlin.concurrent.thread
 
 /**
@@ -27,7 +25,7 @@ import kotlin.concurrent.thread
  * posts the tag once, shows the outcome in one short line — „Bürotür –
  * gemeldet“, the unknown tag's sentence with „Benennen“ (§2: names that id on
  * the Auslöser screen, the tag is not written again), or why not — and closes. A tag
- * asking for whom to scan (§8, `scanner-fragen`) opens Homes' Scannen with its line.
+ * asking for whom to scan (§8, `scanner-fragen`) shows its answers as buttons, right here.
  * The tag's own address `https://<homes>/tag/<id>` (§5, an App Link) comes two
  * ways: touched, reported at once as every tag; opened as a link (from a chat or
  * a page), reported only after „Auslösen“ — a link never acts by itself, as
@@ -75,6 +73,7 @@ class TagActivity : Activity() {
         main.removeCallbacks(schliessen)
         findViewById<Button>(R.id.tag_benennen).visibility = View.GONE
         findViewById<Button>(R.id.tag_ausloesen).visibility = View.GONE
+        findViewById<LinearLayout>(R.id.tag_wahl).removeAllViews()
         val weg = weg(intent?.action, intent?.extras?.keySet().orEmpty(), referrer)
         Log.i(LOG, "tag: $weg") // which way it came, nothing of the tag or the person
         val link = weg == WEG_LINK
@@ -102,27 +101,19 @@ class TagActivity : Activity() {
         main.postDelayed(schliessen, BENENNEN_MS)
     }
 
-    /** [url] on Homes in a Custom Tab, [text] said over it; this line goes. */
-    private fun weiter(url: String, text: String) {
-        Toast.makeText(applicationContext, text, Toast.LENGTH_LONG).show()
-        Abschnitte.oeffnen(this, url.toUri())
-        finish()
-    }
-
-    /** The tag reported once; its line, „Benennen“ for an unknown one, or Homes' page for a scanner's question. */
-    private fun los(tag: String, base: String, token: String) {
+    /** The tag reported once; its line, „Benennen“ for an unknown one, or a scanner's question; [fuer] answers that. */
+    private fun los(tag: String, base: String, token: String, fuer: String? = null) {
         main.removeCallbacks(schliessen)
         zeile(getString(R.string.tag_meldet))
         thread(name = "tag") {
-            val a = AusloeserClient(base, token).nfc(tag)
-            runOnUiThread { if (!isFinishing) gemeldet(a, tag, base) }
+            val a = AusloeserClient(base, token).nfc(tag, fuer)
+            runOnUiThread { if (!isFinishing) gemeldet(a, tag, base, token) }
         }
     }
 
-    private fun gemeldet(a: AusloeserClient.Ausgang, tag: String, base: String) {
-        // §8 scanner-fragen: Homes' Scannen, für mich / für den Haushalt, with its line
-        val oeffnen = (a as? AusloeserClient.Ausgang.Gemeldet)?.oeffnen?.let { Ausloeser.aufHomes(it, base) }
-        if (oeffnen != null) return weiter(oeffnen, Ausloeser.tagZeile(a))
+    private fun gemeldet(a: AusloeserClient.Ausgang, tag: String, base: String, token: String) {
+        val wahl = (a as? AusloeserClient.Ausgang.Gemeldet)?.wahl.orEmpty()
+        if (wahl.isNotEmpty()) return waehlen(wahl, tag, base, token, Ausloeser.tagZeile(a))
         val unbekannt = a is AusloeserClient.Ausgang.Gemeldet && a.name.isEmpty() && a.text == null
         if (unbekannt) {
             findViewById<Button>(R.id.tag_benennen).apply {
@@ -131,6 +122,22 @@ class TagActivity : Activity() {
             }
         }
         ende(Ausloeser.tagZeile(a), if (unbekannt) BENENNEN_MS else ZEIGEN_MS)
+    }
+
+    /** §8: for whom the scanner starts, one button each; nothing starts without a tap. */
+    private fun waehlen(wahl: List<AusloeserClient.Aktion>, tag: String, base: String, token: String, frage: String) {
+        val reihe = findViewById<LinearLayout>(R.id.tag_wahl)
+        reihe.removeAllViews()
+        for (w in wahl) {
+            val b = layoutInflater.inflate(R.layout.tag_antwort, reihe, false) as Button
+            b.text = w.titel
+            b.setOnClickListener {
+                reihe.removeAllViews()
+                los(tag, base, token, w.id)
+            }
+            reihe.addView(b)
+        }
+        ende(frage, WAEHLEN_MS)
     }
 
     private fun zeile(text: String) {
@@ -177,5 +184,9 @@ class TagActivity : Activity() {
         /** With „Benennen“: long enough to decide. */
         @VisibleForTesting
         const val BENENNEN_MS = 8_000L
+
+        /** Asked for whom: long enough to lay the paper in first. */
+        @VisibleForTesting
+        const val WAEHLEN_MS = 60_000L
     }
 }

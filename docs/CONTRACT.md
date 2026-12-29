@@ -1114,10 +1114,10 @@ filters nothing. The row Mehr → Auslöser is there while `/napi/kann`'s
 - **The scanner's question** (§8). The actions are `scanner-fragen`,
   `scanner-ich`, `scanner-haushalt` with Homes' titles (the app shows
   `aktionen` as it lists them). A touched `scanner-fragen` tag answers
-  `{"ok":true,"name","aktion","text","oeffnen":"<HOMES_PUBLIC_URL>/dokumente#scannen"}`:
-  the app says `text` and opens `oeffnen` in a Custom Tab (the browser
-  without one; no web view in the app) — only an https address on the
-  paired Homes; any other is not opened and the line says `text`.
+  `{"ok":true,"name","aktion","text","wahl":[{"id","titel"}],"oeffnen"}`:
+  the app shows `text` with a button per `wahl` and sends the tapped one as
+  `{"art":"nfc","tag","fuer":"<id>"}`; the scanner starts and the line says so.
+  `oeffnen` (Homes' Scannen in the browser) is for an app before `wahl`.
 - **A tag's automations** (§8). The list brings each tag's `automationen`
   `[{"id","name"}]`: the row says „startet: Gute Nacht“. Tapping one of
   HA's tags (action `""`) shows them in a card, each with „Lösen“, and

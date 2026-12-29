@@ -722,11 +722,11 @@ class NapiContractTest {
             // 404 without HA.
             Route(
                 "POST", "/napi/ausloeser",
-                // a tag :73-99 ({aktion, text} :85-87, scanner-fragen's oeffnen :88-90; §9: ergebnisse and its text
+                // a tag :73-99 ({aktion, text} :85-87, scanner-fragen's wahl, answered with fuer; §9: ergebnisse and its text
                 // :91-97, only for a tag with automations, else no text and the app says „<Name> – gemeldet“)
                 "internal/napi/ausloeser.go:119-154, a tag :73-99",
-                body = setOf("art", "tag", "zustand", "ladeart"), required = setOf("art"),
-                sends = setOf("ok", "name", "aktion", "text", "oeffnen", "ergebnisse", "automation", "lief", "grund", "error", "reason"),
+                body = setOf("art", "tag", "zustand", "ladeart", "fuer"), required = setOf("art"),
+                sends = setOf("ok", "name", "aktion", "text", "oeffnen", "wahl", "id", "titel", "ergebnisse", "automation", "lief", "grund", "error", "reason"),
             ),
             Route(
                 // §5: uri is <HOMES_PUBLIC_URL>/tag/<id> (:214, tagaktion's URI)
