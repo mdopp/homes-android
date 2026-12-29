@@ -94,7 +94,7 @@
     <string name="anzeigen_akku">Akku %1$d %%</string>
     <string name="anzeigen_laedt_an">lädt an %1$s</string>
     <string name="anzeigen_raum">Raum ändern</string>
-    <string name="anzeige_sag_stopp">Sag „Stop“, dann ist es still.</string>
+    <string name="anzeige_sag_stopp">%1$s · sag „Stop“</string>
     <string name="anzeigen_stimme">Sprachgerät</string>
     <string name="anzeigen_stimme_unter">Timer gelten dann für beide, geklingelt wird dort.</string>
     <string name="anzeigen_stimme_hier">%1$s hört mit und klingelt bei Timern</string>
