@@ -14,10 +14,10 @@ import cloud.dopp.homes.R
 import com.google.android.material.chip.ChipGroup
 
 /** What a part of the page asks Homes for. */
-enum class Holt { REZEPTE, HOEREN, VORRAT }
+enum class Holt { REZEPTE, HOEREN, VORRAT, FOLGE, WETTER }
 
 /**
- * The page's four tabs and what each opens. Untouched it is what plays in the room, else the day. Behind „Menü“ (owner
+ * The page's tabs and what each opens. Untouched it is the day: what plays stands at the bottom. Behind „≡“ (owner
  * 2026-12-28: „dahinter mehrere Dinge einsortieren über die Zeit“) a field stands once it can do something. Fields and rows
  * take the focus, so a button that steps and one that opens will do where there is no touch.
  */
@@ -29,14 +29,14 @@ class KuecheMenue(
 ) {
     /** [ueber]: the page back leads to; a tab has none. */
     private enum class Seite(@StringRes val titel: Int, val ueber: Seite? = null, val holt: Holt? = null) {
-        ZU(0), HOEREN(R.string.hoeren_titel, null, Holt.HOEREN), SENDER(R.string.radio, HOEREN, Holt.HOEREN), TERMINE(R.string.anzeige_termine),
+        ZU(0), WETTER(0, null, Holt.WETTER), HOEREN(R.string.anzeige_medien, null, Holt.HOEREN), TERMINE(R.string.anzeige_termine),
         EINKAUF(R.string.anzeige_einkauf, null, Holt.VORRAT), HINZU(R.string.hoeren_hinzufuegen, EINKAUF, Holt.VORRAT),
-        MENUE(R.string.anzeige_menue), REZEPTE(R.string.einkauf_rezepte, MENUE, Holt.REZEPTE), REZEPT(0, REZEPTE), TIMER(R.string.anzeige_timer, MENUE), SCHRIFT(R.string.anzeige_schrift, MENUE);
+        ZIMMER(R.string.anzeige_raum), MENUE(R.string.anzeige_menue), REZEPTE(R.string.einkauf_rezepte, MENUE, Holt.REZEPTE), REZEPT(0, REZEPTE), TIMER(R.string.anzeige_timer, MENUE), LAENGER(0, TIMER), SCHRIFT(R.string.anzeige_schrift, MENUE);
 
         val reiter: Seite get() = ueber?.reiter ?: this
     }
 
-    private val reiter = mapOf(R.id.reiter_hoeren to Seite.HOEREN, R.id.reiter_termine to Seite.TERMINE, R.id.reiter_einkauf to Seite.EINKAUF, R.id.reiter_menue to Seite.MENUE)
+    private val reiter = mapOf(R.id.reiter_hoeren to Seite.HOEREN, R.id.reiter_termine to Seite.TERMINE, R.id.reiter_einkauf to Seite.EINKAUF, R.id.reiter_raum to Seite.ZIMMER, R.id.reiter_menue to Seite.MENUE)
     private var seite = Seite.ZU
     private var vorrat: List<String>? = null
     private val drauf = HashSet<String>()
@@ -49,19 +49,59 @@ class KuecheMenue(
     private var rezepte: List<Rezept>? = null
     private var holt = false
     private var name: String? = null
+    private var laenger: Pair<String, String>? = null
+    private var vorher = Seite.ZU
+    private var wetterBis = 0L // while it is shown because a voice asked
+    private var zuletztBis = 0L
+    private val schaltet = HashSet<String>()
 
     val offen get() = seite != Seite.ZU
+    val medien get() = seite == Seite.HOEREN
+    internal val zeigtTimer get() = seite == Seite.TIMER
 
     /** How long it stays when nobody touches it: a recipe as long as one cooks. */
     val bleibt get() = when (seite) {
         Seite.ZU -> Long.MAX_VALUE
+        Seite.WETTER -> if (wetterBis > 0) Long.MAX_VALUE else LESEN_MS
         Seite.REZEPT -> KOCHEN_MS
         else -> LESEN_MS
     }
 
     fun auf() = zeige(Seite.MENUE)
     fun hoeren() = zeige(Seite.HOEREN)
-    fun sender() = zeige(Seite.SENDER)
+    fun wetter() = zeige(Seite.WETTER)
+    fun termine() = zeige(Seite.TERMINE)
+    fun timer() = zeige(Seite.TIMER)
+    fun verlaengern(id: String, wie: String) {
+        laenger = id to wie
+        zeige(Seite.LAENGER)
+    }
+
+    /** Somebody asked the room's voice device for the weather: it is seen until [bis], then the page from before again. */
+    fun zeigen(bis: Long) {
+        if (bis <= zuletztBis + UNGEFAEHR_MS) return // the same question, asked for once more
+        zuletztBis = bis
+        if (seite != Seite.WETTER) vorher = seite
+        zeige(Seite.WETTER)
+        wetterBis = bis
+    }
+
+    fun gezeigt(jetzt: Long) {
+        if (wetterBis in 1..jetzt) zeige(vorher)
+    }
+
+    fun wetter(neu: Ausblick?) {
+        bild.wetter.da(neu)
+        if (seite == Seite.WETTER) fuellen()
+    }
+
+    fun folge(neu: Folge?) {
+        if (bild.hoeren.folge(neu) && medien) {
+            fuellen()
+            bild.hoeren.dahin()
+        }
+    }
+
     fun zu() {
         bild.hoeren.vergessen()
         zeige(Seite.ZU)
@@ -89,42 +129,83 @@ class KuecheMenue(
 
     /** Something changed: a page one reads or chooses from stays as it is. */
     fun zeichnen() {
+        schaltet.clear()
+        if (medien && bild.gezeichnet?.laeuft?.folge == true) holen(Holt.FOLGE)
         if (seite in LEBENDIG) fuellen()
     }
 
-    /** Untouched it is what plays here, else the day. */
-    private fun offene() = if (seite != Seite.ZU) seite else if (bild.gezeichnet?.laeuft?.hier == true) Seite.HOEREN else Seite.TERMINE
+    private fun offene() = if (seite != Seite.ZU) seite else Seite.TERMINE
 
     private fun zeige(neu: Seite) {
         seite = neu
+        wetterBis = 0
         neu.holt?.let {
-            if (it == Holt.HOEREN) bild.hoeren.holt() else holt = true
+            when (it) {
+                Holt.HOEREN -> bild.hoeren.holt()
+                Holt.WETTER -> bild.wetter.holt()
+                else -> holt = true
+            }
             holen(it)
         }
+        if (medien && bild.gezeichnet?.laeuft?.folge == true) holen(Holt.FOLGE)
         if (neu == Seite.TIMER) name = null
         bild.raumDa()
         bild.v<NestedScrollView>(R.id.kueche_rollt).scrollTo(0, 0)
         fuellen()
+        bild.jetzt.zeichnen()
+        if (medien) bild.hoeren.dahin()
     }
 
     private val inhalt = mapOf<Seite, (LinearLayout) -> Unit>(
-        Seite.HOEREN to ::hoeren, Seite.SENDER to { bild.hoeren.sender(it, null) }, Seite.TERMINE to bild::termine,
+        Seite.HOEREN to { g -> bild.hoeren.fuellen(g) }, Seite.WETTER to { g -> bild.wetter.fuellen(g) }, Seite.ZIMMER to ::zimmer, Seite.TERMINE to bild::termine,
         Seite.EINKAUF to ::einkauf, Seite.HINZU to ::hinzu, Seite.MENUE to ::felder, Seite.REZEPTE to ::alle,
-        Seite.REZEPT to { g -> rezept?.let { eins(g, it) } }, Seite.TIMER to ::timer, Seite.SCHRIFT to ::schrift,
+        Seite.REZEPT to { g -> rezept?.let { eins(g, it) } }, Seite.TIMER to ::timer, Seite.LAENGER to ::laenger, Seite.SCHRIFT to ::schrift,
     )
 
     internal fun fuellen() {
         val g = bild.v<LinearLayout>(R.id.menue_inhalt)
         g.removeAllViews()
         val s = offene()
+        bild.jetzt.niemand()
         reiter.forEach { (id, r) -> bild.v<TextView>(id).isSelected = s.reiter == r }
-        if (s.ueber != null) kopf(g, if (s == Seite.REZEPT) rezept?.titel.orEmpty() else a.getString(s.titel))
+        if (s.ueber != null) kopf(g, titel(s))
         inhalt.getValue(s)(g)
+        bild.hoeren.regler()
     }
 
-    private fun hoeren(g: LinearLayout) {
-        val s = bild.gezeichnet?.laeuft
-        if (s?.hier == true) bild.hoeren.spieler(g, s) else bild.hoeren.sender(g, s)
+    private fun titel(s: Seite) = when (s) {
+        Seite.REZEPT -> rezept?.titel.orEmpty()
+        Seite.LAENGER -> a.getString(R.string.anzeige_verlaengern_was, laenger?.second.orEmpty())
+        else -> a.getString(s.titel)
+    }
+
+    /** The room's own things (owner 2026-12-29: „geräte zu steuern die in DEM raum sind“). */
+    private fun zimmer(g: LinearLayout) {
+        val l = bild.gezeichnet ?: return
+        if (l.fehlt("haus")) return bild.leise(g, R.string.anzeige_raum_fehlt).let { }
+        if (l.geraete.isEmpty()) return bild.leise(g, R.string.anzeige_raum_leer).let { }
+        l.geraete.chunked(2).forEach { paar ->
+            val r = reihe(g, true)
+            paar.forEach { spalte(r, geraet(r, it), 1f, true) }
+            if (paar.size == 1) spalte(r, android.view.View(a), 1f, true)
+        }
+    }
+
+    private fun geraet(r: LinearLayout, d: Lage.Geraet) = a.layoutInflater.inflate(R.layout.kueche_geraet, r, false).apply {
+        val wort = findViewById<TextView>(R.id.geraet_wort)
+        findViewById<TextView>(R.id.geraet_name).text = d.name
+        wort.text = d.wort
+        isActivated = d.an
+        fun warte() {
+            isEnabled = false
+            wort.setText(R.string.wort_schaltet)
+        }
+        if (d.id in schaltet) warte()
+        setOnClickListener {
+            schaltet += d.id
+            warte()
+            tun("schalten", d.id, null, null)
+        }
     }
 
     private fun kopf(g: LinearLayout, titel: String) = (a.layoutInflater.inflate(R.layout.kueche_zurueck, g, false) as TextView).run {
@@ -136,7 +217,7 @@ class KuecheMenue(
     private fun einkauf(g: LinearLayout) {
         if (bild.quer) return hinzu(g)
         bild.pille(pillen(g), a.getString(R.string.hoeren_hinzufuegen)) { zeige(Seite.HINZU) }
-        bild.liste(LinearLayout(a).apply { orientation = LinearLayout.VERTICAL }.also(g::addView), Int.MAX_VALUE)
+        bild.liste(LinearLayout(a).apply { orientation = LinearLayout.VERTICAL }.also(g::addView))
     }
 
     /** What was bought before: a tap puts it on the list, which stands on the right where it lies. */
@@ -170,6 +251,7 @@ class KuecheMenue(
         feld(r, Seite.REZEPTE, R.drawable.ic_modul_rezepte, R.color.bereich_papier)
         feld(r, Seite.TIMER, R.drawable.ic_modul_timer, R.color.bereich_menschen)
         feld(r, Seite.SCHRIFT, R.drawable.ic_schrift, R.color.gestaltung_muted)
+        bild.haus(g)
     }
 
     private fun schrift(g: LinearLayout) {
@@ -214,7 +296,7 @@ class KuecheMenue(
         if (e.minuten.isNotEmpty()) {
             val p = pillen(g)
             bild.leise(p, R.string.anzeige_timer_dafuer).run { layoutParams = layoutParams.apply { width = ViewGroup.LayoutParams.WRAP_CONTENT } }
-            bild.minuten(p, e.minuten, { e.titel }) {}
+            bild.minuten(p, e.minuten, R.string.wort_minuten) { tun("timer", null, e.titel, it) }
         }
         if (e.zutaten.isEmpty() && e.schritte.isEmpty()) bild.leise(g, R.string.anzeige_rezept_leer)
         val r = reihe(g)
@@ -230,8 +312,18 @@ class KuecheMenue(
         spalte(r, s, gewicht)
     }
 
+    private fun laenger(g: LinearLayout) {
+        val (id, _) = laenger ?: return
+        bild.leise(g, R.string.anzeige_dazu)
+        bild.minuten(pillen(g), KuecheBild.DAZU, R.string.anzeige_dazu_min) {
+            tun("mehr", id, null, it)
+            zu()
+        }
+    }
+
     private fun timer(g: LinearLayout) {
-        bild.leise(g, R.string.anzeige_timer_wofuer)
+        bild.jetzt.alle(g)
+        bild.leise(g, R.string.anzeige_neuer_timer)
         val namen = pillen(g)
         a.resources.getStringArray(R.array.anzeige_timer_namen).forEach { n ->
             bild.pille(namen, n) {
@@ -240,7 +332,8 @@ class KuecheMenue(
             }.run { if (n == name) setTextColor(a.getColor(R.color.gestaltung_accent)) }
         }
         bild.leise(g, R.string.einladen_dauer)
-        bild.minuten(pillen(g), KuecheBild.ALLE, { name }) {
+        bild.minuten(pillen(g), KuecheBild.ALLE, R.string.wort_minuten) {
+            tun("timer", null, name, it)
             name = null
             fuellen()
         }
@@ -271,8 +364,9 @@ class KuecheMenue(
     }
 
     private companion object {
-        val LEBENDIG = setOf(Seite.ZU, Seite.HOEREN, Seite.TERMINE, Seite.EINKAUF)
+        val LEBENDIG = setOf(Seite.ZU, Seite.HOEREN, Seite.TERMINE, Seite.EINKAUF, Seite.ZIMMER)
         const val LESEN_MS = 2 * 60_000L
+        const val UNGEFAEHR_MS = 2_000L
         const val KOCHEN_MS = 90 * 60_000L
         const val SCHMAL = 2f
         const val BREITER = 3f

@@ -37,11 +37,12 @@ class KuechePreviewTest {
         }
         draw("raum", mit("raum", "\"\""))
         val spielt = mit("laeuft", LIED)
+        draw("raum-dinge", JSONObject(SEITE).put("geraete", org.json.JSONArray(DINGE)).toString()) { tippe("Raum") }
+        draw("timer-musik", JSONObject(spielt).put("timer", org.json.JSONArray("""[{"id":"a","name":"Nudeln","rest":272000},{"id":"c","name":"Kuchen","rest":1810000}]""")).toString())
         draw("musik", spielt) { hoeren.cover(cover()) }
         draw("stille", JSONObject(SEITE).apply { remove("laeuft") }.toString())
         draw("hoeren", spielt) {
             menue.hoeren()
-            menue.sender()
             menue.hoeren(Lage.Hoeren(JSONObject(HOEREN)))
         }
         draw("woanders", SEITE) { menue.hoeren(); menue.hoeren(Lage.Hoeren(JSONObject(HOEREN))) }
@@ -55,6 +56,21 @@ class KuechePreviewTest {
     @Config(qualifiers = "w800dp-h1280dp-port-night-mdpi")
     fun upright() {
         draw("hoch", SEITE)
+        val timer = JSONObject(mit("laeuft", LIED)).put("geraete", org.json.JSONArray(DINGE)).put("timer", org.json.JSONArray("""[{"id":"a","name":"Nudeln","rest":272000},{"id":"c","name":"Kuchen","rest":1810000}]"""))
+        draw("hoch-timer", timer.toString())
+        draw("hoch-raum", timer.toString()) { tippe("Raum") }
+        draw("hoch-alle", timer.toString()) { menue.timer() }
+        draw("hoch-medien", mit("laeuft", LIED)) { menue.hoeren(); menue.hoeren(Lage.Hoeren(JSONObject(HOEREN))); hoeren.cover(cover()) }
+        val buch = JSONObject(LIED).put("titel", "Der Leuchtturm").put("von", "Ada Muster").put("sender", "").put("folge", true)
+        draw("hoch-kapitel", mit("laeuft", buch.toString())) { menue.hoeren(); hoeren.cover(cover()); menue.hoeren(Lage.Hoeren(JSONObject(HOEREN))); menue.folge(cloud.dopp.homes.anzeige.Folge(JSONObject(KAPITEL))) }
+        draw("hoch-film", mit("laeuft", """{"raum":"Küche","titel":"Der Nachbar","spielt":true,"hier":true,"film":true,"laut":true,"stufe":20}""")) { menue.hoeren(); hoeren.cover(cover()) }
+        draw("hoch-wetter", timer.toString()) { menue.wetter(); menue.wetter(cloud.dopp.homes.anzeige.Ausblick(JSONObject(AUSBLICK))) }
+        draw("hoch-klingelt", mit("timer", """[{"id":"a","name":"Nudeln","rest":-4000,"stimme":true}]"""))
+        ApplicationProvider.getApplicationContext<android.content.Context>().getSharedPreferences("anzeige_schrift", 0).edit().putInt("anzeige_schrift", 2).commit()
+        draw("hoch-sehrgross", timer.toString())
+        draw("hoch-sehrgross-klingelt", mit("timer", """[{"id":"a","name":"Kartoffeln","rest":-4000,"stimme":true}]"""))
+        draw("hoch-sehrgross-raum", timer.toString()) { tippe("Raum") }
+        ApplicationProvider.getApplicationContext<android.content.Context>().getSharedPreferences("anzeige_schrift", 0).edit().clear().commit()
         draw("hoch-musik", mit("laeuft", LIED)) { hoeren.cover(cover()) }
         menue("hoch")
     }
@@ -67,6 +83,7 @@ class KuechePreviewTest {
         draw(tag, mit("strom", """{"sonne":0,"haus":900,"netz":-100,"akku":100}"""))
         draw("$tag-rezept", SEITE) { rezept() }
         draw("$tag-musik", mit("laeuft", LIED)) { hoeren.cover(cover()) }
+        draw("$tag-wetter", SEITE) { menue.wetter(); menue.wetter(cloud.dopp.homes.anzeige.Ausblick(JSONObject(AUSBLICK))) }
         draw("$tag-stille", JSONObject(SEITE).apply { remove("laeuft") }.toString())
     }
 
@@ -146,7 +163,12 @@ class KuechePreviewTest {
     }
 
     private companion object {
-        const val LIED = """{"raum":"Küche","titel":"Mondlied","von":"Glasperlen","spielt":true,"hier":true,"vor":true,"laut":true,"bild":"a1"}"""
+        const val LIED = """{"sender":"Welle Nord","stufe":35,"raum":"Küche","titel":"Mondlied","von":"Glasperlen","spielt":true,"hier":true,"vor":true,"laut":true,"bild":"a1"}"""
+        const val KAPITEL = """{"art":"kapitel","an":2,"zeilen":[{"id":"k0","text":"Ankunft","lang":720},{"id":"k1","text":"Der Wärter","lang":1260},{"id":"k2","text":"Nebel über dem Watt","lang":1080},{"id":"k3","text":"Das alte Licht","lang":1500},{"id":"k4","text":"Sturm","lang":900}]}"""
+        const val AUSBLICK = """{"heute":[{"wann":"14","art":"rainy","grad":"8°","regen":"2 mm"},{"wann":"16","art":"rainy","grad":"7°","regen":"0,4 mm"},{"wann":"18","art":"cloudy","grad":"6°"},{"wann":"20","art":"cloudy","grad":"5°"},{"wann":"22","art":"clear-night","grad":"3°"}],
+            "morgen":[{"wann":"6","art":"fog","grad":"−1°"},{"wann":"9","art":"cloudy","grad":"1°"},{"wann":"12","art":"partlycloudy","grad":"4°"},{"wann":"15","art":"sunny","grad":"4°"},{"wann":"18","art":"snowy","grad":"0°","regen":"1 mm"},{"wann":"21","art":"snowy","grad":"−2°","regen":"3 mm"}],
+            "tage":[{"name":"Donnerstag","art":"snowy","von":-4,"bis":1},{"name":"Freitag","art":"partlycloudy","von":-6,"bis":0},{"name":"Samstag","art":"sunny","von":-3,"bis":3},{"name":"Sonntag","art":"cloudy","von":1,"bis":6},{"name":"Montag","art":"rainy","von":4,"bis":9}]}"""
+        const val DINGE = """[{"id":"1","name":"Deckenlicht","art":"light","wort":"an, 60 %","an":true},{"id":"2","name":"Herdlicht","art":"light","wort":"aus","an":false},{"id":"3","name":"Rollo","art":"cover","wort":"offen","an":true},{"id":"4","name":"Kaffeemaschine","art":"switch","wort":"aus","an":false},{"id":"5","name":"Fensterbank","art":"light","wort":"aus","an":false}]"""
         const val HOEREN = """{"box":"Küche","sender":[{"id":"sender:1","text":"Welle Nord"},{"id":"sender:2","text":"Radio Glasperle"},{"id":"sender:3","text":"Hafenradio"}]}"""
         const val REZEPTE = """{"rezepte":[{"titel":"Waffeln","zutaten":["500 g Mehl"],"schritte":[]},{"titel":"Lasagne","portionen":4,"zutaten":["500 g Hackfleisch","1 Zwiebel","2 Dosen Tomaten","250 g Lasagneplatten","150 g Käse"],
             "schritte":["Zwiebel würfeln und mit dem Hackfleisch kräftig anbraten.","Tomaten dazugeben und 20 Minuten köcheln lassen.","Soße und Platten abwechselnd in die Form schichten, den Käse darüber streuen.","Bei 180 Grad 35 bis 40 Minuten backen."]}]}"""

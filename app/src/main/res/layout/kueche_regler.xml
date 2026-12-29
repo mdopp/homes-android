@@ -1,0 +1,84 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- „Medien“, above what plays (gestaltung ADR 0002 rule 30): the way to something else, how loud, the one before and the next. -->
+<LinearLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/kueche_regler"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical"
+    android:visibility="gone">
+    <TextView
+        android:id="@+id/regler_anderes"
+        style="@style/Text.Homes.Title"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:background="?attr/selectableItemBackground"
+        android:gravity="center_vertical"
+        android:minHeight="56dp"
+        android:textSize="@dimen/kueche_text" />
+    <LinearLayout
+        android:id="@+id/regler_reihe"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:gravity="center_vertical"
+        android:orientation="horizontal">
+        <ImageButton
+            android:id="@+id/hoeren_leiser"
+            android:layout_width="64dp"
+            android:layout_height="64dp"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:contentDescription="@string/anzeige_leiser"
+            android:padding="@dimen/space_sm"
+            android:scaleType="fitCenter"
+            android:src="@drawable/ic_leiser" />
+        <!-- How loud it is, from the quiet sign to the loud one. -->
+        <ProgressBar
+            android:id="@+id/hoeren_stufe"
+            style="?android:attr/progressBarStyleHorizontal"
+            android:layout_width="0dp"
+            android:layout_height="16dp"
+            android:layout_marginStart="@dimen/space_sm"
+            android:layout_marginEnd="@dimen/space_sm"
+            android:layout_weight="1"
+            android:max="100"
+            android:progressBackgroundTint="@color/gestaltung_edge"
+            android:progressTint="@color/gestaltung_accent" />
+        <ImageButton
+            android:id="@+id/hoeren_lauter"
+            android:layout_width="64dp"
+            android:layout_height="64dp"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:contentDescription="@string/anzeige_lauter"
+            android:padding="@dimen/space_sm"
+            android:scaleType="fitCenter"
+            android:src="@drawable/ic_lauter" />
+        <ImageButton
+            android:id="@+id/hoeren_zurueck"
+            android:layout_width="64dp"
+            android:layout_height="64dp"
+            android:layout_marginStart="@dimen/space_lg"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:contentDescription="@string/anzeige_lied_davor"
+            android:padding="@dimen/space_sm"
+            android:scaleType="fitCenter"
+            android:src="@drawable/widget_lied_zurueck" />
+        <ImageButton
+            android:id="@+id/hoeren_pause"
+            android:layout_width="64dp"
+            android:layout_height="64dp"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:contentDescription="@string/wort_pause"
+            android:padding="@dimen/space_sm"
+            android:scaleType="fitCenter"
+            android:src="@drawable/ic_ctl_pause" />
+        <ImageButton
+            android:id="@+id/hoeren_vor"
+            android:layout_width="64dp"
+            android:layout_height="64dp"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:contentDescription="@string/musik_vor"
+            android:padding="@dimen/space_sm"
+            android:scaleType="fitCenter"
+            android:src="@drawable/widget_lied_vor" />
+    </LinearLayout>
+</LinearLayout>

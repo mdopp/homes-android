@@ -121,6 +121,7 @@ jobs:
           echo "name=$name" >> "$GITHUB_OUTPUT"
           echo "HOMES_VERSION_NAME=$name" >> "$GITHUB_ENV"
           echo "HOMES_VERSION_CODE=$GITHUB_RUN_NUMBER" >> "$GITHUB_ENV"
+          echo "HOMES_VERSION_DATE=$(TZ=Europe/Berlin date +%d.%m.%Y)" >> "$GITHUB_ENV"
           echo "version $name, code $GITHUB_RUN_NUMBER"
 
       # Signed builds only on a push, and only when the keystore secret exists.
