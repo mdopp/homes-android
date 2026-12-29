@@ -1,5 +1,6 @@
 package cloud.dopp.homes.kontakte
 
+import android.app.Activity
 import cloud.dopp.homes.ui.objekte
 import android.content.ActivityNotFoundException
 import android.content.Context
@@ -15,6 +16,7 @@ import android.widget.CheckBox
 import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.TextView
+import androidx.annotation.StringRes
 import androidx.core.net.toUri
 import androidx.core.view.isVisible
 import cloud.dopp.homes.R
@@ -45,7 +47,7 @@ import org.json.JSONObject
  * person themselves. It is the list's answer, so it is there at once and without a net. „Bearbeiten“ is the phone's own form
  * ([ImTelefon]); the groups are ticked here, and an answer that came back on a link is taken over or dropped here (owner 2026-12-27).
  */
-class KontaktActivity : Blatt(R.string.kontakt, HomesPages.KONTAKTE, Napi.KONTAKTE_LISTE) {
+class KontaktActivity : MenschenBlatt(R.string.kontakt, HomesPages.KONTAKTE, Napi.KONTAKTE_LISTE) {
     override val kopfGross = false
 
     /** What was ticked otherwise than Homes proposes, by the answer and the change. */
@@ -61,11 +63,6 @@ class KontaktActivity : Blatt(R.string.kontakt, HomesPages.KONTAKTE, Napi.KONTAK
 
     /** Back from the form the change is on its way to Homes. */
     override fun wartet(o: JSONObject): Boolean = SystemClock.elapsedRealtime() - bearbeitet < UNTERWEGS_MS
-
-    override fun onCreate(savedInstanceState: Bundle?) {
-        super.onCreate(savedInstanceState)
-        findViewById<Kopf>(R.id.blatt_titel).bereich(R.drawable.ic_modul_kontakte, R.color.bereich_menschen)
-    }
 
     override fun zeichnen(o: JSONObject, inhalt: ViewGroup, unten: ViewGroup) {
         val teile = objekte(o, LeuteJson.TEILE)
@@ -108,14 +105,7 @@ class KontaktActivity : Blatt(R.string.kontakt, HomesPages.KONTAKTE, Napi.KONTAK
 
     /** Who it is, and „Bearbeiten“ where the phone may have them. */
     private fun kopf(inhalt: ViewGroup, name: String, spitz: String, uid: String, haushalt: Boolean) {
-        layoutInflater.inflate(R.layout.kontakt_kopf, inhalt)
-        inhalt.findViewById<TextView>(R.id.kontakt_kreis).text = KontaktFragenActivity.initialen(name)
-        inhalt.findViewById<TextView>(R.id.kontakt_name).text = name
-        inhalt.findViewById<TextView>(R.id.kontakt_spitz).apply {
-            text = spitz
-            isVisible = spitz.isNotEmpty()
-        }
-        inhalt.findViewById<View>(R.id.kontakt_bearbeiten).apply {
+        wer(inhalt, name, spitz).apply {
             isVisible = uid.isNotEmpty()
             setOnClickListener { telefon.bearbeiten(uid, haushalt) }
         }
@@ -246,5 +236,25 @@ class KontaktActivity : Blatt(R.string.kontakt, HomesPages.KONTAKTE, Napi.KONTAK
         /** The page of [k] of the part [teil]. */
         fun intent(ctx: Context, teil: String, k: JSONObject): Intent = Intent(ctx, KontaktActivity::class.java)
             .putExtra(TEIL, teil).putExtra(UID, k.optString(LeuteJson.UID)).putExtra(NAME, k.optString(LeuteJson.NAME))
+    }
+}
+
+/** Somebody's page begins with who it is, [unter] smaller below; back comes „Bearbeiten“. */
+internal fun Activity.wer(ziel: ViewGroup, name: String, unter: String): View {
+    layoutInflater.inflate(R.layout.kontakt_kopf, ziel)
+    ziel.findViewById<TextView>(R.id.kontakt_kreis).text = KontaktFragenActivity.initialen(name)
+    ziel.findViewById<TextView>(R.id.kontakt_name).text = name
+    ziel.findViewById<TextView>(R.id.kontakt_spitz).apply {
+        text = unter
+        isVisible = unter.isNotEmpty()
+    }
+    return ziel.findViewById(R.id.kontakt_bearbeiten)
+}
+
+/** A page about people, with their sign and colour in its head. */
+abstract class MenschenBlatt(@StringRes titel: Int, seite: String, lesen: Napi.Endpoint) : Blatt(titel, seite, lesen) {
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        findViewById<Kopf>(R.id.blatt_titel).bereich(R.drawable.ic_modul_kontakte, R.color.bereich_menschen)
     }
 }

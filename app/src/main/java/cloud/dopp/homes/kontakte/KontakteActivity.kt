@@ -80,6 +80,7 @@ class KontakteActivity : SuchBlatt(R.string.kontakte_titel, HomesPages.KONTAKTE,
         val teile = objekte(o, LeuteJson.TEILE).filterNot { it.optBoolean(LeuteJson.GAESTE) } // who visits has its own tile (owner 2026-12-28)
         if (worte.isNotEmpty()) return gefunden(teile, worte, inhalt)
         meine(inhalt)
+        if (admin(KannKey.MITBEWOHNER)) reihe(karte(inhalt, null), getString(R.string.mitbewohner), getString(R.string.mitbewohner_was)) { startActivity(MitbewohnerActivity.intent(this)) }
         if (teile.isEmpty()) return
         teil = teil.coerceIn(teile.indices)
         val leiste = layoutInflater.inflate(R.layout.kontakte_teile, inhalt, false) as ViewGroup
@@ -189,14 +190,15 @@ class KontakteActivity : SuchBlatt(R.string.kontakte_titel, HomesPages.KONTAKTE,
 
     /** The plus: every way somebody is added, in one place. */
     override fun neu() {
-        val admin = KannStore.kann(this)?.nennt(Liste.MEHR, KannKey.GAESTE) == true
         val wege = listOfNotNull(
             ActionItem(R.string.kontakte_selbst, icon = R.drawable.ic_stift, unter = R.string.kontakte_selbst_was) to ::eintragen,
             ActionItem(R.string.kontakte_traegt, icon = R.drawable.ic_senden, unter = R.string.kontakte_traegt_was) to link::los,
-            (ActionItem(R.string.kontakte_konto, icon = R.drawable.ic_konto, unter = R.string.kontakte_konto_was) to { oeffnen(HomesPages.PERSONEN) }).takeIf { admin },
+            (ActionItem(R.string.kontakte_konto, icon = R.drawable.ic_konto, unter = R.string.kontakte_konto_was) to { oeffnen(HomesPages.PERSONEN) }).takeIf { admin(KannKey.GAESTE) },
         )
         Frage.menue(this, getString(R.string.kontakte_wer), null, wege)
     }
+
+    private fun admin(was: String) = KannStore.kann(this)?.nennt(Liste.MEHR, was) == true
 
     /** The phone's own form, with what was typed as the name. */
     private fun eintragen() = starten(Intent(Intent.ACTION_INSERT, ContactsContract.Contacts.CONTENT_URI).putExtra(ContactsContract.Intents.Insert.NAME, gesucht))

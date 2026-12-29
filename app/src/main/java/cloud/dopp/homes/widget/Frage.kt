@@ -16,9 +16,9 @@ import cloud.dopp.homes.hoeren.musik.LiedBlatt
  * one of several, a word. No screen opens an AlertDialog (scripts/einmal.py).
  */
 object Frage {
-    /** [titel], what it means, and the one thing that can be done; [nein] when the sheet is put away. */
+    /** [titel], what it means, and the one thing that can be done, a dangerous one with its warning (`unter`); [nein] when the sheet is put away. */
     fun ja(a: Activity, titel: CharSequence, text: CharSequence?, ja: ActionItem, nein: () -> Unit = {}, dann: () -> Unit) =
-        ActionDialog.show(a, titel, text, ActionSheet(listOf(ja)), { dann() }, nein, paintScrim = false)
+        ActionDialog.show(a, titel, text, ActionSheet(listOf(ja), ja.unter), { dann() }, nein, paintScrim = false)
 
     /** One of [worte], the one of today checked. */
     fun wahl(a: Activity, @StringRes titel: Int, worte: List<String>, jetzt: Int = -1, dann: (Int) -> Unit) = LiedBlatt(a, a.getString(titel), "").run {

@@ -13,6 +13,16 @@
     <string name="kontakte_traegt_was">Link schicken, zum Beispiel per Signal</string>
     <string name="kontakte_konto">Konto anlegen</string>
     <string name="kontakte_konto_was">Für jemanden, der fest zu euch gehört</string>
+    <string name="mitbewohner">Mitbewohner</string>
+    <string name="mitbewohner_was">Wer hier wohnt und welche Handys angemeldet sind</string>
+    <string name="mitbewohner_neu">Jemanden einladen</string>
+    <string name="mitbewohner_geraete">Angemeldet mit</string>
+    <string name="mitbewohner_kein_geraet">Kein Handy ist angemeldet.</string>
+    <string name="mitbewohner_endet">Zugang endet nach deiner Freigabe</string>
+    <string name="mitbewohner_fragt">Fragt vorher noch einmal nach</string>
+    <string name="mitbewohner_danach">Du bestätigst es danach noch in der Inbox der Box.</string>
+    <string name="mitbewohner_liegt">Die Karte liegt in der Inbox der Box.</string>
+    <string name="mitbewohner_weg">Diese Person hat keinen Zugang mehr.</string>
     <string name="kontakt">Kontakt</string>
     <string name="kontakt_anrufen">%1$s anrufen</string>
     <string name="kontakt_keine_app">Auf diesem Telefon ist dafür keine App.</string>

@@ -143,7 +143,7 @@ object ActionDialog {
         }
         v.findViewById<TextView>(R.id.ar_label).apply {
             val wort = item.wort ?: ctx.getString(item.labelRes)
-            text = item.unter?.let { wort + "\n" + ctx.getString(it) }?.toSpannable()?.apply {
+            text = item.unter?.takeIf { it != note }?.let { wort + "\n" + ctx.getString(it) }?.toSpannable()?.apply {
                 setSpan(TextAppearanceSpan(ctx, R.style.Text_Homes_Label), wort.length, length, 0)
             } ?: wort
             setTextColor(ctx.getColor(tinte))
