@@ -2012,6 +2012,9 @@ object Napi {
         const val REST = "rest"
         const val STEHT = "steht"
         const val STIMME = "stimme"
+        const val SENDER = AnzeigeHoerenJson.SENDER
+        const val BOX = AnzeigeHoerenJson.BOX
+        const val STUFE = "stufe"
         const val STOPPT = "stoppt"
         const val GERAETE = UnterwegsJson.GERAETE
         const val FEHLER = StandJson.FEHLER

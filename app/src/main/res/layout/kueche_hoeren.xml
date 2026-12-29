@@ -39,6 +39,15 @@
                 android:ellipsize="end"
                 android:maxLines="1"
                 android:textColor="@color/gestaltung_muted" />
+            <TextView
+                android:id="@+id/laeuft_woher"
+                style="@style/Text.Homes.Title.Ruhig"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/space_xs"
+                android:ellipsize="end"
+                android:maxLines="1"
+                android:textColor="@color/gestaltung_muted" />
         </LinearLayout>
     </LinearLayout>
     <LinearLayout
@@ -98,4 +107,15 @@
             android:scaleType="fitCenter"
             android:src="@drawable/ic_lauter" />
     </LinearLayout>
+    <!-- How loud it is, from the quiet sign to the loud one. -->
+    <ProgressBar
+        android:id="@+id/hoeren_stufe"
+        style="?android:attr/progressBarStyleHorizontal"
+        android:layout_width="424dp"
+        android:layout_height="16dp"
+        android:layout_marginTop="@dimen/space_xs"
+        android:layout_marginBottom="@dimen/space_md"
+        android:max="100"
+        android:progressBackgroundTint="@color/gestaltung_edge"
+        android:progressTint="@color/gestaltung_accent" />
 </LinearLayout>

@@ -239,6 +239,10 @@ class DisplayTest {
         tippe("Medien")
         knoepfe.forEach { knopf(it)!!.performClick() }
         assertTrue(da("Schaut, welche Sender es gibt …"))
+        assertEquals("unknown is not silent", null, knopf(R.id.hoeren_stufe))
+        spielt("""{"raum":"Küche","titel":"Mondlied","von":"Die Laternen","sender":"Welle Nord","box":"Soundbar","stufe":35,"spielt":true,"hier":true,"laut":true}""")
+        assertTrue("the song hides neither station nor speaker", da("Welle Nord · auf Soundbar"))
+        assertEquals(35, (knopf(R.id.hoeren_stufe) as android.widget.ProgressBar).progress)
         spielt("""{"raum":"Küche","titel":"Welle Nord","spielt":false,"hier":true}""")
         assertEquals("a station has no next one", listOf(R.id.hoeren_pause), knoepfe.filter { knopf(it) != null })
         knopf(R.id.hoeren_pause)!!.performClick()
@@ -261,7 +265,7 @@ class DisplayTest {
         b.menue.hoeren(Lage.Hoeren(JSONObject("""{"box":"Küche","sender":[]}""")))
         assertTrue(da("Noch kein Sender da. Füge einen in Homes am Handy hinzu."))
         b.menue.hoeren(Lage.Hoeren(JSONObject("""{"box":"Küche","sender":[{"id":"sender:1","text":"Welle Nord"}]}""")))
-        assertTrue(da("Spielt auf: Küche"))
+        assertTrue("one speaker needs no word", b.wurzel.alle().none { it is TextView && it.text.startsWith("Spielt auf") })
         tippe("Welle Nord")
         assertEquals(listOf("leiser", "zurueck", "pause", "vor", "lauter", "weiter").map { listOf("musik", null, it, null) } + listOf(listOf("spielen", "sender:1", null, null)), getan)
     }
@@ -275,6 +279,8 @@ class DisplayTest {
         val lied = """{"raum":"Küche","titel":"Mondlied","von":"Die Laternen","spielt":true,"hier":true}"""
         mitTimer("[]")
         assertEquals(listOf("−3°", "Schnee", null), listOf(R.id.jetzt_gross, R.id.jetzt_klein, R.id.jetzt_duenn).map { wort(it) })
+        mitTimer("[]", lied.replace("}", ""","sender":"Welle Nord"}"""))
+        assertEquals("Die Laternen · Welle Nord", wort(R.id.jetzt_klein))
         mitTimer("[]", lied)
         assertEquals(listOf("Mondlied", "Die Laternen", null), listOf(R.id.jetzt_gross, R.id.jetzt_klein, R.id.jetzt_duenn).map { wort(it) })
         knopf(R.id.jetzt_tun)!!.performClick()

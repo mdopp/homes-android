@@ -29,12 +29,12 @@ class KuecheJetzt(private val a: KuecheActivity, private val bild: KuecheBild, p
             isVisible = t != null || s != null || l?.wetter?.grad != null
             isActivated = t?.fertig == true
         }
-        bild.text(R.id.jetzt_duenn, s?.takeIf { t != null }?.let { listOfNotNull(it.titel, it.von).joinToString(" · ") })
+        bild.text(R.id.jetzt_duenn, s?.takeIf { t != null }?.let { listOfNotNull(it.titel, it.unter).joinToString(" · ") })
         bild.v<View>(R.id.jetzt_weg).isVisible = t?.fertig == true
         when {
             t != null -> timer(t, alle.getOrNull(1))
             s != null -> {
-                worte(s.titel, s.von, R.dimen.kueche_titel) { bild.menue.hoeren() }
+                worte(s.titel, s.unter, R.dimen.kueche_titel) { bild.menue.hoeren() }
                 zeichen(R.drawable.ic_modul_hoeren)
                 knopf(R.drawable.ic_ctl_pause.takeIf { !s.wartet }, R.string.wort_pause) { tun("musik", null, "pause", null) }
             }

@@ -4,6 +4,7 @@ import android.graphics.Bitmap
 import android.view.ViewGroup
 import android.widget.ImageView
 import android.widget.LinearLayout
+import android.widget.ProgressBar
 import android.widget.TextView
 import androidx.core.view.isVisible
 import cloud.dopp.homes.R
@@ -55,6 +56,8 @@ class KuecheHoeren(private val a: KuecheActivity, private val bild: KuecheBild, 
         }
         wort(R.id.laeuft_titel, s.titel)
         wort(R.id.laeuft_von, s.von ?: a.getString(R.string.wort_pause).takeIf { !s.spielt })
+        wort(R.id.laeuft_woher, woher(s))
+        stufe(v.findViewById(R.id.hoeren_stufe), s)
         v.findViewById<ImageView>(R.id.laeuft_cover).run {
             clipToOutline = true
             if (cover != null) {
@@ -73,6 +76,15 @@ class KuecheHoeren(private val a: KuecheActivity, private val bild: KuecheBild, 
         g.addView(v)
     }
 
+    /** The station, and the speaker where there are several (owner 2026-12-29). */
+    private fun woher(s: Lage.Laeuft) = listOfNotNull(s.sender, s.box?.let { a.getString(R.string.anzeige_auf, it) }).joinToString(" · ").takeIf { it.isNotEmpty() && !s.wartet }
+
+    private fun stufe(v: ProgressBar, s: Lage.Laeuft) {
+        v.isVisible = s.laut && s.stufe != null && !s.wartet
+        v.progress = s.stufe ?: 0
+        v.contentDescription = a.getString(R.string.anzeige_laut_prozent, v.progress)
+    }
+
     /** The stations; a tap plays one in this room. */
     fun sender(g: LinearLayout) {
         val h = da
@@ -88,7 +100,7 @@ class KuecheHoeren(private val a: KuecheActivity, private val bild: KuecheBild, 
     private fun auswahl(g: LinearLayout, h: Lage.Hoeren) {
         val offen = h.listen.firstOrNull { it.id == art } ?: h.listen.firstOrNull()
         if (h.listen.size > 1) arten(bild.menue.pillen(g), h.listen, offen)
-        box(g, h)
+        if (h.boxen.isNotEmpty()) box(g, h)
         (offen?.dinge ?: h.sender).forEach { d ->
             bild.zeile(g, d.text) {
                 tun("spielen", d.id, auf, null)
@@ -109,7 +121,6 @@ class KuecheHoeren(private val a: KuecheActivity, private val bild: KuecheBild, 
     private fun box(g: LinearLayout, h: Lage.Hoeren) {
         val jetzt = h.boxen.indexOfFirst { it.id == auf }.coerceAtLeast(0)
         val name = h.boxen.getOrNull(jetzt)?.text ?: h.box.orEmpty()
-        if (h.boxen.isEmpty()) return bild.leise(g, a.getString(R.string.anzeige_spielt_auf, name)).let { }
         bild.pille(bild.menue.pillen(g), a.getString(R.string.anzeige_spielt_auf_wahl, name)) {
             Frage.wahl(a, R.string.anzeige_worauf, h.boxen.map { it.text }, jetzt) { i ->
                 auf = h.boxen[i].id

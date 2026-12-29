@@ -42,10 +42,11 @@
     <string name="anzeige_vorrat_leer">Hier steht bald, was ihr schon einmal gekauft habt.</string>
     <string name="anzeige_sender_holt">Schaut, welche Sender es gibt …</string>
     <string name="anzeige_sender_fehlt">Die Radiosender antworten gerade nicht. Tippe hier, um es noch einmal zu versuchen.</string>
+    <string name="anzeige_auf">auf %1$s</string>
+    <string name="anzeige_laut_prozent">Lautstärke %1$d %%</string>
     <string name="anzeige_leiser">Leiser</string>
     <string name="anzeige_lauter">Lauter</string>
     <string name="anzeige_lied_davor">Voriges Lied</string>
-    <string name="anzeige_spielt_auf">Spielt auf: %1$s</string>
     <string name="anzeige_spielt_auf_wahl">Spielt auf: %1$s ▾</string>
     <string name="anzeige_worauf">Worauf soll es spielen?</string>
     <string name="anzeige_keine_box">In diesem Raum steht kein Lautsprecher.</string>

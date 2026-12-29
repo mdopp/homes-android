@@ -17,6 +17,12 @@ class Lage(o: JSONObject, private val am: Long) {
         val raum: String = o.optString(AnzeigeJson.RAUM)
         val titel: String = o.optString(AnzeigeJson.TITEL)
         val von = HomesHttp.text(o, AnzeigeJson.VON)
+        /** The station whose song it is, and the speaker. */
+        val sender = HomesHttp.text(o, AnzeigeJson.SENDER)
+        val box = HomesHttp.text(o, AnzeigeJson.BOX)
+        val unter = listOfNotNull(von, sender).joinToString(" · ").ifEmpty { null }
+        /** How loud, in percent. */
+        val stufe = o.zahl(AnzeigeJson.STUFE)?.toInt()
         val spielt = o.optBoolean(AnzeigeJson.SPIELT)
         val hier = o.optBoolean(AnzeigeJson.HIER)
         val vor = o.optBoolean(AnzeigeJson.VOR)
