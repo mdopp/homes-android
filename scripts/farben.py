@@ -45,6 +45,9 @@ RES = 'app/src/main/res'
 DARK_OUT = RES + '/values/gestaltung.xml'
 LIGHT_OUT = RES + '/values-notnight-v29/gestaltung.xml'
 TOKENS_URL = 'https://raw.githubusercontent.com/mdopp/gestaltung/{ref}/tokens.css'
+# what a room's page has in common on every display (gestaltung ADR 0002 rule 29), read by GleichesDisplayTest
+DISPLAYS_URL = 'https://raw.githubusercontent.com/mdopp/gestaltung/{ref}/displays.json'
+DISPLAYS_OUT = 'app/src/test/resources/displays.json'
 HOMES_GOMOD = 'https://raw.githubusercontent.com/mdopp/homes/main/go.mod'
 
 DARK_RULE = ':root,[data-theme="dark"]'
@@ -201,6 +204,8 @@ def main(argv):
     else:
         css = fetch(TOKENS_URL.format(ref=tag))
     want = generate(css, tag)
+    if not tokens:
+        want[DISPLAYS_OUT] = fetch(DISPLAYS_URL.format(ref=tag))
     failed = False
     for path, text in want.items():
         full = os.path.join(ROOT, path)
