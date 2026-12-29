@@ -22,13 +22,24 @@ class Lage(o: JSONObject, private val am: Long) {
         val vor = o.optBoolean(AnzeigeJson.VOR)
         val laut = o.optBoolean(AnzeigeJson.LAUT)
         val wartet = o.optBoolean(AnzeigeJson.WARTET)
+        /** The television's, or another app's, and no music: no radio beside it. */
+        val film = o.optBoolean(AnzeigeJson.FILM)
         val cover = HomesHttp.text(o, AnzeigeJson.BILD)
     }
 
-    /** The stations of the household, and the room's speaker for them. */
+    /** One kind of what a person has to hear. */
+    class Art(val id: String, val text: String, val dinge: List<Ding>)
+
+    /** The stations of the household, on a person's own display all that is theirs ([listen]), and the room's speaker for it; [boxen] where there is a choice. */
     class Hoeren(o: JSONObject) {
         val box = HomesHttp.text(o, AnzeigeHoerenJson.BOX)
-        val sender: List<Ding> = o.optJSONArray(AnzeigeHoerenJson.SENDER).alle { Ding(it.optString(AnzeigeHoerenJson.ID), it.optString(AnzeigeHoerenJson.TEXT)) }
+        val boxen = dinge(o, AnzeigeHoerenJson.BOXEN)
+        val listen: List<Art> = o.optJSONArray(AnzeigeHoerenJson.LISTEN).alle { Art(it.optString(AnzeigeHoerenJson.ID), it.optString(AnzeigeHoerenJson.TEXT), dinge(it, AnzeigeHoerenJson.DINGE)) }
+        val sender = dinge(o, AnzeigeHoerenJson.SENDER)
+        val leer get() = sender.isEmpty() && listen.isEmpty()
+
+        private fun dinge(o: JSONObject, was: String): List<Ding> = o.optJSONArray(was).alle { Ding(it.optString(AnzeigeHoerenJson.ID), it.optString(AnzeigeHoerenJson.TEXT)) }
+
         /** Homes reached not everything: never the same as nothing there. */
         val stumm = o.optJSONArray(AnzeigeHoerenJson.STUMM).texte().isNotEmpty()
     }

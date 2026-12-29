@@ -43,6 +43,8 @@
     <string name="anzeige_lauter">Lauter</string>
     <string name="anzeige_lied_davor">Voriges Lied</string>
     <string name="anzeige_spielt_auf">Spielt auf: %1$s</string>
+    <string name="anzeige_spielt_auf_wahl">Spielt auf: %1$s ▾</string>
+    <string name="anzeige_worauf">Worauf soll es spielen?</string>
     <string name="anzeige_keine_box">In diesem Raum steht kein Lautsprecher.</string>
     <string name="anzeige_sender_leer">Noch kein Sender da. Füge einen in Homes am Handy hinzu.</string>
     <string name="anzeige_strom">Strom gerade, in kW</string>
@@ -109,6 +111,12 @@
     <string name="anzeigen_laedt_an">lädt an %1$s</string>
     <string name="anzeigen_raum">Raum ändern</string>
     <string name="anzeige_sag_stopp">%1$s · sag „Stop“</string>
+    <string name="anzeigen_wem">Wem es gehört</string>
+    <string name="anzeigen_wem_unter">Allen, oder einer Person mit ihren Playlists, Hörbüchern und Podcasts.</string>
+    <string name="anzeigen_wem_frage">Wem gehört dieses Display?</string>
+    <string name="anzeigen_allen">Allen</string>
+    <string name="anzeigen_wem_kind">Jemand ohne Konto, zum Beispiel ein Kind</string>
+    <string name="anzeigen_wem_ist">Gehört: %1$s</string>
     <string name="anzeigen_stimme">Sprachgerät</string>
     <string name="anzeigen_stimme_unter">Timer gelten dann für beide, geklingelt wird dort.</string>
     <string name="anzeigen_stimme_hier">%1$s hört mit und klingelt bei Timern</string>

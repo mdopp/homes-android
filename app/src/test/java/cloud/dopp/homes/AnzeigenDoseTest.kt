@@ -37,10 +37,14 @@ class AnzeigenDoseTest {
 
     @Volatile private var stimmeIn = "Bad"
 
+    @Volatile private var leute = ""
+
+    @Volatile private var gehoert = ""
+
     private fun seite(mehr: String = "") = MockResponse().setBody(
-        """{"anzeigen":[{"id":"a","raum":"Küche"${dose?.let { ""","dose":"$it"""" } ?: ""","fragen":true"""}}],"raeume":["Bad","Küche"],
+        """{"anzeigen":[{"id":"a","raum":"Küche"${dose?.let { ""","dose":"$it"""" } ?: ""","fragen":true"""}$gehoert}],"raeume":["Bad","Küche"],
         "dosen":[{"id":"switch.bad","name":"Badlüfter (Bad)","raum":"Bad"},{"id":"switch.kaffee","name":"Kaffee (Küche)","raum":"Küche"},{"id":"switch.schrank","name":"Schranklicht (Küche)","raum":"Küche"}],
-        "stimmen":[{"id":"timer_list.v","name":"Flora","raum":"$stimmeIn"}]$mehr}""",
+        "stimmen":[{"id":"timer_list.v","name":"Flora","raum":"$stimmeIn"}]$leute$mehr}""",
     )
 
     private val server = MockWebServer().apply {
@@ -49,6 +53,7 @@ class AnzeigenDoseTest {
                 if (request.method == "GET") return seite()
                 val o = JSONObject(request.body.readUtf8()).also(gebeten::add)
                 if (o.getString("tun") == "stimme") stimmeIn = "Küche"
+                if (o.getString("tun") == "gehoert") gehoert = ""","gehoert":"${o.getString("name")}","wem":"${o.getString("name").removePrefix("ohne:")}"""".takeIf { o.getString("name").isNotEmpty() }.orEmpty()
                 if (o.getString("tun") == "dose") dose = o.getString("name")
                 return seite(if (o.getString("tun") == "pruefen" && o.getString("name") == "switch.schrank") ""","vorsicht":"Daran hängt wohl eine Lampe."""" else if (o.getString("tun") == "neu") ""","zahl":"482913","seite":"https://www.example.org/gast/display#GEHEIM"""" else "")
             }
@@ -104,6 +109,31 @@ class AnzeigenDoseTest {
         warte { alle(a.window.decorView).any { it is TextView && "Flora hört mit" in it.text } }
         assertEquals("a", gebeten.single().getString("id"))
         assertEquals("timer_list.v", gebeten.single().getString("name"))
+    }
+
+    /** Whose it is comes before the plug (owner 2026-12-29): a child has no account, only a name, and a parent fills its player right away. */
+    @Test
+    @org.robolectric.annotation.GraphicsMode(org.robolectric.annotation.GraphicsMode.Mode.NATIVE)
+    fun whoseItIsIsAskedFirst() {
+        leute = ""","leute":[{"id":"anna","text":"Anna"}]"""
+        val ctx = ApplicationProvider.getApplicationContext<Context>()
+        ctx.getSharedPreferences("homes_server", Context.MODE_PRIVATE).edit().putString("base_url", server.url("/").toString().trimEnd('/')).commit()
+        TokenStore.backend = ctx.getSharedPreferences("test_tokens", Context.MODE_PRIVATE)
+        TokenStore.save(ctx, "homes_device_TESTTOKEN123")
+        Vorrat.leeren(ctx)
+        val a = Robolectric.buildActivity(AnzeigenActivity::class.java).setup().get()
+        val kind = "Jemand ohne Konto, zum Beispiel ein Kind"
+        val frage = bis { "Wem gehört dieses Display?" in it }
+        assertEquals(listOf("Allen", "Anna", kind), worte(frage).filter { it != "Wem gehört dieses Display?" })
+        bild(frage, "anzeigen-wem")
+        tippe(frage, kind)
+        val name = bis { "Fertig" in it }
+        alle(name.window!!.decorView).filterIsInstance<android.widget.EditText>().first { it.isShown }.setText("Emil")
+        tippe(name, "Fertig")
+        warte { gebeten.isNotEmpty() && shadowOf(a).peekNextStartedActivity() != null }
+        assertEquals("gehoert ohne:Emil", gebeten.first().run { getString("tun") + " " + getString("name") })
+        bis { "An welcher Steckdose lädt es?" in it }
+        warte { alle(a.window.decorView).any { it is TextView && "Gehört: Emil" in it.text } }
     }
 
     private fun bild(d: Dialog, name: String) {

@@ -62,7 +62,10 @@ class KuecheMenue(
     fun auf() = zeige(Seite.MENUE)
     fun hoeren() = zeige(Seite.HOEREN)
     fun sender() = zeige(Seite.SENDER)
-    fun zu() = zeige(Seite.ZU)
+    fun zu() {
+        bild.hoeren.vergessen()
+        zeige(Seite.ZU)
+    }
     fun zurueck() = zeige(seite.ueber ?: Seite.ZU)
 
     /** Homes' recipes; null when it did not answer: what was read before stays. */
@@ -110,7 +113,7 @@ class KuecheMenue(
         Seite.REZEPT to { g -> rezept?.let { eins(g, it) } }, Seite.TIMER to ::timer, Seite.SCHRIFT to ::schrift,
     )
 
-    private fun fuellen() {
+    internal fun fuellen() {
         val g = bild.v<LinearLayout>(R.id.menue_inhalt)
         g.removeAllViews()
         val s = offene()
@@ -260,7 +263,7 @@ class KuecheMenue(
         r.addView(v, p)
     }
 
-    private fun pillen(g: LinearLayout) = ChipGroup(a).apply {
+    internal fun pillen(g: LinearLayout) = ChipGroup(a).apply {
         val luft = a.resources.getDimensionPixelSize(R.dimen.space_xs)
         chipSpacingHorizontal = luft
         chipSpacingVertical = luft

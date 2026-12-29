@@ -97,6 +97,15 @@ class KuechePreviewTest {
     @Config(qualifiers = "w411dp-h891dp-port-night-xhdpi")
     fun small() = draw("schmal", SEITE)
 
+    /** A person's own, in a room with several speakers (owner 2026-12-29). */
+    @Test
+    @Config(qualifiers = "w800dp-h1280dp-port-night-hdpi")
+    fun aPersons() = draw("person", mit("laeuft", "null")) {
+        menue.hoeren()
+        menue.hoeren(Lage.Hoeren(JSONObject("""{"box":"Wohnzimmer","boxen":[{"id":"w","text":"Wohnzimmer"},{"id":"s","text":"Soundbar"}],"sender":[],"listen":[{"id":"playlists","text":"Playlists","dinge":[{"id":"1","text":"Sommerfest"},{"id":"2","text":"Beim Kochen"},{"id":"3","text":"Ruhiger Abend"}]},
+            {"id":"buecher","text":"Hörbücher","dinge":[]},{"id":"podcasts","text":"Podcasts","dinge":[]},{"id":"sender","text":"Radio","dinge":[]}]}""")))
+    }
+
     /** The admin's phone: its displays, and none yet. */
     @Test
     @Config(qualifiers = "w411dp-h891dp-port-night-xhdpi")
