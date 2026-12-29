@@ -687,7 +687,7 @@ class ManifestTest {
         val pakete = Regex("""<package android:name="([^"]+)"""").findAll(queries).map { it.groupValues[1] }.toSet()
         assertEquals(
             setOf(
-                "app.alextran.immich", "org.jellyfin.mobile", "com.x8bit.bitwarden", "com.audiobookshelf.app",
+                "app.alextran.immich", "org.jellyfin.mobile", "com.x8bit.bitwarden",
                 "org.thoughtcrime.securesms", "io.homeassistant.companion.android", "com.whatsapp",
             ),
             pakete,
