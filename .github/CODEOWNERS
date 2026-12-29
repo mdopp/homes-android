@@ -1,0 +1,33 @@
+# What belongs to the owner (github.com/mdopp/blaupause, regeln/pruefung.md P1).
+# GitHub reads this file from main, never from the pull request. The last matching line wins.
+
+# the checks themselves and what they measure against
+/.github/                 @mdopp
+/scripts/                 @mdopp
+**/testdata/              @mdopp
+
+# the rules and decisions
+/AGENTS.md                @mdopp
+/CLAUDE.md                @mdopp
+/docs/adr/                @mdopp
+
+# what runs, and from where
+**/Containerfile          @mdopp
+**/go.mod                 @mdopp
+**/package.json           @mdopp
+
+# what the app may do on the phone, keys, whose access; the contract and the design tests
+/app/build.gradle*        @mdopp
+/gradle/                  @mdopp
+/app/src/main/AndroidManifest.xml @mdopp
+/app/src/main/res/xml/    @mdopp
+/app/src/main/java/cloud/dopp/homes/data/ @mdopp
+/app/src/main/java/cloud/dopp/homes/konto/ @mdopp
+/app/src/main/java/cloud/dopp/homes/sicherung/ @mdopp
+/app/src/test/java/cloud/dopp/homes/ManifestTest.kt @mdopp
+/app/src/test/java/cloud/dopp/homes/NapiContractTest.kt @mdopp
+/app/src/test/java/cloud/dopp/homes/KopfTest.kt @mdopp
+/app/src/test/java/cloud/dopp/homes/ReiterTest.kt @mdopp
+/config/                  @mdopp
+/e2e/                     @mdopp
+/docs/CONTRACT.md         @mdopp

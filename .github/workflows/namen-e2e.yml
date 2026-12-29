@@ -32,6 +32,9 @@ on:
       - 'app/src/main/java/cloud/dopp/homes/realtime/**'
       - '.github/workflows/namen-e2e.yml'
 
+permissions:
+  contents: read
+
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
