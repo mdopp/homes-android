@@ -937,6 +937,7 @@ object Napi {
         const val GAESTE = "gaeste" // the tile „Gäste“, an admin's device only (homes ADR 0007 §8)
         const val ANZEIGEN = AnzeigenJson.ANZEIGEN // the household's displays, an admin's device only (homes#637)
         const val ZERTIFIKATE = "zertifikate" // the devices for the photos from anywhere, an admin's device only (homes ADR 0013)
+        const val MITBEWOHNER = "mitbewohner" // who lives here, an admin's device only (owner 2026-12-29)
         const val PARTY = "party" // the party below the speakers, an admin's device only (owner 2026-12-27)
         const val LAEUFT = LAEUFT_FRAME // what plays in the house, for everybody (owner 2026-12-28)
         const val AUFTRAEGE = "auftraege" // the Aufträge, an admin's device only (laib ADR 0038 §4): the screen and „An die Werkstatt“
@@ -2065,6 +2066,33 @@ object Napi {
 
     val ZERTIFIKATE = Endpoint(Method.GET, "/napi/zertifikate", reply = listOf(ZertifikateJson))
     val ZERTIFIKATE_TUN = Endpoint(Method.POST, "/napi/zertifikate", body = listOf(FuerDichJson.TUN, AnzeigeJson.ID, AnzeigeJson.NAME), reply = listOf(ZertifikateJson))
+
+    /** Who lives here (owner 2026-12-29); of [BEENDEN], [WARTET] and [WARUM] a person has one. */
+    object MitbewohnerJson {
+        const val LEUTE = "leute"
+        const val LOGIN = "login"
+        const val NAME = AnzeigeJson.NAME
+        const val TITEL = BlattJson.TITEL
+        const val TEXT = BlattJson.TEXT
+        const val ZEILEN = LeuteJson.ZEILEN
+        const val BEENDEN = "beenden"
+        const val WARTET = TeilenEingangStand.WARTET
+        const val WARUM = "warum"
+        const val STUMM = AnzeigeJson.STUMM
+        const val INBOX = "inbox"
+    }
+
+    /** What the end of an access asks first: what goes, what stays. */
+    object BeendenJson {
+        const val WORT = FuerDichJson.WORT
+        const val FRAGE = FuerDichJson.FRAGE
+        const val WEG = NotizJson.WEG
+        const val BLEIBT = "bleibt"
+        const val DAZU = MusikSeiteJson.DAZU
+    }
+
+    val MITBEWOHNER = Endpoint(Method.GET, "/napi/mitbewohner", reply = listOf(MitbewohnerJson, BeendenJson))
+    val MITBEWOHNER_ENDE = Endpoint(Method.POST, "/napi/mitbewohner", body = listOf(MitbewohnerJson.LOGIN), reply = listOf(MitbewohnerJson, BeendenJson))
 
     /** What Notizen, Dokumente and Energie say alike (owner 2026-12-26): [HINWEIS] why there is nothing, [SUCHE] what was looked for. */
     object SeiteJson {

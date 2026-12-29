@@ -74,7 +74,6 @@
         <package android:name="app.alextran.immich" />
         <package android:name="org.jellyfin.mobile" />
         <package android:name="com.x8bit.bitwarden" />
-        <package android:name="com.audiobookshelf.app" />
         <package android:name="org.thoughtcrime.securesms" />
         <package android:name="io.homeassistant.companion.android" />
         <!-- Daten erfragen offers „Per WhatsApp“ only where WhatsApp is installed -->
@@ -404,6 +403,11 @@
             android:name=".anzeige.AnzeigenActivity"
             android:exported="false"
             android:label="@string/anzeigen"
+            android:theme="@style/Theme.Homes" />
+        <activity
+            android:name=".kontakte.MitbewohnerActivity"
+            android:exported="false"
+            android:label="@string/mitbewohner"
             android:theme="@style/Theme.Homes" />
         <activity
             android:name=".fotos.GeraeteActivity"

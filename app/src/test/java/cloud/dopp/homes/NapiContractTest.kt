@@ -279,6 +279,9 @@ class NapiContractTest {
                 body = setOf("tun", "name", "raum", "geraet", "musik", "liste", "bis"), required = setOf("tun"),
                 sends = setOf("karten", "titel", "zu", "wartet", "zeilen", "text", "mehr", "knoepfe", "wort", "haupt", "laeuft", "frage", "link", "tun", "id", "name", "stumm", "satz", "raeume", "wert", "alles", "dinge", "musik", "feld", "fragen", "einladungen", "darf", "dabei", "vorbei", "fehler"),
             ),
+            // who lives here, and the end of an access (owner 2026-12-29)
+            Route("GET", "/napi/mitbewohner", "internal/pages/mitbewohner_app.go: mbAntwort; {fehler} with 403", sends = setOf("leute", "login", "name", "text", "zeilen", "titel", "beenden", "wort", "frage", "weg", "bleibt", "dazu", "wartet", "warum", "stumm", "inbox", "fehler")),
+            Route("POST", "/napi/mitbewohner", "internal/pages/mitbewohner_app.go: mbAntwort; {fehler} with 400, 403, 409, 502", body = setOf("login"), required = setOf("login"), sends = setOf("leute", "login", "name", "text", "zeilen", "titel", "beenden", "wort", "frage", "weg", "bleibt", "dazu", "wartet", "warum", "stumm", "inbox", "fehler")),
             // the devices for the photos from anywhere (homes ADR 0013)
             Route("GET", "/napi/zertifikate", "internal/pages/zertifikat.go: ZertifikateApp; {fehler} with 403", sends = setOf("geraete", "id", "name", "seit", "bis", "gesehen", "wartet", "adresse", "link", "passwort", "fehler")),
             Route("POST", "/napi/zertifikate", "internal/pages/zertifikat.go: ZertifikateApp; {fehler} with 400, 403, 409, 410", body = setOf("tun", "id", "name"), required = setOf("tun"), sends = setOf("geraete", "id", "name", "seit", "bis", "gesehen", "wartet", "adresse", "link", "passwort", "fehler")),
@@ -1191,7 +1194,7 @@ class NapiContractTest {
         HOMES.forEach { r ->
             assertTrue(r.toString(), r.method in setOf("GET", "POST", "HEAD", "PATCH", "PUT", "DELETE"))
             assertTrue(r.toString(), r.path.startsWith("/napi/"))
-            assertTrue(r.toString(), r.at.startsWith("internal/napi/") || r.path in setOf("/napi/koppeln", "/napi/fuer-dich", "/napi/seite", "/napi/gaeste", "/napi/anzeige", "/napi/anzeige/koppeln", "/napi/anzeige/rezepte", "/napi/anzeigen", "/napi/listen", "/napi/wunsch", "/napi/mix", "/napi/mix/bild", "/napi/notizen", "/napi/kontakte", "/napi/kontakte/tun", "/napi/dokumente", "/napi/energie", "/napi/zertifikate"))
+            assertTrue(r.toString(), r.at.startsWith("internal/napi/") || r.path in setOf("/napi/koppeln", "/napi/fuer-dich", "/napi/seite", "/napi/gaeste", "/napi/anzeige", "/napi/anzeige/koppeln", "/napi/anzeige/rezepte", "/napi/anzeigen", "/napi/listen", "/napi/wunsch", "/napi/mix", "/napi/mix/bild", "/napi/notizen", "/napi/kontakte", "/napi/kontakte/tun", "/napi/dokumente", "/napi/energie", "/napi/zertifikate", "/napi/mitbewohner"))
         }
         assertEquals(HOMES.size, HOMES.map { "${it.method} ${it.path}" }.toSet().size)
         assertTrue(same("/napi/portal/camera/{x}/snapshot", "/napi/portal/camera/{entity_id}/snapshot"))
