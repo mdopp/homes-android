@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Where one is behind a tab, and the way back. -->
+<TextView
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    style="@style/Text.Homes.Headline"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:minHeight="48dp"
+    android:gravity="center_vertical"
+    android:maxLines="1"
+    android:ellipsize="end"
+    android:focusable="true"
+    android:layout_marginBottom="@dimen/space_xs"
+    android:background="?attr/selectableItemBackground" />

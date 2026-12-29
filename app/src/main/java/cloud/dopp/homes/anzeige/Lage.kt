@@ -1,9 +1,7 @@
 package cloud.dopp.homes.anzeige
 
 import android.content.Context
-import androidx.annotation.StringRes
 import androidx.core.content.edit
-import cloud.dopp.homes.R
 import cloud.dopp.homes.data.HomesHttp
 import cloud.dopp.homes.data.Napi.AnzeigeHoerenJson
 import cloud.dopp.homes.data.Napi.AnzeigeJson
@@ -27,20 +25,12 @@ class Lage(o: JSONObject, private val am: Long) {
         val cover = HomesHttp.text(o, AnzeigeJson.BILD)
     }
 
-    /** What the room can hear, as Homes offers it. */
+    /** The stations of the household, and the room's speaker for them. */
     class Hoeren(o: JSONObject) {
         val box = HomesHttp.text(o, AnzeigeHoerenJson.BOX)
-        private val listen = Art.entries.associateWith { a -> o.optJSONArray(a.key).alle { Ding(it.optString(AnzeigeHoerenJson.ID), it.optString(AnzeigeHoerenJson.TEXT)) } }
-        private val stumm = o.optJSONArray(AnzeigeHoerenJson.STUMM).texte()
-
-        fun liste(a: Art): List<Ding> = listen[a].orEmpty()
-        fun fehlt(a: Art) = a.key in stumm || (box == null && "boxen" in stumm)
-    }
-
-    enum class Art(val key: String, @StringRes val wort: Int, @StringRes val leer: Int) {
-        PLAYLISTS(AnzeigeHoerenJson.PLAYLISTS, R.string.musik_playlists, R.string.anzeige_playlists_leer),
-        BUECHER(AnzeigeHoerenJson.BUECHER, R.string.hoeren_buecher, R.string.kinder_buecher_keine),
-        SENDER(AnzeigeHoerenJson.SENDER, R.string.radio, R.string.anzeige_sender_leer),
+        val sender: List<Ding> = o.optJSONArray(AnzeigeHoerenJson.SENDER).alle { Ding(it.optString(AnzeigeHoerenJson.ID), it.optString(AnzeigeHoerenJson.TEXT)) }
+        /** Homes reached not everything: never the same as nothing there. */
+        val stumm = o.optJSONArray(AnzeigeHoerenJson.STUMM).texte().isNotEmpty()
     }
 
     /** The rough weather; [heute] and [morgen] in Homes' words, „2 bis 7°, Regen“. */

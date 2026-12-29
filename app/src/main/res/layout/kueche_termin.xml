@@ -8,11 +8,11 @@
     android:gravity="center_vertical">
     <TextView
         android:id="@+id/termin_wann"
+        android:minEms="5"
         style="@style/Text.Homes.Headline.Ruhig"
     android:textSize="@dimen/kueche_text"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:minWidth="92dp"
         android:layout_marginEnd="@dimen/space_sm"
         android:textColor="@color/gestaltung_accent" />
     <TextView

@@ -289,7 +289,8 @@ class NapiContractTest {
             Route("POST", "/napi/anzeige/koppeln", "internal/pages/anzeige_app.go: Anzeige; {fehler} with 403, 410, 429", body = setOf("code"), required = setOf("code"), sends = setOf("token", "id", "fehler")),
             Route("GET", "/napi/anzeige", "internal/pages/anzeige_app.go: azAntwort; {fehler} with 401, 403", sends = setOf("raum", "raeume", "jetzt", "heute", "morgen", "einkauf", "laeuft", "strom", "wetter", "drinnen", "grad", "art", "wort", "an", "timer", "jemand", "licht", "app", "bild", "stumm", "text", "wann", "farbe", "id", "titel", "von", "spielt", "hier", "vor", "laut", "wartet", "sonne", "haus", "netz", "akku", "name", "rest", "steht", "stimme", "fehler")),
             Route("GET", "/napi/anzeige/rezepte", "internal/pages/anzeige_rezepte.go: azRezept; {fehler} with 401, 403, 503", sends = setOf("rezepte", "titel", "portionen", "zutaten", "schritte", "fehler")),
-            Route("GET", "/napi/anzeige/hoeren", "internal/pages/anzeige_musik.go: azHoeren; {fehler} with 401, 403", sends = setOf("box", "playlists", "buecher", "sender", "id", "text", "stumm", "fehler")),
+            Route("GET", "/napi/anzeige/hoeren", "internal/pages/anzeige_musik.go: azHoeren; {fehler} with 401, 403", sends = setOf("box", "sender", "id", "text", "stumm", "fehler")),
+            Route("GET", "/napi/anzeige/vorrat", "internal/pages/anzeige_raum.go: vorratSagen; {fehler} with 401, 403, 502", sends = setOf("vorrat", "fehler")),
             Route("GET", "/napi/anzeige/cover", "internal/pages/anzeige_musik.go: raumCovers.sagen; a picture, {fehler} with 401, 403, 404", sends = emptySet()),
             Route("GET", "/napi/anzeige/bild.png", "internal/pages/anzeige_kinder.go: bildSagen; a PNG, 304, {fehler} with 401, 403", sends = emptySet()),
             Route("POST", "/napi/anzeige/tipp", "internal/pages/anzeige_kinder.go: kinderFinger; a PNG, {fehler} with 400, 401, 403", body = setOf("x", "y"), required = setOf("x", "y"), sends = emptySet()),
@@ -1198,7 +1199,7 @@ class NapiContractTest {
         HOMES.forEach { r ->
             assertTrue(r.toString(), r.method in setOf("GET", "POST", "HEAD", "PATCH", "PUT", "DELETE"))
             assertTrue(r.toString(), r.path.startsWith("/napi/"))
-            assertTrue(r.toString(), r.at.startsWith("internal/napi/") || r.path in setOf("/napi/koppeln", "/napi/fuer-dich", "/napi/seite", "/napi/gaeste", "/napi/anzeige", "/napi/anzeige/koppeln", "/napi/anzeige/rezepte", "/napi/anzeige/hoeren", "/napi/anzeige/cover", "/napi/anzeige/bild.png", "/napi/anzeige/tipp", "/napi/anzeigen", "/napi/listen", "/napi/wunsch", "/napi/mix", "/napi/mix/bild", "/napi/notizen", "/napi/kontakte", "/napi/kontakte/tun", "/napi/dokumente", "/napi/energie", "/napi/zertifikate", "/napi/mitbewohner"))
+            assertTrue(r.toString(), r.at.startsWith("internal/napi/") || r.path in setOf("/napi/koppeln", "/napi/fuer-dich", "/napi/seite", "/napi/gaeste", "/napi/anzeige", "/napi/anzeige/koppeln", "/napi/anzeige/rezepte", "/napi/anzeige/hoeren", "/napi/anzeige/vorrat", "/napi/anzeige/cover", "/napi/anzeige/bild.png", "/napi/anzeige/tipp", "/napi/anzeigen", "/napi/listen", "/napi/wunsch", "/napi/mix", "/napi/mix/bild", "/napi/notizen", "/napi/kontakte", "/napi/kontakte/tun", "/napi/dokumente", "/napi/energie", "/napi/zertifikate", "/napi/mitbewohner"))
         }
         assertEquals(HOMES.size, HOMES.map { "${it.method} ${it.path}" }.toSet().size)
         assertTrue(same("/napi/portal/camera/{x}/snapshot", "/napi/portal/camera/{entity_id}/snapshot"))

@@ -2022,15 +2022,19 @@ object Napi {
         const val Y = "y"
     }
 
-    /** What a display's room can hear: [BOX] its speaker, each thing with [AnzeigeJson.ID] and [AnzeigeJson.TEXT]. */
+    /** The stations a display's room can hear on [BOX], its speaker, each with [ID] and [TEXT]. */
     object AnzeigeHoerenJson {
         const val BOX = KinderJson.BOX
-        const val PLAYLISTS = SammlungJson.PLAYLISTS
-        const val BUECHER = "buecher"
         const val SENDER = SenderJson.SENDER
         const val STUMM = AnzeigeJson.STUMM
         const val ID = AnzeigeJson.ID
         const val TEXT = AnzeigeJson.TEXT
+        const val FEHLER = AnzeigeJson.FEHLER
+    }
+
+    /** What was bought before and is not on the list, words, most often first. */
+    object AnzeigeVorratJson {
+        const val VORRAT = "vorrat"
         const val FEHLER = AnzeigeJson.FEHLER
     }
 
@@ -2076,6 +2080,7 @@ object Napi {
     val ANZEIGE_TUN = Endpoint(Method.POST, "/napi/anzeige", body = ANZEIGE_TAT, reply = listOf(AnzeigeJson))
     val ANZEIGE_REZEPTE = Endpoint(Method.GET, "/napi/anzeige/rezepte", reply = listOf(AnzeigeRezeptJson))
     val ANZEIGE_HOEREN = Endpoint(Method.GET, "/napi/anzeige/hoeren", reply = listOf(AnzeigeHoerenJson))
+    val ANZEIGE_VORRAT = Endpoint(Method.GET, "/napi/anzeige/vorrat", reply = listOf(AnzeigeVorratJson))
     val ANZEIGE_COVER = Endpoint(Method.GET, "/napi/anzeige/cover")
     val ANZEIGE_BILD = Endpoint(Method.GET, "/napi/anzeige/bild.png")
     val ANZEIGE_TIPP = Endpoint(Method.POST, "/napi/anzeige/tipp", body = listOf(AnzeigeTat.X, AnzeigeTat.Y))

@@ -1,0 +1,187 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- What is always in sight on a display: weather, timers, the shopping list where it lies, the power, the lamps. -->
+<androidx.core.widget.NestedScrollView
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="400dp"
+    android:layout_height="match_parent">
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:paddingTop="@dimen/space_md"
+        android:orientation="vertical">
+            <LinearLayout
+                android:id="@+id/kueche_wetter"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal"
+                android:gravity="center_vertical"
+                android:visibility="gone">
+                <ImageView
+                    android:id="@+id/wetter_zeichen"
+                    android:layout_width="64dp"
+                    android:layout_height="64dp"
+                    android:importantForAccessibility="no"
+                    android:layout_marginEnd="@dimen/space_md" />
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_weight="1"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical">
+                    <TextView
+                        android:id="@+id/wetter_grad"
+                        style="@style/Text.Homes.Hero"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:includeFontPadding="false" />
+                    <TextView
+                        android:id="@+id/wetter_wort"
+                        style="@style/Text.Homes.Title.Ruhig"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:textColor="@color/gestaltung_muted" />
+                </LinearLayout>
+                <LinearLayout
+                    android:id="@+id/wetter_drin"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="@dimen/space_md"
+                    android:orientation="vertical">
+                    <TextView
+                        android:id="@+id/wetter_drinnen"
+                        style="@style/Text.Homes.Hero"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:includeFontPadding="false" />
+                    <TextView
+                        style="@style/Text.Homes.Title.Ruhig"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="@string/anzeige_drinnen"
+                        android:textColor="@color/gestaltung_muted" />
+                </LinearLayout>
+            </LinearLayout>
+        <com.google.android.material.chip.ChipGroup
+            android:id="@+id/kueche_timer"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            app:chipSpacingHorizontal="@dimen/space_xs"
+            app:chipSpacingVertical="@dimen/space_xs"
+            android:visibility="gone"
+            android:layout_marginTop="@dimen/space_md">
+        </com.google.android.material.chip.ChipGroup>
+        <LinearLayout
+            android:id="@+id/kueche_dazu"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/space_md"
+            android:orientation="vertical">
+            <TextView
+                android:id="@+id/kueche_einkauf"
+                style="@style/Text.Homes.Title.Ruhig"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:textColor="@color/gestaltung_muted" />
+            <LinearLayout
+                android:id="@+id/kueche_liste"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical" />
+        </LinearLayout>
+        <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:id="@+id/kueche_strom"
+        android:layout_marginTop="@dimen/space_md"
+        android:padding="@dimen/space_md">
+        <TextView
+            style="@style/Text.Homes.Title.Ruhig"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="@string/anzeige_strom"
+            android:textColor="@color/gestaltung_homes"
+            android:layout_marginBottom="@dimen/space_sm" />
+        <LinearLayout
+        android:baselineAligned="false"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal">
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:id="@+id/strom_sonne_teil"
+                android:gravity="center_horizontal"
+                android:layout_weight="1">
+                <TextView
+                    android:id="@+id/strom_sonne"
+                    style="@style/Text.Homes.Title.Ruhig"
+                    android:layout_width="@dimen/kueche_kreis"
+                    android:layout_height="@dimen/kueche_kreis"
+                    android:gravity="center" />
+                <TextView
+                    style="@style/Text.Homes.Body"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/anzeige_sonne" />
+            </LinearLayout>
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:id="@+id/strom_haus_teil"
+                android:gravity="center_horizontal"
+                android:layout_weight="1">
+                <TextView
+                    android:id="@+id/strom_haus"
+                    style="@style/Text.Homes.Title.Ruhig"
+                    android:layout_width="@dimen/kueche_kreis"
+                    android:layout_height="@dimen/kueche_kreis"
+                    android:gravity="center" />
+                <TextView
+                    style="@style/Text.Homes.Body"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/anzeige_haus" />
+            </LinearLayout>
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:id="@+id/strom_akku_teil"
+                android:gravity="center_horizontal"
+                android:layout_weight="1">
+                <TextView
+                    android:id="@+id/strom_akku"
+                    style="@style/Text.Homes.Title.Ruhig"
+                    android:layout_width="@dimen/kueche_kreis"
+                    android:layout_height="@dimen/kueche_kreis"
+                    android:gravity="center" />
+                <TextView
+                    style="@style/Text.Homes.Body"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/anzeige_akku" />
+            </LinearLayout>
+        </LinearLayout>
+        <TextView
+            android:id="@+id/strom_netz"
+            style="@style/Text.Homes.Body"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="center_horizontal"
+            android:layout_marginTop="@dimen/space_xs" />
+    </LinearLayout>
+        <TextView
+            android:id="@+id/kueche_an"
+            style="@style/Text.Homes.Title.Ruhig"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/space_md"
+            android:drawablePadding="@dimen/space_sm"
+            android:ellipsize="end"
+            android:maxLines="1"
+            android:textColor="@color/bereich_einkauf" />
+    </LinearLayout>
+</androidx.core.widget.NestedScrollView>

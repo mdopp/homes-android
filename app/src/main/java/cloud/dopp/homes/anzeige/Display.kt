@@ -101,15 +101,17 @@ object Display {
     }
 
     /** The household's recipes, blocking; null when Homes gave none. */
-    fun rezepte(ctx: Context): List<Rezept>? {
-        val r = Napi.ANZEIGE_REZEPTE.request(Tresor.lesen(ctx, SERVER) ?: return null, Tresor.lesen(ctx, KEY) ?: return null)
-        return HomesHttp.rufe(http, r, null, null) { status, body -> if (status == HttpURLConnection.HTTP_OK) Rezept.alle(HomesHttp.json(body)) else null }
-    }
+    fun rezepte(ctx: Context): List<Rezept>? = lesen(ctx, Napi.ANZEIGE_REZEPTE, Rezept::alle)
 
     /** What there is to hear in the room, blocking; null when Homes gave nothing. */
-    fun hoeren(ctx: Context): Lage.Hoeren? {
-        val r = Napi.ANZEIGE_HOEREN.request(Tresor.lesen(ctx, SERVER) ?: return null, Tresor.lesen(ctx, KEY) ?: return null)
-        return HomesHttp.rufe(http, r, null, null) { status, body -> if (status == HttpURLConnection.HTTP_OK) HomesHttp.json(body)?.let(Lage::Hoeren) else null }
+    fun hoeren(ctx: Context): Lage.Hoeren? = lesen(ctx, Napi.ANZEIGE_HOEREN, Lage::Hoeren)
+
+    /** What was bought before, blocking; null when Homes gave nothing. */
+    fun vorrat(ctx: Context): List<String>? = lesen(ctx, Napi.ANZEIGE_VORRAT) { o -> with(Lage) { o.optJSONArray(Napi.AnzeigeVorratJson.VORRAT).texte() } }
+
+    private fun <T> lesen(ctx: Context, was: Napi.Endpoint, f: (JSONObject) -> T?): T? {
+        val r = was.request(Tresor.lesen(ctx, SERVER) ?: return null, Tresor.lesen(ctx, KEY) ?: return null)
+        return HomesHttp.rufe(http, r, null, null) { status, body -> if (status == HttpURLConnection.HTTP_OK) HomesHttp.json(body)?.let(f) else null }
     }
 
     /** The picture of what plays in the room, blocking; null without one. */
