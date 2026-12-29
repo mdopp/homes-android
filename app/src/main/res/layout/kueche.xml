@@ -252,6 +252,15 @@
         </LinearLayout>
         </androidx.core.widget.NestedScrollView>
     </LinearLayout>
+    <!-- A child's player instead of all that: a picture from Homes, black on white like the Kobo's. -->
+    <ImageView
+        android:id="@+id/kueche_kinder"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:background="@android:color/white"
+        android:contentDescription="@string/kinder"
+        android:scaleType="fitCenter"
+        android:visibility="gone" />
     <FrameLayout
         android:id="@+id/kueche_nacht"
         android:layout_width="match_parent"

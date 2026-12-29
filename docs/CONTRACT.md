@@ -84,7 +84,7 @@ each row naming the Homes file and lines it came from.
 | Öffnen, Für dich | `GET /napi/einrichtung`, `POST /napi/einrichtung/apps`: see (i) |
 | Einkauf | `GET /napi/einkauf`, `POST /napi/einkauf`, `GET /napi/rezepte`: the lists, and the changes made on the phone: see (v) |
 | Für dich (the screen) | `GET /napi/fuer-dich`, `POST /napi/fuer-dich`: see (w) |
-| Displays, and the display itself | `GET`/`POST /napi/anzeigen`; `POST /napi/anzeige/koppeln`, `GET`/`POST /napi/anzeige`, `GET /napi/anzeige/rezepte`: see (an) |
+| Displays, and the display itself | `GET`/`POST /napi/anzeigen`; `POST /napi/anzeige/koppeln`, `GET`/`POST /napi/anzeige`, `GET /napi/anzeige/rezepte`, `GET /napi/anzeige/bild.png`, `POST /napi/anzeige/tipp`: see (an) |
 | Einladen | `GET /napi/gaeste`, `POST /napi/gaeste`: see (w) |
 | Kontakte | `GET /napi/kontakte`: see (w) |
 | Notizen, Rezepte | `GET /napi/notizen`, `POST /napi/notizen`: see (w) |
@@ -1862,10 +1862,11 @@ to check (`verbindung/BoxWeg.kt`, channel `box`, low importance).
   `app` on its page is the newest version: a line on its start page says so, a tap on it installs (`neu/NeueVersion.kt`).
   **`GET /napi/anzeige/rezepte`** → `{rezepte: [{titel, portionen?, zutaten, schritte}]}`, the household's recipes whole, for „Menü“
   (`anzeige/KuecheMenue.kt`); 503 `{fehler}`: not reached, never shown as none.
-  **`/napi/anzeigen`** is an admin's phone (`anzeigen` in `/napi/kann`'s `mehr`): `{tun: neu | raum | dose | pruefen | weg, id, name}`. `fragen` on a display: its room is known, its plug was never said; `pruefen` only answers, in `vorsicht`, what speaks against a plug.
+  **`/napi/anzeigen`** is an admin's phone (`anzeigen` in `/napi/kann`'s `mehr`): `{tun: neu | raum | dose | pruefen | weg, id, name}`. `fragen` on a display: its room is known, its plug was never said; `pruefen` only answers, in `vorsicht`, what speaks against a plug. `neu` answers `seite` (the QR code) and `zahl`: six digits that do the same on a display without a camera.
   A display can be a child's player (homes#647, `anzeige/KinderActivity.kt`): `{tun: auswahl}` only answers, `auswahl: {dinge: [{art:
   podcast | buch, id, titel}], boxen: [{id, name, raum}], stumm?: [podcasts | buecher | boxen]}`, the parent's own; `{tun: kinder, id,
-  kinder: {box, laut: %, dinge}}` sets it, without `kinder` it is a room's page again; each of `anzeigen` carries its `kinder`.
+  kinder: {box, laut: %, dinge}}` sets it, without `kinder` it is a room's page again; the display's own page then says `bild: true`, and it shows `GET /napi/anzeige/bild.png`
+  and sends a finger as `POST /napi/anzeige/tipp {x, y}` → the next picture (`anzeige/KinderBild.kt`; the Kobo knows nothing else); each of `anzeigen` carries its `kinder`.
   A device that is somebody's or a guest's becomes a display from behind the gear or the guest's bottom line (`ui/HomeActivity.kt`): an
   admin's asks for its own code (`neu`), any other scans one; the account leaves the device only once it is a display.
 - **`GET /napi/gaeste`** (owner 2026-12-26, homes ADR 0007 §8; an admin's device, `gaeste` in `/napi/kann`'s `mehr`; else 403) →
