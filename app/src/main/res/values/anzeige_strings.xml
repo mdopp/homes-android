@@ -39,7 +39,7 @@
     <string name="anzeige_vorrat_was">Schon einmal gekauft: Ein Tipp setzt es auf die Liste.</string>
     <string name="anzeige_vorrat_holt">Schaut, was ihr sonst kauft …</string>
     <string name="anzeige_vorrat_fehlt">Das antwortet gerade nicht. Tippe hier, um es noch einmal zu versuchen.</string>
-    <string name="anzeige_vorrat_leer">Hier steht bald, was ihr schon einmal gekauft habt.</string>
+    <string name="anzeige_vorrat_leer">Noch keine Vorschläge da. Schreibt am Handy in Homes unter „Einkauf“ auf, was fehlt. Was ihr davon abhakt, steht danach hier, und ein Tipp setzt es wieder auf die Liste.</string>
     <string name="anzeige_sender_holt">Schaut, welche Sender es gibt …</string>
     <string name="anzeige_sender_fehlt">Die Radiosender antworten gerade nicht. Tippe hier, um es noch einmal zu versuchen.</string>
     <string name="anzeige_auf">auf %1$s</string>
