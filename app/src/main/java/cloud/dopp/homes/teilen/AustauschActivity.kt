@@ -263,6 +263,9 @@ class AustauschActivity : AppCompatActivity() {
     }
 
     /** „Freigeben“: exactly what is switched on, all of it; the page follows. */
+    /** Gone or over meanwhile: a late answer switches nothing on again. */
+    private fun weg() = isFinishing || isDestroyed || vorbei
+
     private fun freigeben() {
         val s = Austausch.jetzt ?: return
         nochmal = setzt
@@ -284,7 +287,7 @@ class AustauschActivity : AppCompatActivity() {
             val a = c.setzen(s.id, vorname, karte, netz, form)
             runOnUiThread {
                 setzt = false
-                if (isFinishing || isDestroyed || vorbei) return@runOnUiThread // over meanwhile: this answer switches nothing on again
+                if (weg()) return@runOnUiThread
                 freigeben.isEnabled = true
                 freigeben.text = getString(R.string.austausch_freigeben)
                 when {
