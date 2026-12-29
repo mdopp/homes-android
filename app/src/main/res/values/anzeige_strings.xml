@@ -94,6 +94,14 @@
     <string name="anzeigen_akku">Akku %1$d %%</string>
     <string name="anzeigen_laedt_an">lädt an %1$s</string>
     <string name="anzeigen_raum">Raum ändern</string>
+    <string name="anzeige_sag_stopp">Sag „Stop“, dann ist es still.</string>
+    <string name="anzeigen_stimme">Sprachgerät</string>
+    <string name="anzeigen_stimme_unter">Timer gelten dann für beide, geklingelt wird dort.</string>
+    <string name="anzeigen_stimme_hier">%1$s hört mit und klingelt bei Timern</string>
+    <string name="anzeigen_stimme_frage">Welches Sprachgerät steht bei diesem Display?</string>
+    <string name="anzeigen_stimme_ohne_raum">%1$s · noch ohne Raum</string>
+    <string name="anzeigen_stimme_in">%1$s · steht in: %2$s</string>
+    <string name="anzeigen_stimme_umziehen">%1$s gehört dann zum Raum %2$s. Sagst du dort „Licht aus“, geht das Licht in diesem Raum aus.</string>
     <string name="anzeigen_dose">Steckdose zum Laden</string>
     <string name="anzeigen_dose_frage">An welcher Steckdose lädt es?</string>
     <string name="anzeigen_dose_trotzdem">Trotzdem nehmen</string>

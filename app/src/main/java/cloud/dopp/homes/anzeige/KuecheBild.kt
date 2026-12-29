@@ -216,6 +216,7 @@ class KuecheBild(
             k.findViewById<TextView>(R.id.timer_name).text = t.name ?: a.getString(if (fertig) R.string.anzeige_fertig else R.string.anzeige_timer)
             k.findViewById<TextView>(R.id.timer_rest).text = Lage.uhr(if (fertig) -t.rest else t.rest)
             k.findViewById<View>(R.id.timer_pause).isVisible = !fertig
+            k.findViewById<View>(R.id.timer_stopp).isVisible = fertig && t.stimme
             k.findViewById<TextView>(R.id.timer_weg).setText(if (fertig) R.string.wort_aus_knopf else R.string.anzeige_weg)
         }
     }

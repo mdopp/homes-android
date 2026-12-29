@@ -31,7 +31,7 @@ class KuechePreviewTest {
     @Config(qualifiers = "w1280dp-h800dp-land-night-mdpi")
     fun wide() {
         draw("quer", SEITE)
-        draw("timer", mit("timer", """[{"id":"a","name":"Nudeln","rest":272000,"steht":false},{"id":"b","rest":-4000,"steht":false},{"id":"c","name":"Kuchen","rest":1810000,"steht":true}]"""))
+        draw("timer", mit("timer", """[{"id":"a","name":"Nudeln","rest":272000,"steht":false},{"id":"b","rest":-4000,"steht":false,"stimme":true},{"id":"c","name":"Kuchen","rest":1810000,"steht":true}]"""))
         draw("raum", mit("raum", "\"\""))
         draw("neu", SEITE) { neu.run { text = "Version 4.1.99 ist da · Aktualisieren"; visibility = View.VISIBLE } }
         menue("quer")
@@ -84,7 +84,7 @@ class KuechePreviewTest {
     @Test
     @Config(qualifiers = "w411dp-h891dp-port-night-xhdpi")
     fun thePhonesList() = listOf(
-        "liste" to """{"anzeigen":[{"id":"a","raum":"Küche","dose":"switch.k","akku":64},{"id":"b","raum":""}],"raeume":["Küche"],"dosen":[{"id":"switch.k","name":"Steckdose Küche"}]}""",
+        "liste" to """{"anzeigen":[{"id":"a","raum":"Küche","dose":"switch.k","akku":64},{"id":"b","raum":""}],"raeume":["Küche"],"dosen":[{"id":"switch.k","name":"Steckdose Küche"}],"stimmen":[{"id":"timer_list.v","name":"Flora","raum":"Küche"}]}""",
         "keins" to """{"anzeigen":[],"raeume":[],"dosen":[]}""",
     ).forEach { (tag, o) ->
         val ctx = ApplicationProvider.getApplicationContext<android.content.Context>()
