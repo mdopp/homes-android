@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- A display's page (homes#637): the clock, the tabs with what they open, and what is always in sight; at night a dark clock over it. -->
+<!-- A display's page (homes#637): the clock, the tabs with what they open, and below them the one thing that counts now; at night a dark clock over it. -->
 <FrameLayout
     xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
@@ -95,8 +95,7 @@
                         android:layout_height="wrap_content"
                         android:minHeight="48dp"
                         android:paddingBottom="@dimen/space_sm"
-                        android:layout_marginEnd="@dimen/space_xl"
-                        android:text="@string/hoeren_titel"
+                        android:text="@string/anzeige_medien"
                         android:textSize="@dimen/kueche_text" />
                     <TextView
                         android:id="@+id/reiter_termine"
@@ -104,7 +103,6 @@
                         android:layout_height="wrap_content"
                         android:minHeight="48dp"
                         android:paddingBottom="@dimen/space_sm"
-                        android:layout_marginEnd="@dimen/space_xl"
                         android:text="@string/anzeige_termine"
                         android:textSize="@dimen/kueche_text" />
                     <TextView
@@ -113,8 +111,15 @@
                         android:layout_height="wrap_content"
                         android:minHeight="48dp"
                         android:paddingBottom="@dimen/space_sm"
-                        android:layout_marginEnd="@dimen/space_xl"
                         android:text="@string/anzeige_einkauf"
+                        android:textSize="@dimen/kueche_text" />
+                    <TextView
+                        android:id="@+id/reiter_raum"
+                        style="@style/Text.Homes.Pille"
+                        android:layout_height="wrap_content"
+                        android:minHeight="48dp"
+                        android:paddingBottom="@dimen/space_sm"
+                        android:text="@string/anzeige_raum"
                         android:textSize="@dimen/kueche_text" />
                     <TextView
                         android:id="@+id/reiter_menue"
@@ -122,8 +127,9 @@
                         android:layout_height="wrap_content"
                         android:minHeight="48dp"
                         android:paddingBottom="@dimen/space_sm"
-                        android:layout_marginEnd="@dimen/space_xl"
-                        android:text="@string/anzeige_menue"
+                        android:text="@string/anzeige_menue_zeichen"
+                        android:minWidth="48dp"
+                        android:contentDescription="@string/anzeige_menue"
                         android:textSize="@dimen/kueche_text" />
                 </LinearLayout>
                 <androidx.core.widget.NestedScrollView
@@ -178,13 +184,32 @@
                     </FrameLayout>
                 </androidx.core.widget.NestedScrollView>
             </LinearLayout>
-            <include
-                android:id="@+id/kueche_rechts"
-                layout="@layout/kueche_rechts"
-                android:layout_width="400dp"
+            <!-- Where it lies there is room for the list beside every part. -->
+            <androidx.core.widget.NestedScrollView
+                android:id="@+id/kueche_dazu"
+                android:layout_width="360dp"
                 android:layout_height="match_parent"
-                android:layout_marginStart="@dimen/space_xl" />
+                android:layout_marginStart="@dimen/space_xl"
+                android:layout_marginTop="@dimen/space_md">
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical">
+                    <TextView
+                        android:id="@+id/kueche_einkauf"
+                        style="@style/Text.Homes.Title.Ruhig"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:textColor="@color/gestaltung_muted" />
+                    <LinearLayout
+                        android:id="@+id/kueche_liste"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="vertical" />
+                </LinearLayout>
+            </androidx.core.widget.NestedScrollView>
         </LinearLayout>
+        <include layout="@layout/kueche_jetzt" />
     </LinearLayout>
     <!-- A child's player instead of all that: a picture from Homes, black on white like the Kobo's. -->
     <ImageView

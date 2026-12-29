@@ -1,7 +1,6 @@
 package cloud.dopp.homes.anzeige
 
 import android.graphics.Bitmap
-import android.view.View
 import android.view.ViewGroup
 import android.widget.ImageView
 import android.widget.LinearLayout
@@ -11,9 +10,9 @@ import cloud.dopp.homes.R
 import cloud.dopp.homes.widget.Frage
 
 /**
- * „Hören“ on a display, always there (owner 2026-12-29): what plays on the room's own speaker with its buttons, else the
- * stations. A display that is somebody's has their playlists, books and podcasts too, everybody's has nobody's. Another
- * room's music is only said.
+ * „Medien“ on a display, always there (owner 2026-12-29): what plays on the room's own speaker with its buttons, below it
+ * the stations. A display that is somebody's has their playlists, books and podcasts too, everybody's has nobody's. Another
+ * room's music is said behind the menu.
  */
 class KuecheHoeren(private val a: KuecheActivity, private val bild: KuecheBild, private val tun: (tun: String, id: String?, name: String?, sekunden: Int?) -> Unit) {
     private var da: Lage.Hoeren? = null
@@ -63,10 +62,6 @@ class KuecheHoeren(private val a: KuecheActivity, private val bild: KuecheBild, 
                 setImageBitmap(cover)
             }
         }
-        v.findViewById<View>(R.id.hoeren_radio).run {
-            isVisible = !s.film
-            setOnClickListener { bild.menue.sender() }
-        }
         knopf(R.id.hoeren_leiser, "leiser", s.laut)
         knopf(R.id.hoeren_zurueck, "zurueck", s.vor)
         knopf(R.id.hoeren_vor, "vor", s.vor)
@@ -79,12 +74,11 @@ class KuecheHoeren(private val a: KuecheActivity, private val bild: KuecheBild, 
     }
 
     /** The stations; a tap plays one in this room. */
-    fun sender(g: LinearLayout, woanders: Lage.Laeuft?) {
-        if (woanders != null) bild.leise(g, a.getString(if (woanders.spielt) R.string.anzeige_laeuft else R.string.anzeige_pausiert, "${woanders.raum} · ${woanders.titel}"))
+    fun sender(g: LinearLayout) {
         val h = da
         when {
             h == null && holt -> bild.leise(g, R.string.anzeige_sender_holt)
-            h == null || h.stumm && h.listen.isEmpty() -> bild.leise(g, R.string.anzeige_sender_fehlt).setOnClickListener { bild.menue.sender() }
+            h == null || h.stumm && h.listen.isEmpty() -> bild.leise(g, R.string.anzeige_sender_fehlt).setOnClickListener { bild.menue.hoeren() }
             h.box == null -> bild.leise(g, R.string.anzeige_keine_box)
             h.leer -> bild.leise(g, R.string.anzeige_sender_leer)
             else -> auswahl(g, h)

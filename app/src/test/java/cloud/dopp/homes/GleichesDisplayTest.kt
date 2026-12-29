@@ -52,12 +52,14 @@ class GleichesDisplayTest {
 
     /** Left and top on the page; a view outside a window knows no place of its own. */
     private fun KuecheBild.ort(v: View) = Rect().also { (wurzel as ViewGroup).offsetDescendantRectToMyCoords(v, it) }.let { listOf(it.left, it.top) }
-    private val reiter = listOf(R.id.reiter_hoeren, R.id.reiter_termine, R.id.reiter_einkauf, R.id.reiter_menue)
+    private val reiter = listOf(R.id.reiter_hoeren, R.id.reiter_termine, R.id.reiter_einkauf, R.id.reiter_raum, R.id.reiter_menue)
     private fun KuecheBild.tippe(wort: String) = wurzel.alle().last { it is TextView && it.text.toString() == wort && it.hasOnClickListeners() }.performClick()
 
     private fun reiterUndMenue(b: KuecheBild) {
         val da = reiter.map { b.wurzel.findViewById<TextView>(it) }
-        assertEquals(soll.getJSONArray("reiter").worte(), da.map { it.text.toString().substringBefore(" · ") })
+        assertEquals(soll.getJSONArray("reiter").worte(), da.map { (it.contentDescription ?: it.text).toString().substringBefore(" · ") })
+        val zeichen = soll.getJSONObject("zeichen")
+        da.filter { it.contentDescription != null }.forEach { assertEquals(zeichen.getString(it.contentDescription.toString()), it.text.toString()) }
         val links = da.map { b.ort(it)[0] }
         assertEquals("in one line, in this order", links.sorted().distinct(), links)
         assertEquals(1, da.map { b.ort(it)[1] }.distinct().size)
@@ -75,14 +77,15 @@ class GleichesDisplayTest {
     @Config(qualifiers = "w800dp-h1280dp-port-mdpi")
     fun upright() {
         val b = seite()
-        assertEquals(listOf("uhr", "reiter", "inhalt", "timer"), soll.getJSONArray("aufbau").worte())
-        val oben = listOf(R.id.kueche_uhr, R.id.reiter_hoeren, R.id.menue_inhalt, R.id.kueche_timer).map { b.ort(b.wurzel.findViewById(it))[1] }
-        assertEquals("clock, tabs, content, timers", oben.sorted().distinct(), oben)
+        assertEquals(listOf("uhr", "reiter", "inhalt", "jetzt"), soll.getJSONArray("aufbau").worte())
+        val oben = listOf(R.id.kueche_uhr, R.id.reiter_hoeren, R.id.menue_inhalt, R.id.kueche_jetzt).map { b.ort(b.wurzel.findViewById(it))[1] }
+        assertEquals("clock, tabs, content, what counts now", oben.sorted().distinct(), oben)
         reiterUndMenue(b)
         val worte = soll.getJSONObject("worte")
         b.tippe(soll.getJSONArray("reiter").getString(2))
         assertTrue(worte.getString("drauf"), b.wurzel.alle().any { it is TextView && it.isShownHere() && it.text.toString() == worte.getString("drauf") })
-        assertEquals(worte.getString("sender"), b.wurzel.context.getString(R.string.radio))
+        assertEquals(worte.getString("weg"), b.wurzel.context.getString(R.string.anzeige_weg))
+        assertEquals(listOf("timer", "spielt", "wetter"), soll.getJSONArray("jetzt").worte()) // DisplayTest.whatCountsNow walks them
     }
 
     @Test

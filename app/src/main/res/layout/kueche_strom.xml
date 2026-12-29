@@ -1,0 +1,87 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The house's power, behind the display's menu. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:layout_marginTop="@dimen/space_xs"
+        android:layout_marginBottom="@dimen/space_md"
+        android:padding="@dimen/space_md">
+        <TextView
+            style="@style/Text.Homes.Title.Ruhig"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="@string/anzeige_strom"
+            android:textColor="@color/gestaltung_homes"
+            android:layout_marginBottom="@dimen/space_sm" />
+        <LinearLayout
+        android:baselineAligned="false"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal">
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:id="@+id/strom_sonne_teil"
+                android:gravity="center_horizontal"
+                android:layout_weight="1">
+                <TextView
+                    android:id="@+id/strom_sonne"
+                    style="@style/Text.Homes.Title.Ruhig"
+                    android:layout_width="@dimen/kueche_kreis"
+                    android:layout_height="@dimen/kueche_kreis"
+                    android:gravity="center" />
+                <TextView
+                    style="@style/Text.Homes.Body"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/anzeige_sonne" />
+            </LinearLayout>
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:id="@+id/strom_haus_teil"
+                android:gravity="center_horizontal"
+                android:layout_weight="1">
+                <TextView
+                    android:id="@+id/strom_haus"
+                    style="@style/Text.Homes.Title.Ruhig"
+                    android:layout_width="@dimen/kueche_kreis"
+                    android:layout_height="@dimen/kueche_kreis"
+                    android:gravity="center" />
+                <TextView
+                    style="@style/Text.Homes.Body"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/anzeige_haus" />
+            </LinearLayout>
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:id="@+id/strom_akku_teil"
+                android:gravity="center_horizontal"
+                android:layout_weight="1">
+                <TextView
+                    android:id="@+id/strom_akku"
+                    style="@style/Text.Homes.Title.Ruhig"
+                    android:layout_width="@dimen/kueche_kreis"
+                    android:layout_height="@dimen/kueche_kreis"
+                    android:gravity="center" />
+                <TextView
+                    style="@style/Text.Homes.Body"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/anzeige_akku" />
+            </LinearLayout>
+        </LinearLayout>
+        <TextView
+            android:id="@+id/strom_netz"
+            style="@style/Text.Homes.Body"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="center_horizontal"
+            android:layout_marginTop="@dimen/space_xs" />
+    </LinearLayout>

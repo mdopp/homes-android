@@ -1,6 +1,8 @@
 {
-  "reiter": ["Hören", "Termine", "Einkaufen", "Menü"],
+  "reiter": ["Medien", "Termine", "Einkaufen", "Raum", "Menü"],
+  "zeichen": {"Menü": "≡"},
   "menue": ["Rezepte", "Timer", "Schrift"],
-  "worte": {"sender": "Radio", "drauf": "Hinzufügen"},
-  "aufbau": ["uhr", "reiter", "inhalt", "timer"]
+  "worte": {"drauf": "Hinzufügen", "weg": "Weg"},
+  "aufbau": ["uhr", "reiter", "inhalt", "jetzt"],
+  "jetzt": ["timer", "spielt", "wetter"]
 }

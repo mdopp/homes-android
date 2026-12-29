@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- One of the room's own things: a tap switches it, one that is on is lit. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="0dp"
+    android:layout_height="wrap_content"
+    android:background="@drawable/kueche_timer_grund"
+    android:focusable="true"
+    android:foreground="?attr/selectableItemBackground"
+    android:minHeight="96dp"
+    android:gravity="center_vertical"
+    android:orientation="vertical"
+    android:padding="@dimen/space_md">
+    <TextView
+        android:id="@+id/geraet_name"
+        style="@style/Text.Homes.Headline.Ruhig"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:ellipsize="end"
+        android:maxLines="1" />
+    <TextView
+        android:id="@+id/geraet_wort"
+        style="@style/Text.Homes.Title.Ruhig"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:ellipsize="end"
+        android:maxLines="1"
+        android:textColor="@color/gestaltung_muted" />
+</LinearLayout>

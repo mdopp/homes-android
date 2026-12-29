@@ -1,0 +1,82 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The one thing that counts now, read from two metres (gestaltung ADR 0002 rule 30): the next timer, else what plays, else the weather. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/kueche_jetzt"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:layout_marginTop="@dimen/space_md"
+    android:background="@drawable/kueche_timer_grund"
+    android:orientation="vertical"
+    android:paddingStart="@dimen/space_lg"
+    android:paddingTop="@dimen/space_sm"
+    android:paddingEnd="@dimen/space_lg"
+    android:paddingBottom="@dimen/space_sm"
+    android:visibility="gone">
+    <!-- What plays beside a timer: to be read, not to be touched (owner 2026-12-29). -->
+    <TextView
+        android:id="@+id/jetzt_duenn"
+        style="@style/Text.Homes.Title.Ruhig"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:ellipsize="end"
+        android:maxLines="1"
+        android:textColor="@color/gestaltung_muted"
+        android:visibility="gone" />
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:gravity="center_vertical"
+        android:minHeight="@dimen/kueche_jetzt_hoch"
+        android:orientation="horizontal">
+        <ImageView
+            android:id="@+id/jetzt_zeichen"
+            android:layout_width="72dp"
+            android:layout_height="72dp"
+            android:layout_marginEnd="@dimen/space_lg"
+            android:importantForAccessibility="no" />
+        <LinearLayout
+            android:id="@+id/jetzt_worte"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:background="?attr/selectableItemBackground"
+            android:orientation="vertical">
+            <TextView
+                android:id="@+id/jetzt_gross"
+                style="@style/Text.Homes.Hero"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:ellipsize="end"
+                android:fontFeatureSettings="tnum"
+                android:includeFontPadding="false"
+                android:maxLines="1" />
+            <TextView
+                android:id="@+id/jetzt_klein"
+                style="@style/Text.Homes.Headline.Ruhig"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:ellipsize="end"
+                android:maxLines="1"
+                android:textColor="@color/gestaltung_muted" />
+        </LinearLayout>
+        <ImageButton
+            android:id="@+id/jetzt_tun"
+            android:layout_width="88dp"
+            android:layout_height="88dp"
+            android:layout_marginStart="@dimen/space_md"
+            android:background="@drawable/kueche_spielen"
+            android:contentDescription="@string/wort_pause"
+            android:padding="@dimen/space_md"
+            android:scaleType="fitCenter" />
+        <Button
+            android:id="@+id/jetzt_weg"
+            style="@style/Widget.Homes.Button"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="@dimen/space_md"
+            android:minWidth="160dp"
+            android:minHeight="88dp"
+            android:text="@string/anzeige_weg"
+            android:textSize="@dimen/kueche_text" />
+    </LinearLayout>
+</LinearLayout>

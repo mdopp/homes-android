@@ -47,8 +47,11 @@ class Lage(o: JSONObject, private val am: Long) {
     /** The rough weather; [heute] and [morgen] in Homes' words, „2 bis 7°, Regen“. */
     class Wetter(val grad: Int?, val art: String?, val wort: String?, val heute: String?, val morgen: String?)
     class Strom(val sonne: Double?, val haus: Double?, val netz: Double?, val akku: Double?)
-    /** [stimme]: the room's voice device keeps it and rings, not the display. */
-    class Timer(val id: String, val name: String?, val rest: Long, val steht: Boolean, val stimme: Boolean)
+    /** [stimme]: the room's voice device keeps it and rings, not the display; [stoppt]: „Weg“ ends its ringing, else only a word there. */
+    class Timer(val id: String, val name: String?, val rest: Long, val steht: Boolean, val stimme: Boolean, val stoppt: Boolean)
+
+    /** One of the room's own things a tap turns over. */
+    class Geraet(val id: String, val name: String, val wort: String, val an: Boolean)
 
     val raum: String? = HomesHttp.text(o, AnzeigeJson.RAUM)
     /** Degrees in the room, where it has a thermometer. */
@@ -77,14 +80,15 @@ class Lage(o: JSONObject, private val am: Long) {
     val app: String? = HomesHttp.text(o, AnzeigeJson.APP)
     private val stumm = o.optJSONArray(AnzeigeJson.STUMM).texte()
     private val timer = o.optJSONArray(AnzeigeJson.TIMER).alle {
-        Timer(it.optString(AnzeigeJson.ID), HomesHttp.text(it, AnzeigeJson.NAME), it.optLong(AnzeigeJson.REST), it.optBoolean(AnzeigeJson.STEHT), it.optBoolean(AnzeigeJson.STIMME))
+        Timer(it.optString(AnzeigeJson.ID), HomesHttp.text(it, AnzeigeJson.NAME), it.optLong(AnzeigeJson.REST), it.optBoolean(AnzeigeJson.STEHT), it.optBoolean(AnzeigeJson.STIMME), it.optBoolean(AnzeigeJson.STOPPT))
     }
+    val geraete = o.optJSONArray(AnzeigeJson.GERAETE).alle { Geraet(it.optString(AnzeigeJson.ID), it.optString(AnzeigeJson.NAME), it.optString(AnzeigeJson.WORT), it.optBoolean(AnzeigeJson.AN)) }
 
     /** Homes did not reach [was]: never the same as nothing there. */
     fun fehlt(was: String) = was in stumm
 
     /** The timers with what is left at [jetzt]; below zero one rings. */
-    fun timer(jetzt: Long): List<Timer> = timer.map { if (it.steht) it else Timer(it.id, it.name, it.rest - (jetzt - am), false, it.stimme) }
+    fun timer(jetzt: Long): List<Timer> = timer.map { if (it.steht) it else Timer(it.id, it.name, it.rest - (jetzt - am), false, it.stimme, it.stoppt) }.sortedBy { if (it.steht) Long.MAX_VALUE else it.rest }
 
     private fun termin(o: JSONObject) = Termin(o.optString(AnzeigeJson.TEXT), o.optString(AnzeigeJson.WANN))
 

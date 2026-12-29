@@ -197,8 +197,8 @@ class DisplayTest {
     fun theMenu() = Tafel(ctx).run {
         lage()
         assertTrue("the day is open", da("Zahnarzt") || da("Der Kalender antwortet gerade nicht."))
-        tippe("Menü")
-        assertTrue(listOf("Hören", "Termine", "Menü", "Rezepte", "Timer", "Schrift", "+1 Min.").all(::da))
+        tippe("≡")
+        assertTrue(listOf("Medien", "Termine", "Raum", "≡", "Rezepte", "Timer", "Schrift").all(::da))
         tippe("Rezepte")
         assertTrue(da("Holt die Rezepte …"))
         b.menue.rezepte(null)
@@ -218,6 +218,7 @@ class DisplayTest {
         assertTrue("kept from before", da("Waffeln"))
         b.zurueck()
         tippe("Timer")
+        assertTrue("those that run stand first", listOf("Nudeln", "+1 Min.", "Weiter").all(::da))
         tippe("Tee")
         tippe("4 Min.")
         tippe("4 Min.")
@@ -230,17 +231,14 @@ class DisplayTest {
         assertEquals(1.5f, Robolectric.buildActivity(KuecheActivity::class.java).create().get().resources.configuration.fontScale)
     }
 
-    /** „Hören“ (owner 2026-12-29): what plays in this room is steered here, another room's only said; with nothing on, the stations, and silence is not „none there“. */
+    /** „Medien“ (owner 2026-12-29): what plays in this room is steered here with the stations below it, another room's only said behind the menu; silence is not „none there“. */
     @Test
     fun whatTheRoomHears() = Tafel(ctx).run {
         val knoepfe = listOf(R.id.hoeren_leiser, R.id.hoeren_zurueck, R.id.hoeren_pause, R.id.hoeren_vor, R.id.hoeren_lauter)
         spielt("""{"raum":"Küche","titel":"Mondlied","spielt":true,"hier":true,"vor":true,"laut":true}""")
-        assertTrue("it comes to the front by itself", da("Mondlied"))
+        tippe("Medien")
         knoepfe.forEach { knopf(it)!!.performClick() }
-        tippe("Termine")
-        assertFalse(da("Mondlied"))
-        b.menue.zu()
-        assertTrue(da("Mondlied"))
+        assertTrue(da("Schaut, welche Sender es gibt …"))
         spielt("""{"raum":"Küche","titel":"Welle Nord","spielt":false,"hier":true}""")
         assertEquals("a station has no next one", listOf(R.id.hoeren_pause), knoepfe.filter { knopf(it) != null })
         knopf(R.id.hoeren_pause)!!.performClick()
@@ -248,9 +246,10 @@ class DisplayTest {
         assertTrue(da("Startet …") && knoepfe.none { knopf(it) != null })
 
         spielt("""{"raum":"Bad","titel":"Nordwind","spielt":true}""")
-        assertFalse("another room's stays there", da("Nordwind"))
-        tippe("Hören")
-        assertTrue("nobody stops the bathroom's", da("Läuft: Bad · Nordwind") && knoepfe.none { knopf(it) != null })
+        assertTrue("nobody stops the bathroom's", knoepfe.none { knopf(it) != null })
+        tippe("≡")
+        assertTrue(da("Läuft: Bad · Nordwind"))
+        tippe("Medien")
         assertTrue(da("Schaut, welche Sender es gibt …"))
         b.menue.hoeren(null)
         val stumm = "Die Radiosender antworten gerade nicht. Tippe hier, um es noch einmal zu versuchen."
@@ -267,11 +266,64 @@ class DisplayTest {
         assertEquals(listOf("leiser", "zurueck", "pause", "vor", "lauter", "weiter").map { listOf("musik", null, it, null) } + listOf(listOf("spielen", "sender:1", null, null)), getan)
     }
 
+    private fun Tafel.mitTimer(timer: String, laeuft: String? = null) = lage(JSONObject(SEITE).put("timer", org.json.JSONArray(timer)).put("wetter", JSONObject("""{"grad":-3,"art":"snowy","wort":"Schnee"}""")).apply { if (laeuft != null) put("laeuft", JSONObject(laeuft)) })
+    private fun Tafel.wort(id: Int) = (knopf(id) as? TextView)?.text?.toString()
+
+    /** The bottom says the one thing that counts now: the next timer, else what plays, else the weather (owner 2026-12-29). */
+    @Test
+    fun whatCountsNow() = Tafel(ctx).run {
+        val lied = """{"raum":"Küche","titel":"Mondlied","von":"Die Laternen","spielt":true,"hier":true}"""
+        mitTimer("[]")
+        assertEquals(listOf("−3°", "Schnee", null), listOf(R.id.jetzt_gross, R.id.jetzt_klein, R.id.jetzt_duenn).map { wort(it) })
+        mitTimer("[]", lied)
+        assertEquals(listOf("Mondlied", "Die Laternen", null), listOf(R.id.jetzt_gross, R.id.jetzt_klein, R.id.jetzt_duenn).map { wort(it) })
+        knopf(R.id.jetzt_tun)!!.performClick()
+        tippe("Medien")
+        assertEquals("not said twice", "−3°", wort(R.id.jetzt_gross))
+        b.menue.zu()
+        mitTimer("""[{"id":"k","name":"Kuchen","rest":600000},{"id":"s","name":"Sirup","rest":1000,"steht":true},{"id":"n","name":"Nudeln","rest":61000}]""", lied)
+        assertEquals("the next one, whatever Homes' order", listOf("1:01", "Nudeln · danach: Kuchen, 10:00", "Mondlied · Die Laternen"), listOf(R.id.jetzt_gross, R.id.jetzt_klein, R.id.jetzt_duenn).map { wort(it) })
+        assertFalse("what plays has no button beside a timer", knopf(R.id.jetzt_duenn)!!.hasOnClickListeners())
+        knopf(R.id.jetzt_tun)!!.performClick()
+        assertTrue(da("‹ Nudeln verlängern"))
+        tippe("+5 Min.")
+        assertTrue("the day again", da("Termine") && !da("+5 Min."))
+        knopf(R.id.jetzt_worte)!!.performClick()
+        assertTrue("all of them", listOf("Nudeln", "Kuchen", "Sirup", "10:00").all(::da))
+        mitTimer("""[{"id":"n","name":"Nudeln","rest":-1,"stimme":true}]""")
+        assertEquals(listOf("Nudeln!", "Und sag „Stop“"), listOf(R.id.jetzt_gross, R.id.jetzt_klein).map { wort(it) })
+        assertTrue("one that is gone is gone from the list", !da("10:00") && knopf(R.id.jetzt_tun) == null)
+        mitTimer("""[{"id":"n","rest":-1,"stimme":true,"stoppt":true}]""")
+        assertEquals(listOf("Fertig!", null), listOf(R.id.jetzt_gross, R.id.jetzt_klein).map { wort(it) })
+        knopf(R.id.jetzt_weg)!!.performClick()
+        assertEquals(listOf(listOf("musik", null, "pause", null), listOf("mehr", "n", null, 300), listOf("weg", "n", null, null)), getan)
+    }
+
+    /** „geräte zu steuern die in DEM raum sind“ (owner 2026-12-29): a tap answers at once, and a refusal gives it back. */
+    @Test
+    fun theRoomsThings() = Tafel(ctx).run {
+        val haus = JSONObject(SEITE).put("geraete", org.json.JSONArray("""[{"id":"light.herd","name":"Herdlicht","art":"light","wort":"an","an":true},{"id":"cover.f","name":"Rollo","art":"cover","wort":"zu","an":false}]"""))
+        lage(haus)
+        tippe("Raum")
+        assertTrue(listOf("Herdlicht", "an", "Rollo", "zu").all(::da))
+        fun kachel(name: String) = b.wurzel.alle().first { it is TextView && it.text.toString() == name }.parent as android.view.View
+        assertTrue(kachel("Herdlicht").isActivated && !kachel("Rollo").isActivated)
+        kachel("Rollo").performClick()
+        assertTrue(da("schaltet …") && !kachel("Rollo").isEnabled)
+        b.stand(false, "Das hat nicht geklappt.")
+        assertTrue(da("zu") && kachel("Rollo").isEnabled)
+        lage()
+        assertTrue(da("In diesem Raum gibt es nichts zu schalten."))
+        lage(JSONObject(SEITE).put("stumm", org.json.JSONArray(listOf("haus"))))
+        assertTrue("silent is not empty", da("Das Zuhause antwortet gerade nicht."))
+        assertEquals(listOf(listOf<Any?>("schalten", "cover.f", null, null)), getan)
+    }
+
     /** A person's display has their lists; a room with several speakers lets one choose for what is begun next (owner 2026-12-29). */
     @Test
     fun aPersonsDisplay() = Tafel(ctx).run {
         spielt(null)
-        tippe("Hören")
+        tippe("Medien")
         b.menue.hoeren(Lage.Hoeren(JSONObject("""{"box":"Fernseher","boxen":[{"id":"m.tv","text":"Fernseher"},{"id":"m.w","text":"Wohnzimmer"}],"sender":[{"id":"sender:1","text":"Welle Nord"}],"stumm":["podcasts"],
             "listen":[{"id":"playlists","text":"Playlists","dinge":[{"id":"playlists:1","text":"Sommerfest"}]},{"id":"sender","text":"Radio","dinge":[{"id":"sender:1","text":"Welle Nord"}]}]}""")))
         assertTrue("what did not answer hides nothing that did", da("Sommerfest") && !da("Welle Nord"))
@@ -286,11 +338,11 @@ class DisplayTest {
         assertEquals(listOf<List<Any?>>(listOf("spielen", "sender:1", "m.w", null)), getan)
         assertTrue("only for that one", da("Spielt auf: Fernseher ▾"))
         b.menue.zu()
-        tippe("Hören")
+        tippe("Medien")
         assertTrue("whoever comes next begins with the first", da("Sommerfest"))
         listOf(true, false).forEach { film ->
             spielt("""{"raum":"Küche","titel":"Der Nachbar","spielt":true,"hier":true,"film":$film}""")
-            assertEquals("no radio beside a film", !film, knopf(R.id.hoeren_radio) != null)
+            assertEquals("no radio beside a film", !film, da("Sommerfest"))
         }
     }
 
@@ -330,14 +382,15 @@ class DisplayTest {
     fun whatIsTapped() = Tafel(ctx).run {
         lage()
         assertTrue("silent is not empty", da("Der Kalender antwortet gerade nicht."))
-        tippe("+1 Min.")
+        b.menue.timer()
+        b.wurzel.alle().first { it is TextView && it.isShownHere() && it.text.toString() == "+1 Min." }.performClick()
         tippe("Weiter")
         tippe("Küche")
         tippe("Flur")
-        assertEquals(listOf(listOf("mehr", "k", null, 60), listOf("weiter", "k", null, null), listOf("raum", null, "Flur", null)), getan)
-        assertTrue("its page again", da("Der Kalender antwortet gerade nicht."))
+        assertEquals(listOf(listOf("mehr", "n", null, 60), listOf("weiter", "k", null, null), listOf("raum", null, "Flur", null)), getan)
+        assertTrue("its page again", da("‹ Timer"))
         tippe("Küche")
-        tippe("Menü")
+        tippe("≡")
         assertTrue("a tab leaves the rooms too", da("Rezepte") && !da("Flur"))
         lage(JSONObject(SEITE).put("raum", ""))
         tippe("Display abmelden")

@@ -37,11 +37,12 @@ class KuechePreviewTest {
         }
         draw("raum", mit("raum", "\"\""))
         val spielt = mit("laeuft", LIED)
+        draw("raum-dinge", JSONObject(SEITE).put("geraete", org.json.JSONArray(DINGE)).toString()) { tippe("Raum") }
+        draw("timer-musik", JSONObject(spielt).put("timer", org.json.JSONArray("""[{"id":"a","name":"Nudeln","rest":272000},{"id":"c","name":"Kuchen","rest":1810000}]""")).toString())
         draw("musik", spielt) { hoeren.cover(cover()) }
         draw("stille", JSONObject(SEITE).apply { remove("laeuft") }.toString())
         draw("hoeren", spielt) {
             menue.hoeren()
-            menue.sender()
             menue.hoeren(Lage.Hoeren(JSONObject(HOEREN)))
         }
         draw("woanders", SEITE) { menue.hoeren(); menue.hoeren(Lage.Hoeren(JSONObject(HOEREN))) }
@@ -55,6 +56,17 @@ class KuechePreviewTest {
     @Config(qualifiers = "w800dp-h1280dp-port-night-mdpi")
     fun upright() {
         draw("hoch", SEITE)
+        val timer = JSONObject(mit("laeuft", LIED)).put("geraete", org.json.JSONArray(DINGE)).put("timer", org.json.JSONArray("""[{"id":"a","name":"Nudeln","rest":272000},{"id":"c","name":"Kuchen","rest":1810000}]"""))
+        draw("hoch-timer", timer.toString())
+        draw("hoch-raum", timer.toString()) { tippe("Raum") }
+        draw("hoch-alle", timer.toString()) { menue.timer() }
+        draw("hoch-medien", mit("laeuft", LIED)) { menue.hoeren(); menue.hoeren(Lage.Hoeren(JSONObject(HOEREN))); hoeren.cover(cover()) }
+        draw("hoch-klingelt", mit("timer", """[{"id":"a","name":"Nudeln","rest":-4000,"stimme":true}]"""))
+        ApplicationProvider.getApplicationContext<android.content.Context>().getSharedPreferences("anzeige_schrift", 0).edit().putInt("anzeige_schrift", 2).commit()
+        draw("hoch-sehrgross", timer.toString())
+        draw("hoch-sehrgross-klingelt", mit("timer", """[{"id":"a","name":"Kartoffeln","rest":-4000,"stimme":true}]"""))
+        draw("hoch-sehrgross-raum", timer.toString()) { tippe("Raum") }
+        ApplicationProvider.getApplicationContext<android.content.Context>().getSharedPreferences("anzeige_schrift", 0).edit().clear().commit()
         draw("hoch-musik", mit("laeuft", LIED)) { hoeren.cover(cover()) }
         menue("hoch")
     }
@@ -147,6 +159,7 @@ class KuechePreviewTest {
 
     private companion object {
         const val LIED = """{"raum":"Küche","titel":"Mondlied","von":"Glasperlen","spielt":true,"hier":true,"vor":true,"laut":true,"bild":"a1"}"""
+        const val DINGE = """[{"id":"1","name":"Deckenlicht","art":"light","wort":"an, 60 %","an":true},{"id":"2","name":"Herdlicht","art":"light","wort":"aus","an":false},{"id":"3","name":"Rollo","art":"cover","wort":"offen","an":true},{"id":"4","name":"Kaffeemaschine","art":"switch","wort":"aus","an":false},{"id":"5","name":"Fensterbank","art":"light","wort":"aus","an":false}]"""
         const val HOEREN = """{"box":"Küche","sender":[{"id":"sender:1","text":"Welle Nord"},{"id":"sender:2","text":"Radio Glasperle"},{"id":"sender:3","text":"Hafenradio"}]}"""
         const val REZEPTE = """{"rezepte":[{"titel":"Waffeln","zutaten":["500 g Mehl"],"schritte":[]},{"titel":"Lasagne","portionen":4,"zutaten":["500 g Hackfleisch","1 Zwiebel","2 Dosen Tomaten","250 g Lasagneplatten","150 g Käse"],
             "schritte":["Zwiebel würfeln und mit dem Hackfleisch kräftig anbraten.","Tomaten dazugeben und 20 Minuten köcheln lassen.","Soße und Platten abwechselnd in die Form schichten, den Käse darüber streuen.","Bei 180 Grad 35 bis 40 Minuten backen."]}]}"""

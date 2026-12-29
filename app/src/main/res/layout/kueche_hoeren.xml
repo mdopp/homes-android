@@ -2,7 +2,6 @@
 <!-- What plays in the display's room, and its buttons. -->
 <LinearLayout
     xmlns:android="http://schemas.android.com/apk/res/android"
-    xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:orientation="vertical">
@@ -22,10 +21,9 @@
             android:src="@drawable/ic_modul_hoeren" />
         <LinearLayout
             android:layout_width="0dp"
-            android:layout_height="match_parent"
+            android:layout_height="wrap_content"
             android:layout_weight="1"
-            android:orientation="vertical"
-            tools:ignore="NestedWeights">
+            android:orientation="vertical">
             <TextView
                 android:id="@+id/laeuft_titel"
                 style="@style/Text.Homes.Hero"
@@ -41,21 +39,6 @@
                 android:ellipsize="end"
                 android:maxLines="1"
                 android:textColor="@color/gestaltung_muted" />
-            <Space
-                android:layout_width="1dp"
-                android:layout_height="0dp"
-                android:layout_weight="1" />
-            <TextView
-                android:id="@+id/hoeren_radio"
-                style="@style/Text.Homes.Title.Ruhig"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:background="@drawable/btn_homes_ruhig"
-                android:gravity="center"
-                android:minHeight="48dp"
-                android:paddingStart="@dimen/space_lg"
-                android:paddingEnd="@dimen/space_lg"
-                android:text="@string/radio" />
         </LinearLayout>
     </LinearLayout>
     <LinearLayout
