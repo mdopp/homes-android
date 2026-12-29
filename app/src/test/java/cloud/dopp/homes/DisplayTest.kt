@@ -352,11 +352,12 @@ class DisplayTest {
         s.shutdown()
     }
 
-    private fun View.isShownHere(): Boolean = visibility == View.VISIBLE && (parent as? View)?.isShownHere() != false
-    private fun View.alle(): List<View> = listOf(this) + ((this as? ViewGroup)?.children?.toList().orEmpty().flatMap { it.alle() })
-
     private companion object {
         const val SEITE = """{"raum":"Küche","raeume":["Flur","Küche"],"heute":[],"morgen":[],"einkauf":[{"id":"1","text":"Milch"}],"an":[],
             "timer":[{"id":"n","name":"Nudeln","rest":60000,"steht":false},{"id":"k","rest":90000,"steht":true}],"stumm":["kalender"]}"""
     }
 }
+
+/** Shown as far as this page decides it, in a window or not. */
+internal fun View.isShownHere(): Boolean = visibility == View.VISIBLE && (parent as? View)?.isShownHere() != false
+internal fun View.alle(): List<View> = listOf(this) + ((this as? ViewGroup)?.children?.toList().orEmpty().flatMap { it.alle() })

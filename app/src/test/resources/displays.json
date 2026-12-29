@@ -1,0 +1,6 @@
+{
+  "reiter": ["Hören", "Termine", "Einkaufen", "Menü"],
+  "menue": ["Rezepte", "Timer", "Schrift"],
+  "worte": {"sender": "Radio", "drauf": "Hinzufügen"},
+  "aufbau": ["uhr", "reiter", "inhalt", "timer"]
+}
