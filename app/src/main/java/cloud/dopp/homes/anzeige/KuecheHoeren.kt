@@ -112,7 +112,7 @@ class KuecheHoeren(private val a: KuecheActivity, private val bild: KuecheBild, 
     }
 
     /** Where it plays; with several speakers in the room a tap offers them (owner 2026-12-29), for what is begun next. */
-    private fun box(g: ViewGroup, h: Lage.Hoeren) {
+    private fun box(g: LinearLayout, h: Lage.Hoeren) {
         val jetzt = h.boxen.indexOfFirst { it.id == auf }.coerceAtLeast(0)
         val name = h.boxen.getOrNull(jetzt)?.text ?: h.box.orEmpty()
         if (h.boxen.isEmpty()) return bild.leise(g, a.getString(R.string.anzeige_spielt_auf, name)).let { }
