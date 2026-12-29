@@ -107,7 +107,7 @@
         <item>Kuchen</item>
         <item>Tee</item>
     </string-array>
-    <string name="anzeige_offline">Homes antwortet gerade nicht. Das hier ist der letzte Stand.</string>
+    <string name="anzeige_offline">Homes antwortet seit %1$s nicht. Das hier ist der letzte Stand.</string>
     <string name="anzeige_nicht">Das hat nicht geklappt. Versuch es gleich noch einmal.</string>
 
     <!-- an admin's phone, behind the gear -->

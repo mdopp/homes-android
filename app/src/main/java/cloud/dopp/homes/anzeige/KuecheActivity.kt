@@ -114,6 +114,8 @@ class KuecheActivity : AppCompatActivity() {
         return true
     }
 
+    private val stumm = Stumm()
+
     private val takt = object : Runnable {
         override fun run() {
             zeichnen()
@@ -154,7 +156,9 @@ class KuecheActivity : AppCompatActivity() {
                 a.seite?.let { lage = Lage(it, SystemClock.elapsedRealtime()) }
                 if (a.seite != null) kinder.zeigen(a.kinder, b)
                 neu.zeigen()
-                bild.stand(a.seite != null, a.satz ?: getString(if (vonHand) R.string.anzeige_nicht else R.string.anzeige_offline))
+                val gut = a.seite != null
+                val seit = stumm.seit(gut, System.currentTimeMillis())
+                bild.stand(gut, a.satz ?: if (vonHand) getString(R.string.anzeige_nicht) else getString(R.string.anzeige_offline, seit))
                 zeichnen()
                 cover()
             }
