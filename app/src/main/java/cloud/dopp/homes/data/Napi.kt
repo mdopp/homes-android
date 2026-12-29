@@ -1985,6 +1985,7 @@ object Napi {
         const val JEMAND = "jemand"
         const val LICHT = "licht"
         const val APP = "app"
+        const val BILD = "bild"
         const val STUMM = FuerDichJson.STUMM
         const val TEXT = BlattJson.TEXT
         const val WANN = "wann"
@@ -2007,6 +2008,8 @@ object Napi {
     object AnzeigeTat {
         const val SEKUNDEN = "sekunden"
         const val PROZENT = "prozent"
+        const val X = "x"
+        const val Y = "y"
     }
 
     /** The key of a tablet let in, once. */
@@ -2026,6 +2029,7 @@ object Napi {
         const val FRAGEN = GaesteJson.FRAGEN
         const val VORSICHT = "vorsicht"
         const val SEITE = LageJson.SEITE
+        const val ZAHL = "zahl"
         const val AKKU = AnzeigeJson.AKKU
         const val FEHLER = AnzeigeJson.FEHLER
     }
@@ -2048,6 +2052,8 @@ object Napi {
     val ANZEIGE = Endpoint(Method.GET, "/napi/anzeige", reply = listOf(AnzeigeJson))
     val ANZEIGE_TUN = Endpoint(Method.POST, "/napi/anzeige", body = ANZEIGE_TAT, reply = listOf(AnzeigeJson))
     val ANZEIGE_REZEPTE = Endpoint(Method.GET, "/napi/anzeige/rezepte", reply = listOf(AnzeigeRezeptJson))
+    val ANZEIGE_BILD = Endpoint(Method.GET, "/napi/anzeige/bild.png")
+    val ANZEIGE_TIPP = Endpoint(Method.POST, "/napi/anzeige/tipp", body = listOf(AnzeigeTat.X, AnzeigeTat.Y))
     val ANZEIGEN = Endpoint(Method.GET, "/napi/anzeigen", reply = listOf(AnzeigenJson))
     val ANZEIGEN_TUN = Endpoint(Method.POST, "/napi/anzeigen", body = listOf(FuerDichJson.TUN, AnzeigeJson.ID, AnzeigeJson.NAME, KinderJson.KINDER), reply = listOf(AnzeigenJson, KinderJson))
 

@@ -9,6 +9,7 @@ import android.widget.TextView
 import androidx.core.view.children
 import androidx.test.core.app.ApplicationProvider
 import cloud.dopp.homes.anzeige.Display
+import cloud.dopp.homes.anzeige.KinderBild
 import cloud.dopp.homes.anzeige.KuecheActivity
 import cloud.dopp.homes.anzeige.KuecheBild
 import cloud.dopp.homes.anzeige.Lage
@@ -251,6 +252,41 @@ class DisplayTest {
         )
         assertTrue("ticked off: gone at once", b.wurzel.alle().none { it is TextView && it.isShownHere() && it.text.toString() == "Milch" })
         assertTrue("silent is not empty", b.wurzel.alle().any { it is TextView && it.text.toString() == "Der Kalender antwortet gerade nicht." })
+    }
+
+    /** Owner 2026-12-29: a tablet copes with a child's player as the Kobo does: the same picture, and Homes hears where on it a finger was. */
+    @Test
+    fun aTabletIsAChildsPlayerToo() {
+        val png = java.io.ByteArrayOutputStream().also { android.graphics.Bitmap.createBitmap(600, 800, android.graphics.Bitmap.Config.ARGB_8888).compress(android.graphics.Bitmap.CompressFormat.PNG, 100, it) }.toByteArray()
+        val s = MockWebServer().apply { start() }
+        s.enqueue(MockResponse().setBody("""{"token":"homes_display_x","id":"a"}"""))
+        s.enqueue(MockResponse().setBody(SEITE.replaceFirst("{", """{"bild":true,""")))
+        s.enqueue(MockResponse().setBody(okio.Buffer().write(png)))
+        s.enqueue(MockResponse().setBody(okio.Buffer().write(png)))
+        s.enqueue(MockResponse().setResponseCode(503))
+        Display.koppeln(ctx, Display.Code(s.url("/").toString(), "ABC"))
+        assertTrue(Display.lesen(ctx).kinder)
+        val bild = Display.bild(ctx)!!
+        assertEquals(600 to 800, bild.width to bild.height)
+        Display.bild(ctx, 30 to 40)
+        assertNull("no picture is not an empty one", Display.bild(ctx))
+        repeat(3) { s.takeRequest() }
+        s.takeRequest().run {
+            assertEquals("/napi/anzeige/tipp", path)
+            assertEquals("""{"x":30,"y":40}""", body.readUtf8())
+        }
+        val v = android.widget.ImageView(ctx).apply { scaleType = android.widget.ImageView.ScaleType.FIT_CENTER }
+        val k = KinderBild(v) { _, _ -> }
+        k.zeigen(true, bild.apply { density = android.graphics.Bitmap.DENSITY_NONE })
+        v.measure(View.MeasureSpec.makeMeasureSpec(1280, View.MeasureSpec.EXACTLY), View.MeasureSpec.makeMeasureSpec(800, View.MeasureSpec.EXACTLY))
+        v.layout(0, 0, 1280, 800)
+        assertEquals("the picture stands in the middle", 10 to 20, k.wo(350f, 20f))
+        assertNull("beside it is nothing", k.wo(100f, 20f))
+        k.zeigen(true, null)
+        assertTrue("without a new one the last stays", v.visibility == View.VISIBLE)
+        k.zeigen(false, null)
+        assertFalse("a room's page again", v.visibility == View.VISIBLE)
+        s.shutdown()
     }
 
     private fun View.isShownHere(): Boolean = visibility == View.VISIBLE && (parent as? View)?.isShownHere() != false

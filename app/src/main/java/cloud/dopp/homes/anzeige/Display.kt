@@ -4,6 +4,8 @@ import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
+import android.graphics.Bitmap
+import android.graphics.BitmapFactory
 import androidx.core.net.toUri
 import cloud.dopp.homes.HomesConfig
 import cloud.dopp.homes.data.HomesHttp
@@ -36,7 +38,10 @@ object Display {
     data class Code(val server: String, val code: String)
 
     /** Homes' answer: the page, or the sentence why not; [weg]: this display was sent away. */
-    class Antwort(val seite: JSONObject?, val satz: String?, val weg: Boolean = false)
+    class Antwort(val seite: JSONObject?, val satz: String?, val weg: Boolean = false) {
+        /** It is a child's player: [bild] is what to show. */
+        val kinder get() = seite?.optBoolean(AnzeigeJson.BILD) == true
+    }
 
     fun da(ctx: Context): Boolean = Tresor.lesen(ctx, KEY) != null
 
@@ -98,6 +103,14 @@ object Display {
     fun rezepte(ctx: Context): List<Rezept>? {
         val r = Napi.ANZEIGE_REZEPTE.request(Tresor.lesen(ctx, SERVER) ?: return null, Tresor.lesen(ctx, KEY) ?: return null)
         return HomesHttp.rufe(http, r, null, null) { status, body -> if (status == HttpURLConnection.HTTP_OK) Rezept.alle(HomesHttp.json(body)) else null }
+    }
+
+    /** A child's player as Homes draws it, after a finger was at [wo]; blocking, null when there is none. */
+    fun bild(ctx: Context, wo: Pair<Int, Int>? = null): Bitmap? {
+        val server = Tresor.lesen(ctx, SERVER) ?: return null
+        val key = Tresor.lesen(ctx, KEY) ?: return null
+        val r = if (wo == null) Napi.ANZEIGE_BILD.request(server, key) else Napi.ANZEIGE_TIPP.request(server, key, body = Napi.ANZEIGE_TIPP.json(wo.first, wo.second).asBody())
+        return runCatching { http.newCall(r).execute().use { a -> a.body?.byteStream()?.takeIf { a.isSuccessful }?.let(BitmapFactory::decodeStream) } }.getOrNull()
     }
 
     /** No display any more. */

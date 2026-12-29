@@ -110,6 +110,12 @@ class AnzeigenActivity : Blatt(R.string.anzeigen, "anzeigen", Napi.ANZEIGEN) {
             text = link.substringAfter("://").substringBefore('#')
             isVisible = true
         }
+        HomesHttp.text(o, AnzeigenJson.ZAHL)?.let { z ->
+            d.findViewById<TextView>(R.id.gast_qr_zahl)?.run {
+                text = getString(R.string.anzeigen_code_zahl, z.chunked(3).joinToString("\u00a0"))
+                isVisible = true
+            }
+        }
         listOf(R.id.gast_schicken, R.id.gast_nfc).forEach { d.findViewById<View>(it)?.isVisible = false }
         d.setOnDismissListener { holen() }
         d.show()

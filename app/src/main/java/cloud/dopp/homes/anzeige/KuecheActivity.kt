@@ -37,6 +37,7 @@ class KuecheActivity : AppCompatActivity() {
     private val main = Handler(Looper.getMainLooper())
     private val holen = Executors.newSingleThreadExecutor()
     private lateinit var bild: KuecheBild
+    private lateinit var kinder: KinderBild
     private var lage: Lage? = null
     private var fragtSeit = 0L
     private var akkuAm = -AKKU_MS
@@ -62,6 +63,7 @@ class KuecheActivity : AppCompatActivity() {
         window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
         bild = KuecheBild(this, ::tun, ::abmelden, ::rezepte)
         setContentView(bild.wurzel)
+        kinder = KinderBild(findViewById(R.id.kueche_kinder), ::tipp)
         onBackPressedDispatcher.addCallback(this) { bild.zurueck() } // it is the start screen: there is nothing behind it
     }
 
@@ -144,15 +146,22 @@ class KuecheActivity : AppCompatActivity() {
     private fun fragen(vonHand: Boolean = false, f: () -> Display.Antwort) {
         holen.execute {
             val a = f()
+            val b = if (a.kinder) Display.bild(this) else null
             main.post {
                 if (isFinishing || isDestroyed) return@post
                 if (a.weg) return@post abmelden()
                 a.seite?.let { lage = Lage(it, SystemClock.elapsedRealtime()) }
+                if (a.seite != null) kinder.zeigen(a.kinder, b)
                 neu.zeigen()
                 bild.stand(a.seite != null, a.satz ?: getString(if (vonHand) R.string.anzeige_nicht else R.string.anzeige_offline))
                 zeichnen()
             }
         }
+    }
+
+    private fun tipp(x: Int, y: Int) = holen.execute {
+        val b = Display.bild(this, x to y)
+        main.post { if (!isDestroyed && b != null) kinder.zeigen(true, b) }
     }
 
     private fun rezepte() = holen.execute {

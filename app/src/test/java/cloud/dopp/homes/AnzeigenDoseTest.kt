@@ -46,7 +46,7 @@ class AnzeigenDoseTest {
                 if (request.method == "GET") return seite()
                 val o = JSONObject(request.body.readUtf8()).also(gebeten::add)
                 if (o.getString("tun") == "dose") dose = o.getString("name")
-                return seite(if (o.getString("tun") == "pruefen" && o.getString("name") == "switch.schrank") ""","vorsicht":"Daran hängt wohl eine Lampe."""" else if (o.getString("tun") == "neu") ""","seite":"https://www.example.org/gast/display#GEHEIM"""" else "")
+                return seite(if (o.getString("tun") == "pruefen" && o.getString("name") == "switch.schrank") ""","vorsicht":"Daran hängt wohl eine Lampe."""" else if (o.getString("tun") == "neu") ""","zahl":"482913","seite":"https://www.example.org/gast/display#GEHEIM"""" else "")
             }
         }
     }
@@ -85,6 +85,7 @@ class AnzeigenDoseTest {
         warte { alle(a.window.decorView).any { it is TextView && it.text.toString() == "Neues Display" } }
         alle(a.window.decorView).last { it is TextView && it.text.toString() == "Neues Display" }.performClick()
         val d = bis { "www.example.org/gast/display" in it }
+        assertTrue("six digits for a display without a camera", worte(d).any { "482\u00a0913" in it })
         assertTrue("the code itself is never shown to be typed", worte(d).none { "GEHEIM" in it })
         val v = d.window!!.decorView
         val b = android.graphics.Bitmap.createBitmap(v.width, v.height, android.graphics.Bitmap.Config.ARGB_8888)
