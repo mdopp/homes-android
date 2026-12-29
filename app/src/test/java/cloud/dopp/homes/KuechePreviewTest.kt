@@ -125,7 +125,7 @@ class KuechePreviewTest {
     private companion object {
         const val REZEPTE = """{"rezepte":[{"titel":"Waffeln","zutaten":["500 g Mehl"],"schritte":[]},{"titel":"Lasagne","portionen":4,"zutaten":["500 g Hackfleisch","1 Zwiebel","2 Dosen Tomaten","250 g Lasagneplatten","150 g Käse"],
             "schritte":["Zwiebel würfeln und mit dem Hackfleisch kräftig anbraten.","Tomaten dazugeben und 20 Minuten köcheln lassen.","Soße und Platten abwechselnd in die Form schichten, den Käse darüber streuen.","Bei 180 Grad 35 bis 40 Minuten backen."]}]}"""
-        const val SEITE = """{"raum":"Küche","wetter":{"grad":8,"art":"rainy","wort":"Regen","heute":"3 bis 9°, Regen","morgen":"−2 bis 4°, bewölkt"},"raeume":["Bad","Büro","Flur","Küche","Wohnzimmer"],"heute":[{"text":"Chorprobe","wann":"18:30"},{"text":"Oma anrufen","wann":"20:00"}],
+        const val SEITE = """{"raum":"Küche","drinnen":20,"wetter":{"grad":8,"art":"rainy","wort":"Regen","heute":"3 bis 9°, Regen","morgen":"−2 bis 4°, bewölkt"},"raeume":["Bad","Büro","Flur","Küche","Wohnzimmer"],"heute":[{"text":"Chorprobe","wann":"18:30"},{"text":"Oma anrufen","wann":"20:00"}],
             "morgen":[{"text":"Papiertonne","wann":""}],"einkauf":[{"id":"1","text":"Milch"},{"id":"2","text":"Zitronen"},{"id":"3","text":"Hefe"},{"id":"4","text":"Butter"},{"id":"5","text":"Mehl"},{"id":"6","text":"Eier"},{"id":"7","text":"Salz"}],
             "laeuft":{"raum":"Küche","titel":"Nordwind","von":"Glasperlen","spielt":true},"strom":{"sonne":1800,"haus":900,"netz":-100,"akku":72},"an":["Decke Küche","Flur","Sofa","Leselampe","Bad","Treppe"],"timer":[]}"""
     }

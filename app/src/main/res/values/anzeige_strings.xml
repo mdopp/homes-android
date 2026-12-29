@@ -16,6 +16,7 @@
     <string name="anzeige_werden_was">Uhr, Termine, Einkauf und Timer für alle im Raum</string>
     <string name="anzeige_werden_code">Scanne den Code, den ein Admin in Homes unter „Displays“ zeigt.</string>
     <string name="anzeige_heute_frei">Heute steht nichts an.</string>
+    <string name="anzeige_raum_grad">%1$s · drinnen %2$d°</string>
     <string name="anzeige_grad">%1$d°</string>
     <string name="anzeige_morgen">Morgen: %1$s</string>
     <string name="anzeige_kalender_fehlt">Der Kalender antwortet gerade nicht.</string>
