@@ -2,6 +2,7 @@
 <!-- A display's page (homes#637): read from across the kitchen, so few words. -->
 <resources>
     <dimen name="kueche_uhr">88sp</dimen>
+    <dimen name="kueche_cover">280dp</dimen>
     <dimen name="kueche_text">26sp</dimen>
     <dimen name="kueche_feld">220dp</dimen>
     <dimen name="kueche_feld_oben">52dp</dimen>
@@ -16,9 +17,7 @@
     <string name="anzeige_werden_was">Uhr, Termine, Einkauf und Timer für alle im Raum</string>
     <string name="anzeige_werden_code">Scanne den Code, den ein Admin in Homes unter „Displays“ zeigt.</string>
     <string name="anzeige_heute_frei">Heute steht nichts an.</string>
-    <string name="anzeige_raum_grad">%1$s · drinnen %2$d°</string>
     <string name="anzeige_grad">%1$d°</string>
-    <string name="anzeige_morgen">Morgen: %1$s</string>
     <string name="anzeige_kalender_fehlt">Der Kalender antwortet gerade nicht.</string>
     <string name="anzeige_einkauf">Einkaufen</string>
     <string name="anzeige_einkauf_zahl">Einkaufen · %1$d</string>
@@ -30,6 +29,22 @@
     </plurals>
     <string name="anzeige_laeuft">Läuft: %1$s</string>
     <string name="anzeige_pausiert">Pausiert: %1$s</string>
+    <string name="wort_morgen">Morgen</string>
+    <string name="anzeige_termine">Termine</string>
+    <string name="anzeige_ganztags">ganztags</string>
+    <string name="anzeige_drinnen">drinnen</string>
+    <string name="anzeige_vorrat_was">Schon einmal gekauft: Ein Tipp setzt es auf die Liste.</string>
+    <string name="anzeige_vorrat_holt">Schaut, was ihr sonst kauft …</string>
+    <string name="anzeige_vorrat_fehlt">Das antwortet gerade nicht. Tippe hier, um es noch einmal zu versuchen.</string>
+    <string name="anzeige_vorrat_leer">Hier steht bald, was ihr schon einmal gekauft habt.</string>
+    <string name="anzeige_sender_holt">Schaut, welche Sender es gibt …</string>
+    <string name="anzeige_sender_fehlt">Die Radiosender antworten gerade nicht. Tippe hier, um es noch einmal zu versuchen.</string>
+    <string name="anzeige_leiser">Leiser</string>
+    <string name="anzeige_lauter">Lauter</string>
+    <string name="anzeige_lied_davor">Voriges Lied</string>
+    <string name="anzeige_spielt_auf">Spielt auf: %1$s</string>
+    <string name="anzeige_keine_box">In diesem Raum steht kein Lautsprecher.</string>
+    <string name="anzeige_sender_leer">Noch kein Sender da. Füge einen in Homes am Handy hinzu.</string>
     <string name="anzeige_strom">Strom gerade, in kW</string>
     <string name="anzeige_sonne">Sonne</string>
     <string name="anzeige_haus">Haus</string>
@@ -40,10 +55,7 @@
         <item quantity="one">Ein Licht an</item>
         <item quantity="other">%1$d Lichter an</item>
     </plurals>
-    <string name="anzeige_plus">+%1$d</string>
     <string name="anzeige_timer">Timer</string>
-    <string name="anzeige_andere">andere …</string>
-    <string name="anzeige_weniger">weniger</string>
     <string name="anzeige_eine_mehr">+1 Min.</string>
     <string name="anzeige_weg">Weg</string>
     <string name="anzeige_fertig">Fertig!</string>

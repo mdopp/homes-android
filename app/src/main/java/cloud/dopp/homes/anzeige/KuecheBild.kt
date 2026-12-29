@@ -2,7 +2,6 @@ package cloud.dopp.homes.anzeige
 
 import android.graphics.drawable.GradientDrawable
 import android.util.TypedValue
-import android.view.Gravity
 import android.view.View
 import android.view.ViewGroup
 import android.widget.FrameLayout
@@ -20,12 +19,16 @@ import java.util.Date
 import java.util.Locale
 import kotlin.math.abs
 
-/** The display's one page (sketched 2026-12-28), beside each other where it is wide, below each other where it is narrow. */
+/**
+ * The display's one page, built like the Kobo's (owner 2026-12-29: „Können wir Tablet und Kobo nicht näher zusammen bringen“): the
+ * clock, four tabs always in the same place, the part one of them opens ([KuecheMenue]), and beside it where it lies, below it
+ * where it stands, what is always in sight: weather, timers, the list, the power.
+ */
 class KuecheBild(
     private val a: KuecheActivity,
     private val tun: (tun: String, id: String?, name: String?, sekunden: Int?) -> Unit,
     private val abmelden: () -> Unit,
-    rezepte: () -> Unit,
+    holen: (Holt) -> Unit,
 ) {
     val wurzel: View = a.layoutInflater.inflate(R.layout.kueche, FrameLayout(a), false)
     /** „Version … ist da · Aktualisieren“ (owner 2026-12-28: „Dann sollte ein Hinweis auf dem Display stehen“): only a tap installs. */
@@ -33,33 +36,31 @@ class KuecheBild(
     var licht = Licht.HELL
         private set
     internal val breit = a.resources.configuration.screenWidthDp >= BREIT
+    /** It lies: what is always in sight stands on the right, the shopping list with it. */
+    internal val quer = a.resources.configuration.screenWidthDp >= QUER
     private val schrift = a.resources.configuration.fontScale.coerceAtLeast(1f)
     private var zeilen = 0
-    private var gezeichnet: Lage? = null
+    internal var gezeichnet: Lage? = null
+        private set
     private var waehlt = false
-    private var mehrZeiten = false
-    /** What is behind „Menü“. */
-    val menue = KuecheMenue(a, this, rezepte)
+    val menue = KuecheMenue(a, this, tun, holen)
+    val hoeren = KuecheHoeren(a, this, tun)
     private val weg = HashSet<String>() // ticked off here, until Homes says the same
 
     init {
-        listOf(R.id.kueche_oben, R.id.kueche_mitte, R.id.kueche_karten).forEach { id ->
-            val g = v<LinearLayout>(id)
-            g.orientation = if (breit) LinearLayout.HORIZONTAL else LinearLayout.VERTICAL
-            if (!breit) (v<View>(R.id.kueche_raum).layoutParams as LinearLayout.LayoutParams).gravity = Gravity.START
-            if (!breit) g.children.forEach { it.layoutParams = LinearLayout.LayoutParams(VOLL, ViewGroup.LayoutParams.WRAP_CONTENT).apply { bottomMargin = a.resources.getDimensionPixelSize(R.dimen.space_md) } }
+        v<LinearLayout>(R.id.kueche_mitte).orientation = if (quer) LinearLayout.HORIZONTAL else LinearLayout.VERTICAL
+        if (!quer) {
+            v<View>(R.id.kueche_links).layoutParams = LinearLayout.LayoutParams(VOLL, 0, 1f)
+            v<View>(R.id.kueche_rechts).layoutParams = LinearLayout.LayoutParams(VOLL, ViewGroup.LayoutParams.WRAP_CONTENT)
         }
-        grund(R.id.kueche_laeuft, R.color.bereich_hoeren)
+        v<View>(R.id.kueche_dazu).isVisible = quer
         grund(R.id.kueche_strom, R.color.gestaltung_homes)
-        grund(R.id.kueche_an, R.color.bereich_einkauf)
         v<View>(R.id.kueche_raum).setOnClickListener { raeume(!waehlt) }
-        zeiten()
         v<TextView>(R.id.kueche_uhr).setTextSize(TypedValue.COMPLEX_UNIT_PX, a.resources.getDimension(R.dimen.kueche_uhr) / schrift) // large as it is
-        v<View>(R.id.kueche_menue).setOnClickListener { menue.auf() }
     }
 
     internal fun <T : View> v(id: Int): T = wurzel.findViewById(id)
-    private fun text(id: Int, wort: CharSequence?) = v<TextView>(id).let {
+    internal fun text(id: Int, wort: CharSequence?) = v<TextView>(id).let {
         it.isVisible = !wort.isNullOrEmpty()
         if (it.text.toString() != wort?.toString()) it.text = wort
     }
@@ -85,61 +86,70 @@ class KuecheBild(
         v<View>(R.id.kueche_nacht).isVisible = neu == Licht.NACHT
         text(R.id.kueche_nachtuhr, uhr)
         text(R.id.kueche_uhr, uhr)
-        text(R.id.menue_uhr, uhr)
         text(R.id.kueche_tag, SimpleDateFormat("EEEE, d. MMMM", Locale.GERMANY).format(jetzt))
         timer(timer)
-        val platz = platz(timer.isNotEmpty())
+        val platz = platz(timer.size)
         if (l == null || (l === gezeichnet && platz == zeilen)) return
         zeilen = platz
         gezeichnet = l
         val raum = l.raum ?: a.getString(R.string.anzeige_raum_waehlen)
-        text(R.id.kueche_raum, l.drinnen?.let { a.getString(R.string.anzeige_raum_grad, raum, it) } ?: raum)
+        text(R.id.kueche_raum, raum)
         raeume(waehlt || l.raum == null)
-        wetter(l.wetter)
-        kalender(l)
+        wetter(l)
         einkauf(l)
-        laeuft(l)
-        strom(l)
-        geraete(l)
+        strom(l.strom.takeIf { !quer || timer.size < VIELE })
+        text(R.id.kueche_an, lichter(l.an))
         menue.zeichnen()
     }
 
-    /** How many things of the list fit above the cards: a running timer takes their place, not the cards'. */
-    private fun platz(timer: Boolean): Int =
-        if (breit) ((a.resources.configuration.screenHeightDp - DRUMHERUM - (schrift - 1) * MEHR - (if (timer) TIMER * schrift else 0f) - if (neu.isVisible) ZEILE else 0) / maxOf(ZEILE.toFloat(), schrift * SATZ)).toInt().coerceIn(1, 12) else ZEILEN
+    /** How many things of the list fit on the right: a running timer takes their place. */
+    private fun platz(timer: Int): Int {
+        val frei = a.resources.configuration.screenHeightDp - DRUMHERUM - schrift * WORTE - timer * (TIMER + schrift * TIMER_WORTE) + (if (timer < VIELE) 0 else STROM) - if (neu.isVisible) ZEILE else 0
+        return (frei / maxOf(ZEILE.toFloat(), schrift * SATZ)).toInt().coerceIn(1, 12)
+    }
 
-    private fun wetter(w: Lage.Wetter?) {
-        v<View>(R.id.kueche_wetter).isVisible = w?.grad != null
-        text(R.id.wetter_grad, w?.grad?.let { a.getString(R.string.anzeige_grad, it).replace('-', '−') })
+    private fun wetter(l: Lage) {
+        val w = l.wetter
+        fun grad(n: Int?) = n?.let { a.getString(R.string.anzeige_grad, it).replace('-', '−') }
+        v<View>(R.id.kueche_wetter).isVisible = w?.grad != null || l.drinnen != null
+        text(R.id.wetter_grad, grad(w?.grad))
         text(R.id.wetter_wort, w?.wort)
+        text(R.id.wetter_drinnen, grad(l.drinnen))
+        v<View>(R.id.wetter_drin).isVisible = l.drinnen != null
         val zeichen = ZEICHEN[w?.art]
         v<ImageView>(R.id.wetter_zeichen).run {
             isVisible = zeichen != null
             if (zeichen != null) setImageResource(zeichen)
         }
-        text(R.id.kueche_heute_kopf, listOfNotNull(a.getString(R.string.wort_heute), w?.heute).joinToString(" · "))
     }
 
-    private fun kalender(l: Lage) {
-        val g = v<ViewGroup>(R.id.kueche_heute)
-        g.removeAllViews()
-        val knapp = breit && timerIds.isNotEmpty() // the timers above take the room
-        (if (knapp) l.heute.take(2) else l.heute).forEach { t ->
+    /** Today and tomorrow in [g], each under its forecast. */
+    internal fun termine(g: ViewGroup) {
+        val l = gezeichnet ?: return
+        tag(g, R.string.wort_heute, l.wetter?.heute, l.heute)
+        if (l.fehlt("kalender")) leise(g, R.string.anzeige_kalender_fehlt) else if (l.heute.isEmpty()) leise(g, R.string.anzeige_heute_frei)
+        if (l.morgen.isNotEmpty() || l.wetter?.morgen != null) tag(g, R.string.wort_morgen, l.wetter?.morgen, l.morgen)
+    }
+
+    private fun tag(g: ViewGroup, @StringRes wort: Int, wetter: String?, termine: List<Lage.Termin>) {
+        leise(g, listOfNotNull(a.getString(wort), wetter).joinToString(" · "))
+        termine.forEach { t ->
             val z = a.layoutInflater.inflate(R.layout.kueche_termin, g, false)
-            z.findViewById<TextView>(R.id.termin_wann).text = t.wann
+            z.findViewById<TextView>(R.id.termin_wann).text = t.wann.ifEmpty { a.getString(R.string.anzeige_ganztags) }
             z.findViewById<TextView>(R.id.termin_text).text = t.text
             g.addView(z)
         }
-        if (l.heute.isEmpty()) leise(g, if (l.fehlt("kalender")) R.string.anzeige_kalender_fehlt else R.string.anzeige_heute_frei)
-        val morgen = listOfNotNull(l.wetter?.morgen, l.morgen.joinToString(", ") { it.text }.ifEmpty { null })
-        if (morgen.isNotEmpty() && !knapp) leise(g, a.getString(R.string.anzeige_morgen, morgen.joinToString(" · ")))
     }
+
+    private fun lichter(an: List<String>) = if (an.isEmpty()) null else a.resources.getQuantityString(R.plurals.anzeige_lichter, an.size, an.size) + ": " + an.joinToString(", ")
 
     private fun einkauf(l: Lage) {
         weg.retainAll(l.einkauf.map { it.id }.toSet())
         val offen = l.einkauf.count { it.id !in weg }
-        text(R.id.kueche_einkauf, if (offen == 0) a.getString(R.string.anzeige_einkauf) else a.getString(R.string.anzeige_einkauf_zahl, offen))
-        liste(v(R.id.kueche_liste), zeilen)
+        val wort = if (offen == 0) a.getString(R.string.anzeige_einkauf) else a.getString(R.string.anzeige_einkauf_zahl, offen)
+        text(R.id.reiter_einkauf, wort)
+        text(R.id.kueche_einkauf, wort)
+        if (quer) liste(v(R.id.kueche_liste), zeilen)
     }
 
     /** The shopping list in [g], at most [zeilen] of it. */
@@ -164,17 +174,7 @@ class KuecheBild(
         }
     }
 
-    private fun laeuft(l: Lage) {
-        val s = l.laeuft
-        v<View>(R.id.kueche_laeuft).isVisible = s != null
-        if (s == null) return
-        text(R.id.laeuft_wo, a.getString(if (s.spielt) R.string.anzeige_laeuft else R.string.anzeige_pausiert, s.raum))
-        text(R.id.laeuft_titel, s.titel)
-        text(R.id.laeuft_von, s.von)
-    }
-
-    private fun strom(l: Lage) {
-        val s = l.strom
+    private fun strom(s: Lage.Strom?) {
         v<View>(R.id.kueche_strom).isVisible = s != null
         if (s == null) return
         kreis(R.id.strom_sonne, R.id.strom_sonne_teil, s.sonne?.let(::kw), R.color.energie_solar)
@@ -196,15 +196,6 @@ class KuecheBild(
         }
     }
 
-    private fun geraete(l: Lage) {
-        v<View>(R.id.kueche_an).isVisible = l.an.isNotEmpty()
-        text(R.id.an_zahl, a.resources.getQuantityString(R.plurals.anzeige_lichter, l.an.size, l.an.size))
-        val g = v<ViewGroup>(R.id.an_liste)
-        g.removeAllViews()
-        l.an.take(LICHTER).forEach { pille(g, it, null) }
-        if (l.an.size > LICHTER) pille(g, a.getString(R.string.anzeige_plus, l.an.size - LICHTER), null)
-    }
-
     // --- timers ------------------------------------------------------------
 
     private var timerIds = emptyList<Pair<String, Boolean>>()
@@ -215,15 +206,7 @@ class KuecheBild(
         if (ids != timerIds) {
             timerIds = ids
             g.removeAllViews()
-            alle.forEach { t ->
-                val k = a.layoutInflater.inflate(R.layout.kueche_timer, g, false)
-                fun knopf(id: Int, was: String, sek: Int? = null) = k.findViewById<View>(id).setOnClickListener { tun(was, t.id, null, sek) }
-                k.findViewById<TextView>(R.id.timer_pause).setText(if (t.steht) R.string.wort_weiter else R.string.wort_pause)
-                knopf(R.id.timer_pause, if (t.steht) "weiter" else "pause")
-                knopf(R.id.timer_mehr, "mehr", MINUTE)
-                knopf(R.id.timer_weg, "weg")
-                g.addView(k)
-            }
+            alle.forEach { neuerTimer(g, it) }
             g.isVisible = alle.isNotEmpty()
         }
         alle.zip(g.children.toList()).forEach { (t, k) ->
@@ -237,18 +220,15 @@ class KuecheBild(
         }
     }
 
-    /** The three one needs most, „andere …“ for the rest. */
-    private fun zeiten() {
-        val g = v<ViewGroup>(R.id.kueche_zeiten)
-        while (g.childCount > 1) g.removeViewAt(1) // the word „Timer“ stays
-        minuten(g, if (mehrZeiten) ALLE else WENIGE, { null }) {
-            mehrZeiten = false
-            zeiten()
-        }
-        pille(g, a.getString(if (mehrZeiten) R.string.anzeige_weniger else R.string.anzeige_andere)) {
-            mehrZeiten = !mehrZeiten
-            zeiten()
-        }
+    private fun neuerTimer(g: ViewGroup, t: Lage.Timer) {
+        val k = a.layoutInflater.inflate(R.layout.kueche_timer, g, false)
+        fun knopf(id: Int, was: String, sek: Int? = null) = k.findViewById<View>(id).setOnClickListener { tun(was, t.id, null, sek) }
+        k.findViewById<TextView>(R.id.timer_pause).setText(if (t.steht) R.string.wort_weiter else R.string.wort_pause)
+        knopf(R.id.timer_pause, if (t.steht) "weiter" else "pause")
+        knopf(R.id.timer_mehr, "mehr", MINUTE)
+        knopf(R.id.timer_weg, "weg")
+        if (quer) k.layoutParams.width = VOLL
+        g.addView(k)
     }
 
     /** One pill per length in [alle]: a tap starts a timer called [name]. */
@@ -264,7 +244,8 @@ class KuecheBild(
     /** Where it stands: said once, changed by a tap on its name (owner 2026-12-28). */
     private fun raeume(offen: Boolean) {
         waehlt = offen || gezeichnet?.let { it.raum == null } == true
-        seiten(!menue.offen)
+        v<View>(R.id.kueche_wahl).isVisible = waehlt
+        v<View>(R.id.menue_inhalt).isVisible = !waehlt
         if (!waehlt) return
         val g = v<ViewGroup>(R.id.wahl_raeume)
         g.removeAllViews()
@@ -277,10 +258,9 @@ class KuecheBild(
         v<View>(R.id.wahl_abmelden).setOnClickListener { abmelden() }
     }
 
-    /** The start page or the rooms to choose from; neither behind the menu. */
-    internal fun seiten(da: Boolean) {
-        v<View>(R.id.kueche_wahl).isVisible = da && waehlt
-        v<View>(R.id.kueche_seite).isVisible = da && !waehlt
+    /** A tab was tapped: the question for the room goes, once it has one. */
+    internal fun raumDa() {
+        if (waehlt && gezeichnet?.raum != null) raeume(false)
     }
 
     internal fun pille(g: ViewGroup, wort: String, tap: (() -> Unit)?): TextView {
@@ -289,6 +269,14 @@ class KuecheBild(
         if (tap != null) p.setOnClickListener { tap() } else p.minimumHeight = 0
         g.addView(p)
         return p
+    }
+
+    /** A row of a list one chooses from. */
+    internal fun zeile(g: ViewGroup, wort: String, tap: () -> Unit) = (a.layoutInflater.inflate(R.layout.kueche_ding, g, false) as TextView).run {
+        text = wort
+        setCompoundDrawablesRelative(null, null, null, null)
+        setOnClickListener { tap() }
+        g.addView(this)
     }
 
     internal fun leise(g: ViewGroup, @StringRes wort: Int) = leise(g, a.getString(wort))
@@ -312,16 +300,17 @@ class KuecheBild(
         const val BREIT = 700
         const val STARK = 0x4D
         const val SCHWACH = 0x1A
-        const val ZEILEN = 5
+        const val QUER = 900
         const val ZEILE = 48 // dp
-        const val DRUMHERUM = 540 // dp: the clock, the timers' times, the cards
-        const val TIMER = 180 // dp
-        const val MEHR = 80 // dp: what all that grows by when everything is written twice as large
         const val SATZ = 35 // dp: a line of the list, written normally
-        const val LICHTER = 5
+        const val DRUMHERUM = 380 // dp: the clock, the power's rings, the space between
+        const val WORTE = 190 // dp: the words around the list
+        const val TIMER = 76 // dp: its buttons
+        const val TIMER_WORTE = 42 // dp
+        const val STROM = 170 // dp
+        const val VIELE = 2 // timers at once: the power makes room for them
         const val MINUTE = 60
         const val TAUSEND = 1000
-        val WENIGE = listOf(5, 10, 15)
         val ALLE = listOf(1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 12, 15, 20, 25, 30, 40, 45, 60, 90, 120)
     }
 }

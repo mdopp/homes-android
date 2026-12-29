@@ -10,6 +10,7 @@ import androidx.core.view.children
 import androidx.test.core.app.ApplicationProvider
 import cloud.dopp.homes.anzeige.Display
 import cloud.dopp.homes.anzeige.KinderBild
+import cloud.dopp.homes.anzeige.Holt
 import cloud.dopp.homes.anzeige.KuecheActivity
 import cloud.dopp.homes.anzeige.KuecheBild
 import cloud.dopp.homes.anzeige.Lage
@@ -173,34 +174,44 @@ class DisplayTest {
         assertEquals(listOf("0:00", "0:01", "1:00", "1:04:05"), listOf(0L, 400L, 60_000L, 3_845_000L).map(Lage::uhr))
     }
 
-    /** Behind „Menü“ (owner 2026-12-28): what is there, where back leads, and that Homes' silence is not „no recipes“. */
-    @Test
-    fun theMenu() {
-        Tresor.schreiben(ctx, "anzeige_key", "homes_display_x")
-        val a = Robolectric.buildActivity(KuecheActivity::class.java).create().get()
+    private inner class Tafel(ctx: android.content.Context) {
         val getan = ArrayList<List<Any?>>()
-        var geholt = 0
-        val b = KuecheBild(a, { t, id, name, s -> getan += listOf(t, id, name, s) }, {}, { geholt++ })
-        val l = Lage(JSONObject(SEITE), 0)
-        b.zeichnen(l, l.timer(0), Licht.HELL)
+        val geholt = ArrayList<Holt>()
+        val b: KuecheBild
+        var abgemeldet = 0
+
+        init {
+            Tresor.schreiben(ctx, "anzeige_key", "homes_display_x")
+            b = KuecheBild(Robolectric.buildActivity(KuecheActivity::class.java).create().get(), { t, id, name, s -> getan += listOf(t, id, name, s) }, { abgemeldet++ }, { geholt += it })
+        }
+
+        fun lage(o: JSONObject = JSONObject(SEITE)) = Lage(o, 0).also { b.zeichnen(it, it.timer(0), Licht.HELL) }
+        fun spielt(laeuft: String?) = lage(JSONObject(SEITE).apply { if (laeuft == null) remove("laeuft") else put("laeuft", JSONObject(laeuft)) })
         fun da(wort: String) = b.wurzel.alle().any { it is TextView && it.isShownHere() && it.text.toString() == wort }
         fun tippe(wort: String) = b.wurzel.alle().last { it is TextView && it.isShownHere() && it.text.toString() == wort && it.hasOnClickListeners() }.performClick()
+        fun knopf(id: Int): android.view.View? = b.wurzel.findViewById<android.view.View>(id)?.takeIf { it.isShownHere() }
+    }
+
+    /** Behind „Menü“ (owner 2026-12-28): what is there, where back leads, and that Homes' silence is not „no recipes“. */
+    @Test
+    fun theMenu() = Tafel(ctx).run {
+        lage()
+        assertTrue("the day is open", da("Zahnarzt") || da("Der Kalender antwortet gerade nicht."))
         tippe("Menü")
-        assertTrue(listOf("‹ Menü", "Rezepte", "Einkaufen", "Timer", "Schrift").all(::da))
-        assertFalse("the start page is behind it", da("5 Min."))
-        assertTrue("a running timer stays", da("+1 Min."))
+        assertTrue(listOf("Hören", "Termine", "Menü", "Rezepte", "Timer", "Schrift", "+1 Min.").all(::da))
         tippe("Rezepte")
         assertTrue(da("Holt die Rezepte …"))
         b.menue.rezepte(null)
         val stumm = "Die Rezepte antworten gerade nicht. Tippe hier, um es noch einmal zu versuchen."
         assertTrue(da(stumm))
         tippe(stumm)
-        assertEquals(2, geholt)
+        assertEquals(listOf(Holt.REZEPTE, Holt.REZEPTE), geholt)
         b.menue.rezepte(cloud.dopp.homes.anzeige.Rezept.alle(JSONObject("""{"rezepte":[{"titel":"Waffeln","portionen":4,"zutaten":["500 g Mehl"],"schritte":["1,5 Stunden ruhen.","3 bis 4 Minuten backen, 1 Stunde kühlen."]}]}""")))
         tippe("Waffeln")
         assertTrue(listOf("‹ Waffeln", "Für 4 Portionen", "500 g Mehl", "1. 1,5 Stunden ruhen.").all(::da))
         b.menue.rezepte(null)
-        assertTrue("read on without a net", da("500 g Mehl"))
+        spielt("""{"raum":"Küche","titel":"Mondlied","spielt":true,"hier":true}""")
+        assertTrue("read on without a net, and when music begins", da("500 g Mehl"))
         tippe("3 Min.")
         tippe("60 Min.")
         b.zurueck()
@@ -210,48 +221,100 @@ class DisplayTest {
         tippe("Tee")
         tippe("4 Min.")
         tippe("4 Min.")
-        b.zurueck()
-        tippe("Einkaufen")
-        tippe("Milch")
-        assertFalse(da("Milch"))
-        b.zurueck()
-        b.zurueck()
-        assertTrue("the start page again", da("5 Min."))
-        assertEquals(
-            listOf(listOf("timer", null, "Waffeln", 180), listOf("timer", null, "Waffeln", 3600), listOf("timer", null, "Tee", 240), listOf("timer", null, null, 240), listOf("haken", "1", null, null)),
-            getan,
-        )
-        b.menue.auf()
+        tippe("‹ Timer")
+        assertTrue(da("Schrift"))
+        assertEquals(listOf(listOf("timer", null, "Waffeln", 180), listOf("timer", null, "Waffeln", 3600), listOf("timer", null, "Tee", 240), listOf("timer", null, null, 240)), getan)
         tippe("Schrift")
         tippe("Sehr groß")
         assertEquals("kept, and read by the next page", cloud.dopp.homes.anzeige.Schrift.SEHR_GROSS, cloud.dopp.homes.anzeige.Schrift.lesen(ctx))
         assertEquals(1.5f, Robolectric.buildActivity(KuecheActivity::class.java).create().get().resources.configuration.fontScale)
     }
 
+    /** „Hören“ (owner 2026-12-29): what plays in this room is steered here, another room's only said; with nothing on, the stations, and silence is not „none there“. */
     @Test
-    fun whatIsTapped() {
-        Tresor.schreiben(ctx, "anzeige_key", "homes_display_x")
-        val a = Robolectric.buildActivity(KuecheActivity::class.java).create().get()
-        val getan = ArrayList<List<Any?>>()
-        val b = KuecheBild(a, { t, id, name, s -> getan += listOf(t, id, name, s) }, { getan += listOf("abmelden") }, {})
-        val l = Lage(JSONObject(SEITE), 0)
-        fun zeichnen() = b.zeichnen(l, l.timer(0), Licht.HELL)
-        zeichnen()
-        fun tippe(wort: String) = b.wurzel.alle().last { it is TextView && it.text.toString() == wort && it.hasOnClickListeners() }.performClick()
+    fun whatTheRoomHears() = Tafel(ctx).run {
+        val knoepfe = listOf(R.id.hoeren_leiser, R.id.hoeren_zurueck, R.id.hoeren_pause, R.id.hoeren_vor, R.id.hoeren_lauter)
+        spielt("""{"raum":"Küche","titel":"Mondlied","spielt":true,"hier":true,"vor":true,"laut":true}""")
+        assertTrue("it comes to the front by itself", da("Mondlied"))
+        knoepfe.forEach { knopf(it)!!.performClick() }
+        tippe("Termine")
+        assertFalse(da("Mondlied"))
+        b.menue.zu()
+        assertTrue(da("Mondlied"))
+        spielt("""{"raum":"Küche","titel":"Welle Nord","spielt":false,"hier":true}""")
+        assertEquals("a station has no next one", listOf(R.id.hoeren_pause), knoepfe.filter { knopf(it) != null })
+        knopf(R.id.hoeren_pause)!!.performClick()
+        spielt("""{"raum":"Küche","titel":"Hafenradio","von":"Startet …","spielt":true,"hier":true,"wartet":true}""")
+        assertTrue(da("Startet …") && knoepfe.none { knopf(it) != null })
+
+        spielt("""{"raum":"Bad","titel":"Nordwind","spielt":true}""")
+        assertFalse("another room's stays there", da("Nordwind"))
+        tippe("Hören")
+        assertTrue("nobody stops the bathroom's", da("Läuft: Bad · Nordwind") && knoepfe.none { knopf(it) != null })
+        assertTrue(da("Schaut, welche Sender es gibt …"))
+        b.menue.hoeren(null)
+        val stumm = "Die Radiosender antworten gerade nicht. Tippe hier, um es noch einmal zu versuchen."
+        tippe(stumm)
+        b.menue.hoeren(Lage.Hoeren(JSONObject("""{"box":"Küche","sender":[],"stumm":["sender"]}""")))
+        assertTrue("silent is not empty", da(stumm))
+        b.menue.hoeren(Lage.Hoeren(JSONObject("""{"box":"","sender":[]}""")))
+        assertTrue(da("In diesem Raum steht kein Lautsprecher."))
+        b.menue.hoeren(Lage.Hoeren(JSONObject("""{"box":"Küche","sender":[]}""")))
+        assertTrue(da("Noch kein Sender da. Füge einen in Homes am Handy hinzu."))
+        b.menue.hoeren(Lage.Hoeren(JSONObject("""{"box":"Küche","sender":[{"id":"sender:1","text":"Welle Nord"}]}""")))
+        assertTrue(da("Spielt auf: Küche"))
+        tippe("Welle Nord")
+        assertEquals(listOf("leiser", "zurueck", "pause", "vor", "lauter", "weiter").map { listOf("musik", null, it, null) } + listOf(listOf("spielen", "sender:1", null, null)), getan)
+    }
+
+    /** What was bought before goes on the list by a tap: beside it where the display lies, behind „Hinzufügen“ where it stands. */
+    @Test
+    @Config(qualifiers = "w800dp-h1280dp-port")
+    fun addingUpright() = Tafel(ctx).run {
+        lage()
+        tippe("Einkaufen · 1")
+        assertTrue(da("Milch"))
+        tippe("Hinzufügen")
+        b.menue.vorrat(listOf("Brot", "Käse"))
+        tippe("Brot")
+        assertEquals(listOf(listOf("drauf", null, "Brot", null)), getan)
+        assertTrue("once is enough", b.wurzel.alle().none { it is TextView && it.text.toString() == "Brot" && it.isEnabled })
+        tippe("‹ Hinzufügen")
+        assertTrue(da("Milch"))
+    }
+
+    @Test
+    @Config(qualifiers = "w1280dp-h800dp-land")
+    fun addingLyingDown() = Tafel(ctx).run {
+        lage()
+        assertTrue("the list is always there", da("Milch"))
+        tippe("Einkaufen · 1")
+        b.menue.vorrat(null)
+        assertTrue("silent is not empty", da("Das antwortet gerade nicht. Tippe hier, um es noch einmal zu versuchen."))
+        b.menue.vorrat(listOf("Brot"))
+        assertTrue(da("Milch") && da("Brot"))
+        assertEquals("the list is not there twice", 1, b.wurzel.alle().count { it is TextView && it.isShownHere() && it.text.toString() == "Milch" })
         tippe("Milch")
-        tippe("5 Min.")
-        tippe("andere …")
-        tippe("45 Min.")
+        assertFalse("ticked off: gone at once", da("Milch"))
+        assertEquals(listOf(listOf("haken", "1", null, null)), getan)
+    }
+
+    @Test
+    fun whatIsTapped() = Tafel(ctx).run {
+        lage()
+        assertTrue("silent is not empty", da("Der Kalender antwortet gerade nicht."))
         tippe("+1 Min.")
         tippe("Weiter")
         tippe("Küche")
         tippe("Flur")
-        assertEquals(
-            listOf(listOf("haken", "1", null, null), listOf("timer", null, null, 300), listOf("timer", null, null, 2700), listOf("mehr", "k", null, 60), listOf("weiter", "k", null, null), listOf("raum", null, "Flur", null)),
-            getan,
-        )
-        assertTrue("ticked off: gone at once", b.wurzel.alle().none { it is TextView && it.isShownHere() && it.text.toString() == "Milch" })
-        assertTrue("silent is not empty", b.wurzel.alle().any { it is TextView && it.text.toString() == "Der Kalender antwortet gerade nicht." })
+        assertEquals(listOf(listOf("mehr", "k", null, 60), listOf("weiter", "k", null, null), listOf("raum", null, "Flur", null)), getan)
+        assertTrue("its page again", da("Der Kalender antwortet gerade nicht."))
+        tippe("Küche")
+        tippe("Menü")
+        assertTrue("a tab leaves the rooms too", da("Rezepte") && !da("Flur"))
+        lage(JSONObject(SEITE).put("raum", ""))
+        tippe("Display abmelden")
+        assertEquals(1, abgemeldet)
     }
 
     /** Owner 2026-12-29: a tablet copes with a child's player as the Kobo does: the same picture, and Homes hears where on it a finger was. */

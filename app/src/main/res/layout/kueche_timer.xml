@@ -6,18 +6,27 @@
     android:orientation="vertical"
     android:background="@drawable/kueche_timer_grund"
     android:padding="@dimen/space_md">
-    <TextView
-        android:id="@+id/timer_name"
-        style="@style/Text.Homes.Title.Ruhig"
-        android:layout_width="wrap_content"
+    <LinearLayout
+        android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:textColor="@color/gestaltung_accent" />
-    <TextView
-        android:id="@+id/timer_rest"
-        style="@style/Text.Homes.Hero"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:fontFeatureSettings="tnum" />
+        android:orientation="horizontal">
+        <TextView
+            android:id="@+id/timer_name"
+            style="@style/Text.Homes.Title.Ruhig"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:ellipsize="end"
+            android:maxLines="1"
+            android:textColor="@color/gestaltung_accent" />
+        <TextView
+            android:id="@+id/timer_rest"
+            android:layout_marginStart="@dimen/space_md"
+            style="@style/Text.Homes.Hero"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:fontFeatureSettings="tnum" />
+    </LinearLayout>
     <LinearLayout
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"

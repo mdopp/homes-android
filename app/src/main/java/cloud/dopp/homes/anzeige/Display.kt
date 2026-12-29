@@ -20,6 +20,7 @@ import cloud.dopp.homes.data.request
 import cloud.dopp.homes.teilen.Tresor
 import cloud.dopp.homes.widget.HomesPages
 import java.net.HttpURLConnection
+import okhttp3.Request
 import org.json.JSONObject
 
 /**
@@ -100,9 +101,22 @@ object Display {
     }
 
     /** The household's recipes, blocking; null when Homes gave none. */
-    fun rezepte(ctx: Context): List<Rezept>? {
-        val r = Napi.ANZEIGE_REZEPTE.request(Tresor.lesen(ctx, SERVER) ?: return null, Tresor.lesen(ctx, KEY) ?: return null)
-        return HomesHttp.rufe(http, r, null, null) { status, body -> if (status == HttpURLConnection.HTTP_OK) Rezept.alle(HomesHttp.json(body)) else null }
+    fun rezepte(ctx: Context): List<Rezept>? = lesen(ctx, Napi.ANZEIGE_REZEPTE, Rezept::alle)
+
+    /** What there is to hear in the room, blocking; null when Homes gave nothing. */
+    fun hoeren(ctx: Context): Lage.Hoeren? = lesen(ctx, Napi.ANZEIGE_HOEREN, Lage::Hoeren)
+
+    /** What was bought before, blocking; null when Homes gave nothing. */
+    fun vorrat(ctx: Context): List<String>? = lesen(ctx, Napi.ANZEIGE_VORRAT) { o -> with(Lage) { o.optJSONArray(Napi.AnzeigeVorratJson.VORRAT).texte() } }
+
+    private fun <T> lesen(ctx: Context, was: Napi.Endpoint, f: (JSONObject) -> T?): T? {
+        val r = was.request(Tresor.lesen(ctx, SERVER) ?: return null, Tresor.lesen(ctx, KEY) ?: return null)
+        return HomesHttp.rufe(http, r, null, null) { status, body -> if (status == HttpURLConnection.HTTP_OK) HomesHttp.json(body)?.let(f) else null }
+    }
+
+    /** The picture of what plays in the room, blocking; null without one. */
+    fun cover(ctx: Context): Bitmap? {
+        return gemalt(Napi.ANZEIGE_COVER.request(Tresor.lesen(ctx, SERVER) ?: return null, Tresor.lesen(ctx, KEY) ?: return null))
     }
 
     /** A child's player as Homes draws it, after a finger was at [wo]; blocking, null when there is none. */
@@ -110,8 +124,11 @@ object Display {
         val server = Tresor.lesen(ctx, SERVER) ?: return null
         val key = Tresor.lesen(ctx, KEY) ?: return null
         val r = if (wo == null) Napi.ANZEIGE_BILD.request(server, key) else Napi.ANZEIGE_TIPP.request(server, key, body = Napi.ANZEIGE_TIPP.json(wo.first, wo.second).asBody())
-        return runCatching { http.newCall(r).execute().use { a -> a.body?.byteStream()?.takeIf { a.isSuccessful }?.let(BitmapFactory::decodeStream) } }.getOrNull()
+        return gemalt(r)
     }
+
+    private fun gemalt(r: Request): Bitmap? =
+        runCatching { http.newCall(r).execute().use { a -> a.body?.byteStream()?.takeIf { a.isSuccessful }?.let(BitmapFactory::decodeStream) } }.getOrNull()
 
     /** No display any more. */
     fun vergessen(ctx: Context) {
