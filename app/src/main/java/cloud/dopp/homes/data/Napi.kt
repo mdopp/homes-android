@@ -957,13 +957,13 @@ object Napi {
     /**
      * `POST /napi/ausloeser`: `{ok, name}`, the tag's name in HA, `""` when HA does not know it; a tag with an
      * action of Homes' own (§4, §8) adds its [AKTION] and [TEXT], the sentence the phone shows („Der Scanner
-     * startet …“); `scanner-fragen` adds [OEFFNEN], the address on Homes the phone opens (Dokumente's Scannen).
+     * startet …“); `scanner-fragen` adds [WAHL] `[{id, titel}]`, whom to scan for: the phone asks and sends the id as `fuer`.
      */
     object GemeldetJson {
         const val NAME = "name"
         const val AKTION = "aktion"
         const val TEXT = "text"
-        const val OEFFNEN = "oeffnen"
+        const val WAHL = "wahl"
     }
 
     /** `POST /napi/ausloeser/tag`: `{ok, tag, uri, aktion}`, the tag's id in HA, what the phone writes onto it, what it does. */
@@ -1306,9 +1306,9 @@ object Napi {
 
     // --- Auslöser (homes ADR 0004 §1): the phone reports, HA runs the automation ---
 
-    /** An NFC tag touched (`art`, `tag`) or the charger (`art`, `zustand`, `ladeart`); Homes fires HA's event. */
+    /** An NFC tag touched (`art`, `tag`, to a tag that asks also `fuer`) or the charger (`art`, `zustand`, `ladeart`); Homes fires HA's event. */
     val AUSLOESER = Endpoint(
-        Method.POST, "/napi/ausloeser", body = listOf("art", "tag", "zustand", "ladeart"), reply = listOf(AusloeserJson, GemeldetJson),
+        Method.POST, "/napi/ausloeser", body = listOf("art", "tag", "zustand", "ladeart", "fuer"), reply = listOf(AusloeserJson, GemeldetJson),
     )
 
     /**

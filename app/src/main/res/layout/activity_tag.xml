@@ -22,8 +22,16 @@
             android:layout_height="wrap_content"
             android:gravity="center" />
 
+        <!-- A scanner's tag that asks for whom (§8): its answers, tag_antwort.xml each. -->
+        <LinearLayout
+            android:id="@+id/tag_wahl"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical" />
+
         <Button
             android:id="@+id/tag_benennen"
+            style="@style/Widget.Homes.Button"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="@dimen/space_sm"
@@ -33,6 +41,7 @@
         <!-- A tag's address opened as a link (§5), not touched: it acts only on this tap. -->
         <Button
             android:id="@+id/tag_ausloesen"
+            style="@style/Widget.Homes.Button"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="@dimen/space_sm"
