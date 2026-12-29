@@ -86,9 +86,9 @@
     <string name="anzeigen">Displays</string>
     <string name="anzeigen_neu">Neues Display</string>
     <string name="anzeigen_keins">Noch kein Display</string>
-    <string name="anzeigen_was">Ein altes Tablet zeigt in der Küche Uhr, Termine, Einkaufsliste und Timer. Scanne dafür mit dem Tablet den Code von „Neues Display“. Ein alter Kobo wird zum Player fürs Kinderzimmer.</string>
-    <string name="anzeigen_code_was">1. Mit der Kamera des Tablets scannen oder die Adresse dort im Browser eintippen: Du bekommst die Homes-App.\n2. Homes öffnen, „Code scannen“ antippen und denselben Code noch einmal scannen.\n\nDas Tablet muss in eurem WLAN sein. Der Code gilt zehn Minuten.</string>
-    <string name="anzeigen_code_zahl">Kobo ohne Kamera?\nTippe dort diese Zahl ein: %1$s</string>
+    <string name="anzeigen_was">Ein altes Tablet oder ein Kobo zeigt Uhr, Termine, Einkaufsliste und Timer für einen Raum, oder wird zum Player für ein Kind. Tippe auf „Neues Display“, dort steht, wie es geht.</string>
+    <string name="anzeigen_code_was">Beim Tablet:\n1. Mit der Kamera des Tablets scannen oder die Adresse dort im Browser eintippen: Du bekommst die Homes-App.\n2. Homes öffnen, „Code scannen“ antippen und denselben Code noch einmal scannen.\n\nDas Display muss in eurem WLAN sein. Der Code gilt zehn Minuten.</string>
+    <string name="anzeigen_code_zahl">Beim Kobo: Tippe dort diese Zahl ein: %1$s</string>
     <string name="anzeigen_ohne_raum">Noch ohne Raum</string>
     <string name="anzeigen_eins">Display: %1$s</string>
     <string name="anzeigen_akku">Akku %1$d %%</string>
@@ -107,7 +107,7 @@
     <string name="anzeigen_dose_trotzdem">Trotzdem nehmen</string>
     <string name="anzeigen_dose_keine">Keine Steckdose gewählt</string>
     <string name="anzeigen_dose_ohne">Keine</string>
-    <string name="anzeigen_weg_frage">Das Tablet zeigt dann nichts mehr von eurem Zuhause. Du kannst es jederzeit mit einem neuen Code wieder anmelden.</string>
+    <string name="anzeigen_weg_frage">Das Display zeigt dann nichts mehr von eurem Zuhause. Du kannst es jederzeit mit einem neuen Code wieder anmelden.</string>
 
     <!-- a display as a child's player (homes#647) -->
     <string name="kinder">Player für ein Kind</string>
