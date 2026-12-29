@@ -1,5 +1,8 @@
 # homes-android — notes for coding agents
 
+This project follows the household's Blaupause, https://github.com/mdopp/blaupause (`regeln/`):
+security, look, documentation, size, working with the owner, review. A rule is changed there, not here.
+
 Everything a coding agent (Claude Code, pi, anyone else) needs to change the
 Homes app: what it is and is not, the rules, the code gates, build, test and
 release, and the traps. Humans start at the [README](README.md). The seam
