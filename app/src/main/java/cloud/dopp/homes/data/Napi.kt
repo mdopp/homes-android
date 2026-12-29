@@ -2075,7 +2075,7 @@ object Napi {
 
     /** How far the household is: another number, and a display asks its page. */
     object AnzeigeWartenJson {
-        const val STAND = "stand"
+        const val STAND = MusikSeiteJson.STAND
         const val FEHLER = AnzeigeJson.FEHLER
     }
 

@@ -70,7 +70,7 @@ class KuecheHoeren(private val a: KuecheActivity, private val bild: KuecheBild, 
     }
 
     private fun teile(g: LinearLayout, f: Folge) {
-        bild.leise(g, if (f.kapitel) R.string.anzeige_kapitel else R.string.anzeige_lieder)
+        bild.leise(g, if (f.kapitel) R.string.hoeren_kapitel else R.string.musik_lieder)
         f.stuecke.forEachIndexed { i, s ->
             val z = a.layoutInflater.inflate(R.layout.kueche_teil, g, false)
             z.isActivated = i == f.an
@@ -103,15 +103,21 @@ class KuecheHoeren(private val a: KuecheActivity, private val bild: KuecheBild, 
         bild.v<View>(R.id.kueche_regler).isVisible = s != null
         if (s == null) return
         bild.v<View>(R.id.regler_reihe).isVisible = s.laut || s.vor || laeuftTimer
-        bild.v<TextView>(R.id.regler_anderes).run {
-            isVisible = teile != null
-            setText(if (da?.listen.isNullOrEmpty()) R.string.anzeige_radio_waehlen else R.string.anzeige_anderes)
-            setOnClickListener {
-                anderes = true
-                bild.v<NestedScrollView>(R.id.kueche_rollt).scrollTo(0, 0)
-                bild.menue.fuellen()
-            }
+        anderes()
+        lautUndWeiter(s, laeuftTimer)
+    }
+
+    private fun anderes() = bild.v<TextView>(R.id.regler_anderes).run {
+        isVisible = teile != null
+        setText(if (da?.listen.isNullOrEmpty()) R.string.anzeige_radio_waehlen else R.string.anzeige_anderes)
+        setOnClickListener {
+            anderes = true
+            bild.v<NestedScrollView>(R.id.kueche_rollt).scrollTo(0, 0)
+            bild.menue.fuellen()
         }
+    }
+
+    private fun lautUndWeiter(s: Lage.Laeuft, laeuftTimer: Boolean) {
         fun knopf(id: Int, was: String, da: Boolean) = bild.v<ImageView>(id).apply {
             isVisible = da
             setOnClickListener { tun("musik", null, was, null) }
