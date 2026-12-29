@@ -2016,6 +2016,9 @@ object Napi {
         const val BOX = AnzeigeHoerenJson.BOX
         const val STUFE = "stufe"
         const val STOPPT = "stoppt"
+        const val FOLGE = AnzeigeFolgeJson.FOLGE
+        const val ZEIGEN = "zeigen"
+        const val WAS = "was"
         const val GERAETE = UnterwegsJson.GERAETE
         const val FEHLER = StandJson.FEHLER
     }
@@ -2038,6 +2041,42 @@ object Napi {
         const val STUMM = AnzeigeJson.STUMM
         const val ID = AnzeigeJson.ID
         const val TEXT = AnzeigeJson.TEXT
+        const val FEHLER = AnzeigeJson.FEHLER
+    }
+
+    /** What plays in parts, a book's chapters or a playlist's songs: [ART] says which, [AN] which one is on, [LANG] seconds. */
+    object AnzeigeFolgeJson {
+        const val FOLGE = "folge"
+        const val ART = AnzeigeJson.ART
+        const val AN = AnzeigeJson.AN
+        const val ZEILEN = BlattJson.ZEILEN
+        const val ID = AnzeigeJson.ID
+        const val TEXT = AnzeigeJson.TEXT
+        const val VON = AnzeigeJson.VON
+        const val LANG = "lang"
+        const val STUMM = AnzeigeJson.STUMM
+        const val FEHLER = AnzeigeJson.FEHLER
+    }
+
+    /** The outlook: today and tomorrow by the hour, then the days that follow. */
+    object AnzeigeWetterJson {
+        const val HEUTE = AnzeigeJson.HEUTE
+        const val MORGEN = AnzeigeJson.MORGEN
+        const val TAGE = "tage"
+        const val WANN = AnzeigeJson.WANN
+        const val ART = AnzeigeJson.ART
+        const val GRAD = AnzeigeJson.GRAD
+        const val REGEN = "regen"
+        const val NAME = AnzeigeJson.NAME
+        const val VON = AnzeigeJson.VON
+        const val BIS = ZertifikateJson.BIS
+        const val STUMM = AnzeigeJson.STUMM
+        const val FEHLER = AnzeigeJson.FEHLER
+    }
+
+    /** How far the household is: another number, and a display asks its page. */
+    object AnzeigeWartenJson {
+        const val STAND = "stand"
         const val FEHLER = AnzeigeJson.FEHLER
     }
 
@@ -2094,6 +2133,9 @@ object Napi {
     val ANZEIGE_REZEPTE = Endpoint(Method.GET, "/napi/anzeige/rezepte", reply = listOf(AnzeigeRezeptJson))
     val ANZEIGE_HOEREN = Endpoint(Method.GET, "/napi/anzeige/hoeren", reply = listOf(AnzeigeHoerenJson))
     val ANZEIGE_VORRAT = Endpoint(Method.GET, "/napi/anzeige/vorrat", reply = listOf(AnzeigeVorratJson))
+    val ANZEIGE_FOLGE = Endpoint(Method.GET, "/napi/anzeige/folge", reply = listOf(AnzeigeFolgeJson))
+    val ANZEIGE_WETTER = Endpoint(Method.GET, "/napi/anzeige/wetter", reply = listOf(AnzeigeWetterJson))
+    val ANZEIGE_WARTEN = Endpoint(Method.GET, "/napi/anzeige/warten", query = listOf(AnzeigeWartenJson.STAND), reply = listOf(AnzeigeWartenJson))
     val ANZEIGE_COVER = Endpoint(Method.GET, "/napi/anzeige/cover")
     val ANZEIGE_BILD = Endpoint(Method.GET, "/napi/anzeige/bild.png")
     val ANZEIGE_TIPP = Endpoint(Method.POST, "/napi/anzeige/tipp", body = listOf(AnzeigeTat.X, AnzeigeTat.Y))
