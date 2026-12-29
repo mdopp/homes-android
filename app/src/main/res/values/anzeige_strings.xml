@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- A display's page (homes#637): read from across the kitchen, so few words. -->
-<resources>
+<resources xmlns:tools="http://schemas.android.com/tools">
     <dimen name="kueche_uhr">88sp</dimen>
     <dimen name="kueche_cover">200dp</dimen>
     <dimen name="kueche_jetzt">88sp</dimen>
@@ -21,6 +21,17 @@
     <string name="anzeige_werden_code">Scanne den Code, den ein Admin in Homes unter „Displays“ zeigt.</string>
     <string name="anzeige_heute_frei">Heute steht nichts an.</string>
     <string name="anzeige_grad">%1$d°</string>
+    <string name="anzeige_innen">innen %1$s</string>
+    <string name="anzeige_uhr">%1$s Uhr</string>
+    <string name="anzeige_wetter_holt">Holt die Vorhersage …</string>
+    <string name="anzeige_wetter_fehlt">Die Vorhersage antwortet gerade nicht. Tippe hier, um es noch einmal zu versuchen.</string>
+    <string name="anzeige_steht_in">Steht in: %1$s · Ändern</string>
+    <string name="anzeige_app">Homes %1$s</string>
+    <string name="anzeige_kapitel">Kapitel</string>
+    <string name="anzeige_lieder">Lieder</string>
+    <string name="anzeige_dauer">%1$d min</string>
+    <string name="anzeige_radio_waehlen">Radiosender auswählen ▸</string>
+    <string name="anzeige_anderes">Etwas anderes zum Hören auswählen ▸</string>
     <string name="anzeige_kalender_fehlt">Der Kalender antwortet gerade nicht.</string>
     <string name="anzeige_einkauf">Einkaufen</string>
     <string name="anzeige_einkauf_zahl">Einkaufen · %1$d</string>
@@ -31,7 +42,6 @@
     <string name="wort_morgen">Morgen</string>
     <string name="anzeige_medien">Medien</string>
     <string name="anzeige_raum">Raum</string>
-    <string name="anzeige_raum_grad">%1$s %2$d°</string>
     <string name="anzeige_raum_leer">In diesem Raum gibt es nichts zu schalten.</string>
     <string name="anzeige_raum_fehlt">Das Zuhause antwortet gerade nicht.</string>
     <string name="anzeige_termine">Termine</string>
@@ -42,7 +52,6 @@
     <string name="anzeige_vorrat_leer">Noch keine Vorschläge da. Schreibt am Handy in Homes unter „Einkauf“ auf, was fehlt. Was ihr davon abhakt, steht danach hier, und ein Tipp setzt es wieder auf die Liste.</string>
     <string name="anzeige_sender_holt">Schaut, welche Sender es gibt …</string>
     <string name="anzeige_sender_fehlt">Die Radiosender antworten gerade nicht. Tippe hier, um es noch einmal zu versuchen.</string>
-    <string name="anzeige_auf">auf %1$s</string>
     <string name="anzeige_laut_prozent">Lautstärke %1$d %%</string>
     <string name="anzeige_leiser">Leiser</string>
     <string name="anzeige_lauter">Lauter</string>
@@ -70,12 +79,11 @@
     <string name="anzeige_verlaengern">Verlängern</string>
     <string name="anzeige_verlaengern_was">%1$s verlängern</string>
     <string name="anzeige_dazu">Wie viele Minuten dazu?</string>
-    <string name="anzeige_dazu_min">+%1$d Min.</string>
+    <string name="anzeige_dazu_min" tools:ignore="PluralsCandidate">+%1$d Min.</string>
     <string name="anzeige_neuer_timer">Neuer Timer: Wofür?</string>
     <string name="anzeige_und_stopp">Und sag „Stop“</string>
-    <string name="anzeige_raum_waehlen">Raum wählen</string>
     <string name="anzeige_wo">Wo steht dieses Display?</string>
-    <string name="anzeige_wo_was">Danach zeigt es die Timer und die Musik aus diesem Raum. Ändern kannst du es, indem du oben auf den Raum tippst.</string>
+    <string name="anzeige_wo_was">Danach zeigt es die Timer und die Musik aus diesem Raum. Ändern kannst du es im Menü.</string>
     <string name="anzeige_abmelden">Display abmelden</string>
     <string name="anzeige_menue_zeichen">≡</string>
     <string name="anzeige_menue">Menü</string>

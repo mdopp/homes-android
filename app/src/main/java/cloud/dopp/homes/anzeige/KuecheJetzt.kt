@@ -14,19 +14,20 @@ import cloud.dopp.homes.R
 /**
  * The bottom of a display says the one thing that counts now, large enough for two metres (owner 2026-12-29: „der nächste timer
  * ist immer sehr klein, obwohl er doch gerade sehr wichtig ist“; gestaltung ADR 0002 rule 30): the next timer, else what plays,
- * else the weather. And the timers that run, behind it.
+ * else nothing: the weather stands in the head. And the timers that run, behind it.
  */
 class KuecheJetzt(private val a: KuecheActivity, private val bild: KuecheBild, private val tun: (tun: String, id: String?, name: String?, sekunden: Int?) -> Unit) {
     private var timer = emptyList<Lage.Timer>()
+    val hatTimer get() = timer.isNotEmpty()
     private val zeilen = LinkedHashMap<String, View>()
 
     fun zeichnen(alle: List<Lage.Timer> = timer) {
         timer = alle
         val l = bild.gezeichnet
-        val s = l?.laeuft?.takeIf { it.hier && (it.spielt || it.wartet) && !bild.menue.medien }
+        val s = l?.laeuft?.takeIf { it.hier && (it.spielt || it.wartet || bild.menue.medien) }
         val t = alle.firstOrNull()
         bild.v<View>(R.id.kueche_jetzt).run {
-            isVisible = t != null || s != null || l?.wetter?.grad != null
+            isVisible = t != null || s != null
             isActivated = t?.fertig == true
         }
         bild.text(R.id.jetzt_duenn, s?.takeIf { t != null }?.let { listOfNotNull(it.titel, it.unter).joinToString(" · ") })
@@ -34,16 +35,14 @@ class KuecheJetzt(private val a: KuecheActivity, private val bild: KuecheBild, p
         when {
             t != null -> timer(t, alle.getOrNull(1))
             s != null -> {
-                worte(s.titel, s.unter, R.dimen.kueche_titel) { bild.menue.hoeren() }
+                worte(s.titel, s.unter ?: a.getString(R.string.wort_pause).takeIf { !s.spielt }, R.dimen.kueche_titel) { bild.menue.hoeren() }
                 zeichen(R.drawable.ic_modul_hoeren)
-                knopf(R.drawable.ic_ctl_pause.takeIf { !s.wartet }, R.string.wort_pause) { tun("musik", null, "pause", null) }
-            }
-            else -> {
-                worte(bild.grad(l?.wetter?.grad).orEmpty(), l?.wetter?.wort, R.dimen.kueche_jetzt) { bild.menue.termine() }
-                zeichen(KuecheBild.ZEICHEN[l?.wetter?.art])
-                knopf(null, R.string.wort_pause) {}
+                bild.hoeren.cover?.let { bild.v<ImageView>(R.id.jetzt_zeichen).setImageBitmap(it) }
+                val (bildchen, wort, was) = if (s.spielt) Triple(R.drawable.ic_ctl_pause, R.string.wort_pause, "pause") else Triple(R.drawable.ic_ctl_play, R.string.wort_weiter, "weiter")
+                knopf(bildchen.takeIf { !s.wartet }, wort) { tun("musik", null, was, null) }
             }
         }
+        bild.hoeren.regler()
         laufende()
     }
 

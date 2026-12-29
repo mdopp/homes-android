@@ -85,7 +85,7 @@ class GleichesDisplayTest {
         b.tippe(soll.getJSONArray("reiter").getString(2))
         assertTrue(worte.getString("drauf"), b.wurzel.alle().any { it is TextView && it.isShownHere() && it.text.toString() == worte.getString("drauf") })
         assertEquals(worte.getString("weg"), b.wurzel.context.getString(R.string.anzeige_weg))
-        assertEquals(listOf("timer", "spielt", "wetter"), soll.getJSONArray("jetzt").worte()) // DisplayTest.whatCountsNow walks them
+        assertEquals(listOf("timer", "spielt"), soll.getJSONArray("jetzt").worte()) // DisplayTest.whatCountsNow walks them
     }
 
     @Test

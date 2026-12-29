@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- The one thing that counts now, read from two metres (gestaltung ADR 0002 rule 30): the next timer, else what plays, else the weather. -->
+<!-- The one thing that counts now, read from two metres (gestaltung ADR 0002 rule 30): the next timer, else what plays, else nothing. -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:id="@+id/kueche_jetzt"
     android:layout_width="match_parent"
@@ -33,7 +33,8 @@
             android:layout_width="72dp"
             android:layout_height="72dp"
             android:layout_marginEnd="@dimen/space_lg"
-            android:importantForAccessibility="no" />
+            android:importantForAccessibility="no"
+            android:scaleType="centerCrop" />
         <LinearLayout
             android:id="@+id/jetzt_worte"
             android:layout_width="0dp"

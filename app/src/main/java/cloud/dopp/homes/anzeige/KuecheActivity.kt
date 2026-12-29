@@ -27,6 +27,7 @@ import cloud.dopp.homes.neu.Version
 import cloud.dopp.homes.ui.HomeActivity
 import java.util.Calendar
 import java.util.concurrent.Executors
+import java.util.concurrent.atomic.AtomicBoolean
 
 /**
  * The kitchen's display (homes#637; owner 2026-12-28: „Always on? Full Screen? Helligkeit über Präsenz und Uhrzeit“): the
@@ -36,6 +37,11 @@ import java.util.concurrent.Executors
 class KuecheActivity : AppCompatActivity() {
     private val main = Handler(Looper.getMainLooper())
     private val holen = Executors.newSingleThreadExecutor()
+    private val horcht = Executors.newSingleThreadExecutor()
+    private val lauscht = AtomicBoolean()
+    private var sichtbar = false
+    private var stand = 0L
+    private var hoert = false
     private lateinit var bild: KuecheBild
     private lateinit var kinder: KinderBild
     private var lage: Lage? = null
@@ -46,7 +52,7 @@ class KuecheActivity : AppCompatActivity() {
     private var jemandAm = 0L
     private var klingel: MediaPlayer? = null
 
-    private val hier by lazy { runCatching { packageManager.getPackageInfo(packageName, 0).versionName }.getOrNull() }
+    internal val hier by lazy { runCatching { packageManager.getPackageInfo(packageName, 0).versionName }.getOrNull() }
 
     /** A display follows every version: it is nobody's phone, and only a tap installs. */
     private fun neuer() = Version.neuer(lage?.app, hier, test = true)
@@ -90,10 +96,12 @@ class KuecheActivity : AppCompatActivity() {
 
     override fun onStart() {
         super.onStart()
+        sichtbar = true
         if (!isFinishing) main.post(takt)
     }
 
     override fun onStop() {
+        sichtbar = false
         main.removeCallbacksAndMessages(null)
         fragtSeit = 0
         klingeln(false)
@@ -102,6 +110,7 @@ class KuecheActivity : AppCompatActivity() {
 
     override fun onDestroy() {
         holen.shutdown()
+        horcht.shutdownNow()
         super.onDestroy()
     }
 
@@ -120,7 +129,8 @@ class KuecheActivity : AppCompatActivity() {
         override fun run() {
             zeichnen()
             val jetzt = SystemClock.elapsedRealtime()
-            if (fragtSeit == 0L || jetzt - fragtSeit >= FRAGEN_MS) {
+            if (fragtSeit == 0L || jetzt - fragtSeit >= if (hoert) RUHIG_MS else FRAGEN_MS) {
+                lauschen()
                 fragtSeit = jetzt
                 val akku = if (jetzt - akkuAm >= AKKU_MS) akku() else null
                 if (akku != null) akkuAm = jetzt
@@ -130,10 +140,34 @@ class KuecheActivity : AppCompatActivity() {
         }
     }
 
+    /**
+     * Homes says at once when something is new: a timer set by voice, another song, the weather somebody asked for. One wait at
+     * a time, only while the page is seen; as long as it works the page is asked for less often.
+     */
+    private fun lauschen() {
+        if (!sichtbar || !lauscht.compareAndSet(false, true)) return
+        horcht.execute {
+            val neu = Display.warten(this, stand)
+            lauscht.set(false)
+            main.post {
+                hoert = neu != null
+                if (neu == null || !sichtbar) return@post
+                if (neu != stand) {
+                    stand = neu
+                    fragtSeit = 0
+                    main.removeCallbacks(takt)
+                    main.post(takt)
+                }
+                lauschen()
+            }
+        }
+    }
+
     private fun zeichnen() {
         val jetzt = SystemClock.elapsedRealtime()
         val timer = lage?.timer(jetzt).orEmpty()
         val ruhe = jetzt - beruehrt
+        bild.menue.gezeigt(jetzt)
         if (ruhe >= bild.menue.bleibt) bild.menue.zu()
         if (lage?.jemand == true) jemandAm = jetzt
         val jemand = lage?.jemand?.let { it || jetzt - jemandAm < GEGANGEN_MS }
@@ -153,7 +187,7 @@ class KuecheActivity : AppCompatActivity() {
             main.post {
                 if (isFinishing || isDestroyed) return@post
                 if (a.weg) return@post abmelden()
-                a.seite?.let { lage = Lage(it, SystemClock.elapsedRealtime()) }
+                a.seite?.let { o -> lage = Lage(o, SystemClock.elapsedRealtime()).also { bild.menue.zeigen(it.wetterBis) } }
                 if (a.seite != null) kinder.zeigen(a.kinder, b)
                 neu.zeigen()
                 val gut = a.seite != null
@@ -186,6 +220,8 @@ class KuecheActivity : AppCompatActivity() {
         val da: () -> Unit = when (was) {
             Holt.REZEPTE -> Display.rezepte(this).let { { bild.menue.rezepte(it) } }
             Holt.HOEREN -> Display.hoeren(this).let { { bild.menue.hoeren(it) } }
+            Holt.FOLGE -> Display.folge(this).let { { bild.menue.folge(it) } }
+            Holt.WETTER -> Display.wetter(this).let { { bild.menue.wetter(it) } }
             Holt.VORRAT -> Display.vorrat(this).let { { bild.menue.vorrat(it) } }
         }
         main.post { if (!isDestroyed) da() }
@@ -229,6 +265,7 @@ class KuecheActivity : AppCompatActivity() {
     private companion object {
         const val SEKUNDE_MS = 1_000L
         const val FRAGEN_MS = 8_000L
+        const val RUHIG_MS = 20_000L
         const val WACH_MS = 60_000L
         const val GEGANGEN_MS = 5 * 60_000L
         const val AKKU_MS = 5 * 60_000L

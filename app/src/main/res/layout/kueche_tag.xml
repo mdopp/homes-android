@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- One of the days that follow: from how cold to how warm, all days on one scale. -->
+<LinearLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:gravity="center_vertical"
+    android:minHeight="56dp"
+    android:orientation="horizontal">
+    <TextView
+        android:id="@+id/tag_name"
+        style="@style/Text.Homes.Headline.Ruhig"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:maxLines="1"
+        android:minEms="6"
+        android:textSize="@dimen/kueche_text" />
+    <ImageView
+        android:id="@+id/tag_zeichen"
+        android:layout_width="44dp"
+        android:layout_height="44dp"
+        android:importantForAccessibility="no" />
+    <TextView
+        android:id="@+id/tag_von"
+        style="@style/Text.Homes.Headline.Ruhig"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:gravity="end"
+        android:maxLines="1"
+        android:minEms="3"
+        android:textColor="@color/gestaltung_muted"
+        android:textSize="@dimen/kueche_text" />
+    <LinearLayout
+        android:id="@+id/tag_balken"
+        android:layout_width="0dp"
+        android:layout_height="12dp"
+        android:layout_marginStart="@dimen/space_md"
+        android:layout_marginEnd="@dimen/space_md"
+        android:layout_weight="1"
+        android:background="@drawable/kueche_balken_grund"
+        android:orientation="horizontal">
+        <Space
+            android:layout_width="0dp"
+            android:layout_height="match_parent" />
+        <View
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:background="@drawable/kueche_balken" />
+        <Space
+            android:layout_width="0dp"
+            android:layout_height="match_parent" />
+    </LinearLayout>
+    <TextView
+        android:id="@+id/tag_bis"
+        style="@style/Text.Homes.Headline"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:gravity="end"
+        android:maxLines="1"
+        android:minEms="2"
+        android:textSize="@dimen/kueche_text" />
+</LinearLayout>

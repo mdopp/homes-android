@@ -35,16 +35,36 @@
                     style="@style/Text.Homes.Headline.Ruhig"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content" />
-                <TextView
-                    android:id="@+id/kueche_raum"
-                    style="@style/Text.Homes.Title.Ruhig"
+                <!-- The weather now, inside and outside; a finger opens what it will be. -->
+                <LinearLayout
+                    android:id="@+id/kueche_wetter"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_gravity="end"
-                    android:minHeight="48dp"
+                    android:background="?attr/selectableItemBackground"
                     android:gravity="center_vertical"
-                    android:textColor="@color/gestaltung_muted"
-                    android:background="?attr/selectableItemBackground" />
+                    android:minHeight="48dp"
+                    android:orientation="horizontal">
+                    <TextView
+                        android:id="@+id/kueche_innen"
+                        style="@style/Text.Homes.Title.Ruhig"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginEnd="@dimen/space_md"
+                        android:textColor="@color/gestaltung_muted" />
+                    <ImageView
+                        android:id="@+id/kueche_himmel"
+                        android:layout_width="56dp"
+                        android:layout_height="56dp"
+                        android:layout_marginEnd="@dimen/space_xs" />
+                    <TextView
+                        android:id="@+id/kueche_aussen"
+                        style="@style/Text.Homes.Hero"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:includeFontPadding="false"
+                        android:textSize="@dimen/kueche_titel" />
+                </LinearLayout>
             </LinearLayout>
         </LinearLayout>
         <TextView
@@ -71,7 +91,6 @@
             android:layout_marginTop="@dimen/space_md"
             android:background="@color/gestaltung_line" />
         <LinearLayout
-            android:id="@+id/kueche_mitte"
             tools:ignore="NestedWeights"
             android:layout_width="match_parent"
             android:layout_height="0dp"
@@ -79,7 +98,6 @@
             android:baselineAligned="false"
             android:orientation="horizontal">
             <LinearLayout
-                android:id="@+id/kueche_links"
                 android:layout_width="0dp"
                 android:layout_height="match_parent"
                 android:layout_weight="1"
@@ -209,6 +227,7 @@
                 </LinearLayout>
             </androidx.core.widget.NestedScrollView>
         </LinearLayout>
+        <include layout="@layout/kueche_regler" />
         <include layout="@layout/kueche_jetzt" />
     </LinearLayout>
     <!-- A child's player instead of all that: a picture from Homes, black on white like the Kobo's. -->

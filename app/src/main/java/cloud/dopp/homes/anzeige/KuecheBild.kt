@@ -5,6 +5,7 @@ import android.util.TypedValue
 import android.view.View
 import android.view.ViewGroup
 import android.widget.FrameLayout
+import android.widget.LinearLayout
 import android.widget.TextView
 import androidx.annotation.ColorRes
 import androidx.annotation.StringRes
@@ -41,11 +42,12 @@ class KuecheBild(
     val menue = KuecheMenue(a, this, tun, holen)
     val hoeren = KuecheHoeren(a, this, tun)
     internal val jetzt = KuecheJetzt(a, this, tun)
+    internal val wetter = KuecheWetter(a, this)
     private val weg = HashSet<String>() // ticked off here, until Homes says the same
 
     init {
         v<View>(R.id.kueche_dazu).isVisible = quer
-        v<View>(R.id.kueche_raum).setOnClickListener { raeume(!waehlt) }
+        v<View>(R.id.kueche_wetter).setOnClickListener { menue.wetter() }
         v<TextView>(R.id.kueche_uhr).setTextSize(TypedValue.COMPLEX_UNIT_PX, a.resources.getDimension(R.dimen.kueche_uhr) / a.resources.configuration.fontScale.coerceAtLeast(1f)) // large as it is
     }
 
@@ -77,8 +79,7 @@ class KuecheBild(
         text(R.id.kueche_tag, SimpleDateFormat("EEEE, d. MMMM", Locale.GERMANY).format(jetzt))
         if (l == null || l === gezeichnet) return this.jetzt.zeichnen(timer)
         gezeichnet = l
-        val raum = l.raum ?: a.getString(R.string.anzeige_raum_waehlen)
-        text(R.id.kueche_raum, if (l.drinnen == null) raum else a.getString(R.string.anzeige_raum_grad, raum, l.drinnen))
+        wetter.kopf(l)
         raeume(waehlt || l.raum == null)
         einkauf(l)
         menue.zeichnen()
@@ -111,6 +112,8 @@ class KuecheBild(
         l.strom?.let { strom(g, it) }
         l.laeuft?.takeIf { !it.hier }?.let { leise(g, a.getString(if (it.spielt) R.string.anzeige_laeuft else R.string.anzeige_pausiert, "${it.raum} · ${it.titel}")) }
         if (l.an.isNotEmpty()) leise(g, a.resources.getQuantityString(R.plurals.anzeige_lichter, l.an.size, l.an.size) + ": " + l.an.joinToString(", "))
+        pille(menue.pillen(g as LinearLayout), a.getString(R.string.anzeige_steht_in, l.raum.orEmpty())) { raeume(true) }
+        a.hier?.let { leise(g, a.getString(R.string.anzeige_app, it)) }
     }
 
     private fun einkauf(l: Lage) {
@@ -170,7 +173,7 @@ class KuecheBild(
 
     // --- the room ----------------------------------------------------------
 
-    /** Where it stands: said once, changed by a tap on its name (owner 2026-12-28). */
+    /** Where it stands: said once, changed in the menu (owner 2026-12-29: „den namen des raums brauchen wir nicht“). */
     private fun raeume(offen: Boolean) {
         waehlt = offen || gezeichnet?.let { it.raum == null } == true
         v<View>(R.id.kueche_wahl).isVisible = waehlt

@@ -4,5 +4,5 @@
   "menue": ["Rezepte", "Timer", "Schrift"],
   "worte": {"drauf": "Hinzufügen", "weg": "Weg"},
   "aufbau": ["uhr", "reiter", "inhalt", "jetzt"],
-  "jetzt": ["timer", "spielt", "wetter"]
+  "jetzt": ["timer", "spielt"]
 }

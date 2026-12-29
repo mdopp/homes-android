@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- One hour of the weather. -->
+<LinearLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="0dp"
+    android:layout_height="wrap_content"
+    android:layout_weight="1"
+    android:gravity="center_horizontal"
+    android:orientation="vertical"
+    android:paddingBottom="@dimen/space_md">
+    <TextView
+        android:id="@+id/stunde_wann"
+        style="@style/Text.Homes.Title.Ruhig"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:maxLines="1"
+        android:textColor="@color/gestaltung_muted" />
+    <ImageView
+        android:id="@+id/stunde_zeichen"
+        android:layout_width="64dp"
+        android:layout_height="64dp"
+        android:importantForAccessibility="no" />
+    <TextView
+        android:id="@+id/stunde_grad"
+        style="@style/Text.Homes.Hero"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:includeFontPadding="false"
+        android:maxLines="1" />
+    <TextView
+        android:id="@+id/stunde_regen"
+        style="@style/Text.Homes.Title.Ruhig"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:maxLines="1"
+        android:textColor="@color/bereich_hoeren" />
+</LinearLayout>

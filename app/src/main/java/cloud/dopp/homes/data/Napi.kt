@@ -2016,7 +2016,7 @@ object Napi {
         const val BOX = AnzeigeHoerenJson.BOX
         const val STUFE = "stufe"
         const val STOPPT = "stoppt"
-        const val FOLGE = AnzeigeFolgeJson.FOLGE
+        const val FOLGE = "folge"
         const val ZEIGEN = "zeigen"
         const val WAS = "was"
         const val GERAETE = UnterwegsJson.GERAETE
@@ -2046,7 +2046,6 @@ object Napi {
 
     /** What plays in parts, a book's chapters or a playlist's songs: [ART] says which, [AN] which one is on, [LANG] seconds. */
     object AnzeigeFolgeJson {
-        const val FOLGE = "folge"
         const val ART = AnzeigeJson.ART
         const val AN = AnzeigeJson.AN
         const val ZEILEN = BlattJson.ZEILEN

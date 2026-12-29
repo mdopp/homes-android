@@ -3,6 +3,7 @@ package cloud.dopp.homes.anzeige
 import android.content.Context
 import androidx.core.content.edit
 import cloud.dopp.homes.data.HomesHttp
+import cloud.dopp.homes.data.Napi.AnzeigeFolgeJson
 import cloud.dopp.homes.data.Napi.AnzeigeHoerenJson
 import cloud.dopp.homes.data.Napi.AnzeigeJson
 import org.json.JSONArray
@@ -31,6 +32,8 @@ class Lage(o: JSONObject, private val am: Long) {
         /** The television's, or another app's, and no music: no radio beside it. */
         val film = o.optBoolean(AnzeigeJson.FILM)
         val cover = HomesHttp.text(o, AnzeigeJson.BILD)
+        /** Its chapters or songs can be asked for ([Folge]). */
+        val folge = o.optBoolean(AnzeigeJson.FOLGE)
     }
 
     /** One kind of what a person has to hear. */
@@ -82,6 +85,9 @@ class Lage(o: JSONObject, private val am: Long) {
     /** A lamp of the room is on: whoever sits still there is still there (owner 2026-12-28). */
     val licht: Boolean = o.optBoolean(AnzeigeJson.LICHT)
 
+    /** Until when ([am]'s clock) the weather is to be seen because somebody asked for it by voice; 0: nobody did. */
+    val wetterBis: Long = o.optJSONObject(AnzeigeJson.ZEIGEN)?.takeIf { it.optString(AnzeigeJson.WAS) == AnzeigeJson.WETTER }?.let { am + it.optLong(AnzeigeJson.REST) } ?: 0
+
     /** The app's newest version, as Homes knows it. */
     val app: String? = HomesHttp.text(o, AnzeigeJson.APP)
     private val stumm = o.optJSONArray(AnzeigeJson.STUMM).texte()
@@ -113,6 +119,26 @@ class Lage(o: JSONObject, private val am: Long) {
         private fun JSONObject.zahl(key: String): Double? = optDouble(key).takeIf { !it.isNaN() }
         internal fun JSONArray?.texte(): List<String> = if (this == null) emptyList() else List(length()) { optString(it) }.filter { it.isNotBlank() }
         internal fun <T> JSONArray?.alle(f: (JSONObject) -> T): List<T> = if (this == null) emptyList() else List(length()) { optJSONObject(it) }.filterNotNull().map(f)
+    }
+}
+
+/** What plays in parts, a book's chapters or a playlist's songs; the one at [an] is on. */
+class Folge(o: JSONObject) {
+    data class Stueck(val id: String, val text: String, val minuten: Int)
+
+    val kapitel = o.optString(AnzeigeFolgeJson.ART) == KAPITEL
+    val an = o.optInt(AnzeigeFolgeJson.AN)
+    val stuecke = with(Lage) {
+        o.optJSONArray(AnzeigeFolgeJson.ZEILEN).alle {
+            Stueck(it.optString(AnzeigeFolgeJson.ID), listOfNotNull(it.optString(AnzeigeFolgeJson.TEXT), HomesHttp.text(it, AnzeigeFolgeJson.VON)).joinToString(" · "), (it.optInt(AnzeigeFolgeJson.LANG) + MINUTE - 1) / MINUTE)
+        }
+    }
+
+    fun gleich(f: Folge?) = f != null && f.an == an && f.stuecke == stuecke
+
+    private companion object {
+        const val KAPITEL = "kapitel"
+        const val MINUTE = 60
     }
 }
 

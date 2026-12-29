@@ -34,6 +34,7 @@ object Display {
     private const val HOST = "display"
 
     private val http by lazy { HomesHttp.client(connect = 5, read = 15) }
+    private val geduldig by lazy { HomesHttp.client(connect = 5, read = 40) } // Homes answers a wait after 25 s
 
     /** What a display's QR code names. */
     data class Code(val server: String, val code: String)
@@ -108,6 +109,18 @@ object Display {
 
     /** What was bought before, blocking; null when Homes gave nothing. */
     fun vorrat(ctx: Context): List<String>? = lesen(ctx, Napi.ANZEIGE_VORRAT) { o -> with(Lage) { o.optJSONArray(Napi.AnzeigeVorratJson.VORRAT).texte() } }
+
+    /** The chapters or songs of what plays in the room, blocking; null when Homes gave nothing. */
+    fun folge(ctx: Context): Folge? = lesen(ctx, Napi.ANZEIGE_FOLGE) { o -> o.takeIf { !it.optBoolean(Napi.AnzeigeFolgeJson.STUMM) }?.let(::Folge) }
+
+    /** What the weather will be, blocking; null when Homes gave nothing. */
+    fun wetter(ctx: Context): Ausblick? = lesen(ctx, Napi.ANZEIGE_WETTER, ::Ausblick)
+
+    /** Blocks until the household is further than [stand], or for a while; null when Homes did not answer. */
+    fun warten(ctx: Context, stand: Long): Long? {
+        val r = Napi.ANZEIGE_WARTEN.request(Tresor.lesen(ctx, SERVER) ?: return null, Tresor.lesen(ctx, KEY) ?: return null, Napi.ANZEIGE_WARTEN.target(stand.toString()))
+        return HomesHttp.rufe(geduldig, r, null, null) { status, body -> if (status == HttpURLConnection.HTTP_OK) HomesHttp.json(body)?.optLong(Napi.AnzeigeWartenJson.STAND) else null }
+    }
 
     private fun <T> lesen(ctx: Context, was: Napi.Endpoint, f: (JSONObject) -> T?): T? {
         val r = was.request(Tresor.lesen(ctx, SERVER) ?: return null, Tresor.lesen(ctx, KEY) ?: return null)
