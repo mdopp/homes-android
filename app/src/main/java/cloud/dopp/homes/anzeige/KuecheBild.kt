@@ -92,7 +92,8 @@ class KuecheBild(
         if (l == null || (l === gezeichnet && platz == zeilen)) return
         zeilen = platz
         gezeichnet = l
-        text(R.id.kueche_raum, l.raum ?: a.getString(R.string.anzeige_raum_waehlen))
+        val raum = l.raum ?: a.getString(R.string.anzeige_raum_waehlen)
+        text(R.id.kueche_raum, l.drinnen?.let { a.getString(R.string.anzeige_raum_grad, raum, it) } ?: raum)
         raeume(waehlt || l.raum == null)
         wetter(l.wetter)
         kalender(l)

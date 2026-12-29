@@ -1981,6 +1981,7 @@ object Napi {
         const val LAEUFT = Brett.LAEUFT
         const val STROM = "strom"
         const val WETTER = "wetter"
+        const val DRINNEN = "drinnen"
         const val GRAD = "grad"
         const val ART = NotizJson.ART
         const val WORT = "wort"

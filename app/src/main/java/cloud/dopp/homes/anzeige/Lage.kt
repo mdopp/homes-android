@@ -19,6 +19,8 @@ class Lage(o: JSONObject, private val am: Long) {
     class Timer(val id: String, val name: String?, val rest: Long, val steht: Boolean, val stimme: Boolean)
 
     val raum: String? = HomesHttp.text(o, AnzeigeJson.RAUM)
+    /** Degrees in the room, where it has a thermometer. */
+    val drinnen = o.zahl(AnzeigeJson.DRINNEN)?.toInt()
     val raeume: List<String> = o.optJSONArray(AnzeigeJson.RAEUME).texte()
     val heute = o.optJSONArray(AnzeigeJson.HEUTE).alle(::termin)
     val morgen = o.optJSONArray(AnzeigeJson.MORGEN).alle(::termin)
