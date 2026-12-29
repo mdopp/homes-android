@@ -285,7 +285,7 @@ class AustauschActivity : AppCompatActivity() {
             runOnUiThread {
                 setzt = false
                 if (isFinishing || isDestroyed) return@runOnUiThread
-                freigeben.isEnabled = true
+                freigeben.isEnabled = !vorbei // over meanwhile: a late answer switches nothing on again
                 freigeben.text = getString(R.string.austausch_freigeben)
                 when {
                     a is Antwort.Ok -> {

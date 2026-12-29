@@ -6,6 +6,7 @@ import android.view.Gravity
 import android.view.View
 import android.view.ViewGroup
 import android.widget.FrameLayout
+import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.TextView
 import androidx.annotation.ColorRes
@@ -93,6 +94,7 @@ class KuecheBild(
         gezeichnet = l
         text(R.id.kueche_raum, l.raum ?: a.getString(R.string.anzeige_raum_waehlen))
         raeume(waehlt || l.raum == null)
+        wetter(l.wetter)
         kalender(l)
         einkauf(l)
         laeuft(l)
@@ -105,6 +107,18 @@ class KuecheBild(
     private fun platz(timer: Boolean): Int =
         if (breit) ((a.resources.configuration.screenHeightDp - DRUMHERUM - (schrift - 1) * MEHR - (if (timer) TIMER * schrift else 0f) - if (neu.isVisible) ZEILE else 0) / maxOf(ZEILE.toFloat(), schrift * SATZ)).toInt().coerceIn(1, 12) else ZEILEN
 
+    private fun wetter(w: Lage.Wetter?) {
+        v<View>(R.id.kueche_wetter).isVisible = w?.grad != null
+        text(R.id.wetter_grad, w?.grad?.let { a.getString(R.string.anzeige_grad, it).replace('-', '−') })
+        text(R.id.wetter_wort, w?.wort)
+        val zeichen = ZEICHEN[w?.art]
+        v<ImageView>(R.id.wetter_zeichen).run {
+            isVisible = zeichen != null
+            if (zeichen != null) setImageResource(zeichen)
+        }
+        text(R.id.kueche_heute_kopf, listOfNotNull(a.getString(R.string.wort_heute), w?.heute).joinToString(" · "))
+    }
+
     private fun kalender(l: Lage) {
         val g = v<ViewGroup>(R.id.kueche_heute)
         g.removeAllViews()
@@ -116,7 +130,8 @@ class KuecheBild(
             g.addView(z)
         }
         if (l.heute.isEmpty()) leise(g, if (l.fehlt("kalender")) R.string.anzeige_kalender_fehlt else R.string.anzeige_heute_frei)
-        if (l.morgen.isNotEmpty() && !knapp) leise(g, a.getString(R.string.anzeige_morgen, l.morgen.joinToString(", ") { it.text }))
+        val morgen = listOfNotNull(l.wetter?.morgen, l.morgen.joinToString(", ") { it.text }.ifEmpty { null })
+        if (morgen.isNotEmpty() && !knapp) leise(g, a.getString(R.string.anzeige_morgen, morgen.joinToString(" · ")))
     }
 
     private fun einkauf(l: Lage) {
@@ -213,7 +228,8 @@ class KuecheBild(
         alle.zip(g.children.toList()).forEach { (t, k) ->
             val fertig = !t.steht && t.rest <= 0
             k.isActivated = fertig
-            k.findViewById<TextView>(R.id.timer_name).text = t.name ?: a.getString(if (fertig) R.string.anzeige_fertig else R.string.anzeige_timer)
+            val name = t.name ?: a.getString(if (fertig) R.string.anzeige_fertig else R.string.anzeige_timer)
+            k.findViewById<TextView>(R.id.timer_name).text = if (fertig && t.stimme) a.getString(R.string.anzeige_sag_stopp, name) else name
             k.findViewById<TextView>(R.id.timer_rest).text = Lage.uhr(if (fertig) -t.rest else t.rest)
             k.findViewById<View>(R.id.timer_pause).isVisible = !fertig
             k.findViewById<TextView>(R.id.timer_weg).setText(if (fertig) R.string.wort_aus_knopf else R.string.anzeige_weg)
@@ -283,6 +299,14 @@ class KuecheBild(
     }
 
     internal companion object {
+        /** Home Assistant's conditions; one without a sign is said in words only. */
+        val ZEICHEN = mapOf(
+            "sunny" to R.drawable.ic_wetter_sonne, "clear-night" to R.drawable.ic_wetter_nacht, "partlycloudy" to R.drawable.ic_wetter_teils,
+            "cloudy" to R.drawable.ic_wetter_wolke, "fog" to R.drawable.ic_wetter_nebel, "rainy" to R.drawable.ic_wetter_regen,
+            "pouring" to R.drawable.ic_wetter_regen, "snowy" to R.drawable.ic_wetter_schnee, "snowy-rainy" to R.drawable.ic_wetter_schnee,
+            "hail" to R.drawable.ic_wetter_schnee, "lightning" to R.drawable.ic_wetter_gewitter, "lightning-rainy" to R.drawable.ic_wetter_gewitter,
+            "windy" to R.drawable.ic_wetter_wind, "windy-variant" to R.drawable.ic_wetter_wind,
+        )
         const val VOLL = ViewGroup.LayoutParams.MATCH_PARENT
         const val BREIT = 700
         const val STARK = 0x4D

@@ -54,6 +54,38 @@
                 android:includeFontPadding="false"
                 android:letterSpacing="-0.03" />
             <LinearLayout
+                android:id="@+id/kueche_wetter"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal"
+                android:gravity="center_vertical"
+                android:layout_marginEnd="@dimen/space_xl"
+                android:visibility="gone">
+                <ImageView
+                    android:id="@+id/wetter_zeichen"
+                    android:layout_width="64dp"
+                    android:layout_height="64dp"
+                    android:importantForAccessibility="no"
+                    android:layout_marginEnd="@dimen/space_md" />
+                <LinearLayout
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical">
+                    <TextView
+                        android:id="@+id/wetter_grad"
+                        style="@style/Text.Homes.Hero"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:includeFontPadding="false" />
+                    <TextView
+                        android:id="@+id/wetter_wort"
+                        style="@style/Text.Homes.Title.Ruhig"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:textColor="@color/gestaltung_muted" />
+                </LinearLayout>
+            </LinearLayout>
+            <LinearLayout
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:orientation="vertical">
@@ -214,6 +246,7 @@
                         android:layout_weight="1"
                         android:layout_marginEnd="@dimen/space_md">
                         <TextView
+                            android:id="@+id/kueche_heute_kopf"
                             style="@style/Text.Homes.Title.Ruhig"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"

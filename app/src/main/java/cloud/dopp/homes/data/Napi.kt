@@ -1980,6 +1980,10 @@ object Napi {
         const val EINKAUF = KannKey.EINKAUF
         const val LAEUFT = Brett.LAEUFT
         const val STROM = "strom"
+        const val WETTER = "wetter"
+        const val GRAD = "grad"
+        const val ART = NotizJson.ART
+        const val WORT = "wort"
         const val AN = "an"
         const val TIMER = "timer"
         const val JEMAND = "jemand"
@@ -2001,6 +2005,7 @@ object Napi {
         const val NAME = FuerDichJson.NAME
         const val REST = "rest"
         const val STEHT = "steht"
+        const val STIMME = "stimme"
         const val FEHLER = StandJson.FEHLER
     }
 
@@ -2024,6 +2029,7 @@ object Napi {
         const val NAME = AnzeigeJson.NAME
         const val RAUM = AnzeigeJson.RAUM
         const val RAEUME = AnzeigeJson.RAEUME
+        const val STIMMEN = "stimmen"
         const val DOSEN = "dosen"
         const val DOSE = "dose"
         const val FRAGEN = GaesteJson.FRAGEN

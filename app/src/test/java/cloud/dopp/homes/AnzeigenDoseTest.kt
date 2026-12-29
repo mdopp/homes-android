@@ -35,9 +35,12 @@ class AnzeigenDoseTest {
 
     @Volatile private var dose: String? = null
 
+    @Volatile private var stimmeIn = "Bad"
+
     private fun seite(mehr: String = "") = MockResponse().setBody(
         """{"anzeigen":[{"id":"a","raum":"Küche"${dose?.let { ""","dose":"$it"""" } ?: ""","fragen":true"""}}],"raeume":["Bad","Küche"],
-        "dosen":[{"id":"switch.bad","name":"Badlüfter (Bad)","raum":"Bad"},{"id":"switch.kaffee","name":"Kaffee (Küche)","raum":"Küche"},{"id":"switch.schrank","name":"Schranklicht (Küche)","raum":"Küche"}]$mehr}""",
+        "dosen":[{"id":"switch.bad","name":"Badlüfter (Bad)","raum":"Bad"},{"id":"switch.kaffee","name":"Kaffee (Küche)","raum":"Küche"},{"id":"switch.schrank","name":"Schranklicht (Küche)","raum":"Küche"}],
+        "stimmen":[{"id":"timer_list.v","name":"Flora","raum":"$stimmeIn"}]$mehr}""",
     )
 
     private val server = MockWebServer().apply {
@@ -45,6 +48,7 @@ class AnzeigenDoseTest {
             override fun dispatch(request: RecordedRequest): MockResponse {
                 if (request.method == "GET") return seite()
                 val o = JSONObject(request.body.readUtf8()).also(gebeten::add)
+                if (o.getString("tun") == "stimme") stimmeIn = "Küche"
                 if (o.getString("tun") == "dose") dose = o.getString("name")
                 return seite(if (o.getString("tun") == "pruefen" && o.getString("name") == "switch.schrank") ""","vorsicht":"Daran hängt wohl eine Lampe."""" else if (o.getString("tun") == "neu") ""","zahl":"482913","seite":"https://www.example.org/gast/display#GEHEIM"""" else "")
             }
@@ -72,6 +76,43 @@ class AnzeigenDoseTest {
         assertTrue(a.window.decorView.isShown)
     }
 
+    /** The room pairs them: what moving the device means is said before (owner 2026-12-29). */
+    @Test
+    @org.robolectric.annotation.GraphicsMode(org.robolectric.annotation.GraphicsMode.Mode.NATIVE)
+    fun aVoiceDeviceIsPaired() {
+        dose = "switch.kaffee"
+        val ctx = ApplicationProvider.getApplicationContext<Context>()
+        ctx.getSharedPreferences("homes_server", Context.MODE_PRIVATE).edit().putString("base_url", server.url("/").toString().trimEnd('/')).commit()
+        TokenStore.backend = ctx.getSharedPreferences("test_tokens", Context.MODE_PRIVATE)
+        TokenStore.save(ctx, "homes_device_TESTTOKEN123")
+        Vorrat.leeren(ctx)
+        val a = Robolectric.buildActivity(AnzeigenActivity::class.java).setup().get()
+        fun zeile() = alle(a.window.decorView).filterIsInstance<TextView>().firstOrNull { it.text.toString() == "Küche" }
+        warte { zeile() != null }
+        var v: View? = zeile()
+        while (v != null && !v.hasOnClickListeners()) v = v.parent as? View
+        v!!.performClick()
+        val menue = bis { "Sprachgerät" in it }
+        bild(menue, "anzeigen-menue")
+        tippe(menue, "Sprachgerät")
+        tippe(bis { "Flora · steht in: Bad" in it }, "Flora · steht in: Bad")
+        val ja = bis { "Koppeln" in it }
+        assertTrue(worte(ja).any { "Raum Küche" in it })
+        bild(ja, "anzeigen-koppeln")
+        assertTrue("nothing moves before the yes", gebeten.isEmpty())
+        tippe(ja, "Koppeln")
+        warte { alle(a.window.decorView).any { it is TextView && "Flora hört mit" in it.text } }
+        assertEquals("a", gebeten.single().getString("id"))
+        assertEquals("timer_list.v", gebeten.single().getString("name"))
+    }
+
+    private fun bild(d: Dialog, name: String) {
+        val v = d.window!!.decorView
+        val b = android.graphics.Bitmap.createBitmap(v.width, v.height, android.graphics.Bitmap.Config.ARGB_8888)
+        v.draw(android.graphics.Canvas(b))
+        java.io.File("build/widget-preview").apply { mkdirs() }.resolve("$name.png").outputStream().use { b.compress(android.graphics.Bitmap.CompressFormat.PNG, 100, it) }
+    }
+
     /** The address below the code, for a tablet whose camera reads none (owner 2026-12-28). */
     @Test
     @org.robolectric.annotation.GraphicsMode(org.robolectric.annotation.GraphicsMode.Mode.NATIVE)
@@ -87,10 +128,7 @@ class AnzeigenDoseTest {
         val d = bis { "www.example.org/gast/display" in it }
         assertTrue("six digits for a display without a camera", worte(d).any { "482\u00a0913" in it })
         assertTrue("the code itself is never shown to be typed", worte(d).none { "GEHEIM" in it })
-        val v = d.window!!.decorView
-        val b = android.graphics.Bitmap.createBitmap(v.width, v.height, android.graphics.Bitmap.Config.ARGB_8888)
-        v.draw(android.graphics.Canvas(b))
-        java.io.File("build/widget-preview").apply { mkdirs() }.resolve("anzeigen-code.png").outputStream().use { b.compress(android.graphics.Bitmap.CompressFormat.PNG, 100, it) }
+        bild(d, "anzeigen-code")
     }
 
     private fun bis(da: (List<String>) -> Boolean): Dialog {

@@ -137,7 +137,7 @@ class KuecheActivity : AppCompatActivity() {
         val l = Licht.jetzt(Calendar.getInstance()[Calendar.HOUR_OF_DAY], jemand, lage?.licht == true, timer.isNotEmpty() || bild.menue.offen || ruhe < WACH_MS)
         if (window.attributes.screenBrightness != l.wert) window.attributes = window.attributes.apply { screenBrightness = l.wert }
         bild.zeichnen(lage, timer, l)
-        klingeln(timer.any { !it.steht && it.rest <= 0 && it.rest > -KLINGELN_MS })
+        klingeln(timer.any { !it.stimme && !it.steht && it.rest <= 0 && it.rest > -KLINGELN_MS })
     }
 
     private fun tun(tun: String, id: String?, name: String?, sekunden: Int?) = fragen(vonHand = true) { Display.tun(this, tun, id, name, sekunden) }

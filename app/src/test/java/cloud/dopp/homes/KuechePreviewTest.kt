@@ -31,7 +31,10 @@ class KuechePreviewTest {
     @Config(qualifiers = "w1280dp-h800dp-land-night-mdpi")
     fun wide() {
         draw("quer", SEITE)
-        draw("timer", mit("timer", """[{"id":"a","name":"Nudeln","rest":272000,"steht":false},{"id":"b","rest":-4000,"steht":false},{"id":"c","name":"Kuchen","rest":1810000,"steht":true}]"""))
+        draw("timer", mit("timer", """[{"id":"a","name":"Nudeln","rest":272000,"steht":false},{"id":"b","rest":-4000,"steht":false,"stimme":true},{"id":"c","name":"Kuchen","rest":1810000,"steht":true}]"""))
+        listOf("sunny" to "sonnig", "clear-night" to "klar", "partlycloudy" to "leicht bewölkt", "cloudy" to "bewölkt", "snowy" to "Schnee", "lightning" to "Gewitter", "fog" to "neblig", "windy" to "windig").forEach { (art, wort) ->
+            draw("wetter-$art", mit("wetter", """{"grad":-12,"art":"$art","wort":"$wort"}"""))
+        }
         draw("raum", mit("raum", "\"\""))
         draw("neu", SEITE) { neu.run { text = "Version 4.1.99 ist da · Aktualisieren"; visibility = View.VISIBLE } }
         menue("quer")
@@ -84,7 +87,7 @@ class KuechePreviewTest {
     @Test
     @Config(qualifiers = "w411dp-h891dp-port-night-xhdpi")
     fun thePhonesList() = listOf(
-        "liste" to """{"anzeigen":[{"id":"a","raum":"Küche","dose":"switch.k","akku":64},{"id":"b","raum":""}],"raeume":["Küche"],"dosen":[{"id":"switch.k","name":"Steckdose Küche"}]}""",
+        "liste" to """{"anzeigen":[{"id":"a","raum":"Küche","dose":"switch.k","akku":64},{"id":"b","raum":""}],"raeume":["Küche"],"dosen":[{"id":"switch.k","name":"Steckdose Küche"}],"stimmen":[{"id":"timer_list.v","name":"Flora","raum":"Küche"}]}""",
         "keins" to """{"anzeigen":[],"raeume":[],"dosen":[]}""",
     ).forEach { (tag, o) ->
         val ctx = ApplicationProvider.getApplicationContext<android.content.Context>()
@@ -122,7 +125,7 @@ class KuechePreviewTest {
     private companion object {
         const val REZEPTE = """{"rezepte":[{"titel":"Waffeln","zutaten":["500 g Mehl"],"schritte":[]},{"titel":"Lasagne","portionen":4,"zutaten":["500 g Hackfleisch","1 Zwiebel","2 Dosen Tomaten","250 g Lasagneplatten","150 g Käse"],
             "schritte":["Zwiebel würfeln und mit dem Hackfleisch kräftig anbraten.","Tomaten dazugeben und 20 Minuten köcheln lassen.","Soße und Platten abwechselnd in die Form schichten, den Käse darüber streuen.","Bei 180 Grad 35 bis 40 Minuten backen."]}]}"""
-        const val SEITE = """{"raum":"Küche","raeume":["Bad","Büro","Flur","Küche","Wohnzimmer"],"heute":[{"text":"Chorprobe","wann":"18:30"},{"text":"Oma anrufen","wann":"20:00"}],
+        const val SEITE = """{"raum":"Küche","wetter":{"grad":8,"art":"rainy","wort":"Regen","heute":"3 bis 9°, Regen","morgen":"−2 bis 4°, bewölkt"},"raeume":["Bad","Büro","Flur","Küche","Wohnzimmer"],"heute":[{"text":"Chorprobe","wann":"18:30"},{"text":"Oma anrufen","wann":"20:00"}],
             "morgen":[{"text":"Papiertonne","wann":""}],"einkauf":[{"id":"1","text":"Milch"},{"id":"2","text":"Zitronen"},{"id":"3","text":"Hefe"},{"id":"4","text":"Butter"},{"id":"5","text":"Mehl"},{"id":"6","text":"Eier"},{"id":"7","text":"Salz"}],
             "laeuft":{"raum":"Küche","titel":"Nordwind","von":"Glasperlen","spielt":true},"strom":{"sonne":1800,"haus":900,"netz":-100,"akku":72},"an":["Decke Küche","Flur","Sofa","Leselampe","Bad","Treppe"],"timer":[]}"""
     }

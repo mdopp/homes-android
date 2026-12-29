@@ -12,8 +12,11 @@ class Lage(o: JSONObject, private val am: Long) {
     class Termin(val text: String, val wann: String)
     class Ding(val id: String, val text: String)
     class Laeuft(val raum: String, val titel: String, val von: String?, val spielt: Boolean)
+    /** The rough weather; [heute] and [morgen] in Homes' words, „2 bis 7°, Regen“. */
+    class Wetter(val grad: Int?, val art: String?, val wort: String?, val heute: String?, val morgen: String?)
     class Strom(val sonne: Double?, val haus: Double?, val netz: Double?, val akku: Double?)
-    class Timer(val id: String, val name: String?, val rest: Long, val steht: Boolean)
+    /** [stimme]: the room's voice device keeps it and rings, not the display. */
+    class Timer(val id: String, val name: String?, val rest: Long, val steht: Boolean, val stimme: Boolean)
 
     val raum: String? = HomesHttp.text(o, AnzeigeJson.RAUM)
     val raeume: List<String> = o.optJSONArray(AnzeigeJson.RAEUME).texte()
@@ -22,6 +25,10 @@ class Lage(o: JSONObject, private val am: Long) {
     val einkauf = o.optJSONArray(AnzeigeJson.EINKAUF).alle { Ding(it.optString(AnzeigeJson.ID), it.optString(AnzeigeJson.TEXT)) }
     val laeuft = o.optJSONObject(AnzeigeJson.LAEUFT)?.let {
         Laeuft(it.optString(AnzeigeJson.RAUM), it.optString(AnzeigeJson.TITEL), HomesHttp.text(it, AnzeigeJson.VON), it.optBoolean(AnzeigeJson.SPIELT))
+    }
+    val wetter = o.optJSONObject(AnzeigeJson.WETTER)?.let {
+        fun t(key: String) = HomesHttp.text(it, key)
+        Wetter(it.zahl(AnzeigeJson.GRAD)?.toInt(), t(AnzeigeJson.ART), t(AnzeigeJson.WORT), t(AnzeigeJson.HEUTE), t(AnzeigeJson.MORGEN))
     }
     val strom = o.optJSONObject(AnzeigeJson.STROM)?.let {
         Strom(it.zahl(AnzeigeJson.SONNE), it.zahl(AnzeigeJson.HAUS), it.zahl(AnzeigeJson.NETZ), it.zahl(AnzeigeJson.AKKU))
@@ -38,14 +45,14 @@ class Lage(o: JSONObject, private val am: Long) {
     val app: String? = HomesHttp.text(o, AnzeigeJson.APP)
     private val stumm = o.optJSONArray(AnzeigeJson.STUMM).texte()
     private val timer = o.optJSONArray(AnzeigeJson.TIMER).alle {
-        Timer(it.optString(AnzeigeJson.ID), HomesHttp.text(it, AnzeigeJson.NAME), it.optLong(AnzeigeJson.REST), it.optBoolean(AnzeigeJson.STEHT))
+        Timer(it.optString(AnzeigeJson.ID), HomesHttp.text(it, AnzeigeJson.NAME), it.optLong(AnzeigeJson.REST), it.optBoolean(AnzeigeJson.STEHT), it.optBoolean(AnzeigeJson.STIMME))
     }
 
     /** Homes did not reach [was]: never the same as nothing there. */
     fun fehlt(was: String) = was in stumm
 
     /** The timers with what is left at [jetzt]; below zero one rings. */
-    fun timer(jetzt: Long): List<Timer> = timer.map { if (it.steht) it else Timer(it.id, it.name, it.rest - (jetzt - am), false) }
+    fun timer(jetzt: Long): List<Timer> = timer.map { if (it.steht) it else Timer(it.id, it.name, it.rest - (jetzt - am), false, it.stimme) }
 
     private fun termin(o: JSONObject) = Termin(o.optString(AnzeigeJson.TEXT), o.optString(AnzeigeJson.WANN))
 

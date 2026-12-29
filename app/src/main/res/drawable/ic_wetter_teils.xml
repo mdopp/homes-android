@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp" android:height="24dp" android:viewportWidth="24" android:viewportHeight="24">
+    <path android:pathData="M8.5,4a4.2,4.2 0 1 0 0,8.4a4.2,4.2 0 1 0 0,-8.4z" android:fillColor="@color/energie_solar" />
+    <path android:pathData="M8.5,0.9v1.3M1.6,8.2h1.3M3.6,3.3l0.9,0.9M13.4,3.3l-0.9,0.9" android:strokeColor="@color/energie_solar" android:strokeWidth="1.8" android:strokeLineCap="round" />
+    <path android:pathData="M8.0,20.5h9.5a4,4 0 0 0 0.6,-7.95a5.6,5.6 0 0 0 -10.7,-1.2a4.6,4.6 0 0 0 0.6,9.15z" android:fillColor="@color/gestaltung_ink" />
+</vector>

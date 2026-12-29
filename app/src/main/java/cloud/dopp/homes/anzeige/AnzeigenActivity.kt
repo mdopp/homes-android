@@ -67,10 +67,30 @@ class AnzeigenActivity : Blatt(R.string.anzeigen, "anzeigen", Napi.ANZEIGEN) {
         }
     }
 
+    /** The room pairs a voice device with the display: choosing one moves it there (owner 2026-12-29). */
+    private fun stimme(o: JSONObject, d: JSONObject) {
+        val hier = raum(d)
+        val alle = objekte(o, AnzeigenJson.STIMMEN)
+        val worte = alle.map {
+            val name = it.optString(AnzeigenJson.NAME)
+            HomesHttp.text(it, AnzeigenJson.RAUM)?.let { r -> getString(R.string.anzeigen_stimme_in, name, r) } ?: getString(R.string.anzeigen_stimme_ohne_raum, name)
+        }
+        val jetzt = alle.indexOfFirst { it.optString(AnzeigenJson.RAUM) == hier }
+        Frage.wahl(this, R.string.anzeigen_stimme_frage, worte, jetzt) { i ->
+            val name = alle[i].optString(AnzeigenJson.NAME)
+            if (alle[i].optString(AnzeigenJson.RAUM) == hier) return@wahl
+            Frage.ja(this, name, getString(R.string.anzeigen_stimme_umziehen, name, hier), ActionItem(R.string.wort_koppeln, icon = R.drawable.ic_mikro)) {
+                tun("stimme", d.optString(AnzeigenJson.ID), alle[i].optString(AnzeigenJson.ID))
+            }
+        }
+    }
+
     private fun raum(d: JSONObject) = HomesHttp.text(d, AnzeigenJson.RAUM) ?: getString(R.string.anzeigen_ohne_raum)
 
     private fun stand(o: JSONObject, d: JSONObject): String = listOfNotNull(
         if (d.has(AnzeigenJson.AKKU)) getString(R.string.anzeigen_akku, d.optInt(AnzeigenJson.AKKU)) else null,
+        objekte(o, AnzeigenJson.STIMMEN).firstOrNull { d.optString(AnzeigenJson.RAUM).isNotEmpty() && it.optString(AnzeigenJson.RAUM) == d.optString(AnzeigenJson.RAUM) }
+            ?.let { getString(R.string.anzeigen_stimme_hier, it.optString(AnzeigenJson.NAME)) },
         HomesHttp.text(d, AnzeigenJson.DOSE)?.let { id -> getString(R.string.anzeigen_laedt_an, dosen(o).firstOrNull { it.first == id }?.second ?: id) },
     ).joinToString(" · ").ifEmpty { getString(R.string.anzeigen_dose_keine) }
 
@@ -88,6 +108,10 @@ class AnzeigenActivity : Blatt(R.string.anzeigen, "anzeigen", Napi.ANZEIGEN) {
                 ActionItem(R.string.kinder, icon = R.drawable.ic_modul_podcasts, unter = R.string.kinder_unter) to {
                     startActivity(KinderActivity.fuer(this, id))
                 },
+            ) + listOfNotNull(
+                (ActionItem(R.string.anzeigen_stimme, icon = R.drawable.ic_mikro, unter = R.string.anzeigen_stimme_unter) to { stimme(o, d) })
+                    .takeIf { HomesHttp.text(d, AnzeigenJson.RAUM) != null && objekte(o, AnzeigenJson.STIMMEN).isNotEmpty() },
+            ) + listOf(
                 ActionItem(R.string.anzeigen_dose, icon = R.drawable.ic_laden) to {
                     dose(o, d)
                 },
