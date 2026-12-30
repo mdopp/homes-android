@@ -65,6 +65,13 @@ class FeedTest {
         assertTrue("a page is no feed", runCatching { lesen("<html><body>nein<br></body></html>") }.getOrNull().orEmpty().isEmpty())
     }
 
+    /** Words without a tag, each chapter on a line of its own and its time behind it (owner 2026-12-30). */
+    @Test
+    fun chaptersInPlainLines() {
+        val f = lesen("<rss><channel>" + item("<guid>a</guid><description>Heute mit Mia:\n\nRate mal (05:18)\nDer Mond (10:18)\nBen lacht (50:42) Von Kim.</description>" + ton()) + "</channel></rss>")
+        assertEquals(listOf("Anfang", "Rate mal", "Der Mond", "Ben lacht"), f.single().marken.map { it.titel })
+    }
+
     /** Where the chapters are, Podigee's way too, and those its words name, also when only the long text has them. */
     @Test
     fun chaptersTheFeedSpeaksOf() {

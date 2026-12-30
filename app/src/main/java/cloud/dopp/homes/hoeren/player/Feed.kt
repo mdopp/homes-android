@@ -110,7 +110,10 @@ object Feed {
 
     /** The time marks in any of its words. */
     private fun marken(worte: Map<String, String>, dauer: Double): List<Kapitel> =
-        WORUM.mapNotNull { worte[it] }.distinct().firstNotNullOfOrNull { h -> if (':' in h) Kapitel.ausText(klar(h), dauer).ifEmpty { null } else null }.orEmpty()
+        WORUM.mapNotNull { worte[it] }.distinct().firstNotNullOfOrNull { h -> if (':' in h) Kapitel.ausText(klar(zeilen(h)), dauer).ifEmpty { null } else null }.orEmpty()
+
+    /** Words without any tag have their lines as they are, and HTML would run them together. */
+    private fun zeilen(h: String) = if ('<' in h) h else h.replace("\n", "<br>")
 
     private val LEER = Regex("""\s*\n\s*""")
 

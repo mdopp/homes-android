@@ -29,6 +29,12 @@ data class Kapitel(val start: Double, val titel: String) {
         private const val MARKEN = 3
         private val MARKE = Regex("""^\W*(?:\d{1,2}\.\s+)?\W*((?:\d{1,2}:)?\d{1,2}:\d{2})(?!:?\d)(?!\s*Uhr)[\s)\]|:–—-]*(\S.*)$""")
 
+        /** „Rate mal (05:18)“, as the WDR writes them; who made it may stand behind. */
+        private val HINTEN = Regex("""^[\s•*–-]*(\S.*?)\s*[(\[]((?:\d{1,2}:)?\d{1,2}:\d{2})[)\]][.\s]*(?:[Vv]on .{1,80})?$""")
+
+        /** So long before the first mark there is a chapter of its own. */
+        private const val LANGER_ANFANG = 60.0
+
         fun aus(o: JSONObject) = Kapitel(o.optDouble(START, 0.0), o.optString(TITEL))
 
         /** The one [wo] is in; -1 before the first or without any. */
@@ -80,14 +86,17 @@ data class Kapitel(val start: Double, val titel: String) {
         }
 
         /**
-         * The time marks publishers write into an episode's words, one a line („(12:30) Thema“, „1:02:03 - Thema“): of
+         * The time marks publishers write into an episode's words, one a line („(12:30) Thema“, „1:02:03 - Thema“, „Thema (12:30)“): of
          * Germany's 150 most heard podcasts one in six does (2026-12-24). Three at least, in their order and within [dauer].
          */
         fun ausText(text: String, dauer: Double): List<Kapitel> {
-            val ks = text.lineSequence().mapNotNull { z -> MARKE.find(z)?.let { Kapitel(Feed.dauer(it.groupValues[1]), it.groupValues[2]) } }.toList()
+            val ks = text.lineSequence().mapNotNull(::marke).toList()
             val stimmt = ks.size >= MARKEN && ks.zipWithNext().all { (a, b) -> a.start < b.start } && (dauer == 0.0 || ks.last().start < dauer)
-            return if (stimmt) ordnen(ks) else emptyList()
+            return if (stimmt) ordnen(if (ks.first().start >= LANGER_ANFANG) ks + Kapitel(0.0, "Anfang") else ks) else emptyList()
         }
+
+        private fun marke(z: String): Kapitel? = MARKE.find(z)?.let { Kapitel(Feed.dauer(it.groupValues[1]), it.groupValues[2]) }
+            ?: HINTEN.find(z.trim())?.let { Kapitel(Feed.dauer(it.groupValues[2]), it.groupValues[1]) }
 
         /** By their begin and with a name; a single one is none. */
         private fun ordnen(ks: List<Kapitel>): List<Kapitel> =
