@@ -169,13 +169,15 @@ class KuecheHoeren(private val a: KuecheActivity, private val bild: KuecheBild, 
         }.run { if (l === offen) setTextColor(a.getColor(R.color.gestaltung_accent)) }
     }
 
-    /** Where it plays; with several speakers in the room a tap offers them (owner 2026-12-29), for what is begun next. */
+    /** Where it plays; with several speakers in the room a tap offers them (owner 2026-12-29): what plays goes along, and so does what is begun next. */
     private fun box(g: LinearLayout, h: Lage.Hoeren) {
+        if (h.boxen.first().id == auf) auf = null // it is the room's own now
         val jetzt = h.boxen.indexOfFirst { it.id == auf }.coerceAtLeast(0)
         val name = h.boxen.getOrNull(jetzt)?.text ?: h.box.orEmpty()
         bild.pille(bild.menue.pillen(g), a.getString(R.string.anzeige_spielt_auf_wahl, name)) {
             Frage.wahl(a, R.string.anzeige_worauf, h.boxen.map { it.text }, jetzt) { i ->
                 auf = h.boxen[i].id
+                if (hier != null && i != jetzt) tun("umziehen", auf, null, null)
                 bild.menue.fuellen()
             }
         }

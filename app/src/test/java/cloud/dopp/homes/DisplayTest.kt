@@ -389,6 +389,31 @@ class DisplayTest {
         assertEquals(listOf(listOf<Any?>("schalten", "cover.f", null, null)), getan)
     }
 
+    private fun waehle(wort: String) =
+        org.robolectric.shadows.ShadowDialog.getLatestDialog().window!!.decorView.alle().first { it is TextView && it.text.toString() == wort }.let { v ->
+            generateSequence(v) { it.parent as? android.view.View }.first { it.hasOnClickListeners() }.performClick()
+        }
+
+    /** What plays goes along to the speaker that is chosen (owner 2026-12-30); the one it plays on is no choice. */
+    @Test
+    fun whatPlaysGoesAlong() = Tafel(ctx).run {
+        spielt("""{"raum":"Küche","titel":"Mondlied","spielt":true,"hier":true}""")
+        tippe("Medien")
+        val boxen = """[{"id":"m.tv","text":"Fernseher"},{"id":"m.w","text":"Wohnzimmer"}]"""
+        fun hoeren(b: String, erste: String) = Lage.Hoeren(JSONObject("""{"box":"$erste","boxen":$b,"sender":[{"id":"sender:1","text":"Welle Nord"}]}"""))
+        b.menue.hoeren(hoeren(boxen, "Fernseher"))
+        tippe("Spielt auf: Fernseher ▾")
+        waehle("Fernseher")
+        assertTrue("it plays there already", getan.isEmpty())
+        tippe("Spielt auf: Fernseher ▾")
+        waehle("Wohnzimmer")
+        assertEquals(listOf<List<Any?>>(listOf("umziehen", "m.w", null, null)), getan)
+        assertTrue(da("Spielt auf: Wohnzimmer ▾"))
+        b.menue.hoeren(hoeren("""[{"id":"m.w","text":"Wohnzimmer"},{"id":"m.tv","text":"Fernseher"}]""", "Wohnzimmer"))
+        b.menue.hoeren(hoeren(boxen, "Fernseher"))
+        assertTrue("moved back elsewhere, it says so", da("Spielt auf: Fernseher ▾"))
+    }
+
     /** A person's display has their lists; a room with several speakers lets one choose for what is begun next (owner 2026-12-29). */
     @Test
     fun aPersonsDisplay() = Tafel(ctx).run {
@@ -400,9 +425,7 @@ class DisplayTest {
         tippe("Radio")
         assertTrue(da("Welle Nord") && !da("Sommerfest"))
         tippe("Spielt auf: Fernseher ▾")
-        org.robolectric.shadows.ShadowDialog.getLatestDialog().window!!.decorView.alle().first { it is TextView && it.text.toString() == "Wohnzimmer" }.let { v ->
-            generateSequence(v) { it.parent as? android.view.View }.first { it.hasOnClickListeners() }.performClick()
-        }
+        waehle("Wohnzimmer")
         assertTrue(da("Spielt auf: Wohnzimmer ▾"))
         tippe("Welle Nord")
         assertEquals(listOf<List<Any?>>(listOf("spielen", "sender:1", "m.w", null)), getan)
