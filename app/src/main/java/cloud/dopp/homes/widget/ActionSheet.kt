@@ -31,6 +31,8 @@ data class ActionItem(
     val wort: String? = null,
     /** What it means, smaller below the word. */
     val unter: Int? = null,
+    /** The same in Homes' own words, instead of [unter]; only in a menu. */
+    val dazu: String? = null,
 )
 
 /** A rendered line of the dialog, in the order it is drawn. */

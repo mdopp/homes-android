@@ -400,11 +400,6 @@
             android:theme="@style/Theme.Homes"
             android:windowSoftInputMode="stateHidden|adjustResize" />
         <activity
-            android:name=".anzeige.AnzeigenActivity"
-            android:exported="false"
-            android:label="@string/anzeigen"
-            android:theme="@style/Theme.Homes" />
-        <activity
             android:name=".kontakte.MitbewohnerActivity"
             android:exported="false"
             android:label="@string/mitbewohner"

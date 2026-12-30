@@ -50,6 +50,7 @@
             style="@style/Text.Homes.Title"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
+            android:layout_marginBottom="@dimen/space_md"
             android:gravity="center"
             android:textColor="@color/gestaltung_ink"
             android:visibility="gone" />

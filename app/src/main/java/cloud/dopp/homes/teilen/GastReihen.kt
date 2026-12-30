@@ -20,21 +20,22 @@ import org.json.JSONObject
 internal class GastReihen(private val a: Activity, private val antworten: (JSONObject) -> Unit) {
     private var vorbeiAuf = false
 
-    /** Who waits first, then a row for each invitation with its one state; what is over is folded. A tap opens an invitation. With [worte] only those they fit. */
-    fun liste(o: JSONObject, inhalt: ViewGroup, worte: List<String>) {
+    /** Who waits first, then a row for each invitation with its one state; what is over is folded. A tap opens an invitation. With [worte] only those they fit; false when that is nobody. */
+    fun liste(o: JSONObject, inhalt: ViewGroup, worte: List<String>): Boolean {
         val alle = objekte(o, GaesteJson.EINLADUNGEN).filter { e -> passt(worte, e, FuerDichJson.NAME, BlattJson.TEXT, GaesteJson.DARF) || objekte(e, GaesteJson.DABEI).any { passt(worte, it, BlattJson.TITEL) } }
-        val k = a.karte(inhalt, null)
         val fragen = objekte(o, GaesteJson.FRAGEN).filter { passt(worte, it, BlattJson.TITEL) }
+        val vorbei = objekte(o, GaesteJson.VORBEI).filter { passt(worte, it, BlattJson.TITEL) }
+        if (worte.isNotEmpty() && (alle + fragen + vorbei).isEmpty()) return false
+        val k = a.karte(inhalt, a.getString(R.string.gast))
         fragen.forEach { f -> person(k, f) { oeffnen(wessen(f)) } }
         for (e in alle) {
             val id = e.optString(FuerDichJson.ID)
             if (objekte(e, GaesteJson.DABEI).isEmpty() && fragen.any { wessen(it) == id }) continue // who waits stands for it
             gast(k, e.optString(FuerDichJson.NAME), e.optString(BlattJson.TEXT), emptyList()) { oeffnen(id) }
         }
-        val vorbei = objekte(o, GaesteJson.VORBEI).filter { passt(worte, it, BlattJson.TITEL) }
-        val sucht = worte.isNotEmpty()
-        if ((alle + fragen + if (sucht) vorbei else emptyList()).isEmpty()) a.zeile(k, null, a.getString(if (sucht) R.string.gaeste_nicht_gefunden else R.string.gaeste_keiner))
+        if ((alle + fragen).isEmpty() && worte.isEmpty()) a.zeile(k, null, a.getString(R.string.gaeste_keiner))
         if (vorbei.isNotEmpty()) vorbeiZeigen(vorbei, inhalt)
+        return true
     }
 
     /** What is over, folded under its count. */

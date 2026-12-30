@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- A tile of „Alles auf einen Blick“ (owner 2026-11-27, ui/Ueberblick): the area's picture,
      its name, where it stands; a small green dot while the person has never opened it. Every tile
-     is the same height (owner 2026-12-07): the name one line, the line always two lines tall. -->
+     is the same height (owner 2026-12-07): the name one line, nearly as wide as the tile (owner 2026-12-30, „Gäste und Displays“), the line always two lines tall. -->
 <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
@@ -12,6 +12,7 @@
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
+        android:clipToPadding="false"
         android:gravity="center_horizontal"
         android:orientation="vertical"
         android:padding="@dimen/space_sm">
@@ -27,7 +28,9 @@
             android:id="@+id/bereich_name"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
+            android:layout_marginStart="-6dp"
             android:layout_marginTop="6dp"
+            android:layout_marginEnd="-6dp"
             android:ellipsize="end"
             android:gravity="center_horizontal"
             android:maxLines="1"

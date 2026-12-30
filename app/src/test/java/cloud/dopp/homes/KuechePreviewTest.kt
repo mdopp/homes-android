@@ -134,8 +134,8 @@ class KuechePreviewTest {
         cloud.dopp.homes.data.ServerStore.setBaseUrl(ctx, "https://haus.example")
         cloud.dopp.homes.data.TokenStore.backend = ctx.getSharedPreferences("test_tokens", android.content.Context.MODE_PRIVATE)
         cloud.dopp.homes.data.TokenStore.save(ctx, "homes_device_TESTTOKEN123")
-        cloud.dopp.homes.data.Vorrat.merke(ctx, "anzeigen", o)
-        val a = Robolectric.buildActivity(cloud.dopp.homes.anzeige.AnzeigenActivity::class.java).setup().get()
+        cloud.dopp.homes.data.Vorrat.merke(ctx, "box/gaeste", """{"einladungen":[],"displays":$o}""")
+        val a = Robolectric.buildActivity(cloud.dopp.homes.teilen.GaesteActivity::class.java).setup().get()
         val v = a.window.decorView
         val bild = Bitmap.createBitmap(v.width, v.height, Bitmap.Config.ARGB_8888)
         v.draw(Canvas(bild))

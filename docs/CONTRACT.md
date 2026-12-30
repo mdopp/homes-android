@@ -1886,6 +1886,9 @@ to check (`verbindung/BoxWeg.kt`, channel `box`, low importance).
   2026-12-27) and reads `fragen: [row]` (who waits, with Ja and Nein), `einladungen: [{id, name, text, darf, dabei?: [row]}]` (`text`: its
   one state) and `vorbei?: [row]`, not `karten`. `{tun: neuer | beenden, name: id}` makes a new code or ends it; „QR-Code zeigen“ makes
   one at once, and shows the same again while the screen is open: it may be on its way to somebody.
+  Since mdopp/homes#688 the screen is „Gäste & Displays“ (owner 2026-12-30): `displays` is what `GET /napi/anzeigen` says
+  (see (an)), with `modelle: [{id, name, woran, geht?, wort, satz?}]`, the e-readers somebody may have and whether each
+  works yet, and `pc`, the address a computer opens to set one up. A `POST /napi/anzeigen` still answers flat.
 - **Zu Gast** (owner 2026-12-26, homes ADR 0007 §9 and §11, `ui/Gast.kt`): an unpaired phone scans the QR code of a guest's link,
   `https://<homes>/gast/<token>`, and asks that address with `Accept: application/json`: `{stand: name | wartet | drin | zu,
   titel, text, fehler}`, always 200; `POST` `name` as a form. The link and Homes' cookie are kept encrypted. With `drin` the link
