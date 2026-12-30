@@ -133,7 +133,10 @@ class KuecheActivity : AppCompatActivity() {
                 lauschen()
                 fragtSeit = jetzt
                 val akku = if (jetzt - akkuAm >= AKKU_MS) akku() else null
-                if (akku != null) akkuAm = jetzt
+                if (akku != null) {
+                    akkuAm = jetzt
+                    bild.akku(akku)
+                }
                 fragen { if (akku == null) Display.lesen(this@KuecheActivity) else Display.tun(this@KuecheActivity, "akku", prozent = akku) }
             }
             main.postDelayed(this, SEKUNDE_MS - System.currentTimeMillis() % SEKUNDE_MS)

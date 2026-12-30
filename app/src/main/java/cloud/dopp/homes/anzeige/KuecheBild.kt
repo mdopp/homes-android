@@ -69,6 +69,14 @@ class KuecheBild(
     /** Whether Homes answered: if not, [satz] stands there, and the page as it was last. */
     fun stand(gut: Boolean, satz: String) = text(R.id.kueche_satz, satz.takeIf { !gut }).also { if (!gut) menue.zeichnen() }
 
+    /** The display's own battery beside the weather; from [LEER] percent down in the colour of a warning. */
+    fun akku(prozent: Int) {
+        text(R.id.kueche_akku, a.getString(R.string.wort_prozent, prozent))
+        val t = v<TextView>(R.id.kueche_akku)
+        t.setTextColor(a.getColor(if (prozent <= LEER) R.color.gestaltung_warn else R.color.gestaltung_muted))
+        t.compoundDrawablesRelative[0]?.level = prozent * JE_PROZENT
+    }
+
     fun zeichnen(l: Lage?, timer: List<Lage.Timer>, neu: Licht) {
         licht = neu
         val jetzt = Date()
@@ -230,6 +238,8 @@ class KuecheBild(
         )
         const val VOLL = ViewGroup.LayoutParams.MATCH_PARENT
         const val BREIT = 700
+        const val LEER = 20
+        const val JE_PROZENT = 100
         const val STARK = 0x4D
         const val SCHWACH = 0x1A
         const val QUER = 900

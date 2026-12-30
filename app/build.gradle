@@ -100,6 +100,8 @@ android {
     testOptions {
         unitTests {
             includeAndroidResources = true
+            // 512 MB, Gradle's default, ran out late in the run: the fake Homes died and an upload waited a minute for it
+            all { maxHeapSize = '1g' }
         }
     }
 }

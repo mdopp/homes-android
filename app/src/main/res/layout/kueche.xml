@@ -34,37 +34,55 @@
                     android:id="@+id/kueche_tag"
                     style="@style/Text.Homes.Headline.Ruhig"
                     android:layout_width="wrap_content"
-                    android:layout_height="wrap_content" />
-                <!-- The weather now, inside and outside; a finger opens what it will be. -->
+                    android:layout_height="wrap_content"
+                    android:layout_gravity="end" />
                 <LinearLayout
-                    android:id="@+id/kueche_wetter"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_gravity="end"
-                    android:background="?attr/selectableItemBackground"
                     android:gravity="center_vertical"
-                    android:minHeight="48dp"
                     android:orientation="horizontal">
+                    <!-- The display's own battery (owner 2026-12-30); beside the date the clock would break in the largest type. -->
                     <TextView
-                        android:id="@+id/kueche_innen"
+                        android:id="@+id/kueche_akku"
                         style="@style/Text.Homes.Title.Ruhig"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_marginEnd="@dimen/space_md"
-                        android:textColor="@color/gestaltung_muted" />
-                    <ImageView
-                        android:id="@+id/kueche_himmel"
-                        tools:ignore="ContentDescription"
-                        android:layout_width="56dp"
-                        android:layout_height="56dp"
-                        android:layout_marginEnd="@dimen/space_xs" />
-                    <TextView
-                        android:id="@+id/kueche_aussen"
-                        style="@style/Text.Homes.Hero"
+                        android:drawablePadding="@dimen/space_xs"
+                        android:textColor="@color/gestaltung_muted"
+                        android:visibility="gone"
+                        app:drawableStartCompat="@drawable/kueche_akku" />
+                    <!-- The weather now, inside and outside; a finger opens what it will be. -->
+                    <LinearLayout
+                        android:id="@+id/kueche_wetter"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:includeFontPadding="false"
-                        android:textSize="@dimen/kueche_titel" />
+                        android:background="?attr/selectableItemBackground"
+                        android:gravity="center_vertical"
+                        android:minHeight="48dp"
+                        android:orientation="horizontal">
+                        <TextView
+                            android:id="@+id/kueche_innen"
+                            style="@style/Text.Homes.Title.Ruhig"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginEnd="@dimen/space_md"
+                            android:textColor="@color/gestaltung_muted" />
+                        <ImageView
+                            android:id="@+id/kueche_himmel"
+                            tools:ignore="ContentDescription"
+                            android:layout_width="56dp"
+                            android:layout_height="56dp"
+                            android:layout_marginEnd="@dimen/space_xs" />
+                        <TextView
+                            android:id="@+id/kueche_aussen"
+                            style="@style/Text.Homes.Hero"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:includeFontPadding="false"
+                            android:textSize="@dimen/kueche_titel" />
+                    </LinearLayout>
                 </LinearLayout>
             </LinearLayout>
         </LinearLayout>

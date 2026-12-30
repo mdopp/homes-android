@@ -193,6 +193,18 @@ class DisplayTest {
         fun knopf(id: Int): android.view.View? = b.wurzel.findViewById<android.view.View>(id)?.takeIf { it.isShownHere() }
     }
 
+    /** The display's own battery stands beside the weather once it is known, and warns when it is low (owner 2026-12-30). */
+    @Test
+    fun itsOwnBattery() = Tafel(ctx).run {
+        lage()
+        assertNull("nobody knows it yet", knopf(R.id.kueche_akku))
+        b.akku(21)
+        assertTrue(da("21 %"))
+        b.akku(20)
+        assertTrue(da("20 %"))
+        assertEquals(b.wurzel.context.getColor(R.color.gestaltung_warn), (knopf(R.id.kueche_akku) as TextView).currentTextColor)
+    }
+
     /** Behind „Menü“ (owner 2026-12-28): what is there, where back leads, and that Homes' silence is not „no recipes“. */
     @Test
     fun theMenu() = Tafel(ctx).run {

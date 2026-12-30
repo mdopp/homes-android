@@ -30,7 +30,8 @@ class KuechePreviewTest {
     @Test
     @Config(qualifiers = "w1280dp-h800dp-land-night-mdpi")
     fun wide() {
-        draw("quer", SEITE)
+        draw("quer", SEITE) { akku(63) }
+        draw("akku-leer", SEITE) { akku(14) }
         draw("timer", mit("timer", """[{"id":"a","name":"Nudeln","rest":272000,"steht":false},{"id":"b","rest":-4000,"steht":false,"stimme":true},{"id":"c","name":"Kuchen","rest":1810000,"steht":true}]"""))
         listOf("sunny" to "sonnig", "clear-night" to "klar", "partlycloudy" to "leicht bewölkt", "cloudy" to "bewölkt", "snowy" to "Schnee", "lightning" to "Gewitter", "fog" to "neblig", "windy" to "windig").forEach { (art, wort) ->
             draw("wetter-$art", mit("wetter", """{"grad":-12,"art":"$art","wort":"$wort"}"""))
@@ -55,7 +56,7 @@ class KuechePreviewTest {
     @Test
     @Config(qualifiers = "w800dp-h1280dp-port-night-mdpi")
     fun upright() {
-        draw("hoch", SEITE)
+        draw("hoch", SEITE) { akku(63) }
         val timer = JSONObject(mit("laeuft", LIED)).put("geraete", org.json.JSONArray(DINGE)).put("timer", org.json.JSONArray("""[{"id":"a","name":"Nudeln","rest":272000},{"id":"c","name":"Kuchen","rest":1810000}]"""))
         draw("hoch-timer", timer.toString())
         draw("hoch-raum", timer.toString()) { tippe("Raum") }
@@ -67,7 +68,7 @@ class KuechePreviewTest {
         draw("hoch-wetter", timer.toString()) { menue.wetter(); menue.wetter(cloud.dopp.homes.anzeige.Ausblick(JSONObject(AUSBLICK))) }
         draw("hoch-klingelt", mit("timer", """[{"id":"a","name":"Nudeln","rest":-4000,"stimme":true}]"""))
         ApplicationProvider.getApplicationContext<android.content.Context>().getSharedPreferences("anzeige_schrift", 0).edit().putInt("anzeige_schrift", 2).commit()
-        draw("hoch-sehrgross", timer.toString())
+        draw("hoch-sehrgross", timer.toString()) { akku(14) }
         draw("hoch-sehrgross-klingelt", mit("timer", """[{"id":"a","name":"Kartoffeln","rest":-4000,"stimme":true}]"""))
         draw("hoch-sehrgross-raum", timer.toString()) { tippe("Raum") }
         ApplicationProvider.getApplicationContext<android.content.Context>().getSharedPreferences("anzeige_schrift", 0).edit().clear().commit()
@@ -80,6 +81,7 @@ class KuechePreviewTest {
     @Config(qualifiers = "w1280dp-h800dp-land-night-mdpi")
     fun large() = listOf("gross" to 1, "sehrgross" to 2).forEach { (tag, n) ->
         ApplicationProvider.getApplicationContext<android.content.Context>().getSharedPreferences("anzeige_schrift", 0).edit().putInt("anzeige_schrift", n).commit()
+        draw("$tag-akku", SEITE) { akku(14) }
         draw(tag, mit("strom", """{"sonne":0,"haus":900,"netz":-100,"akku":100}"""))
         draw("$tag-rezept", SEITE) { rezept() }
         draw("$tag-musik", mit("laeuft", LIED)) { hoeren.cover(cover()) }
