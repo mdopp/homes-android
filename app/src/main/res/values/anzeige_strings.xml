@@ -156,9 +156,19 @@
     <string name="kinder_box_fehlt">Noch keiner gewählt</string>
     <string name="kinder_box_stumm">Homes erreicht die Lautsprecher gerade nicht.</string>
     <string name="kinder_laut">Höchste Lautstärke</string>
-    <string name="kinder_podcasts_keine">Du hast noch keinen Podcast abonniert. Das geht unter „Hören“.</string>
+    <string name="kinder_suchen">Podcast suchen</string>
+    <string name="kinder_suchen_unter">Nach dem Namen, zum Beispiel „Maus“</string>
+    <string name="kinder_suchen_feld">Name des Podcasts</string>
+    <string name="kinder_gefunden">Gefunden zu „%1$s“</string>
+    <string name="kinder_gefunden_nichts">Zu „%1$s“ gibt es keinen Podcast. Versuch es mit einem anderen Wort.</string>
+    <string name="kinder_deine">Deine und die schon gewählten</string>
+    <string name="kinder_frei">Kostenlos für Kinder</string>
+    <string name="kinder_reihen">Hörbuch-Reihen</string>
+    <string name="kinder_einzelne">Nur einzelne Folgen</string>
+    <string name="kinder_einzelne_unter">Aus einer Reihe aussuchen; neue kommen dann nicht dazu</string>
     <string name="kinder_buecher_keine">Noch kein Hörbuch da.</string>
     <string name="kinder_stumm">Das antwortet gerade nicht. Versuch es gleich noch einmal.</string>
-    <string name="kinder_ende">Player beenden</string>
+    <string name="kinder_ende">Wieder als Raum nutzen</string>
+    <string name="kinder_ende_unter">Statt des Players zeigt es Uhr, Termine und Einkaufsliste</string>
     <string name="kinder_ende_frage">Das Display zeigt dann wieder Uhr, Termine und Einkaufsliste. Deine Auswahl ist weg.</string>
 </resources>

@@ -7,6 +7,9 @@ import android.view.ViewGroup
 import android.widget.Button
 import android.widget.CompoundButton
 import androidx.annotation.StringRes
+import androidx.core.text.buildSpannedString
+import androidx.core.text.color
+import androidx.core.text.scale
 import androidx.core.view.isVisible
 import cloud.dopp.homes.R
 import cloud.dopp.homes.data.Napi
@@ -17,6 +20,7 @@ import cloud.dopp.homes.ui.Blatt
 import cloud.dopp.homes.ui.karte
 import cloud.dopp.homes.ui.objekte
 import cloud.dopp.homes.ui.zeile
+import cloud.dopp.homes.widget.ActionItem
 import cloud.dopp.homes.widget.Frage
 import org.json.JSONArray
 import org.json.JSONObject
@@ -28,6 +32,10 @@ import org.json.JSONObject
 class KinderActivity : Blatt(R.string.kinder, "anzeigen/kinder", Napi.ANZEIGEN) {
     private val id by lazy { intent.getStringExtra(ID).orEmpty() }
     private var gefragt = false
+
+    /** The words searched for last, and the series whose volumes are shown one by one. */
+    private var gesucht: String? = null
+    private var reihe: String? = null
 
     /** What was tapped and Homes does not have yet: ticks come faster than answers, and none is lost. */
     private var offen: JSONObject? = null
@@ -65,10 +73,8 @@ class KinderActivity : Blatt(R.string.kinder, "anzeigen/kinder", Napi.ANZEIGEN) 
             Frage.wahl(this, R.string.kinder_laut, STUFEN.map { getString(R.string.wort_prozent, it) }, STUFEN.indexOf(laut)) { merke(k) { put(KinderJson.LAUT, STUFEN[it]) } }
         }
 
-        val hat = dinge(k).map(::marke)
-        val alle = (objekte(wahl, KinderJson.DINGE) + dinge(k)).distinctBy(::marke)
-        liste(inhalt, R.string.hoeren_podcasts, alle.filter { it.optString(KinderJson.ART) == Napi.ART_PODCAST }, hat, k, R.string.kinder_podcasts_keine.takeUnless { PODCASTS in stumm } ?: R.string.kinder_stumm)
-        liste(inhalt, R.string.hoeren_buecher, alle.filter { it.optString(KinderJson.ART) != Napi.ART_PODCAST }, hat, k, R.string.kinder_buecher_keine.takeUnless { BUECHER in stumm } ?: R.string.kinder_stumm)
+        podcasts(inhalt, wahl, k, stumm)
+        buecher(inhalt, wahl, k, stumm)
 
         val weg = layoutInflater.inflate(R.layout.gaeste_knopf, unten, false) as Button
         weg.setBackgroundResource(R.drawable.btn_homes_ruhig) // it takes away: not the loudest thing here
@@ -83,12 +89,77 @@ class KinderActivity : Blatt(R.string.kinder, "anzeigen/kinder", Napi.ANZEIGEN) 
         setOnClickListener { los() }
     }
 
-    private fun liste(ziel: ViewGroup, @StringRes titel: Int, dinge: List<JSONObject>, hat: List<String>, k: JSONObject, @StringRes keine: Int) {
-        val karte = karte(ziel, getString(titel))
-        if (dinge.isEmpty()) zeile(karte, null, getString(keine))
+    /** The parent's own and what was found, then the free series for children (owner 2026-12-30). */
+    private fun podcasts(ziel: ViewGroup, wahl: JSONObject, k: JSONObject, stumm: List<String>) {
+        val alle = (objekte(wahl, KinderJson.DINGE) + dinge(k)).distinctBy(::marke).filter { it.optString(KinderJson.ART) == Napi.ART_PODCAST }
+        val nach = alle.groupBy { it.optString(KinderJson.GRUPPE) }
+        val karte = karte(ziel, getString(R.string.hoeren_podcasts))
+        zeile(karte, getString(R.string.kinder_suchen), getString(R.string.kinder_suchen_unter)).run {
+            findViewById<View>(R.id.zeile_weiter).isVisible = true
+            setOnClickListener { suchen() }
+        }
+        gesucht?.let { was ->
+            val da = nach[SUCHE].orEmpty()
+            val satz = when {
+                da.isNotEmpty() -> getString(R.string.kinder_gefunden, was)
+                SUCHE in stumm -> getString(R.string.kinder_stumm)
+                else -> getString(R.string.kinder_gefunden_nichts, was)
+            }
+            zeile(karte, null, satz)
+            haken(karte, da, k)
+        }
+        val eigene = nach[""].orEmpty()
+        if (eigene.isNotEmpty()) zeile(karte, null, getString(R.string.kinder_deine))
+        haken(karte, eigene, k)
+        if (PODCASTS in stumm) zeile(karte, null, getString(R.string.kinder_stumm))
+        nach[VORSCHLAG]?.let { haken(karte(ziel, getString(R.string.kinder_frei)), it, k) }
+    }
+
+    private fun suchen() = Frage.wort(this, getString(R.string.kinder_suchen), Frage.Feld(R.string.kinder_suchen_feld, gesucht.orEmpty()), ActionItem(R.string.wort_suchen, icon = R.drawable.ic_suche)) { was ->
+        tun(Napi.ANZEIGEN_TUN, Napi.ANZEIGEN_TUN.json("auswahl", null, was, null), null, R.string.wort_sucht) { a ->
+            if (a != null) gesucht = was
+            nochmalZeichnen()
+        }
+    }
+
+    /** Whole series, whose new volumes join by themselves; then the books of none, and those of one series somebody opened. */
+    private fun buecher(ziel: ViewGroup, wahl: JSONObject, k: JSONObject, stumm: List<String>) {
+        val hat = dinge(k).map(::marke)
+        val alle = (objekte(wahl, KinderJson.DINGE) + dinge(k)).distinctBy(::marke).filter { it.optString(KinderJson.ART) != Napi.ART_PODCAST }
+        val (reihen, einzeln) = alle.partition { it.optString(KinderJson.ART) == REIHE }
+        if (reihen.isNotEmpty()) {
+            val karte = karte(ziel, getString(R.string.kinder_reihen))
+            haken(karte, reihen, k)
+            zeile(karte, getString(R.string.kinder_einzelne), getString(R.string.kinder_einzelne_unter)).run {
+                findViewById<View>(R.id.zeile_weiter).isVisible = true
+                setOnClickListener {
+                    Frage.wahl(this@KinderActivity, R.string.kinder_einzelne, reihen.map { it.optString(KinderJson.TITEL) }) {
+                        reihe = reihen[it].optString(AnzeigenJson.ID)
+                        nochmalZeichnen()
+                    }
+                }
+            }
+        }
+        reihen.firstOrNull { it.optString(AnzeigenJson.ID) == reihe }?.let { r ->
+            haken(karte(ziel, r.optString(KinderJson.TITEL)), einzeln.filter { it.optString(KinderJson.REIHE) == reihe }, k)
+        }
+        val rest = einzeln.filter { b -> b.optString(KinderJson.REIHE).let { it.isEmpty() || it != reihe && marke(b) in hat } }
+        if (rest.isEmpty() && reihen.isNotEmpty()) return
+        val karte = karte(ziel, getString(R.string.hoeren_buecher))
+        if (rest.isEmpty()) zeile(karte, null, getString(if (BUECHER in stumm) R.string.kinder_stumm else R.string.kinder_buecher_keine))
+        haken(karte, rest, k)
+    }
+
+    private fun haken(karte: ViewGroup, dinge: List<JSONObject>, k: JSONObject) {
+        val hat = dinge(k).map(::marke)
         dinge.forEach { d ->
             val v = layoutInflater.inflate(R.layout.einladen_haken, karte, false) as CompoundButton
-            v.text = d.optString(KinderJson.TITEL)
+            v.text = buildSpannedString {
+                append(d.optString(KinderJson.TITEL))
+                val unter = d.optString(KinderJson.UNTER).ifEmpty { return@buildSpannedString }
+                append('\n')
+                scale(KLEINER) { color(getColor(R.color.gestaltung_muted)) { append(unter) } }
+            }
             v.isChecked = marke(d) in hat
             v.setOnClickListener {
                 merke(k) { put(KinderJson.DINGE, JSONArray(dinge(this).filter { marke(it) != marke(d) } + if (v.isChecked) listOf(d) else emptyList())) }
@@ -126,6 +197,11 @@ class KinderActivity : Blatt(R.string.kinder, "anzeigen/kinder", Napi.ANZEIGEN) 
         // which of the two did not answer, as the box calls them
         private const val PODCASTS = "podcasts"
         private const val BUECHER = "buecher"
+        private const val SUCHE = "suche"
+
+        private const val VORSCHLAG = "vorschlag"
+        private const val REIHE = "reihe"
+        private const val KLEINER = 0.85f
         private val STUFEN = listOf(20, 30, 40, 50, 60, 70, 80, 100)
 
         fun fuer(ctx: Context, id: String): Intent = Intent(ctx, KinderActivity::class.java).putExtra(ID, id)
