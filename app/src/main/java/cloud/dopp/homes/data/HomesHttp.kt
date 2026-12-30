@@ -1,5 +1,7 @@
 package cloud.dopp.homes.data
 
+import okhttp3.ConnectionPool
+import okhttp3.Dispatcher
 import okhttp3.Interceptor
 import okhttp3.OkHttpClient
 import okhttp3.Request
@@ -48,6 +50,9 @@ object HomesHttp {
             .readTimeout(read, TimeUnit.SECONDS)
             .writeTimeout(write, TimeUnit.SECONDS)
             .build()
+
+    /** [client] on connections and calls of its own, [pool] and [rufe]: they can be given up without anybody else's. */
+    fun getrennt(client: OkHttpClient, pool: ConnectionPool, rufe: Dispatcher): OkHttpClient = client.newBuilder().connectionPool(pool).dispatcher(rufe).build()
 
     /** [client] with [interceptor] before each of its calls: [cloud.dopp.homes.verbindung.Verbindung] hears how they end. */
     fun mit(client: OkHttpClient, interceptor: Interceptor): OkHttpClient = client.newBuilder().addInterceptor(interceptor).build()

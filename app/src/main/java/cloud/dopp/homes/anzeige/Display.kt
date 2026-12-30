@@ -21,6 +21,7 @@ import cloud.dopp.homes.teilen.Tresor
 import cloud.dopp.homes.widget.HomesPages
 import java.net.HttpURLConnection
 import okhttp3.ConnectionPool
+import okhttp3.Dispatcher
 import okhttp3.Request
 import org.json.JSONObject
 
@@ -37,8 +38,9 @@ object Display {
     /** A display's own connections, to be thrown away together. */
     private class Leitung {
         private val pool = ConnectionPool()
-        val http = HomesHttp.client(connect = 5, read = 15).newBuilder().connectionPool(pool).build()
-        val geduldig = HomesHttp.client(connect = 5, read = 40).newBuilder().connectionPool(pool).dispatcher(http.dispatcher).build() // Homes answers a wait after 25 s
+        val rufe = Dispatcher()
+        val http = HomesHttp.getrennt(HomesHttp.client(connect = 5, read = 15), pool, rufe)
+        val geduldig = HomesHttp.getrennt(HomesHttp.client(connect = 5, read = 40), pool, rufe) // Homes answers a wait after 25 s
     }
 
     @Volatile
@@ -53,7 +55,7 @@ object Display {
     fun frisch() {
         val alt = leitung
         leitung = Leitung()
-        alt.http.dispatcher.cancelAll()
+        alt.rufe.cancelAll()
     }
 
     /** What a display's QR code names. */
