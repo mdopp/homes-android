@@ -136,7 +136,7 @@ class EinladenTest {
         val a = gaeste()
         malen(root(a), "liste")
         val w = worte(root(a))
-        assertTrue(w.toString(), w.containsAll(listOf("Gäste", "Lena", "Möchte herein, seit 21:19", "Nein", "Ja", "Oma", "Ist dabei · bis Sonntag", "Tom", "Noch nicht angemeldet · nur heute", "Vorbei · 1")))
+        assertTrue(w.toString(), w.containsAll(listOf("Gäste & Displays", "Zu Gast", "Lena", "Möchte herein, seit 21:19", "Nein", "Ja", "Oma", "Ist dabei · bis Sonntag", "Tom", "Noch nicht angemeldet · nur heute", "Vorbei · 1")))
         assertTrue("who waits is on top", w.indexOf("Lena") < w.indexOf("Oma"))
         assertEquals("the invitation of who waits is not a second row", 1, w.count { it == "Lena" })
         assertFalse("folded", "Handwerker" in w)
@@ -152,7 +152,7 @@ class EinladenTest {
         suchen("tom")
         assertTrue("Tom" in worte(root(a)) && "Oma" !in worte(root(a)) && "Lena" !in worte(root(a)))
         suchen("xyz")
-        assertTrue(worte(root(a)).toString(), "So heißt gerade kein Gast." in worte(root(a)))
+        assertTrue(worte(root(a)).toString(), "So heißt gerade kein Gast und kein Raum mit Display." in worte(root(a)))
         a.findViewById<View>(R.id.such_dazu).performClick()
         assertEquals(EinladenActivity::class.java.name, shadowOf(a).nextStartedActivity.component?.className)
     }

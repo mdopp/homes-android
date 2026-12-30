@@ -1943,6 +1943,9 @@ object Napi {
     object GaesteJson {
         const val RAEUME = RaeumeJson.RAEUME
         const val DINGE = "dinge"
+
+        /** What GET /napi/anzeigen says, beside the guests ([AnzeigenJson]). */
+        const val DISPLAYS = "displays"
         const val EINLADUNGEN = "einladungen"
         const val FRAGEN = "fragen"
         const val DARF = "darf"
@@ -2093,6 +2096,12 @@ object Napi {
 
     object AnzeigenJson {
         const val ANZEIGEN = "anzeigen"
+        const val MODELLE = "modelle"
+        const val WORAN = "woran"
+        const val GEHT = "geht"
+        const val WORT = FuerDichJson.WORT
+        const val SATZ = BlattJson.SATZ
+        const val PC = "pc"
         const val ID = AnzeigeJson.ID
         const val NAME = AnzeigeJson.NAME
         const val RAUM = AnzeigeJson.RAUM

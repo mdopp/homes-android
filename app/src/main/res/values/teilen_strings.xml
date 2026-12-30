@@ -110,11 +110,25 @@
     <string name="kurz_erfragen">Kontaktdaten erfragen</string>
 
     <!-- „Einladen“ (EinladenActivity, an admin's) -->
-    <string name="gaeste">Gäste</string>
-    <string name="gaeste_feld">Gast suchen</string>
+    <string name="gaeste">Gäste &amp; Displays</string>
+    <string name="gaeste_feld">Gast oder Raum suchen</string>
     <string name="gaeste_keiner">Gerade ist niemand eingeladen. Mit dem Plus lädst du jemanden ein.</string>
-    <string name="gaeste_nicht_gefunden">So heißt gerade kein Gast.</string>
+    <!-- the plus: who or what comes -->
+    <string name="dazu_frage">Wer oder was kommt dazu?</string>
+    <string name="dazu_schublade">Hast du noch ein altes Gerät in der Schublade? Es kann Uhr, Termine, Einkauf und Timer zeigen.</string>
+    <string name="dazu_gast">Ein Gast</string>
+    <string name="dazu_gast_was">Schaltet und hört mit, nur in eurem WLAN.</string>
+    <string name="dazu_tablet">Ein altes Tablet</string>
+    <string name="dazu_tablet_was">Mit Android 6 oder neuer.</string>
+    <string name="dazu_leser">Ein alter E-Reader</string>
+    <string name="dazu_leser_was">Geht bisher mit: %1$s</string>
+    <string name="dazu_welcher">Welcher ist es?</string>
+    <string name="dazu_anderer">Zurück zur Liste</string>
+    <string name="dazu_leser_wie">1. Öffne diese Adresse an einem PC in eurem WLAN, am besten mit Chrome oder Edge. Dort steht jeder Schritt.\n2. Fragt der Kobo danach nach einer Zahl, tippe hier auf „Zahl zeigen“.</string>
+    <string name="dazu_zahl">Zahl zeigen</string>
+    <string name="gaeste_nicht_gefunden">So heißt gerade kein Gast und kein Raum mit Display.</string>
     <string name="gaeste_einladen">Gast einladen</string>
+    <string name="gaeste_dazu">Gast einladen oder Gerät einrichten</string>
     <string name="gaeste_vorbei">Vorbei</string>
     <string name="gaeste_darf">Darf</string>
     <string name="gaeste_dabei">Dabei</string>

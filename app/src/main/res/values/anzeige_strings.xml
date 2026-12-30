@@ -116,13 +116,12 @@
     <string name="anzeige_offline">Homes antwortet seit %1$s nicht. Das hier ist der letzte Stand.</string>
     <string name="anzeige_nicht">Das hat nicht geklappt. Versuch es gleich noch einmal.</string>
 
-    <!-- an admin's phone, behind the gear -->
+    <!-- an admin's phone, beside the guests -->
     <string name="anzeigen">Displays</string>
-    <string name="anzeigen_neu">Neues Display</string>
     <string name="anzeigen_keins">Noch kein Display</string>
-    <string name="anzeigen_was">Ein altes Tablet oder ein Kobo zeigt Uhr, Termine, Einkaufsliste und Timer für einen Raum, oder wird zum Player für ein Kind. Tippe auf „Neues Display“, dort steht, wie es geht.</string>
-    <string name="anzeigen_code_was">Beim Tablet:\n1. Mit der Kamera des Tablets scannen oder die Adresse dort im Browser eintippen: Du bekommst die Homes-App.\n2. Homes öffnen, „Code scannen“ antippen und denselben Code noch einmal scannen.\n\nDas Display muss in eurem WLAN sein. Der Code gilt zehn Minuten.</string>
-    <string name="anzeigen_code_zahl">Beim Kobo: Tippe dort diese Zahl ein: %1$s</string>
+    <string name="anzeigen_was">Ein altes Tablet oder ein Kobo zeigt Uhr, Termine, Einkaufsliste und Timer für einen Raum, oder wird zum Player für ein Kind. Tippe oben auf das Plus.</string>
+    <string name="anzeigen_code_was">1. Mit der Kamera des Tablets scannen oder die Adresse dort im Browser eintippen: Du bekommst die Homes-App.\n2. Homes öffnen, „Code scannen“ antippen und denselben Code noch einmal scannen.\n\nDas Display muss in eurem WLAN sein. Der Code gilt zehn Minuten.</string>
+    <string name="anzeigen_code_zahl">Tippe diese Zahl am Gerät ein: %1$s\nSie gilt zehn Minuten.</string>
     <string name="anzeigen_ohne_raum">Noch ohne Raum</string>
     <string name="anzeigen_eins">Display: %1$s</string>
     <string name="anzeigen_akku">Akku %1$d %%</string>

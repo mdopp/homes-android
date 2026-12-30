@@ -17,7 +17,6 @@ import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
 import androidx.core.net.toUri
 import androidx.core.view.isVisible
-import cloud.dopp.homes.anzeige.AnzeigenActivity
 import cloud.dopp.homes.fotos.GeraeteActivity
 import cloud.dopp.homes.R
 import cloud.dopp.homes.ausloeser.Ausloeser
@@ -133,7 +132,6 @@ class EinstellungenActivity : AppCompatActivity() {
                 ServerStore.baseUrl(this)?.let { Abschnitte.oeffnen(this, HomesPages.url(it, HomesPages.FUER_DICH).toUri()) }
             },
             zu(R.drawable.ic_finger, R.string.finger_seite, anAus(Finger.tresor.da()), UnterwegsActivity::class.java).takeIf { Build.VERSION.SDK_INT >= Build.VERSION_CODES.P },
-            zu(R.drawable.ic_modul_kalender, R.string.anzeigen, null, AnzeigenActivity::class.java).takeIf { KannStore.kann(this).hat(Liste.MEHR, KannKey.ANZEIGEN) }, // an admin's
             zu(R.drawable.ic_modul_fotos, R.string.foto_geraete, null, GeraeteActivity::class.java).takeIf { KannStore.kann(this).hat(Liste.MEHR, KannKey.ZERTIFIKATE) }, // an admin's
             zu(R.drawable.ic_stat_homes, R.string.box_weg_schalter, anAus(BoxWeg.an(this)), BoxWegActivity::class.java).takeIf { BoxWeg.moeglich(this) }, // an admin's
         )

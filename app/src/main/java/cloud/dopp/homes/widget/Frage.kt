@@ -33,8 +33,9 @@ object Frage {
             b.mit(R.layout.item_musik_punkt, los) { z ->
                 Ansicht.punkt(z, w.icon, w.wort ?: a.getString(w.labelRes), null) {}
                 z.findViewById<TextView>(R.id.musik_unten).apply {
-                    isVisible = w.unter != null
-                    w.unter?.let(::setText)
+                    val was = w.dazu ?: w.unter?.let(a::getString)
+                    setText(was)
+                    isVisible = was != null
                 }
             }
         }

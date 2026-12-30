@@ -100,6 +100,9 @@ abstract class Blatt(@StringRes private val titel: Int, private val seite: Strin
     /** What a screen with more than Homes' answer draws before one ever came; it stays when the box has no such answer. */
     protected open val ohne: JSONObject? = null
 
+    /** What was done was answered with [antwort]: into the page's [ganz], as it stands. */
+    protected open fun einfuegen(ganz: JSONObject, antwort: JSONObject) = antwort.keys().forEach { ganz.put(it, antwort.get(it)) }
+
     /** [neu] came: what it lacks because a service was silent, from the [alt] one. */
     protected open fun ergaenzen(neu: JSONObject, alt: JSONObject) = Unit
 
@@ -191,7 +194,7 @@ abstract class Blatt(@StringRes private val titel: Int, private val seite: Strin
             if (o != null) {
                 antwort = a
                 val neu = JSONObject(gezeigt?.toString() ?: "{}")
-                o.keys().forEach { neu.put(it, o.get(it)) }
+                einfuegen(neu, o)
                 merken(neu)
             } else {
                 abgelehnt(HomesHttp.text(a.o, BlattJson.FEHLER) ?: getString(R.string.blatt_ging_nicht))
