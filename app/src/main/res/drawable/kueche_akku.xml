@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The display's own battery, filled by its level (0 to 10000). -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:drawable="@drawable/kueche_akku_rand" />
+    <item android:bottom="4dp" android:left="4dp" android:right="8dp" android:top="4dp">
+        <clip android:clipOrientation="horizontal" android:gravity="start">
+            <shape android:shape="rectangle">
+                <solid android:color="@color/gestaltung_muted" />
+            </shape>
+        </clip>
+    </item>
+</layer-list>

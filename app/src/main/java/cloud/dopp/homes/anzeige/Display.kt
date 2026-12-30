@@ -20,6 +20,8 @@ import cloud.dopp.homes.data.request
 import cloud.dopp.homes.teilen.Tresor
 import cloud.dopp.homes.widget.HomesPages
 import java.net.HttpURLConnection
+import okhttp3.ConnectionPool
+import okhttp3.Dispatcher
 import okhttp3.Request
 import org.json.JSONObject
 
@@ -33,8 +35,28 @@ object Display {
     private const val KEY = "anzeige_key"
     private const val HOST = "display"
 
-    private val http by lazy { HomesHttp.client(connect = 5, read = 15) }
-    private val geduldig by lazy { HomesHttp.client(connect = 5, read = 40) } // Homes answers a wait after 25 s
+    /** A display's own connections, to be thrown away together. */
+    private class Leitung {
+        private val pool = ConnectionPool()
+        val rufe = Dispatcher()
+        val http = HomesHttp.getrennt(HomesHttp.client(connect = 5, read = 15), pool, rufe)
+        val geduldig = HomesHttp.getrennt(HomesHttp.client(connect = 5, read = 40), pool, rufe) // Homes answers a wait after 25 s
+    }
+
+    @Volatile
+    private var leitung = Leitung()
+    private val http get() = leitung.http
+    private val geduldig get() = leitung.geduldig
+
+    /**
+     * New connections from now on: those from before a sleep or on another network are dead, and nothing says so until a
+     * request on one ran out of time (owner 2026-12-30: „30-60 sekunden bis der screen wieder da ist“).
+     */
+    fun frisch() {
+        val alt = leitung
+        leitung = Leitung()
+        alt.rufe.cancelAll()
+    }
 
     /** What a display's QR code names. */
     data class Code(val server: String, val code: String)

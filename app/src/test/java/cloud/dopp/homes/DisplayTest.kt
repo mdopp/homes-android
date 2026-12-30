@@ -156,6 +156,45 @@ class DisplayTest {
         s.shutdown()
     }
 
+    /** The network is back while a request still waits on a dead connection: the page is there at once, not after its time ran out (owner 2026-12-30). */
+    @Test
+    @Config(sdk = [34])
+    fun itWakesUpAtOnce() {
+        val tot = java.util.concurrent.atomic.AtomicBoolean(true)
+        val gefragt = java.util.concurrent.atomic.AtomicInteger()
+        val s = MockWebServer().apply {
+            dispatcher = object : okhttp3.mockwebserver.Dispatcher() {
+                override fun dispatch(request: okhttp3.mockwebserver.RecordedRequest): MockResponse {
+                    if ("warten" !in request.path.orEmpty()) gefragt.incrementAndGet()
+                    if (tot.get() || "warten" in request.path.orEmpty()) return MockResponse().setSocketPolicy(okhttp3.mockwebserver.SocketPolicy.NO_RESPONSE)
+                    return MockResponse().setBody(SEITE)
+                }
+            }
+            start()
+        }
+        Tresor.schreiben(ctx, "anzeige_server", s.url("/").toString().trimEnd('/'))
+        Tresor.schreiben(ctx, "anzeige_key", "homes_display_x")
+        val c = Robolectric.buildActivity(KuecheActivity::class.java).setup()
+        fun warte(was: () -> Boolean) {
+            val ende = System.nanoTime() + 8_000_000_000 // a request on the dead connection takes 15 s
+            while (!was()) {
+                assertTrue("not in time, asked $gefragt times", System.nanoTime() < ende)
+                shadowOf(android.os.Looper.getMainLooper()).idle()
+                Thread.sleep(20)
+            }
+        }
+        warte { gefragt.get() > 0 }
+        tot.set(false)
+        val netze = shadowOf(ctx.getSystemService(android.net.ConnectivityManager::class.java)).networkCallbacks
+        assertEquals(1, netze.size)
+        netze.forEach { it.onAvailable(org.robolectric.shadows.ShadowNetwork.newInstance(1)) }
+        warte { c.get().window.decorView.alle().any { it is TextView && it.text.toString() == "Milch" } }
+        c.pause().stop()
+        assertTrue("asleep it listens to no network", shadowOf(ctx.getSystemService(android.net.ConnectivityManager::class.java)).networkCallbacks.isEmpty())
+        c.destroy()
+        s.shutdown()
+    }
+
     @Test
     fun theLightFollowsTheRoomAndTheHour() {
         fun l(stunde: Int, jemand: Boolean?, lampe: Boolean = false, wach: Boolean = false) = Licht.jetzt(stunde, jemand, lampe, wach)
@@ -191,6 +230,18 @@ class DisplayTest {
         fun da(wort: String) = b.wurzel.alle().any { it is TextView && it.isShownHere() && it.text.toString() == wort }
         fun tippe(wort: String) = b.wurzel.alle().last { it is TextView && it.isShownHere() && it.text.toString() == wort && it.hasOnClickListeners() }.performClick()
         fun knopf(id: Int): android.view.View? = b.wurzel.findViewById<android.view.View>(id)?.takeIf { it.isShownHere() }
+    }
+
+    /** The display's own battery stands beside the weather once it is known, and warns when it is low (owner 2026-12-30). */
+    @Test
+    fun itsOwnBattery() = Tafel(ctx).run {
+        lage()
+        assertNull("nobody knows it yet", knopf(R.id.kueche_akku))
+        b.akku(21)
+        assertTrue(da("21 %"))
+        b.akku(20)
+        assertTrue(da("20 %"))
+        assertEquals(b.wurzel.context.getColor(R.color.gestaltung_warn), (knopf(R.id.kueche_akku) as TextView).currentTextColor)
     }
 
     /** Behind „Menü“ (owner 2026-12-28): what is there, where back leads, and that Homes' silence is not „no recipes“. */
