@@ -7,7 +7,10 @@ import android.content.res.Configuration
 import android.media.AudioAttributes
 import android.media.MediaPlayer
 import android.media.RingtoneManager
+import android.net.ConnectivityManager
+import android.net.Network
 import android.os.BatteryManager
+import android.os.Build
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
@@ -51,6 +54,14 @@ class KuecheActivity : AppCompatActivity() {
     private var beruehrt = -WACH_MS
     private var jemandAm = 0L
     private var klingel: MediaPlayer? = null
+    private var runde = 0
+
+    /** A network came (back), also right after the start: what was asked before it is lost. */
+    private val netz = object : ConnectivityManager.NetworkCallback() {
+        override fun onAvailable(network: Network) {
+            main.post { if (sichtbar) aufwachen() }
+        }
+    }
 
     internal val hier by lazy { runCatching { packageManager.getPackageInfo(packageName, 0).versionName }.getOrNull() }
 
@@ -97,11 +108,27 @@ class KuecheActivity : AppCompatActivity() {
     override fun onStart() {
         super.onStart()
         sichtbar = true
-        if (!isFinishing) main.post(takt)
+        if (isFinishing) return
+        aufwachen()
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) runCatching { getSystemService(ConnectivityManager::class.java).registerDefaultNetworkCallback(netz) }
+    }
+
+    /** Asks Homes at once and on new connections. */
+    private fun aufwachen() {
+        runde++
+        Display.frisch()
+        gleich()
+    }
+
+    private fun gleich() {
+        fragtSeit = 0
+        main.removeCallbacks(takt)
+        main.post(takt)
     }
 
     override fun onStop() {
         sichtbar = false
+        runCatching { getSystemService(ConnectivityManager::class.java).unregisterNetworkCallback(netz) }
         main.removeCallbacksAndMessages(null)
         fragtSeit = 0
         klingeln(false)
@@ -119,7 +146,10 @@ class KuecheActivity : AppCompatActivity() {
         val dunkel = ::bild.isInitialized && bild.licht == Licht.NACHT
         if (e.actionMasked == MotionEvent.ACTION_DOWN) beruehrt = SystemClock.elapsedRealtime()
         if (!dunkel) return super.dispatchTouchEvent(e)
-        if (e.actionMasked == MotionEvent.ACTION_UP) zeichnen()
+        if (e.actionMasked == MotionEvent.ACTION_UP) {
+            zeichnen()
+            gleich()
+        }
         return true
     }
 
@@ -149,17 +179,16 @@ class KuecheActivity : AppCompatActivity() {
      */
     private fun lauschen() {
         if (!sichtbar || !lauscht.compareAndSet(false, true)) return
+        val meine = runde
         horcht.execute {
             val neu = Display.warten(this, stand)
             lauscht.set(false)
             main.post {
                 hoert = neu != null
-                if (neu == null || !sichtbar) return@post
-                if (neu != stand) {
+                if (!sichtbar || neu == null && meine == runde) return@post
+                if (neu != null && neu != stand) {
                     stand = neu
-                    fragtSeit = 0
-                    main.removeCallbacks(takt)
-                    main.post(takt)
+                    gleich()
                 }
                 lauschen()
             }
@@ -184,16 +213,19 @@ class KuecheActivity : AppCompatActivity() {
 
     /** [f] off the main thread; its answer drawn. What somebody tapped says when it failed, a round of its own only how old the page is. */
     private fun fragen(vonHand: Boolean = false, f: () -> Display.Antwort) {
+        val meine = runde
         holen.execute {
             val a = f()
             val b = if (a.kinder) Display.bild(this) else null
             main.post {
                 if (isFinishing || isDestroyed) return@post
                 if (a.weg) return@post abmelden()
+                if (a.seite == null && !vonHand && meine != runde) return@post // it was given up for a newer one
                 a.seite?.let { o -> lage = Lage(o, SystemClock.elapsedRealtime()).also { bild.menue.zeigen(it.wetterBis) } }
                 if (a.seite != null) kinder.zeigen(a.kinder, b)
                 neu.zeigen()
                 val gut = a.seite != null
+                if (!gut) hoert = false // asks again soon
                 val seit = stumm.seit(gut, System.currentTimeMillis())
                 bild.stand(gut, a.satz ?: if (vonHand) getString(R.string.anzeige_nicht) else getString(R.string.anzeige_offline, seit))
                 zeichnen()
