@@ -134,6 +134,9 @@ class AnzeigenActivity : Blatt(R.string.anzeigen, "anzeigen", Napi.ANZEIGEN) {
                     startActivity(KinderActivity.fuer(this, id))
                 },
             ) + listOfNotNull(
+                (ActionItem(R.string.kinder_ende, icon = R.drawable.ic_modul_geraete, unter = R.string.kinder_ende_unter) to {
+                    Frage.weg(this, raum(d), R.string.kinder_ende_frage, R.string.kinder_ende) { tun(Napi.KinderJson.KINDER, id, null) }
+                }).takeIf { d.has(Napi.KinderJson.KINDER) },
                 (ActionItem(R.string.anzeigen_stimme, icon = R.drawable.ic_mikro, unter = R.string.anzeigen_stimme_unter) to { stimme(o, d) })
                     .takeIf { HomesHttp.text(d, AnzeigenJson.RAUM) != null && objekte(o, AnzeigenJson.STIMMEN).isNotEmpty() },
             ) + listOf(

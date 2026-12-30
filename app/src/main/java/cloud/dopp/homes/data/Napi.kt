@@ -2120,6 +2120,9 @@ object Napi {
         const val BOXEN = "boxen"
         const val LAUT = "laut"
         const val DINGE = "dinge"
+        const val UNTER = "unter"
+        const val GRUPPE = "gruppe"
+        const val REIHE = "reihe"
         const val ART = NotizJson.ART
         const val TITEL = BlattJson.TITEL
         const val STUMM = AnzeigeJson.STUMM

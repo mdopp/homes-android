@@ -30,6 +30,14 @@ class Leiste(a: Activity) {
         haupt.postDelayed(weg, if (zurueck != null) RUECK_MS else SATZ_MS)
     }
 
+    /** [satz] while something is on its way: it stands until [still] or another sentence. */
+    fun warten(satz: String) {
+        sagen(satz)
+        haupt.removeCallbacks(weg)
+    }
+
+    fun still() = weg.run()
+
     companion object {
         private const val RUECK_MS = 10_000L
         private const val SATZ_MS = 4_000L

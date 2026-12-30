@@ -38,9 +38,11 @@ import java.util.concurrent.TimeUnit
 class KinderTest {
     @Volatile private var kinder: JSONObject? = null
 
+    @Volatile private var gesucht = ""
+
     private fun seite(auswahl: Boolean): String = JSONObject(SEITE).apply {
         kinder?.let { getJSONArray("anzeigen").getJSONObject(0).put("kinder", it) }
-        if (auswahl) put("auswahl", JSONObject(AUSWAHL))
+        if (auswahl) put("auswahl", JSONObject(AUSWAHL).apply { if (gesucht == "Stern") getJSONArray("dinge").put(JSONObject("""{"art":"podcast","id":"https://example.org/s.xml","titel":"Sternenfunk","unter":"Radio Nord · 5 Folgen","gruppe":"suche"}""")) })
     }.toString()
 
     private val server = MockWebServer().apply {
@@ -49,6 +51,7 @@ class KinderTest {
                 if (request.method == "GET") return MockResponse().setBody(seite(false))
                 val o = JSONObject(request.body.readUtf8())
                 if (o.getString("tun") == "kinder") kinder = o.optJSONObject("kinder")
+                gesucht = o.optString("name")
                 return MockResponse().setBody(seite(o.getString("tun") == "auswahl")).setBodyDelay(150, TimeUnit.MILLISECONDS)
             }
         }
@@ -82,16 +85,44 @@ class KinderTest {
         bild(wurzel)
         haken(wurzel, "Waldfunk")!!.performClick()
         warte { kinder!!.getJSONArray("dinge").run { length() == 1 && getJSONObject(0).getString("id") == "b1" } }
+
+        // a whole series is one tick; its volumes show only when asked for
+        assertTrue("a volume by itself", haken(wurzel, "Waldbande 1") == null)
+        warte { haken(wurzel, "Waldbande")?.performClick() != null }
+        warte { gewaehlt() == setOf("b1", "r1") }
+        tippe(wurzel, "Nur einzelne Folgen")
+        tippe(ShadowDialog.getLatestDialog().window!!.decorView, "Waldbande")
+        warte { haken(wurzel, "Waldbande 1") != null }
+
+        // a free one, and one that is searched for
+        haken(wurzel, "Die Maus zum Hören")!!.performClick()
+        warte { gewaehlt() == setOf("b1", "r1", "https://example.org/maus.xml") }
+        tippe(wurzel, "Podcast suchen")
+        ShadowDialog.getLatestDialog().window!!.decorView.let { d ->
+            alle(d).filterIsInstance<android.widget.EditText>().first().setText("Stern")
+            tippe(d, "Suchen")
+        }
+        warte { gesucht == "Stern" }
+        haken(wurzel, "Waldfunk")!!.performClick() // while it searches
+        warte { haken(wurzel, "Sternenfunk") != null }
+        assertTrue("Gefunden zu „Stern“" in worte(wurzel))
+        warte { !wurzel.findViewById<View>(R.id.leiste).isShown } // with the answer it says no longer that it searches
+        bild(wurzel, "kinder-gesucht")
+        haken(wurzel, "Sternenfunk")!!.performClick()
+        warte { "https://example.org/s.xml" in gewaehlt() }
+        assertTrue("the tick of meanwhile is lost: ${gewaehlt()}", gewaehlt().size == 5)
     }
 
-    private fun bild(v: View) {
+    private fun gewaehlt() = kinder!!.getJSONArray("dinge").let { a -> (0 until a.length()).map { a.getJSONObject(it).getString("id") }.toSet() }
+
+    private fun bild(v: View, name: String = "kinder-nacht") {
         repeat(30) {
             shadowOf(Looper.getMainLooper()).idle()
             Thread.sleep(20)
         }
         val b = Bitmap.createBitmap(v.width, v.height, Bitmap.Config.ARGB_8888)
         v.draw(Canvas(b))
-        File("build/widget-preview").apply { mkdirs() }.resolve("kinder-nacht.png").outputStream().use { b.compress(Bitmap.CompressFormat.PNG, 100, it) }
+        File("build/widget-preview").apply { mkdirs() }.resolve("$name.png").outputStream().use { b.compress(Bitmap.CompressFormat.PNG, 100, it) }
     }
 
     private fun warte(was: () -> Boolean) {
@@ -103,7 +134,7 @@ class KinderTest {
         throw AssertionError("not in time: $kinder")
     }
 
-    private fun haken(v: View, wort: String) = alle(v).filterIsInstance<CompoundButton>().firstOrNull { it.text.toString() == wort }
+    private fun haken(v: View, wort: String) = alle(v).filterIsInstance<CompoundButton>().firstOrNull { it.text.lines().first() == wort }
 
     private fun worte(v: View) = alle(v).filterIsInstance<TextView>().filter { it.isShown && it.text.isNotEmpty() }.map { it.text.toString() }
 
@@ -118,7 +149,9 @@ class KinderTest {
 
     private companion object {
         const val SEITE = """{"anzeigen":[{"id":"k","raum":"Kinderzimmer"}],"raeume":["Kinderzimmer","Küche"],"dosen":[]}"""
-        const val AUSWAHL = """{"dinge":[{"art":"podcast","id":"https://example.org/a.xml","titel":"Waldfunk"},{"art":"podcast","id":"https://example.org/b.xml","titel":"Warum denn das?"},{"art":"buch","id":"b1","titel":"Der kleine Drache"},{"art":"buch","id":"b2","titel":"Piraten im Nebel"}],
+        const val AUSWAHL = """{"dinge":[{"art":"podcast","id":"https://example.org/a.xml","titel":"Waldfunk"},{"art":"podcast","id":"https://example.org/b.xml","titel":"Warum denn das?"},{"art":"buch","id":"b1","titel":"Der kleine Drache"},{"art":"buch","id":"b2","titel":"Piraten im Nebel"},
+            {"art":"podcast","id":"https://example.org/maus.xml","titel":"Die Maus zum Hören","unter":"WDR · Lach- und Sachgeschichten","gruppe":"vorschlag"},{"art":"podcast","id":"https://example.org/t.xml","titel":"Anna und die wilden Tiere","unter":"BR · Tiere","gruppe":"vorschlag"},
+            {"art":"reihe","id":"r1","titel":"Waldbande","unter":"12 Hörbücher, neue kommen von selbst dazu"},{"art":"reihe","id":"r2","titel":"Drachenfreunde","unter":"8 Hörbücher, neue kommen von selbst dazu"},{"art":"buch","id":"w1","titel":"Waldbande 1","reihe":"r1"},{"art":"buch","id":"w2","titel":"Waldbande 2","reihe":"r1"}],
             "boxen":[{"id":"media_player.kueche","name":"Küche","raum":"Küche"},{"id":"media_player.baer","name":"Bär","raum":"Kinderzimmer"}]}"""
     }
 }
