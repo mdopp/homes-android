@@ -17,6 +17,7 @@ import cloud.dopp.homes.R
 import cloud.dopp.homes.data.HomesHttp
 import cloud.dopp.homes.data.Napi
 import cloud.dopp.homes.data.Napi.BlattJson
+import cloud.dopp.homes.data.Napi.ZertifikateJson
 import cloud.dopp.homes.data.ServerStore
 import cloud.dopp.homes.data.TokenStore
 import cloud.dopp.homes.data.Vorrat
@@ -194,7 +195,7 @@ abstract class Blatt(@StringRes private val titel: Int, private val seite: Strin
             if (o != null) {
                 antwort = a
                 val neu = JSONObject(gezeigt?.toString() ?: "{}")
-                einfuegen(neu, o)
+                einfuegen(neu, JSONObject(o.toString()).apply { EINMAL.forEach(::remove) })
                 merken(neu)
             } else {
                 abgelehnt(HomesHttp.text(a.o, BlattJson.FEHLER) ?: getString(R.string.blatt_ging_nicht))
@@ -245,6 +246,8 @@ abstract class Blatt(@StringRes private val titel: Int, private val seite: Strin
     }
 
     protected companion object {
+        /** Said once, in the answer that makes it: for [tun]'s fertig alone, never kept on the phone. */
+        val EINMAL = listOf(ZertifikateJson.LINK, ZertifikateJson.PASSWORT)
         private const val ENTKOPPELT = 401
         private const val NOCHMAL_MS = 10_000L
 

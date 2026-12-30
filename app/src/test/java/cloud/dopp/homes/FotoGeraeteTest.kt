@@ -43,13 +43,17 @@ class FotoGeraeteTest {
 
     @Volatile private var geraete = ""
 
+    /** Homes says nothing more after the answer with the password: nothing overwrites what the page kept. */
+    @Volatile private var stumm = false
+
     private val server = MockWebServer().apply {
         dispatcher = object : Dispatcher() {
             override fun dispatch(request: RecordedRequest): MockResponse {
                 var mehr = ""
+                if (stumm) return MockResponse().setResponseCode(502)
                 if (request.method == "POST") {
                     val o = JSONObject(request.body.readUtf8()).also(gebeten::add)
-                    if (o.getString("tun") == "neu") mehr = ""","link":"$LINK","passwort":"$PASSWORT"""" else geraete = ""
+                    if (o.getString("tun") == "neu") mehr = ""","link":"$LINK","passwort":"$PASSWORT"""".also { stumm = true } else geraete = ""
                 }
                 return MockResponse().setBody("""{"geraete":[$geraete],"adresse":"https://immich.example.org"$mehr}""")
             }
