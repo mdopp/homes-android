@@ -43,6 +43,8 @@ class KapitelTest {
         for (t in listOf("Heute:\n(00:00:00) Intro\n(00:03:11) Jensen Huang\n(01:01:01) Fragen", "0:00 - Intro\n3:11 – Jensen Huang\n1:01:01 | Fragen\nMehr: x.example", "1. 00:00 Intro\n2. [03:11] Jensen Huang\n3. 1:01:01: Fragen")) {
             assertEquals(t, drei, Kapitel.ausText(t, 4000.0))
         }
+        val hinten = listOf(Kapitel(0.0, "Anfang"), Kapitel(318.0, "Rate mal"), Kapitel(618.0, "Über den Mond"), Kapitel(3042.0, "Ben lacht"))
+        assertEquals("behind the title", hinten, Kapitel.ausText("Heute mit Mia:\n\nRate mal (05:18)\nÜber den Mond (10:18)\nBen lacht (50:42) Von Kim Beispiel.", 3600.0))
         val keine = emptyList<Kapitel>()
         assertEquals("two are none", keine, Kapitel.ausText("0:00 A\n1:00 B", 0.0))
         assertEquals("out of order", keine, Kapitel.ausText("5:00 A\n1:00 B\n9:00 C", 0.0))
