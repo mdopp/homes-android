@@ -182,9 +182,10 @@ abstract class Blatt(@StringRes private val titel: Int, private val seite: Strin
     protected fun tun(e: Napi.Endpoint?, body: RequestBody, knopf: TextView?, @StringRes warte: Int, fertig: (JSONObject?) -> Unit) {
         if (laeuft) return leiste.sagen(getString(R.string.wort_moment))
         laeuft = true
-        knopf?.setText(warte) ?: leiste.sagen(getString(warte))
+        knopf?.setText(warte) ?: leiste.warten(getString(warte))
         rufe(e, body) { a ->
             laeuft = false
+            if (knopf == null) leiste.still()
             gezeichnet = null // the buttons back to their words
             val o = a.o.takeIf { a.gut }
             if (o != null) {

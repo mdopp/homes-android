@@ -102,11 +102,15 @@ class KinderTest {
             alle(d).filterIsInstance<android.widget.EditText>().first().setText("Stern")
             tippe(d, "Suchen")
         }
+        warte { gesucht == "Stern" }
+        haken(wurzel, "Waldfunk")!!.performClick() // while it searches
         warte { haken(wurzel, "Sternenfunk") != null }
         assertTrue("Gefunden zu „Stern“" in worte(wurzel))
+        warte { !wurzel.findViewById<View>(R.id.leiste).isShown } // with the answer it says no longer that it searches
         bild(wurzel, "kinder-gesucht")
         haken(wurzel, "Sternenfunk")!!.performClick()
         warte { "https://example.org/s.xml" in gewaehlt() }
+        assertTrue("the tick of meanwhile is lost: ${gewaehlt()}", gewaehlt().size == 5)
     }
 
     private fun gewaehlt() = kinder!!.getJSONArray("dinge").let { a -> (0 until a.length()).map { a.getJSONObject(it).getString("id") }.toSet() }

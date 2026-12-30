@@ -39,6 +39,7 @@ class KinderActivity : Blatt(R.string.kinder, "anzeigen/kinder", Napi.ANZEIGEN) 
 
     /** What was tapped and Homes does not have yet: ticks come faster than answers, and none is lost. */
     private var offen: JSONObject? = null
+    private var suche: String? = null
     private var sendet = false
     override val kopfGross = false
 
@@ -116,10 +117,8 @@ class KinderActivity : Blatt(R.string.kinder, "anzeigen/kinder", Napi.ANZEIGEN) 
     }
 
     private fun suchen() = Frage.wort(this, getString(R.string.kinder_suchen), Frage.Feld(R.string.kinder_suchen_feld, gesucht.orEmpty()), ActionItem(R.string.wort_suchen, icon = R.drawable.ic_suche)) { was ->
-        tun(Napi.ANZEIGEN_TUN, Napi.ANZEIGEN_TUN.json("auswahl", null, was, null), null, R.string.wort_sucht) { a ->
-            if (a != null) gesucht = was
-            nochmalZeichnen()
-        }
+        suche = was
+        weiter()
     }
 
     /** Whole series, whose new volumes join by themselves; then the books of none, and those of one series somebody opened. */
@@ -176,17 +175,32 @@ class KinderActivity : Blatt(R.string.kinder, "anzeigen/kinder", Napi.ANZEIGEN) 
     private fun merke(k: JSONObject?, anders: JSONObject.() -> Unit) {
         val leer = JSONObject().put(KinderJson.LAUT, LAUT).put(KinderJson.DINGE, JSONArray())
         offen = JSONObject((offen ?: k ?: leer).toString()).apply(anders)
-        if (!sendet) sende(KinderJson.KINDER, offen)
+        weiter()
+    }
+
+    /** What waits, one after the other: the ticks, then the search. */
+    private fun weiter() {
+        if (sendet) return
+        offen?.let { return sende(KinderJson.KINDER, it) }
+        val was = suche ?: return
+        suche = null
+        sendet = true
+        tun(Napi.ANZEIGEN_TUN, Napi.ANZEIGEN_TUN.json("auswahl", null, was, null), null, R.string.wort_sucht) { a ->
+            sendet = false
+            if (a != null) gesucht = was
+            nochmalZeichnen()
+            weiter()
+        }
     }
 
     private fun sende(tun: String, kinder: JSONObject?) {
+        if (sendet) return leiste.sagen(getString(R.string.wort_moment))
         sendet = true
         tun(Napi.ANZEIGEN_TUN, Napi.ANZEIGEN_TUN.json(tun, id, null, kinder), null, R.string.wort_moment) { a ->
             sendet = false
-            val neuer = offen.takeIf { it !== kinder && a != null }
-            if (neuer != null) return@tun sende(KinderJson.KINDER, neuer)
-            offen = null
-            nochmalZeichnen()
+            offen = offen.takeIf { it !== kinder && a != null }
+            if (offen == null) nochmalZeichnen()
+            weiter()
         }
     }
 
