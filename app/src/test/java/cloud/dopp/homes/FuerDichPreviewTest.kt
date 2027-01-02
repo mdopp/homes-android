@@ -5,6 +5,7 @@ import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.view.View
 import android.view.ViewGroup
+import android.widget.TextView
 import android.widget.LinearLayout
 import androidx.test.core.app.ApplicationProvider
 import cloud.dopp.homes.auftraege.Ansicht
@@ -17,6 +18,7 @@ import cloud.dopp.homes.einrichtung.Abschnitte
 import cloud.dopp.homes.einrichtung.EinrichtungStore
 import cloud.dopp.homes.kann.KannStore
 import cloud.dopp.homes.ui.EinstellungenActivity
+import cloud.dopp.homes.ui.LizenzenActivity
 import cloud.dopp.homes.ui.HomeActivity
 import cloud.dopp.homes.ui.StartDevices
 import cloud.dopp.homes.verbindung.Verbindung
@@ -77,6 +79,11 @@ class FuerDichPreviewTest {
         ShadowLooper.idleMainLooper()
         val gear = Robolectric.buildActivity(EinstellungenActivity::class.java).setup().visible().get()
         male("einstellungen-$name", gear.findViewById<ViewGroup>(R.id.seite_inhalt).getChildAt(0), gear)
+        if (name == "besitzer") {
+            val l = Robolectric.buildActivity(LizenzenActivity::class.java).setup().visible().get()
+            l.findViewById<TextView>(R.id.lizenzen_text).apply { text = text.take(2500) } // its beginning
+            male("lizenzen", l.findViewById(R.id.lizenzen_root), l)
+        }
         male("fuer-dich-$name", (a.findViewById<ViewGroup>(R.id.home_root)).getChildAt(0), a)
     }
 

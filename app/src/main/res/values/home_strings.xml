@@ -1,5 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <string name="lizenzen_titel">Lizenzen</string>
+    <string name="lizenzen_kurz">Wer noch in dieser App steckt</string>
+    <string name="lizenzen_was">In dieser App stecken Bausteine anderer. Hier steht, von wem sie sind und was sie erlauben, so wie ihre Autoren es geschrieben haben.</string>
     <string name="app_version_fmt">Version %1$s\nHomes von Michael Dopp\nApache-Lizenz 2.0</string>
     <string name="home_version_gekoppelt">Version %1$s · gekoppelt mit %2$s</string>
     <string name="home_version_gast">Version %1$s · zu Gast bei %2$s</string>

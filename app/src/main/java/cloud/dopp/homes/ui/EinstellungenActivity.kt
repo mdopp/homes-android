@@ -79,7 +79,7 @@ class EinstellungenActivity : AppCompatActivity() {
         gruppe(R.id.zahnrad_sichert, sichert())
         gruppe(R.id.zahnrad_teilt, teilt())
         gruppe(R.id.zahnrad_haus, haus())
-        gruppe(R.id.zahnrad_app, listOf(testversionen(), display()))
+        gruppe(R.id.zahnrad_app, listOf(testversionen(), display(), zu(R.drawable.ic_modul_dokumente, R.string.lizenzen_titel, getString(R.string.lizenzen_kurz), LizenzenActivity::class.java)))
         if (Telefon.ueberfaellig(this).isNotEmpty()) { // Daten sichern is the first row wherever a part is set up
             findViewById<View>(R.id.zahnrad_sichert).findViewById<TextView>(R.id.einr_unter).setTextColor(getColor(R.color.gestaltung_accent))
         }

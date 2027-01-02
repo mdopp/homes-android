@@ -694,6 +694,12 @@
             android:label="@string/gast_festlegen"
             android:theme="@style/Theme.Homes" />
         <activity
+            android:name=".ui.LizenzenActivity"
+            android:exported="false"
+            android:label="@string/lizenzen_titel"
+            android:theme="@style/Theme.Homes" />
+
+        <activity
             android:name=".teilen.BehalteneActivity"
             android:exported="false"
             android:label="@string/behalten_titel"

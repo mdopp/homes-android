@@ -2,6 +2,7 @@ package cloud.dopp.homes
 
 import android.content.Context
 import android.net.Uri
+import android.os.Looper
 import android.view.View
 import android.view.ViewGroup
 import android.widget.TextView
@@ -16,6 +17,7 @@ import cloud.dopp.homes.sicherung.SicherungStore
 import cloud.dopp.homes.ui.EinstellungenActivity
 import cloud.dopp.homes.ui.HomeActivity
 import cloud.dopp.homes.ui.Jetzt
+import cloud.dopp.homes.ui.LizenzenActivity
 import cloud.dopp.homes.ui.SicherungActivity
 import cloud.dopp.homes.ui.StartDevices
 import cloud.dopp.homes.ui.Telefon
@@ -360,5 +362,15 @@ class StartNeuTest {
         assertEquals(Telefon.name(ctx()) + " ist gekoppelt mit homes.example", t.findViewById<TextView>(R.id.status).text.toString())
         assertTrue(t.findViewById<TextView>(R.id.app_version).text.startsWith("Version "))
         assertTrue("whose it is (NOTICE)", "Homes von Michael Dopp" in t.findViewById<TextView>(R.id.app_version).text)
+    }
+
+    @Test
+    fun thePartsOfOthersAreNamed() {
+        val a = Robolectric.buildActivity(LizenzenActivity::class.java).setup().visible().get()
+        val t = a.findViewById<TextView>(R.id.lizenzen_text).text.toString()
+        listOf("com.squareup.okhttp3:okhttp ", "org.bouncycastle:", "QOS.ch", "TERMS AND CONDITIONS FOR USE").forEach { assertTrue(it, it in t) }
+        assertFalse("a part only the tests use", "robolectric" in t)
+        shadowOf(Looper.getMainLooper()).idle()
+        assertEquals("the page opens at its first sentence", 0, a.findViewById<View>(R.id.seite_inhalt).scrollY)
     }
 }
