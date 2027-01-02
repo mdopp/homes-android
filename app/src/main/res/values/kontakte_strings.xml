@@ -16,6 +16,11 @@
     <string name="mitbewohner">Mitbewohner</string>
     <string name="mitbewohner_was">Wer hier wohnt und welche Handys angemeldet sind</string>
     <string name="mitbewohner_neu">Jemanden einladen</string>
+    <string name="zugang_titel">Darf hier</string>
+    <string name="zugang_familie">Familie: alles im Haus</string>
+    <string name="zugang_kind">Kind: eigene Räume, Einkauf und Hören</string>
+    <string name="zugang_raeume">Diese Räume, nur zu Hause:</string>
+    <string name="zugang_keine">Homes findet gerade keine Räume. Versuch es gleich noch einmal.</string>
     <string name="mitbewohner_geraete">Angemeldet mit</string>
     <string name="mitbewohner_kein_geraet">Kein Handy ist angemeldet.</string>
     <string name="mitbewohner_endet">Zugang endet nach deiner Freigabe</string>

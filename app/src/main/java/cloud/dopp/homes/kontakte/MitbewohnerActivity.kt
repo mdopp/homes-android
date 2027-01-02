@@ -4,6 +4,8 @@ import android.content.Context
 import android.content.Intent
 import android.view.View
 import android.view.ViewGroup
+import android.widget.CompoundButton
+import android.widget.RadioGroup
 import android.widget.TextView
 import androidx.core.net.toUri
 import androidx.core.view.isVisible
@@ -20,6 +22,7 @@ import cloud.dopp.homes.widget.ActionItem
 import cloud.dopp.homes.widget.ActionTone
 import cloud.dopp.homes.widget.Frage
 import cloud.dopp.homes.widget.HomesPages
+import org.json.JSONArray
 import org.json.JSONObject
 
 /**
@@ -51,6 +54,7 @@ class MitbewohnerActivity : MenschenBlatt(R.string.mitbewohner, "mitbewohner", N
     private fun eine(p: JSONObject, o: JSONObject, inhalt: ViewGroup, unten: ViewGroup) {
         val name = p.optString(MitbewohnerJson.NAME)
         wer(inhalt, name, p.optString(MitbewohnerJson.TEXT)).isVisible = false
+        p.optJSONObject(MitbewohnerJson.KIND)?.let { zugang(karte(inhalt, getString(R.string.zugang_titel)), p, it, worte(o, MitbewohnerJson.RAEUME)) }
         val k = karte(inhalt, getString(R.string.mitbewohner_geraete))
         val zeilen = objekte(p, MitbewohnerJson.ZEILEN)
         zeilen.forEach { zeile(k, it.optString(MitbewohnerJson.TITEL), it.optString(MitbewohnerJson.TEXT)) }
@@ -67,6 +71,35 @@ class MitbewohnerActivity : MenschenBlatt(R.string.mitbewohner, "mitbewohner", N
                 setOnClickListener { fragen(p, b) }
             }
         }
+    }
+
+    /** Familie, or Kind with its rooms (homes ADR 0015). Every tap is kept at once; Homes answers with what holds now. */
+    private fun zugang(ziel: ViewGroup, p: JSONObject, hat: JSONObject, alle: List<String>) {
+        val v = layoutInflater.inflate(R.layout.mitbewohner_zugang, ziel, false)
+        val kind = hat.optBoolean(MitbewohnerJson.KIND)
+        val seine = worte(hat, MitbewohnerJson.RAEUME).toSet()
+        v.findViewById<RadioGroup>(R.id.zugang_wer).apply {
+            check(if (kind) R.id.zugang_kind else R.id.zugang_familie)
+            setOnCheckedChangeListener { _, id -> setzen(p, id == R.id.zugang_kind, seine) }
+        }
+        if (kind) raeume(v.findViewById(R.id.zugang_raeume), p, seine, alle)
+        ziel.addView(v)
+    }
+
+    private fun raeume(ziel: ViewGroup, p: JSONObject, seine: Set<String>, alle: List<String>) {
+        zeile(ziel, null, getString(if (alle.isEmpty()) R.string.zugang_keine else R.string.zugang_raeume))
+        alle.forEach { raum ->
+            val h = layoutInflater.inflate(R.layout.einladen_haken, ziel, false) as CompoundButton
+            h.text = raum
+            h.isChecked = raum in seine
+            h.setOnCheckedChangeListener { _, ja -> setzen(p, true, if (ja) seine + raum else seine - raum) }
+            ziel.addView(h)
+        }
+    }
+
+    private fun setzen(p: JSONObject, kind: Boolean, raeume: Set<String>) {
+        val wahl = JSONObject().put(MitbewohnerJson.KIND, kind).put(MitbewohnerJson.RAEUME, JSONArray(raeume.sorted()))
+        tun(Napi.MITBEWOHNER_ENDE, JSONObject().put(MitbewohnerJson.LOGIN, p.optString(MitbewohnerJson.LOGIN)).put(MitbewohnerJson.KIND, wahl), null, R.string.wort_moment) {}
     }
 
     /** What ends and what stays, before the yes. */

@@ -8,6 +8,7 @@ import android.graphics.Canvas
 import android.os.Looper
 import android.view.View
 import android.view.ViewGroup
+import android.widget.CompoundButton
 import android.widget.TextView
 import androidx.test.core.app.ApplicationProvider
 import cloud.dopp.homes.data.TokenStore
@@ -45,7 +46,8 @@ class MitbewohnerTest {
         dispatcher = object : Dispatcher() {
             override fun dispatch(request: RecordedRequest): MockResponse {
                 if (request.method == "POST") gebeten += JSONObject(request.body.readUtf8())
-                return MockResponse().setBody(ANTWORT.replace("BEN", if (gebeten.isEmpty()) BEENDEN else """"wartet":"Wartet auf deine Freigabe in der Inbox. Bis dahin ändert sich nichts.""""))
+                val kind = gebeten.lastOrNull()?.optJSONObject("kind") ?: JSONObject("""{"kind":false,"raeume":[]}""")
+                return MockResponse().setBody(ANTWORT.replace("WAHL", kind.toString()).replace("WER", if (kind.optBoolean("kind")) "Kind" else "Familie").replace("BEN", if (gebeten.all { it.has("kind") }) BEENDEN else """"wartet":"Wartet auf deine Freigabe in der Inbox. Bis dahin ändert sich nichts.""""))
             }
         }
     }
@@ -113,12 +115,38 @@ class MitbewohnerTest {
         assertEquals("https://laib.example.org/inbox", shadowOf(a).nextStartedActivity.dataString)
     }
 
+    /** Familie or Kind (homes ADR 0015): a tap holds at once, the rooms come with the child, and go again with it. */
+    @Test
+    fun anAdminSaysWhoIsAChildAndWhichRooms() {
+        val liste = auf(MitbewohnerActivity.intent(ctx), "Ben")
+        tippen(liste.window.decorView, "Ben")
+        val a = auf(shadowOf(liste).nextStartedActivity, "Darf hier")
+        val v = a.window.decorView
+        assertFalse("no rooms for the family", "Kinderzimmer" in worte(v))
+        druecken(v, "Kind: eigene Räume, Einkauf und Hören")
+        warte("its rooms") { "Kinderzimmer" in worte(v) }
+        druecken(v, "Kinderzimmer")
+        warte("the room is kept") { gebeten.size == 2 && texte(v).any { it.text.toString() == "Kinderzimmer" && (it as CompoundButton).isChecked } }
+        assertEquals("""{"login":"ben","kind":{"kind":true,"raeume":["Kinderzimmer"]}}""", gebeten.last().toString())
+        malen(v, "kind")
+        druecken(v, "Familie: alles im Haus")
+        warte("the family's again") { gebeten.size == 3 && "Kinderzimmer" !in worte(v) }
+        assertFalse(gebeten.last().getJSONObject("kind").getBoolean("kind"))
+    }
+
+    private fun druecken(v: View, wort: String) {
+        warte("quiet") { "Einen Moment …" !in worte(v) }
+        (texte(v).last { it.text.toString() == wort } as CompoundButton).performClick()
+        shadowOf(Looper.getMainLooper()).idle()
+    }
+
     @Test
     fun oneselfHasNoSuchButton() {
         val liste = auf(MitbewohnerActivity.intent(ctx), "Anna")
         tippen(liste.window.decorView, "Anna")
         val a = auf(shadowOf(liste).nextStartedActivity, "Das bist du. Deinen Zugang kann nur ein anderer Admin beenden.")
         assertFalse("Zugang beenden" in worte(a.window.decorView))
+        assertFalse("an admin is no child", "Darf hier" in worte(a.window.decorView))
         assertTrue("Kein Handy ist angemeldet." in worte(a.window.decorView))
     }
 
@@ -132,6 +160,6 @@ class MitbewohnerTest {
 
     private companion object {
         const val BEENDEN = """"beenden":{"wort":"Zugang beenden","frage":"Zugang von Ben beenden?","weg":["Handys und Browser werden abgemeldet","Das Netzlaufwerk ist gesperrt","Neu anmelden geht nicht mehr"],"bleibt":["Dateien bleiben auf der Box","Fotos bleiben","Kalender bleibt"],"dazu":"Der Passwort-Tresor hat ein eigenes Passwort und bleibt offen."}"""
-        const val ANTWORT = """{"leute":[{"login":"anna","name":"Anna","text":"Admin","zeilen":[],"warum":"Das bist du. Deinen Zugang kann nur ein anderer Admin beenden."},{"login":"ben","name":"Ben","text":"Familie","zeilen":[{"titel":"Bens Handy","text":"Zuletzt benutzt: heute"},{"titel":"Netzlaufwerk","text":"Eingerichtet"}],BEN}],"inbox":"https://laib.example.org"}"""
+        const val ANTWORT = """{"leute":[{"login":"anna","name":"Anna","text":"Admin","zeilen":[],"warum":"Das bist du. Deinen Zugang kann nur ein anderer Admin beenden."},{"login":"ben","name":"Ben","text":"WER","kind":WAHL,"zeilen":[{"titel":"Bens Handy","text":"Zuletzt benutzt: heute"},{"titel":"Netzlaufwerk","text":"Eingerichtet"}],BEN}],"raeume":["Kinderzimmer","Küche"],"inbox":"https://laib.example.org"}"""
     }
 }
