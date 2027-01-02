@@ -359,5 +359,6 @@ class StartNeuTest {
         val t = Robolectric.buildActivity(EinstellungenActivity::class.java).setup().get()
         assertEquals(Telefon.name(ctx()) + " ist gekoppelt mit homes.example", t.findViewById<TextView>(R.id.status).text.toString())
         assertTrue(t.findViewById<TextView>(R.id.app_version).text.startsWith("Version "))
+        assertTrue("whose it is (NOTICE)", "Homes von Michael Dopp" in t.findViewById<TextView>(R.id.app_version).text)
     }
 }

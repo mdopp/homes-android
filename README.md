@@ -113,3 +113,9 @@ built and checked by CI.
   Homes.
 - [`docs/DESIGN.md`](docs/DESIGN.md): colours, type and how screens and
   widgets look.
+
+## License
+
+Copyright 2026-2027 Michael Dopp. [Apache License 2.0](LICENSE): use it, change it,
+sell it, also without showing your code. Keep the [NOTICE](NOTICE) with its name
+in what you pass on. A contribution comes under the same license.
