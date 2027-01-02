@@ -2182,6 +2182,10 @@ object Napi {
         const val WARUM = "warum"
         const val STUMM = AnzeigeJson.STUMM
         const val INBOX = "inbox"
+
+        /** Familie or Kind with its rooms, `{kind, raeume}` (homes ADR 0015); an admin has none. Beside the people: all rooms. */
+        const val KIND = "kind"
+        const val RAEUME = RaeumeJson.RAEUME
     }
 
     /** What the end of an access asks first: what goes, what stays. */

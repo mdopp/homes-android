@@ -1912,6 +1912,8 @@ to check (`verbindung/BoxWeg.kt`, channel `box`, low importance).
 - **`GET /napi/mitbewohner`** (owner 2026-12-29; `mitbewohner` in `mehr`, admins only): who lives here, `{leute: [{login, name, text,
   zeilen: [{titel, text}], beenden?: {wort, frage, weg, bleibt, dazu}, wartet?, warum?}], stumm?, inbox?}`. `POST {login}` asks for the
   end of an access: a card in Laib's Inbox (`inbox`), and until it is approved there nothing changes (`kontakte/MitbewohnerActivity.kt`).
+  Who is no admin also has `kind: {kind, raeume}` (homes ADR 0015: Familie, or a child with its rooms), the answer `raeume`, all
+  rooms; `POST {login, kind: {kind, raeume}}` says it, and it holds at once.
 - **`GET /napi/notizen`** (owner 2026-12-26: „Alles auf dem Handy“) `?q=` → `{notizen: [{name, titel, text?, art?}], suche?,
   hinweis?, tags?, weg?: [{id, titel, text}]}`, `tags` the subjects in use (`?q=#kochen` finds by one), `weg` deleted in the
   last 30 days; `?name=` → one, `{name, titel, art?, text, html, stand, tags?, quelle?, fest?, rezept?: {portionen?, zutaten}}`, a recipe
