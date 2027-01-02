@@ -28,6 +28,8 @@ import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
+import org.json.JSONArray
+import org.json.JSONObject
 import org.junit.runner.RunWith
 import org.robolectric.Robolectric
 import org.robolectric.RobolectricTestRunner
@@ -163,6 +165,20 @@ class BereicheTest {
         assertEquals("Laib's list itself", "https://apps.example/", tippen("Apps")?.dataString)
         assertEquals("https://homes.example/fuer-dich", tippen("Wenn du mal Zeit hast")?.dataString)
         assertEquals("not an https address: none", null, Kann.lesen(kann(START).dropLast(1) + ",\"apps_url\":\"javascript:x\"}")!!.appsUrl)
+    }
+
+    /** New devices: a row only where Homes says it is there for this person (an admin's device, homes ADR 0016). */
+    @Test
+    fun homesSetupIsBehindAnAdminsGear() {
+        fun gear(mehr: String): Pair<EinstellungenActivity, View?> {
+            KannStore.neu(ctx(), JSONObject(kann(START)).apply { getJSONObject("app").put("mehr", JSONArray(mehr)) }.toString(), "\"k\"")
+            val a = Robolectric.buildActivity(EinstellungenActivity::class.java).setup().get()
+            return a to zeilen(a).singleOrNull { it.titel() == "Homes Setup" }
+        }
+        assertNull(gear("""["gaeste"]""").second)
+        val (a, zeile) = gear("""["homes-setup"]""")
+        zeile!!.performClick()
+        assertEquals("https://homes.example/box/setup/", geoeffnet(a)?.dataString)
     }
 
     /** „Kontakt teilen“ is on Homes' Kontakte (owner 2026-12-23): its link opens the app's own screen. */

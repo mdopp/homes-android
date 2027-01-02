@@ -267,8 +267,6 @@ same again. Without keys, or after a no, the dialog above.
 
 **Links into the app** (owner 2026-12-27; `widget/LinkActivity.kt`): `https://<Homes>/<page>` for exactly the pages in the
 manifest, and `cloud.dopp.homes://seite/<page>`, Homes' „In der App öffnen“, open the app's screen (`HomesPages.eigener`).
-`hcauth://auth/prod?…`, where Home Connect sends a sign-in begun in Homes Setup (owner 2027-01-02), opens
-`https://<Homes>/box/setup/#<that address, percent-encoded>` in the browser; Homes Setup reads it, no server sees it.
 
 ## (e) Daten sichern
 
@@ -1911,6 +1909,7 @@ to check (`verbindung/BoxWeg.kt`, channel `box`, low importance).
   from anywhere, `{geraete: [{id, name, seit, bis, gesehen, wartet}], adresse}`, times in ms. `POST {tun: "neu", name}` adds `link` and
   `passwort`, said this once: the app draws them (`fotos/GeraeteActivity.kt`), keeps neither and never sends the password along.
   `{tun: "sperren", id}` locks one out.
+- `homes-setup` in `mehr` (owner 2027-01-02, homes ADR 0016; admins only): Homes Setup is on, the row behind the gear opens `/box/setup/`.
 - **`GET /napi/mitbewohner`** (owner 2026-12-29; `mitbewohner` in `mehr`, admins only): who lives here, `{leute: [{login, name, text,
   zeilen: [{titel, text}], beenden?: {wort, frage, weg, bleibt, dazu}, wartet?, warum?}], stumm?, inbox?}`. `POST {login}` asks for the
   end of an access: a card in Laib's Inbox (`inbox`), and until it is approved there nothing changes (`kontakte/MitbewohnerActivity.kt`).

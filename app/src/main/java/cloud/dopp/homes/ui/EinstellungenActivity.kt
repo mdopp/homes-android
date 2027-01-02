@@ -128,6 +128,9 @@ class EinstellungenActivity : AppCompatActivity() {
     /** Homes' areas behind the gear, but Meine Daten: Daten sichern leads there. */
     private fun haus(): List<Reihe> =
         Ueberblick.bereiche(this, ZAHNRAD).filter { it.key != MEINE_DATEN }.map { Reihe(it.bild, it.name, it.stand, it.tap) } + listOfNotNull(
+            Reihe(R.drawable.ic_modul_geraete, getString(R.string.homes_setup), getString(R.string.homes_setup_was)) { // an admin's (homes ADR 0016)
+                ServerStore.baseUrl(this)?.let { Abschnitte.oeffnen(this, HomesPages.url(it, HomesPages.SETUP).toUri()) }
+            }.takeIf { KannStore.kann(this).hat(Liste.MEHR, KannKey.HOMES_SETUP) },
             Reihe(R.drawable.ic_check, getString(R.string.zahnrad_zeit), null) {
                 ServerStore.baseUrl(this)?.let { Abschnitte.oeffnen(this, HomesPages.url(it, HomesPages.FUER_DICH).toUri()) }
             },
