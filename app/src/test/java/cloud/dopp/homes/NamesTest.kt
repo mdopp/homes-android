@@ -90,7 +90,10 @@ class NamesTest {
         val manifest = File(RepoFiles.main, "AndroidManifest.xml").readText()
         val schemes = Regex("""android:scheme="([^"]+)"""").findAll(manifest).map { it.groupValues[1] }
             .toSet() - setOf("http", "https")
-        assertTrue("own schemes: $schemes", schemes == setOf("cloud.dopp.homes"))
+        // hcauth is Home Connect's: the way back from its sign-in to Homes Setup (owner 2027-01-02), for one address at one door
+        assertTrue("own schemes: $schemes", schemes == setOf("cloud.dopp.homes", "hcauth"))
+        val zurueck = Regex("""<data\s+android:scheme="hcauth"[^>]*>""").findAll(manifest).map { it.value }.toList()
+        assertTrue("$zurueck", zurueck.size == 1 && zurueck[0].contains("""android:host="auth"""") && zurueck[0].contains("""android:path="/prod""""))
         assertTrue(
             "the pair link opens the app",
             Regex("""android:scheme="cloud\.dopp\.homes"\s+android:host="pair"""").containsMatchIn(manifest),
