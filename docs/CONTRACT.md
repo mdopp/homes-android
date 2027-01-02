@@ -267,6 +267,8 @@ same again. Without keys, or after a no, the dialog above.
 
 **Links into the app** (owner 2026-12-27; `widget/LinkActivity.kt`): `https://<Homes>/<page>` for exactly the pages in the
 manifest, and `cloud.dopp.homes://seite/<page>`, Homes' „In der App öffnen“, open the app's screen (`HomesPages.eigener`).
+`hcauth://auth/prod?…`, where Home Connect sends a sign-in begun in Homes Setup (owner 2027-01-02), opens
+`https://<Homes>/box/setup/#<that address, percent-encoded>` in the browser; Homes Setup reads it, no server sees it.
 
 ## (e) Daten sichern
 
