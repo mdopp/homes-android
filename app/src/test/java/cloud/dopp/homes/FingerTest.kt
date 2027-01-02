@@ -243,7 +243,11 @@ class FingerTest {
             assertEquals(kein, HomeActivity::class.java.name, ziel(kein).component?.className)
         }
         val manifest = File("src/main/AndroidManifest.xml").readText().substringAfter("widget.LinkActivity").substringBefore("</activity>")
-        val pfade = Regex("android:path=\"([^\"]+)\"").findAll(manifest).map { it.groupValues[1] }.toList()
+        val zurueck = "hcauth://auth/prod?code=a%2Bb&state=c"
+        val setup = ziel(zurueck) // a sign-in at Home Connect, begun in Homes Setup: whole, and behind the „#“
+        assertEquals("https://homes.example/box/setup/", setup.dataString?.substringBefore("#"))
+        assertEquals(zurueck, setup.data?.fragment)
+        val pfade = Regex("android:path=\"([^\"]+)\"").findAll(manifest.substringAfter("autoVerify")).map { it.groupValues[1] }.toList()
         assertTrue(pfade.size > 15)
         pfade.forEach { assertTrue("$it has a screen here", ziel("https://homes.example$it").component?.className != HomeActivity::class.java.name) }
     }

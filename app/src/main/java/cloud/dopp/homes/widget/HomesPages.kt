@@ -60,6 +60,7 @@ object HomesPages {
     const val EINKAUF = "/einkauf"
     const val KONTAKTE = "/kontakte" // the household's address book
     const val GAESTE = "/box/gaeste" // who visits, an admin's; also where „Für dich“ and a message lead when somebody waits
+    const val SETUP = "/box/setup/" // new devices, behind the login
     const val PERSONEN = "/box/personen" // a new account, behind the login
 
     /** Musik, Sehen and the recipes, where Homes has no answer for the app's own screens yet (ui/Blatt.kt). */
