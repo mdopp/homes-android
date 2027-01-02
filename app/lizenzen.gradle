@@ -1,0 +1,60 @@
+// „Lizenzen“ behind the gear (#495): what the app is made of, read from what
+// the release is really linked with, never a list kept by hand. A part whose
+// license is not Apache-2.0 needs its own words in app/lizenzen/<group>.txt;
+// without them, or without any license, the build stops and a person decides.
+import org.gradle.api.artifacts.component.ModuleComponentIdentifier
+
+abstract class Lizenzen extends DefaultTask {
+    @Input abstract ListProperty<String> getTeile()
+    @InputFiles @PathSensitive(PathSensitivity.RELATIVE) abstract ConfigurableFileCollection getTexte()
+    @Classpath abstract ConfigurableFileCollection getDateien()
+    @OutputDirectory abstract DirectoryProperty getOrt()
+
+    String pom(String teil, String was) {
+        def d = project.configurations.detachedConfiguration(project.dependencies.create("${teil}@pom"))
+        d.transitive = false
+        def x = new groovy.xml.XmlSlurper(false, false).parse(d.singleFile)
+        def namen = x.licenses.license.collect { it.name.text().trim() }
+        if (namen) return namen.join(', ')
+        def p = x.parent
+        if (p.isEmpty()) throw new GradleException("lizenzen: ${was} names no license")
+        return pom("${p.groupId.text()}:${p.artifactId.text()}:${p.version.text()}", was)
+    }
+
+    @TaskAction void schreib() {
+        def texte = texte.files.collectEntries { [it.name, it.getText('UTF-8').trim()] }
+        def apache = [], andere = new TreeMap()
+        teile.get().each { t ->
+            def (gruppe, name, version) = t.split(':')
+            def art = pom(t, t)
+            if (art ==~ /(?i).*apache.*2\.0.*/) apache << "${gruppe}:${name} ${version}"
+            else if (texte["${gruppe}.txt".toString()]) andere.get("${gruppe}.txt".toString(), []) << "${gruppe}:${name} ${version}"
+            else throw new GradleException("lizenzen: ${t} is under „${art}“: its words belong in app/lizenzen/${gruppe}.txt, if the app may contain it")
+        }
+        def hinweise = new TreeSet()   // the Apache License asks for a part's NOTICE
+        dateien.files.each { f ->
+            new java.util.zip.ZipFile(f).withCloseable { z ->
+                z.entries().findAll { it.name ==~ /(?i)(META-INF\/)?NOTICE(\.txt|\.md)?/ }.each { hinweise << z.getInputStream(it).getText('UTF-8').trim() }
+            }
+        }
+        def o = new StringBuilder()
+        andere.each { datei, namen -> o << namen.join('\n') << '\n\n' << texte[datei] << '\n\n\n' }
+        o << 'okhttp contains Mozilla’s Public Suffix List (https://publicsuffix.org/list/), unchanged, under the Mozilla Public License 2.0 (https://mozilla.org/MPL/2.0/).\n\n\n'
+        hinweise.each { o << it << '\n\n\n' }
+        o << apache.sort().join('\n') << '\n\n' << texte['LICENSE'] << '\n'
+        def ziel = ort.get().asFile
+        ziel.mkdirs()
+        new File(ziel, 'lizenzen.txt').setText(o.toString(), 'UTF-8')
+    }
+}
+
+def laufzeit = { -> configurations.named('releaseRuntimeClasspath').get() }
+def liste = tasks.register('lizenzen', Lizenzen) {
+    teile.set(provider {
+        laufzeit().incoming.resolutionResult.allComponents.collect { it.id }.findAll { it instanceof ModuleComponentIdentifier }
+            .collect { "${it.group}:${it.module}:${it.version}".toString() }.sort()
+    })
+    texte.from(rootProject.file('LICENSE'), fileTree('lizenzen'))
+    dateien.from(provider { laufzeit().incoming.artifactView { attributes { attribute(Attribute.of('artifactType', String), 'android-classes-jar') } }.files })
+}
+androidComponents.onVariants(androidComponents.selector().all()) { it.sources.assets.addGeneratedSourceDirectory(liste) { t -> t.ort } }

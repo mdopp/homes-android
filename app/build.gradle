@@ -106,6 +106,8 @@ android {
     }
 }
 
+apply from: 'lizenzen.gradle'
+
 // The code gates (CLAUDE.md "Code gates"): config/detekt.yml on top of detekt's
 // defaults; detekt-baseline.xml holds what was there before the gate.
 detekt {
