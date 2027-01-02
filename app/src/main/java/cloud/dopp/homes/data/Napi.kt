@@ -937,6 +937,7 @@ object Napi {
         const val GAESTE = "gaeste" // the tile „Gäste“, an admin's device only (homes ADR 0007 §8)
         const val ANZEIGEN = AnzeigenJson.ANZEIGEN // the household's displays, an admin's device only (homes#637)
         const val ZERTIFIKATE = "zertifikate" // the devices for the photos from anywhere, an admin's device only (homes ADR 0013)
+        const val HOMES_SETUP = "homes-setup" // new devices, an admin's device only (homes ADR 0016)
         const val MITBEWOHNER = "mitbewohner" // who lives here, an admin's device only (owner 2026-12-29)
         const val PARTY = "party" // the party below the speakers, an admin's device only (owner 2026-12-27)
         const val LAEUFT = LAEUFT_FRAME // what plays in the house, for everybody (owner 2026-12-28)
